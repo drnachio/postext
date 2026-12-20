@@ -1942,3 +1942,27 @@ the old public fallback of a linear search by opaque ID independently
 from any adjacent-page shortcut, including the cost of the new index
 in full composition. A call to retrieve an existing endpoint should
 require no allocation, source scan, or interchange encoding.
+
+## 080 · Resolve a figure's wording in the source chapter
+
+A figure fence describes a use of an existing asset. The manifest owns
+its file, type, dimensions, anchors and default text. A fence can replace
+individual fields for one chapter, including the empty string. Resolve
+these fields in logical source order before placing or numbering a
+resource. Keep the first set of words as one unit. A later fence that
+supplies a new field cannot fill a gap in that set. Report conflicting
+values at the earliest discarded word, keeping the authored words and
+their UTF-16 ranges for inspection. Use the same overlay when an earlier
+reference establishes the resource's title or citation order. Preserve
+per-use Markdown images, generated tables and diagrams separately.
+
+Share the selected words with the parsed chapter. Keep binary data out
+of this step. Do not write resolved values into the catalog or the
+original Markdown. Re-evaluate the override on structural edits and
+retain it on edits that reuse the chapter's unchanged figure bindings.
+
+The 1.x frame line array has one object placeholder. Its origin is the
+flow origin, its width comes from the object and its height includes
+the legends. Keep these exchange bounds distinct from native artwork,
+cell and text geometry. Verify those independently using the pinned
+object trace before counting a matching frame as evidence.
