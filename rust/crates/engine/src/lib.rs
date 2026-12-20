@@ -35,7 +35,7 @@ pub mod vdt;
 mod xml;
 
 pub use error::{Diagnostic, Error, Result, Severity};
-pub use font::{FontDescriptor, FontFace, FontId, FontLibrary, FontMetrics};
+pub use font::{FontDescriptor, FontFace, FontFallback, FontId, FontLibrary, FontMetrics};
 pub use geometry::{Point, Rect, Transform};
 pub use interactive::{
     Affinity, Caret, Highlight, Hit, LineId, Motion, Navigation, ResourceCaret, ResourceHighlight, ResourceRange,

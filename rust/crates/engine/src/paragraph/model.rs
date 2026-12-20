@@ -341,6 +341,8 @@ impl InitialNotice {
 pub struct Initial {
     /// Shaped text and its own block-local source address.
     pub letter: Arc<Line>,
+    /// A requested family absent from the library, even when a fallback covers the glyph.
+    pub unavailable_family: Option<Arc<str>>,
     /// Opening punctuation set outside the column, on the text baseline.
     pub hanging: Option<Arc<Line>>,
     /// Size expressed in body lines before raising the letter.

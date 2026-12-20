@@ -71,6 +71,7 @@ def measure(name, directory, args):
                 sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
                 "--" + name, "--measure", "--capture", full, "--report", diff,
                 *([REPAIRS[name][0]] if name in REPAIRS else []),
+                *(["--declared-fonts"] if tag == "after" and args.declared_fonts else []),
             ], stdout=log)
         if proc.returncode not in (0, 1) or not diff.exists():
             raise ValueError(f"{tag} failed before generating a comparison")
@@ -111,6 +112,7 @@ def main():
     parser.add_argument("--hosts", type=Path, help="original wasm and native input directories")
     parser.add_argument("--before", type=Path, help="older composed_layout release example")
     parser.add_argument("--after", type=Path, help="candidate composed_layout release example")
+    parser.add_argument("--declared-fonts", action="store_true", help="limit the candidate to its publication cascade")
     args = parser.parse_args()
     binaries = (args.before, args.after, args.hosts)
     if any(binaries):

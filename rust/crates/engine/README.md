@@ -199,14 +199,42 @@ ink. Use the run's level and the glyphs' cluster ranges for editing.
 An offset in the source need not own a separate glyph.
 
 For a paragraph, the engine tries the primary family, named fallbacks
-in `TextStyle::fallback`, then other registered families in registration
-order. It prefers the requested slant and closest weight. A
+in `TextStyle::fallback` and the publication's `symbolFont`. By
+default it then tries the remaining registered families in order.
+It prefers the requested slant and closest weight. A
 registration after the fourth family is eligible. A covering face
 must support the base and combining marks together when possible.
 Aliases backed by the same data and collection index can share a
 coverage check. The first eligible name keeps its own `FontId`.
 A new registration or `Composer::clear_cache` invalidates the resolved
 choices. A previous snapshot continues to use its original library.
+
+Use `engine.set_font_fallback(FontFallback::Declared)` to confine
+new sessions to that first group of families. For standalone
+paragraphs use `FontLibrary::set_fallback` before constructing
+the `Composer`. The filtered mode requires at least one requested
+family to be present. With permissive coverage, an absent primary
+generates a substitution warning and an unsupported character uses
+the first selected face's missing glyph. A matching line break
+in a proof is no assurance that every glyph exists.
+
+```rust
+use postext_engine::{Document, Engine, FontFallback, Result, Snapshot};
+
+fn proof(engine: &Engine, document: &Document) -> Result<Snapshot> {
+    let mut local = engine.clone();
+    local.set_font_fallback(FontFallback::Declared);
+    local.options_mut().strict_fonts = true;
+    local.compose(document)
+}
+```
+
+The example requires strict text coverage and fails if a needed
+glyph or primary family is missing. To prefer a readable substitute,
+keep `FontFallback::Registered` and choose strictness independently.
+Inspect `view.fonts().symbol_family()` and each `GlyphRun::font` in
+the returned snapshot for choices made by that session. An engine
+never carries a document's symbol family into the next document.
 
 ### Opening letters in the visual tree
 

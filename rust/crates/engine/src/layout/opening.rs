@@ -226,6 +226,11 @@ pub(super) fn set(
         }
         let initial = Initial {
             letter,
+            unavailable_family: worker
+                .fonts()
+                .select(&cap.text.family, cap.text.weight, cap.text.italic)
+                .is_none()
+                .then(|| cap.text.family.clone()),
             hanging,
             lines,
             sink,

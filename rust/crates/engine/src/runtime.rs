@@ -177,6 +177,10 @@ impl Engine {
     pub fn fonts(&self) -> &FontLibrary {
         &self.fonts
     }
+    /// Choose the set of eligible families for future sessions.
+    pub fn set_font_fallback(&mut self, policy: crate::FontFallback) {
+        self.fonts.set_fallback(policy);
+    }
     /// Add a reusable face.
     pub fn register_font(
         &mut self,
@@ -239,7 +243,7 @@ impl Engine {
             };
             diagnostics.push(Diagnostic::warning(issue.kind, message));
         }
-        let fonts = if count == 0 {
+        let mut fonts = if count == 0 {
             self.fonts.clone()
         } else {
             // Keep each private family together, even across missing weights.
@@ -249,6 +253,8 @@ impl Engine {
             project.add_fallbacks(&self.fonts);
             project
         };
+        fonts.set_fallback(self.fonts.fallback());
+        fonts.symbols = styles.settings["symbolFont"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(Into::into);
         Ok(Session {
             document,
             styles,

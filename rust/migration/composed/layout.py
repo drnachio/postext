@@ -233,6 +233,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--declared-fonts", action="store_true", help="limit the Rust candidate to the document's declared font cascade")
     parser.add_argument("--corrected-sinks", action="store_true", help="require the eleven #2506 corrections in --sinks")
     parser.add_argument("--corrected-initials", action="store_true", help="require the two #2505 repairs in --initials")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
@@ -312,6 +313,8 @@ def main():
         verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
+    if opt.declared_fonts:
+        command.append("--declared-fonts")
     if opt.bound or opt.named or suite:
         target = opt.bound or opt.named or opt.out
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"

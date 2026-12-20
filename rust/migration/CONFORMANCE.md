@@ -5063,3 +5063,39 @@ pass 827 tests in 84 files. IDML admission of new line roles is
 part of the typed projection. A text box for an opening glyph
 still needs application-level round-trip checks. A successful
 layout comparison alone does not establish reading or PDF parity.
+
+## Font declarations and paragraph initials (#2507, #2504)
+
+Add `--declared-fonts` to the Rust [comparison](composed/layout.py)
+for the publication cascade. It affects the candidate's font policy
+only. A second run without the flag retains generic registered
+coverage. The [symbol tests](../crates/engine/tests/symbols.rs)
+verify both compact and extended stacks, alias preference, isolation
+between sessions, no primary family, absent glyphs in the letter
+alone, paint face identity and strict errors. The numbered-item
+case also caught a paragraph-only style applied to list text in the
+same group. Limit the override to actual paragraphs as the reader
+does.
+
+| Comparison | Original 1.x against default | Corrected 1.x against default | Corrected 1.x against declared |
+|---|---:|---:|---:|
+| `initials` | 86/90 | 88/90 | 90/90 |
+| `sinks` | 69/80 | 80/80 | 80/80 |
+| `symbols` (identical original and current hosts) | 47/56 | 47/56 | 56/56 |
+
+The corrected commands require `--corrected-initials` and
+`--corrected-sinks` respectively. Each one validates the original
+pin independently. The eleven residual default differences involve
+actual Hebrew glyph coverage. The declared profile can legitimately
+have a missing glyph. It must keep that diagnostic, and a strict
+consumer must reject the proof. A successful comparison in this
+column does not clear a font error in the original document.
+
+The 61 original chapters still match 25 entire layouts. The same
+explicit substitutions as before match 53/61, including 819/846
+sets of line breaks, 809/846 ink comparisons and all 846 frame
+IDs. Against the last labelled-frame implementation the total
+field differences fell from 2,800 to 2,796 and 189 to 179
+respectively. The named-face profile matches 40/61, with 132
+registrations and zero missing glyphs. The fallback change alone
+caused no regression on either of the first two profiles.

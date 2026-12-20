@@ -61,6 +61,20 @@ pub(super) fn check(
                 .at(source),
         );
     }
+    if let Some(family) = p.initial().and_then(|i| i.unavailable_family.as_deref())
+        && (!p.substituted || !family.eq_ignore_ascii_case(&style.text.family))
+    {
+        if plan.strict {
+            return Err(Error::MissingFont(family.to_string()));
+        }
+        diagnostics.push(
+            Diagnostic::warning(
+                "font-substitution",
+                format!("using a registered fallback for the initial in {family}"),
+            )
+            .at(source),
+        );
+    }
     check_equations(p, |d| diagnostics.push(d.at(source)));
     let missing: usize = p
         .lines
@@ -407,7 +421,9 @@ pub(super) fn all(
                 _ => (),
             }
             let group = Passage::group(&mut names, b);
-            if let Some(local) = names.iter().rev().filter_map(|s| s.name).find_map(|s| plan.styles.named.get(s)) {
+            if matches!(b.kind, BlockKind::Paragraph)
+                && let Some(local) = names.iter().rev().filter_map(|s| s.name).find_map(|s| plan.styles.named.get(s))
+            {
                 style = local.clone();
                 // Reapply attributes inherited from the passage after
                 // selecting its named face, language and text geometry.
@@ -422,27 +438,25 @@ pub(super) fn all(
                 if let Some(dir) = &b.direction {
                     Arc::make_mut(&mut style).rtl = dir.as_ref() == "rtl";
                 }
-                if matches!(b.kind, BlockKind::Paragraph) {
-                    // Inside a named passage the outer margins belong only
-                    // to the boundaries. Adjacent children use spaceBetween.
-                    if index > 0
-                        && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Paragraph))
-                        && style.before != 0.
+                // Inside a named passage the outer margins belong only
+                // to the boundaries. Adjacent children use spaceBetween.
+                if index > 0
+                    && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Paragraph))
+                    && style.before != 0.
+                {
+                    Arc::make_mut(&mut style).before = 0.;
+                }
+                let after = match c.block(index + 1).map(|next| &next.kind) {
+                    Some(BlockKind::Paragraph) => local.between,
+                    Some(BlockKind::End(name))
+                        if name.as_ref() == "paragraphs" && local.collapse_containers && local.after >= 0. =>
                     {
-                        Arc::make_mut(&mut style).before = 0.;
+                        local.after.max(enclosing.after)
                     }
-                    let after = match c.block(index + 1).map(|next| &next.kind) {
-                        Some(BlockKind::Paragraph) => local.between,
-                        Some(BlockKind::End(name))
-                            if name.as_ref() == "paragraphs" && local.collapse_containers && local.after >= 0. =>
-                        {
-                            local.after.max(enclosing.after)
-                        }
-                        _ => local.after,
-                    };
-                    if after != style.after {
-                        Arc::make_mut(&mut style).after = after;
-                    }
+                    _ => local.after,
+                };
+                if after != style.after {
+                    Arc::make_mut(&mut style).after = after;
                 }
             }
             if style.hidden {

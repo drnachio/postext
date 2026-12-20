@@ -297,17 +297,48 @@ impl FontFace {
     }
 }
 
+/// How a paragraph resolves a character that its primary face lacks.
+///
+/// Both policies use only bytes registered by the book or application.
+/// [crate::EngineOptions::strict_fonts] independently controls whether
+/// missing glyphs and substituted families prevent publication.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FontFallback {
+    /// After declared families, try the remaining registered families
+    /// in registration order. This is the coverage-oriented default.
+    #[default]
+    Registered,
+    /// Use the primary, named fallbacks and document symbol family only.
+    /// Require at least one of those families to be available. A permissive
+    /// proof shows missing glyphs in the first selected face.
+    Declared,
+}
+
 /// Immutable shared backing, copied on a change to the set of fonts.
 /// Registrations are ordered, independent of OS font configuration.
 #[derive(Clone, Default, Debug)]
 pub struct FontLibrary {
     faces: Arc<Vec<FontFace>>,
+    policy: FontFallback,
+    pub(crate) symbols: Option<Arc<str>>,
 }
 
 impl FontLibrary {
     /// An empty set, populated explicitly by the application and its projects.
     pub fn new() -> Self {
         Self::default()
+    }
+    /// Coverage policy used by paragraphs set with this library.
+    pub fn fallback(&self) -> FontFallback {
+        self.policy
+    }
+    /// Configure future workers. Existing sessions retain their own choice.
+    pub fn set_fallback(&mut self, policy: FontFallback) {
+        self.policy = policy;
+    }
+    /// Additional family requested by the current publication.
+    pub fn symbol_family(&self) -> Option<&str> {
+        self.symbols.as_deref()
     }
     /// Register SFNT, TTC or WOFF2 data. Byte-identical registrations with
     /// the same descriptor share an identity. Errors leave the set unchanged.
@@ -329,7 +360,7 @@ impl FontLibrary {
     /// Faces share their decoded OpenType bytes with the original library.
     pub fn add_fallbacks(&mut self, other: &Self) {
         if self.is_empty() {
-            *self = other.clone();
+            self.faces = other.faces.clone();
         } else if !other.is_empty() {
             let present: std::collections::BTreeSet<_> =
                 self.iter().map(|(_, f)| f.descriptor.family.to_ascii_lowercase()).collect();

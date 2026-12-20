@@ -470,6 +470,9 @@ fn main() -> Result<()> {
         }
     }
     let mut engine = Engine::with_fonts(fonts);
+    if std::env::args().any(|a| a == "--declared-fonts") {
+        engine.set_font_fallback(postext_engine::FontFallback::Declared);
+    }
     if std::env::args().any(|a| a == "--until-page-limit") {
         engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
     }

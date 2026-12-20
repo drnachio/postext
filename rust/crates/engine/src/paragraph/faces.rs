@@ -78,10 +78,11 @@ impl Families {
             self.names.get(&key).map(|&i| best[i])
         };
         let primary = find(&request.family);
-        let explicit = request.fallback.iter().filter_map(|s| find(s));
+        let explicit = request.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family()).filter_map(find);
+        let registered = (fonts.fallback() == crate::FontFallback::Registered).then_some(best.iter().copied());
         let mut seen = vec![false; self.equivalent.len()];
         let mut ids = Vec::with_capacity(best.len());
-        for id in primary.into_iter().chain(explicit).chain(best.iter().copied()) {
+        for id in primary.into_iter().chain(explicit).chain(registered.into_iter().flatten()) {
             let index = self.equivalent[id.index()];
             if !seen[index] {
                 ids.push(id);
@@ -127,6 +128,9 @@ fn resolve(worker: &mut Typesetter, request: Request) -> Result<Arc<Cascade>> {
     }
     let families = worker.cascades.families.as_ref().expect("wide font library");
     let (ids, substituted) = families.choices(&worker.fonts, &request);
+    if ids.is_empty() {
+        return Err(Error::MissingFont(request.family.to_string()));
+    }
     let mut slots = Vec::with_capacity(ids.len());
     for id in &ids {
         let mut face = worker.slot(*id)?;
@@ -176,8 +180,9 @@ fn stack(
     ids: &mut [FontId; MAX_FONT_STACK],
 ) -> (usize, bool) {
     let primary = fonts.select(&style.family, weight, italic);
-    let explicit = style.fallback.iter().map(AsRef::as_ref);
-    let registered = fonts.iter().map(|(_, f)| f.descriptor().family.as_ref());
+    let explicit = style.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family());
+    let implicit = if fonts.fallback() == crate::FontFallback::Registered { fonts.len() } else { 0 };
+    let registered = fonts.iter().take(implicit).map(|(_, f)| f.descriptor().family.as_ref());
     let rest = explicit.chain(registered).filter_map(|family| fonts.select(family, weight, italic));
     let mut n = 0;
     for id in primary.into_iter().chain(rest) {
@@ -224,6 +229,9 @@ impl<'a> Faces<'a> {
             } else {
                 let (weight, slant) = style.variant(slot);
                 let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut ids[slot]);
+                if n == 0 {
+                    return Err(Error::MissingFont(style.family.to_string()));
+                }
                 substituted |= missing;
                 let mut faces = [FaceSlot::default(); MAX_FONT_STACK];
                 for (dest, &id) in faces.iter_mut().zip(&ids[slot][..n]) {

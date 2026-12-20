@@ -7352,3 +7352,49 @@ The auto row also has different actual output. See [WASM](baseline/composed/symb
 | Hebrew in EB Garamond alone | 0.6828/1.3983/1.6044 | 0.6702/1.4407/4.1718 | 0.1110/0.3346/0.3718 | 1025 | 405327 |
 | Hebrew with Open Sans symbols | 0.6184/0.9958/2.7846 | 0.5912/1.7580/2.3643 | 0.1116/0.3285/0.3822 | 1025 | 405327 |
 | Mixed with Open Sans symbols | 0.6106/1.6843/2.6760 | 0.5974/1.4698/2.4826 | 0.1160/0.2843/0.3320 | 1018 | 357973 |
+
+## Initial letters and symbol fonts after migration (#2504, #2507)
+
+[Raw measurements](results/composed/paragraph-initials) include all
+101 recorded timings for each probe and both Rust allocation counts
+and volumes. Replay the three sets with the [paired reader](composed/paired.py).
+For fresh runs build the previous examples at `57070680d` for
+`initials` and `sinks` and `7f04fcf8a` for `symbols`. The earlier
+flowing probe did not project every body line. Compare page counts
+for that baseline. Rebuild the current 1.x package before collecting
+corrected data. The previous binary uses its own default font policy.
+Use the same inputs for both binaries.
+
+```sh
+for suite in initials sinks symbols
+do
+  python3 -B rust/migration/composed/paired.py "$suite" \
+    "rust/migration/results/composed/paragraph-initials/$suite"
+done
+python3 -B rust/migration/composed/paired.py initials "$fresh" \
+  --hosts "$pinned" --before "$old" --after "$probe" --declared-fonts
+```
+
+Measurements on the Apple M4 with 32 GiB ran sequentially at a
+one-minute load of 5.56 to 5.35. Times are p50/p95/p99 in ms for
+full composition. Requests and bytes show Rust medians. These
+short documents do not predict an entire book.
+
+| Input | Current 1.x WASM | 1.x Node native | Rust before | Rust declared | Allocations before → after | Bytes before → after |
+|---|---|---|---|---|---:|---:|
+| Opening | .3961/.8471/1.4100 | .3897/1.1889/1.5376 | .1270/.1414/.1851 | .1276/.1374/.1678 | 965 → 1071 | 265877 → 323523 |
+| First line in small caps | .3634/.6460/2.1400 | .3538/.5291/1.5164 | .1240/.1445/.1913 | .1663/.1995/.2464 | 965 → 1308 | 265877 → 389643 |
+| Wider receiver | .3594/.4489/.5867 | .3623/.5286/.5578 | .1251/.1318/.1358 | .1335/.1372/.1472 | 979 → 1160 | 266452 → 353673 |
+| 126 px pages | .4980/1.1057/1.8645 | .4607/1.0304/1.7225 | .1592/.2109/.2812 | .2087/.2369/.2536 | 1147 → 1737 | 320164 → 438257 |
+| Two raised lines | .3468/.5733/1.7863 | .3416/.4602/1.6685 | .1757/.1919/.2258 | .2021/.2121/.2306 | 1281 → 1729 | 375163 → 400848 |
+| 420 px with lead | .4703/.7209/2.1087 | .4202/.6380/2.0196 | .1546/.2349/.3933 | .3356/.3769/.7020 | 1090 → 2509 | 312425 → 638116 |
+| Hebrew, absent glyph in declared font | .6420/1.3872/1.8487 | .6107/1.1632/1.8901 | .1075/.1182/.1578 | .0991/.1289/.1633 | 1025 → 993 | 405327 → 394484 |
+| Hebrew, named symbol font | .5536/.7458/2.3657 | .5553/.6904/1.7387 | .1075/.1161/.1813 | .1075/.1130/.1367 | 1025 → 1030 | 405327 → 405411 |
+| Mixed, named symbol font | .5563/.6960/2.4548 | .5613/.7578/2.0429 | .1139/.1391/.1590 | .1153/.1252/.1645 | 1018 → 1023 | 357973 → 358057 |
+
+Compare the [two coverage policies](CONFORMANCE.md#font-declarations-and-paragraph-initials-2507-2504)
+before interpreting timing differences. The earlier paragraph code
+omitted the initial, its shaping and its first-line retry. The lead
+case on 420 px pages more than doubled its median build cost.
+Preserve the final breaks and sources when reducing temporary ink
+in those first-line probes.
