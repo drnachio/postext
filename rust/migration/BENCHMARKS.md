@@ -3734,3 +3734,45 @@ on the reference and 1,474,297 bytes across 4,203 on the font delivery.
 Raw traces include RSS after reopening and whole-process peak memory
 including the retained input, expanded book and validation. These times
 end before repagination, export and thumbnail generation.
+
+### The original import-idml command (#2471, #2449)
+
+Use the unchanged 1.149.1 command and the archive controls above.
+The [command harness](idml/command.py) runs each invocation in a
+new process. It checks which engine Bun loads from the CLI package
+before running each series. The command still performs the conversion
+in TypeScript. Run both configurations with the original packages
+available and supply a fresh output directory for each run.
+
+```sh
+cmd=$(mktemp -d)
+for k in wasm native; do
+    python3 -B rust/migration/idml/command.py "$folder" "$cmd/$k" \
+      --engine "$k" --iterations 101 > "$cmd/$k.json"
+done
+for p in "$cmd/wasm/"*.json; do cmp "$p" "$cmd/native/${p##*/}"; done
+```
+
+The inventory covers 19 cases. Thirteen write a project, including
+a directory, linked art, a selected package member, a single-member
+delivery, explicit font and image overrides, hidden content, tracked
+changes and locale overrides. Six exercise invalid requests. The
+controls check exit status, warnings, complete structured reports,
+output paths, manifests and SHA-256 of every member. The recorded
+output byte count must agree with the actual container. It may vary
+across implementations. Each command runs offline with automatic
+thumbnails disabled. Cold wall time includes loading the executable,
+reading the file and writing the result and report. Use nearest-rank
+percentiles for the three repeated cases. Each other case runs once.
+
+Apple M4, Bun 1.4.5, 101 separate launches per repeated command,
+p50 / p95 / p99 in ms. Both environments agreed on all 19 projections.
+The two selected documents are members of the same delivery. Separate
+single-member cases exercise link resolution and replacement of a
+picture with different bytes.
+
+| Input | [Bun, WASM](baseline/idml/command-wasm.json) | [Bun, N-API](baseline/idml/command-native.json) |
+| --- | ---: | ---: |
+| Reference | 165.616 / 178.305 / 196.479 | 149.258 / 163.243 / 179.771 |
+| Delivery, first member | 192.400 / 199.716 / 217.090 | 172.795 / 186.014 / 206.465 |
+| Delivery, second member | 170.949 / 185.865 / 224.191 | 150.779 / 161.095 / 180.647 |

@@ -1671,3 +1671,30 @@ Compare the saved preset, warnings, every path and payload separately,
 including changes between imported resource objects and the bundle
 planner's final paths. A correct saved manifest alone cannot establish
 the fidelity of a newly composed page.
+
+## 070 · One import policy for delivery archives and supplied files
+
+**Accepted.** #2471, #2449, #2450. Preserve the command's fallback
+order in the native library so callers can use it without a filesystem.
+The reader always prefers embedded payloads. Given a link to look up,
+consult an explicit caller catalogue, then the selected document's
+package, then a second optional catalogue. Report which links came from
+the package in order of first use. Never infer a local path from a URI.
+Keep selection of the member explicit when a delivery contains several
+documents. A folder, an archive and a browser upload have different
+I/O capabilities but can share the same conversion and report.
+
+Let the host provide an ordered collection of replacement fonts.
+Inspect family names, legacy names and collection faces in Rust and
+apply the same filtering as the original command before adding packaged
+fonts. Respect user-supplied bytes and filenames even for matching faces
+available in the archive. Keep the existing bare-document API for
+callers that already know the desired inventory.
+
+For local commands confine implicit picture lookup to the input's
+directory and its Links child. Accept only simple image filenames and
+regular files. Reject links and special files in resource directories.
+Reading from stdin supplies no implicit directory. The explicit
+`--links` catalogue has priority. The session interface accepts only
+data supplied by the caller. Keep command formatting, directory scans,
+status codes and output policy outside the library.
