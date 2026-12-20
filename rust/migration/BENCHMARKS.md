@@ -4228,3 +4228,46 @@ was −90.57%. For 500 it was −93.12%. The paired full-time changes were
 Scheduling variability is visible in both tails. These data support
 earlier access to actual pages. Full time needs a separate regression
 budget on an idle reference machine.
+
+### Named destinations on authored sheets (#2474)
+
+Use the original 61-case trace at `$out` and the same alias file as in
+the [sheet note control](#baseline-for-notes-cited-inside-template-pages-2474).
+Generate both reference traces in fresh directories. The two host builds
+produced byte-identical inputs, font metadata and layout projections.
+The comparison fails unless every requested case matches. Omitting
+`--require` requires the entire corpus. Use `--read` with a captured trace
+in place of the binary for an independent comparison.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$be" "$out/jumps-$be" --jumps
+done
+cmp "$out/jumps-wasm/expected.ndjson" "$out/jumps-native/expected.ndjson"
+python3 -B rust/migration/composed/layout.py "$out/jumps-wasm" \
+  rust/target/release/examples/composed_layout --jumps --measure \
+  --capture "$out/jumps-rust.ndjson" --report "$out/jumps-report.json"
+```
+
+Before native routing, one of 25 inputs matched completely. All opened
+and converged. Eighteen agreed on page count, 46/95 frame successors
+and 46/95 predecessors agreed. Two documents lacked missing-destination
+warnings. The sole complete match did not overflow. Compare
+[WASM](baseline/composed/jumps-wasm.ndjson) and
+[Node add-on](baseline/composed/jumps-native.ndjson) using the existing
+TS controller with the [native control](baseline/composed/jumps-rust.ndjson)
+on the shared M4, five warm-ups then 101 builds in ms, nearest-rank
+p50 / p95 / p99. As for notes the old hosts adopt input during the
+build, and Rust works on an already adopted document. Counts and bytes
+are the medians of the Rust allocator requests. The failed controls
+were performing different layout work. Other project jobs were running.
+
+| Case | WASM host | Node add-on host | Native control | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No overflow | .6316 / 1.2930 / 1.9089 | .8693 / 2.7152 / 3.9662 | .5969 / .8018 / .8280 | 494 | 152,476 |
+| Intervening page | 1.1938 / 2.0733 / 2.8076 | 1.4553 / 3.9183 / 4.4113 | 6.9785 / 9.7206 / 17.1710 | 1,208 | 252,914 |
+| One long paragraph | 3.9857 / 6.7669 / 11.0735 | 3.8742 / 8.3656 / 13.9138 | 5.5613 / 8.3410 / 9.0343 | 4,173 | 2,076,554 |
+| Competing stories | 1.5325 / 1.8800 / 2.9085 | 2.2631 / 6.5709 / 9.6701 | 13.3828 / 17.7698 / 22.6378 | 1,527 | 301,255 |
+| Lighthouse book | 84.7698 / 111.4380 / 144.5421 | 90.6672 / 127.9163 / 173.7839 | 56.0744 / 67.5441 / 73.5467 | 58,529 | 8,345,256 |

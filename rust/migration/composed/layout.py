@@ -19,21 +19,30 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
-    parser.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
+    group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
+    parser.add_argument("--measure", action="store_true", help="time the five selected jump cases")
     parser.add_argument("--placed", action="store_true", help="require the first 25 placements in the pinned input order")
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     opt = parser.parse_args()
-    verify(opt.out, opt.out.name)
+    if opt.measure and not opt.jumps:
+        parser.error("--measure needs --jumps")
+    if not opt.jumps:
+        verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
-    if opt.bound:
-        target = opt.bound
-        for line in (BASE / "bound.sha256").read_text().splitlines():
+    if opt.bound or opt.jumps:
+        target = opt.bound or opt.out
+        pinned = "jumps.sha256" if opt.jumps else "bound.sha256"
+        for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
             assert digest((target / file).read_bytes()) == expected, file
         command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+        if opt.measure:
+            command.append("--jumps")
     reference = list(map(json.loads, traces(target / "expected.ndjson")))
     if opt.placed:
         assert len(reference) == 61 and reference[24]["key"] == "school-en"
@@ -41,7 +50,7 @@ def main():
     if opt.read:
         data = opt.binary.read_bytes()
     else:
-        data = subprocess.check_output(command, input=(opt.out / "inputs.ndjson").read_bytes())
+        data = subprocess.check_output(command, input=(opt.out / "inputs.ndjson").read_bytes(), env={"PATH": ""})
     if opt.capture:
         with opt.capture.open("xb") as file:
             file.write(data)
@@ -54,6 +63,11 @@ def main():
         name = ref["key"]
         assert name == candidate["key"]
         seen.add(name)
+        if opt.measure and name in {"short", "later", "split", "double", "idml-book-flow-0"}:
+            for field in ("times", "allocations", "bytes"):
+                samples = sorted(candidate[field]["compose"])
+                assert len(samples) == 101
+                print(name, field, *(samples[i] for i in [50, 95, 99]))
         expected = ref["layout"]
         actual = candidate["layout"]
         start = len(failed)
@@ -69,6 +83,10 @@ def main():
         pages = actual.get("pages", [])
         compare("open", "", None, actual.get("error"))
         compare("converged", "", True, actual.get("converged"))
+        if opt.jumps:
+            missing = "continueTargetMissing"
+            compare("jump.missing", "", sum(1 for w in expected["warnings"] if w["kind"] == missing),
+                    actual.get("diagnostics", []).count(missing))
         compare("length", "", len(expected["pages"]), len(pages))
         for i, page in enumerate(expected["pages"]):
             at = f"/pages/{i}"

@@ -1884,3 +1884,36 @@ and never discard text that does not fit. Recheck multi-pass numbering,
 selection, painting, source lookup, and the original ordinary note
 suite. Compare changes to the first full layout with the 1.x outputs
 without regenerating any expected result from the candidate engine.
+
+## 078 · Move the unread story to an authored page
+
+The old book controller hands the remainder of a story from call to
+call, sometimes across chapter files. A Rust book pass has all the
+chapter revisions and their lines in one address space. Keep the
+original block addresses and transfer a cursor and ownership of the
+measured items. A continuation must never become another authored
+paragraph, reset a footnote number or copy Markdown into the receiver.
+Keep the previous revision and the natural paragraph cache immutable.
+
+- Resolve explicit `page:` and attribute targets only at the end of a
+  frame chain. Make the destination index lazy. Independent sheets
+  must not pre-parse the rest of the publication. Choose the first
+  declaration in the chapter before consulting later chapters. Only
+  move forward. An absent or earlier destination yields the existing
+  warning and immediate continuation, without dropping text.
+- An offered page is immutable during its pass. Resolve actual frame
+  IDs for both ends before exposing a link. Reserve receivers in
+  encounter order only for stories that have overflowed. Protect every
+  frame in a destination chain with its own content. Prefer an explicit
+  frame name, then the original chain head, the sender and declaration
+  order. If the authored sheet is full, keep its content and place the
+  remainder after the sheet. Use ordinary page limits and cancellation.
+- A receiving frame can have another width. Keep the consumed lines,
+  remeasure the unconsumed text when necessary and retain the original
+  UTF-16, UTF-8 and paragraph addresses. Preserve the mark, physical
+  folio and source chapter on each side. The ordinary sheet fit, VDT,
+  display list and note solver stay in charge of the result.
+- A connected sheet cannot use isolated-sheet replay. Compare linked
+  updates with a clean build and check cancellation before broadening
+  reuse. Keep the original synthetic and imported controls pinned,
+  including the missing, occupied and ambiguous destination cases.
