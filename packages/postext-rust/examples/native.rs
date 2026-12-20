@@ -37,6 +37,9 @@ fn main() -> postext::engine::Result<()> {
     })?;
     let highlights = view.visible_highlights(&[selection], 0..1)?;
     let preflight = view.preflight()?;
+    for issue in &preflight.issues {
+        println!("{} on page {} for {}", issue.severity.as_str(), issue.page + 1, issue.kind());
+    }
     #[cfg(feature = "pdf")]
     {
         let mut options = postext::ExportOptions::default();
