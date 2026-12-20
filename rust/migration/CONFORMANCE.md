@@ -2631,3 +2631,18 @@ reader checks UTF-8 rather than inserting replacement characters. It
 does not follow a reference outside the ZIP. Keep these admission
 differences visible when evaluating compatibility. No exception to the
 publication gate is implied.
+
+### Authored IDML controls before a native writer
+
+[The driver](idml/publish.mjs) opens nine frozen PVDT frames and
+emits 19 jobs. Five documents each have a default, facing frames and
+reflowing thread case. The four long books use defaults. The original
+host runs and a repeat produced identical ZIPs and manifests, including
+the order, byte length and digest of each member, link and font.
+The packages contain 6,618 pages, 3,394 stories, 13,287 top-level
+paragraphs and 10,189 members in 8,536,561 compressed bytes. Reopening
+them with the 1.x reader returned no warnings. Preserve both authoring
+warnings. Arabic reflow (`text.rtl`) requires the story direction to
+be set in InDesign. Vertical reflow (`text.vertical.kinsoku`) delegates
+kinsoku and mojikumi choices to the InDesign user. Reopening through
+the same library cannot demonstrate fidelity in Adobe InDesign.

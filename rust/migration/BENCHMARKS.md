@@ -3167,3 +3167,40 @@ in scope, so their times should not be added.
 Imports of the two modules took 94.566 and 94.871 ms respectively.
 Process peak RSS including verification was 439,152 and 505,152 KiB.
 The JS API does not expose a count or volume of allocator requests.
+
+### IDML output before a native writer
+
+Use the nine compact documents from the PVDT v1 baseline above.
+Keep the PVDT digest check enabled for both host controls. Build
+`postext-idml` alongside `postext`, then run in a new directory.
+
+```sh
+controls=$(mktemp -d)
+for backend in wasm native; do
+  POSTEXT_ENGINE=$backend POSTEXT_THREADS=1 node --max-old-space-size=8192 \
+    rust/migration/idml/publish.mjs "/tmp/compact-$backend" "$controls/$backend" \
+    > "$controls/write-$backend.json"
+done
+diff -qr "$controls/wasm" "$controls/native"
+```
+
+Host code from 1.149.1 on the same M4 and Node 24.22.1. Each sample
+measures `idmlDocument` over a retained document. Decoding the VDT,
+checking determinism, reopening and hashing the package are outside
+the operation. Each cell gives p50 / p95 / p99 in ms, using indexes
+50, 95 and 99 of 101 sorted values including the first call.
+
+| Pages | IDML bytes | [TS + WASM](baseline/idml/write-wasm.json) | [TS + N-API](baseline/idml/write-native.json) | [N-API repeat](baseline/idml/write-native-repeat.json) |
+| ---: | ---: | --- | --- | --- |
+| 100 | 134,605 | 18.739 / 20.233 / 22.517 | 20.391 / 28.069 / 35.195 | 20.262 / 32.465 / 45.815 |
+| 500 | 637,663 | 113.877 / 119.628 / 126.905 | 121.082 / 251.261 / 317.199 | 122.314 / 132.210 / 135.957 |
+| 1,000 | 1,265,289 | 238.693 / 247.389 / 253.749 | 238.367 / 245.184 / 251.558 | 264.638 / 283.535 / 294.750 |
+| 5,000 | 6,325,309 | 1755.188 / 1849.036 / 1945.582 | 1870.534 / 3184.469 / 6435.836 | 1864.087 / 2107.798 / 2326.861 |
+
+The initial add-on run overlapped compiler activity. The repeat ran
+without concurrent builds. All three raw series are retained. The tails
+are sensitive to host load. Module startup measured 91.736 / 102.389 /
+140.960 ms and process peak RSS reached 1,055,056 / 1,169,696 /
+1,142,912 KiB in column order. Peak includes control generation. JS
+allocation counts and volumes are unavailable. These are measurements
+of the TypeScript exporter under two kernel configurations.
