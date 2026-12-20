@@ -7606,3 +7606,30 @@ one export. Repeated outputs of the same kind always agreed.
 | EPUB fixed | 3.9951/5.2723/6.7426 | 854 | 2039545 | 31502 |
 | PDF/UA-1 | 0.9213/2.2351/5.1220 | 765 | 2443858 | 21423 |
 | PDF/UA-2 | 0.7624/1.5755/1.9296 | 769 | 2440092 | 20700 |
+
+## Middle-page editing after the machine settled (#2508)
+
+Repeat the [same two captures](#middle-page-editing-under-contention-2508)
+with the same release executables, fonts and work checks. The M4
+finished the video workload. The one-minute load observations were
+7.00–5.45 [before](baseline/composed/initial-pages-quiet.ndjson)
+and 4.74–4.52 [after](results/composed/initial-pages-quiet.ndjson).
+The measurements include the entire commit, after five warmups.
+Each cell gives p50/p95/p99 in milliseconds over 101 edits.
+
+| Sheets | H ↔ W before | H ↔ W retained | sky ↔ horizon before | sky ↔ horizon retained |
+|---:|---|---|---|---|
+| 100 | 1.0320/1.0808/1.3494 | .0345/.0361/.0407 | 1.0268/1.0782/1.1750 | .0342/.0377/.0432 |
+| 500 | 5.8181/6.3846/6.5305 | .0350/.0361/.0425 | 5.8818/6.1080/6.1501 | .0349/.0366/.0393 |
+| 1,000 | 12.9875/13.3369/13.7107 | .0342/.0365/.0477 | 12.9412/13.4363/13.6021 | .0333/.0353/.0355 |
+| 5,000 | 68.3584/69.4402/70.3816 | .0348/.0410/.0442 | 68.1985/70.1213/72.1025 | .0354/.0420/.0455 |
+
+All 808 updated revisions retain every unrelated sheet and match
+the corresponding complete composition. The allocation counts and
+bytes reproduce the previous series. On 5,000 pages the effective
+letter preview takes .0504/.0602/.0734 ms. The earlier prompt
+return delivered no preview. Peak process RSS for this workload
+with verification is 802,471,936 bytes before and 720,224,256 bytes
+after. The measured edits support the sub-4 ms hypothesis for a
+short, independent frame on this hardware. A flowing receiver or
+a change of sink needs its own evidence.
