@@ -162,6 +162,7 @@ impl Sheet {
             anchor: None,
             style: Arc::new(self.style),
             content: Content::Display(Display {
+                columns: 1,
                 frame: None,
                 caption: None,
                 resource_note: None,

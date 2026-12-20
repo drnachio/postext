@@ -7,8 +7,9 @@ pub(super) fn cap(
     config: FlowRunConfig,
     items: &[Item],
     solve: &impl Fn(f64, &mut FlowRunOutput) -> u32,
-    reserved: f64,
+    reservations: super::floats::Reservations,
 ) -> Option<f64> {
+    let reserved = reservations.extra;
     let grid = config.baseline_grid;
     let columns = config.cols_per_page as usize;
     // Each slice starts *after* its collapsed before-space. Include
@@ -16,6 +17,7 @@ pub(super) fn cap(
     let occupied = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
     let max = (config.col_height / grid).floor() as usize;
     let mut lo = ((occupied / columns as f64 - 0.01) / grid).ceil().max(1.0) as usize;
+    lo = lo.max(((reservations.min_height - 0.01) / grid).ceil() as usize);
     if lo >= max || grid <= 0.0 {
         return None;
     }
@@ -27,7 +29,7 @@ pub(super) fn cap(
         // A shorter closing band must not evict the opening text from
         // its column. Otherwise every following float moves with that
         // text and alternating reservations can undo each other.
-        if slices.first().map(|s| s[3]) != initial.slices_u32.get(3).copied() {
+        if !reservations.free_start && slices.first().map(|s| s[3]) != initial.slices_u32.get(3).copied() {
             return false;
         }
         // A cap can force the first heading of an otherwise empty
@@ -76,7 +78,7 @@ pub(super) fn cap(
     if reserved > 0.0 {
         // Include asymmetric reservations in the first closing-band cut.
         // A tighter trial is kept only when it holds all source slices.
-        let mut lines = (((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize;
+        let mut lines = lo.max((((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize);
         let fits = |trial: usize, buf: &mut FlowRunOutput| {
             let cap = trial as f64 * grid;
             solve(cap, buf);

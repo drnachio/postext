@@ -93,3 +93,28 @@ for(const kind of ['note','figure-note']){
     }
   }
 }
+
+// Independent controls for adjacent columns, numeric strings and
+// the distinction between page-wide and part-width bands.
+export const groups=[];
+for(const kind of ['note','figure-note']){
+  const story=cellStories.find(v=>v.id==='tbl-'+kind);
+  for(const columnCount of [3,4]){
+    for(const position of ['auto','top','bottom']){
+      for(const size of [2,'3',5]){
+        for(const count of [1,2,3,7]){
+          const id=[kind,columnCount,position,size,count].join('-');
+          groups.push({...story,id,
+            resources:story.resources.map(r=>({...r,placement:{position,columns:size}})),
+            config:{layout:{layoutType:'multiple',columnCount}},
+            chapters:story.chapters.map(c=>{
+              const paragraphs=Array.from({length:count},(_,i)=>'Row '+(i+1)+'.');
+              paragraphs.splice(Math.floor(count/2),0,c.markdown);
+              return {...c,markdown:paragraphs.join('\n\n')};
+            }),
+          });
+        }
+      }
+    }
+  }
+}

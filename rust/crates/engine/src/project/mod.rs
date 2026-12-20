@@ -10,8 +10,10 @@ pub(crate) use locale::label_key;
 mod manifest;
 mod migrate;
 mod pictures;
+mod placement;
 pub(crate) use pictures::decode_url;
 pub use pictures::picture_path;
+pub(crate) use placement::Placement;
 mod resource_text;
 pub use resource_text::{ResourceField, ResourceTarget};
 mod revision;
@@ -232,10 +234,7 @@ impl Resource {
         self.spec["typeId"].as_str().unwrap_or("")
     }
     pub(crate) fn placement<'a>(&'a self, doc: &'a Document, field: &str) -> &'a Value {
-        self.spec["placement"]
-            .get(field)
-            .or_else(|| doc.resource_type(self.type_id())?["defaultPlacement"].get(field))
-            .unwrap_or(&Value::Null)
+        self.placement_in(doc).get(field)
     }
     /// Optional associated project file.
     pub fn file(&self) -> Option<&str> {

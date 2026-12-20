@@ -2115,3 +2115,32 @@ on the very same `cases.ndjson` with `--exact-pixels` after converting
 both directories with isolated LibreOffice profiles. Baseline on
 26.8.2.2 has zero page count or size differences, eight pages with
 different text and 55 of 389 pages with different pixels.
+
+### Adjacent columns, closing bands and stable head reservations
+
+Repeat [the physical resource checks](#physical-resource-placement-and-source-hits)
+with `--placement --groups`. The 144 new stories vary the resource
+(table or image), three or four columns, requested position, group size
+(including numeric strings and over-wide groups), and following text.
+Both reference hosts agree. All 144 differed from the pre-change native
+reader (2,504 field differences). Resolving the effective placement
+before sizing a slot now reserves each covered column, including the
+gutters. The head of a group precedes the text it displaces. A trial
+balance cannot split that group or move it after its own text.
+Full-width inline objects retain a pending gap between bands. A queued
+page-wide head may instead use the closing foot.
+
+| Placement controls | Stories | Lines | Source stops | Generated hits | Different stories |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `--groups` | 144 | 720 | 7,488 | 0 | 0 |
+| `--bands` | 180 | 900 | 9,360 | 0 | 0 |
+| `--spans` | 32 | 184 | 1,652 | 4 | 0 |
+| `--turns` | 72 | 576 | 3,636 | 36 | 0 |
+| default | 120 | 708 | 6,186 | 18 | 0 |
+
+All 548 stories compare body and resource positions, page counts,
+and field geometry with the original readers. Of the 3,088 line
+centres, 3,030 identify editable fields. The 58 generated labels have
+no editable source range. These checks cover the placements in this
+matrix. They do not clear the independent inline mathematics exception
+or establish equivalent Word pagination.

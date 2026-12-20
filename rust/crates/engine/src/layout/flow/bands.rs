@@ -34,8 +34,20 @@ impl<'a> Bands<'a> {
         }
     }
 
-    pub fn rect(&self, s: &Slice) -> Rect {
-        if s.wide { self.content } else { self.frames[s.column] }
+    pub fn rect(&self, s: &Slice, item: &Item) -> Rect {
+        if s.wide {
+            return self.content;
+        }
+        let first = self.frames[s.column];
+        if s.floating
+            && let super::Content::Display(d) = &item.content
+            && d.columns > 1
+        {
+            // Text frames are in reading order, including for RTL.
+            first.union(self.frames[s.column + d.columns - 1])
+        } else {
+            first
+        }
     }
 
     fn emit(&mut self, end: Option<f64>) {

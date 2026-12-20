@@ -37,6 +37,9 @@ enum FloatPosition {
 
 #[derive(Clone)]
 struct Display {
+    // Number of adjacent text columns for a partial-width float.
+    // A completely spanning object uses the page's full flow frame.
+    columns: usize,
     frame: Option<objects::Frame>,
     caption: Option<Arc<crate::markup::Text>>,
     resource_note: Option<Arc<crate::markup::Text>>,

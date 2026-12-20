@@ -169,27 +169,27 @@ pub(super) fn build(
     } else {
         None
     };
-    let defaults = kind.map_or(&Value::Null, |t| &t["defaultPlacement"]);
-    let placement = |key: &str| spec["placement"].get(key).unwrap_or(&defaults[key]);
-    style.span = placement("span") == "page" || spec["span"] == "page";
+    let place = crate::project::Placement::new(spec, kind);
+    let placement = |key: &str| place.get(key);
+    let vertical = page.writing.vertical();
+    let columns = if page.side.is_some() || !page.flow { 1 } else { page.columns };
+    style.span = place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
         Some("here" | "paragraph") => None,
         Some("top") => Some(FloatPosition::Top),
         Some("bottom") => Some(FloatPosition::Bottom),
         _ => Some(FloatPosition::Auto),
     };
-    let turn = match placement("rotate").as_str() {
-        Some("cw") if floating.is_some() => Some(true),
-        Some("ccw") if floating.is_some() => Some(false),
-        _ => None,
-    };
-    let vertical = page.writing.vertical();
+    let turn = place.clockwise();
     let across = vertical || turn.is_some();
     let area = page.content_area(0);
-    if !vertical && turn.is_some() {
-        style.span = true;
-    }
-    let slot = if style.span { page.writing.measure(area) } else { width };
+    let columns =
+        if floating.is_some() && placement("span") != "side" && !style.span { place.columns().min(columns) } else { 1 };
+    let slot = if style.span {
+        page.writing.measure(area)
+    } else {
+        width * columns as f64 + page.gutter * (columns - 1) as f64
+    };
     let mut frame = Frame::narrow(slot, placement("width"), page.dpi, placement("align").as_str(), floating.is_some());
     let (offset, slot_width) = match frame {
         Some(Frame::Narrow { offset, width }) => (offset, width),
@@ -299,6 +299,7 @@ pub(super) fn build(
         depth = width;
     }
     let display = Display {
+        columns,
         frame,
         caption: resolved,
         resource_note,

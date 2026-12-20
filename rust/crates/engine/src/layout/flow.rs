@@ -212,6 +212,7 @@ impl Flow {
         if !wide
             && cfg.cols_per_page > 1
             && self.balance
+            && space.can_balance(section)
             && begins.blocks_in_col == 0
             && begins.col_index == 0
             && self.output.cursor.page_index == section
@@ -262,6 +263,13 @@ impl Flow {
         }
         if wide {
             self.top += self.cursor.used_height;
+            // A spanning embed ends its own flow run. The ordinary
+            // before-space collapse in pack() cannot see across runs.
+            if matches!(&items[0].content,Content::Display(d) if d.floating.is_none())
+                && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
+            {
+                self.top += config.baseline_grid;
+            }
             self.cursor = FlowCursor { page_index: self.cursor.page_index, ..FlowCursor::default() };
         }
         Ok(consumed)
@@ -545,7 +553,7 @@ pub(super) fn paginate(
             if matches!(item.role, Role::Heading(1)) {
                 heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
             }
-            let frame = bands.rect(s);
+            let frame = bands.rect(s, item);
             let piece = fragment(&geometry, item, s, frame);
             if let Content::Display(d) = &item.content
                 && let Some(objects::Frame::Upright { ignored, .. }) = d.frame

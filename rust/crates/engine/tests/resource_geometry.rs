@@ -355,3 +355,75 @@ fn consecutive_plates_share_an_anchor_but_keep_their_own_sheets() -> Result<()> 
     }
     Ok(())
 }
+
+#[test]
+fn all_column_float_slots_and_inline_gaps_have_distinct_positions() -> Result<()> {
+    let table = |placement: Value| {
+        json!({"kind":"table","typeId":"table","id":"hours","caption":"Map.",
+            "placement":placement,"table":{"model":{"rows":[[{"content":"One"}]]}}})
+    };
+    let settings = json!({"layout":{"layoutType":"double"}});
+    let doc = format!("Opening.\n\n{SOURCE}\n\nClosing.");
+    for columns in [json!(2), json!(3), json!("2")] {
+        let view = resource_view(&doc, table(json!({"position":"bottom","columns":columns})), settings.clone())?;
+        let location = ids(&view, LineRole::Cell(0, 0))[0].location;
+        let f = view.fragment(location).unwrap();
+        assert!(f.floating);
+        let area = view.styles().page.content_area(0);
+        assert!((f.bounds.width - area.width).abs() < 0.01);
+        let bottom =
+            ids(&view, LineRole::Body).into_iter().map(|id| view.line(id).unwrap().bounds.bottom()).fold(0., f64::max);
+        assert!((f.bounds.y - bottom - view.styles().body.text.leading).abs() < 0.01);
+    }
+    let here = table(json!({"position":"here","span":"page"}));
+    let regular = resource_view(&doc, here.clone(), settings.clone())?;
+    let compact = resource_view(&doc, here, json!({"layout":{"layoutType":"double","inlineResourceGap":"above"}}))?;
+    let last_y = |v: &Snapshot| v.line(*ids(v, LineRole::Body).last().unwrap()).unwrap().bounds.y;
+    assert!((last_y(&regular) - last_y(&compact) - regular.styles().body.text.leading).abs() < 0.01);
+    Ok(())
+}
+
+#[test]
+fn adjacent_column_floats_keep_their_group_and_do_not_cover_body_lines() -> Result<()> {
+    for direction in ["ltr", "rtl"] {
+        for (columns, span) in [(3, 2), (4, 2), (4, 3)] {
+            let resource = json!({"kind":"table","typeId":"table","id":"hours","caption":"Map.",
+                "placement":{"columns":span,"position":"top"},
+                "table":{"model":{"rows":[[{"content":"One"}]]}}});
+            let view = resource_view(
+                &format!("First.\n\n{SOURCE}\n\nSecond."),
+                resource,
+                json!({"direction":direction,"layout":{"layoutType":"multiple","columnCount":columns}}),
+            )?;
+            let frames = view.styles().page.frames(0, direction == "rtl");
+            let id = ids(&view, LineRole::Cell(0, 0))[0];
+            let f = view.fragment(id.location).unwrap();
+            assert!(f.floating);
+            let area = frames[1].union(frames[span]);
+            assert!((f.bounds.width - area.width).abs() < 0.01);
+            assert!((f.bounds.x - area.x).abs() < 0.01);
+            for line in ids(&view, LineRole::Body) {
+                assert!(!f.page_bounds().contains(center(&view, line)));
+            }
+            assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn an_opening_float_does_not_follow_the_text_it_displaced() -> Result<()> {
+    let view = resource_view(
+        &format!("{SOURCE}\n\nAfter."),
+        json!({"kind":"table","typeId":"table","id":"hours","caption":"Map.",
+            "placement":{"columns":2,"position":"top"},
+            "table":{"model":{"rows":[[{"content":"One"}]]}}}),
+        json!({"layout":{"layoutType":"multiple","columnCount":4}}),
+    )?;
+    let frames = view.styles().page.frames(0, false);
+    let f = view.fragment(ids(&view, LineRole::Cell(0, 0))[0].location).unwrap();
+    assert_eq!(f.bounds.x, frames[0].x);
+    assert!(frames[2].contains(center(&view, ids(&view, LineRole::Body)[0])));
+    assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
+    Ok(())
+}

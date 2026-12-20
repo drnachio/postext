@@ -16,14 +16,28 @@ struct Band {
     head: f64,
     foot: f64,
 }
+#[derive(Default, Debug, Clone, Copy, PartialEq)]
+pub(super) struct Reservations {
+    pub extra: f64,
+    pub min_height: f64,
+    pub free_start: bool,
+}
 #[derive(Default)]
 pub(super) struct Space {
     bands: BTreeMap<(u32, u32), Band>,
+    // A delayed head float occupying the foot of the closing page
+    // cannot also accept the trial cut for a shorter band.
+    deferred: std::collections::BTreeSet<u32>,
+    heads: BTreeMap<u32, Reservations>,
+    initial_groups: bool,
     frames: Vec<FlowFrame>,
     placed: Vec<Slice>,
     notes: notes::Reservations,
 }
 impl Space {
+    pub fn can_balance(&self, page: u32) -> bool {
+        !self.initial_groups && !self.deferred.contains(&page)
+    }
     fn slot(&self, page: u32, column: u32) -> Band {
         self.bands.get(&(page, column)).copied().unwrap_or_default()
     }
@@ -81,9 +95,9 @@ impl Space {
         frames.sort_unstable_by_key(|f| (f.page, f.column));
         Cow::Owned(frames)
     }
-    pub fn occupancy(&self, page: u32, columns: u32) -> f64 {
+    pub fn occupancy(&self, page: u32, columns: u32) -> Reservations {
         if self.bands.is_empty() {
-            return 0.;
+            return Reservations::default();
         }
         let mut shared = f64::INFINITY;
         let mut total = 0.;
@@ -92,7 +106,10 @@ impl Space {
             shared = shared.min(b.foot);
             total += b.foot + b.head;
         }
-        (total - shared * f64::from(columns)).max(0.)
+        Reservations {
+            extra: (total - shared * f64::from(columns)).max(0.),
+            ..self.heads.get(&page).copied().unwrap_or_default()
+        }
     }
 }
 
@@ -132,6 +149,7 @@ impl Floats {
             if let Some(first) = visible.next()
                 && candidate(first)
                 && !cross_flow(first)
+                && !(first.style.span && plan.styles.page.columns > 1)
                 && visible.all(candidate)
             {
                 isolated.insert(first.id);
@@ -181,11 +199,12 @@ impl Floats {
         let cols = if style.flow { frames.len() as u32 } else { 1 };
         let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
         let mut locations = vec![None; self.regular];
-        let mut chapter_start = BTreeMap::new();
+        let mut chapters = BTreeMap::new();
         for s in &flow.slices {
             let start = (s.page as u32, s.column as u32);
             locations[s.item].get_or_insert(start);
-            chapter_start.entry(items[s.item].id.chapter).or_insert(start);
+            let chapter = items[s.item].id.chapter;
+            chapters.entry(chapter).or_insert((start, start.0)).1 = start.0;
         }
         // Notes own the bottom of their column. A later illustration
         // reserves above them even when its citation preceded the note.
@@ -200,7 +219,7 @@ impl Floats {
                 .copied()
                 .flatten()
                 .filter(|_| items[entry.anchor].id.chapter == item.id.chapter)
-                .or_else(|| chapter_start.get(&item.id.chapter).copied());
+                .or_else(|| chapters.get(&item.id.chapter).map(|&(start, _)| start));
             let (mut page, mut column) = anchored.unwrap_or((0, 0));
             let wide = item.style.span && cols > 1;
             if wide {
@@ -260,8 +279,43 @@ impl Floats {
                 .filter(|l| !upright && matches!(l.role, LineRole::Caption | LineRole::ResourceNote))
                 .map(|l| l.baseline());
             let mut first = true;
-            if !entry.before && entry.position == FloatPosition::Top && !wide && column + 1 < cols {
+            let across = if wide { cols } else { d.columns as u32 };
+            if entry.before
+                && across > 1
+                && !wide
+                && let Some(old) =
+                    previous.placed.get(index).filter(|s| s.item == entry.item && s.page == page as usize)
+            {
+                // This plate precedes the text. If its own reservation
+                // moved that text to the next group, following the text
+                // would alternate the two groups on every pass.
+                column = old.column as u32;
+            }
+            if wide
+                && entry.position == FloatPosition::Top
+                && let Some(&(_, end)) = chapters.get(&item.id.chapter)
+            {
+                // In a multi-column band only a new sheet has an
+                // available head across the entire page. The chapter
+                // barrier tries the foot before creating another page.
+                let at = flow.slices.partition_point(|s| s.page < page as usize);
+                let only_row = flow.caps.contains_key(&(page as usize))
+                    && flow.slices.get(at).is_some_and(|s| s.depth <= grid + 0.01)
+                    && flow.slices.get(at + 1).is_none_or(|s| s.page != page as usize);
+                if page < end || only_row {
+                    page += 1;
+                    first = false;
+                } else if flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page) {
+                    space.deferred.insert(page);
+                }
+            }
+            if !entry.before && entry.position == FloatPosition::Top && !wide && column + across < cols {
                 column += 1;
+                first = false;
+            }
+            if column + across > cols {
+                page += 1;
+                column = 0;
                 first = false;
             }
             loop {
@@ -269,13 +323,13 @@ impl Floats {
                 if page as usize >= plan.max_pages {
                     return Err(Error::Limit("float pages"));
                 }
-                let range = if wide { 0..cols } else { column..column + 1 };
+                let range = column..column + across;
                 let head = range.clone().map(|c| space.slot(page, c).head).fold(0., f64::max);
                 let foot = range.clone().map(|c| space.slot(page, c).foot).fold(0., f64::max);
                 // An in-text citation is queued *after* its paragraph,
                 // even if that paragraph opens an empty page. Only an
                 // explicit opener or a fresh frame offers the head.
-                let top = (entry.before || !first)
+                let top = ((entry.before && !wide) || !first)
                     && (entry.position == FloatPosition::Top
                         || entry.position == FloatPosition::Auto && !wide && (depth + grid) <= height * fraction);
                 let (at, band) = if top {
@@ -292,6 +346,15 @@ impl Floats {
                     for c in range {
                         space.bands.insert((page, c), band);
                     }
+                    if top && !wide && across > 1 {
+                        // Such a group heads otherwise empty columns.
+                        // A level cut cannot pass through its frame. An
+                        // uncited opener can leave a new band of text to
+                        // its side if at least two columns remain there.
+                        let heads = space.heads.entry(page).or_default();
+                        heads.min_height = heads.min_height.max(band.head);
+                        heads.free_start |= entry.before && column == 0 && across + 2 <= cols;
+                    }
                     space.placed.push(Slice {
                         item: entry.item,
                         page: page as usize,
@@ -304,7 +367,7 @@ impl Floats {
                     });
                     break;
                 }
-                if !wide && column + 1 < cols {
+                if !wide && column + across < cols {
                     column += 1
                 } else {
                     column = 0;
@@ -334,7 +397,15 @@ impl Floats {
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Pagination> {
         let regular = &items[..self.regular];
-        let mut space = Space::default();
+        // Find initial head slots before a trial cut can push the
+        // citation into a later column and occupy the slot itself.
+        let mut space = Space {
+            initial_groups: self.queue.iter().any(|entry| {
+                entry.position == FloatPosition::Top
+                    && matches!(&items[entry.item].content, Content::Display(d) if d.columns > 1)
+            }),
+            ..Space::default()
+        };
         let mut body = placement_with(plan, regular, &space, job)?;
         if self.queue.is_empty() && self.notes.is_empty() {
             return Ok(body);
@@ -342,7 +413,12 @@ impl Floats {
         let mut stable = false;
         for _ in 0..8 {
             let next = self.reserve(plan, items, &body, &space, job)?;
-            if next.bands == space.bands && next.frames == space.frames {
+            if next.bands == space.bands
+                && next.frames == space.frames
+                && next.deferred == space.deferred
+                && next.heads == space.heads
+                && !space.initial_groups
+            {
                 space = next;
                 stable = true;
                 break;
