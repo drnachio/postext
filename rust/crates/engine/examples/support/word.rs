@@ -22,8 +22,14 @@ pub fn edits(r: &Revision) -> Vec<Value> {
             let mut item = json!({
                 "start":e.start.utf16, "end":e.end.utf16,
                 "before":e.before, "after":e.after,
-                "kind":kind, "status":status, "chapter":e.chapter
+                "kind":kind, "status":status
             });
+            if let Some(target) = &e.resource {
+                item["resourceId"] = target.id.as_ref().into();
+                item["field"] = target.field.to_string().into();
+            } else {
+                item["chapter"] = e.chapter.as_str().into();
+            }
             if let Some(reason) = e.reason {
                 item["reason"] = reason.into();
             }

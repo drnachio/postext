@@ -1,11 +1,13 @@
 //! Only the SDK may turn Word bookmarks into edits. Output paths come
 //! from the locally opened book, never from the returned XML or its map.
+mod resources;
 mod save;
 use super::diff;
 use crate::{
     Args, Failure, Report, Result,
     input::{self, Book},
 };
+use postext::engine::ResourceTarget;
 use postext::engine::publication::word::{ChangeKind, ChangeStatus, Revision, WordDocument, WordVariant};
 use serde_json::{Value, json};
 use std::{
@@ -37,7 +39,13 @@ impl<'a> Locations<'a> {
             .collect();
         Self { lines }
     }
-    fn at(&self, id: &str, offset: usize) -> String {
+    fn at(&self, id: &str, offset: usize, resource: Option<&ResourceTarget>, v: &mut Value) -> String {
+        if let Some(t) = resource {
+            v["resourceId"] = t.id.as_ref().into();
+            v["field"] = t.field.to_string().into();
+            return format!("resource {} {}", t.id, t.field);
+        }
+        v["chapter"] = id.into();
         self.lines.get(id).map_or_else(
             || id.to_owned(),
             |(path, ends)| format!("{path}:{}", ends.partition_point(|&i| i < offset) + 1),
@@ -57,27 +65,42 @@ fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
     report.diagnostics(&result.diagnostics);
     let locations = Locations::new(book, result);
     let mut counts = [0usize; 3];
-    let edits=result.changes.iter().map(|e|{
-        let kind=match e.kind{ChangeKind::Text=>"text",ChangeKind::Tracked=>"tracked",ChangeKind::Format=>"format",ChangeKind::Paragraph=>"paragraph"};
-        let (index,status)=match e.status{ChangeStatus::Applied=>(0,"applied"),ChangeStatus::Conflict=>(1,"conflict"),ChangeStatus::Rejected=>(2,"rejected")};
-        counts[index]+=1;
-        let at=locations.at(&e.chapter,e.start.utf16);
-        let mut v=json!({"at":at,"chapter":e.chapter,"kind":kind,"status":status,"start":e.start.utf16,"end":e.end.utf16,"before":e.before,"after":e.after});
-        if let Some(reason)=e.reason{v["reason"]=reason.into();}
-        if !quiet{
-            let reason=e.reason.map_or_else(String::new,|s|format!(" ({s})"));
-            eprintln!("{status} {at} {kind}  {:?} → {:?}{reason}",e.before,e.after);
+    let mut edits = Vec::with_capacity(result.changes.len());
+    for e in &result.changes {
+        let kind = match e.kind {
+            ChangeKind::Text => "text",
+            ChangeKind::Tracked => "tracked",
+            ChangeKind::Format => "format",
+            ChangeKind::Paragraph => "paragraph",
+        };
+        let (index, status) = match e.status {
+            ChangeStatus::Applied => (0, "applied"),
+            ChangeStatus::Conflict => (1, "conflict"),
+            ChangeStatus::Rejected => (2, "rejected"),
+        };
+        counts[index] += 1;
+        let mut v = json!({"kind":kind,"status":status,"start":e.start.utf16,"end":e.end.utf16,
+            "before":e.before,"after":e.after});
+        let at = locations.at(&e.chapter, e.start.utf16, e.resource.as_ref(), &mut v);
+        v["at"] = at.as_str().into();
+        if let Some(reason) = e.reason {
+            v["reason"] = reason.into();
         }
-        v
-    }).collect();
+        if !quiet {
+            let reason = e.reason.map_or_else(String::new, |s| format!(" ({s})"));
+            eprintln!("{status} {at} {kind}  {:?} → {:?}{reason}", e.before, e.after);
+        }
+        edits.push(v);
+    }
     report.data["edits"] = Value::Array(edits);
     report.data["comments"] = Value::Array(
         result
             .comments
             .iter()
             .map(|c| {
-                let at = locations.at(&c.chapter, c.start.utf16);
-                let mut v = json!({"at":at,"chapter":c.chapter,"start":c.start.utf16,"end":c.end.utf16,"text":c.text});
+                let mut v = json!({"start":c.start.utf16,"end":c.end.utf16,"text":c.text});
+                let at = locations.at(&c.chapter, c.start.utf16, c.resource.as_ref(), &mut v);
+                v["at"] = at.as_str().into();
                 if let Some(author) = &c.author {
                     v["author"] = author.as_str().into();
                 }
@@ -149,11 +172,17 @@ pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Re
     let mut project = args.clone();
     project.command = "docx".into();
     project.inputs.remove(0);
-    let (book, archive) = input::open_original(&project)?;
+    let (book, archive) = input::open_original(&project, Some(report))?;
     report.time("book", start);
     let start = Instant::now();
     let result = word.apply(&book.doc)?;
-    let changes = updates(&book, &result)?;
+    let mut changes = updates(&book, &result)?;
+    if let Some(item) = resources::plan(args, &book, &result)? {
+        if changes.iter().any(|change| change.name == item.name) {
+            return Err(Failure::new("Resource catalog aliases a chapter"));
+        }
+        changes.push(item);
+    }
     let quiet = args.flag("quiet") || args.flag("json");
     describe(&book, &result, report, quiet);
     report.data["files"] = Value::Array(changes.iter().map(|change| json!(change.name)).collect());

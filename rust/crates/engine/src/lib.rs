@@ -45,8 +45,8 @@ pub use paint::{Brush, Command, DisplayList, GlyphCache, Group, Letters, Owner, 
 pub use paragraph::{Chip, Composer, Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
-    CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,
-    picture_path,
+    CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceField, ResourceProvider,
+    ResourceTarget, merge_config, picture_path,
 };
 #[cfg(feature = "publication")]
 pub use publication::{Companion, ExportOptions, Format, Manuscript, Metadata, Publication};

@@ -8,7 +8,7 @@ use super::{
     diff::{self, Hunk},
     invalid, utf16,
 };
-use crate::Source;
+use crate::{ResourceTarget, Source};
 use std::ops::Range;
 
 fn translated(local: &[Hunk], r: &Range<usize>) -> Option<Range<usize>> {
@@ -57,6 +57,7 @@ impl Inputs<'_> {
         let (start, end) = bounds(exported, &at)?;
         let mut change = Change {
             chapter: id.into(),
+            resource: None,
             start,
             end,
             before,
@@ -87,19 +88,26 @@ impl Inputs<'_> {
         Ok(Some(change))
     }
 }
+pub(super) enum Address<'a> {
+    Chapter(&'a Document, Option<usize>),
+    Resource(&'a ResourceTarget, Option<&'a Source>),
+}
+
 pub(super) fn place(
-    current: &Document,
-    index: Option<usize>,
+    address: Address<'_>,
     base: &Base<'_>,
     plans: Plans,
     review: &Review,
     result: &mut Revision,
     cancel: &CancellationToken,
-) -> Result<()> {
+) -> Result<Option<Source>> {
     if plans.edits.is_empty() && plans.comments.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
-    let live = index.and_then(|i| current.chapter(i)).map(|c| &c.source);
+    let (index, resource, live) = match address {
+        Address::Chapter(current, index) => (index, None, index.and_then(|i| current.chapter(i)).map(|c| &c.source)),
+        Address::Resource(target, live) => (None, Some(target), live),
+    };
     let original = plans.original;
     let text = live.map(Source::text);
     let changed = text.as_deref().filter(|s| *s != base.text).map(|s| s.encode_utf16().collect::<Vec<_>>());
@@ -120,17 +128,18 @@ pub(super) fn place(
     let mut order = vec![];
     for edit in plans.edits {
         cancel.check()?;
-        if let Some(change) = inputs.place(edit, base.id, source)? {
+        if let Some(mut change) = inputs.place(edit, base.id, source)? {
+            change.resource = resource.cloned();
             if change.status == ChangeStatus::Applied {
                 order.push(result.changes.len());
             }
             result.changes.push(change);
         }
     }
-    let Some(index) = index else {
-        return Ok(());
+    let Some(source) = live else {
+        return Ok(None);
     };
-    if let Some(source) = live {
+    {
         for (id, range) in plans.comments {
             cancel.check()?;
             let Some((author, text)) = review.comments.get(&id) else {
@@ -143,6 +152,7 @@ pub(super) fn place(
             let (start, end) = bounds(source, &pos)?;
             result.comments.push(Comment {
                 chapter: base.id.into(),
+                resource: resource.cloned(),
                 start,
                 end,
                 author: author.clone(),
@@ -155,6 +165,7 @@ pub(super) fn place(
         (e.start.utf8, e.end.utf8, i)
     });
     let mut floor = usize::MAX;
+    let mut edited: Option<Source> = None;
     for i in order.into_iter().rev() {
         cancel.check()?;
         let change = &mut result.changes[i];
@@ -164,10 +175,14 @@ pub(super) fn place(
             continue;
         }
         let bytes = change.start.utf8..change.end.utf8;
-        result.document = result.document.replace(index, bytes, &change.after)?;
+        if let Some(index) = index {
+            result.document = result.document.replace(index, bytes, &change.after)?;
+        } else {
+            edited = Some(edited.as_ref().unwrap_or(source).replace(bytes, &change.after)?);
+        }
         floor = change.start.utf8;
     }
-    Ok(())
+    Ok(edited)
 }
 #[cfg(test)]
 mod tests {

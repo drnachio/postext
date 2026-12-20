@@ -12,6 +12,8 @@ mod migrate;
 mod pictures;
 pub(crate) use pictures::decode_url;
 pub use pictures::picture_path;
+mod resource_text;
+pub use resource_text::{ResourceField, ResourceTarget};
 mod revision;
 mod signals;
 
@@ -169,6 +171,7 @@ impl OpenOptions {
             files,
             limits: self.limits,
             diagnostics,
+            manifest_modified: false,
             synthetic: false,
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
@@ -263,6 +266,7 @@ struct Project {
     limits: Limits,
     diagnostics: Vec<Diagnostic>,
     synthetic: bool,
+    manifest_modified: bool,
     styles: OnceLock<Arc<crate::Styles>>,
     project_fonts: OnceLock<crate::FontLibrary>,
 }
@@ -344,6 +348,7 @@ impl Document {
             files: Arc::new(Files::new(Arc::new(provider), limits)),
             diagnostics: vec![],
             limits,
+            manifest_modified: false,
             synthetic: true,
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
@@ -373,7 +378,8 @@ impl Document {
     pub fn metadata(&self) -> &Value {
         &self.project.meta
     }
-    /// Unmodified preset, including the other editions and unrecognized fields.
+    /// Current preset, including resource wording edits, other editions
+    /// and unrecognized fields. [Document::file] retains the original bytes.
     pub fn manifest(&self) -> &Value {
         &self.project.manifest
     }
@@ -500,8 +506,12 @@ impl Document {
     /// Use [Document::file] instead to fetch individual original assets lazily.
     pub fn files(&self) -> Result<BTreeMap<String, Arc<[u8]>>> {
         let mut files = self.project.files.collect()?;
-        if self.project.synthetic {
-            files.insert("preset.json".into(), self.manifest().to_string().into_bytes().into());
+        if self.project.synthetic || self.project.manifest_modified {
+            let bytes = self.manifest().to_string().into_bytes();
+            if bytes.len() > self.project.limits.manifest_bytes {
+                return Err(Error::Limit("manifest size"));
+            }
+            files.insert("preset.json".into(), bytes.into());
         }
         let mut seen = BTreeSet::new();
         for chapter in self.chapters().chain(self.project.retained.iter()) {

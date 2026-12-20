@@ -2107,3 +2107,19 @@ The first run included 27 cases. Both 1.x hosts agreed on all 27 and
 Rust differed in all 27. The loose control names a missing file inside
 its resource folder. Keep that case and add three more with correct
 relative paths. Do not repair the original input in place.
+
+### Returned Word resource edits with native merging
+
+Repeat the same protocol after ADR 050. The three hosts now agree on all
+30 cases. The native process wall was 3.734 / 4.345 / 5.285 ms and its
+edit stage 0.113 / 0.130 / 0.149 ms. The latter includes real placement
+and application, unlike the initial Rust control. The historical corpus
+reader and the Markdown review check were also active. Treat these
+numbers as process costs under contention. They do not predict a
+keystroke latency, and they exclude the time a user spends editing in Word.
+
+Raw [WASM](baseline/word-resource-wasm.json), [Node addon](baseline/word-resource-native.json),
+[initial Rust](baseline/word-resource-rust.json) and
+[updated Rust](baseline/word-resource-complete.json) samples store pairs
+of wall time and internal time in milliseconds. Use only the 101-sample
+series for the percentiles. The single controls include loader warmup.

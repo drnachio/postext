@@ -33,7 +33,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .comments
             .iter()
             .map(|c| {
-                let mut item = json!({"start":c.start.utf16,"end":c.end.utf16,"chapter":c.chapter,"text":c.text});
+                let mut item = json!({"start":c.start.utf16,"end":c.end.utf16,"text":c.text});
+                if let Some(target) = &c.resource {
+                    item["resourceId"] = target.id.as_ref().into();
+                    item["field"] = target.field.to_string().into();
+                } else {
+                    item["chapter"] = c.chapter.as_str().into();
+                }
                 if let Some(author) = &c.author {
                     item["author"] = author.as_str().into();
                 }

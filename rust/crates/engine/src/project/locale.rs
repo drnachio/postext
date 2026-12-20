@@ -93,6 +93,7 @@ pub(super) struct Edition<'a> {
     pub config_tag: String,
     pub chapters: &'a Value,
     pub wording: &'a Value,
+    pub wording_key: Option<&'a str>,
 }
 
 pub(super) fn edition<'a>(manifest: &'a Value, request: Option<&str>) -> Edition<'a> {
@@ -118,24 +119,23 @@ pub(super) fn edition<'a>(manifest: &'a Value, request: Option<&str>) -> Edition
         .or_else(|| manifest["config"]["locale"].as_str())
         .or_else(|| manifest["config"]["bodyText"]["hyphenation"]["locale"].as_str())
         .unwrap_or(request);
-    let wording = localized
-        .and_then(|map| {
-            let (found, rank) = best(map.keys().map(String::as_str), tag)?;
-            if rank < 5 && home.is_some_and(|h| score(h, tag) == 5) {
-                return None;
-            }
-            if rank == 1
-                && matches!(
-                    parts(&normalized(tag)).language,
-                    "zh" | "sr" | "uz" | "pa" | "az" | "bs" | "mn" | "ks" | "sd" | "ku"
-                )
-            {
-                return None;
-            }
-            map.get(found)
-        })
-        .unwrap_or(&Value::Null);
-    Edition { tag: tag.to_owned(), config_tag: config_tag.to_owned(), chapters, wording }
+    let wording_key = localized.and_then(|map| {
+        let (found, rank) = best(map.keys().map(String::as_str), tag)?;
+        if rank < 5 && home.is_some_and(|h| score(h, tag) == 5) {
+            return None;
+        }
+        if rank == 1
+            && matches!(
+                parts(&normalized(tag)).language,
+                "zh" | "sr" | "uz" | "pa" | "az" | "bs" | "mn" | "ks" | "sd" | "ku"
+            )
+        {
+            return None;
+        }
+        Some(found)
+    });
+    let wording = wording_key.and_then(|key| localized?.get(key)).unwrap_or(&Value::Null);
+    Edition { tag: tag.to_owned(), config_tag: config_tag.to_owned(), chapters, wording, wording_key }
 }
 
 pub(crate) fn label_key(locale: &str) -> String {

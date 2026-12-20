@@ -127,11 +127,11 @@ pub fn engine(args: &Args) -> Result<Engine> {
 }
 
 pub fn open(args: &Args) -> Result<Book> {
-    Ok(open_original(args)?.0)
+    Ok(open_original(args, None)?.0)
 }
 
 /// Retain the exact source archive for an optimistic in-place review.
-pub fn open_original(args: &Args) -> Result<(Book, Option<Arc<[u8]>>)> {
+pub fn open_original(args: &Args, review: Option<&mut crate::Report>) -> Result<(Book, Option<Arc<[u8]>>)> {
     let options = OpenOptions { locale: args.get("locale").map(str::to_string), ..OpenOptions::default() };
     let pack = args.command == "pack";
     let unpack = args.command == "unpack";
@@ -173,7 +173,7 @@ pub fn open_original(args: &Args) -> Result<(Book, Option<Arc<[u8]>>)> {
             ("folder", options.from_directory(first)?)
         }
     } else {
-        ("markdown", loose::build(args, &options, cached, &mut sources)?)
+        ("markdown", loose::build(args, &options, cached, &mut sources, review)?)
     };
     // The Word command measures offsets after consuming a UTF-8 BOM.
     // Keep the original file bytes available for save and dry-run diffs.

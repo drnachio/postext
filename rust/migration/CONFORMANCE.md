@@ -1961,3 +1961,34 @@ Enclosed book paths, unused translations and binary attachments survive.
 These controls cover Markdown review with a valid map. They do not prove
 reconstruction after loss of the map, review of every resource field,
 or real application behavior in all versions of Word or Google Docs.
+
+### Review of resource fields
+
+Run [the resource controls](BENCHMARKS.md#returned-word-resource-edits-before-native-merging).
+All 30 comparisons now agree across the legacy WASM and addon commands
+and the native Rust command. Check exit status, individual edits, origins,
+reasons, old and new values, warnings, diff, file set and bytes after saving,
+then repeat against the saved project. Compare Markdown, manifest and
+resources.json separately. Preserve the BOM, indentation and trailing
+newline of JSON edited through the command. An untouched attachment
+must survive in a nested project. No loose edit derives a disk path from
+a Word relationship.
+
+* The normal correction applies five edits from four visible Word runs.
+  A second dry run proposes none.
+* In the concurrent prefix case the first command keeps “In Autumn”
+  after applying “Winter” → “Autumn”. All three hosts report a conflict
+  on the **second** dry run for cell 1,0 (`changed-since-export`, exit 3).
+  This existing behavior remains visible across all three Word designs.
+* Missing assets and missing fields have separate fixtures. A missing
+  target must never turn into a new table row or a change to the chapter.
+* Edition tests include a shared resource, inherited and local tables,
+  alternate wording and a language without a pre-existing override. The
+  Rust document API creates a layer for that last translation even if
+  the command reference would have modified a shared value. A book with
+  no stated home and an explicitly selected language does not grant that
+  language ownership of the shared value.
+
+This comparison covers returned text in known fields. It does not certify
+stale maps, reconstructed labels, unknown cell payloads or arbitrary
+changes to the structure of a Word table.

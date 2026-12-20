@@ -362,3 +362,95 @@ fn expand_bundle_media_without_rewriting_original_metadata() -> Result<()> {
     assert_eq!(doc.file("preset.json")?, saved);
     Ok(())
 }
+
+#[test]
+fn resource_sources_preserve_locale_ownership_and_cell_properties() -> Result<()> {
+    use postext_engine::{ResourceField as Field, ResourceTarget as Target};
+    let manifest = json!({
+        "version":1,"id":"a","name":"Book","locale":"en","configVersion":29,
+        "markdown":{"en":"en.md","es":"es.md","pt":"pt.md"},
+        "localized":{"en":{"name":"Sample","resources":[{"id":"a","note":"Own note"}]},
+            "es":{"resources":[{"id":"a","caption":"Título","displayName":"visible"}]}},
+        "resources":[{"typeId":"table","id":"a","kind":"table","caption":"Shared","note":"Shared note",
+            "table":{"model":{"rows":[[{"content":"🐦 **Azul**","span":2},{"content":123}]]},"extension":7}}],
+        "x-extra":{"preserve":true}
+    });
+    let content = Arc::new(files(manifest, &[("en.md", "English"), ("es.md", "Español"), ("pt.md", "Livro")]));
+    let selected =
+        |tag: &str| OpenOptions { locale: Some(tag.into()), ..Default::default() }.from_provider(content.clone());
+    let original = selected("es")?;
+    let at = Target::new("a", Field::Cell { row: 0, column: 0 });
+    let title = Target::new("a", Field::Caption);
+    let note = Target::new("a", Field::Note);
+    let alt = Target::new("a", Field::Alt);
+    assert_eq!(title.text(&original), Some("Título"));
+    assert_eq!(alt.text(&original), Some(""));
+    assert_eq!(at.field.to_string(), "cell:0:0");
+    assert_eq!(at.text(&original), Some("🐦 **Azul**"));
+    assert_eq!(Target::new("a", Field::Cell { row: 0, column: 1 }).text(&original), None);
+    assert!(matches!(original.replace_resource(&at, 1..2, ""), Err(Error::InvalidPosition)));
+    assert!(original.with_resource_texts([(&at, "a"), (&at, "b")]).is_err());
+    let first = original.replace_resource(&at, 7..11, "Verde")?;
+    let edited = first.with_resource_texts([(&note, "Nota"), (&title, "Título"), (&alt, "Vencejo")])?;
+    assert_eq!(edited.revision(), original.revision() + 2);
+    assert_eq!(edited.replace_resource(&at, 0..0, "")?.revision(), edited.revision());
+    assert_eq!(at.text(&edited), Some("🐦 **Verde**"));
+    assert_eq!(note.text(&original), Some("Shared note"));
+    assert_eq!(at.text(&original), Some("🐦 **Azul**"));
+    let local = &edited.manifest()["localized"]["es"]["resources"][0];
+    assert_eq!(local["altText"], "Vencejo");
+    assert_eq!(local["displayName"], "visible");
+    assert_eq!(local["table"]["model"]["rows"][0][0]["span"], 2);
+    assert_eq!(local["table"]["extension"], 7);
+    assert_eq!(edited.manifest()["resources"], original.manifest()["resources"]);
+    assert_eq!(edited.file("preset.json")?, original.file("preset.json")?);
+    let archive: Arc<[u8]> = edited.to_bundle()?.into();
+    let reopen = |tag: &str| OpenOptions { locale: Some(tag.into()), ..Default::default() }.open(archive.clone());
+    assert_eq!(reopen("es")?.manifest(), edited.manifest());
+    let home = reopen("en")?.with_resource_texts([(&note, "Home"), (&title, "Birds")])?;
+    assert_eq!(home.manifest()["resources"][0]["caption"], "Birds");
+    assert_eq!(home.manifest()["resources"][0]["note"], "Shared note");
+    assert_eq!(home.manifest()["localized"]["en"]["resources"][0]["note"], "Home");
+    assert_eq!(at.text(&home), Some("🐦 **Azul**"));
+    let new_layer = selected("pt")?.with_resource_texts([(&title, "Ave")])?;
+    assert_eq!(new_layer.manifest()["localized"]["pt"]["resources"][0]["caption"], "Ave");
+    assert_eq!(new_layer.manifest()["resources"][0]["caption"], "Shared");
+    assert_eq!(new_layer.manifest()["x-extra"]["preserve"], true);
+    Ok(())
+}
+
+#[test]
+fn ambiguous_resource_sources_reject_batches_without_changing_the_project() -> Result<()> {
+    use postext_engine::{ResourceField as Field, ResourceTarget as Target};
+    let doc = read(
+        json!({"version":1,"name":"A","id":"a","markdown":"a.md","resources":[
+        {"id":"a","typeId":"table"},{"id":"a","typeId":"figure"},{"id":"b","typeId":"figure"}]}),
+        "",
+    )?;
+    let b = Target::new("b", Field::Caption);
+    for id in ["a", "a-2", "absent"] {
+        assert!(doc.with_resource_texts([(&b, "first"), (&Target::new(id, Field::Note), "next")]).is_err());
+        assert_eq!(b.text(&doc), Some(""));
+    }
+    Ok(())
+}
+
+#[test]
+fn an_implicit_home_does_not_absorb_a_selected_override() -> Result<()> {
+    use postext_engine::{ResourceField, ResourceTarget};
+    let caption = ResourceTarget::new("fig", ResourceField::Caption);
+    let mut manifest = json!({"version":1,"id":"a","name":"A","markdown":"a.md",
+        "resources":[{"id":"fig","typeId":"figure","caption":"Shared"}]});
+    let shared = read(manifest.clone(), "")?.with_resource_texts([(&caption, "Updated")])?;
+    assert_eq!(shared.manifest()["resources"][0]["caption"], "Updated");
+    assert!(shared.manifest().get("localized").is_none());
+    manifest["localized"] = json!({"en":{"name":"English"},"it":{"name":"Italiano"}});
+    let local = read(manifest, "")?.with_resource_texts([(&caption, "Updated")])?;
+    assert_eq!(local.manifest()["resources"][0]["caption"], "Shared");
+    assert_eq!(local.manifest()["localized"]["en"]["resources"][0]["caption"], "Updated");
+    assert_eq!(
+        caption.text(&OpenOptions { locale: Some("it".into()), ..Default::default() }.open(local.to_bundle()?.into())?),
+        Some("Shared")
+    );
+    Ok(())
+}

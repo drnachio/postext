@@ -6,9 +6,10 @@ mod equation;
 mod fragment;
 mod marks;
 mod merge;
+mod resources;
 
 use super::{CancellationToken, Diagnostic, Document, Index, Record, Result, Value, WordDocument, invalid, map};
-use crate::Offset;
+use crate::{Offset, ResourceTarget};
 use std::collections::BTreeSet;
 use std::ops::Range;
 
@@ -49,8 +50,10 @@ pub enum ChangeStatus {
 /// coordinates from the export-time snapshot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
-    /// Stable filename, even if the chapter is no longer present.
+    /// Stable chapter filename. Empty for a resource field.
     pub chapter: String,
+    /// When present, both offsets are within this resource field.
+    pub resource: Option<ResourceTarget>,
     /// Inclusive UTF-8 and UTF-16 boundary.
     pub start: Offset,
     /// Exclusive UTF-8 and UTF-16 boundary.
@@ -69,8 +72,10 @@ pub struct Change {
 /// A review annotation placed on the supplied book before applying edits.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Comment {
-    /// Chapter filename.
+    /// Chapter filename. Empty for a resource field.
     pub chapter: String,
+    /// When present, both offsets are within this resource field.
+    pub resource: Option<ResourceTarget>,
     /// Inclusive boundary.
     pub start: Offset,
     /// Exclusive boundary.
@@ -143,6 +148,7 @@ impl WordDocument {
             ));
         }
         let mut bases = chapters(source)?;
+        let mut fields = resources::Fields::default();
         let mut ids = BTreeSet::new();
         let mut missing = 0;
         // LibreOffice may rename the only bookmark in a note. A copy
@@ -187,12 +193,7 @@ impl WordDocument {
                     }
                 }
                 Some("resource") => {
-                    if !fragment::unchanged(string(&f["text"])?, &record.text, variant == WordVariant::Facsimile) {
-                        result.diagnostics.push(Diagnostic::warning(
-                            "docxResourceReview",
-                            format!("Resource edit in fragment {id} needs manual review"),
-                        ));
-                    }
+                    fields.collect(source, f, record, variant, &mut result.diagnostics)?;
                 }
                 _ => return Err(invalid("unknown review target")),
             }
@@ -214,8 +215,9 @@ impl WordDocument {
             let index = current_ids.get(chapter.id).copied();
             let plans = fragment::plan(&chapter, variant, cancel, &mut result.diagnostics)?;
             result.recovered_code_ranges += plans.recovered;
-            merge::place(current, index, &chapter, plans, &self.review, &mut result, cancel)?;
+            merge::place(merge::Address::Chapter(current, index), &chapter, plans, &self.review, &mut result, cancel)?;
         }
+        fields.apply(current, &self.review, &mut result, cancel)?;
         if result.comments.len() < self.review.comments.len() {
             result
                 .diagnostics

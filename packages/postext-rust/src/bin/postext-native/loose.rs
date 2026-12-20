@@ -113,7 +113,7 @@ impl Project {
         self.resources.push(spec);
         Ok(())
     }
-    fn collect(&mut self, dir: &str) -> Result<()> {
+    fn collect(&mut self, dir: &str, mut review: Option<&mut crate::Report>) -> Result<()> {
         let tree = input::tree(Path::new(dir), false)?;
         for (name, path) in &tree {
             let data = input::bytes(path, self.remaining.min(Limits::default().file_bytes))?;
@@ -123,8 +123,17 @@ impl Project {
             if specs.len() > Limits::default().manifest_bytes {
                 return Err(Failure::new("Resources manifest too large"));
             }
-            let specs: Vec<Value> = serde_json::from_slice(specs)?;
+            let specs: Vec<Value> = serde_json::from_slice(specs.strip_prefix(b"\xef\xbb\xbf").unwrap_or(specs))?;
             for spec in specs {
+                if let Some(report) = review.as_deref_mut()
+                    && let (Some(name), Some(id)) = (spec["file"].as_str(), spec["id"].as_str())
+                    && !self.files.contains_key(&format!("resources/{name}"))
+                {
+                    report.warn(
+                        json!({"kind":"bundle","severity":"warning","message":format!("{id}: missing file, skipped")}),
+                    );
+                    continue;
+                }
                 self.resource(spec)?;
             }
         } else {
@@ -228,6 +237,7 @@ pub fn build(
     options: &OpenOptions,
     cached: Option<Arc<[u8]>>,
     sources: &mut Vec<String>,
+    review: Option<&mut crate::Report>,
 ) -> Result<Document> {
     let config = settings::read(args)?;
     let locale = args.get("locale").or_else(|| config["locale"].as_str()).unwrap_or("en");
@@ -237,7 +247,7 @@ pub fn build(
     let mut project =
         Project { files: Files::new(), remaining: options.limits.total_bytes, resources: vec![], ids: BTreeSet::new() };
     if let Some(path) = args.get("resources") {
-        project.collect(path)?;
+        project.collect(path, review)?;
     }
     let mut chapters = Vec::new();
     let mut parser = Parser::new();

@@ -141,6 +141,13 @@ atomic. Separate chapter files do not form one filesystem transaction.
 Exit 3 indicates unresolved edits and may accompany other accepted
 changes. A missing or unreadable review map fails closed.
 
+A correction in a figure caption, note, alternative or table cell is
+addressed by `resourceId` and `field` in the report. The CLI writes
+the owning resource specification, including per-language overrides.
+For loose Markdown pass `--resources DIR` with its existing
+`resources.json`. Edits to generated labels or unknown fields require
+manual review.
+
 Use `postext-native pdf book.postext --pdfa 2u --pdfua 1 -o book.pdf`
 or supply press settings with `--pdfx x4 --profile fogra39`. The latter
 also accepts a local ICC file. Set `SOURCE_DATE_EPOCH` to supply a

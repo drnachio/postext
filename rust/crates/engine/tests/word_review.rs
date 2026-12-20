@@ -330,3 +330,60 @@ fn truncated_field_cannot_hide_following_manuscript_text() {
     assert!(broken.apply(&source).is_err(), "an open field hides the end of the paragraph");
     assert!(broken.import(&ImportOptions::default()).is_ok());
 }
+
+#[test]
+fn mapped_resource_fields_merge_independently_and_survive_a_save() {
+    use postext_engine::{ResourceField as F, ResourceTarget as T};
+    let original =
+        Document::from_bundle(include_bytes!("../../../../docs/examples/open-bundle/lantern.postext")).unwrap();
+    let season = T::new("hours", F::Cell { row: 1, column: 0 });
+    let hour = T::new("hours", F::Cell { row: 1, column: 1 });
+    let caption = T::new("lantern", F::Caption);
+    let word = visible(&export(&original), |s| {
+        s.replace("Winter", "Autumn").replace("17:00", "18:15").replace("door.", "steps.")
+    });
+    let r = word.apply(&original).unwrap();
+    assert_eq!(r.changes.len(), 4);
+    assert!(
+        r.changes.iter().all(|e| e.chapter.is_empty() && e.resource.is_some() && e.status == ChangeStatus::Applied)
+    );
+    assert_eq!(r.changes[0].resource.as_ref(), Some(&caption));
+    assert_eq!(r.changes[0].start, Offset::len_of("The lantern by the "));
+    assert_eq!(r.changes[1].resource.as_ref(), Some(&season));
+    assert_eq!(season.text(&original), Some("Winter"));
+    assert_eq!(season.text(&r.document), Some("Autumn"));
+    assert_eq!(hour.text(&r.document), Some("18:15"));
+    assert_eq!(caption.text(&r.document), Some("The lantern by the steps."));
+    let reopened = Document::from_bundle(&r.document.to_bundle().unwrap()).unwrap();
+    assert_eq!(reopened.manifest(), r.document.manifest());
+    assert!(!word.apply(&reopened).unwrap().changed());
+    let competing =
+        original.with_resource_texts([(&season, "Cold"), (&caption, "🐦 The lantern by the door.")]).unwrap();
+    let r = word.apply(&competing).unwrap();
+    assert_eq!(r.changes[0].start, Offset::len_of("🐦 The lantern by the "));
+    assert_eq!(r.changes[1].status, ChangeStatus::Conflict);
+    assert_eq!(r.changes[1].reason, Some("changed-since-export"));
+    assert_eq!(season.text(&r.document), Some("Cold"));
+    assert_eq!(caption.text(&r.document), Some("🐦 The lantern by the steps."));
+    assert_eq!(hour.text(&r.document), Some("18:15"));
+}
+#[test]
+fn a_malformed_field_cannot_redirect_a_word_correction() {
+    let source =
+        Document::from_bundle(include_bytes!("../../../../docs/examples/open-bundle/lantern.postext")).unwrap();
+    let bytes = export(&source);
+    for f in [
+        |m: &mut Value| m["snapshot"]["resources"]["hours"]["id"] = json!("lantern"),
+        |m: &mut Value| {
+            let f = m["fragments"].as_array_mut().unwrap().iter_mut().find(|f| f["target"]["field"] == "cell").unwrap();
+            f["target"]["row"] = json!(-1);
+        },
+        |m: &mut Value| {
+            let f = m["fragments"].as_array_mut().unwrap().iter_mut().find(|f| f["target"]["field"] == "cell").unwrap();
+            f["target"]["field"] = json!("file");
+        },
+    ] {
+        let damaged = WordDocument::open(alter(&bytes, f)).unwrap();
+        assert!(damaged.apply(&source).is_err());
+    }
+}

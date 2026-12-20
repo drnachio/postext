@@ -1135,6 +1135,32 @@ memory and does not install fonts from an input package. Register
 trusted fonts on the engine before composing. See the [integration
 tests](tests/word_read.rs) for assets, tables, cancellation and limits.
 
+### Edit the wording of a resource
+
+A cell, a note, a caption and an alternative each have a separate source.
+The chapter owns the reference. The resource owns its wording. Text can
+include inline Markdown. Use a valid UTF-8 byte range in that field.
+Editing a translation of a shared table preserves the home edition.
+
+```rust
+use postext_engine::{Document, ResourceField, ResourceTarget, Result};
+
+fn correct(book: &Document) -> Result<Document> {
+    let target = ResourceTarget::new("hours", ResourceField::Cell { row: 1, column: 0 });
+    let Some("Winter") = target.text(book) else {
+        return Ok(book.clone());
+    };
+    book.replace_resource(&target, 0..6, "Autumn")
+}
+```
+
+Use `with_resource_texts` for several whole-field changes in one revision.
+The original book and its assets remain available. The edited book's
+`manifest()`, `files()` and `to_bundle()` include the changes. Reading
+`file("preset.json")` still returns the source bytes. This API rejects
+ambiguous IDs, duplicate updates and absent or non-text cells. Open
+a session on the new revision to recompose it.
+
 ### Review a Word return against an existing project
 
 ```rust
@@ -1161,7 +1187,10 @@ does not discard independent accepted changes. Applied ranges and
 comments refer to the current input before this batch. Conflicts and
 rejected edits use the embedded export-time chapter. Each boundary
 contains UTF-8 bytes and UTF-16 units. Use the same input to interpret
-every range in the batch.
+every range in the batch. When a change or comment has a `resource`
+target, the range addresses its field and the chapter string is empty.
+A conflict in a cell leaves independent fields editable. The resource
+snapshot must identify the author-supplied field unambiguously.
 
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
