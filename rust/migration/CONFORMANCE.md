@@ -2583,3 +2583,26 @@ not prevent a smaller page read. The cross-host suite now compares 472
 replies and 2,504,181 binary bytes in 57 sessions with no differences.
 All 36 retained and 36 repeated-request observations of document, page
 and block digests match across the four measurement paths.
+
+### IDML controls before native reading
+
+The [eight InDesign inputs](../../packages/postext-idml/src/__fixtures__)
+weigh 354,494 bytes. Their 159 parts expand to 1,834,361 bytes. The
+current reader reports no warning. The model contains 32 pages, 47
+stories, 232 top-level paragraphs, 77 indexed items and 126 styles
+(48 paragraph, 17 character, 33 object, 18 table and 10 cell).
+The automatic importer emits 96 findings, grading seven results as
+lossy and one as approximate. This existing loss must stay visible.
+
+The [reader comparison](BENCHMARKS.md#idml-reading-and-conversion-before-migration)
+freezes 12 sections per file. Compare the package manifest and bytes,
+authoring model, transforms, calculated styles, text and formatting,
+swatches, reading order, inspection and four import policies (default,
+flow, pages and review with supplied pictures). All 96 detailed files
+match exactly across the two host modes. Maps are ordered pairs, binary
+fields carry byte length and digest. The two resolver graphs use IDs
+to refer to records already inspected in full. Nonfinite numeric input
+to comparison fails. Conversion from bytes and from the retained model
+must agree without mutating that model. The pre-change package passes
+all 401 tests in 31 files. The [source corpus](../../packages/postext-idml/corpus/README.md)
+describes the InDesign generation procedure.

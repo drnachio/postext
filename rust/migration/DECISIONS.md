@@ -1495,3 +1495,39 @@ Use optional capability discovery for this additive ABI 1 extension.
 Keep small header statistics as JSON. Never route archive data through
 a JSON or base64 model. Benchmark raw admission separately from a
 successful open, random access and a full reconstruction.
+
+## 063 · Keep authoring data separate from IDML conversion policies
+
+**Accepted.** #2471 extends #2448. Follow the [IDML package
+organization](https://community.adobe.com/havfw69955/attachments/havfw69955/indesign/632652/1/idml-specification.pdf#page=20),
+the current package reader and the eight checked-in InDesign exports.
+Preserve separate units for a single IDML ZIP, a collected job with
+several documents and external assets, the parsed authoring model,
+computed styles, geometry and reading order, conversion to editable
+source, and publishing a new package. Loading one part must not imply
+a filesystem or network request. Accept bytes in memory and make
+external links and fonts caller-supplied. Keep file access, application
+automation and native InDesign comparisons outside the library.
+
+Use the existing ZIP index, bounded decompressor, checksums and writer.
+Preserve the design map's part order, resource identifiers and insertion
+order of lookup tables. Store document coordinates in points and keep
+original transforms. Keep direct properties and their XML content
+separate from computed values so based-on and nested styles can be
+edited or inspected again. An XML part must retain the prolog, ACE
+instructions, significant whitespace and literal unknown references
+without resolving external entities. Bound depth, elements, expanded
+bytes and referenced parts independently. Never follow a parent,
+absolute, drive or NUL-containing reference. Recoverable missing parts
+produce named warnings. Fatal input, caller limits and cancellation
+remain separate errors.
+
+Keep the implementation with the publication code. Reuse its quick-xml
+reader where event-level recovery is needed. Use the already locked
+indexmap and serde crates for ordered typed records and explicit exchange
+projections. Enable those only with publication. Query the native model
+directly. Keep serialization and hashing outside measured parsing and
+outside the layout pipeline. Round trips in either direction must test
+story content, style inheritance, placement, reading order, authoring
+features and import findings as well as file integrity. A successful
+parse does not certify a lossless conversion.

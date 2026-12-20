@@ -3123,3 +3123,47 @@ delivery used 495,561 allocation calls and 219,712,753 bytes. The next
 request used a single allocation of exactly the response size. These
 savings apply only when the caller asks again for the same immutable
 document. Page and block requests still encode independent values.
+
+### IDML reading and conversion before migration
+
+At fdf2e743d the TypeScript package coordinates both modes, uses fflate
+for the parts and its own XML reader. The configured Postext accelerator
+does not make the reader native. Build `postext`, its kernel add-on
+and `postext-idml`. Run from the repository root with a new destination
+for each profile. The [fixture driver](idml/host.mjs) writes detailed
+projections locally, and emits digests and raw timings on stdout.
+
+```sh
+mkdir "$controls"
+for mode in wasm native; do
+  POSTEXT_ENGINE="$mode" POSTEXT_THREADS=1 node --max-old-space-size=8192 \
+    rust/migration/idml/host.mjs "$controls/$mode" > "$controls/read-$mode.json"
+done
+diff -qr "$controls/wasm" "$controls/native"
+```
+
+Measurements use the reference M4 and Node 24.22.1. Each of the eight
+cases has 101 samples per operation, including the first. For a concise
+corpus comparison sum equal sample indexes across cases for each
+operation, sort the 101 totals and select indexes 50, 95 and 99 (ms).
+These are aggregate samples over sequential per-case measurements,
+not an interleaved file batch. Loading files, recording fields and
+digest comparisons are external to these timers. Operations overlap
+in scope, so their times should not be added.
+
+| Operation | [WASM host](baseline/idml/read-wasm.json) p50 / p95 / p99 | [N-API host](baseline/idml/read-native.json) p50 / p95 / p99 |
+| --- | --- | --- |
+| Open package, including host eager XML inflation | 4.455 / 5.748 / 8.377 | 4.324 / 5.194 / 6.006 |
+| Read complete authoring model | 16.214 / 17.343 / 18.960 | 15.969 / 16.869 / 19.299 |
+| Locate items, transforms and content boxes | 0.293 / 0.497 / 0.719 | 0.293 / 0.379 / 0.711 |
+| Resolve all named styles | 0.053 / 0.064 / 0.083 | 0.053 / 0.064 / 0.085 |
+| Format top-level paragraphs and runs | 6.839 / 7.357 / 8.363 | 6.949 / 7.437 / 7.667 |
+| Resolve swatches, full and 50% | 0.070 / 0.108 / 0.133 | 0.071 / 0.108 / 0.133 |
+| Establish reading order | 0.177 / 0.218 / 0.302 | 0.184 / 0.295 / 0.447 |
+| Inspect document | 0.651 / 0.797 / 0.983 | 0.635 / 0.791 / 0.964 |
+| Convert retained model to book | 9.808 / 11.190 / 15.247 | 10.310 / 13.102 / 16.164 |
+| Import directly from bytes | 37.914 / 39.426 / 40.476 | 37.920 / 40.528 / 42.349 |
+
+Imports of the two modules took 94.566 and 94.871 ms respectively.
+Process peak RSS including verification was 439,152 and 505,152 KiB.
+The JS API does not expose a count or volume of allocator requests.
