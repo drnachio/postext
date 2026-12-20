@@ -135,6 +135,93 @@ fn bench(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
         json!({"last":last,"query":query,"work":work,"first":first,"timings":time.samples,"allocations":time.requests,"bytes":time.bytes}),
     )
 }
+// This path measures edits independently of the cold build sample.
+// Keep only one previous snapshot. Check both kinds of change against
+// separate complete publications outside the timed sections.
+fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<Value> {
+    use std::time::Instant;
+    let sample = req["markdown"].as_str().unwrap();
+    let mut text = String::new();
+    let mut offset = 0;
+    let index = pages / 2 - 1;
+    let word = "El dinero";
+    for i in 0..pages {
+        let part = sample.replacen("Retos del planeta", &format!("Tema {}", i + 1), 1);
+        if i > 0 {
+            text.push('\n');
+        }
+        if i == index {
+            offset = text.len() + part.find("El dinero nos deja").unwrap();
+        }
+        text.push_str(&part);
+    }
+    let mut rec = timings::Recorder::default();
+    let doc = rec.time("open", || open(req, &text))?;
+    let mut session = rec.time("session", || engine.session(doc))?;
+    let mut provisional = None;
+    let mut current = rec.time("compose", || {
+        let start = Instant::now();
+        session.compose_with(&CancellationToken::new(), |event| {
+            if event.page.is_some() && provisional.is_none() {
+                provisional = Some(start.elapsed().as_secs_f64() * 1000.)
+            }
+        })
+    })?;
+    assert_eq!(current.page_count(), pages);
+    assert!(current.statistics().converged);
+    assert!(current.pages().all(|p| p.composed.as_ref().is_some_and(|s| s.frames.len() == 8)));
+    if std::env::args().any(|a| a == "--resident") {
+        println!("@resident");
+        std::io::Write::flush(&mut io::stdout()).unwrap();
+        let mut reply = String::new();
+        io::stdin().read_line(&mut reply).unwrap();
+        assert_eq!(reply.trim(), "ok");
+    }
+    let layout = json!({"milliseconds":rec.samples,"allocations":rec.requests,"bytes":rec.bytes,"first":provisional});
+    let mut cases = Vec::new();
+    for (name, changed) in
+        [("local", "La moneda"), ("growth", "El dinero, que tanto cuesta ganar con el trabajo de cada día,")]
+    {
+        let mut time = timings::Recorder::default();
+        let mut work = vec![];
+        for i in 0..rounds + 5 {
+            if i == 5 {
+                time = timings::Recorder::default()
+            }
+            let (before, after) = if i % 2 == 0 { (word, changed) } else { (changed, word) };
+            let edit = Edit::new(&current, 0, offset..offset + before.len(), after);
+            let update = time.time("edit", || session.edit(edit))?;
+            assert_eq!(update.damage.len(), 1);
+            assert_eq!(update.damage[0].page, index);
+            current = update.snapshot;
+            let stats = current.statistics();
+            if i >= 5 {
+                work.push(json!([
+                    format!("{:?}", update.reflow),
+                    stats.parsed_blocks,
+                    stats.measured,
+                    stats.reused_paragraphs,
+                    stats.composed_pages,
+                    stats.reused_pages
+                ]));
+            }
+            if i == 0 || i == rounds + 4 {
+                let fresh = engine.compose(current.document())?;
+                assert_eq!(fresh.page_count(), pages);
+                assert!(current.pages().eq(fresh.pages()), "stale page after {name}");
+                assert_eq!(current.diagnostics(), fresh.diagnostics());
+                for at in [0, index, pages - 1] {
+                    for frame in ["dinero", "gasto", "ahorro"] {
+                        assert_eq!(current.frame_source(at, frame), fresh.frame_source(at, frame));
+                    }
+                }
+            }
+        }
+        cases.push(json!({"case":name,"timings":time.samples["edit"],"allocations":time.requests["edit"],
+                         "bytes":time.bytes["edit"],"work":work}));
+    }
+    Ok(json!({"pages":pages,"page":index,"sourceBytes":text.len(),"initial":layout,"edits":cases}))
+}
 fn main() -> Result<()> {
     let mut fonts = support::fonts()?;
     // Separate diagnostic run for the very same inputs, binding every
@@ -153,6 +240,16 @@ fn main() -> Result<()> {
     let engine = Engine::with_fonts(fonts);
     let measure = std::env::args().any(|a| a == "--time");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
+    if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
+        let size = number.parse::<usize>().unwrap();
+        assert!((2..=5000).contains(&size));
+        let mut text = String::new();
+        io::stdin().read_line(&mut text).unwrap();
+        let req = serde_json::from_str(&text).unwrap();
+        let rounds = if count == 2 { 3 } else { count };
+        println!("{}", series(&engine, &req, size, rounds)?);
+        return Ok(());
+    }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
         if measure {

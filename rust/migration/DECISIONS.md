@@ -1791,3 +1791,28 @@ Further comparisons must count materialized frames and lines even
 when a document happens to have the expected number of pages, and
 identify every unsupported placement. A fast flowing layout of fixed
 pages is an incorrect result and cannot establish a speedup.
+
+## 074 · Reuse the layout of an isolated sheet without reinterpreting a book
+
+The first placement benchmark in 9d170474c retained nineteen page
+objects but reapplied the chapter parser and the frame planner for a
+one-paragraph change. In the 100 and 1,000 page textbook series, the
+number of blocks parsed grew from 2,300 to 23,000 for the same edit.
+
+Keep a private, immutable layout plan keyed by the original page
+opener for bounded sheets. Reuse placed labels, styles, frame
+membership, paragraph identities and intrinsic object dimensions.
+Look up reusable text through the current persistent revision. A
+second edit to a different paragraph must never restore the text
+recorded in the first version of the plan. Avoid retaining any
+reference from that plan to a snapshot or a previous document.
+
+A self-contained replacement with unchanged line metrics may keep
+the placement. An internal change of height may run the normal
+frame solver on the single sheet. Accept the new page only when
+its axes, style, text measures, fragment ownership, source order,
+continuation topology, page count and diagnostics remain valid.
+Otherwise let the publication driver determine the affected pages.
+Keep the existing cancellation and publication boundary in both paths.
+Report the extra retained memory as well as work avoided. Recheck
+both directions of each edit against a fresh build at each book size.
