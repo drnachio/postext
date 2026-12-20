@@ -2242,3 +2242,34 @@ renderer kept as SVG text. The vector comparison cannot prove their
 final appearance. The module does not claim support for arbitrary
 TeX, arbitrary macro execution or multiple tags on one expression.
 Inspect diagnostics before using an expression in a publication.
+
+### Nemeth structural controls after formula geometry
+
+The [updated run](results/braille/formulas-structural.json) uses the
+same verified reference digest as the earlier formula ledger. Only
+case 536 changed in the books. An underline on a compound expression
+now includes the expression, under indicator, line and terminator.
+This brings inspected agreement to 998/1,040 (2,274 uses) and strict
+agreement to 966/1,040 (2,166 uses). The 429 additional cases increase
+from 315 to 351 exact transcriptions. MathML, labels, unsupported
+elements and macro inventories agree on all 429.
+
+Test the additional cases with `math-structures.mjs` as the stdin source
+for `math-host.mjs` and `math_probe`, then run `math-diff.py` on those
+two outputs. It reports 13 groups of six differences across display
+mode and size. [#2463](https://github.com/drnachio/postext/issues/2463)
+tracks their disposition.
+
+| Condition | Inputs | Current distinction |
+|---|---|---|
+| A sign is absent in the host cells or cannot be represented in BRF | product, reaction, two Cyrillic examples | Preserve the expression and warn while the operator or alphabet is unresolved |
+| Modifiers | double dot, wide tilde, inverted caret | Keep the two dots and distinguish the extended mark and inverted caret |
+| Alphabet and typeform | math italic, Fraktur | Retain a per-letter English typeform or a German indicator as appropriate |
+| Unresolved structural notation | breve, overbrace, monospace | Report unsupported transcription |
+| Matrix with a single enlarged left brace | one-column system | Preserve the brace on each row pending review |
+
+The rules used for the focused fixes are in the [Nemeth Code
+2022](https://brailleauthority.org/sites/default/files/2025-01/Nemeth_2022_3.pdf),
+sections 6.2, 7.2, 15.1–2 and 15.6 and examples 19-11 and 19-34.
+See also the [BANA errata and chemistry code](https://brailleauthority.org/nemeth-code).
+The comparisons do not substitute for transcriber approval.

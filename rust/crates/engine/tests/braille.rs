@@ -152,3 +152,22 @@ fn logical_export_reports_progress_and_enforces_job_limits() {
     }
     assert!(!manuscript.export(Format::Brf).unwrap().bytes.is_empty());
 }
+
+#[test]
+fn nemeth_preserves_grouping_alphabets_and_structural_modifiers() {
+    for (source, expected) in [
+        (r"\binom{n}{k}", "(N%K)"),
+        (r"\binom{5}{3}", "(5%3)"),
+        (r"\left\langle u,v\right\rangle", "..(U, V..)"),
+        (r"\begin{bmatrix}x_1&y_1\\ x_2&y_2\end{bmatrix}", "@,(X1 Y1@,) @,(X2 Y2@,)"),
+        (r"\tilde{y}", "\"Y<@:]"),
+        (r"\ddot{\theta}", "\".?<**]"),
+        (r"\underline{\text{kg}}", "\"KG%----]"),
+        (r"\mathsf{A}", ",.;,A"),
+        (r"\mathit{x}", ".;X"),
+        (r"\mathfrak{R}", "_,R"),
+    ] {
+        let f = Formula::parse(source, false).unwrap();
+        assert_eq!(ascii(&braille::nemeth(&f).unwrap()), expected, "{source}");
+    }
+}

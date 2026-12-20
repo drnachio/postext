@@ -120,6 +120,8 @@ fn sign(c: char) -> Option<&'static str> {
         ')' => ")",
         '[' => "@(",
         ']' => "@)",
+        '⟨' => "..(",
+        '⟩' => "..)",
         '{' => ".(",
         '}' => ".)",
         '.' => ".",
@@ -236,7 +238,7 @@ impl Writer {
             i += 1;
             let single = alone(n);
             let next = children.get(i).map(alone);
-            let close = next.is_some_and(|n| matches!(n.text(), ")" | "]" | "}"));
+            let close = next.is_some_and(|n| matches!(n.text(), ")" | "]" | "}" | "⟩"));
             let unit_power =
                 single.name() == "msup" && single.children().first().is_some_and(|base| alone(base).name() == "mtext");
             let more = next.map_or(back, |next| {
@@ -367,7 +369,7 @@ impl Writer {
                 let (left, right) = match (children[0].text(), children[2].text()) {
                     ("{", "") => (".,(", ""),
                     ("(", ")") => (",(", ",)"),
-                    ("[", "]") => (",@(", ",@)"),
+                    ("[", "]") => ("@,(", "@,)"),
                     _ => return None,
                 };
                 self.table(&children[1], left, right)?;
@@ -405,14 +407,33 @@ impl Writer {
                     }
                 } else {
                     match text {
-                        "(" | "[" | "{" => self.fenced += 1,
-                        ")" | "]" | "}" => self.fenced = self.fenced.saturating_sub(1),
+                        "(" | "[" | "{" | "⟨" => self.fenced += 1,
+                        ")" | "]" | "}" | "⟩" => self.fenced = self.fenced.saturating_sub(1),
                         _ => (),
                     }
                     self.text(text)?;
                 }
             }
             "mi" | "mtext" => {
+                // Rule 6.2 distinguishes German letters from English
+                // letters in a different typeform (Rule 7.2.1).
+                if node.name() == "mi"
+                    && let Some(v @ ("-tex-mathit" | "sans-serif" | "fraktur")) = node.attribute("mathvariant")
+                {
+                    let prefix = match v {
+                        "fraktur" => "_",
+                        "sans-serif" => ",.;",
+                        _ => ".;",
+                    };
+                    for c in text.chars() {
+                        if !c.is_ascii_alphabetic() {
+                            return None;
+                        }
+                        self.out.push_str(prefix);
+                        self.text(c.encode_utf8(&mut [0; 4]))?;
+                    }
+                    return Some(());
+                }
                 if let Some(variant) = node.attribute("mathvariant") {
                     match variant {
                         "normal" => (),
@@ -453,7 +474,12 @@ impl Writer {
             "msqrt" | "mroot" => self.radical(node, false)?,
             "mfrac" => {
                 if node.attribute("linethickness") == Some("0") {
-                    return None;
+                    // The native grammar creates a barless fraction
+                    // only for a binomial inside its own parentheses.
+                    self.visit(&children[0], true)?;
+                    self.out.push('%');
+                    self.visit(&children[1], false)?;
+                    return Some(());
                 }
                 self.fractions += 1;
                 let prefix = ",".repeat(nested_fraction(node) - 1);
@@ -570,11 +596,6 @@ impl Writer {
             self.out.push(':');
             return Some(());
         }
-        if mark.name() == "mo" && mark.text() == "―" && node.name() == "munder" {
-            self.visit(base, false)?;
-            self.out.push_str("%:");
-            return Some(());
-        }
         if node.name() == "munder" && base.name() == "mover" {
             self.out.push('"');
             self.visit(base, false)?;
@@ -598,7 +619,11 @@ impl Writer {
         }
         if !matches!(node.name(), "mover" | "msup") {
             self.out.push('%');
-            if children[1].text() == "⏟" { self.out.push_str("<.)") } else { self.visit(&children[1], false)? }
+            match children[1].text() {
+                "⏟" => self.out.push_str("<.)"),
+                "―" => self.out.push_str("----"),
+                _ => self.visit(&children[1], false)?,
+            }
         }
         if !matches!(node.name(), "munder" | "msub") {
             self.out.push('<');
@@ -609,6 +634,9 @@ impl Writer {
                     "˙" => self.out.push('*'),
                     "―" => self.out.push_str("----"),
                     "¨" => self.out.push_str("**"),
+                    "~" if mark.attribute("stretchy") == Some("false") => self.out.push_str("@:"),
+                    "~" => self.out.push_str("@,:"),
+                    "ˇ" => self.out.push_str("_%"),
                     _ => self.visit(mark, false)?,
                 }
             } else {
