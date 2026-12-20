@@ -5862,3 +5862,36 @@ following `More.` paragraph took 1.5989/1.7017/1.8673
 (21559/6664022, 74 damaged pages). Both latter edits traversed the
 publication. The last change failed to remove any pages because the
 original run was already missing required separators.
+
+### Placement of module instances before the local pass (#2488)
+
+Use the [capitals procedure](#capitals-in-composed-paragraphs-2444-2474)
+with `modular` in place of `caps`. Use the same engine example with
+`--locked --no-default-features --release`. The [51 inputs](composed/modular.mjs)
+probe required and inferred names, astral characters in attribute
+values, anchors to preceding groups, room negotiation, inner rows,
+stacks, grids, repeats, clipped and continued rows, a spread and
+writing directions. The original hosts agree on [all three digests](baseline/composed/modular.sha256).
+The projector also compares module metadata, optional bounds and
+custom attribute sources. The frame, content and ink comparisons
+remain independent of the new fields.
+
+At `110742ce0` the 51 inputs open and converge. Of the 59 expected
+pages the frame comparisons cover 220 members. Only 41 rectangles
+and 183 line-break sequences match. Page counts match for 46 inputs.
+All 191 expected module records including deferred rows are absent
+from the direct projection. No complete document matches.
+
+The following **contended** M4 sample is retained to distinguish a
+failed placement from a fast correct result. Another workload was
+running, with one-minute system load averages exceeding 250. These are
+wall times including scheduler delays, unsuitable for estimating an
+interactive budget or a speedup. Five warmups and 101 samples, ms
+p50/p95/p99 and median native allocation requests/bytes. The last row
+does less work on the direct path because the second sheet is absent.
+
+| Input | [Original WASM](baseline/composed/modular-load-wasm.ndjson) | [Original Node addon](baseline/composed/modular-load-native.ndjson) | [Direct](baseline/composed/modular-load-rust.ndjson) | Allocations |
+|---|---|---|---|---|
+| grow | 1.475/65.900/100.355 | 1.708/58.433/87.178 | 0.177/0.239/0.281 | 1408/231057 |
+| nested | 2.461/79.257/105.924 | 3.272/60.361/88.634 | 0.221/13.923/48.181 | 2805/447785 |
+| turn-grid | 76.774/210.433/235.611 | 58.334/231.457/327.493 | 0.247/18.292/50.998 | 3404/535292 |

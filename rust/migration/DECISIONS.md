@@ -2487,3 +2487,37 @@ delivery. No already delivered page can be reclassified in place.
 A pending folio reset still waits for occupied content. Recheck
 preflight, reference targets, editable geometry and page removal
 against the resulting physical sequence.
+
+## 106 · Lay out a module in a local area, retaining frame identities
+
+The original hosts agree on the 51 controls in #2488. In the native
+pre-change view all 51 open, 183/220 frame line sequences match and
+41/220 rectangles match. Module expansion already resolves local
+names, stories, elements and repeated grid cells. A flattened list of
+those names is insufficient to determine row boundaries, a containing
+area, or which modules must travel together. The VDT also lacks a
+module record for a consumer to inspect independently of its frames.
+
+Use the same resolved template, frame indices, body styles, measuring
+code, group solvers and shaping caches for each instance. Cache an
+order for the steps inside instances separately from the outer order
+that keeps an entire module group together. A nested group contributes
+a run of rows to a stack or one cell to a horizontal row or grid.
+Respect gaps, exact widths, proportional growth and shrinkage and the
+start edge of the flow coordinate system. Measure once at the assigned
+width with the space left, ignoring foot-dependent members when the
+other members determine the height. Reposition at the resulting height
+for alignment, relative anchors and clipping. Bound nesting and trial
+work. Do not copy the whole template, all frame rectangles or the book
+for each instance. A layout that needs another page must either advance
+the story or diagnose an overset.
+
+Expose the module name, template, configuration path, optional box and
+custom attribute sources. The identity belongs to the source even when
+the row moves off a sheet. A continued sheet knows its remaining set.
+Recover UTF-16 offsets from the original module opener at query time so
+an edit before the module cannot leave stale absolute addresses. Keep
+the existing frame address, reading order, paint order and placement
+accessors. Do not change the PVDT v1 archive to carry a native record.
+Measure the additional storage and verify incremental reuse against a
+separate cold layout before claiming support for editing a module.

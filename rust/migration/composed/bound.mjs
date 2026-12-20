@@ -88,6 +88,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--listflow')) {
   const { run } = await import('./listflow.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--modular')) {
+  const { run } = await import('./modular.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

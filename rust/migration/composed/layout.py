@@ -65,6 +65,7 @@ def main():
     group.add_argument("--framelists", action="store_true", help="check local list styles and the placement of markers in each frame")
     group.add_argument("--tasks", action="store_true", help="check authored and drawn task markers inside and outside named frames")
     group.add_argument("--listflow", action="store_true", help="check list styles and box labels at a template boundary")
+    group.add_argument("--modular", action="store_true", help="use repeated and nested module controls")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -85,9 +86,9 @@ def main():
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --modular, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -136,6 +137,7 @@ def main():
         "framelists": ("shared", "own-bullets", "across"),
         "tasks": ("drawn", "character", "continuation"),
         "listflow": ("numbers-tight", "bullets-narrow", "tab-same"),
+        "modular": ("grow", "nested", "turn-grid"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }
@@ -228,6 +230,15 @@ def main():
                 continue
             for key in ["role", "attrs", "attrSources", "configPath", "sourceStart", "sourceEnd", "paint", "read"]:
                 compare("page." + key, at, page.get(key), got.get(key))
+            if opt.modular:
+                modules = page.get("modules", [])
+                placed = got.get("modules", [])
+                compare("modules", at, [m["name"] for m in modules], [m["name"] for m in placed])
+                by_id = {m["name"]: m for m in placed}
+                for module in modules:
+                    match = by_id.get(module["name"], {})
+                    for key in ["template", "configPath", "rect", "attrs", "attrSources"]:
+                        compare("module." + key, at + "/" + module["name"], module.get(key), match.get(key))
             if opt.spreads:
                 for key in ["facing", "clip"]:
                     compare("page." + key, at, page.get(key), got.get(key))
