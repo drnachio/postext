@@ -48,13 +48,17 @@ function cases(src) {
 
 export function run(p,src,assets) {
   const inputs=cases(src.toString().split('\n').filter(Boolean).map(s=>JSON.parse(s)));
+  capture(p,assets,inputs,['quote','numbered-across-ten','collapsed-larger']);
+}
+
+export function capture(p,assets,inputs,timed) {
   const expected=[],times=[];
   for(const {key,config,markdown,resources} of inputs) {
     const build=()=>p.buildDocument({markdown,resources},config);
     const doc=build();
     const layout=projectLayout(p,doc);
     expected.push({key,layout});
-    if(['quote','numbered-across-ten','collapsed-larger'].includes(key)){
+    if(timed.includes(key)){
       const ms=[];
       for(let i=0;i<106;i++) {
         const start=performance.now();

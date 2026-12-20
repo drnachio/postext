@@ -46,6 +46,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--figures')) {
   const { run } = await import('./figures.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--columns')) {
+  const { run } = await import('./columns.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

@@ -4479,3 +4479,36 @@ the same input on a warm engine. It does not measure isolated edits.
 | Catalog only | .722 / .789 / 1.188 | 490 / 208,385 |
 | Figure fields | .735 / 1.423 / 2.330 | 642 / 211,090 |
 | Mixed language | .729 / .759 / .779 | 702 / 245,218 |
+
+### Balanced columns in a named frame (#2474)
+
+Use the fixed aliases and the original pair of output directories.
+The [input, host projection and faces](baseline/composed/columns.sha256)
+match across 1.x WASM and the Node native binding. The 37 cases exercise
+one to six columns, an excessive count, headings, independent body
+minima, authored and natural heights, padding, shrink, continuations
+and a linked pair. Reproduce from the repository root.
+
+```sh
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$be" "$out/columns-$be" --columns
+done
+for file in inputs.ndjson expected.ndjson aliases.json; do
+  cmp "$out/columns-wasm/$file" "$out/columns-native/$file"
+done
+python3 -B rust/migration/composed/layout.py "$out/columns-wasm" "$bin" \
+  --columns --measure --report "$out/column-gaps.json"
+```
+
+At `841f921b8` the Rust runner matches 4/37 complete projections and
+37/47 line break arrays. Common failures include estimating height
+from a mean, shrinking before choosing legal cuts and placing the
+second column using a scaled gap. Times in ms, five warmups then 101
+samples per control. Each cell reports p50 / p95 / p99.
+
+| Control | [1.x WASM](baseline/composed/columns-wasm.ndjson) | [1.x Node native](baseline/composed/columns-native.ndjson) | [Rust before](baseline/composed/columns-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Nine lines | .355 / .511 / 1.295 | .387 / .954 / 1.444 | 1.279 / 1.351 / 1.439 | 999 / 154,758 |
+| Keep heading | .352 / .436 / 1.581 | .327 / .391 / 1.297 | 4.151 / 5.131 / 13.176 | 1,315 / 200,293 |
+| Two paragraphs and a heading | .357 / .447 / .529 | .328 / .406 / .492 | 3.804 / 3.956 / 3.976 | 1,439 / 459,067 |
