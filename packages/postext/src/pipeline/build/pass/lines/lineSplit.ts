@@ -56,7 +56,12 @@ export function createLineSplit(deps: LineSplitDeps) {
       && (!inList || resolved.bodyText.avoidOrphansInLists);
     const effectiveAvoidWidows = resolved.bodyText.avoidWidows
       && (!inList || resolved.bodyText.avoidWidowsInLists);
-    if (canSplit && lineTurn.linesPerAvailable >= 1) {
+    // If every line fits and only the space under the initial is
+    // missing, a cut would leave an empty continuation (#2506).
+    const onlyReservation = blockTurn.partIndex === 0
+      && (blockTurn.capInfo?.minLines ?? 0) > blockTurn.remainingLines.length
+      && lineTurn.linesPerAvailable >= blockTurn.remainingLines.length;
+    if (canSplit && !onlyReservation && lineTurn.linesPerAvailable >= 1) {
       let choice = chooseParagraphSplit(blockTurn.remainingLines.length, lineTurn.linesPerAvailable, {
         avoidOrphans: effectiveAvoidOrphans,
         orphanMinLines: resolved.bodyText.orphanMinLines,

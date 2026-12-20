@@ -98,6 +98,51 @@ def verify_corrected_cut(target, expected):
     print("Verified the removed forced break and six displaced lines against the unmodified linked-frame pin.")
 
 
+def verify_corrected_sinks(target, expected):
+    """Undo only the empty trailing pages and the affected final paragraph in #2506."""
+    path = target / "expected.ndjson"
+    data = path.read_bytes()
+    pending = {"opening-85", "lead-85"}
+    pending.update(f"{p}-{n}" for p in ("space", "lead", "opening") for n in (168, 209, 297))
+    for raw in traces(path):
+        row = json.loads(raw)
+        key = row["key"]
+        if key not in pending:
+            continue
+        pending.remove(key)
+        layout = row["layout"]
+        pages = layout["pages"]
+        tail = pages[-1]
+        letter, = tail["initials"]
+        note = layout["initialNotes"][-1]
+        warning = layout["warnings"][-1]
+        if (tail["flowInk"] != letter["first"] or letter["text"] != "A" or letter["first"][0][3]["y"] != 66
+                or warning["pageIndex"] != tail["index"]
+                or note != ["shortParagraph", "reserve", None, tail["index"], 397, 435]):
+            raise ValueError(f"{key} must keep the last paragraph and reservation together")
+        if key.endswith("-85"):
+            pages.append({**tail, "index": len(pages), "pageLabel": str(len(pages) + 1), "initials": [], "flowInk": []})
+        else:
+            prev = pages[-2]
+            last = prev["flowInk"][-1][3]
+            shift = last["y"] + last["height"] - 66 + (17 if key.startswith("space-") else 0)
+            for line in tail["flowInk"]:
+                line[3]["y"] += shift
+                line[4] += shift
+            letter["first"] = tail["flowInk"]
+            letter["baseline"] += shift
+            prev["initials"].append(letter)
+            prev["flowInk"].extend(tail["flowInk"])
+            tail["initials"] = tail["flowInk"] = []
+            warning["pageIndex"] -= 1
+            note[3] -= 1
+        before = json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()
+        data = data.replace(raw, before, 1)
+    if pending or digest(data) != expected:
+        raise ValueError("changes outside the eleven reserved paragraphs and their last pages in #2506")
+    print("Verified eleven populated last pages against the unmodified sinks pin.")
+
+
 def verify_corrected_initials(target, expected):
     """Check both repairs in #2505 and recover the original host bytes in memory."""
     path = target / "expected.ndjson"
@@ -187,6 +232,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--corrected-sinks", action="store_true", help="require the eleven #2506 corrections in --sinks")
     parser.add_argument("--corrected-initials", action="store_true", help="require the two #2505 repairs in --initials")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
@@ -245,6 +291,8 @@ def main():
         parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_sinks and not opt.sinks:
+        parser.error("--corrected-sinks needs --sinks")
     if opt.corrected_initials and not opt.initials:
         parser.error("--corrected-initials needs --initials")
     if opt.corrected_exclusions and not opt.exclusions:
@@ -267,7 +315,9 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_initials and file == "expected.ndjson":
+            if opt.corrected_sinks and file == "expected.ndjson":
+                verify_corrected_sinks(target, expected)
+            elif opt.corrected_initials and file == "expected.ndjson":
                 verify_corrected_initials(target, expected)
             elif opt.corrected_exclusions and file == "expected.ndjson":
                 verify_corrected_exclusions(target, expected)

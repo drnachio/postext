@@ -267,6 +267,29 @@ describe('breaking a paragraph a drop cap opens (#623)', () => {
   const FILLER = 'Filler text set before the paragraph that the drop cap opens, long enough to take several lines of the column, so that the next paragraph starts two lines above its foot and would break there.';
   const md = `${FILLER}\n\n:::paragraphs{style="cap"}\n${TEXT} ${TEXT}\n:::`;
 
+  it.each([undefined, { words: 'line' as const }])('keeps the reserved depth with the text at the foot of a column (#2506, lead %o)', leadIn => {
+    const filler = first(build(FILLER, short(20))).lines.length;
+    const source = FILLER + '\n\n:::paragraphs{style="cap"}\nDay.\n:::';
+    const doc = build(source, short(filler + 2, styles({ lines: 3, shortParagraph: 'reserve', leadIn })));
+    expect(doc.pages).toHaveLength(2);
+    const tail = paragraphs(doc).at(-1)!;
+    expect(tail.pageIndex).toBe(1);
+    expect(tail.dropCap?.text).toBe('D');
+    expect(tail.lines[0]!.text.toLowerCase()).toBe('ay.');
+    expect(tail.dropCap!.baselineY).toBeCloseTo(tail.lines[0]!.baseline + LINE * 2, 6);
+    expect(tail.sourceStart).toBe(source.indexOf('Day.'));
+    expect(tail.sourceEnd).toBe(tail.sourceStart! + 4);
+    expect(capWarnings(doc)).toMatchObject([{ reason: 'shortParagraph', handling: 'reserve', pageIndex: 1 }]);
+  });
+
+  it('does not append a blank page if just the reservation is taller than an empty column (#2506)', () => {
+    const doc = build(':::paragraphs{style="cap"}\nDay.\n:::', short(2, styles({ lines: 3 })));
+    expect(doc.pages).toHaveLength(1);
+    expect(paragraphs(doc)).toHaveLength(1);
+    expect(first(doc).dropCap?.text).toBe('D');
+    expect(capWarnings(doc)).toMatchObject([{ reason: 'shortParagraph', handling: 'reserve', pageIndex: 0 }]);
+  });
+
   it('never breaks before line `sink`: it moves on whole; the continuation has no initial and full lines', () => {
     const fillerLines = first(build(FILLER, short(20))).lines.length;
     const cfg = (cap?: ParagraphDropCap) => short(fillerLines + 2, styles(cap));

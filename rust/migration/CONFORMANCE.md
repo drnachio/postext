@@ -5012,3 +5012,23 @@ a reference or changes a native candidate.
 All eight new cases failed before the change. The 79 test files
 for initials, callouts, composed reflow, columns and spliced
 warnings now pass on both 1.x backends, 798 tests each.
+
+### Reserved space and empty trailing pages in 1.x (#2506)
+
+The original [sinks trace](baseline/composed/sinks.sha256) ends in a
+blank page on eleven inputs. The first page fragment took every line
+when only the space below the initial was missing. That cut always
+advanced to another column. An empty continuation owned no text.
+
+Run the two `sinks` collectors with the current 1.x package in new
+directories. Use `--sinks --corrected-sinks` with [layout.py](composed/layout.py).
+Two previously empty last pages disappear in the 85 px controls.
+Nine other paragraphs now open the last page with the same letter
+and their reserved depth. Every warning follows its own paragraph.
+The comparator requires all eleven placements. It reverses these
+specific shifts, warning addresses and two empty pages in memory
+and verifies the original bytes with the pinned SHA-256. No
+candidate is modified. Both hosts agree on 80 documents, 250 pages
+and the original 720 body lines after the repair. Three regressions
+failed before it. The expanded 80-file suite passes on both hosts
+with 815 tests each.
