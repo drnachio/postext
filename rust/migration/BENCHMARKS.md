@@ -3326,3 +3326,67 @@ both PVDT source digests and derives the display items and furniture
 boundary without grouping text, assigning masters or choosing styles.
 Time the writer after deserializing this test input. Include projection
 in an end-to-end benchmark from a native snapshot.
+
+### IDML reading after the concurrent workload ended
+
+The M4 run below used the same eight Adobe inputs, the same writer
+jobs and 101 observations per operation. The host engines still run
+the TypeScript reader. `native` in a host filename means Node with
+the N-API accelerator. Rust is a separate release executable running
+with an empty PATH. Timing excludes output serialization. These
+observations are from a developer machine after the concurrent video
+workload finished. The one-minute load average fell from 14.63 to
+11.80 during the eight-input series and 11.80 to 5.13 during the
+large-file repeat. Compare with the busy run above before drawing
+conclusions about tail latency.
+
+For the eight files, sum matching observation indices across files,
+then use the nearest rank for p50, p95 and p99. All times are in ms.
+The [WASM host](baseline/idml/read-quiet-wasm.json) measured
+16.714 / 18.397 / 20.403. The [N-API host](baseline/idml/read-quiet-native.json)
+measured 16.699 / 18.125 / 21.583. [Rust](baseline/idml/read-quiet-rust.json)
+measured 13.634 / 14.482 / 15.524 with 192,833 allocation requests
+and 25,306,208 requested bytes at the median. Native query medians
+on the same eight models were 0.0068 for geometry, 0.0138 for story
+order, 0.9427 for paragraph and character formats and 0.9099 for
+inspection. Index construction has only one sample per input.
+The native probe was 1,351,456 bytes. These measurements cover the
+reader and queries only. They imply no layout or writer speedup.
+
+Run the 19-package commands above with `--long` for both Node commands
+and `--iterations 101` for the Python comparator. Every field of
+the reopened models matched both controls. Timings are p50 / p95 / p99
+in ms per file. The four sizes are one document design with repeated
+content. Earlier raw runs are unchanged.
+
+| Pages | [TS + WASM](baseline/idml/reopen-quiet-wasm.json) | [TS + N-API](baseline/idml/reopen-quiet-native.json) | [Rust](baseline/idml/reopen-quiet-rust.json) | Rust peak KiB |
+| ---: | --- | --- | --- | ---: |
+| 100 | 5.195 / 5.950 / 6.395 | 5.542 / 6.823 / 9.074 | 3.556 / 3.709 / 4.023 | 10,048 |
+| 500 | 27.788 / 31.152 / 32.223 | 28.874 / 44.932 / 71.376 | 17.362 / 17.817 / 18.387 | 32,576 |
+| 1,000 | 56.247 / 62.658 / 68.268 | 57.351 / 63.641 / 71.441 | 35.966 / 37.854 / 38.976 | 62,656 |
+| 5,000 | 298.826 / 324.145 / 331.215 | 292.551 / 323.247 / 333.251 | 182.219 / 193.881 / 226.134 | 684,048 |
+
+#### Retained requests versus process residency
+
+The 5,000-page peak prompted a separate lifetime experiment. Build
+`cargo build --locked --release -p postext-engine --example idml_lifetime`
+from `rust`. From the repository root run `python3 -B
+rust/migration/idml/lifetime.py "$packages" --iterations 101` against the
+frozen writer jobs. The driver uses a fresh process for each ownership
+policy, measures RSS with `ps` between reads and checks requested live
+bytes relative to a baseline after input loading. No serialization or
+progress I/O occurs inside the measured read and release sequence.
+The allocation observer is confined to the example. Cumulative requested
+bytes still include the new size on reallocation in the timing probes.
+
+Across [both sets of 101 reads](baseline/idml/lifetime-rust.json),
+each retained model accounted for 85,224,507 live bytes. With the
+previous model still available during the next read, the live peak was
+236,828,999 bytes. Dropping first reduced that to 151,604,492 bytes.
+Both reached zero additional live requested bytes on final drop.
+Sampled process residency reached 694,173,696 and 590,987,264 bytes
+respectively. This excludes a growing set of live Rust allocations
+in this experiment. It does not explain all OS and allocator behavior.
+The discrepancy and the 402,949,079 requested bytes per read warrant
+further work. Do not equate any of these measurements with a bound on
+resident memory or apply them to incremental layout.
