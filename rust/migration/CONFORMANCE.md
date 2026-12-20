@@ -4854,3 +4854,32 @@ page projections with 1,429 pages and 11,562 lines. The C executable
 runs with an empty PATH. All 47 Python tests pass. Workspace,
 all-feature and guide runs pass 757, 621 and 53 tests respectively.
 See [costs by slot](BENCHMARKS.md#retained-edits-in-both-linked-frames-2499).
+
+## Restored text before a pushed frame continues (#2501)
+
+At 24bacdccc both host engines lost a full printed line in three
+[reference cases](composed/exclusions.mjs). Two different settings
+put the receiver's first word at the same source offset. At full
+measure the word starts one line earlier. The sender resolved the
+ending offset before it wrapped around the picture and then stopped
+at the old line number. The receiver started at the correct word.
+
+The original `exclusions.sha256` is unchanged. Current builds restore
+“Without it, tomatoes and” in `thread` and `narrow-tail` and “lettuces
+would not grow in summer. A” in `repeated`. Rerun the
+[frame exclusion capture](BENCHMARKS.md#frame-exclusions-before-native-line-insets-2500)
+into an empty directory on both hosts. Supply `--corrected-exclusions`
+along with `--exclusions` when running `composed/layout.py` against
+the new output. It verifies all three strings, offsets, widths,
+baselines and positions, removes only those rows in memory and backs
+out their height and two enclosing range changes, including the hit
+result at the center. The entire previous file must hash to its
+original digest. All inputs, fonts and other fields still match.
+
+Six targeted tests with a fixed advance failed before the change.
+Both the print and editing variants now keep all 28 words, once and
+in order, in equal and narrower receivers and on a new sheet. The
+tests also check the unwrapped controls, the fourth placed line,
+the first offset on receipt and continuity of every source interval.
+The four related suites pass 105 tests per backend including styled
+lists, intentional hard breaks and the synthetic break from #2496.

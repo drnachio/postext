@@ -82,3 +82,48 @@ describe('a paragraph threaded between frames beside a frame that pushes it (#18
     }
   }
 });
+
+describe('the end of a fragment beside an exclusion (#2501)', () => {
+  // At seven px per character the first twelve words end three lines
+  // at full width and four beside the picture. The same source offset
+  // must be looked up in the setting that will actually be printed.
+  const text = Array.from({ length: 28 }, (_, i) => 'w' + String(i).padStart(3, '0')).join(' ');
+  const markdown = '::::page{template=t}\n' + text + '\n::::';
+  const px = (value: number) => ({ value, unit: 'px' as const });
+  const start = markdown.indexOf(text);
+  for (const width of [140, 105, 0]) {
+    for (const editing of [false, true]) {
+      it(`continues in ${width || 'a new page'} without dropping words (editing ${editing})`, () => {
+        for (const push of [false, true]) {
+          const template: PageTemplate = { id: 't', frames: [
+            { name: 'a', flow: true, width: px(140), height: px(84),
+              placement: { anchor: { to: 'container', edge: 'top-left' } },
+              ...(width ? { next: 'b' } : { overflow: { continueIn: 'next-page' as const, mark: false } }) },
+            { name: 'b', width: px(width || 140), height: px(450), placement: { anchor: { to: '#a', edge: 'below' } } },
+            { name: 'picture', layer: 2, exclude: push ? 'push' : 'none', width: px(35), height: px(84),
+              placement: { anchor: { to: '#a', edge: 'top-right' } } },
+          ] };
+          const doc = buildDocument({ markdown, editing }, {
+            ...PAGE, pageTemplates: [template], layout: { wrap: { gap: px(0) } },
+            bodyText: { ...PAGE.bodyText, fontSize: px(16), lineHeight: px(21), firstLineIndent: px(0),
+              snapToGrid: false, textAlign: 'left', optimalLineBreaking: false },
+          } as PostextConfig, createMeasurementCache());
+          const pieces = doc.blocks.filter((b) => b.type === 'paragraph' && b.lines.length)
+            .sort((a, b) => a.lines[0]!.sourceStart! - b.lines[0]!.sourceStart!);
+          expect(laid(doc).words).toEqual(text.split(' '));
+          expect(pieces.length).toBeGreaterThan(1);
+          for (let i = 1; i < pieces.length; i++) {
+            const end = pieces[i - 1]!.lines.at(-1)!.sourceEnd!;
+            const next = pieces[i]!.lines[0]!.sourceStart!;
+            expect(next).toBeGreaterThanOrEqual(end);
+            expect(markdown.slice(end, next).trim()).toBe('');
+          }
+          if (push) {
+            expect(pieces[0]!.lines).toHaveLength(4);
+            expect(pieces[1]!.lines[0]!.sourceStart).toBe(start + text.indexOf('w012'));
+          }
+        }
+      });
+    }
+  }
+});

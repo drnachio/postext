@@ -173,7 +173,6 @@ export function createChildPlace(deps: ChildPlaceDeps) {
       }
       if (fromAt < 0) fromAt = lineBefore(measured.lines, prefixLen, resumeFrom);
     }
-    const toAt = resumeTo !== undefined ? lineStartingAt(measured.lines, prefixLen, resumeTo, lineCut ? lineCut.to : input.lineTo) : -1;
     const { vdtType, headingLevel, numberPrefix, numberSeparator, headingNumber, listBullet, listDepth, listKind, bulletXOffsetInColumn, strikethroughText } = kind;
     // A structural heading (`hidden`) keeps its lines' text but prints
     // nothing and takes no room: no line height, no margins, and the
@@ -257,6 +256,10 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     const isFirstReal = isFirstRealOf(k);
     const isLastReal = isLastRealOf(k);
     const lineFrom = !isTextRun ? 0 : fromAt > 0 ? fromAt : lineCut ? Math.max(0, lineCut.from) : isFirstReal ? Math.max(0, input.lineFrom ?? 0) : 0;
+    // Resolve the end only after the exclusion pass (#2501). The same
+    // word can start line four at full width and line five beside a
+    // picture. The shorter setting is the one this frame will print.
+    const toAt = resumeTo !== undefined ? lineStartingAt(measured.lines, prefixLen, resumeTo, lineCut ? lineCut.to : input.lineTo) : -1;
     const cutTo = toAt > 0 ? toAt : lineCut ? lineCut.to : isLastReal ? input.lineTo : undefined;
     const lineTo = isTextRun && cutTo !== undefined
       ? Math.max(lineFrom + 1, Math.min(cutTo, measured.lines.length))

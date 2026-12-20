@@ -92,11 +92,47 @@ def verify_corrected_cut(target, expected):
     print("Verified the removed forced break and six displaced lines against the unmodified linked-frame pin.")
 
 
+def verify_corrected_exclusions(target, expected):
+    """Undo just the three restored line records. Keep the #2500 digest immutable."""
+    path = target / "expected.ndjson"
+    data = path.read_bytes()
+    restored = {
+        "thread": ("Without it, tomatoes and", 131, 155, 72, 206),
+        "narrow-tail": ("Without it, tomatoes and", 131, 155, 206, 206),
+        "repeated": ("lettuces would not grow in summer. A", 156, 192, 72, 248),
+    }
+    for raw in traces(path):
+        row = json.loads(raw)
+        key = row["key"]
+        if key not in restored:
+            continue
+        text, start, end, x, y = restored.pop(key)
+        frame = row["layout"]["pages"][0]["frames"][0]
+        head = frame["content"][1]
+        hit = frame["center"][2][2]
+        placed = head["lines"]
+        line = placed.pop()
+        if (line[:3] != [text, start, end] or head["end"] != end or hit["end"] != end or line[4:] != [y + 33.6, False]
+                or line[3] != {"x": x, "y": y, "width": 467.4879999999999 if key == "repeated" else 308.352, "height": 42}
+                or head["box"]["height"] != y - 80 + 42):
+            raise ValueError(f"{key} lost the last line of its sending frame")
+        head["box"]["height"] -= 42
+        hit["end"] = head["end"] = placed[-1][2]
+        before = json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()
+        if data.count(raw) != 1:
+            raise ValueError(f"{key} repeated in reference")
+        data = data.replace(raw, before)
+    if restored or digest(data) != expected:
+        raise ValueError("changes outside the three restored lines and their enclosing bounds in #2501")
+    print("Verified three restored lines against the unmodified exclusion pin.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
@@ -147,6 +183,8 @@ def main():
         parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_exclusions and not opt.exclusions:
+        parser.error("--corrected-exclusions needs --exclusions")
     if opt.corrected_cut and not opt.links:
         parser.error("--corrected-cut needs --links")
     if opt.corrected_source and not opt.greedy:
@@ -165,7 +203,9 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_cut and file == "expected.ndjson":
+            if opt.corrected_exclusions and file == "expected.ndjson":
+                verify_corrected_exclusions(target, expected)
+            elif opt.corrected_cut and file == "expected.ndjson":
                 verify_corrected_cut(target, expected)
             elif opt.corrected_source and file == "expected.ndjson":
                 verify_corrected_source(target, expected)
