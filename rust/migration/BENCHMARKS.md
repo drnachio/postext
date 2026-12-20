@@ -6847,3 +6847,35 @@ observed medians. Keep that control. A single baseline sample at
 5,000 pages cannot support a claim about a tail percentile or
 a small timing difference. The upper end misses all three proposed
 interactive thresholds despite the reduction in shaping.
+
+## Linked edits before retaining the placed measure (#2499)
+
+Use the [previous 101-sample series](baseline/composed/linked-window.ndjson)
+for the first frame. From `rust` run the same `linked_cost` build
+with this additional driver option against the engine in `7e4e6384d`.
+
+```sh
+python3 -B migration/composed/linked-cost.py "$out/receiver.ndjson" --full --receiver
+```
+
+The [receiver series](baseline/composed/linked-receiver.ndjson)
+edits the first line in the second frame of the middle page.
+One-minute loads ranged from 6.13 to 3.83 on the M4. All 909
+commits use a publication pass. Each changes the text of one
+line and invalidates one page. Report p50/p95/p99 in ms, 101
+runs per row. The edit times exclude verification. The driver
+keeps counts, bytes, full layout costs, peak RSS and raw samples.
+
+| Pages | Equal measures | 510 → 280 px | Measurements at different widths | Bytes at different widths |
+|---:|---|---|---:|---:|
+| 17, capped | — | 0.3267/0.3545/0.3826 | 95 | 781546 |
+| 100 | 0.5197/0.5763/0.5866 | 1.2048/1.2751/1.3475 | 498 | 2957962 |
+| 500 | 2.4854/2.7029/2.8159 | 6.0794/6.4960/7.1396 | 2498 | 14899108 |
+| 1000 | 5.2058/5.9178/7.4054 | 12.5538/13.6164/14.4110 | 4998 | 30120505 |
+| 5000 | 28.4687/29.2845/29.6723 | 64.6845/66.3168/67.4763 | 24998 | 163435237 |
+
+The capped input has 80 paragraphs and reaches the publication
+limit with an overflowing frame. The remaining workloads lift
+the cap explicitly and have no overset. The equal-measure edit
+shapes just one paragraph but requests 87,537,397 bytes for
+the largest case.

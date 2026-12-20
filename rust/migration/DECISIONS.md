@@ -2814,3 +2814,39 @@ glyphs and diagnostics against the previous exhaustive collector
 in addition to the earlier 1.x controls. Store costs separately
 from page equality. A single very long paragraph can still have
 a costly internal suffix.
+
+## 119 · Retain the measured head and prove the placed edit separately
+
+**Accepted for #2499 and #2446.** A block can have at least two
+useful layouts. The first is independent of page assignment. It
+belongs to the story head and seeds the next publication pass.
+The second is visible at a specific point in the page chain.
+It determines positions, selection and local paint damage. Never
+use a line measured for the head as the visible line in a narrower
+receiver unless both have the same measure.
+
+For one fixed, repeatedly threaded story retain only the set of
+eligible measures. Derive the visible measure from the immutable
+VDT. Exclude side-dependent templates, automatic sizing, overflow,
+cross-design delivery, changes of scale, mixed styles, panels and
+other cases in which the slot itself can change. Keep the existing
+independent sheet replay separate. A linked plan cannot replay a
+single sheet with a different number of rows.
+
+For a simple paragraph on a single fragment, check both revisions
+at **every** measure that can affect a cut. Prove that the paragraph
+stays on one line with unchanged baseline and depth. Its contribution
+to margins, keeps and lookahead is then unchanged even in a preceding
+slot which did not receive it. Disallow missing glyphs, substitutions,
+emergency lines and dependencies outside the local parse. Check the
+original placement against the previous measure before publishing
+the replacement. Charge any additional shaping to the operation.
+Keep materialized text and glyphs out of the retained plan.
+
+If a check fails, run the ordinary publication solver with the new
+head as its seed. A preview is speculative and must never commit a
+change. Compare full new pages and diagnostics against a fresh run,
+including an edit that adds UTF-8 bytes, an edit that changes the
+number of lines at a different width, and a second edit after a
+real reflow. Preserve both directions of all source mappings and
+the ability to query older snapshots.

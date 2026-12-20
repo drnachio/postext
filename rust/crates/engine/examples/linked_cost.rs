@@ -104,7 +104,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let edit = args.iter().any(|a| a == "--edit");
     let extended = args.iter().any(|a| a == "--extended");
     let raw = source(pages);
-    let at = pages * 2;
+    let receiver = args.iter().any(|a| a == "--receiver");
+    let at = (pages / 2) * 4 + if receiver { 2 } else { 0 };
     let start = raw.find(&format!("Row {at}\n")).unwrap();
     let mut engine = Engine::new();
     if extended {
@@ -120,6 +121,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     check(&v, pages, extended, None);
     let mut data = json!({"same":same,"extended":extended,"requested":pages,"pages":v.page_count(),
         "compose":metrics(&v,elapsed),"lines":pages*4});
+    if receiver {
+        data["receiver"] = json!(true);
+    }
     if edit {
         let change = Edit::new(&v, 0, start..start + 3, "Bay");
         let (updated, elapsed) = measure(|| session.edit(change));

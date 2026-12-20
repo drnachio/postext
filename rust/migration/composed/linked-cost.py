@@ -13,8 +13,10 @@ import subprocess
 import sys
 
 
-def run(program, count, same, extended):
+def run(program, count, same, extended, receiver):
     command = [program.resolve(), str(count), "--edit"]
+    if receiver:
+        command.append("--receiver")
     if same:
         command.append("--same")
     if extended:
@@ -27,6 +29,8 @@ def run(program, count, same, extended):
             raise RuntimeError(f"Child failed for {command}")
     row = json.loads(out)
     expected = count if extended else min(count, 17)
+    if row.get("receiver", False) != receiver:
+        raise ValueError(f"Unexpected edit position {row}")
     if row["pages"] != expected or row["lines"] != count * 4 or row["edit"]["damage"] != 1:
         raise ValueError(f"Unexpected result {row}")
     row["peakRSS"] = int(usage.ru_maxrss) * (1 if sys.platform == "darwin" else 1024)
@@ -52,6 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--program", type=Path, default=Path("target/release/examples/linked_cost"))
+    parser.add_argument("--receiver", action="store_true", help="edit a row placed in the second frame")
     parser.add_argument("--full", action="store_true", help="use 101 runs even for the longest inputs")
     parser.add_argument("--report", action="store_true", help="read existing measurements only")
     opt = parser.parse_args()
@@ -65,7 +70,7 @@ def main():
         for count, same, extended, repeat in cases:
             traces, mem, reference = {"compose": [], "edit": []}, [], None
             for _ in range(101 if opt.full else repeat):
-                sample = run(opt.program, count, same, extended)
+                sample = run(opt.program, count, same, extended, opt.receiver)
                 mem.append(sample.pop("peakRSS"))
                 for stage in traces:
                     traces[stage].append(sample[stage].pop("ms"))
