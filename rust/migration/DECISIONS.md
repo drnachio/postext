@@ -2058,3 +2058,24 @@ a translation and the page clip. Expose a way to resolve the owner
 and transform for consumers that need to map input across the spine.
 Keep frame ordering for the 1.x exchange trace separate from iteration
 over logical fragments. Include rotated and empty frames in tests.
+
+## 086 · Bound the galley of a continued story
+
+A multicolumn frame used to build every line and every legal cut of
+the remaining story at each page. The measured allocation volume in
+[#2475](https://github.com/drnachio/postext/issues/2475) grows much
+faster than the number of input lines. Avoid a fixed line cap. It
+could put a false break into a tall column or a mixed-size story.
+
+Find a lower bound on line depth once for a monotone story. When
+filling a limited frame, keep enough advances to exceed the room in
+all its columns even if every gap at a break vanishes. Keep additional
+lines for the child minimum at the last possible cut. Only take this
+path when the unseen suffix cannot be reached. Use the existing legal
+cuts and rebalance the actual prefix in its own coordinates.
+
+A forced fit and the final sheet must still see all remaining content.
+Negative pulls, nonpositive row heights and nested layouts without a
+proven bound keep the complete algorithm. A page break still checks
+cancellation. Require an unchanged full projection and fresh-build
+equivalence before accepting performance results.

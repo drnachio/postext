@@ -1,0 +1,81 @@
+"""Measure one story crossing 100 to 5,000 two-column pages."""
+from argparse import ArgumentParser
+import json
+from pathlib import Path
+import subprocess
+from verify import BASE, digest, traces
+
+
+def controls(root):
+    for line in (BASE / "columns.sha256").read_text().splitlines():
+        expected, file = line.split()
+        assert digest((root / file).read_bytes()) == expected, file
+    return next(row for row in map(json.loads, traces(root / "inputs.ndjson")) if row["key"] == "next-paragraphs")
+
+
+def story(control, size, kind):
+    md = control["markdown"].split("\n")
+    sep = "\n\n" if kind == "paragraphs" else "  \n"
+    body = sep.join(f"Line {i}" for i in range(size * 6))
+    # The release probe uses this key to select a timing slot.
+    return dict(control, key="short", markdown="\n".join([*md[:2], body, *md[-2:]]))
+
+
+def validate(layout, text, n):
+    def name(i):
+        if i < 0 or i >= n:
+            return None
+        return "cp0:body" + (f"~{i}" if i else "")
+
+    assert len(layout["pages"]) == n
+    for i, page in enumerate(layout["pages"]):
+        assert page["index"] == i and page["template"] == "p"
+        frame, = page["frames"]
+        assert frame["id"] == name(i) and frame["overflowPx"] == 0
+        assert frame["continuedFrom"] == name(i - 1) and frame["continuesTo"] == name(i + 1)
+        assert len(frame["lines"]) == 6 and len(page["lines"]) == 6
+        for j, line in enumerate(frame["lines"]):
+            word, start, end, bounds, _, hyphen = line
+            assert word == f"Line {i * 6 + j}" and not hyphen and text[start:end] == word
+            assert page["lines"][j] == line[:4]
+            assert abs(bounds["x"] - (frame["rect"]["x"] + (j // 3) * 466)) < 1e-8
+            assert abs(bounds["y"] - (frame["rect"]["y"] + (j % 3) * 42)) < 1e-8
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("controls", type=Path)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--full", action="store_true", help="101 timed passes per case instead of two")
+    parser.add_argument("--compare", type=Path, help="earlier run whose layout must match exactly")
+    parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
+    args = parser.parse_args()
+    base = controls(args.controls)
+    old = {}
+    if args.compare:
+        old = {(r["size"], r["kind"]): r for r in map(json.loads, traces(args.compare))}
+    cmd = [args.binary.resolve(), "--jumps"]
+    if not args.full:
+        cmd.append("--smoke")
+    for n in args.pages:
+        for kind in ["paragraphs", "lines"]:
+            request = story(base, n, kind)
+            raw = json.dumps(request, separators=(",", ":")).encode() + b"\n"
+            output = subprocess.run(cmd, input=raw, stdout=subprocess.PIPE, check=True, env={"PATH": ""})
+            row = json.loads(output.stdout)
+            layout = row.pop("layout")
+            validate(layout, request["markdown"], n)
+            fingerprint = digest(json.dumps(layout, separators=(",", ":"), sort_keys=True).encode())
+            result = dict(size=n, kind=kind, input=digest(raw), layout=fingerprint)
+            if args.compare:
+                expected = old[n, kind]
+                for field in ("input", "layout"):
+                    assert result[field] == expected[field], (n, kind, field)
+            for key in ["times", "allocations", "bytes"]:
+                result[key] = row[key]["compose"]
+                assert len(result[key]) == (101 if args.full else 2)
+            print(json.dumps(result, separators=(",", ":")), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -4672,3 +4672,38 @@ compiler activity. Keep the 101 measured samples and five warmups
 per case, with p50 / p95 / p99 in ms, for diagnosis. Do not rank
 implementations from these wall times. Allocation counts come from
 the measured process alone.
+
+### One long story in a multicolumn frame (#2475)
+
+Reuse the immutable `columns-wasm` capture above and the release build
+of `composed_layout` without default features. `chains.py` verifies the
+input hashes, keeps the design and font of `next-paragraphs` and gives
+one frame 6 lines per sheet. Each line is a separate paragraph or a
+hard break within a single paragraph. The program checks every line,
+source interval, column position and chain link. It retains a digest
+of the entire placement for exact replays.
+
+```sh
+python3 -B rust/migration/composed/chains.py "$out/columns-wasm" "$bin" \
+  --compare rust/migration/baseline/composed/chains.ndjson
+```
+
+[Initial run](baseline/composed/chains.ndjson) at `4e6e8f79a`, five
+warmups and two counted compositions after the initial reference.
+Both counted runs agree on request counts and sizes. The load included
+separate video encoders. Use the short run for allocations and
+correctness. Add `--full` to collect 101 samples for latency. The
+short run does not estimate tail percentiles.
+
+| Sheets | Paragraph requests | Requested bytes | Hard break requests | Requested bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 34,351 | 14,865,925 | 22,380 | 9,100,926 |
+| 500 | 173,553 | 259,555,381 | 112,681 | 159,178,430 |
+| 1,000 | 349,659 | 983,953,650 | 226,959 | 604,044,955 |
+| 5,000 | 1,780,418 | 21,940,844,946 | 1,155,798 | 13,500,866,651 |
+
+Counts cover composition only, including reallocations. The timed
+operation excludes validation, JSON projection and process startup.
+The peak resident size from `/usr/bin/time -lp` around the complete
+driver was 415,137,792 bytes and includes work outside the measured
+operation. The allocation columns are cumulative traffic.
