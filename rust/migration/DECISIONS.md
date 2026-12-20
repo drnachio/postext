@@ -2461,3 +2461,26 @@ independent. A new counter may change wrapping, reserved space and
 the first page of the next section. Re-evaluate the affected content
 before reusing any subsequent pages. Check position, source and text
 separately. A matching string alone cannot establish equivalence.
+## 105 · Record the purpose of each separator in the pagination pass
+
+An authored break can ask for any fresh page, the next page of a
+particular parity or a mandatory separator followed by a parity
+check. An initial empty publication has no prior chapter to separate.
+Spreads have an independent sheet alignment rule. Neither a folio
+restart nor a literal printed page label changes physical parity.
+
+Carry the reason for an inserted page from the flow cursor to the
+immutable VDT. Keep `PageRole::Blank` for both types. The additive
+reason allows native applications and the retained adapters to
+distinguish them without reading text or inferring gaps from folios.
+Expose both always modes in the still pre-1.0 `style::PageBreak`.
+Clients exhaustively matching that enum will need two additional arms.
+
+A mandatory separator keeps the old running chapter. A parity blank
+immediately before a running H1 inherits the new chapter. A structural
+break at the end of the manuscript may leave a final empty body page.
+Resolve which title belongs to a blank against placed content before
+delivery. No already delivered page can be reclassified in place.
+A pending folio reset still waits for occupied content. Recheck
+preflight, reference targets, editable geometry and page removal
+against the resulting physical sequence.

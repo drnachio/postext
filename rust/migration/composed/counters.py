@@ -12,12 +12,17 @@ COUNTS = dict(pages=181, heading=80, list=121, paragraph=103, note=60,
               caption=22, marker=121, sources=364, geometry=121)
 
 
-def changes(left, right):
+BREAK_HASH = "cb05c833893fb7171ae686b3ab1c67364afbbf4c9c00712f6031f63cdd259ef7"
+BREAK_COUNTS = dict(pages=605, heading=256, list=0, paragraph=374, note=0,
+                    caption=0, marker=0, sources=630, geometry=0, blanks=605)
+
+
+def changes(left, right, fields):
     assert list(left) == list(right)
     for k in left:
         a, b = left[k]["observed"], right[k]["observed"]
-        assert a.keys() == b.keys() == COUNTS.keys()
-        for field in COUNTS:
+        assert a.keys() == b.keys() == fields.keys()
+        for field in fields:
             x, y = a[field], b[field]
             if field == "sources":
                 # The public block stream collects note bodies at the end.
@@ -35,28 +40,34 @@ def changes(left, right):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rust", type=Path)
-    parser.add_argument("--wasm", type=Path, default=BASE / "counters-wasm.ndjson")
-    parser.add_argument("--native", type=Path, default=BASE / "counters-native.ndjson")
+    parser.add_argument("--breaks", action="store_true")
+    parser.add_argument("--wasm", type=Path)
+    parser.add_argument("--native", type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    wasm, addon, rust = map(read, (args.wasm, args.native, args.rust))
+    if args.breaks:
+        name, fields, count, sha, warnings = "chapter-breaks", BREAK_COUNTS, 104, BREAK_HASH, {}
+    else:
+        name, fields, count, sha, warnings = "counters", COUNTS, 84, HASH, {"unknownNumerals": 1}
+    wasm, addon, rust = map(read, (args.wasm or BASE / f"{name}-wasm.ndjson",
+                                   args.native or BASE / f"{name}-native.ndjson", args.rust))
     assert list(wasm) == list(addon) and stable(wasm) == stable(addon)
-    assert len(wasm) == 84 and digest(stable(wasm)) == HASH, "1.x control changed"
-    for field, n in COUNTS.items():
+    assert len(wasm) == count and digest(stable(wasm)) == sha, "1.x control changed"
+    for field, n in fields.items():
         assert sum(len(v["observed"][field]) for v in wasm.values()) == n
-    diffs = list(changes(wasm, rust))
+    diffs = list(changes(wasm, rust, fields))
     bad = {d[0] for d in diffs}
     counts = dict(Counter(d[1] for d in diffs))
     missing = sum(v["missing"] for v in rust.values())
     diagnostics = dict(Counter(d for v in rust.values() for d in v["diagnostics"]))
-    print(len(wasm)-len(bad), "/", len(wasm), "documents,", COUNTS["pages"], "expected pages")
+    print(len(wasm)-len(bad), "/", len(wasm), "documents,", fields["pages"], "expected pages")
     print(len(diffs), "differences", counts)
     print(missing, "missing glyphs, native diagnostics", diagnostics)
     if args.report:
         with args.report.open("x") as f:
             json.dump(dict(differences=diffs, counts=counts, missing=missing,
                            diagnostics=diagnostics), f, ensure_ascii=False)
-    return int(bool(diffs or missing or diagnostics != {"unknownNumerals": 1}))
+    return int(bool(diffs or missing or diagnostics != warnings))
 
 
 if __name__ == "__main__":

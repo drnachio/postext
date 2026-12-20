@@ -5806,3 +5806,59 @@ below cleared stale inline objects before shaping the next mark.
 The fresh Arabic publication used 77159 fewer requested bytes. The
 Persian publication used 95504 more. Treat the full table as a cost
 of the verified scope. No general speedup follows from these runs.
+### Forced separators before distinguishing blank pages (#2487)
+
+[Section controls](composed/chapter-breaks.mjs) add 104 documents to
+the [counter probe](../crates/engine/examples/counters.rs). Run from
+the root with the same fonts, Node and toolchain as the paper counters.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example counters)
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 /usr/bin/time -lp node rust/migration/composed/counters.mjs --breaks --measure > "$out/$be"
+done
+/usr/bin/time -lp env PATH="" rust/target/release/examples/counters --measure --edits < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/counters.py --breaks "$out/rust" --wasm "$out/wasm" --native "$out/native" --report "$out/diff"
+```
+
+Offline replay of `baseline/composed/chapter-breaks-before.ndjson`
+with `counters.py --breaks` returns 1 for the recorded failures. Both
+original hosts produce 605 pages including 142 forced separators and
+90 parity blanks. The native run at `110742ce0` produced 486 pages.
+The old VDT distinguishes a blank only by its role. Record that as
+`blank` instead of inferring the cause. The runs agree completely for
+35/104 documents. There are 239 different document/field pairs. The
+page and footer group differs 52 times, blank flags 69, headings 38,
+paragraphs 38 and page-indexed UTF-16 ranges 42.
+
+M4 measurements in µs, p50/p95/p99 over 101 observations after five
+warmups. Same boundaries as for paper counters. The last column gives
+median fresh and retained allocation requests/bytes. Peak RSS for
+WASM, Node addon and the direct executable was 487047168, 438894592
+and 22298624 bytes, including checks and the extra direct edit runs.
+The 100-chapter book has 299 pages in the original hosts and 199
+in this native run. Timing different page counts cannot establish a win.
+
+| Input | 1.x WASM | 1.x addon | Rust | Retained | Allocations |
+|---|---|---|---|---|---|
+| heading-even-odd | 525.3/2422.4/3361.8 | 479.1/1458.7/1979.7 | 283.9/293.6/301.2 | 39.8/41.6/42.8 | 9756/1374706 · 556/199738 |
+| heading-even-always-odd | 436.4/1581.1/3689.8 | 401.7/1923.5/2806.0 | 284.5/325.3/417.9 | 40.0/41.8/65.7 | 9756/1374790 · 556/199738 |
+| command-odd-always-even | 469.5/2024.3/3646.7 | 254.7/867.3/2770.4 | 271.6/282.4/336.2 | 34.3/35.5/38.5 | 9648/1298684 · 476/125781 |
+| two-column-always-even | 716.7/2282.1/5095.6 | 691.0/2152.0/4962.8 | 295.8/311.3/340.7 | 45.6/48.0/49.2 | 9833/1382650 · 620/207315 |
+| reference-always-even | 563.1/5731.9/7732.1 | 404.4/690.7/5572.1 | 321.0/360.1/552.2 | 69.9/74.8/107.4 | 10192/1433490 · 954/257233 |
+| book | 6846.5/15263.1/19507.1 | 6809.4/15398.1/45060.3 | 3945.5/4509.2/5645.6 | 2232.0/2645.5/3278.5 | 37882/11969717 · 25728/10582268 |
+
+On the same book, alternate three local changes and their inverse at
+chapter 51. Compare the entire view, diagnostics and restarts outside
+the timed call with two separately composed versions. Below are the
+forward timings in **ms** and median request counts and bytes. The
+[raw rows](baseline/composed/chapter-breaks-before.ndjson) include
+both directions and invalidation results. A replacement of `Text.` by
+`Next.` took 0.0044/0.0116/0.0258 (128/16746, one damaged page).
+Changing `Heading 51` to `Chapter 51` took 1.2885/1.4546/2.8247
+(18584/3036093, two damaged pages). Removing a page break and the
+following `More.` paragraph took 1.5989/1.7017/1.8673
+(21559/6664022, 74 damaged pages). Both latter edits traversed the
+publication. The last change failed to remove any pages because the
+original run was already missing required separators.

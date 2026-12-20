@@ -1,5 +1,6 @@
 // Paper counters and their sources on the two original 1.x coordinators.
 import assert from 'node:assert/strict';
+import { chapterBreaks } from './chapter-breaks.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -74,6 +75,7 @@ for(const locale of ['ar','fa','en']){
   add('reference-'+locale,{locale},'# First {#near}\n\nSee :ref{id="later" style=number} p. :ref{id="later" style=pageNumber}.\n\n# Later {#later startAt=٧}\n\nFrom :ref{id="near" style=number}.');
 }
 const timed=process.argv.includes('--measure');
+const breaking=process.argv.includes('--breaks');
 function project(doc){
   const groups={heading:[],list:[],paragraph:[],note:[],caption:[],marker:[]};
   const add=(name,b,text)=>groups[name].push([b.pageIndex,text]);
@@ -96,10 +98,13 @@ function project(doc){
     }
   }
   const pages=doc.pages.map(page=>[page.pageLabel,(page.footer?.blocks??[]).flatMap(b=>b.kind==='text'?b.lines.map(l=>l.text):[]).join('')]);
-  return {pages,...groups,sources,geometry};
+  const data={pages,...groups,sources,geometry};
+  if(breaking)data.blanks=doc.pages.map(page=>page.blankForForce?'force':page.blankForParity?'parity':null);
+  return data;
 }
-assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
-for(const row of rows){
+const inputs=breaking?chapterBreaks(config):rows;
+assert.equal(new Set(inputs.map(r=>r.key)).size,inputs.length);
+for(const row of inputs){
   const build=()=>p.buildDocument({markdown:row.markdown,resources:row.resources},row.config);
   const observed=project(build()),times=[];
   if(timed&&row.measure)for(let i=-5;i<101;i++){
