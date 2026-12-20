@@ -2822,3 +2822,22 @@ use and restrictions on export are separate steps. Tests cover invalid
 headers, overflowing offsets and truncated directories, name lookups,
 conflicting embedding bits, shared tables, cancellation and admission
 on an archive with discarded members.
+
+### Optional InDesign round trip
+
+[roundtrip.jsx](idml/roundtrip.jsx) is a desktop-only acceptance
+probe for trusted fixtures. Provide the absolute path of a fresh
+directory containing an `input` folder of sample IDMLs as its first
+script argument. The script refuses to reuse a report or output
+folder. It opens the samples without windows, recomposes each one,
+exports to a separate IDML, reopens it and records the two count vectors
+in `report.tsv`. Check each vector for overset text and uninstalled
+fonts even when the totals are stable. Inspect visual differences and
+reading order separately. This probe is never loaded by the SDK.
+
+The local Adobe InDesign 2026 invocation with host and native control
+files and the Lantern fixture timed out at the application event
+boundary (−1712) before creating output. The script passed a syntax
+check. There is no passing desktop result for that run. Reopening in
+the two library readers and comparing all XML members remains a
+separate test of interchange.
