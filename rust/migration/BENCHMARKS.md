@@ -5275,3 +5275,25 @@ controlled load before drawing performance conclusions.
 | Drawn | 1.2582 / 51.0449 / 70.1402 | 1.3196 / 46.7896 / 107.4183 | .1433 / .1986 / .4162 | 498 / 131,494 |
 | Character | .6432 / 33.8890 / 70.1163 | .8281 / 57.3583 / 81.1937 | .0590 / .2301 / 5.7669 | 498 / 131,494 |
 | Continuation | 7.9069 / 69.9593 / 105.6112 | 5.1722 / 92.6306 / 123.7965 | .2103 / 8.3296 / 37.0515 | 781 / 216,759 |
+
+### List styles on a receiving template (#2478)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `listflow` in place of `caps`. Both 1.x captures agree on the
+[36 inputs and projections](baseline/composed/listflow.sha256) over
+73 pages. The pre-list engine at `77a46dcc4` matches 2 complete
+controls. Of the 364 differences, 57 involve body ink and 54 involve
+baselines. The probe checks the sender and receiver independently,
+including when they use the same frame name. Keep the two unstyled
+and styled routes, changes of line height, narrow and wide variants,
+a label joined to a panel and a cut within an item in the comparison.
+
+Same reference machine and protocol as the preceding run. These
+samples also overlap video encoding. Report p50 / p95 / p99 in ms
+and the median Rust allocation requests and bytes.
+
+| Control | [1.x WASM](baseline/composed/listflow-wasm.ndjson) | [1.x Node native](baseline/composed/listflow-native.ndjson) | [Rust before](baseline/composed/listflow-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Numbered | 3.8047 / 32.8767 / 74.4483 | 4.5497 / 34.1172 / 59.0643 | .3673 / .9260 / 1.4359 | 1,262 / 373,829 |
+| Narrow | 4.0827 / 47.7807 / 66.5056 | 2.8779 / 17.3816 / 69.6065 | .3834 / 16.9015 / 28.8649 | 1,380 / 427,607 |
+| Repeated name | 3.0289 / 7.6144 / 15.2230 | 2.1669 / 10.4768 / 23.5160 | .4314 / 20.0802 / 33.8334 | 1,356 / 392,840 |

@@ -2282,3 +2282,22 @@ font. A custom character for either individual state and an explicit
 `taskBox: "character"` continue to use normal shaping and fallback.
 Keep each box out of the body's glyphs and editing stops. Validate
 the square, tick, label and body start independently.
+
+## 097 · Resolve list measurements on the receiving page
+
+The controls in #2478 refine ADR 095. A change to a style's marker
+gap affects the body's starting position even when the marker stays
+put. Changing the indent, face or body can change the label itself.
+A reusable list measurement therefore depends on the selected
+style as well as the measure. Preserve the document's number column
+and the counter on each item. Remeasure the unread rows where the
+box changes. A mid-item cut retains the already placed prefix,
+suppressing a second label. Unchanged styles at the same width
+must keep the fast path, including any known unread height.
+
+A frame label or title supplied by a source fence belongs to its
+opening occurrence. A frame on an overflow template may happen to
+have the same name. Avoid both the decoration and its space on a
+continuation. Preserve the receiving style's own background, rule
+and padding. Measure and paint the same content in the receiving
+frame.

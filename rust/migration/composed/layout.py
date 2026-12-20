@@ -62,6 +62,7 @@ def main():
     group.add_argument("--greedy", action="store_true", help="compare verbatim wrap separators and the original source ranges")
     group.add_argument("--framelists", action="store_true", help="check local list styles and the placement of markers in each frame")
     group.add_argument("--tasks", action="store_true", help="check authored and drawn task markers inside and outside named frames")
+    group.add_argument("--listflow", action="store_true", help="check list styles and box labels at a template boundary")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -78,9 +79,9 @@ def main():
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -95,7 +96,7 @@ def main():
             else:
                 assert digest((target / file).read_bytes()) == expected, file
         command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
-        if opt.framelists or opt.tasks:
+        if opt.framelists or opt.tasks or opt.listflow:
             command.append("--markers")
         if opt.measure:
             command.append("--jumps")
@@ -122,6 +123,7 @@ def main():
         "greedy": ("plain", "double", "bold"),
         "framelists": ("shared", "own-bullets", "across"),
         "tasks": ("drawn", "character", "continuation"),
+        "listflow": ("numbers-tight", "bullets-narrow", "tab-same"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }
@@ -219,7 +221,7 @@ def main():
                     compare("frame." + key, path, frame.get(key), raw.get(key))
                 if opt.spreads:
                     compare("frame.replica", path, frame.get("replica"), raw.get("replica"))
-                if opt.tasks or opt.framelists:
+                if opt.tasks or opt.framelists or opt.listflow:
                     compare_markers(path, frame["markers"], raw.get("markers", []))
                 a = lines(frame)
                 b = lines(raw) if raw else []
