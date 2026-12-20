@@ -8,12 +8,8 @@ use crate::{
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-fn group_box(areas: Areas, template: &Template, placed: &[Option<Rect>], group: &Value, first: Rect) -> Rect {
-    if group["placement"].is_object() || group["grid"].is_object() {
-        let target = template.reference(areas, placed, group);
-        return areas.place(group, &template.settings()["grid"], target, None, |_| 0.);
-    }
-    Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
+fn declared(group: &Value) -> bool {
+    group["placement"].is_object() || group["grid"].is_object()
 }
 
 fn distribute(sizes: &mut [f64], weights: &[f64], limits: &[f64], amount: f64) {
@@ -93,7 +89,7 @@ fn stack(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Re
     }
     let limit = if row { box_.width } else { box_.height };
     let room = limit - gap * (flow.len() - 1) as f64;
-    let elastic = g["height"] == "auto" || g["placement"]["size"]["height"] == "auto";
+    let elastic = !declared(g);
     let mut spare = room - sizes.iter().sum::<f64>();
     if spare < 0. && !row {
         tiers.sort_by(f64::total_cmp);
@@ -241,31 +237,53 @@ fn grid(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Rec
     }
 }
 
-pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64]) -> Vec<Rect> {
+pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64], fit: impl Fn(&Value, &mut Rect)) -> Vec<Rect> {
     let mut placed = vec![None; design.frames().len()];
     let mut groups = BTreeMap::new();
     for step in design.order() {
         let group = step.group.and_then(|k| design.groups().get(k));
+        let own = group.filter(|g| declared(g)).map(|g| {
+            let target = design.reference(areas, &placed, g);
+            areas.place(g, &design.settings()["grid"], target, None, |_| 0.)
+        });
+        let simple = group.is_some_and(|g| g["kind"] != "grid" && g["modules"] != true);
         for &i in &step.frames {
             let frame = &design.frames()[i];
             let to = frame["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
             let reference = to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, &placed, frame));
-            let original = areas.place(frame, &design.settings()["grid"], reference, None, |_| {
+            // An unpositioned child inherits its group's containing area.
+            // Explicit anchors and grid references retain the sheet axes.
+            let ctx =
+                if simple && !declared(frame) { Areas { area: own.unwrap_or(areas.area), ..areas } } else { areas };
+            let mut original = ctx.place(frame, &design.settings()["grid"], reference, None, |_| {
                 heights.get(i).copied().unwrap_or_default()
             });
+            if group.is_none() || simple {
+                fit(frame, &mut original);
+            }
             placed[i] = Some(original);
         }
         let Some(g) = group else { continue };
-        let Some(first) = step.frames.first().and_then(|&i| placed[i]) else { continue };
-        let r = group_box(areas, design, &placed, g, first);
+        let first = step.frames.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| step.frames.first());
+        let Some(first) = first.and_then(|&i| placed[i]) else { continue };
+        let r = own.unwrap_or_else(|| {
+            Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
+        });
         if g["kind"] == "grid" {
             grid(areas, design, g, &step.frames, r, &mut placed);
         } else if g["modules"] != true {
             stack(areas, design, g, &step.frames, r, &mut placed);
         }
+        if !simple {
+            for &i in &step.frames {
+                if let Some(rect) = &mut placed[i] {
+                    fit(&design.frames()[i], rect);
+                }
+            }
+        }
         if let Some(name) = g["name"].as_str() {
-            let bounds = step.frames.iter().filter_map(|&i| placed[i]).reduce(Rect::union).unwrap_or(r);
-            groups.insert(name, if g["placement"].is_object() { r } else { bounds });
+            let bounds = own.or_else(|| step.frames.iter().filter_map(|&i| placed[i]).reduce(Rect::union));
+            groups.insert(name, bounds.unwrap_or(r));
         }
     }
     placed.into_iter().map(Option::unwrap_or_default).collect()

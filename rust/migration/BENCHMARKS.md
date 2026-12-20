@@ -4827,3 +4827,20 @@ driver was 491,241,472 bytes, up from 415,137,792 in the initial
 capture under much greater system pressure. The result requires
 a separate residency check. No memory ceiling follows from the
 reduction in cumulative allocator traffic.
+
+### Resolving group areas before shaping
+
+The [native replay](results/composed/groupbox-rust.ndjson) uses the
+[same 36 cases](#containing-areas-of-stacks-and-rows-2474) after
+the video work finished, alongside a compiler and the column probe.
+Times give p50 / p95 / p99 in ms, five warmups and 101 samples.
+
+| Control | Compose | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| Placement | .1885 / .2092 / .2532 | 1,263 | 342,447 |
+| Grid cell | .0776 / .0784 / .0862 | 672 | 189,515 |
+| First side | .0780 / .0803 / .0919 | 698 | 192,780 |
+
+The placement case now breaks the lead into two lines in its real
+490 px width. Its median exceeds the earlier .0756 ms. The grid
+case now has three lines. Both use the same heights as the hosts.

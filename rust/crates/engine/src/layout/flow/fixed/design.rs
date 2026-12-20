@@ -76,21 +76,19 @@ pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, 
         _ => content,
     };
     let areas = Areas { area, page, bleed, dpi: style.dpi, em };
-    let mut rects = super::groups::solve(areas, template, heights);
-    if template.spread() {
-        let gutter = dim(&template.settings()["gutter"], style.dpi, em, 0.).max(0.);
-        let trim = axes.bounds(style.trim());
-        for (f, rect) in template.frames().iter().zip(&mut rects) {
-            if f["crossGutter"] == true {
-                continue;
-            }
+    let gutter = template.spread().then(|| dim(&template.settings()["gutter"], style.dpi, em, 0.).max(0.));
+    let trim = axes.bounds(style.trim());
+    let mut rects = super::groups::solve(areas, template, heights, |f, rect| {
+        if let Some(gutter) = gutter
+            && f["crossGutter"] != true
+        {
             if style.writing.vertical() {
                 keep_off(&mut rect.y, &mut rect.height, trim.bottom(), gutter)
             } else {
                 keep_off(&mut rect.x, &mut rect.width, trim.right(), gutter)
             }
         }
-    }
+    });
     if axes != crate::Transform::IDENTITY {
         let physical = style.flow_to_page(style.trim());
         for rect in &mut rects {

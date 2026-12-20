@@ -3734,3 +3734,26 @@ negative spacing and near-exact fits. All 37 1.x column controls and
 edit to a 100-page story. The old revision stays active. Retrying
 adds a page and preserves all 602 lines. Both types of input give
 exactly the same pages and diagnostics as a new independent session.
+
+### Group and member containing areas (#2474)
+
+Use the [36 pinned placements](BENCHMARKS.md#containing-areas-of-stacks-and-rows-2474).
+Agreement goes from 3 to 35 complete matches and from 54 to 77 of
+77 line break arrays. The seven remaining differences are all in
+`cell-frame`. A three-row member must give 54 px to its sibling.
+The missing redistribution changes both heights, the second frame's
+scale and baseline, ink origin and both shortage amounts.
+
+The 61 primary layouts now have 3,397 open checks, down 12. The
+61 controlled registrations have 1,545 open checks, down 20. The
+changes affect the children's textbook and illustrated timeline.
+No previously passing check changed. Inner objects remain at 48/61.
+The two vertical-lr spread discrepancies are unchanged. Replayed
+the 37 column, 25 jump, 20 spacing, 34 inset, 30 case, 30 swatch,
+23 field and 33 axis controls without a new discrepancy.
+
+`fixed_groups` checks the group anchor after shortening its first
+story, compares all pages to a fresh session and reads the old
+snapshot again. It checks explicit children on page axes, end
+alignment and fill in an elastic group and the position of a
+crossing and a constrained frame on the same spread.
