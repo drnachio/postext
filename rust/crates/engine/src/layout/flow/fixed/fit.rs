@@ -2,7 +2,7 @@
 //! Keep the original fragment and line objects addressable throughout.
 use super::super::{Slice, append, fragment};
 use super::routes::{Delivery, Origin};
-use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design, groups};
+use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design};
 use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
 use crate::{ComposedFrame, Paragraph, PlacedLine, vdt::LineRole};
 use std::collections::BTreeMap;
@@ -443,12 +443,18 @@ impl SheetBuilder<'_> {
                 }
             }
             if let Some(half) = self.half {
-                let right = r.center().x >= input.page.width;
-                if right != (half == 1) {
+                let page = &input.page;
+                let reversed = page.mirrored_flow || page.writing == crate::WritingMode::VerticalRl;
+                let second = if reversed {
+                    r.center().x < page.trim().x - EPS
+                } else {
+                    r.center().x > page.trim().right() + EPS
+                };
+                if second != (half == 1) {
                     continue;
                 }
-                if right {
-                    r.x -= input.page.width;
+                if second {
+                    r.x += if reversed { page.width } else { -page.width };
                 }
             }
             let start = fragments.len();
@@ -601,11 +607,15 @@ pub(super) fn rectangles(input: &Prepared, geometry: &Geometry<'_>, stories: &[V
     for (s, story) in stories.iter().enumerate() {
         if let Some(k) = template.frame_index(&input.plan.stories[s].head) {
             let style = &input.formats[k];
-            heights[k] = natural(story) / style.count as f64 + style.padding.top + style.padding.bottom;
+            let padding = if style.body.writing.vertical() {
+                style.padding.left + style.padding.right
+            } else {
+                style.padding.top + style.padding.bottom
+            };
+            heights[k] = natural(story) / style.count as f64 + padding;
         }
     }
-    let areas = design::areas(&input.page, template, input.at, geometry.styles.body.text.size);
-    groups::solve(areas, template, &heights)
+    design::boxes(&input.page, template, input.at, geometry.styles.body.text.size, &heights)
 }
 
 pub(super) fn assemble(

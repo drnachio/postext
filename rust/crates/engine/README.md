@@ -427,8 +427,18 @@ different fonts. Chapter-end notes remain in document flow.
 The frame rectangle and its rotation describe the outer box.
 `content_transform` also applies the fit scale. A fragment's transform
 already includes both, so apply it once. Vertical forms have physical
-axes in memory. Use `exchange_axes` and `PlacedLine::exchange_baseline`
-to present them in logical 1.x coordinates. Continuation labels are
+axes in memory. For logical 1.x coordinates use
+`frame.exchange_on(&snapshot.styles().page, page.trim)` and
+`PlacedLine::exchange_bounds` with that mapping. Add
+`PlacedLine::exchange_baseline` to the logical top. For a page area,
+use `PageStyle::page_to_flow(page.trim)`. Its inverse is
+`PageStyle::flow_to_page(page.trim)`. The transforms include the
+page's direction and trim size, even on a foldout. A turned picture
+still has upright physical bounds. The single line returned by
+`Fragment::exchange_resource_line` represents the space occupied
+in flow. Inspect `fragment.object` for the actual artwork and
+`fragment.exchange_resource_lines()` for the field record.
+Continuation labels are
 separate from authored text. Frame backgrounds, borders, tabs and
 titles are available on `panel` and emitted by the display list.
 

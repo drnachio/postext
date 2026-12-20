@@ -92,16 +92,16 @@ impl Fragment {
             .chain(lines.iter().filter(|l| matches!(l.role, LineRole::Cell(..))))
     }
     /// Logical placeholder of a frame resource in the 1.x exchange VDT.
-    /// Pass the transform returned by [ComposedFrame::exchange_axes]
+    /// Pass the transform returned by [ComposedFrame::exchange_on]
     /// and the containing column's untransformed flow rectangle.
     /// The line includes captions and notes. Native readers can still
     /// address each line, table cell and inner image separately.
     pub fn exchange_resource_line(&self, axes: Transform, column: Rect) -> Option<Rect> {
-        let body = axes.bounds(match self.object.as_deref()? {
+        let body = match self.object.as_deref()? {
             super::Object::Image(image) => image.bounds,
             super::Object::Table(table) => table.bounds,
             super::Object::Vector { bounds, .. } => *bounds,
-        });
+        };
         let flow = axes.bounds(self.bounds);
         Some(Rect::new(axes.bounds(column).x, flow.y, body.width, flow.height))
     }
@@ -119,6 +119,19 @@ impl ComposedFrame {
         let sign = if self.writing.vertical() { 1. } else { -1. };
         let map = Transform([0., -sign, sign, 0., c.x - sign * c.y, c.y + sign * c.x]);
         (map, self.rotate + sign * 90.)
+    }
+    /// Map physical positions into an exchange frame, including a
+    /// vertical or mirrored page and any independent frame turn.
+    /// Use the actual trim of the containing sheet for foldouts.
+    pub fn exchange_on(&self, style: &crate::PageStyle, trim: Rect) -> (Transform, f64) {
+        let flow = style.page_to_flow(trim);
+        let (axes, angle) = self.exchange_axes(style.writing);
+        if style.mirrored_flow && self.writing.vertical() {
+            // The mirror moves a vertical frame but never reverses its lines.
+            let c = self.rect.center();
+            return (axes.then(Transform::translation(flow.apply(c) - c)), angle);
+        }
+        (axes.then(flow), angle)
     }
     /// Page-aligned bounding box, including rotation.
     pub fn bounds(&self) -> Rect {

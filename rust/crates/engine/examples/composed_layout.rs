@@ -34,7 +34,7 @@ fn view(doc: &Snapshot) -> Value {
                 })
                 .collect::<Vec<_>>();
             let mut out=json!({"index":p.index,"pageLabel":p.label.as_ref(),"width":p.bounds.width,"height":p.bounds.height,
-            "contentArea":rect(p.content),"lines":text,"frames":[]});
+            "contentArea":rect(doc.styles().page.page_to_flow(p.trim).bounds(p.content)),"lines":text,"frames":[]});
             let Some(sheet)=&p.composed else {return out};
             let span=doc.page_source(p.index).unwrap();
             out["template"]=sheet.template.as_ref().into();
@@ -55,7 +55,7 @@ fn view(doc: &Snapshot) -> Value {
             out["paint"]=ids(&sheet.paint_order);
             out["read"]=ids(&sheet.reading_order);
             out["frames"]=Value::Array(sheet.frames.iter().map(|frame|{
-                let (axes,rotate)=frame.exchange_axes(doc.styles().page.writing);
+                let (axes,rotate)=frame.exchange_on(&doc.styles().page,p.trim);
                 let mut lines=vec![];
                 for f in &p.fragments[frame.fragments.clone()]{
                     // Preserve native lines at page level. Inner resource
@@ -66,7 +66,7 @@ fn view(doc: &Snapshot) -> Value {
                     }
                     for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
                         let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();
-                        let b=axes.bounds(l.bounds);
+                        let b=l.exchange_bounds(axes);
                         lines.push(json!([l.line.text.as_ref(),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
                     }
                 }

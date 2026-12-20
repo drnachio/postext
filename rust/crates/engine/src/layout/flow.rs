@@ -371,8 +371,11 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
-    let writing =
-        if matches!(item.content, Content::Text { .. }) { item.style.writing } else { plan.styles.page.writing };
+    let writing = if matches!(item.content, Content::Text { .. }) || matches!(item.role, Role::Figure | Role::Table) {
+        item.style.writing
+    } else {
+        plan.styles.page.writing
+    };
     let (depth, count) = match &item.content {
         Content::Inset(inset) => (inset.depth(slice.lines.clone()), inset.rows()),
         _ => (slice.depth, item.lines()),

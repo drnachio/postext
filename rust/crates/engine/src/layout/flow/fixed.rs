@@ -14,7 +14,7 @@ use crate::{
     composed::{PagePlan, PageSource, Side},
     vdt::ComposedPage,
 };
-use design::Format;
+pub(in crate::layout) use design::Format;
 pub(crate) use retained::SheetPlan;
 pub(in crate::layout) use routes::Routes;
 use std::collections::BTreeMap;
@@ -66,15 +66,16 @@ impl Prepared {
                 assignment.template = template;
             }
         }
-        Ok(at)
+        // Facing pages start on the verso. The flow paginator inserts
+        // a blank recto when this is the first sheet in a book.
+        Ok(if assignment.template.spread() { at | 1 } else { at })
     }
     fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
         let first = BlockId { chapter, index: source.blocks.start };
         let at = Self::variant(plan, first, &source, &mut assignment)?;
         let page = design::page_style(plan.styles, &assignment.template);
         page.validate()?;
-        let areas = design::areas(&page, &assignment.template, at, plan.styles.body.text.size);
-        let boxes = groups::solve(areas, &assignment.template, &[]);
+        let boxes = design::boxes(&page, &assignment.template, at, plan.styles.body.text.size, &[]);
         let formats = assignment
             .template
             .frames()

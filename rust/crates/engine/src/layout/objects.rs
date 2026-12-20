@@ -152,7 +152,7 @@ pub(super) fn build(
     key: &Arc<str>,
     spec: &Value,
     width: f64,
-    frame_leading: Option<f64>,
+    fixed: Option<&super::flow::fixed::Format>,
 ) -> Result<Vec<Item>> {
     let entry = crate::project::media_entry(spec, plan.doc);
     let spec = entry.as_ref();
@@ -172,7 +172,8 @@ pub(super) fn build(
     };
     let place = crate::project::Placement::new(spec, kind);
     let placement = |key: &str| place.get(key);
-    let vertical = page.writing.vertical();
+    let writing = fixed.map_or(page.writing, |f| f.body.writing);
+    let vertical = writing.vertical();
     let columns = if page.side.is_some() || !page.flow { 1 } else { page.columns };
     style.span = place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
@@ -191,7 +192,18 @@ pub(super) fn build(
     } else {
         width * columns as f64 + page.gutter * (columns - 1) as f64
     };
-    let mut frame = Frame::narrow(slot, placement("width"), page.dpi, placement("align").as_str(), floating.is_some());
+    let align = placement("align").as_str();
+    let align = if fixed.is_some() && page.mirrored_flow && !across {
+        match align {
+            Some("right" | "end") => Some("left"),
+            Some("left" | "start") => Some("right"),
+            None if spec["bitmap"].is_object() => Some("right"),
+            other => other,
+        }
+    } else {
+        align
+    };
+    let mut frame = Frame::narrow(slot, placement("width"), page.dpi, align, floating.is_some());
     let (offset, slot_width) = match frame {
         Some(Frame::Narrow { offset, width }) => (offset, width),
         _ => (0., slot),
@@ -199,15 +211,20 @@ pub(super) fn build(
     let grid = plan.styles.body.text.leading;
     // The local frame's width takes up flow depth on a turned sheet.
     // Keep the normal float gap and use a whole number of grid lines.
-    let mut width =
-        if across { (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.) } else { slot_width };
+    let mut width = if vertical && let Some(format) = fixed {
+        format.max_depth.unwrap_or_else(|| writing.depth(area).max(1.))
+    } else if across {
+        (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.)
+    } else {
+        slot_width
+    };
     let mut lines = vec![];
     let is_table = spec["table"]["model"]["rows"].is_array();
     let (object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
         let max_height = if across { slot_width.max(1.) } else { (area.height - style.text.leading * 2.).max(1.) };
-        let align = if across { Some("left") } else { placement("align").as_str() };
+        let align = if across { Some("left") } else { align };
         if across
             && !vertical
             && placement("width").is_object()
@@ -224,7 +241,8 @@ pub(super) fn build(
         }
         (Object::Image(img), h)
     };
-    if let Some(leading) = frame_leading {
+    if let Some(format) = fixed {
+        let leading = format.body.text.leading;
         // A composed frame is a box. Its own leading governs both
         // margins, which collapse at the first and last child.
         let layout = &plan.styles.settings["layout"];
@@ -243,6 +261,7 @@ pub(super) fn build(
         c.align = match settings["align"].as_str() {
             Some("center") => Alignment::Center,
             Some("right") => Alignment::Right,
+            _ if vertical && fixed.is_some() => Alignment::Left,
             _ => Alignment::Start,
         };
         c.hyphenate = settings["hyphenation"] == true;
@@ -280,6 +299,7 @@ pub(super) fn build(
             Some("center") => Alignment::Center,
             Some("right") => Alignment::Right,
             Some("justify") => Alignment::Justify,
+            _ if vertical && fixed.is_some() => Alignment::Left,
             _ => Alignment::Start,
         };
         c.hyphenate = settings["hyphenation"] == true;
@@ -305,6 +325,7 @@ pub(super) fn build(
         frame = Some(Frame::Turn { clockwise, width, height: depth });
         depth = width;
     }
+    style.writing = writing;
     let display = Display {
         columns,
         frame,

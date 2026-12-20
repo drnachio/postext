@@ -161,3 +161,55 @@ fn markdown_legends_use_chapter_carets_in_every_occurrence() -> Result<()> {
     assert_eq!(v.pages().flat_map(|p| p.lines()).filter(|(_, l)| l.text().contains("river")).count(), 2);
     Ok(())
 }
+
+fn inset_page(mode: &str, frame: &str, dir: &str, height: serde_json::Value) -> Result<Document> {
+    let source = "::::page{template=p}\n:::figure{resource=\"map\" slot=\"picture\"}\n::caption[The river.]\n::note[]\n:::\n::::";
+    let px = |value| json!({"value":value,"unit":"px"});
+    let config = json!({
+        "page":{"width":px(1000),"height":px(1400),"margins":{"top":px(54),"bottom":px(76),
+            "left":px(90),"right":px(40),"mirror":true}},
+        "layout":{"layoutType":"single","writingMode":mode},"direction":dir,
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42)},
+        "resourceTypes":[{"id":"figure","name":"Map","shortLabel":"","numberingTemplate":"","captionPrefix":""}],
+        "pageTemplates":[{"id":"p","frames":[{"name":"picture","writingMode":frame,"width":px(360),"height":height,
+            "padding":{"left":px(13),"right":px(17),"top":px(7),"bottom":px(11)}}]}]
+    });
+    book(&[source])?.with_config(config)
+}
+
+#[test]
+fn upright_figures_retain_physical_hits_and_source_when_page_axes_change() -> Result<()> {
+    use postext_engine::{Rect, Target};
+    let e = engine();
+    let horizontal = "horizontal-tb";
+    let vertical = "vertical-rl";
+    let height = json!({"value":280,"unit":"px"});
+    for (mode, frame, dir, h, area) in [
+        (horizontal, horizontal, "ltr", height.clone(), Rect::new(103., 61., 240., 120.)),
+        (horizontal, horizontal, "rtl", height.clone(), Rect::new(657., 61., 240., 120.)),
+        (vertical, vertical, "ltr", height.clone(), Rect::new(663., 67., 240., 120.)),
+        (vertical, vertical, "ltr", json!("auto"), Rect::new(663., 67., 240., 120.)),
+        (horizontal, vertical, "ltr", height.clone(), Rect::new(203., 67., 240., 120.)),
+        (horizontal, vertical, "rtl", height.clone(), Rect::new(663., 67., 240., 120.)),
+        (vertical, horizontal, "ltr", height.clone(), Rect::new(643., 61., 240., 120.)),
+    ] {
+        let d = inset_page(mode, frame, dir, h)?;
+        let view = e.compose(&d)?;
+        let p = view.page(0).unwrap();
+        let image = p.images().next().unwrap();
+        assert_eq!(image.bounds, area, "{mode} {frame} {dir}");
+        assert_eq!(view.hit_test(0, area.center()).unwrap().target, Target::Image);
+        let style = &view.styles().page;
+        let flow = style.page_to_flow(p.trim);
+        assert_eq!(style.flow_to_page(p.trim).bounds(flow.bounds(area)), area);
+        let (f, caption) = p.lines().find(|(_, l)| l.role == LineRole::Caption).unwrap();
+        let point = f.transform.apply(caption.advance_bounds().center());
+        let target = view.hit_test(0, point).unwrap();
+        assert!(matches!(target.target, Target::Text(_)), "{mode} {frame} {dir}");
+        let span = view.figure_source(f, ResourceField::Caption).unwrap();
+        let pos = view.chapter_position_at(0, point).unwrap();
+        assert!((span.start.utf8..=span.end.utf8).contains(&pos.byte));
+        assert_eq!(d.chapter(0).unwrap().source.slice(span.bytes())?, "The river.");
+    }
+    Ok(())
+}

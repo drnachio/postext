@@ -3573,3 +3573,19 @@ Physical figure coordinates in this trace include conversion from
 page flow and any inner rotation of the resource. The 1.x accessors
 read the record before the enclosing frame's separate transform.
 Test physical points after that final transform independently in Rust.
+
+The native page-to-flow transform and placement of upright resources
+now match all 33 projections, all 45 image boxes and all nine inner
+text records. The in-process tests check the physical image rectangle,
+the hit target at its center, caption hits in Markdown and inverse
+transforms in seven settings, including a vertical frame on a mirrored
+sheet and a horizontal frame on a vertical sheet.
+
+On the 61 publication controls all 170 objects now have the expected
+resource sequence, page and frame. All 112 legend and cell lines pair
+in order and have the expected text. The 116 excess lines disappeared.
+99/170 body boxes, 51/59 cell boxes and 45/112 text boxes match. The
+213 inner differences affect 18 cases. In the template comparison the
+open counts are 3,827 with the original fonts and 2,320 with the font
+substitutions. Eight ink counts increased by case and check kind in
+the latter run. The matching document counts remain 25 and 27.

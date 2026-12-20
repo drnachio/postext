@@ -20,7 +20,13 @@ pub(super) fn project(doc: &Snapshot) -> Value {
                 if doc.document().resource(id).is_none() {
                     continue;
                 }
-                let transform = |b| coords(f.transform.bounds(b));
+                // The resource accessor maps page flow and the resource's
+                // own turn, before the enclosing frame's separate transform.
+                let style = &doc.styles().page;
+                let (axes, _) = frame.exchange_on(style, page.trim);
+                let inner = f.transform.then(frame.content_transform.inverse().unwrap());
+                let physical = inner.then(axes).then(style.flow_to_page(page.trim));
+                let transform = |b| coords(physical.bounds(b));
                 let mut cells = vec![];
                 let body = match f.object.as_deref() {
                     Some(Object::Image(i)) => i.bounds,
@@ -43,7 +49,12 @@ pub(super) fn project(doc: &Snapshot) -> Value {
                         _ => continue,
                     };
                     let at = l.origin();
-                    let base = f.transform.apply(Point::new(at.x, at.y + l.line.baseline));
+                    let x = if style.mirrored_flow && !frame.writing.vertical() {
+                        l.advance_bounds().right()
+                    } else {
+                        at.x
+                    };
+                    let base = physical.apply(Point::new(x, at.y + l.line.baseline));
                     fields.push(json!({"name":name,"text":l.text(),"box":transform(l.advance_bounds()),
                         "baseline":[base.x,base.y]}));
                 }

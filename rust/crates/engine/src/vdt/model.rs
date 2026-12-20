@@ -84,6 +84,15 @@ impl PlacedLine {
         }
         l.baseline
     }
+    /// Unjustified logical box of a line in a 1.x exchange frame.
+    /// On a mirrored page the advance starts at the right edge.
+    pub fn exchange_bounds(&self, axes: crate::Transform) -> Rect {
+        let mut b = self.bounds;
+        if self.line.rtl && axes.0[0] < 0. {
+            b.x += self.line.alignment;
+        }
+        axes.bounds(b)
+    }
     /// Physical origin for positioned glyphs, including text alignment.
     pub fn origin(&self) -> Point {
         let p = self.bounds.origin();

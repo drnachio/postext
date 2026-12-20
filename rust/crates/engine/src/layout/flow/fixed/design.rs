@@ -26,22 +26,34 @@ pub(super) fn page_style(styles: &Styles, template: &Template) -> PageStyle {
     result
 }
 
-pub(super) fn areas(style: &PageStyle, template: &Template, at: usize, em: f64) -> Areas {
-    let mut page = style.trim();
-    let mut bleed = style.bleed();
-    let mut content = style.content_area(at);
+// Template widths, heights, offsets and anchors all use page flow.
+pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, heights: &[f64]) -> Vec<Rect> {
+    let axes = style.page_to_flow(style.trim());
+    let mut page = axes.bounds(style.trim());
+    let mut bleed = axes.bounds(style.bleed());
+    let mut content = axes.bounds(style.content_area(at));
     if template.spread() {
-        let across = Point::new(style.width, 0.);
-        content = content.union(style.content_area(at + 1).translate(across));
-        page.width += style.width;
-        bleed.width += style.width;
+        let across = if style.writing.vertical() { Point::new(0., style.width) } else { Point::new(style.width, 0.) };
+        content = content.union(axes.bounds(style.content_area(at + 1)).translate(across));
+        page.width += across.x;
+        page.height += across.y;
+        bleed.width += across.x;
+        bleed.height += across.y;
     }
     let area = match template.settings()["area"].as_str() {
         Some("bleed") => bleed,
         Some("trim") => page,
         _ => content,
     };
-    Areas { area, page, bleed, dpi: style.dpi, em }
+    let areas = Areas { area, page, bleed, dpi: style.dpi, em };
+    let mut rects = super::groups::solve(areas, template, heights);
+    if axes != crate::Transform::IDENTITY {
+        let physical = style.flow_to_page(style.trim());
+        for rect in &mut rects {
+            *rect = physical.bounds(*rect)
+        }
+    }
+    rects
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -69,6 +81,7 @@ pub(in crate::layout) struct Format {
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub measure: f64,
+    pub max_depth: Option<f64>,
     pub(super) padding: Insets,
     pub count: usize,
     pub gap: f64,
@@ -133,19 +146,32 @@ impl Format {
         let child_min = (styles.settings["layout"]["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000)
             as usize)
             .min(min_lines);
+        // Insets are expressed in the frame's own inline and stacking axes.
+        let Insets { left, right, top, bottom } = padding;
+        let padding = match writing {
+            WritingMode::VerticalRl => Insets { left: bottom, right: top, top: left, bottom: right },
+            WritingMode::VerticalLr => Insets { left: top, right: bottom, top: left, bottom: right },
+            WritingMode::Horizontal if page.mirrored_flow => Insets { left: right, right: left, top, bottom },
+            _ => padding,
+        };
         let mut format = Self {
             panel: None,
             min_lines,
             child_min,
             scale: 1.,
             measure: 0.,
+            max_depth: None,
             padding,
             count: (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 64),
             gap: px(&f["columnGap"], styles.body.text.leading),
             direction,
             body,
         };
-        format.measure = writing.measure(format.column(width, 0)).max(1.);
+        let inner = format.column(width, 0);
+        format.measure = writing.measure(inner).max(1.);
+        if f["height"].is_object() || writing.vertical() != page.writing.vertical() {
+            format.max_depth = Some(writing.depth(inner).max(1.));
+        }
         Ok(format)
     }
     // The box and its padding keep their physical size. Glyphs and

@@ -44,6 +44,9 @@ pub struct PageStyle {
     pub writing: WritingMode,
     /// Right binding. Physical spread positions follow this setting.
     pub right_binding: bool,
+    /// Horizontal page flow starts at the right edge. Vertical page flow
+    /// already has its own mapping independently of the text direction.
+    pub mirrored_flow: bool,
     /// Balance the final column band.
     pub balance: bool,
     /// Continue the text into later columns.
@@ -151,6 +154,7 @@ impl PageStyle {
             side_text: layout["sideColumnRole"] == "text",
             writing,
             right_binding: p["binding"] == "right",
+            mirrored_flow: !writing.vertical() && config["direction"] == "rtl",
             balance: flag(&balance["enabled"], true) && flag(&balance["trailing"], true),
             flow: flag(&layout["flowColumns"], true),
             first_number: p["pageNumbering"]["startAt"].as_i64().unwrap_or(1),
@@ -198,10 +202,27 @@ impl PageStyle {
         let t = self.trim_offset() - b;
         Rect::new(t, t, self.width + b * 2., self.height + b * 2.)
     }
+    /// Map an unrotated physical sheet to the axes of a 1.x template.
+    /// Use the actual trim of the sheet, including a possible foldout.
+    /// Physical glyph and hit-test coordinates already include this turn.
+    pub fn page_to_flow(&self, trim: Rect) -> crate::Transform {
+        use crate::Transform;
+        let width = trim.x * 2. + trim.width;
+        match self.writing {
+            WritingMode::VerticalRl => Transform([0., -1., 1., 0., 0., width]),
+            WritingMode::VerticalLr => Transform([0., 1., 1., 0., 0., 0.]),
+            WritingMode::Horizontal if self.mirrored_flow => Transform([-1., 0., 0., 1., width, 0.]),
+            WritingMode::Horizontal => Transform::IDENTITY,
+        }
+    }
+    /// Inverse of [PageStyle::page_to_flow], for template and exchange data.
+    pub fn flow_to_page(&self, trim: Rect) -> crate::Transform {
+        self.page_to_flow(trim).inverse().expect("orthogonal page axes")
+    }
     /// Content area for a zero-based physical page.
     pub fn content_area(&self, page: usize) -> Rect {
         let m = self.margins;
-        let x = if self.mirror && page % 2 == 1 { m.right } else { m.left };
+        let x = if self.mirror && ((page % 2 == 1) != self.right_binding) { m.right } else { m.left };
         let t = self.trim_offset();
         Rect::new(x + t, m.top + t, self.width - m.left - m.right, self.height - m.top - m.bottom)
     }
