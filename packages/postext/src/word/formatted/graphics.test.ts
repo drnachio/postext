@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { decodePngAlpha } from '../../contour/png.js';
+import { unzipSync } from '../../util/compress.js';
 import type { DisplayLine, DisplayRun } from '../../paint/displayList/types.js';
 import { createDocxPackage } from '../ooxml/package.js';
 import { xmlProblems } from '../ooxml/wellFormed.js';
@@ -186,6 +188,23 @@ describe('formatted Word graphics and helpers (#1392)', () => {
     const short = rubyXml(ctx, { ...run, ruby: { ...run.ruby!, text: 'ひがし', group: true } }, '東', '<w:rPr/>', rtPr, { base: 24, rt: 12 });
     expect(short).toContain('<w:rubyAlign w:val="distributeSpace"/><w:hps w:val="8"/>');
     expect(rubyXml(ctx, { ...run, ruby: { ...run.ruby!, text: 'ね' } }, '東', '<w:rPr/>', rtPr, { base: 24, rt: 12 })).toContain('<w:hps w:val="12"/>');
+  });
+
+  it.each(['missing', 'failed', 'invalid'] as const)('uses zero alpha for a %s SVG renderer (#2462)', async (mode) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6"><path d="M0 0H12V6Z"/></svg>';
+    const ctx = context({
+      resourceBytes: () => new TextEncoder().encode(svg),
+      rasterizeSvg: mode === 'missing' ? undefined : async () => {
+        if (mode === 'invalid') return Uint8Array.of(1, 2, 3);
+        throw new Error('test renderer failed');
+      },
+    });
+    const run = await imageRun(ctx, { kind: 'image', fileId: 'vector.svg', rect: { x: 0, y: 0, width: 12, height: 6 } });
+    const files = unzipSync(ctx.pkg.build({ body: '<w:p>' + run + '</w:p>', styles: '' }));
+    expect(run).toContain('<asvg:svgBlip r:embed=');
+    expect(files['word/media/image1.svg']).toBeDefined();
+    expect(ctx.warnings).toContain(mode === 'missing' ? 'svg-no-fallback' : 'svg-raster-failed');
+    expect(decodePngAlpha(files['word/media/image2.png']!)).toEqual({ width: 1, height: 1, alpha: new Uint8Array([0]) });
   });
 
   it('embeds an SVG with a rasterised PNG fallback, and leaves out a missing file', async () => {

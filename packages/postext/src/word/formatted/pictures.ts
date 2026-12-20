@@ -20,7 +20,7 @@ export const FALLBACK_DPI = 600;
 /** Longest side of a fallback PNG, px. */
 const MAX_FALLBACK_PX = 6000;
 /** A transparent 1×1 PNG: the fallback when nothing can rasterise an SVG. */
-const BLANK_PNG = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+const BLANK_PNG = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=');
 
 /** The picture format Word takes for these bytes, from their magic. */
 export function sniffPicture(bytes: Uint8Array): 'png' | 'jpeg' | 'gif' | 'svg' | undefined {
@@ -194,6 +194,9 @@ async function svgRefs(ctx: WriterContext, svg: string, rect: DisplayRect, label
   if (ctx.rasterizeSvg) {
     try {
       png = await ctx.rasterizeSvg(svg, w, h);
+      if (!png || sniffPicture(png) !== 'png') {
+        ctx.warn('svg-raster-failed', `${label}: the SVG renderer did not return a PNG`);
+      }
     } catch (e) {
       ctx.warn('svg-raster-failed', `${label}: the PNG fallback could not be drawn (${(e as Error).message})`);
     }
