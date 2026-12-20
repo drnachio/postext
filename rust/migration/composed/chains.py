@@ -70,9 +70,11 @@ def main():
         for kind in ["paragraphs", "lines"]:
             request = story(base, n, kind)
             raw = json.dumps(request, separators=(",", ":")).encode() + b"\n"
-            output = subprocess.run(cmd, input=raw, capture_output=True, env={"PATH": ""})
-            if output.returncode:
+            output = subprocess.run(cmd, input=raw, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE if args.macos_time else None, env={"PATH": ""})
+            if output.returncode and output.stderr:
                 raise RuntimeError(output.stderr.decode(errors="replace"))
+            output.check_returncode()
             row = json.loads(output.stdout)
             peaks = {}
             if args.macos_time:
