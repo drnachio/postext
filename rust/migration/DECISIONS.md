@@ -2301,3 +2301,41 @@ have the same name. Avoid both the decoration and its space on a
 continuation. Preserve the receiving style's own background, rule
 and padding. Measure and paint the same content in the receiving
 frame.
+
+## 098 · Keep the task character and its drawing in one native line
+
+Represent the drawn state and weight alongside the accessible
+character. Store no glyph or body caret for a task square. Derive
+its bounds from the placed marker line, in the same space as the
+other fragment contents. The display list can then emit a rectangle
+and one short polyline in a common coordinate system for all page
+directions. Put the normalized coordinates on the line group. Add
+a round stroke brush to the unreleased native API so caps and joins
+are explicit for every backend. Existing plain strokes retain their
+semantics. An application matching brushes exhaustively must add the
+round case when updating this development checkout.
+
+The PDF label owns a single text alternative for both strokes. Keep
+the drawing and the accessible line together for fixed reading
+formats. In reflowable content expose an image named by the same
+character and scale it with the reader's em. Use the same three
+points and weight ratio. Explicit character markers still follow
+ordinary font fallback. A course control keeps its own state.
+
+## 099 · Reproduce an actual registration set without host discovery
+
+Keep the existing missing-family and deliberately substituted runs.
+Use a third, caller-supplied tree of font files for #2482. Describe
+each registration by family, numeric weight, slope, relative path,
+length and digest. Validate the complete set before composing. Do
+not choose files by machine-dependent enumeration order or implicitly
+register other faces on a reader's machine. The comparison scripts
+can consume the local font cache as an explicit directory. The engine
+only receives bytes and descriptors. Do not redistribute fonts in
+the trace data.
+
+Keep unavailable names, unavailable character coverage and
+mismatched placements as distinct observations. Inspect original
+line breaks, font diagnostics, metrics and source intervals
+independently. A matching list of family names cannot establish
+that the selected glyphs are the same.
