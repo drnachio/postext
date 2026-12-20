@@ -29,6 +29,7 @@ fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 fn view(doc: &Snapshot) -> Value {
+    let panels = std::env::args().any(|a| a == "--ribbons");
     let mut pages = doc
         .pages()
         .map(|p| {
@@ -104,6 +105,15 @@ fn view(doc: &Snapshot) -> Value {
                     "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
                     "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines});
+                if panels && let Some(panel)=&frame.panel {
+                    let one=|l:&postext_engine::PlacedLine| {
+                        let b=axes.bounds(l.advance_bounds());
+                        json!([l.text(),b.x,b.width,b.y+l.exchange_baseline(doc.fonts())])
+                    };
+                    let tab=panel.label.as_ref().and_then(|_|panel.surfaces.last()).map(|s|rect(axes.bounds(s.bounds)));
+                    value["furniture"]=json!({"tab":tab,"label":panel.label.iter().map(one).collect::<Vec<_>>(),
+                        "title":panel.title.iter().map(one).collect::<Vec<_>>()});
+                }
                 if !frame.marks.is_empty(){
                     // Exchange blocks retain their reservation even when the
                     // printed label rewraps. Baselines belong to the final lines.

@@ -130,6 +130,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--obstructed')) {
   const { run } = await import('./obstructed.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--ribbons')) {
+  const { run } = await import('./ribbons.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

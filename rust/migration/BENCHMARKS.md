@@ -7042,3 +7042,49 @@ Original [picture WASM](baseline/composed/pictures-wasm.ndjson),
 Original [forced line WASM](baseline/composed/obstructed-wasm.ndjson),
 [addon](baseline/composed/obstructed-native.ndjson) and
 [Rust](baseline/composed/obstructed-rust.ndjson) runs.
+
+## Labelled frames on the block axis before the change (#2503)
+
+The [99 controls](composed/ribbons.mjs) contain 105 frames. Both
+original hosts agree on the [input, font mapping and output
+digests](baseline/composed/ribbons.sha256). In addition to the body
+projection, the probe compares tab bounds and the spelling, inline
+start, advance and baseline of every printed title and label.
+These include local writing overrides, mirrored and vertical pages,
+three repeated frames, a rotated frame, multiple title lines,
+joined and inset tabs, and text scaling. Before the change
+(`a4ba02efe` plus the measurement probe) Rust matches 37/99 complete
+controls. There are 415 field differences. Tab rectangles match
+46/105, label strings 105/105, label baselines 69/105 and title
+baselines 76/105. Body line breaks alone match 103/105.
+
+Run on the same M4 using 101 compositions after five warm-ups.
+The [original WASM](baseline/composed/ribbons-wasm.ndjson) and
+[addon](baseline/composed/ribbons-native.ndjson) ran during video
+encoding. The [native measurements](baseline/composed/ribbons-rust.ndjson)
+ran after that job ended. The table shows milliseconds at
+p50/p95/p99 and median allocation requests and requested bytes.
+Use this sample as a record of the starting point. Compare wall
+time only in a paired rerun under similar load.
+
+| Case | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| Horizontal title and tab | 1.2761/23.9629/34.1068 | 1.3678/21.2657/41.0054 | 0.0965/0.1875/0.1981 | 778 | 188722 |
+| Vertical title and tab | 3.9782/37.0703/46.2350 | 0.6530/23.2148/29.0362 | 0.1059/0.1077/0.1141 | 777 | 188690 |
+| Three vertical cards | 1.4340/41.9622/61.1227 | 1.7160/27.7957/38.5223 | 0.1442/0.1518/0.1535 | 1616 | 307705 |
+
+Use `$out` and `$probe` as in the picture tests. This run exits
+with status 1 when any comparison differs.
+
+```sh
+ribbons=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$host" "$ribbons/$host" --ribbons
+  pin="$PWD/rust/migration/baseline/composed/ribbons.sha256"
+  (cd "$ribbons/$host" && shasum -a 256 -c "$pin")
+done
+python3 -B rust/migration/composed/layout.py "$ribbons/wasm" "$probe" \
+  --ribbons --measure --capture "$ribbons/native-layout" --report "$ribbons/layout.json"
+```

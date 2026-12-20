@@ -2929,3 +2929,31 @@ selection or source span just to transmit the exchange string. A
 formatted word may need a visible emergency hyphen. Prefer a legal
 boundary and preserve entire grapheme clusters, joining script runs,
 nonbreaking text and the document's hyphenation exceptions.
+
+## 123 · Reserve and paint frame decoration on the writing axes
+
+**Accepted for #2503, #2474 and #2447.** Resolve one logical inner
+rectangle for a frame. A stripe consumes its own edge. A title
+advances the block start. A projecting tab takes a nonnegative rise
+or drop. Joined tabs take their full height. A negative offset moves
+the tab inside without reducing the story depth. Convert the insets
+to physical sides once the additions have been measured. Share that
+conversion with the fitter and the painter. Never subtract a tab's
+protrusion from the line length of a vertical story.
+
+Resolve start and end against the direction of the frame within
+its page. A mirrored page already moves the leading edge. Applying
+that reflection a second time swaps the stripe and reserves the
+wrong side. Keep the outlines, tab surface, labels and title ink
+in agreement. Vertical type needs its own central baseline and
+physical glyph orientation. A frame's optional turn remains a
+separate transform. The encoder for the 1.x exchange VDT can invert
+the axes without reshaping any of the text.
+
+At reduced text scales the head and foot padding and the tab
+are fixed physical dimensions. Title text and its gap follow the
+story scale. Compare the unscaled coordinates used by the original
+exchange frame as well as native physical bounds. Verify a selected
+line and the panel's own lettering independently. Record differences
+in wrap, strips, margins, clipping, fitted scales and title spelling,
+even when the document's final page count agrees.
