@@ -168,3 +168,20 @@ fn concurrent_workers_share_the_registration_but_keep_their_own_plans() {
     assert!(runs[0].len() > runs[1].len());
     assert!(weak.upgrade().is_none());
 }
+
+#[test]
+fn the_vertical_axis_uses_the_cjk_ink_in_the_resolved_face() {
+    // hb-shape --show-extents for 中 gives top 840, height -919
+    // and 1000 units per em in this subset. Halfway rounds up.
+    let mut fonts = FontLibrary::new();
+    let sans = fonts
+        .register(
+            "Sans",
+            include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-sc-language.ttf")
+                .as_slice(),
+        )
+        .unwrap();
+    let latin = fonts.register("Garamond", LATIN).unwrap();
+    assert_eq!(fonts.get(sans).unwrap().central_baseline(), 0.381);
+    assert_eq!(fonts.get(latin).unwrap().central_baseline(), 0.38);
+}

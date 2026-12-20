@@ -62,7 +62,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let input: Value = serde_json::from_str(&line?)?;
         let id = input["id"].as_str().ok_or("id required")?;
-        if id.is_empty() || !id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_')) {
+        // Placement controls include decimal widths, e.g. 0.4.
+        if !id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
+            || !id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b'.'))
+        {
             return Err("invalid control id".into());
         }
         let bytes: Arc<[u8]> = fs::read(root.join(format!("{id}.docx")))?.into();

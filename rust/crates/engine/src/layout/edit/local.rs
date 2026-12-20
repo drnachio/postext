@@ -189,7 +189,7 @@ impl Change {
         let entry = old.entry(id).ok_or(Error::InvalidPosition)?;
         let stored = Arc::new(Entry { measured: Some(self.measured.clone()), ..entry.clone() });
         let entries = chapter.entries.replace(id.index, stored, Offset::ZERO);
-        let index = Arc::new(ChapterIndex { parsed: self.parsed.clone(), entries, listings: chapter.listings.clone() });
+        let index = Arc::new(ChapterIndex { parsed: self.parsed.clone(), entries, wrapped: chapter.wrapped.clone() });
         let chapters = old.chapters.replace(id.chapter, index, Offset::ZERO);
         let mut pages = old.pages.clone();
         let mut damage = vec![];

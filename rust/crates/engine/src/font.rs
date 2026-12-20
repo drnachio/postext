@@ -137,6 +137,7 @@ pub struct FontFace {
     descriptor: FontDescriptor,
     bytes: Arc<[u8]>,
     metrics: FontMetrics,
+    central_baseline: f64,
     embedding: Embedding,
     postscript: Option<Arc<str>>,
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
@@ -220,7 +221,18 @@ impl FontFace {
             .filter(|n| n.name_id == postext_shaping::ttf_parser::name_id::POST_SCRIPT_NAME)
             .find_map(|n| n.to_string())
             .map(Arc::from);
-        Ok(Self { descriptor, bytes, metrics, embedding, postscript, prepared: Arc::default() })
+        // Use the physical outline of a glyph common to the CJK
+        // repertoires. Neither a missing character nor a small substitute
+        // should determine the central axis of the face.
+        let upem = f64::from(metrics.units_per_em);
+        let central_baseline = font
+            .glyph_index('中')
+            .and_then(|id| font.glyph_bounding_box(id))
+            .filter(|b| f64::from(b.y_max) - f64::from(b.y_min) > upem * 0.6)
+            .map(|b| (f64::from(b.y_max) + f64::from(b.y_min)) / (2. * upem))
+            .filter(|y| (0.25..=0.5).contains(y))
+            .map_or(Self::DEFAULT_CENTRAL_BASELINE, |y| (y * 1000.).round() / 1000.);
+        Ok(Self { descriptor, bytes, metrics, central_baseline, embedding, postscript, prepared: Arc::default() })
     }
 
     // The registration fixes the bytes, index and axes. Copy-on-write
@@ -250,6 +262,15 @@ impl FontFace {
     /// PostScript name from the name table, when present.
     pub fn postscript_name(&self) -> Option<&str> {
         self.postscript.as_deref()
+    }
+    /// Vertical centre in ems above the horizontal baseline when a face
+    /// lacks a representative ideograph.
+    pub const DEFAULT_CENTRAL_BASELINE: f64 = 0.38;
+    /// Centre of a full-size ideograph above the horizontal baseline,
+    /// in ems. A vertical line places this axis halfway across its pitch.
+    /// The value is rounded to a thousandth of an em.
+    pub fn central_baseline(&self) -> f64 {
+        self.central_baseline
     }
     /// Intrinsic metrics in design units.
     pub fn metrics(&self) -> FontMetrics {

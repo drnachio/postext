@@ -168,6 +168,15 @@ impl Writer<'_> {
     }
 }
 
+/// Placement belongs to the individual drawing. Reusing an image
+/// part does not share its rotation or crop with another occurrence.
+#[derive(Default)]
+pub(super) struct PictureFrame {
+    pub size: (i64, i64),
+    pub crop: Option<Rect>,
+    pub turn: f64,
+}
+
 impl Picture {
     /// Write the graphic data. The caller owns the inline or anchored
     /// drawing and the matching closing graphicData tag.
@@ -177,10 +186,9 @@ impl Picture {
         id: usize,
         name: &str,
         alt: Option<&str>,
-        size: (i64, i64),
-        crop: Option<Rect>,
+        frame: PictureFrame,
     ) -> Result<()> {
-        let (w, h) = size;
+        let PictureFrame { size: (w, h), crop, turn } = frame;
         write!(
             xml,
             r#"<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{id}" name="{}""#,
@@ -213,9 +221,13 @@ impl Picture {
                 pct(1. - r.bottom())
             )?;
         }
+        xml.push_str("<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm");
+        if turn.abs() > 1e-8 {
+            write!(xml, r#" rot="{}""#, (turn * 60000.).round() as i64)?;
+        }
         write!(
             xml,
-            r#"<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>"#
+            r#"><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>"#
         )?;
         Ok(())
     }

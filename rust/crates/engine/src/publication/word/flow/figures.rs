@@ -18,19 +18,22 @@ impl Slot {
     fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool) -> Self {
         let entry = res.editorial(doc);
         let spec = entry.as_ref();
-        let placement = |key: &str| res.placement(doc, key);
+        let place = res.placement_in(doc);
+        let placement = |key: &str| place.get(key);
         let page = &styles.page;
         let dpi = page.dpi;
         let page_width = page.content_area(0).width;
         let column = page.frames(0, false).first().map_or(page_width, |r| r.width);
         let width = match placement("span").as_str() {
-            Some("page") => page_width,
+            _ if place.spans_page(page.columns, true) => page_width,
             Some("side") => page.side.map_or(column, |frac| (page_width - page.gutter) * frac),
             _ => column,
         }
         .max(1.);
         let measure = placement("width");
-        let share = if matches!(measure["unit"].as_str(), Some("mm" | "cm" | "in" | "pt"))
+        let share = if place.clockwise().is_some() {
+            1.
+        } else if matches!(measure["unit"].as_str(), Some("mm" | "cm" | "in" | "pt"))
             && measure["value"].as_f64().is_some_and(|v| v > 0.)
         {
             (dim(measure, dpi, 1., width) / width).clamp(0.01, 1.)
@@ -224,7 +227,13 @@ impl Writer<'_> {
             r#"<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
             Xml(alt)
         )?;
-        pic.graphic(&mut xml, i, res.id(), None, (w, h), None)?;
+        pic.graphic(
+            &mut xml,
+            i,
+            res.id(),
+            None,
+            super::super::media::PictureFrame { size: (w, h), ..Default::default() },
+        )?;
         xml.push_str("</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>");
         Ok(xml)
     }
@@ -243,6 +252,14 @@ impl Writer<'_> {
         let settings = settings.as_ref().unwrap_or(&styles.settings["captionStyle"]);
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
+        let span = res.placement_in(doc).spans_page(styles.page.columns, true);
+        let crossing = self.band(s, span)?;
+        if crossing
+            && res.metadata()["table"]["model"]["rows"].is_array()
+            && (!above || res.metadata()["caption"].as_str().is_none_or(str::is_empty))
+        {
+            self.gap_paragraph(((gap + 1) / 2).max(120))?;
+        }
         write!(
             self.body,
             r#"<w:sdt><w:sdtPr><w:tag w:val="ptx:figure:{}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent>"#,
@@ -271,6 +288,10 @@ impl Writer<'_> {
         if !explicit || id.index + 1 >= s.source.chapters[id.chapter].len() {
             return Ok(());
         }
+        self.gap_paragraph(gap)
+    }
+
+    fn gap_paragraph(&mut self, gap: i64) -> Result<()> {
         write!(
             self.body,
             r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#

@@ -55,7 +55,8 @@ pub(crate) struct Entry {
 pub(crate) struct ChapterIndex {
     pub parsed: Arc<ParsedChapter>,
     pub entries: Sequence<Arc<Entry>>,
-    pub listings: Arc<[usize]>,
+    // Authored indexes with a synthetic opening and closing directive.
+    pub wrapped: Arc<[usize]>,
 }
 
 #[cfg(feature = "csl")]

@@ -607,3 +607,62 @@ fn reader_proofing_language_is_explicit_and_independent_of_fallback_metadata() {
         }
     }
 }
+
+#[test]
+fn quarter_turn_keeps_local_table_content_and_uses_a_single_sheet_transform() {
+    for (direction, rotation) in [("cw", 5400000), ("ccw", -5400000)] {
+        let doc=table_project("Start.\n\n::resource{id=\"hours\"}\n\nEnd.",json!({
+            "kind":"table","typeId":"table","id":"hours","caption":"Map.",
+            "placement":{"rotate":direction,"position":"auto"},
+            "table":{"model":{"rows":[[{"content":"Season"},{"content":"Time"}],[{"content":"Summer"},{"content":"17:00"}]]}}
+        })).with_config(json!({"layout":{"layoutType":"double"}})).unwrap();
+        let pages = compose(&doc);
+        assert_eq!(pages.page_count(), 2);
+        for design in DESIGNS {
+            let result = pages.export(design).unwrap();
+            let package = Package::new(&result.bytes);
+            let xml = roxmltree::Document::parse(package.story()).unwrap();
+            let table = xml.descendants().find(|e| e.tag_name().name() == "tbl").unwrap();
+            assert_eq!(table.descendants().filter(|e| e.tag_name().name() == "tc").count(), 4);
+            let in_shape = table.ancestors().find(|e| e.tag_name().name() == "wsp");
+            if design == Format::DocxFacsimile {
+                let frame = in_shape.expect("a rotated table must be an editable DrawingML box");
+                assert!(!table.descendants().any(|e| e.tag_name().name() == "tblpPr"));
+                let turn = frame.descendants().find(|e| e.tag_name().name() == "xfrm").unwrap();
+                assert_eq!(turn.attribute("rot").unwrap().parse::<i64>().unwrap(), rotation);
+            } else {
+                assert!(in_shape.is_none());
+                let sections = xml.descendants().filter(|e| e.tag_name().name() == "cols").count();
+                assert_eq!(sections, if design == Format::Docx { 4 } else { 1 });
+            }
+            assert!(!WordDocument::open(result.bytes).unwrap().apply(&doc).unwrap().changed());
+        }
+    }
+}
+
+#[test]
+fn full_width_word_sections_coalesce_and_restore_the_chapter_columns() {
+    let one = r#"::resource{id="hours"}"#;
+    let table = json!({"id":"hours","kind":"table","typeId":"table","placement":{"position":"here","span":"page"},
+        "table":{"model":{"rows":[[{"content":"One"}]]}}});
+    for (source, expected) in [
+        (one.to_owned(), vec![1]),
+        (format!("{one}\n\n{one}"), vec![1]),
+        (format!("Lead.\n\n{one}"), vec![2, 1]),
+        (format!("{one}\n\nClose."), vec![1, 2, 1]),
+        (format!("Lead.\n\n{one}\n\n{one}\n\nClose."), vec![2, 1, 2, 1]),
+    ] {
+        let doc = table_project(&source, table.clone()).with_config(json!({"layout":{"layoutType":"double"}})).unwrap();
+        let pages = compose(&doc);
+        let result = pages.export(Format::Docx).unwrap();
+        let p = Package::new(&result.bytes);
+        let xml = roxmltree::Document::parse(p.story()).unwrap();
+        let columns: Vec<u32> = xml
+            .descendants()
+            .filter(|e| e.tag_name().name() == "cols")
+            .map(|e| e.attributes().find(|a| a.name() == "num").map_or(1, |a| a.value().parse().unwrap()))
+            .collect();
+        assert_eq!(columns, expected, "{source}");
+        assert!(!WordDocument::open(result.bytes).unwrap().apply(&doc).unwrap().changed());
+    }
+}

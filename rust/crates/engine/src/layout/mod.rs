@@ -115,7 +115,12 @@ struct Plan<'a> {
     max_pages: usize,
 }
 
-fn index(chapters: Vec<Arc<ParsedChapter>>, pages: &[Arc<Page>], work: Working<'_>) -> Sequence<Arc<ChapterIndex>> {
+fn index(
+    doc: &Document,
+    chapters: Vec<Arc<ParsedChapter>>,
+    pages: &[Arc<Page>],
+    work: Working<'_>,
+) -> Sequence<Arc<ChapterIndex>> {
     let mut locations: Vec<Vec<Vec<Location>>> = chapters.iter().map(|chapter| vec![vec![]; chapter.len()]).collect();
     for page in pages {
         for (i, f) in page.fragments.iter().enumerate() {
@@ -129,12 +134,8 @@ fn index(chapters: Vec<Arc<ParsedChapter>>, pages: &[Arc<Page>], work: Working<'
                     let sensitive = work.sensitive.contains(&BlockId { chapter, index });
                     (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
                 }));
-            let listings = parsed
-                .blocks()
-                .enumerate()
-                .filter_map(|(i, b)| matches!(b.kind, crate::BlockKind::Code(_)).then_some(i))
-                .collect();
-            (Arc::new(ChapterIndex { parsed, entries, listings }), Offset::ZERO)
+            let wrapped = parsed.exchange_blocks(doc).filter_map(|(i, _, wrapped)| wrapped.then_some(i)).collect();
+            (Arc::new(ChapterIndex { parsed, entries, wrapped }), Offset::ZERO)
         },
     ))
 }
@@ -272,7 +273,7 @@ fn compose_reusing(
             }
         }
     }
-    let chapters = index(chapters, &result, work);
+    let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
     Ok(Snapshot {
         document: doc.clone(),

@@ -143,6 +143,17 @@ impl PageWriter<'_, '_> {
         Ok(())
     }
 
+    // A native Word float cannot be turned. Its trailing anchor and
+    // final paragraph also need 80 twips at the foot of the sheet.
+    pub(super) fn floating_table(&self, f: &Fragment, t: &Table) -> bool {
+        let r = t.bounds;
+        f.transform == crate::Transform::IDENTITY
+            && r.x >= 0.
+            && r.y >= 0.
+            && r.right() <= self.page.bounds.width + 0.5
+            && r.bottom() <= self.page.bounds.height - 80. * self.dpi / 1440.
+    }
+
     pub(super) fn table(&mut self, f: &Fragment, t: &Table) -> Result<()> {
         if t.columns == 0 || t.rows == 0 {
             return Ok(());
@@ -163,27 +174,37 @@ impl PageWriter<'_, '_> {
                 row.push(c);
             }
         }
-        let inset = if matches!(t.rules, TableRules::Booktabs(_)) { 1. } else { t.stroke_width.max(1.) };
-        for (fill, r) in shading(t) {
-            let inner = if r.width <= 2. * inset || r.height <= 2. * inset { r } else { r.expand(-inset) };
-            self.shape(inner, 0., super::Shape::Panel(fill))?;
+        let floating = self.floating_table(f, t);
+        let (r, turn) = super::sheet_rect(t.bounds, f.transform);
+        if turn == 0. {
+            let inset = if matches!(t.rules, TableRules::Booktabs(_)) { 1. } else { t.stroke_width.max(1.) };
+            for (fill, r) in shading(t) {
+                let inner = if r.width <= 2. * inset || r.height <= 2. * inset { r } else { r.expand(-inset) };
+                self.shape(inner, 0., super::Shape::Panel(fill))?;
+            }
         }
         if let TableRules::Booktabs(rules) = &t.rules {
             for &rule in rules.iter() {
-                self.rule(rule, t.stroke)?;
+                self.rule(f.transform.bounds(rule), t.stroke)?;
             }
-        }
-        for img in t.cells.iter().filter_map(|c| c.image.as_deref()) {
-            self.placed_image(img, true)?;
         }
         let xs = grid(xs, self.dpi);
         let ys = grid(ys, self.dpi);
         let x = twips(t.bounds.x, self.dpi);
         let y = twips(t.bounds.y, self.dpi);
         let w = xs[t.columns];
-        let mut xml = format!(
-            r#"<w:tbl><w:tblPr><w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0" w:vertAnchor="page" w:horzAnchor="page" w:tblpX="{x}" w:tblpY="{y}"/><w:tblOverlap w:val="overlap"/><w:tblW w:w="{w}" w:type="dxa"/><w:tblInd w:w="{x}" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>{MARGINS}</w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>"#
-        );
+        let mut xml = String::from("<w:tbl><w:tblPr>");
+        if floating {
+            write!(
+                xml,
+                r#"<w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0" w:vertAnchor="page" w:horzAnchor="page" w:tblpX="{x}" w:tblpY="{y}"/><w:tblOverlap w:val="overlap"/>"#
+            )?;
+        }
+        let x = if floating { x } else { 0 };
+        write!(
+            xml,
+            r#"<w:tblW w:w="{w}" w:type="dxa"/><w:tblInd w:w="{x}" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>{MARGINS}</w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>"#
+        )?;
         for pair in xs.windows(2) {
             write!(xml, r#"<w:gridCol w:w="{}"/>"#, pair[1] - pair[0])?;
         }
@@ -230,7 +251,19 @@ impl PageWriter<'_, '_> {
             xml.push_str("</w:tr>");
         }
         xml.push_str("</w:tbl>");
-        self.tables.push((t.bounds, xml));
+        if floating {
+            self.tables.push((r, xml));
+            self.foreground.push(r);
+        } else {
+            // An editable table in an anchored text box needs a final
+            // paragraph and a single transform for the entire grid.
+            super::anchor(&mut xml, 20, "")?;
+            xml.push_str("</w:p>");
+            self.shape(r, turn, super::Shape::Text { role: "table", xml: &xml, vertical: false })?;
+        }
+        for img in t.cells.iter().filter_map(|c| c.image.as_deref()) {
+            self.placed_image(img, true, f.transform)?;
+        }
         Ok(())
     }
 }

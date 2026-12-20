@@ -36,6 +36,7 @@ struct Pagination {
     slices: Vec<Slice>,
     numbers: BTreeMap<usize, (i64, String)>,
     caps: BTreeMap<usize, f64>,
+    parity_blanks: Vec<usize>,
     space: floats::Space,
 }
 struct Geometry<'a> {
@@ -53,7 +54,7 @@ struct Flow {
     output: FlowRunOutput,
 }
 impl Flow {
-    fn page(&mut self, how: PageBreak, ncol: u32) {
+    fn page(&mut self, how: PageBreak, ncol: u32, out: &mut Pagination) {
         let occupied = self.cursor.blocks_in_col != 0 || self.cursor.used_height > FIT_EPS || self.top != 0.0;
         if how == PageBreak::Column && self.cursor.col_index + 1 < ncol {
             self.cursor = FlowCursor {
@@ -68,6 +69,7 @@ impl Flow {
             p += 1
         }
         if how == PageBreak::Odd && !p.is_multiple_of(2) || how == PageBreak::Even && p.is_multiple_of(2) {
+            out.parity_blanks.push(p as usize);
             p += 1
         }
         self.cursor = FlowCursor { page_index: p, ..FlowCursor::default() };
@@ -299,7 +301,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         let item = &items[i];
         if let Content::Control(c) = &item.content {
             match c {
-                Control::Break(how) => flow.page(*how, columns),
+                Control::Break(how) => flow.page(*how, columns, &mut out),
                 Control::Number { start, format } => {
                     out.numbers.insert(flow.cursor.page_index as usize, (*start, format.clone()));
                 }
@@ -311,7 +313,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             continue;
         }
         if item.style.break_before != PageBreak::Auto {
-            flow.page(item.style.break_before, columns)
+            flow.page(item.style.break_before, columns, &mut out)
         }
         let wide = item.style.span && columns > 1;
         let mut end = i + 1;
@@ -588,7 +590,13 @@ pub(super) fn paginate(
         }
         let columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
-        let role = if fragments.is_empty() && count > 1 { PageRole::Blank } else { PageRole::Body };
+        // An empty opening page preceding a plate is still a body
+        // page. Only a parity break inserts a blank into the book.
+        let role = if fragments.is_empty() && placed.parity_blanks.binary_search(&index).is_ok() {
+            PageRole::Blank
+        } else {
+            PageRole::Body
+        };
         let mut page = Page {
             index,
             number: number_at,

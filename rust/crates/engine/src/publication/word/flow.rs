@@ -13,6 +13,13 @@ use crate::{
 };
 use std::{fmt::Write, sync::Arc};
 
+#[derive(Copy, Clone, PartialEq)]
+enum SectionEnd {
+    Band,
+    Chapter,
+    Document,
+}
+
 pub(super) struct Story<'a> {
     pub source: &'a Manuscript<'a>,
     pub cancel: &'a CancellationToken,
@@ -21,6 +28,9 @@ pub(super) struct Story<'a> {
     last_list: Option<bool>,
     pub(super) in_resource: bool,
     heading: bool,
+    title: Option<&'a str>,
+    wide: Option<bool>,
+    continued: bool,
 }
 impl Story<'_> {
     fn origin<'a>(&mut self, range: SourceRange, role: &'a str, note: bool) -> Origin<'a> {
@@ -81,8 +91,13 @@ impl Writer<'_> {
                 last_list: None,
                 heading: false,
                 in_resource: false,
+                title: chapter
+                    .blocks()
+                    .find(|b| b.footnote.is_none() && matches!(b.kind, BlockKind::Heading(1)))
+                    .map(|b| b.text.value.as_ref()),
+                wide: None,
+                continued: false,
             };
-            let mut title = None;
             for (index, b) in chapter.blocks().enumerate() {
                 if index % 128 == 0 {
                     s.cancel.check()?;
@@ -92,6 +107,27 @@ impl Writer<'_> {
                 }
                 let id = BlockId { chapter: c, index };
                 let r = chapter.range(index).unwrap();
+                if let BlockKind::Resource(key) = &b.kind
+                    && let Some(resource) = source.document.resource(key)
+                    && {
+                        let d = resource.metadata();
+                        d["bitmap"].is_object()
+                            || !d["svg"].is_null()
+                            || d["video"]["poster"].is_object()
+                            || d["table"]["model"]["rows"].is_array()
+                    }
+                {
+                    s.last_list = None;
+                    self.figure(&mut s, id, resource, true)?;
+                    continue;
+                }
+                let span = match &b.kind {
+                    BlockKind::Heading(n) => {
+                        self.styles.headings.get(n.saturating_sub(1) as usize).is_some_and(|h| h.span)
+                    }
+                    _ => false,
+                };
+                self.band(&mut s, span)?;
                 if let BlockKind::Directive(name) = &b.kind
                     && matches!(name.as_ref(), "pagebreak" | "columnbreak")
                 {
@@ -103,9 +139,6 @@ impl Writer<'_> {
                     )?;
                     continue;
                 }
-                if title.is_none() && matches!(b.kind, BlockKind::Heading(1)) {
-                    title = Some(b.text.value.as_ref());
-                }
                 self.paragraph(&mut s, id, b, r, anchors.get(&id))?;
                 for span in b.text.spans.iter() {
                     if let crate::Inline::Reference(key) = &span.role
@@ -116,13 +149,7 @@ impl Writer<'_> {
                     }
                 }
             }
-            self.section(
-                title,
-                &source.chapters[0].front.metadata,
-                c,
-                c + 1 == source.chapters.len(),
-                !source.outline.notes.is_empty(),
-            )?;
+            self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Chapter })?;
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
     }
@@ -226,17 +253,6 @@ impl Writer<'_> {
                 role = format!("code:{language}");
                 style = "PostextCode".into();
             }
-            BlockKind::Resource(key)
-                if s.source.document.resource(key).is_some_and(|r| {
-                    let d = r.metadata();
-                    d["bitmap"].is_object()
-                        || !d["svg"].is_null()
-                        || d["video"]["poster"].is_object()
-                        || d["table"]["model"]["rows"].is_array()
-                }) =>
-            {
-                return self.figure(s, id, s.source.document.resource(key).unwrap(), true);
-            }
             BlockKind::Resource(key) if key.starts_with("gfm-table-") => {
                 let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;
                 replacement = Some(Text::plain(&raw.replace(['\r', '\n'], " "), 0));
@@ -291,28 +307,45 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn section(
-        &mut self,
-        title: Option<&str>,
-        meta: &serde_json::Value,
-        chapter: usize,
-        last: bool,
-        notes: bool,
-    ) -> Result<()> {
+    // A section describes the content *before* its end marker. Start
+    // the chapter at its first real width and coalesce adjacent pieces.
+    fn band(&mut self, story: &mut Story<'_>, span: bool) -> Result<bool> {
+        let wide = !self.plain && self.styles.page.columns > 1 && span;
+        let change = story.wide.is_some_and(|prev| prev != wide);
+        if change {
+            self.section(story, SectionEnd::Band)?;
+            story.continued = true;
+        }
+        story.wide = Some(wide);
+        Ok(change && wide)
+    }
+
+    fn section(&mut self, story: &Story<'_>, end: SectionEnd) -> Result<()> {
+        let title = story.title;
+        let meta = &story.source.chapters[0].front.metadata;
+        let chapter = story.chapter;
+        let last = end == SectionEnd::Document;
+        let notes = !story.source.outline.notes.is_empty();
+        let wide = story.wide.unwrap_or(false);
         // Word balances columns above a continuous section break.
         // Leave an empty single-column section on this same page. A
         // trailing table must keep its own row heights and spans.
         const MARK: &str = r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>"#;
-        let level =
-            !self.plain && self.styles.page.columns > 1 && self.styles.page.balance && !self.body.ends_with("</w:tbl>");
-        for continuous in [false, true] {
-            if continuous && !level {
+        let level = end != SectionEnd::Band
+            && !wide
+            && !self.plain
+            && self.styles.page.columns > 1
+            && self.styles.page.balance
+            && !self.body.ends_with("</w:tbl>");
+        for tail in [false, true] {
+            if tail && !level {
                 break;
             }
-            let paragraph = !last || level && !continuous;
+            let continuous = story.continued || tail;
+            let paragraph = !last || level && !tail;
             if paragraph {
                 self.body.push_str(MARK);
-            } else if continuous {
+            } else if tail {
                 self.body.push_str(MARK);
                 self.body.push_str("</w:pPr></w:p>");
             }
@@ -380,7 +413,7 @@ impl Writer<'_> {
                     t(m.top / 2.),
                     t(m.bottom / 2.)
                 )?;
-                if page.columns > 1 && !continuous {
+                if page.columns > 1 && !wide && !tail {
                     write!(self.body, r#"<w:cols w:num="{}" w:space="{}"/>"#, page.columns, t(page.gutter))?;
                 } else {
                     self.body.push_str(r#"<w:cols w:space="720"/>"#);

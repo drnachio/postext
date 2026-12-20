@@ -117,7 +117,7 @@ fn run(view: &Snapshot, case: &str, bench: bool, placement: bool) -> Result<()> 
         for (fragment, f) in page_data.fragments.iter().enumerate() {
             if placement {
                 for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
-                    body.push(json!({"page":page,"text":l.text(),"bounds":rect(f.transform.bounds(l.bounds))}));
+                    body.push(json!({"page":page,"ordinal":view.interchange_index(f),"text":l.text(),"bounds":rect(f.transform.bounds(l.bounds))}));
                 }
             }
             let Some(name) = f.anchor.as_deref() else { continue };
@@ -131,7 +131,7 @@ fn run(view: &Snapshot, case: &str, bench: bool, placement: bool) -> Result<()> 
                     Some(Object::Table(t)) => t.bounds,
                     _ => f.bounds,
                 };
-                frames.push(json!({"id":name,"page":page,"body":rect(f.transform.bounds(b))}));
+                frames.push(json!({"id":name,"page":page,"ordinal":view.interchange_index(f),"body":rect(f.transform.bounds(b))}));
             }
             for (line, l) in f.lines.iter().enumerate() {
                 let field = match l.role {

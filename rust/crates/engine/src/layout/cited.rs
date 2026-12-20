@@ -138,13 +138,13 @@ impl Citations {
 
     // The original interchange numbers the expanded content stream.
     // The native API always addresses unmodified Markdown blocks.
-    fn interchange(&self, chapters: &[Arc<ParsedChapter>]) -> crate::vdt::LegacyOrder {
+    fn interchange(&self, doc: &crate::Document, chapters: &[Arc<ParsedChapter>]) -> crate::vdt::LegacyOrder {
         let mut order = crate::vdt::LegacyOrder::default();
         for (chapter, c) in chapters.iter().enumerate() {
             let mut cursor = 0;
             let mut expansion = 0;
             let mut notes = BTreeMap::new();
-            for (i, b) in c.blocks().enumerate() {
+            for (i, b, wrapped) in c.exchange_blocks(doc) {
                 let id = BlockId { chapter, index: i };
                 for before in [true, false] {
                     if !before
@@ -159,7 +159,7 @@ impl Citations {
                                 notes.entry(key).or_insert(cursor);
                             }
                         }
-                        if matches!(b.kind, BlockKind::Code(_)) {
+                        if wrapped {
                             expansion += 2;
                             cursor += 2;
                         }
@@ -374,7 +374,7 @@ impl Outline {
                 )?;
             }
         }
-        self.legacy = Arc::new(output.interchange(chapters));
+        self.legacy = Arc::new(output.interchange(doc, chapters));
         self.citation_pages = Some(Box::new(output));
         Ok(())
     }

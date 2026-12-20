@@ -71,7 +71,7 @@ impl Flow {
                 if end - start < min {
                     if occupied || (self.top + config.col_height - height > FIT_EPS && attempts < 4) {
                         attempts += 1;
-                        self.page(PageBreak::Column, cols);
+                        self.page(PageBreak::Column, cols, out);
                         continue;
                     }
                     // If the minimum itself cannot fit in a full column,
@@ -103,7 +103,7 @@ impl Flow {
                 ..FlowCursor::default()
             };
             if !last {
-                self.page(PageBreak::Column, cols)
+                self.page(PageBreak::Column, cols, out)
             } else if wide {
                 self.top += bottom;
                 self.cursor = FlowCursor { page_index: cursor.page_index, ..FlowCursor::default() };

@@ -2356,3 +2356,47 @@ to the earlier quieter baseline to infer a change in throughput.
 The corrected settings cost about 0.30–0.32 ms per resolution at the
 batch median under this load. Changes in tail timing are larger than
 the difference in medians. These runs do not establish a speedup.
+
+### Adjacent column reservations
+
+[Two paired passes](baseline/placement-groups.json) compare 2631ed095 and
+516c3c807 on the same M4 under concurrent video encoding. Build
+`resource_geometry` in release with all features at each revision.
+Using today's fixtures, run `resource-geometry.mjs --placement` with
+each of `--groups`, `--bands` and `--spans`. Take the five inputs named
+in the ledger in order. The old timing harness only selects five
+literal names. Replace the top-level `id` with the ledger's `selector`
+before feeding the same lines to both builds with `--compose`. No
+project bytes or document settings change. Run A, B, B, A using a
+fresh process, empty PATH and five warmups followed by 101 timed
+compositions per input. The ledger preserves source IDs and selector
+names separately. Use the complete unmodified controls for parity.
+
+| Scenario | Median calls A → B | Median requested bytes A → B | Median µs A (two runs) | Median µs B (two runs) |
+| --- | ---: | ---: | ---: | ---: |
+| Three columns, automatic | 968 → 841 | 292803 → 220190 | 645 / 868 | 698 / 865 |
+| Four columns, head, two covered | 1219 → 779 | 547943 → 214661 | 918 / 535 | 820 / 776 |
+| Four columns, foot, three covered | 914 → 876 | 230760 → 230394 | 582 / 845 | 656 / 462 |
+| Closing table between paragraphs | 978 → 969 | 237738 → 237330 | 1030 / 1012 | 983 / 971 |
+| Page-wide picture | 631 → 624 | 193902 → 194454 | 445 / 239 | 437 / 334 |
+
+Allocation counts and volumes repeated in both trials. The one-page
+picture case requests 552 more bytes. The old reader placed the stories
+incorrectly. A 34.59 one-minute load average, differing p95/p99 and
+interleaved medians do not support a latency improvement claim.
+
+### Word publication after placement projection
+
+Repeat [the original measurement](#word-publication-before-placement-projection)
+with the same inputs. [Native results](baseline/word-frames-result.json)
+include both flow designs, import and apply. These are warmed publish
+times from 101 iterations after composing the two-sheet input.
+
+| Positioned export | Bytes | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Counterclockwise table | 9377 | 0.461 | 0.556 | 0.622 |
+| Clockwise image | 9711 | 0.377 | 0.507 | 0.554 |
+
+These medians exceed the earlier incomplete projection by 0.017 and
+0.009 ms. The runs were not paired and the machine was busy encoding
+other content. Do not treat either delta as an isolated effect.

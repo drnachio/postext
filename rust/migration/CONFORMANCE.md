@@ -2144,3 +2144,46 @@ centres, 3,030 identify editable fields. The 58 generated labels have
 no editable source range. These checks cover the placements in this
 matrix. They do not clear the independent inline mathematics exception
 or establish equivalent Word pagination.
+
+### Word placement and source ordinals after projection
+
+The [geometry probe](resource-geometry.mjs) now includes the legacy
+content index on body lines and on every resource. The extra field
+exposed eight more stories with twelve incorrect ordinals. The 1.x
+stream wraps a page-wide inline resource in two synthetic callout
+directives outside a box. A floating plate does not receive that
+wrapper. A compact ordered list of wrapped indexes now preserves both
+the original `BlockId` and the expanded `Snapshot::interchange_index`.
+The 548 placements pass with this additional comparison. An empty
+opening sheet before a turned plate is a body sheet with its own
+master. Only explicit parity skips create `PageRole::Blank`.
+
+Use the [original publishing command](BENCHMARKS.md#word-publication-before-placement-projection)
+and replace `--placement` by `--turns` or `--spans` for the other two
+groups. Run the package comparison, `word-read.mjs` and
+`word_import_probe` on both outputs, feeding the latter the same
+`cases.ndjson` and comparing records except `times`. Convert each
+directory in isolated LibreOffice 26.8.2.2 profiles, then run
+`word-paint.py --exact-pixels` at 144 dpi.
+
+| Stories, each in three designs | Packages | Different before | Different after | Rendered pages | Different pixels after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Position, angle, width, vertical writing | 360 | 84 | 0 | 389 | 0 |
+| Quarter turns with different neighbors | 216 | 116 | 0 | 324 | 0 |
+| Spans including initial and final objects | 96 | 43 | 0 | 108 | 0 |
+
+All 672 native packages reapply without any changes in both readers.
+Import records also match between packages. The original renders had
+55, 102 and 48 differing pages respectively, plus four document
+page-count differences in the span group. All page counts, sizes and
+text now match. This covers the tested layout and reader, not arbitrary
+Office versions, formulas or imported table styles.
+
+A facsimile projects a table or picture about its own centre. A turned
+table stays editable inside a single anchored text box. Other tables
+may float if there is room on the sheet including the anchor paragraphs.
+The alphabetic baseline in vertical Word boxes comes from the registered
+face's central axis. Flowing Word output groups adjacent wide objects
+in a continuous section, restores the chapter measure, and balances
+trailing columns only at chapter boundaries. The plain design stays
+single-column.

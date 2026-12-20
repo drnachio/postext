@@ -52,7 +52,7 @@ def main(left, right):
             for key in ("pages", "body", "warnings"):
                 if wanted[key] != got[key]:
                     warn(key, wanted[key], got[key])
-            frames = [dict(id=r["id"], page=r["page"], body=r["frame"]["body"]) for r in host[story]["items"]]
+            frames = [dict(id=r["id"], page=r["page"], body=r["frame"]["body"], ordinal=r["ordinal"]) for r in host[story]["items"]]
             if frames != rust[story]["frames"]:
                 warn("frames", frames, rust[story]["frames"])
         a, b = rows(host[story]), rows(rust[story])

@@ -156,8 +156,19 @@ impl PageWriter<'_, '_> {
         };
         let top = first.baseline() - 0.8 * pitch as f64 * dpi / 1440.;
         let depth = (pitch * lines.len() as i64 + 60.min(pitch / 2 - 1)) as f64 * dpi / 1440.;
+        let text_style = style.map_or(&self.view.styles().body.text, |p| &p.text);
+        let base = text_style.size;
         let mut rect = if vertical {
-            let left = lines.iter().map(|l| l.bounds.x).fold(f64::INFINITY, f64::min);
+            // The VDT records the vertical axis of the glyphs. Word
+            // positions the box from the alphabetic baseline in the
+            // writing direction and turns the result onto the sheet.
+            let fonts = self.view.fonts();
+            let axis = fonts
+                .select(&text_style.family, text_style.weight, text_style.italic)
+                .and_then(|id| fonts.get(id))
+                .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
+            let left = first.bounds.right() - (first.line.height / 2. + axis * base) + 0.8 * pitch as f64 * dpi / 1440.
+                - depth;
             Rect::new(left, start - slack, depth, end - start + 2. * slack)
         } else {
             Rect::new(start - slack, top, end - start + 2. * slack, depth)
@@ -168,7 +179,6 @@ impl PageWriter<'_, '_> {
         {
             rect.height = rect.height.max((y - top).min(depth * 2.));
         }
-        let base = style.map_or(self.view.styles().body.text.size, |p| p.text.size);
         let mapped = f.filter(|f| {
             !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note") && f.generated.is_none()
         });
@@ -245,16 +255,7 @@ impl PageWriter<'_, '_> {
         }
         let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0)?;
         write!(xml, "{open}{runs}{close}</w:p>")?;
-        let mut turn = 0.;
-        if let Some(f) = f {
-            let transform = f.transform;
-            let [a, b, _, _, _, _] = transform.0;
-            turn = b.atan2(a).to_degrees();
-            let center = rect.center();
-            let target = transform.apply(center);
-            rect.x += target.x - center.x;
-            rect.y += target.y - center.y;
-        }
+        let (rect, turn) = super::sheet_rect(rect, f.map(|f| f.transform).unwrap_or_default());
         self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })
     }
 }

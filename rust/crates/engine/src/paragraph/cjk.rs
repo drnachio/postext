@@ -49,7 +49,11 @@ fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkD
     let bar_valid = bar.ink_left.is_finite();
     CjkDashMetrics {
         em: spec.px,
-        central_baseline: spec.px * 0.35,
+        central_baseline: spec.px
+            * worker
+                .fonts
+                .get(ctx.faces.ids[slot][0])
+                .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline),
         em_has_ink: valid,
         em_ink_start: dash.ink_left * scale,
         em_ink_end: dash.ink_right * scale,

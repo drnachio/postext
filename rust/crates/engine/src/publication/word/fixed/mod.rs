@@ -8,7 +8,7 @@ mod table;
 mod text;
 use super::{Result, Writer, twips};
 use crate::{
-    Fragment, Page, Rect, Snapshot, Stage,
+    Fragment, Page, Rect, Snapshot, Stage, Transform,
     runtime::Job,
     vdt::{Decoration, DecorationSource, Image, LineRole, Object, Role},
 };
@@ -25,6 +25,21 @@ struct PageWriter<'s, 'o> {
     dpi: f64,
     tables: Vec<(Rect, String)>,
     foreground: Vec<Rect>,
+}
+
+// Word rotates each drawing about its own centre. The VDT transforms
+// a whole group in local coordinates. Translate the centre to the sheet
+// while preserving the original extent for the DrawingML transform.
+fn sheet_rect(mut r: Rect, transform: Transform) -> (Rect, f64) {
+    if transform == Transform::IDENTITY {
+        return (r, 0.);
+    }
+    let [a, b, _, _, _, _] = transform.0;
+    let centre = r.center();
+    let target = transform.apply(centre);
+    r.x += target.x - centre.x;
+    r.y += target.y - centre.y;
+    (r, b.atan2(a).to_degrees())
 }
 
 fn anchor(xml: &mut String, pitch: i64, section: &str) -> Result<()> {
@@ -81,7 +96,11 @@ impl PageWriter<'_, '_> {
         let section = format!(
             r#"<w:sectPr><w:pgSz w:w="{w}" w:h="{h}"{landscape}/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="20"/></w:sectPr>"#
         );
-        let has_table = self.page.tables().next().is_some();
+        let has_table = self
+            .page
+            .fragments
+            .iter()
+            .any(|f| matches!(f.object.as_deref(), Some(Object::Table(t)) if self.floating_table(f, t)));
         anchor(&mut self.writer.body, 20, if last || has_table { "" } else { &section })?;
         if self.page.background != crate::Color::WHITE && self.page.background.a > 0 {
             self.shape(self.page.bounds, 0., Shape::Box { color: self.page.background, border: None, radius: 0. })?;
@@ -180,28 +199,25 @@ impl PageWriter<'_, '_> {
         match d {
             Decoration::Fill(r, c) => self.rule(*r, *c)?,
             Decoration::Text(l) => self.text_box(None, std::slice::from_ref(l), role, l.bounds, None)?,
-            Decoration::Image(img) => self.image(img)?,
+            Decoration::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
         }
         Ok(())
     }
-    fn image(&mut self, img: &Image) -> Result<()> {
-        self.placed_image(img, false)
-    }
-    fn placed_image(&mut self, img: &Image, in_table: bool) -> Result<()> {
+    fn placed_image(&mut self, img: &Image, in_table: bool, transform: Transform) -> Result<()> {
         let Some(picture) =
             self.writer.picture(self.view.document(), Some(self.view), img, self.dpi, Some(self.page.index))?
         else {
             return Ok(());
         };
         let alt = if img.decorative { "" } else { &img.alt };
-        let dims = self.start_anchor("picture", img.bounds, alt, in_table)?;
+        let (r, turn) = sheet_rect(img.bounds, transform);
+        let dims = self.start_anchor("picture", r, alt, in_table)?;
         picture.graphic(
             &mut self.writer.body,
             *self.drawing,
             img.file.as_deref().unwrap_or(&img.id),
             Some(alt),
-            dims,
-            img.crop,
+            super::media::PictureFrame { size: dims, turn, crop: img.crop },
         )?;
         self.end_anchor();
         Ok(())
@@ -219,17 +235,21 @@ impl PageWriter<'_, '_> {
         }
         match f.object.as_deref() {
             Some(Object::Table(t)) => self.table(f, t)?,
-            Some(Object::Image(img)) => self.image(img)?,
-            Some(Object::Vector { bounds, svg, alt }) => self.image(&Image {
-                id: "illustration".into(),
-                file: None,
-                svg: Some(svg.clone()),
-                bounds: *bounds,
-                alt: alt.clone(),
-                decorative: false,
-                crop: None,
-                intrinsic: None,
-            })?,
+            Some(Object::Image(img)) => self.placed_image(img, false, f.transform)?,
+            Some(Object::Vector { bounds, svg, alt }) => self.placed_image(
+                &Image {
+                    id: "illustration".into(),
+                    file: None,
+                    svg: Some(svg.clone()),
+                    bounds: *bounds,
+                    alt: alt.clone(),
+                    decorative: false,
+                    crop: None,
+                    intrinsic: None,
+                },
+                false,
+                f.transform,
+            )?,
             None => {}
         }
         let mut lines = f.lines.as_ref();

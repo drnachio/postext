@@ -427,3 +427,45 @@ fn an_opening_float_does_not_follow_the_text_it_displaced() -> Result<()> {
     assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
     Ok(())
 }
+
+#[test]
+fn inline_span_ordinals_keep_the_unexpanded_source_address() -> Result<()> {
+    for (placement, expected) in [
+        (json!({"position":"here","span":"page"}), [0, 2, 4]),
+        (json!({"position":"here","span":"column"}), [0, 1, 2]),
+        (json!({"position":"top","columns":2}), [0, 1, 2]),
+    ] {
+        let v = resource_view(
+            &format!("First.\n\n{SOURCE}\n\nLast."),
+            json!({
+                "kind":"table","typeId":"table","id":"hours","placement":placement,
+                "table":{"model":{"rows":[[{"content":"One"}]]}}
+            }),
+            json!({"layout":{"layoutType":"double"}}),
+        )?;
+        let mut seen = [None; 3];
+        for f in v.pages().flat_map(|p| p.fragments.iter()) {
+            seen[f.block.index] = Some(v.interchange_index(f));
+        }
+        assert_eq!(seen, expected.map(Some));
+    }
+    Ok(())
+}
+
+#[test]
+fn an_empty_opening_sheet_for_a_plate_is_not_a_parity_blank() -> Result<()> {
+    let v = resource_view(
+        SOURCE,
+        json!({
+            "kind":"table","typeId":"table","id":"hours","placement":{"rotate":"cw","position":"top"},
+            "table":{"model":{"rows":[[{"content":"One"}]]}}
+        }),
+        json!({"layout":{"layoutType":"double"}}),
+    )?;
+    assert_eq!(v.page_count(), 2);
+    let opening = v.page(0).unwrap();
+    assert!(opening.fragments.is_empty());
+    assert_eq!(opening.role, postext_engine::vdt::PageRole::Body);
+    assert_eq!(v.page(1).unwrap().tables().count(), 1);
+    Ok(())
+}

@@ -88,11 +88,11 @@ for(const {id,chapters,resources,config:settings} of stories){
       const inside={...r.bodyRect};
       if(!r.rotation){inside.x+=block.bbox.x;inside.y+=block.bbox.y;}
       const frame=placement?{body:box(p.flowRectToPage(page,p.resourceBlockRectToPage(r,inside))),rotation:r.rotation??null}:undefined;
-      items.push({page:page.index,id:key,fields,frame});
+      items.push({page:page.index,id:key,fields,frame,...(placement?{ordinal:block.contentIndex??null}:{})});
     }
   }
   if(!bench){
-    const layout=placement?{pages:doc.pages.length,body:doc.pages.flatMap(page=>page.columns.flatMap(col=>col.blocks.filter(b=>!b.resourceBlock).flatMap(b=>(b.lines??[]).map(l=>({page:page.index,text:l.text,bounds:box(p.flowRectToPage(page,l.bbox))}))))),
+    const layout=placement?{pages:doc.pages.length,body:doc.pages.flatMap(page=>page.columns.flatMap(col=>col.blocks.filter(b=>!b.resourceBlock).flatMap(b=>(b.lines??[]).map(l=>({page:page.index,ordinal:b.contentIndex??null,text:l.text,bounds:box(p.flowRectToPage(page,l.bbox))}))))),
       warnings:(doc.contentWarnings??[]).map(w=>w.kind)}:undefined;
     console.log(JSON.stringify({id,chapters,config,resources,items,layout}));
     continue;

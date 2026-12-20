@@ -33,11 +33,11 @@ impl Writer<'_> {
         let style = self.table_style(table["styleId"].as_str())?;
         let dpi = style.dpi;
         let page = &self.styles.page;
-        let span = res.placement(doc, "span");
+        let span = res.placement_in(doc).spans_page(page.columns, true);
         let full = page.content_area(0).width;
         let width = if self.plain {
             160. * dpi / 25.4
-        } else if span == "page" {
+        } else if span {
             full
         } else {
             page.frames(0, false).first().map_or(full, |r| r.width)
