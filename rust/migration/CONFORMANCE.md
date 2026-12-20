@@ -4969,3 +4969,26 @@ glyphs and 209 substitution diagnostics. Keep these profiles distinct.
 The legacy document builder lacks a vertical-lr control. Rust tests
 verify it separately. The protocol 1 panel mapping and actual
 publication paint require separate checks.
+
+## Fitted frame lettering in retained sessions (#2503, #2450)
+
+The [session check](composed/check-panels.mjs) at `0dd456f91` now
+matches 210/210 original projections on WASM and the native addon.
+The previous result was 156/210. The same 54 reduced frames failed
+on both hosts. Protocol 1 now expresses the tab and title in the
+unturned coordinates of the surfaces. Positions, advances, font
+sizes and relative glyph geometry are scaled at projection time.
+The 1.x exchange spelling can include a consumed trailing space.
+This check excludes consumed whitespace when comparing the visible
+text. The direct exchange check above compares the complete string.
+
+The [cross-host replay](session-diff.mjs) includes eleven physical
+points inside fitted text, two lines of one vertical title, rotated
+and mirrored cases and a miss in each of five frames. It compares
+all 1,064 sessions, 8,292 replies and 3,615,772 binary bytes on the
+native addon, WASM, Python, Chromium and Web Worker with no differences.
+The [protocol tests](../crates/session/tests/protocol.rs) also compare
+the glyph and cluster arrays of a scaled line with its full-size
+counterpart, and check a title supplied by the design with no authored
+source. All 21 protocol, 6 adapter and 48 Python tests pass. The
+session guide documents [revision-checked hit tests](../crates/session/README.md#hit-test-a-label-or-a-title).

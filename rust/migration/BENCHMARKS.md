@@ -7222,3 +7222,29 @@ must return identical replies. Times are p50/p95/p99 in ms.
 | Horizontal 167 px | 3689 | 0.0853/0.1504/0.1612 | 0.0410/0.0452/0.0645 | 16549 | 0.2874/0.3326/0.3667 | 0.1846/0.2281/0.2650 |
 | Vertical multiline | 4056 | 0.0692/0.0763/0.0905 | 0.0491/0.0592/0.0707 | 24779 | 0.3636/0.4080/0.4943 | 0.2572/0.2665/0.3202 |
 | Mirrored 187 px | 3807 | 0.0575/0.0631/0.1092 | 0.0411/0.0428/0.0440 | 16695 | 0.2635/0.3020/0.3735 | 0.1874/0.2000/0.2280 |
+
+### Single-point queries after fitting
+
+At `0dd456f91` repeat the above command for `panel-timing.mjs` with a
+new output file and omit `--baseline`. All [18 samples](results/composed/panel-session.ndjson)
+use the same M4 and procedure. Each gives p50/p95/p99 in ms over
+101 measured reads. The lookup returns one title line address, its
+bounding rectangle and the source of the complete title. There is
+no page request inside the timed lookup. The columns count encoded
+reply bytes as above. Totals vary with the printed fractions.
+
+| Case | Query | Bytes | WASM | Node native |
+|---|---|---:|---|---|
+| Horizontal 167 px | Page | 3568 | 0.0651/0.1056/0.2311 | 0.0407/0.0474/0.0487 |
+| | Page with glyphs | 16473 | 0.2643/0.2841/0.3266 | 0.1835/0.2090/0.2830 |
+| | Title | 155 | 0.0064/0.0067/0.0078 | 0.0043/0.0052/0.0055 |
+| Vertical multiline | Page | 4174 | 0.0700/0.1692/0.1788 | 0.0485/0.0541/0.0816 |
+| | Page with glyphs | 25259 | 0.3642/0.4316/0.4608 | 0.2530/0.2760/0.3402 |
+| | Title | 172 | 0.0060/0.0071/0.0077 | 0.0042/0.0052/0.0065 |
+| Mirrored 187 px | Page | 3751 | 0.0569/0.0639/0.0841 | 0.0408/0.0421/0.0497 |
+| | Page with glyphs | 16950 | 0.2646/0.3174/0.3304 | 0.1847/0.2002/0.2735 |
+| | Title | 181 | 0.0061/0.0082/0.0160 | 0.0043/0.0057/0.0106 |
+
+The reader-enabled WASM module grows from 12,236,160 to 12,243,376
+bytes. The Node addon grows from 11,814,992 to 11,832,160 bytes.
+The macOS shared library grows from 11,392,464 to 11,393,136 bytes.
