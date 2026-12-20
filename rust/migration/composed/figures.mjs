@@ -56,8 +56,8 @@ function cases() {
   ];
 }
 
-export function run(p,src,assets) {
-  const inputs=cases(), expected=[],fields=[],times=[];
+export function run(p,src,assets,inputs=cases()) {
+  const expected=[],fields=[],times=[];
   for(const {key,config,markdown,resources} of inputs) {
     const build=()=>p.buildDocument({markdown,resources},config);
     const doc=build();

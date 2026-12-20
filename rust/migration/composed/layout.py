@@ -23,6 +23,7 @@ def main():
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
     group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
+    group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
     parser.add_argument("--authored", action="store_true", help="require all 23 authored jump controls")
@@ -38,13 +39,13 @@ def main():
         parser.error("--authored needs --jumps")
     if opt.measure and not (opt.jumps or opt.spacing or opt.figures):
         parser.error("--measure needs --jumps, --figures or --spacing")
-    if not (opt.jumps or opt.spacing or opt.figures):
+    if not (opt.jumps or opt.spacing or opt.figures or opt.axes):
         verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
-    if opt.bound or opt.jumps or opt.spacing or opt.figures:
+    if opt.bound or opt.jumps or opt.spacing or opt.figures or opt.axes:
         target = opt.bound or opt.out
-        suite = "figures" if opt.figures else "spacing" if opt.spacing else "jumps" if opt.jumps else "bound"
+        suite = next((name for name in ("figures","axes","spacing","jumps") if getattr(opt,name)), "bound")
         pinned = suite + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()

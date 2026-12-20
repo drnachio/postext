@@ -1966,3 +1966,29 @@ flow origin, its width comes from the object and its height includes
 the legends. Keep these exchange bounds distinct from native artwork,
 cell and text geometry. Verify those independently using the pinned
 object trace before counting a matching frame as evidence.
+
+## 081 · Resolve page templates in flow coordinates
+
+A template's x axis follows the page's inline progression. In a vertical
+book its width can exceed the physical width of a page. An automatic
+height measures progress across the lines. A mirrored horizontal page
+also has a different origin from its physical sheet. Treating every
+template rectangle as physical gives vertical auto-height frames a
+one-pixel measure on the first pass. Their content can then consume
+many lines or collapse their siblings to zero.
+
+Compute design areas, anchors, stacks and the spread cut in the page
+flow. Convert their resolved rectangles to the native physical frame
+before measuring a paragraph or constructing a display list. A frame's
+explicit writing mode controls its own text and padding. A vertical
+picture stays upright and takes its physical width from the available
+depth of the frame. Use the same invertible transform to project native
+geometry into the 1.x exchange frame. Keep the two page origins distinct
+when a spread is split. Mirror physical margins according to binding
+before converting the content area to page flow.
+
+Keep the placement of glyphs, resource ink, hit points, cropping,
+markup positions and page damage in one physical space in the native
+VDT. Check physical image and field bounds separately from the flow
+line arrays. A matching placeholder on its own cannot establish which
+way a picture or a line is turned.

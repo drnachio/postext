@@ -28,18 +28,20 @@ def main():
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
-    parser.add_argument("--figures", action="store_true", help="use figure controls derived from the verified host")
+    derived = parser.add_mutually_exclusive_group()
+    derived.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
+    derived.add_argument("--figures", action="store_true", help="use figure controls derived from the verified host")
     args = parser.parse_args()
     if args.only and args.strict:
         parser.error("--strict always checks the complete corpus")
     verify(args.out, args.out.name)
-    suite = "figures" if args.figures else "objects"
+    suite = "figures" if args.figures else "axes" if args.axes else "objects"
     for pin in (BASE / (suite + ".sha256")).read_text().splitlines():
         checksum, name = pin.split()
         assert digest((args.objects / name).read_bytes()) == checksum, name
-    name = "fields.ndjson" if args.figures else "expected.ndjson"
+    name = "expected.ndjson" if suite == "objects" else "fields.ndjson"
     reference = list(map(json.loads, traces(args.objects / name)))
-    entry = args.objects if args.figures else args.out
+    entry = args.out if suite == "objects" else args.objects
     reference, source = select_cases(reference, entry / "inputs.ndjson", args.only)
     if args.read:
         data = args.binary.read_bytes()

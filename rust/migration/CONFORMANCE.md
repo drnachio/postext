@@ -3557,3 +3557,19 @@ Across the additional 23 figure controls, Rust now matches four
 complete frame projections and four inner records. The remaining
 differences include derived note sizes, type-level caption styles,
 above-image placement and isolated labels.
+
+### Axis-specific placement controls
+
+The [33 independent cases](baseline/composed/axes.sha256) use
+asymmetric page margins, unequal insets, page binding overrides,
+repeated placements, explicit turns, a second text frame and facing
+pages. Run `bound.mjs` with `--axes` in each host as in the
+[figure protocol](BENCHMARKS.md#figure-words-labels-and-notes-2474).
+Use `--axes` instead of `--figures` in both Python comparisons.
+Omit `--measure`. The 1.x hosts agree on all four trace hashes.
+At 177663c4f Rust matches 14/33 layout projections, 8/33 inner
+records, 11/45 body rectangles and 2/9 legend rectangles.
+Physical figure coordinates in this trace include conversion from
+page flow and any inner rotation of the resource. The 1.x accessors
+read the record before the enclosing frame's separate transform.
+Test physical points after that final transform independently in Rust.
