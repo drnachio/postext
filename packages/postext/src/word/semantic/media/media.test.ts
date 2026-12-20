@@ -168,3 +168,26 @@ describe('semantic docx: columns in a box', () => {
     readsBack(e.bytes, md);
   });
 });
+describe('bitmap signatures in Word packages', () => {
+  const md = '::resource{id="f"}';
+  const resources = [pic('f', { caption: 'An editable caption.' })];
+  for (const design of ['plain', 'book'] as const) {
+    it(`keeps the caption in ${design} and omits unrecognized bytes`, async () => {
+      const result = await exportDocx(md, { design, resources, resourceBytes: () => new Uint8Array([97, 98, 99]) });
+      expect(Object.keys(result.files).filter(p => p.startsWith('word/media/'))).toEqual([]);
+      expect(result.doc).not.toContain('<a:blip ');
+      expect(result.doc).toContain('An editable caption.');
+      expect(result.warnings.map(w => w.code)).toContain('pictureFormat');
+      readsBack(result.bytes, md, resources);
+    });
+
+    it(`uses the real bitmap type in ${design} even when the metadata is stale`, async () => {
+      const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46]);
+      const result = await exportDocx(md, { design, resources, resourceBytes: () => jpeg });
+      expect(result.files['word/media/image1.jpeg']).toEqual(jpeg);
+      expect(result.files['word/media/image1.png']).toBeUndefined();
+      expect(result.warnings.map(w => w.code)).toContain('pictureFormat');
+      readsBack(result.bytes, md, resources);
+    });
+  }
+});

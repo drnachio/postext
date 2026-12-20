@@ -10,7 +10,7 @@ import type { ResolvedConfig } from '../../../vdt.js';
 import { resolveResourcePlacement } from '../../../pipeline/floats/floatPlacement.js';
 import { floatWidthIn } from '../../../pipeline/floats/placementLength.js';
 import { thinParagraph } from '../design/bands.js';
-import { svgWithWordFonts } from '../../formatted/pictures.js';
+import { sniffPicture, svgWithWordFonts } from '../../formatted/pictures.js';
 import { svgTextAsPaths } from '../../svg/text.js';
 import { escapeAttr } from '../../xml.js';
 import { blockId, type PreparedPicture, type WriterContext } from '../context.js';
@@ -29,6 +29,20 @@ type RefSpan = NonNullable<InlineSpan['ref']>;
 
 const SVG_EXT = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}';
 const BITMAP_EXT: Record<string, 'png' | 'jpeg' | 'gif'> = { png: 'png', jpeg: 'jpeg', jpg: 'jpeg', gif: 'gif', 'image/png': 'png', 'image/jpeg': 'jpeg', 'image/gif': 'gif' };
+
+/** Choose the OPC part type from the picture bytes. A stale type in
+ *  the resource catalog must not produce an unreadable media part. */
+function bitmapExtension(ctx: WriterContext, id: string, format: string, bytes: Uint8Array) {
+  const actual = sniffPicture(bytes);
+  if (!actual || actual === 'svg') {
+    ctx.warn('pictureFormat', `Picture "${id}" is not a PNG, JPEG or GIF bitmap: left out.`);
+    return undefined;
+  }
+  if (actual !== BITMAP_EXT[format.toLowerCase()]) {
+    ctx.warn('pictureFormat', `Picture "${id}" is declared as ${format}, but its bytes are ${actual}: using ${actual}.`);
+  }
+  return actual;
+}
 
 /** The width a resource's picture may take, px, and where it stands: its
  *  slot (the column, or the whole text area when it spans the page) times
@@ -114,20 +128,22 @@ export async function prepareMedia(ctx: WriterContext, ids: Iterable<string>): P
     // A full-page plate (#1461) fills the text area, enlarged if need be.
     const plate = pictureSlot(ctx, res).plate ? plateBox(ctx) : undefined;
     if (res.kind === 'bitmap' && res.bitmap) {
-      const ext = BITMAP_EXT[res.bitmap.format.toLowerCase()];
       const bytes = ctx.resourceBytes?.(res.bitmap.fileId);
-      if (!bytes || !ext) {
-        ctx.warn('pictureMissing', `Picture "${id}" ${bytes ? `is ${res.bitmap.format}, which Word cannot show` : 'has no file'}: left out.`);
+      if (!bytes) {
+        ctx.warn('pictureMissing', `Picture "${id}" has no file: left out.`);
         continue;
       }
+      const ext = bitmapExtension(ctx, id, res.bitmap.format, bytes);
+      if (!ext) continue;
       const size = plate ? fillBox(res.bitmap.width, res.bitmap.height, plate) : displaySize(ctx, res.bitmap.width, res.bitmap.height, slot, res.bitmap.resolution);
       ctx.media.set(id, { rel: ctx.pkg.addMedia(bytes, ext), widthPx: size.w, heightPx: size.h });
     } else if (res.kind === 'video' && res.video?.poster) {
       // A video prints as its poster frame.
       const poster = res.video.poster;
-      const ext = BITMAP_EXT[poster.format.toLowerCase()];
       const bytes = ctx.resourceBytes?.(poster.fileId);
-      if (!bytes || !ext) continue;
+      if (!bytes) continue;
+      const ext = bitmapExtension(ctx, id, poster.format, bytes);
+      if (!ext) continue;
       const size = plate ? fillBox(poster.width, poster.height, plate) : columnSize(slot, poster.width, poster.height);
       ctx.media.set(id, { rel: ctx.pkg.addMedia(bytes, ext), widthPx: size.w, heightPx: size.h });
     } else if (res.kind === 'video') {
