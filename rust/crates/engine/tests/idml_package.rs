@@ -248,3 +248,96 @@ fn inherited_values_from_named_groups_survive_cycles_and_duplicate_ids() {
     assert!(!resolver.computed(p, "c").properties.contains_key("BasedOn"));
     assert!(resolver.computed(p, "missing").attrs.is_empty());
 }
+
+#[test]
+fn template_pages_retain_media_insets_effects_and_thread_references() {
+    use postext_engine::publication::idml::spreads::{ItemKind, Side, link_name};
+    let design = br#"<Document>
+        <idPkg:MasterSpread src="m"/><idPkg:Spread src="s"/><idPkg:Spread src="s"/>
+        <idPkg:Spread src="missing"/><idPkg:Spread src="empty"/></Document>"#;
+    let master = br#"<MasterSpread Self="tm" Name="A-Master" BaseName="$ID/Master">
+        <Page Self="tp" AppliedMaster="other"/></MasterSpread>"#;
+    let spread=br#"<Spread Self="s" BindingLocation="0">
+        <Page Self="p1" ItemTransform="1 0 0 1 -150 0" GeometricBounds="0 0 200 150"/>
+        <Page Self="p2" AppliedMaster="tm" OverrideList="one two"/>
+        <TextFrame Self="frame" ParentStory="body" NextTextFrame="next" ItemLayer="n">
+          <TextFramePreference TextColumnCount="2" TextColumnGutter="16"><Properties>
+           <InsetSpacing><ListItem>5</ListItem></InsetSpacing></Properties></TextFramePreference>
+          <TextWrapPreference TextWrapMode="Contour"><Properties><TextWrapOffset Top="7"/></Properties></TextWrapPreference>
+          <TransparencySetting><BlendingSetting Opacity="68" BlendMode="Multiply"/>
+            <InnerShadowSetting Applied="true"/></TransparencySetting>
+          <FillTransparencySetting><BlendingSetting Opacity="45"/></FillTransparencySetting>
+        </TextFrame>
+        <Button Self="b"><State Active="true" Name="pressed"><Rectangle Self="photo">
+         <ObjectExportOption AltTextSourceType="SourceCustom" CustomAltText="Sea"/>
+         <Image Space="$ID/#RGB" EffectivePpi="250 250">
+           <Properties><Contents> Y Q </Contents><GraphicBounds Left="-3" Bottom="10"/></Properties>
+           <Link LinkResourceURI="file:///art/old%20photo.jpg?rev=1"/>
+         </Image>
+        </Rectangle></State></Button>
+        </Spread>"#;
+    let bytes = stored(&[("designmap.xml", design), ("m", master), ("s", spread), ("empty", MAP)]);
+    let pkg = Package::open(&bytes).unwrap();
+    let cancel = CancellationToken::new();
+    let limits = Limits::default();
+    let design = pkg.design_map(limits, &cancel).unwrap();
+    let (book, warnings) = pkg.spreads(&design.parts, true, limits, &cancel).unwrap();
+    assert_eq!(
+        warnings.iter().map(|w| w.code.as_str()).collect::<Vec<_>>(),
+        ["duplicateId", "missingPart", "emptyPart"]
+    );
+    let template = &book.master_spreads[0];
+    assert_eq!(template.pages[0].index, -1);
+    assert_eq!(template.base_name.as_deref(), Some("Master"));
+    assert_eq!(template.based_on.as_deref(), Some("other"));
+    assert_eq!(book.pages().map(|p| (p.index, p.side)).collect::<Vec<_>>(), [(0, Side::Left), (1, Side::Right)]);
+    let items = &book.spreads[0].items;
+    let txt = &items[0];
+    assert_eq!(txt.kind, ItemKind::TextFrame);
+    let frame = txt.text_frame.as_ref().unwrap();
+    assert_eq!(frame.inset, [5.; 4]);
+    assert_eq!(frame.columns, 2);
+    assert_eq!(frame.next.as_deref(), Some("next"));
+    assert!(txt.layer.is_none());
+    assert_eq!(txt.wrap.as_ref().unwrap().offset, [7., 0., 0., 0.]);
+    assert_eq!(txt.opacity, 68.);
+    assert_eq!(txt.effects, ["InnerShadow", "Fill opacity"]);
+    assert_eq!(txt.blend_mode.as_deref(), Some("Multiply"));
+    let state = &items[1].states.as_ref().unwrap()[0];
+    assert!(state.active);
+    assert_eq!(state.items[0].alt_text.as_deref(), Some("Sea"));
+    let graphic = state.items[0].graphic.as_ref().unwrap();
+    assert_eq!(graphic.data.as_deref(), Some(b"a".as_slice()));
+    assert_eq!(graphic.link.as_ref().unwrap().name, "old photo.jpg");
+    assert_eq!(graphic.space.as_deref(), Some("RGB"));
+    assert_eq!(graphic.effective_ppi, Some([250.; 2]));
+    assert_eq!(link_name("file:C:\\books\\%GG.svg#xy"), "%GG.svg");
+    assert_eq!(link_name("FILE:a%2Fb%3F%20c"), "b? c");
+}
+#[test]
+fn authoring_geometry_respects_flattened_transforms_and_separate_handles() {
+    use postext_engine::{
+        Point, Transform,
+        publication::idml::geometry::{Bounds, Path, PathPoint, decompose, inverse, path_extent, rectangle},
+    };
+    let mut path = Path {
+        open: false,
+        points: [(0., 0.), (0., 40.), (20., 40.), (20., 0.)]
+            .map(|(x, y)| {
+                let p = Point::new(x, y);
+                PathPoint { anchor: p, left: p, right: p }
+            })
+            .to_vec(),
+    };
+    let b = Bounds::from_edges([0., 0., 40., 20.]);
+    assert_eq!(rectangle(std::slice::from_ref(&path)), Some(b));
+    let m = Transform([0., 1., -1., 0., 72., 36.]);
+    assert_eq!(decompose(m).rotation, 90.);
+    assert_eq!(inverse(m).then(m), Transform::IDENTITY);
+    assert_eq!(inverse(Transform::scale(1e-14, 1.)), Transform::IDENTITY);
+    assert!(decompose(Transform::scale(-2., 1.)).flipped);
+    assert_eq!(b.transformed(m), Bounds::from_edges([36., 32., 56., 72.]));
+    path.points[1].left.x = 150.;
+    assert!(rectangle(std::slice::from_ref(&path)).is_none());
+    assert_eq!(path_extent(&[path], m), Some(b.transformed(m)));
+}

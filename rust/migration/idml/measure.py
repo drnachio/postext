@@ -82,6 +82,7 @@ def verify(control, name, dest):
     design["destinations"] = [p for p in design["destinations"] if "story" not in p[1]]
     yield from compare(design, got("design"), f"{name}.design")
     yield from compare({k: model[k] for k in RESOURCES}, got("resources"), f"{name}.resources")
+    yield from compare({k: model[k] for k in ("masterSpreads", "spreads")}, got("spreads"), f"{name}.spreads")
     yield from compare(model["warnings"], got("warnings"), f"{name}.warnings")
     yield from compare(expected("styles"), got("styles"), f"{name}.styles")
 

@@ -47,6 +47,18 @@ impl Element {
     pub fn attr(&self, key: &str) -> Option<&str> {
         self.attrs.get(key).map(String::as_str)
     }
+    pub(super) fn nonempty(&self, key: &str) -> Option<&str> {
+        self.attr(key).filter(|s| !s.is_empty())
+    }
+    pub(super) fn numeric_text(&self) -> Option<f64> {
+        let value = self.text();
+        let value = value.trim();
+        if value.is_empty() { Some(0.) } else { value.parse::<f64>().ok().filter(|n| n.is_finite()) }
+    }
+    pub(super) fn list_numbers(&self) -> Option<Vec<f64>> {
+        let values = self.named("ListItem").map(Self::numeric_text).collect::<Option<Vec<_>>>()?;
+        (!values.is_empty()).then_some(values)
+    }
     /// Read a finite numeric attribute.
     pub fn number(&self, key: &str) -> Option<f64> {
         self.attr(key)?.trim().parse::<f64>().ok().filter(|x| x.is_finite())

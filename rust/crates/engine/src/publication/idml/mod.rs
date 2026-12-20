@@ -2,8 +2,10 @@
 //! ZIP in memory and opens individual parts on demand. No package name,
 //! URI, font or link triggers access to the filesystem or network.
 pub mod design;
+pub mod geometry;
 mod package;
 pub mod resources;
+pub mod spreads;
 pub mod xml;
 use crate::CancellationToken;
 pub use package::{MIMETYPE, Package};

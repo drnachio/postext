@@ -23,7 +23,7 @@ impl Properties {
             .collect();
         Self { attrs: el.attrs.clone(), properties }
     }
-    fn from_owned(mut el: Element, include_frame: bool) -> Self {
+    pub(in super::super) fn from_owned(mut el: Element, include_frame: bool) -> Self {
         let attrs = std::mem::take(&mut el.attrs);
         let mut group = None;
         let mut frame = None;

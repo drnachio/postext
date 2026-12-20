@@ -60,7 +60,10 @@ mod driver {
         }
         let pkg = measure!("open", Package::open(&bytes));
         let design = measure!("design", pkg.design_map(limits, &cancel));
-        let (resources, warnings) = measure!("resources", pkg.resources(&design.parts, limits, &cancel));
+        let (resources, mut warnings) = measure!("resources", pkg.resources(&design.parts, limits, &cancel));
+        let (spreads, spread_warnings) =
+            measure!("spreads", pkg.spreads(&design.parts, resources.preferences.facing_pages, limits, &cancel));
+        warnings.extend(spread_warnings);
         let styles = &resources.styles;
         let mut resolver = StyleResolver::new(styles);
         for _ in 0..reps {
@@ -88,6 +91,7 @@ mod driver {
         std::fs::write(out.join("parts.json"), serde_json::to_vec(&names)?)?;
         std::fs::write(out.join("design.json"), serde_json::to_vec(&design)?)?;
         std::fs::write(out.join("resources.json"), serde_json::to_vec(&resources)?)?;
+        std::fs::write(out.join("spreads.json"), serde_json::to_vec(&spreads)?)?;
         std::fs::write(out.join("warnings.json"), serde_json::to_vec(&warnings)?)?;
         std::fs::write(out.join("styles.json"), serde_json::to_vec(&projection(styles, &mut resolver))?)?;
         println!(

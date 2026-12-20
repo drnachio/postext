@@ -2666,3 +2666,21 @@ cases also cover escaped language IDs, unknown dictionaries, missing
 resources, path rejection, the aggregate node limit, group names,
 escaped parents, duplicate IDs, cycles, spot colors and gradient stops.
 The maintenance driver does not run in Cargo builds.
+
+### Native IDML spreads and media
+
+The differential now also compares every master and ordinary spread
+recursively. Across the eight Adobe files this covers nine masters with
+18 pages and nine top-level objects, then 23 regular spreads with 32
+pages and 60 top-level objects. All fields match, including source
+paths, overrides, local transforms, links, frame settings, media and
+original XML properties. This check precedes locating frames in page
+space. The reader keeps lengths in points and stores both original
+edges. Authoring transforms reuse the engine's affine type. Inversion
+uses the 1.x near-singular threshold and operation order.
+
+Additional integration cases cover a two-column frame, opacity and
+effects, an interactive state, custom alt text, inline unpadded image
+bytes, escaped links, non-orthogonal handles, reflections, page sides,
+missing and duplicate parts. A link name is display metadata. No URI
+is dereferenced during these checks.

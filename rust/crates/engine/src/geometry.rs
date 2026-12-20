@@ -3,6 +3,7 @@
 
 /// A location or displacement.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "publication", derive(serde::Serialize))]
 pub struct Point {
     /// Horizontal coordinate.
     pub x: f64,
@@ -115,6 +116,7 @@ impl Rect {
 /// A two-dimensional affine transform in standard `[a,b,c,d,e,f]` order.
 /// The transformed x is a*x + c*y + e. The transformed y is b*x + d*y + f.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "publication", derive(serde::Serialize))]
 pub struct Transform(pub [f64; 6]);
 impl Default for Transform {
     fn default() -> Self {
