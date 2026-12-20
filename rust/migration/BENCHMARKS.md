@@ -7723,3 +7723,24 @@ styled lead.
 | Page | 4068 | .0812/.0987/.1460 | .0553/.0585/.0781 |
 | With glyphs | 34060 | .5363/.5926/.6622 | .3872/.4563/.5330 |
 | Preview | 841 | .0863/.2177/.2640 | .0387/.0392/.0418 |
+
+## Independent PDF streams with writer-owned storage (#2511)
+
+[New observations](results/pdf-streams.ndjson) follow the
+[same measurement](#independent-pdf-streams-before-workspace-reuse-2511)
+with `--before`. One-minute load was 4.50–2.72. All 424 exports
+matched their original bytes. Python zlib and MuPDF agreed on all
+6,648 independent streams across the four files.
+
+| Pages | p50/p95/p99 ms | Requests | Requested bytes | Peak process RSS bytes |
+|---:|---|---:|---:|---:|
+| 100 | 9.2850/9.6610/9.7567 | 13860 | 6442738 | 17743872 |
+| 500 | 45.0388/45.7144/53.2022 | 64346 | 29444333 | 39092224 |
+| 1000 | 89.0833/94.7798/99.0605 | 127410 | 57787356 | 65175552 |
+| 5000 | 441.9495/454.9566/457.1820 | 631912 | 275505898 | 1132052480 |
+
+At 5,000 pages cumulative requested bytes fell 87.9%. Wall time
+changed much less, with higher p99 at 500 and 1,000 pages. Peak
+residency on the longest run increased 6,553,600 bytes. Track live
+allocations and process residency separately in
+[#2512](https://github.com/drnachio/postext/issues/2512).

@@ -14,15 +14,15 @@ const MAX_MATCH: usize = 258;
 const MAX_BLOCK_TOKENS: usize = 32_768;
 const MAX_STORED_BLOCK: usize = 65_535;
 
-struct BitWriter {
-    out: Vec<u8>,
+struct BitWriter<'a> {
+    out: &'a mut Vec<u8>,
     bit_buf: u64,
     bit_cnt: u32,
 }
 
-impl BitWriter {
-    fn with_capacity(cap: usize) -> Self {
-        Self { out: Vec::with_capacity(cap), bit_buf: 0, bit_cnt: 0 }
+impl<'a> BitWriter<'a> {
+    fn new(out: &'a mut Vec<u8>) -> Self {
+        Self { out, bit_buf: 0, bit_cnt: 0 }
     }
 
     #[inline]
@@ -53,9 +53,8 @@ impl BitWriter {
         self.out.extend_from_slice(bytes);
     }
 
-    fn finish(mut self) -> Vec<u8> {
+    fn finish(mut self) {
         self.align_byte();
-        self.out
     }
 }
 
@@ -304,7 +303,7 @@ fn rle_code_lengths(combined: &[u8]) -> (Vec<(u8, u8)>, [u32; 19]) {
     (ops, freqs)
 }
 
-fn write_stored_blocks(bw: &mut BitWriter, data: &[u8], final_chunk: bool) {
+fn write_stored_blocks(bw: &mut BitWriter<'_>, data: &[u8], final_chunk: bool) {
     if data.is_empty() {
         bw.write_bits(u32::from(final_chunk), 1);
         bw.write_bits(0, 2);
@@ -342,7 +341,7 @@ const fn tok_match(len: usize, dist: usize) -> u32 {
 }
 
 fn emit_tokens(
-    bw: &mut BitWriter,
+    bw: &mut BitWriter<'_>,
     tokens: &[u32],
     lit_codes: &[u16],
     lit_lens: &[u8],
@@ -369,7 +368,7 @@ fn emit_tokens(
 }
 
 fn flush_block(
-    bw: &mut BitWriter,
+    bw: &mut BitWriter<'_>,
     raw_block: &[u8],
     tokens: &[u32],
     lit_freqs: &mut [u32; 286],
@@ -544,8 +543,7 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
     deflate_with(input, level, &mut Workspace::default())
 }
 
-/// Fixed-capacity LZ77 work buffers. A ZIP writer reuses the storage
-/// between independent streams. A raw DEFLATE call owns its own instance.
+/// ZIP and zlib writers can share allocations across independent streams.
 #[derive(Default)]
 pub(crate) struct Workspace {
     head: Vec<u32>,
@@ -554,19 +552,38 @@ pub(crate) struct Workspace {
 }
 
 pub(crate) fn deflate_with(input: &[u8], level: u8, buffers: &mut Workspace) -> Vec<u8> {
+    let mut out = Vec::with_capacity(capacity(input.len(), level));
+    append(input, level, buffers, &mut out);
+    out
+}
+
+/// Size hint for the DEFLATE payload, excluding any container fields.
+pub(crate) fn capacity(len: usize, level: u8) -> usize {
     if level == 0 {
-        let mut bw = BitWriter::with_capacity(input.len() + (input.len() / MAX_STORED_BLOCK + 1) * 5);
+        len + (len / MAX_STORED_BLOCK + 1) * 5
+    } else if len == 0 {
+        2
+    } else {
+        len / 2 + 64
+    }
+}
+
+/// Append one complete byte-aligned member. Any prefix belongs to the caller.
+pub(crate) fn append(input: &[u8], level: u8, buffers: &mut Workspace, out: &mut Vec<u8>) {
+    if level == 0 {
+        let mut bw = BitWriter::new(out);
         write_stored_blocks(&mut bw, input, true);
         return bw.finish();
     }
 
     if input.is_empty() {
         // Final empty fixed Huffman block: BFINAL=1, BTYPE=01, EOB(256)=7 zero bits.
-        return vec![0x03, 0x00];
+        out.extend_from_slice(&[0x03, 0x00]);
+        return;
     }
 
     let cfg = level_config(level.min(9));
-    let mut bw = BitWriter::with_capacity(input.len() / 2 + 64);
+    let mut bw = BitWriter::new(out);
 
     let Workspace { head, prev, tokens } = buffers;
     if head.is_empty() {

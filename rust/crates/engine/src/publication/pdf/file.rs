@@ -1,6 +1,7 @@
 //! Object offsets are the only part of the finished byte stream retained
 //! separately. Callers may refer to a page or a font before writing it.
 use crate::{Error, Result};
+use postext_compress::ZlibEncoder;
 use std::fmt::{self, Write};
 use uuid::Uuid;
 
@@ -14,12 +15,13 @@ impl fmt::Display for Ref {
 
 pub(super) struct File {
     data: Vec<u8>,
+    encoder: ZlibEncoder,
     positions: Vec<usize>,
     limit: usize,
 }
 impl File {
     pub fn new(version: &str, limit: usize) -> Result<Self> {
-        let mut file = Self { data: Vec::new(), positions: vec![0], limit };
+        let mut file = Self { data: Vec::new(), encoder: ZlibEncoder::default(), positions: vec![0], limit };
         file.push(format!("%PDF-{version}\n").as_bytes())?;
         file.push(b"%\xC4\xE5\xF2\xE5\n")?;
         Ok(file)
@@ -55,10 +57,11 @@ impl File {
     }
     /// Stream dictionaries are supplied without the outer brackets.
     pub fn stream(&mut self, fields: &str, data: &[u8], compress: bool) -> Result<Ref> {
-        let packed;
+        // The borrowed encoded bytes stay live while writing the object header.
+        let mut encoder = std::mem::take(&mut self.encoder);
         let (filter, bytes) = if compress && data.len() > 64 {
-            packed = postext_compress::zlib(data, 6);
-            if packed.len() < data.len() { (" /Filter /FlateDecode", packed.as_slice()) } else { ("", data) }
+            let packed = encoder.compress(data, 6);
+            if packed.len() < data.len() { (" /Filter /FlateDecode", packed) } else { ("", data) }
         } else {
             ("", data)
         };
@@ -66,6 +69,7 @@ impl File {
         self.start(id)?;
         self.push(format!("<< {fields}{filter} /Length {} >>\nstream\n", bytes.len()).as_bytes())?;
         self.push(bytes)?;
+        self.encoder = encoder;
         self.push(b"\nendstream\nendobj\n")?;
         Ok(id)
     }
@@ -151,6 +155,31 @@ mod tests {
         assert_eq!(Num(-0.000000001).to_string(), "0");
         assert_eq!(Num(0.000070002).to_string(), "0.00007");
     }
+    #[test]
+    fn streams_preserve_the_smaller_encoding_and_obey_the_output_cap() {
+        let input = b"Station Three ".repeat(5000);
+        let noise: Vec<u8> = (0..=255).collect();
+        let packed = postext_compress::zlib(&input, 6);
+        let mut file = File::new("1.7", 1_000_000).unwrap();
+        for (data, compress, expected) in [
+            (input.as_slice(), true, packed.as_slice()),
+            (b"", true, b"".as_slice()),
+            (b"x", true, b"x".as_slice()),
+            (&noise, true, &noise),
+            (&input, false, &input),
+            (&input, true, &packed),
+        ] {
+            let id = file.stream("", data, compress).unwrap();
+            let object = &file.data[file.positions[id.0]..];
+            let filter = if expected.len() < data.len() { " /Filter /FlateDecode" } else { "" };
+            let header = format!("{} 0 obj\n<< {filter} /Length {} >>\nstream\n", id.0, expected.len());
+            let bytes = object.strip_prefix(header.as_bytes()).unwrap().strip_suffix(b"\nendstream\nendobj\n").unwrap();
+            assert_eq!(bytes, expected);
+        }
+        let mut file = File::new("1.7", 96).unwrap();
+        assert_eq!(file.stream("", &input, true), Err(Error::Limit("publication bytes")));
+    }
+
     #[test]
     fn forward_references_and_size_limits_are_checked() {
         let mut file = File::new("1.7", 1024).unwrap();

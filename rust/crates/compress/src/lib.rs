@@ -78,26 +78,48 @@ pub fn unzlib(input: &[u8], max_output_bytes: usize) -> Result<Vec<u8>, Compress
 /// Compresses `input` into an RFC 1950 zlib stream with header and Adler-32
 /// trailer.
 pub fn zlib(input: &[u8], level: u8) -> Vec<u8> {
-    let cmf: u8 = 0x78; // DEFLATE, 32 KB window
-    let flevel: u8 = match level {
-        0..=1 => 0,
-        2..=5 => 1,
-        6 => 2,
-        _ => 3,
-    };
-    let base_flg = flevel << 6;
-    let rem = ((u16::from(cmf) << 8) | u16::from(base_flg)) % 31;
-    let flg = base_flg + ((31 - rem) % 31) as u8;
+    let mut encoder = ZlibEncoder::default();
+    encoder.compress(input, level);
+    // One-shot callers may retain the result long after encoding.
+    encoder.output.shrink_to_fit();
+    encoder.output
+}
 
-    let raw = deflate_raw(input, level);
-    let checksum = adler32(input);
+/// Reusable storage for encoding independent RFC 1950 streams.
+///
+/// Create one per output job. Each call resets the dictionary, bit
+/// alignment, header and checksum. Only the buffer capacities persist.
+/// Drop the encoder to release the scratch space and largest output.
+#[derive(Default)]
+pub struct ZlibEncoder {
+    buffers: deflate::Workspace,
+    output: Vec<u8>,
+}
 
-    let mut out = Vec::with_capacity(2 + raw.len() + 4);
-    out.push(cmf);
-    out.push(flg);
-    out.extend_from_slice(&raw);
-    out.extend_from_slice(&checksum.to_be_bytes());
-    out
+impl ZlibEncoder {
+    /// Encode a complete stream with the same bytes as [`zlib`].
+    /// Level zero stores the input. Levels 1 through 9 compress it.
+    /// The slice borrows the encoder until the next mutable operation.
+    pub fn compress(&mut self, input: &[u8], level: u8) -> &[u8] {
+        let cmf: u8 = 0x78; // DEFLATE, 32 KB window
+        let flevel: u8 = match level {
+            0..=1 => 0,
+            2..=5 => 1,
+            6 => 2,
+            _ => 3,
+        };
+        let base_flg = flevel << 6;
+        let rem = ((u16::from(cmf) << 8) | u16::from(base_flg)) % 31;
+        let flg = base_flg + ((31 - rem) % 31) as u8;
+
+        let out = &mut self.output;
+        out.clear();
+        out.reserve(2 + deflate::capacity(input.len(), level) + 4);
+        out.extend_from_slice(&[cmf, flg]);
+        deflate::append(input, level, &mut self.buffers, out);
+        out.extend_from_slice(&adler32(input).to_be_bytes());
+        out
+    }
 }
 
 #[cfg(test)]
@@ -163,6 +185,55 @@ mod tests {
                 let uz = unzlib(&z, 0).unwrap_or_else(|e| panic!("unzlib failed on case {idx} level {level}: {e:?}"));
                 assert_eq!(uz, *data, "zlib mismatch on case {idx} level {level}");
             }
+        }
+    }
+
+    #[test]
+    fn reused_members_share_only_storage() {
+        let mut writer = ZlibEncoder::default();
+        let repeated = b"Morning train. ".repeat(6000);
+        let mut seed = 0x1234_5678u32;
+        let noise: Vec<_> = (0..100_000)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                seed as u8
+            })
+            .collect();
+        assert_eq!(writer.compress(&noise, 0), zlib(&noise, 0));
+        for level in [9u8, 0, 6, 1, 5, 2, 4, 3, 7, 8, 10, 255] {
+            for input in [repeated.as_slice(), b"", b"M", b"Mo", &noise, b"Morning train. ", b""] {
+                let fresh = zlib(input, level);
+                let bytes = writer.compress(input, level);
+                assert_eq!(bytes, fresh);
+                assert_eq!(unzlib(bytes, input.len()).unwrap(), input);
+                let payload = &bytes[2..bytes.len() - 4];
+                assert_eq!(payload, deflate_raw(input, level));
+                assert_eq!(inflate_raw_with_consumed(payload, 0).unwrap().1, payload.len());
+            }
+        }
+        let buffer = writer.compress(&repeated, 9).as_ptr();
+        assert_eq!(writer.compress(b"Morning train. ", 6).as_ptr(), buffer);
+        assert_eq!(writer.compress(b"", 0).as_ptr(), buffer);
+        assert_eq!(writer.compress(&repeated, 0).as_ptr(), buffer);
+        assert_eq!(writer.compress(b"", 6), [0x78, 0x9c, 3, 0, 0, 0, 0, 1]);
+    }
+
+    #[test]
+    fn independent_encoders_can_run_concurrently() {
+        let jobs = (*b"XYZ").map(|byte| {
+            std::thread::spawn(move || {
+                let mut writer = ZlibEncoder::default();
+                let input = vec![byte; 131_075];
+                for _ in 0..4 {
+                    assert_eq!(unzlib(writer.compress(&input, 6), 0).unwrap(), input);
+                    assert_eq!(writer.compress(b"next", 9), zlib(b"next", 9));
+                }
+            })
+        });
+        for job in jobs {
+            job.join().unwrap();
         }
     }
 
