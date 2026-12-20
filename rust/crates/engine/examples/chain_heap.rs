@@ -19,6 +19,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         vec![Chapter::new("sample.md", "Sample", text)],
         Default::default(),
     )?;
+    let stack = req["config"]["pageTemplates"][0]["groups"][0]["kind"] == "stack";
     drop(req);
     let base = live::reset();
     let doc = std::hint::black_box(engine.compose(&input)?);
@@ -28,7 +29,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut lines = 0;
     for (i, p) in doc.pages().enumerate() {
         assert_eq!(p.index, i);
-        let frame = p.composed.as_ref().and_then(|c| c.frame("body")).ok_or("missing body frame")?;
+        let info = p.composed.as_ref().ok_or("missing sheet")?;
+        let frame = info.frame(if stack { "a" } else { "body" }).ok_or("missing body frame")?;
+        let last = i + 1 == count;
+        if stack {
+            let blank = info.frames.get(1).ok_or("missing answer frame")?;
+            assert!(blank.fragments.is_empty());
+            assert_eq!(blank.rect.height, if last { 126. } else { 0. });
+            assert_eq!(blank.overflow, 0.);
+        }
         assert_eq!(frame.continued_from.is_some(), i > 0);
         assert_eq!(frame.continues_to.is_some(), i + 1 < count);
         assert_eq!(frame.overflow, 0.);
@@ -38,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             lines += 1;
             page_lines += 1;
         }
-        assert_eq!(page_lines, 6);
+        assert_eq!(page_lines, if stack && last { 3 } else { 6 });
     }
     drop(doc);
     let released = live::current();

@@ -5057,3 +5057,59 @@ Use this run for placement and allocation checks only.
 | 500 | 180,448 | 28,279,425 | 122,993 | 18,226,756 |
 | 1,000 | 361,092 | 57,011,678 | 246,132 | 36,716,449 |
 | 5,000 | 1,806,119 | 282,348,000 | 1,231,152 | 186,805,176 |
+
+### Limiting repeated stack cuts (#2446, #2476)
+
+Use the [original inputs](#long-stacks-carrying-an-answer-slot-2476)
+with `--full`. Each cell has p50 / p95 / p99 full native composition
+time in ms. [Before](results/composed/stack-chains-before.ndjson)
+and [after](results/composed/stack-chains-after.ndjson) include
+101 samples per entry after five warmups. Each pass checks the
+same input and full placement SHA-256. These runs exercise native
+pagination beyond the 1.x chain cap.
+
+| Sheets | Paragraphs before | Paragraphs after | Hard breaks before | Hard breaks after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 3.39 / 7.15 / 8.19 | 4.49 / 7.56 / 13.51 | 2.53 / 3.39 / 6.06 | 3.04 / 6.68 / 11.83 |
+| 500 | 20.27 / 20.98 / 21.36 | 21.63 / 37.30 / 49.65 | 15.56 / 19.64 / 26.87 | 14.17 / 14.70 / 15.39 |
+| 1,000 | 46.95 / 48.76 / 65.91 | 36.41 / 39.24 / 48.37 | 34.40 / 35.36 / 35.58 | 28.90 / 30.38 / 30.50 |
+| 5,000 | 467.62 / 632.99 / 760.00 | 194.51 / 228.24 / 269.92 | 307.95 / 462.76 / 602.14 | 161.20 / 182.69 / 197.46 |
+
+Allocation counts stay fixed at all four sizes. Each stack turn
+requests 264 extra bytes for the optional measurement in the run
+map, an additional 1,320,000 bytes for a 5,000-sheet composition.
+At that size driver peak RSS including the reference, comparison
+and JSON rises from 759.0 to 800.7 MB for paragraphs and from
+408.9 to 423.0 MB for hard breaks. Compilation shared this machine
+and the 100-page and 500-page results show considerable noise.
+
+Reversing the order ([optimized first](results/composed/stack-chains-after-reverse.ndjson),
+[original second](results/composed/stack-chains-before-reverse.ndjson))
+preserves the improvement on longer stories. The small regression
+at 100 sheets remains measurable. Use the same command and binaries.
+
+| Sheets | Paragraphs before | Paragraphs after | Hard breaks before | Hard breaks after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 3.20 / 3.27 / 3.29 | 3.33 / 3.48 / 3.60 | 2.43 / 2.47 / 2.65 | 2.52 / 2.60 / 2.62 |
+| 500 | 19.77 / 20.24 / 20.56 | 17.99 / 18.94 / 28.69 | 14.85 / 15.05 / 15.35 | 14.96 / 18.41 / 26.86 |
+| 1,000 | 46.34 / 47.00 / 47.55 | 36.93 / 38.64 / 46.80 | 34.42 / 36.44 / 44.19 | 29.41 / 30.92 / 32.37 |
+| 5,000 | 433.43 / 477.63 / 702.84 | 196.64 / 227.31 / 241.76 | 301.96 / 330.77 / 364.29 | 156.38 / 167.19 / 180.37 |
+
+For live memory use the [fresh process protocol](#long-multicolumn-stories-full-samples-and-residency-2446-2475)
+and the same `chain_heap` probe on both revisions. Pass `--stack`
+and the stack inputs and baseline above to `chains.py --heap --macos-time`.
+The [original](results/composed/stack-live-before.ndjson) and
+[optimized](results/composed/stack-live-after.ndjson) records include
+three fresh processes per case, reversing order for the middle pair.
+
+| 5,000 sheets | Peak live bytes before | Peak live bytes after | Held by completion, both | Median peak RSS before / after, MB |
+| --- | ---: | ---: | ---: | ---: |
+| Paragraphs | 116,314,703 | 116,314,967 | 98,232,352 | 154.94 / 155.03 |
+| Hard breaks | 75,537,707 | 75,537,707 | 64,223,704 | 94.49 / 94.58 |
+
+The live counter measures requested bytes above the open-document
+baseline. At all four sizes the paragraph peak rises by 264 bytes
+and the hard-break peak stays the same. Every run retains 854,969
+bytes above baseline after dropping the snapshot with the engine
+and input still alive. The driver RSS increase is not a measure of
+memory retained per snapshot.

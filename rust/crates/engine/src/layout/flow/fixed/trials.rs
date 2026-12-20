@@ -125,11 +125,7 @@ impl Trials<'_, '_> {
             let mode = format.body.writing;
             let start = sizing.turn.as_ref().map(|t| t.start(k)).unwrap_or_default();
             let top = sizing.turn.as_ref().map_or(0., |t| t.inset(k));
-            let padding = if mode.vertical() {
-                format.padding.left + format.padding.right
-            } else {
-                format.padding.top + format.padding.bottom
-            };
+            let padding = super::fit::padding(format);
             let short = |boxes: &super::groups::Boxes, sz: &super::groups::Sizing| {
                 boxes.missing(k) > 0.5
                     || sz.heights[k] - padding - mode.depth(format.column(boxes.rects[k], 0)) > 0.5
@@ -165,6 +161,13 @@ impl Trials<'_, '_> {
                 input.formats[k].deferred = true
             }
             let format = &input.formats[k];
+            let mut can_continue = !deferred && super::fit::off_page(&input.source, f);
+            if lacks && can_continue && fit["preferContinue"] != false {
+                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
+                    continue;
+                }
+                can_continue = false;
+            }
             let shrink = fit["shrinkText"] != false
                 && budget > 0
                 && !story.is_empty()
@@ -173,14 +176,10 @@ impl Trials<'_, '_> {
                     .skip(start.item)
                     .all(|it| matches!(it.content, Content::Text { .. } | Content::Control(_)));
             let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
-            let mut can_continue = !deferred && super::fit::off_page(&input.source, f);
-            if lacks && can_continue && (fit["preferContinue"] != false || !shrink) {
-                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
-                    continue;
-                }
-                can_continue = false;
-            }
             if !shrink {
+                if lacks && can_continue {
+                    sizing.forward(input, k, stories, boxes, self)?;
+                }
                 continue;
             }
             let whole = !lacks && divides(&story[start.item..]);

@@ -5,6 +5,7 @@ use super::super::{
     Format, Trials,
     groups::{Boxes, Sizing},
 };
+use super::unread::Unread;
 use super::{BoxContent, Cursor, Geometry, Item, Job, Prepared, Set, SheetBuilder, columns, empty, id};
 use crate::{Diagnostic, Error, Paragraph, Result};
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,6 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 struct Run {
     story: usize,
     start: Cursor,
+    unread: Option<Unread>,
     top: Option<Paragraph>,
     bottom: Option<Paragraph>,
     trailing: Vec<usize>,
@@ -122,7 +124,8 @@ impl Cut<'_> {
         let mut at = run.start;
         let mut content = BoxContent { story: Some(run.story), ..Default::default() };
         let top = run.top.as_ref().map_or(0., |p| p.depth);
-        let window = columns::Story::new(self.story, false);
+        let window =
+            columns::Story::with_floor(self.story, run.unread.filter(|_| self.format.scale == 1.).map(|u| u.floor));
         content.place(window, &mut at, self.format, room - top, !allow, self.settings);
         let mut bottom = None;
         if allow
@@ -169,6 +172,9 @@ impl Sizing {
         let mark = trials.mark(styles, format, f, false, input.at + generation + 2, None)?;
         let cut = Cut { format, story, settings: &styles.settings };
         let turn = self.turn.as_mut().unwrap();
+        if generation == 0 && format.count == 1 && format.scale == 1. {
+            turn.runs.get_mut(&k).unwrap().unread = Unread::measure(story);
+        }
         // An earlier member may have moved whole only because it was
         // the sole donor. Re-evaluate those cuts when another joins it.
         let retry = turn.leaving.iter().filter(|i| turn.hidden.contains(i)).copied().collect::<Vec<_>>();
@@ -293,8 +299,12 @@ pub(super) fn paginate(
                             None,
                         )?;
                         let inset = top.as_ref().map_or(0., |p| p.depth);
-                        heights[k] = super::tail_height(story, format, at, 1.) + inset;
-                        next.runs.insert(k, Run { story: run.story, start: at, top, ..Default::default() });
+                        let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
+                        heights[k] = unread.map_or_else(
+                            || super::tail_height(story, format, at, 1.),
+                            |u| u.depth + super::padding(format),
+                        ) + inset;
+                        next.runs.insert(k, Run { story: run.story, start: at, top, unread, ..Default::default() });
                         next.hidden.remove(&k);
                         next.change(&run.trailing, false);
                     }

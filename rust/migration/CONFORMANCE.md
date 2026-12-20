@@ -3812,3 +3812,18 @@ jump, a linked chain and a spread are separate dispatch paths.
 The reuse tests establish same-template single-column stack behavior
 only. A body can still require repeated measurements of its unread
 suffix. Longer stories need a separate performance check.
+
+### Debit of emitted stack pieces (#2476)
+
+All eight input and placement digests in the [stack comparison](BENCHMARKS.md#limiting-repeated-stack-cuts-2446-2476)
+agree before and after the optimization. The suite compares source
+text and ranges at every cut. It requires the final answer rectangle
+at (119, 221) with size 650 × 126 and checks that no earlier page
+reserves it. Four unit tests compare bounded and exhaustive cuts
+at different margins, line heights and child minima, verify the
+remaining depth after every debit and reject unsupported or inexact
+measures. The 48 stack transfers, 32 shortages, 36 group placements
+and both font profiles of the chapter corpus show no regression.
+The [eligibility decision](DECISIONS.md#090--reuse-the-unread-height-only-when-subtraction-is-exact)
+keeps the existing full fit available. It gives no general latency
+bound for all stack stories.

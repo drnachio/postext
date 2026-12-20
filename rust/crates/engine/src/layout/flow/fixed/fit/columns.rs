@@ -44,7 +44,10 @@ impl<'a> Story<'a> {
         (least > 0. && least.is_finite()).then_some(least)
     }
 
-    fn limit(self, start: Cursor, format: &Format, room: f64, force: bool) -> Cursor {
+    pub(super) fn with_floor(items: &'a [Item], floor: Option<f64>) -> Self {
+        Self { items, floor }
+    }
+    pub(super) fn limit(self, start: Cursor, format: &Format, room: f64, force: bool) -> Cursor {
         let end = Cursor { item: self.items.len(), line: 0 };
         let Some(floor) = self.floor.filter(|_| !force) else { return end };
         let rows = ((room.max(0.) + EPS) / floor).ceil() as usize;
@@ -285,6 +288,76 @@ mod tests {
             rules.split_columns = false;
             assert_eq!(divide(short, Cursor::default(), &rules, 42., false), Vec::<Cursor>::new());
         }
+    }
+
+    #[test]
+    fn exact_remainders_track_full_cuts_including_partial_children_and_collapsed_margins() {
+        use super::super::{BoxContent, remaining, unread::Unread};
+        let settings = json!({"headings":{"keepWithNext":true}});
+        for sizes in [vec![110], vec![1; 73], vec![2, 1, 7, 9, 17, 1, 2, 6, 9, 30]] {
+            let (mut items, mut format) = story(&sizes);
+            format.count = 1;
+            for item in &mut items {
+                let Content::Text { paragraph, .. } = &mut item.content else { unreachable!() };
+                for line in Arc::make_mut(&mut paragraph.lines) {
+                    if line.height == 31.3333 {
+                        Arc::make_mut(line).height = 31.375;
+                    }
+                }
+                paragraph.depth = paragraph.lines.iter().map(|l| l.height).sum();
+            }
+            for min in [1, 2, 4] {
+                format.child_min = min;
+                for cap in [23., 48. - EPS, 48., 96., 144.5, 251., 1400.] {
+                    let mut at = Cursor::default();
+                    let mut unread = Unread::measure(&items).unwrap();
+                    for _ in 0..120 {
+                        assert_eq!(unread.depth, remaining(&items, at));
+                        let mut other = at;
+                        let mut plain = BoxContent::default();
+                        let mut fast = BoxContent::default();
+                        plain.place(Story::new(&items, false), &mut other, &format, cap, false, &settings);
+                        let from = at;
+                        fast.place(
+                            Story::with_floor(&items, Some(unread.floor)),
+                            &mut at,
+                            &format,
+                            cap,
+                            false,
+                            &settings,
+                        );
+                        assert_eq!((at, fast.used()), (other, plain.used()));
+                        if from == at {
+                            break;
+                        }
+                        unread = unread.advance(&items, &fast);
+                        assert_eq!(unread.depth, remaining(&items, at));
+                        if at.item == items.len() {
+                            assert_eq!(unread.depth, 0.);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn inexact_or_unbounded_extents_never_enable_subtraction() {
+        use super::super::unread::Unread;
+        let (mut items, _) = story(&[1, 2, 3]);
+        assert!(Unread::measure(&items).is_none());
+        let (mut short, _) = story(&[1, 1]);
+        assert!(Unread::measure(&short).is_some());
+        Arc::make_mut(&mut short[1].style).before = 1. / 3.;
+        assert!(Unread::measure(&short).is_none());
+        Arc::make_mut(&mut short[1].style).before = 0.;
+        Arc::make_mut(&mut short[0].style).after = -11.;
+        assert!(Unread::measure(&short).is_none());
+        Arc::make_mut(&mut short[0].style).after = (1u64 << 37) as f64;
+        assert!(Unread::measure(&short).is_none());
+        items[0].content = Content::Control(Control::Skip(1.));
+        assert!(Unread::measure(&items[..1]).is_none());
     }
 
     #[test]

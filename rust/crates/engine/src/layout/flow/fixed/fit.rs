@@ -11,6 +11,7 @@ use std::sync::Arc;
 pub(super) mod columns;
 pub(super) mod continued;
 mod cut;
+mod unread;
 
 pub(super) const EPS: f64 = 0.01;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -199,7 +200,7 @@ impl BoxContent {
         } else {
             let story = input.items;
             let from = *at;
-            let end = Cursor { item: story.len(), line: 0 };
+            let end = input.limit(*at, format, room, force);
             let mut laid = fill(story, at, end, room, force, format.child_min);
             if !force {
                 laid.guard(story, from, at, format.min_lines, settings);
@@ -696,13 +697,15 @@ pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
     tail_height(story, style, Cursor::default(), scale)
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
-    let padding = if style.body.writing.vertical() {
+    let depth = if style.count > 1 { columns::height(story, style) } else { remaining(story, from) };
+    depth * scale + padding(style)
+}
+pub(super) fn padding(style: &super::Format) -> f64 {
+    if style.body.writing.vertical() {
         style.padding.left + style.padding.right
     } else {
         style.padding.top + style.padding.bottom
-    };
-    let depth = if style.count > 1 { columns::height(story, style) } else { remaining(story, from) };
-    depth * scale + padding
+    }
 }
 
 pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::groups::Sizing {

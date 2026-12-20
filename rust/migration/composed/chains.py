@@ -63,8 +63,6 @@ def main():
     parser.add_argument("--compare", type=Path, help="earlier run whose layout must match exactly")
     parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
     args = parser.parse_args()
-    if args.heap and args.stack:
-        parser.error("chain_heap uses the multicolumn control")
     base = controls(args.controls, args.stack)
     old = {}
     if args.compare:
@@ -95,7 +93,7 @@ def main():
                     assert len(found) == 1, (key, found)
                     peaks[key] = int(found[0])
             if args.heap:
-                assert row["pages"] == n and row["lines"] == n * 6
+                assert row["pages"] == n and row["lines"] == n * 6 - (3 if args.stack else 0)
                 assert row["peak"] >= row["held"] > 0
                 if args.compare:
                     assert old[n, kind]["input"] == digest(raw)
