@@ -33,9 +33,10 @@ fn px(n: f64) -> i64 {
     (n * 100.0 + 0.5).floor() as i64
 }
 
-fn digest(view: &Snapshot, name: &str) -> io::Result<()> {
+fn digest(view: &Snapshot, name: &str, math: bool) -> io::Result<()> {
     let mut output = io::BufWriter::new(io::stdout().lock());
     writeln!(output, "@{name}")?;
+    let mut equations = 0;
     for page in view.pages() {
         for (f, l) in page.lines() {
             let r = view.line_source(f, l).expect("anchored line").utf16();
@@ -57,7 +58,30 @@ fn digest(view: &Snapshot, name: &str) -> io::Result<()> {
                     l.line.hyphenated
                 ])
             )?;
+            if math {
+                for run in l.line.runs.iter() {
+                    let Some(eq) = run.equation.as_ref() else { continue };
+                    let layout = &eq.layout;
+                    writeln!(
+                        output,
+                        "{}",
+                        json!([
+                            "equation",
+                            eq.formula.tex(),
+                            px(run.advance),
+                            px(layout.width),
+                            px(layout.height()),
+                            px(layout.ascent),
+                            px(layout.depth)
+                        ])
+                    )?;
+                    equations += 1;
+                }
+            }
         }
+    }
+    if math {
+        assert_eq!(equations, view.page_count());
     }
     output.flush()
 }
@@ -70,9 +94,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pages = args[1].parse::<usize>()?;
     let iterations = args[2].parse::<usize>()?;
     assert!(pages >= 2 && iterations > 0);
-    let source = sample::material(pages);
+    let math = args.iter().any(|a| a == "--math");
+    let baseline = math && args.iter().any(|a| a == "--allow-publication");
     let page = pages * 3 / 4;
-    let at = source.match_indices("One word").nth(page).unwrap().0;
+    let source = sample::material(pages);
+    let (source, token, before, after) = if math {
+        (source.replace("One word changes here.", "The rule $x^2 + 1$ is used here."), "1$", "1", "2")
+    } else {
+        (source, "One word", "One", "Two")
+    };
+    let at = source.match_indices(token).nth(page).unwrap().0;
     let roman = std::fs::read("../packages/postext-cli/fonts/EBGaramond-400.ttf")?;
     let sans = std::fs::read("../packages/postext-cli/fonts/OpenSans-600.ttf")?;
     let config = json!({"layout":{"layoutType":"single"},"bodyText":{"fontFamily":"EB Garamond","hyphenation":{"enabled":false}}});
@@ -113,30 +144,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // holds the result, before temporary verification objects are allocated.
     let mut ack = String::new();
     io::stdin().read_line(&mut ack)?;
-    digest(&view, "fingerprint")?;
+    digest(&view, "fingerprint", math)?;
     let parsed = record.time("parse", || book.parse(0))?;
     assert_eq!(parsed.len(), pages * 3 - 1);
     drop(parsed);
     let mut edits = Vec::with_capacity(iterations);
+    let mut previews = 0;
+    let mut local = 0;
     for i in 0..iterations {
-        let replacement = if i % 2 == 0 { "Two" } else { "One" };
-        let edit = Edit::new(&view, 0, at..at + 3, replacement);
+        let (replacement, next) = if i % 2 == 0 { (after, before) } else { (before, after) };
+        let edit = Edit::new(&view, 0, at..at + before.len(), replacement);
         let update = record.time("edit", || session.edit(edit))?;
-        assert_eq!(update.reflow, Reflow::Paragraph);
-        let stats = update.snapshot.statistics();
-        assert_eq!(stats.parsed_blocks, 1);
-        assert_eq!(stats.measured, 1);
-        assert_eq!(stats.reused_pages, pages - 1);
-        assert_eq!(update.damage[0].page, page);
+        if update.reflow == Reflow::Paragraph {
+            local += 1;
+            let stats = update.snapshot.statistics();
+            assert_eq!(stats.parsed_blocks, 1);
+            assert_eq!(stats.measured, 1);
+            assert_eq!(stats.reused_pages, pages - 1);
+            assert_eq!(update.damage.len(), 1);
+            assert_eq!(update.damage[0].page, page);
+        } else {
+            assert!(baseline, "unexpected {:?} reflow", update.reflow);
+        }
         view = update.snapshot;
         edits.push(view.revision());
-        let preview = Edit::new(&view, 0, at..at + 3, if i % 2 == 0 { "One" } else { "Two" });
-        assert!(record.time("preview", || session.preview(preview))?.unwrap().preserves_flow);
+        let preview = Edit::new(&view, 0, at..at + replacement.len(), next);
+        if let Some(result) = record.time("preview", || session.preview(preview))? {
+            assert!(result.preserves_flow);
+            previews += 1;
+        } else {
+            assert!(baseline, "missing paragraph preview");
+        }
         let pos = postext_engine::Position::new(0, at);
         let id = record.time("geometry", || view.block_at(pos).map(|id| view.locations(id))).unwrap();
         assert_eq!(id[0].page, page);
     }
-    digest(&view, "editedHash")?;
+    digest(&view, "editedHash", math)?;
     println!("@peak");
     io::stdout().flush()?;
     ack.clear();
@@ -145,9 +188,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!(clean.pages().eq(view.pages()));
     assert_eq!(clean.diagnostics(), view.diagnostics());
     assert_eq!(edits.last().copied(), Some(iterations as u64));
-    let result: Value = json!({"backend":"rust","pages":pages,"iterations":iterations,"sourceBytes":source.len(),
+    let mut result: Value = json!({"backend":"rust","pages":pages,"iterations":iterations,"sourceBytes":source.len(),
         "samples":record.samples,"allocationRequests":record.requests,"allocatedBytes":record.bytes,
         "work":{"measured":view.statistics().measured,"reusedPages":view.statistics().reused_pages}});
+    if math {
+        result["scenario"] = json!("math");
+        result["work"]["localEdits"] = json!(local);
+        result["work"]["previews"] = json!(previews);
+    }
     println!("@result");
     println!("{result}");
     Ok(())

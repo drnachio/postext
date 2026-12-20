@@ -17,9 +17,10 @@ FONT = ROOT / "packages/postext-cli/fonts/EBGaramond-400.ttf"
 REFERENCE = RUST / "migration/baseline"
 
 
-def run(pages, n):
-    host = json.loads((REFERENCE / f"host-{pages}-wasm.json").read_text())
-    addon = json.loads((REFERENCE / f"host-{pages}-native.json").read_text())
+def run(pages, n, math_references=None, allow_publication=False, program=PROGRAM):
+    reference = math_references or REFERENCE
+    host = json.loads((reference / f"host-{pages}-wasm.json").read_text())
+    addon = json.loads((reference / f"host-{pages}-native.json").read_text())
     sha = hashlib.sha256(FONT.read_bytes()).hexdigest()
     if sha != host["fontSHA256"] or sha != addon["fontSHA256"]:
         raise ValueError("the font changed")
@@ -29,7 +30,14 @@ def run(pages, n):
     current = None
     data = {}
     memory = {}
-    with subprocess.Popen([PROGRAM, str(pages), str(n)], cwd=RUST, env={"PATH": ""},
+    command = [program, str(pages), str(n)]
+    if math_references:
+        if host.get("scenario") != "math" or addon.get("scenario") != "math":
+            raise ValueError("use both host.mjs --math captures for this page count")
+        command.append("--math")
+        if allow_publication:
+            command.append("--allow-publication")
+    with subprocess.Popen(command, cwd=RUST, env={"PATH": ""},
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         for line in child.stdout:
             if line.startswith(b"@"):
@@ -50,7 +58,7 @@ def run(pages, n):
         if child.returncode:
             raise RuntimeError(f"benchmark failed ({child.returncode})")
     data.update(memory)
-    data.update(runtime=platform.platform(), binaryBytes=PROGRAM.stat().st_size,
+    data.update(runtime=platform.platform(), binaryBytes=program.stat().st_size,
                 fontSHA256=sha, peakIncludingVerificationKiB=int(usage.ru_maxrss / (1024 if sys.platform == "darwin" else 1)))
     data.update({key: digest.hexdigest() for key, digest in digests.items()})
     for key in ["fingerprint", "editedHash", "sourceBytes", "pages"]:
@@ -64,10 +72,15 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--iterations", type=int, default=101)
     parser.add_argument("--pages", type=int, nargs="+", default=[100, 500, 1000, 5000])
+    parser.add_argument("--math-references", type=Path, help="directory with both --math host captures")
+    parser.add_argument("--allow-publication", action="store_true", help="record the pre-optimization math fallback")
+    parser.add_argument("--program", type=Path, default=PROGRAM, help="use a saved native_bench binary")
     args = parser.parse_args()
+    if args.allow_publication and not args.math_references:
+        parser.error("--allow-publication is only defined for the math baseline")
     args.out.mkdir(parents=True, exist_ok=False)
     for count in args.pages:
-        data = run(count, args.iterations)
+        data = run(count, args.iterations, args.math_references, args.allow_publication, args.program.resolve())
         path = args.out / f"engine-{count}-rust.json"
         path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
         print(f"{count} pages, both fingerprints match, {data['work']}", flush=True)

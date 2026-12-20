@@ -2803,3 +2803,54 @@ The current reader matches all 146 records. For the independent
 [controls without review maps](CONFORMANCE.md#editable-office-math-adr-058),
 the previous reader differed on 766 of 1,484 inputs. Use only a
 fully matching run when establishing a future regression threshold.
+
+### Editing an inline equation
+
+[Pre-change samples](baseline-math/) from `37b485eab` on the same M4,
+2026-12-20. Each forced page of the original editing control now has a
+second paragraph `The rule $x^2 + 1$ is used here.`. Replace the final
+digit inside the delimiters with `2` and alternate 101 times at 75% of
+the book. One process per size and backend. Keep the one-column setting,
+two faces, font checksum, source length, caret coordinates, timing and
+allocation methodology above. Initialize math before host composition.
+This deliberately isolates a short local edit with unchanged flow and
+one repeated formula, not a representative scientific book.
+
+| Pages | TS + WASM edit p50 / p95 / p99 | TS + addon edit p50 / p95 / p99 | Rust edit p50 / p95 / p99 | Rust requests/edit | Rust MB requested/edit |
+| ---: | --- | --- | --- | ---: | ---: |
+| 100 | 9.340 / 14.663 / 23.295 | 9.000 / 12.522 / 14.139 | 0.576 / 0.618 / 0.668 | 9,773 | 1.22 |
+| 500 | 49.192 / 57.674 / 65.447 | 48.187 / 56.391 / 63.698 | 2.993 / 3.328 / 3.510 | 48,249 | 6.03 |
+| 1,000 | 113.931 / 128.108 / 135.721 | 113.571 / 131.182 / 149.686 | 6.439 / 6.883 / 7.447 | 96,335 | 12.05 |
+| 5,000 | 1397.018 / 1479.678 / 1491.516 | 1472.87 / 1576.87 / 1611.24 | 35.742 / 36.268 / 37.031 | 480,517 | 61.18 |
+
+All three paths agreed before and after the edit, including the line
+fields defined above, one equation per page, TeX, advance, width, height,
+ascent and depth at 0.01 px. Final incremental and clean pages agree in
+Rust. Verify diagnostics separately. The TS preflight count includes the
+small process-colour page numbers. The Rust probe checks composition
+diagnostics and does not run press preflight. The TS probes rebuild the
+JS result with a warm measurement cache and layout tapes. Some of the
+largest host samples overlap development builds. A difference between
+the two accelerators on this experiment is not a backend ranking.
+
+The Rust session measured one paragraph and reused all other pages,
+but all 404 edits still took a publication pass. All 404 speculative
+previews returned `None`. Ignore their timings. The allocator counts
+include reallocations and measure requested bytes, not retained size.
+The 5,000-page Rust process held 118.8 MiB after layout and peaked at
+230,560 KiB including verification. The corresponding host RSS values
+after layout were 750.5 MiB (WASM) and 709.4 MiB (addon).
+
+After building both host accelerators, run from the root with a new
+directory. The regular benchmark requires one parsed and measured block,
+one damaged page and an available, flow-preserving preview per edit.
+Only for replaying this baseline at the preceding engine revision, pass
+`--allow-publication` to the Python command.
+
+```sh
+sh rust/migration/measure-math-edit.sh /tmp/postext-edit-equations
+# For a Rust-only replay against the two frozen host results
+(cd rust && cargo build --release --locked -p postext-engine --example native_bench)
+python3 rust/migration/measure-native.py /tmp/postext-edit-rust --math-references rust/migration/baseline-math
+python3 rust/migration/report.py /tmp/postext-edit-rust
+```

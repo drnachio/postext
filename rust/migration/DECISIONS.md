@@ -1391,3 +1391,27 @@ numbered display can use a separate number and a live Word bookmark
 in a manuscript. Keep unrepresentable source visible with a diagnostic.
 Never silently drop a second tag, replace a missing equation with a
 blank run or use an unbounded recursive scan of operator arguments.
+
+## 059 · Prove that an inline equation edit is local
+
+**Accepted.** An inline object represents one text unit but may occupy
+many source bytes. Never use equality of the placeholder, or even
+equality of its advance, to infer unchanged content. Reparse both
+delimiters in the isolated paragraph, measure the new formula through
+the ordinary composer and publish a fresh line with its own equation,
+source mapping and ink. Keep previous pages and their source positions
+valid for readers of earlier revisions.
+
+Restrict this path to enabled, independent inline expressions. A display,
+a reference or a numbering change still needs the outline pass. Preserve
+the full diagnostic path for invalid TeX and unknown commands. Test
+vertical extents as well as line counts before reusing fragment slots.
+Include both old and new ink in the damage and require the edited pages
+and diagnostics to match cold composition. A speculative preview must
+not advance the revision or change the reader's view.
+
+Measure an actual edit inside `$…$` separately from a text edit and
+include TeX and formula metrics in the host fingerprints. A rejected
+preview is a failed eligibility test, never a fast successful preview.
+Keep the pre-change samples separate so that selecting the full
+publication path again fails the regular benchmark.
