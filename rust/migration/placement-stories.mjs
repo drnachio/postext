@@ -49,3 +49,47 @@ for(const kind of ['note','figure-note']){
     }
   }
 }
+
+// Each story changes the column count at a different point. Preserve
+// the first and last section, adjacent wide objects and return to text.
+export const spans=[];
+for(const kind of ['note','figure-note']){
+  const story=cellStories.find(v=>v.id==='tbl-'+kind);
+  for(const [name,placement] of [
+    ['page',{position:'here',span:'page'}],
+    ['turn',{position:'auto',rotate:'cw'}],
+    ['full',{position:'top',span:'column',columns:2}],
+    ['narrow',{position:'top',span:'column',columns:1}],
+  ]){
+    for(const [where,lead,tail] of [
+      ['alone','',''],['first','','End.'],['last','Start.',''],['among','Start.','End.'],
+    ]){
+      spans.push({...story,id:[kind,name,where].join('-'),
+        resources:story.resources.map(r=>({...r,placement})),config:{layout:{layoutType:'double'}},
+        chapters:story.chapters.map(c=>({...c,markdown:[lead,c.markdown,tail].filter(Boolean).join('\n\n')}))});
+    }
+  }
+}
+
+// Check closing balance against page-wide reservations on empty,
+// one-paragraph and multi-paragraph closing pages.
+export const bands=[];
+for(const kind of ['note','figure-note']){
+  const story=cellStories.find(v=>v.id==='tbl-'+kind);
+  for(const position of ['auto','top','bottom']){
+    for(const enabled of [false,true])for(const count of [0,1,2,3,4,8]){
+      for (const index of new Set([0,Math.floor(count/2),count])){
+        const id=[kind,position,enabled?'balanced':'ragged',count,index].join('-');
+        bands.push({...story,id,
+          resources:story.resources.map(r=>({...r,placement:{position,span:'page'}})),
+          config:{layout:{layoutType:'double'},headings:{balancing:{enabled}}},
+          chapters:story.chapters.map(c=>{
+            const paragraphs=Array.from({length:count},(_,i)=>'Line '+(i+1)+'.');
+            paragraphs.splice(index,0,c.markdown);
+            return {...c,markdown:paragraphs.join('\n\n')};
+          }),
+        });
+      }
+    }
+  }
+}

@@ -20,7 +20,8 @@ const pt=value=>({value,unit:'pt'});
 const defaults={locale:'en-us',layout:{layoutType:'single'},
   page:{width:pt(300),height:pt(400),margins:{top:pt(24),bottom:pt(24),left:pt(24),right:pt(24)}}};
 const placement=process.argv.includes('--placement');
-const stories=placement?(await import('./placement-stories.mjs'))[process.argv.includes('--turns')?'turns':'placements']:[...mediaStoriesForTables,...cellStories,...ruleStories];
+const matrix=['turns','spans','bands'].find(flag=>process.argv.includes('--'+flag))??'placements';
+const stories=placement?(await import('./placement-stories.mjs'))[matrix]:[...mediaStoriesForTables,...cellStories,...ruleStories];
 const g=await load('postext/geometry');
 const bench=process.argv.includes('--bench');
 const timeCompose=process.argv.includes('--compose');

@@ -26,7 +26,8 @@ const defaults={locale:'en-us',layout:{layoutType:'single'},
   page:{width:pt(300),height:pt(400),margins:{top:pt(24),bottom:pt(24),left:pt(24),right:pt(24)}}};
 const metadata={title:'Samples',author:'R. Solar',date:'2026-12-12T10:00:00Z'};
 const records=[],times=[];
-const placements=process.argv.includes('--placement')?(await import('./placement-stories.mjs')).placements:null;
+const physical=['placement','turns','spans'].find(flag=>process.argv.includes('--'+flag));
+const placements=physical?(await import('./placement-stories.mjs'))[physical==='placement'?'placements':physical]:null;
 const rules=process.argv.includes('--rules');
 const rich=process.argv.includes('--cells');
 const tables=(placements||rich||rules||process.argv.includes('--tables'))?await import('./word-tables.mjs'):null;

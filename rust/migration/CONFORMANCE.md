@@ -2093,3 +2093,25 @@ and all selected styles resolve. In the 360 Word controls, the 40
 configuration digest differences disappear. The other comparison
 records are unchanged. This check isolates the effect of configuration
 from the following drawing and section changes.
+
+### Column bands, broad floats and placed Word stories before projection
+
+Repeat [the physical resource checks](#physical-resource-placement-and-source-hits)
+with `--placement --spans` and `--placement --bands`. The first 32
+stories vary the point of insertion and the requested span. The other
+180 vary the position, paragraph count, balance and anchor among
+paragraphs for a table and an image. Legacy hosts agree. Compared with
+2631ed095 there are 12 and 50 differing stories respectively. Body
+and field positions, column width, page breaks and float reservations
+contribute to these differences.
+
+Repeat [the Word controls](BENCHMARKS.md#word-publication-before-placement-projection)
+using `--turns` and `--spans` in place of `--placement`. Both
+reference hosts agree on 216 and 96 additional packages. Prior to
+placement projection and regional resolution, 116 and 43 packages
+respectively differ. The former include 48 configuration digests.
+For the original 360 placement controls, run the [rendered page check](word-paint.py)
+on the very same `cases.ndjson` with `--exact-pixels` after converting
+both directories with isolated LibreOffice profiles. Baseline on
+26.8.2.2 has zero page count or size differences, eight pages with
+different text and 55 of 389 pages with different pixels.
