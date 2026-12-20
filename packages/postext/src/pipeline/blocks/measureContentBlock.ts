@@ -38,7 +38,7 @@ import { wordSpacingProfile, runtTrackingLadder, headingJidori } from './measure
 import { measureKept } from './measureContentBlock/kept.js';
 import { noted } from './measureContentBlock/flowReads.js';
 import { firstLineIndentOf } from './measureContentBlock/firstIndent.js';
-import { resolveInlineSpans, poemStanzaIndices } from './measureContentBlock/inlineSpans.js';
+import { literalInlineMath, resolveInlineSpans, poemStanzaIndices } from './measureContentBlock/inlineSpans.js';
 import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBlock } from './measureContentBlock/types.js';
 import { createMeasureOptions } from './measureContentBlock/measureOptions.js';
 import { linkQrSetting, hangLinkQr } from './measureContentBlock/linkQr.js';
@@ -99,6 +99,7 @@ function measureContentBlockIn(
   // A block of an expanded `:::index`: an entry and its page numbers.
   if (rawBlock.index) return measureIndexBlock(rawBlock, columnWidth, ctx);
 
+  if (!resolved.math.enabled) rawBlock = literalInlineMath(rawBlock, ctx);
   const kind = resolveBlockKind(rawBlock, ctx, blockIdx, opts?.styleOverride);
 
   // A link note's QR code (#1302): the note set beside it, as tall as it.

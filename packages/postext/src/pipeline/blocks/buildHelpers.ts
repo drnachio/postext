@@ -327,8 +327,8 @@ export function applyStyleAttrs(blk: VDTBlock, style: BlockStyle): void {
 
 /**
  * Resolve inline math in a parsed block: calls `renderMath` on every `span.math`
- * and attaches `mathRender` metadata. When math is disabled, drops the math
- * metadata so spans fall back to the raw TeX (visible as literal `$...$`).
+ * and attaches `mathRender` metadata. Disabled equations have already
+ * been projected into literal text by `literalInlineMath`.
  */
 export function enrichMathSpans(
   contentBlock: ContentBlock,
@@ -337,17 +337,13 @@ export function enrichMathSpans(
 ): ContentBlock {
   if (!contentBlock.spans.some((s) => s.math)) return contentBlock;
 
-  const mathEnabled = resolved.math.enabled;
   const mathFontSizePx = style.fontSizePx * resolved.math.fontSizeScale;
   const mathColor = resolved.math.color?.hex ?? style.color;
 
   const mathReady = isMathReady();
-  if (mathEnabled && !mathReady) noteMathWithoutEngine();
+  if (!mathReady) noteMathWithoutEngine();
   const enrichedSpans = contentBlock.spans.map((s) => {
     if (!s.math) return s;
-    if (!mathEnabled) {
-      return { text: `$${s.math.tex}$`, bold: s.bold, italic: s.italic };
-    }
     const render = mathReady
       ? renderMath(expandMathMacros(s.math.tex, resolved.math.macros), false, mathFontSizePx, { lineBoxPx: style.lineHeightPx, color: mathColor })
       : undefined;

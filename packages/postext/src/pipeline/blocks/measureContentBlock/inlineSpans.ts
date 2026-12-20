@@ -11,6 +11,31 @@ import { hasAnnotations, resolveAnnotationSpans } from '../../text/annotations.j
 import { dimensionToPx } from '../../../units.js';
 import type { BlockMeasureContext } from './types.js';
 
+/** Make disabled math literal before choosing between the plain and rich
+ *  measurers. The parser and other editions retain their object markers.
+ *  Body offsets are added once, when the measured lines are stamped. */
+export function literalInlineMath(block: ContentBlock, ctx: BlockMeasureContext): ContentBlock {
+  if (!block.spans.some(s => s.math)) return block;
+  const sourceMap: number[] = [];
+  let at = 0;
+  const spans = block.spans.map(s => {
+    const start = at;
+    at += s.text.length;
+    if (!s.math) {
+      for (let i = start; i < at; i++) sourceMap.push(block.sourceMap[i] ?? block.sourceEnd);
+      return s;
+    }
+    const { math, ...rest } = s;
+    const from = block.sourceMap[start] ?? math.sourceStart;
+    const end = from + (math.sourceEnd - math.sourceStart);
+    const raw = ctx.source?.slice(from + ctx.bodyOffset, end + ctx.bodyOffset);
+    const text = raw?.startsWith('$') && raw.endsWith('$') ? raw : `$${math.tex}$`;
+    for (let i = 0; i < text.length; i++) sourceMap.push(Math.min(from + i, Math.max(from, end - 1)));
+    return { ...rest, text };
+  });
+  return { ...block, spans, text: spans.map(s => s.text).join(''), sourceMap };
+}
+
 /** The spans of a block as they are measured: inline maths rendered,
  *  `:ref` labels, footnote markers, swatches and chips resolved, small
  *  capitals and Chinese and Japanese annotations applied. */

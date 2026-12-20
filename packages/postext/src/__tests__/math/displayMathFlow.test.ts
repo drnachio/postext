@@ -41,6 +41,27 @@ const blocksOf = (doc: VDTDocument) =>
   doc.pages.flatMap((p) => p.columns.flatMap((c, ci) => c.blocks.map((b) => ({ page: p.index, column: ci, block: b }))));
 const firstLineX = (b: VDTBlock) => b.lines[0]!.bbox.x - b.bbox.x;
 
+describe('disabled inline equations (#2464)', () => {
+  it.each([
+    ['Before $x+y$ after.', 'Before $x+y$ after.'],
+    ['Price $a\\$b$ after.', 'Price $a\\$b$ after.'],
+    ['Use **bold** $A$ then $x+y$ now.', 'Use bold $A$ then $x+y$ now.'],
+    ['A $𝑥$ and $\\alpha$ here.', 'A $𝑥$ and $\\alpha$ here.'],
+  ])('keeps literal text and source offsets in %s', (source, expected) => {
+    const prefix = 'Intro.\n\n';
+    const markdown = prefix + source;
+    const doc = build(markdown, { ...PAGE, math: { enabled: false } });
+    const block = blocksOf(doc)[1]!.block;
+    expect(block.lines.map(l => l.text).join(' ')).toBe(expected);
+    expect(block.lines.at(-1)?.plainEnd).toBe(expected.length);
+    expect(block.lines.flatMap(l => l.segments ?? []).some(s => s.mathRender)).toBe(false);
+    expect(block.sourceMap?.map(at => markdown[at]).join('')).toBe(expected);
+    expect(block.sourceMap?.at(-1)).toBe(markdown.length - 1);
+    expect(block.lines.at(-1)?.sourceEnd).toBe(markdown.length);
+    expect(parseMarkdown(markdown)[1]!.text).toContain('\uFFFC');
+  });
+});
+
 describe('the text after a display formula (EF-85)', () => {
   it('a display on its own line interrupts a paragraph, blank line or not', () => {
     const blocks = parseMarkdown('The period is\n$$T = 2\\pi\\sqrt{L/g}$$\nwhere $L$ is the length.\n\nA new paragraph.');
