@@ -108,11 +108,14 @@ fn main() -> Result<()> {
         "packages/postext/icc",
         "packages/postext-cli/fonts",
         "packages/postext/src/__tests__/fixtures/bidi",
+        "packages/postext/src/__tests__/raster/fixtures/src.png",
         "packages/postext/src/jats/__fixtures__/resources",
         "packages/postext/src/jats/__fixtures__/article.md",
         "packages/postext/src/jats/__fixtures__/article.publishing.xml",
     ] {
-        copy(&root.join(path), &dest.join(path), None)?
+        let target = dest.join(path);
+        fs::create_dir_all(target.parent().ok_or("missing asset directory")?)?;
+        copy(&root.join(path), &target, None)?
     }
     // These are the six small fonts used by the original shaping and
     // measurement tests. Keep the same suite runnable from the archive.

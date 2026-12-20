@@ -3072,3 +3072,22 @@ The separate [timing control](BENCHMARKS.md#direct-admission-to-a-session-2450-2
 compares all ten original reports, selection metadata, chapter files
 and binary assets against 1.x. Matching hosts share a layout engine,
 so these checks cannot certify fidelity to a different composer.
+
+### Standalone package after adding authoring commands
+
+The native CLI tests use the same picture and scholarly manuscript
+in a checkout and in the published file layout. The SDK builder copies
+the image and JATS directory, the sparse configuration includes them,
+and [the consumer check](sdk-check.py) compares the packaged test data
+to the originals. The all-feature documentation build also checks
+links after crate relocation.
+
+The offline package contained 605 files (5,789,292 compressed bytes).
+The staged tree passed 214 tests, five doc tests and the native example.
+One opt-in external trace replay is counted separately above. To check
+the normalized manifest independently, unpack the verified Cargo archive
+and run `cargo test --locked --offline --no-default-features --features
+cli --test native_cli` there. All 17 tests passed. The release clients
+using the workspace, SDK checkout and extracted package produced identical
+6,599,173-byte outputs with an empty executable search path. Both Rust
+1.88 and 1.99 checked the checkout. This exercise runs before publication.

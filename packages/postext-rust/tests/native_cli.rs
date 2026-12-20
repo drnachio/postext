@@ -36,6 +36,11 @@ fn json(out: Output, code: i32) -> Value {
     report
 }
 
+fn packages() -> std::path::PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if root.join("packages").is_dir() { root.join("packages") } else { root.join("..") }
+}
+
 fn client(dir: &Path) -> Postext {
     Postext::with_binary(BIN).cwd(dir).env("PATH", "").offline(true)
 }
@@ -293,9 +298,7 @@ fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
 fn scholarly_article_uses_offline_resources_and_generates_a_local_deposit() {
     let dir = tempdir().unwrap();
     let d = dir.path();
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let project = if root.join("packages").is_dir() { root.join("packages") } else { root.join("..") };
-    let base = project.join("postext/src/jats/__fixtures__");
+    let base = packages().join("postext/src/jats/__fixtures__");
     let resources = base.join("resources");
     let input = base.join("article.md");
     let args = [
@@ -628,8 +631,8 @@ fn idml_bytes_files_and_named_companions_are_available_without_a_runtime() {
         args.extend(tail);
         json(run(dir, &args, source), 2);
     }
-    let png = include_bytes!("../../postext/src/__tests__/raster/fixtures/src.png");
-    fs::write(dir.join("spot.png"), png).unwrap();
+    let png = fs::read(packages().join("postext/src/__tests__/raster/fixtures/src.png")).unwrap();
+    fs::write(dir.join("spot.png"), &png).unwrap();
     fs::write(dir.join("art.md"), "Before.\n\n![A picture](spot.png)\n\nAfter.").unwrap();
     let linked = json(run(dir, &["idml", "art.md", "--images", "link", "--json"], &[]), 0);
     let outputs = linked["outputs"].as_array().unwrap();
@@ -706,8 +709,8 @@ fn idml_import_accepts_command_clients_and_reopens_a_native_book() {
 fn importing_stdin_has_no_implicit_picture_root() {
     let temp = tempdir().unwrap();
     let dir = temp.path();
-    let png = include_bytes!("../../postext/src/__tests__/raster/fixtures/src.png");
-    fs::write(dir.join("spot.png"), png).unwrap();
+    let png = fs::read(packages().join("postext/src/__tests__/raster/fixtures/src.png")).unwrap();
+    fs::write(dir.join("spot.png"), &png).unwrap();
     fs::write(dir.join("image.md"), "## Blue\n\n![A picture](spot.png)").unwrap();
     json(run(dir, &["idml", "image.md", "--images", "link", "--json"], &[]), 0);
     let bytes = fs::read(dir.join("image.idml")).unwrap();

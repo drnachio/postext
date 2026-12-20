@@ -1,6 +1,8 @@
 //! Describe the font files supplied with an InDesign package. This is
 //! metadata for matching and diagnostics. Validate the selected bytes
 //! with [crate::FontLibrary] before use. A result never confers rights.
+#[cfg(doc)]
+use crate::font::FontCollection;
 use crate::font::collection::Directory;
 use serde::Serialize;
 
@@ -20,7 +22,7 @@ pub enum Format {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Unusable {
-    /// Split with [crate::font::FontCollection] first.
+    /// Split with [`FontCollection`] first.
     Collection,
     /// Legacy Type 1 outline or metrics file.
     Type1,

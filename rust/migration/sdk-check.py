@@ -72,6 +72,10 @@ def main():
         [pkg] = (base / "unpacked").iterdir()
         assert "path = \"../../rust" not in (pkg / "Cargo.toml").read_text()
         assert (pkg / "rust/crates/engine/data/LANGUAGE_NOTICES.txt").is_file()
+        for path in ["__tests__/raster/fixtures/src.png", "jats/__fixtures__/article.md",
+                     "jats/__fixtures__/resources/sensors.svg"]:
+            fixture = Path("packages/postext/src") / path
+            assert (pkg / fixture).read_bytes() == (ROOT / fixture).read_bytes(), fixture
         reference = run(base, "workspace", ROOT / "rust/crates/engine", target, args)
         for mode, dep in [("checkout", ROOT / "packages/postext-rust"), ("registry", pkg)]:
             data = run(base, mode, dep, target, args)

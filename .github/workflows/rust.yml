@@ -19,6 +19,8 @@ on:
       - packages/postext-cli/fonts/**
       - packages/postext/icc/**
       - packages/postext/src/__tests__/fixtures/bidi/**
+      - packages/postext/src/__tests__/raster/fixtures/src.png
+      - packages/postext/src/jats/__fixtures__/**
       - packages/postext-pdf/src/__tests__/fixtures/**
       - docs/examples/open-bundle/**
       - rust/**
@@ -56,6 +58,8 @@ jobs:
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi
+            packages/postext/src/__tests__/raster/fixtures
+            packages/postext/src/jats/__fixtures__
             packages/postext-pdf/src/__tests__/fixtures
             docs/examples/open-bundle
             rust
@@ -113,6 +117,8 @@ jobs:
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi
+            packages/postext/src/__tests__/raster/fixtures
+            packages/postext/src/jats/__fixtures__
             packages/postext-pdf/src/__tests__/fixtures
             docs/examples/open-bundle
             rust
