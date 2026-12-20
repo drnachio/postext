@@ -168,9 +168,14 @@ pub struct Styles {
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
     print: OnceLock<crate::color::PrintPolicy>,
+    templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
 
 impl Styles {
+    /// The page designs of this edition. Both the index and individual variants are lazy.
+    pub fn templates(&self) -> &crate::composed::Catalog {
+        self.templates.get_or_init(|| Arc::new(crate::composed::Catalog::new(self.settings.clone())))
+    }
     /// Resolve output inks and ICC policy at most once per style sheet.
     pub fn print(&self) -> &crate::color::PrintPolicy {
         self.print.get_or_init(|| crate::color::PrintPolicy::resolve(&self.settings, self.page.dpi))
@@ -319,6 +324,7 @@ impl Styles {
             named,
             settings: Arc::new(full),
             print: OnceLock::new(),
+            templates: OnceLock::new(),
         })
     }
     /// Resolve the style of a semantic block, including local direction,

@@ -3923,3 +3923,41 @@ and 731,856 KiB peak RSS respectively, including reference documents,
 project I/O, digests and trace construction. Neither figure isolates the
 page layout engine. No equivalent native operation was available at the
 start of this measurement.
+
+### Native page design costs (#2474)
+
+Use the Spanish page exercise and rectangles from the preceding
+[template control](#live-page-templates-before-rust-composition-2474).
+Run the native example compiled without optional features, after verifying
+the hosts. The file argument for measurements must be new.
+
+```sh
+python3 -B rust/migration/composed/bench.py "$out/wasm" \
+    rust/target/release/examples/composed_probe "$out/design.json"
+```
+
+The [native series](results/composed/design.json) uses the same five
+warm-ups and nearest ranks of 101 samples. The benchmark executable
+uses the shared allocation meter. Counts and bytes are median successful
+requests, including new sizes on reallocation. It checks every fresh
+resolution against its retained counterpart outside timing.
+
+| Operation | p50 / p95 / p99, ms | Requests | Bytes |
+| --- | ---: | ---: | ---: |
+| Catalog plus first recto | .031417 / .032500 / .033750 | 1,139 | 100,217 |
+| Retained lookup | .000041 / .000042 / .000042 | 0 | 0 |
+| Design rectangles | .003084 / .003250 / .003875 | 2 | 768 |
+| Visit with retained buffer | .002792 / .002917 / .003000 | 0 | 0 |
+| Validate new catalog | .061583 / .064750 / .066000 | 1,420 | 108,659 |
+| Revalidate used catalog | .012667 / .013125 / .013292 | 281 | 8,442 |
+
+The [first local run](results/composed/first.json) requested 134,329
+bytes in 1,221 allocations to resolve the same design. Reserving space
+for the normalized fields reduced those totals. Template lookup and
+the buffered visit allocated nothing in all measured calls. Cold
+validation still costs more than both original hosts. The instrumented
+probe occupied 877,600 bytes on disk with a peak process RSS of 3,538,944
+bytes. A [repeat](results/composed/repeat.json) while compiling the test suite produced p99 values
+of .086125 for first resolution and .262791 for validation. Avoid
+inferring latency guarantees from these short runs. They exclude text,
+flow, rasterization, document edits and serialization.

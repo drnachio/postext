@@ -231,6 +231,60 @@ block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
 A missing primary family sets `substituted`. Check `Line::missing_glyphs`
 when supplying fonts for many scripts.
 
+## Inspect a composed page design
+
+A named design can be queried without a renderer or a font service.
+Use `session.styles().templates()` for an open book. A standalone
+`Catalog` also accepts immutable settings directly.
+
+```rust
+use postext_engine::{Rect, composed::{Areas, Catalog, FrameBuffer, Side}};
+use serde_json::json;
+
+let designs = Catalog::new(json!({"pageTemplates": [{
+    "id": "article",
+    "frames": [
+        {"name": "title", "height": "auto"},
+        {"name": "body", "flow": true, "height": "fill",
+         "placement": {"anchor": {"to": "#title", "edge": "below"}}}
+    ]
+}]}).into());
+assert!(designs.validate().is_empty());
+let page = Rect::new(0., 0., 640., 800.);
+let ctx = Areas { page, bleed: page, area: Rect::new(20., 30., 600., 740.),
+                  dpi: 96., em: 16. };
+let design = designs.resolve("article", Side::Recto).unwrap();
+let mut buffer = FrameBuffer::default();
+design.visit_rectangles(ctx, &mut buffer, |_, _| 40., |placed| {
+    if placed.name == "body" {
+        assert_eq!(placed.rect, Rect::new(20., 70., 600., 700.));
+    }
+});
+assert_eq!(design.origin("body", "height"),
+           Some("/pageTemplates/0/frames/1/height"));
+```
+
+`Side::Base` suppresses side patches on spreads. A missing template
+or parent cycle yields `None`. A missing parent stops inheritance and
+leaves the child usable. `Catalog::validate_with` accepts resource
+descriptions and units for label checks and minimum or maximum sizes.
+Warnings retain JSON pointers even for a field inherited through a
+different variant. The text of exceptionally long cycles is abbreviated
+after 64 names. Resolution itself has no such depth limit.
+
+Use `Catalog::expand` to instantiate the module uses of one fence.
+It returns a shared design when there is nothing to expand. The
+default expansion budget uses `Limits::file_bytes`. A consumer can
+set a smaller budget through `expand_with_limit`. This bounds repeated
+settings, excluding collection overhead and the original template.
+
+The frame records in `Template::settings` preserve the 1.x design
+schema, including field origins. `frame_order` is the dependency order
+for the design preview. `order` groups members for layout. Supply a
+natural height callback to `rectangles_with`, or reuse `FrameBuffer`
+when displaying many previews. These positions precede fitting, group
+motion, continuation and rotation. Read the placed VDT for final output.
+
 ## Compose and inspect a publication
 
 ```rust

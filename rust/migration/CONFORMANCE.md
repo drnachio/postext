@@ -3137,3 +3137,29 @@ two environment settings and compare stdout to the [pinned stream](baseline/comp
 Both 1.x hosts agree on 99 findings in eight requests including
 transpositions, pointer escaping, nested module cycles, mixed units,
 resource anchors and viewer-specific overrides.
+
+### Native page design resolution and geometry
+
+Use the unmodified host outputs from [the composed page controls](#composed-page-controls-before-native-placement)
+and compile the native probe without optional features.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features \
+    -p postext-engine --example composed_probe)
+python3 -B rust/migration/composed/compare.py "$out/wasm" \
+    rust/target/release/examples/composed_probe --report "$out/design-diff.json"
+```
+
+A missing result, a type change or an ordered field difference fails
+the comparison. Numeric tolerance is 0.00000001 absolute. The host
+hashes and the complete request stream are checked independently.
+All 1,168 base and side queries, 14 module expansions, 1,182 ordered
+rectangle lists, 1,182 placement schedules, 87 label lists and 87
+warning lists agreed, including missing-template results. The eight
+extra validation streams also agree on all 99 warnings. The probe
+checks complete settings and pointers, including frame and group
+references, decoration and continuation targets, label resources,
+fallbacks, suggestions and ordering. The Rust suite exercises cyclic
+graphs, name and memory bounds, actual height callbacks and sharing.
+Tests run with and without optional features. Actual placement of
+text remains a separate comparison against the saved layout records.
