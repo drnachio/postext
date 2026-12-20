@@ -176,6 +176,7 @@ impl Trials<'_, '_> {
         boxes: &mut super::groups::Boxes,
         job: &Job<'_>,
     ) -> Result<()> {
+        self.fit_pictures(input, stories, sizing, boxes, job)?;
         self.exclusions(input, stories, sizing, boxes, job)?;
         let template = &input.plan.template;
         let em = self.plan.styles.body.text.size;

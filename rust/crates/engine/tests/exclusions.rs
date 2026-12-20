@@ -193,3 +193,78 @@ fn use_only_a_trace_of_the_current_bitmap_at_the_requested_threshold() {
         assert_eq!(missing[0].page, Some(0));
     }
 }
+
+fn small_frame(limit: usize, fit: Value) -> Vec<Value> {
+    let mut frames = picture_frames();
+    frames[1]["height"] = px(limit);
+    frames[1]["placement"] = place(378, 80);
+    frames[1]["fit"] = fit;
+    frames
+}
+
+#[test]
+fn the_largest_picture_that_fits_preserves_the_caption_and_edit_address() {
+    use postext_engine::{Target, vdt::Object};
+    let img = graphic(json!([{"x":1,"y":0},{"x":1,"y":1},{"x":0,"y":1}]));
+    let e = engine();
+    let (src, doc) = book(small_frame(136, json!({"imageMinScale":0.3})), Some(img.clone()), false);
+    let mut session = e.session(doc).unwrap();
+    let v = session.compose().unwrap();
+    let page = v.page(0).unwrap();
+    let frame = page.composed.as_ref().unwrap().frame("mask").unwrap();
+    assert!(frame.contour_wrap);
+    assert_eq!(frame.scale, 1.);
+    assert_eq!(frame.overflow, 0.);
+    let fig = &page.frame_content("mask").unwrap()[0];
+    let Object::Image(picture) = fig.object.as_deref().unwrap() else { panic!("missing picture") };
+    let painted = v.display_list(0).unwrap();
+    assert!(painted.commands.iter().any(|c| matches!(c,Command::Image(i) if *i==picture)));
+    assert!((picture.bounds.width - 67.9).abs() < 1e-8);
+    assert!((fig.bounds.height - 133.9).abs() < 1e-8);
+    assert_eq!(v.hit_test(0, fig.transform.apply(picture.bounds.center())).unwrap().target, Target::Image);
+    let control = e.compose(&book(small_frame(136, json!({"scaleImages":false})), Some(img), false).1).unwrap();
+    let before = &control.page(0).unwrap().frame_content("mask").unwrap()[0];
+    assert_eq!(before.lines[0].line, fig.lines[0].line);
+    assert!((before.lines[0].bounds.y - fig.lines[0].bounds.y - 126.1).abs() < 1e-8);
+    assert_ne!(body(&control).lines[0].text(), body(&v).lines[0].text());
+    let start = src.find("farmers").unwrap();
+    let edit = Edit::new(&v, 0, start..start + 7, "farmers from Spain");
+    let token = CancellationToken::new();
+    assert!(matches!(session.edit_with(edit.clone(), &token, |_| token.cancel()), Err(Error::Cancelled)));
+    let modified = session.edit(edit).unwrap().snapshot;
+    let fresh = e.compose(modified.document()).unwrap();
+    assert!(modified.pages().eq(fresh.pages()));
+    assert_eq!(modified.diagnostics(), fresh.diagnostics());
+    assert_eq!(v.page(0).unwrap().frame_content("mask").unwrap()[0].bounds, fig.bounds);
+}
+
+#[test]
+fn the_default_floor_oversets_and_growing_keeps_the_full_picture() {
+    use postext_engine::vdt::Object;
+    let e = engine();
+    let image = graphic(Value::Null);
+    for (fit, grow, height, overflow) in [
+        (json!({}), false, 155.2, 85.2),
+        (json!({"imageMinScale":0.313}), false, 60.722, 0.),
+        (json!({"scaleImages":false}), false, 194., 124.),
+        (json!({}), true, 194., 0.),
+    ] {
+        let minimum = fit["imageMinScale"].is_number();
+        let mut f = small_frame(if minimum { 126 } else { 136 }, fit);
+        if grow {
+            f[1]["maxHeight"] = px(440);
+        }
+        let v = e.compose(&book(f, Some(image.clone()), false).1).unwrap();
+        let page = v.page(0).unwrap();
+        let frame = page.composed.as_ref().unwrap().frame("mask").unwrap();
+        let fig = &page.frame_content("mask").unwrap()[0];
+        let Object::Image(img) = fig.object.as_deref().unwrap() else { panic!("missing image") };
+        assert!((img.bounds.height - height).abs() < 1e-8);
+        let expected = if minimum { 0.722 } else { overflow };
+        assert!((frame.overflow - expected).abs() < 1e-8);
+        assert_eq!(page.composed.as_ref().unwrap().overflowing_frames().count(), usize::from(expected > 0.5));
+        if grow {
+            assert_eq!(frame.rect.height, 260.);
+        }
+    }
+}

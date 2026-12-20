@@ -268,8 +268,17 @@ impl Solver<'_> {
                 } else {
                     areas
                 };
+                let mut grown;
+                let measured = if let Some(&floor) = sizing.grown.get(&i) {
+                    grown = frame.clone();
+                    grown["height"] = Value::from("auto");
+                    grown["minHeight"] = serde_json::json!({"unit":"px","value":floor});
+                    &grown
+                } else {
+                    frame
+                };
                 let mut original = ctx.member(
-                    frame,
+                    measured,
                     &design.settings()["grid"],
                     reference,
                     Some(&mut |room| sizing.width(i, room)),

@@ -7,6 +7,7 @@ mod fit;
 mod groups;
 mod marks;
 mod panels;
+mod pictures;
 mod retained;
 mod routes;
 mod trials;
@@ -78,6 +79,7 @@ pub(in crate::layout) struct Prepared {
     formats: Vec<Format>,
     owners: Vec<Option<usize>>,
     obstacles: Vec<exclusions::Obstacle>,
+    pictures: Vec<usize>,
     received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
 }
@@ -230,6 +232,7 @@ impl Prepared {
             formats,
             owners,
             obstacles: vec![],
+            pictures: vec![],
             received: BTreeMap::new(),
             start: 0,
         })
@@ -270,6 +273,11 @@ impl Prepared {
             }
         }
         trials.receive(start, &mut self, &mut stories, job)?;
+        for (s, story) in stories.iter().enumerate() {
+            if story.iter().any(|it|matches!(&it.content,Content::Display(d) if matches!(d.object.as_deref(),Some(crate::vdt::Object::Image(_))))) {
+                self.pictures.push(s);
+            }
+        }
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
         trials.dispatch(&mut stories, &mut self.plan.stories);
