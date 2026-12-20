@@ -3154,3 +3154,28 @@ paths. Compare every byte, decode streams in isolation, record
 per-export allocation totals and include peak RSS for the wider
 workload. An improvement in cumulative allocations need not
 reduce resident memory.
+
+## 131 · Refer to opening lines in a retained session
+
+**Accepted for #2504, #2507 and #2450.** The native fragment already
+owns the positioned letter and any hanging punctuation in paint order.
+Give those lines an explicit role. The optional fragment opening points
+to them by zero-based line index. Carry the sink, clearance, raised
+height, word, fallback and consumed source range even when the caller
+omits glyphs. A page missing its initial due to an editorial decision
+can still have an opening with a notice. A continuation has no opening.
+
+Allow a client to read just that record from one fragment with the
+usual revision guard. Keep source positions in both chapter byte and
+UTF-16 units. The initial's painted grapheme and the source consumed
+by the opening can have different lengths. An edit preview owns its
+own lines and has no committed source positions. Include the preview
+letter and punctuation directly, separate from the paragraph lines.
+Do not invent offsets into the previous revision.
+
+Accept the engine's declared or registered font fallback at open time
+per document. Reject unknown policies. Leave the existing default in
+place. The session hosts only forward this choice and the commands.
+Keep the stable C ABI for the JSON transport and advertise the added
+queries via capabilities. Native callers can use typed references
+without crossing this boundary.

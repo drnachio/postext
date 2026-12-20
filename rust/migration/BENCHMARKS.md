@@ -7695,3 +7695,31 @@ cargo build --offline --locked --release -p postext-engine \
 python3 migration/pdf-streams.py ../old --program target/release/examples/pdf_stream_cost
 python3 migration/pdf-streams.py migration/baseline/pdf-streams.ndjson
 ```
+
+## Reading detached initials before the session projection (#2450, #2504)
+
+The [session controls](baseline/composed/session-openings.ndjson)
+cover 226 cases, 396 pages, 262 initials and 91 notices. Extract them
+with `composed/session-records.py --openings` and the corrected
+`initials`, corrected `sinks` and original `symbols` captures, in that
+order. Both 1.x hosts must reproduce the existing digests, including
+the two explicit reversals for #2505 and #2506. From the repository
+root, `node rust/migration/composed/check-openings.mjs module.wasm addon.node`
+checks retained sessions with the CLI fonts. On `87f357fdf` both
+hosts pass only 29/226. An initial or hanging line is labelled
+`other` and the page cannot communicate an opening or its notice.
+
+[Session timings](baseline/composed/opening-session.ndjson) use the
+same M4 and release builds. Run `node rust/migration/composed/opening-timing.mjs module.wasm addon.node new.ndjson --baseline`
+with the original libraries. Five warmups and 101 measured calls
+include request and reply conversion. JSON byte sizes exclude the
+transport envelope. Preview replaces H with W. Its original reply
+omits the new initial. These are p50/p95/p99 in milliseconds for the
+default opening. The trace also includes hanging punctuation and a
+styled lead.
+
+| Query | Bytes | Node with WASM | Node with addon |
+|---|---:|---|---|
+| Page | 4068 | .0812/.0987/.1460 | .0553/.0585/.0781 |
+| With glyphs | 34060 | .5363/.5926/.6622 | .3872/.4563/.5330 |
+| Preview | 841 | .0863/.2177/.2640 | .0387/.0392/.0418 |

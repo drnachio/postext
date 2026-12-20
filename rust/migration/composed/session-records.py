@@ -3,7 +3,9 @@
 Supply the modular and pagemarks directories, or the terminal directory
 with --terminal. Use --boxes with the refit and inherit directories,
 --contents with the contents directory, or --panels with ribbons and ribbonfit.
-The extractor requires the two unchanged host traces. It refuses to write
+For --openings use initials, sinks and symbols. The two corrected traces
+must recover their original host hashes by reversing #2505 and #2506.
+The extractor requires both host traces. It refuses to write
 to an existing file.
 """
 from argparse import ArgumentParser
@@ -16,10 +18,20 @@ def pinned(name, directory):
     for line in (BASE / (name + ".sha256")).read_text().splitlines():
         expected, file = line.split()
         for host in ("wasm", "native"):
+            if name in {"initials", "sinks"} and file == "expected.ndjson":
+                from layout import verify_corrected_initials, verify_corrected_sinks
+                restore = verify_corrected_initials if name == "initials" else verify_corrected_sinks
+                restore(directory / host, expected)
+                continue
             if digest((directory / host / file).read_bytes()) != expected:
                 raise ValueError(f"{name} {host} {file} differs from the original capture")
     for line in traces(directory / "wasm" / "expected.ndjson"):
         row = json.loads(line)
+        if name in {"initials", "sinks", "symbols"}:
+            fields = ["text", "size", "width", "x", "baseline", "lines", "sink", "start", "end", "plain", "word", "rest", "hanging"]
+            yield {"suite": name, "key": row["key"], "notes": row["layout"]["initialNotes"],
+                   "pages": [[[cap[k] for k in fields] for cap in p["initials"]] for p in row["layout"]["pages"]]}
+            continue
         if name in {"ribbons", "ribbonfit"}:
             pages = row["layout"]["pages"]
             if len(pages) != 1:
@@ -75,6 +87,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     kinds = parser.add_mutually_exclusive_group()
     kinds.add_argument("--terminal", action="store_true", help="use only the terminal directory")
+    kinds.add_argument("--openings", action="store_true", help="check the detached initial and any notice")
     kinds.add_argument("--panels", action="store_true", help="check the tab and title projections")
     kinds.add_argument("--contents", action="store_true", help="check the generated heading and part rows")
     kinds.add_argument("--boxes", action="store_true", help="check the refit and inherit directories")
@@ -82,6 +95,8 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     suites = ["terminal"] if args.terminal else ["modular", "pagemarks"]
+    if args.openings:
+        suites = ["initials", "sinks", "symbols"]
     if args.panels:
         suites = ["ribbons", "ribbonfit"]
     if args.contents:
