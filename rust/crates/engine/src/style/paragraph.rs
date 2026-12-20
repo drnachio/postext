@@ -177,6 +177,8 @@ pub struct ParagraphStyle {
     pub cjk: Arc<Value>,
     /// Design resolution used for unit conversion in inline objects.
     pub dpi: f64,
+    /// Equation presentation and book-specific macro definitions.
+    pub math: Arc<super::MathStyle>,
     /// Shared style catalog for inline boxes. An empty array keeps bare text.
     pub chip_styles: Arc<Value>,
     /// Line alignment.
@@ -302,6 +304,7 @@ impl ParagraphStyle {
             cjk: Arc::new(Value::Null),
             dpi: page.dpi,
             chip_styles: Arc::new(Value::Null),
+            math: Arc::default(),
             align,
             first_indent: if hanging { 0.0 } else { indent },
             indent: if hanging { indent } else { 0.0 },

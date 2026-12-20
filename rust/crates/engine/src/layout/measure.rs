@@ -39,6 +39,19 @@ pub(super) fn check(
                 .at(source),
         );
     }
+    for r in p.lines.iter().flat_map(|l| l.runs.iter()) {
+        let Some(eq) = &r.equation else { continue };
+        if let Some(message) = &eq.error {
+            diagnostics.push(Diagnostic::warning("math-error", message.to_string()).at(source));
+        }
+        for name in eq.formula.unknown_macros() {
+            diagnostics
+                .push(Diagnostic::warning("math-unknown-macro", format!("unrecognized TeX command {name}")).at(source));
+        }
+        if eq.formula.display() && eq.layout.width > r.advance + 1e-6 {
+            diagnostics.push(Diagnostic::warning("math-overflow", "display equation exceeds the measure").at(source));
+        }
+    }
     let missing: usize = p.lines.iter().map(|l| l.missing_glyphs()).sum();
     if missing > 0 {
         if plan.strict {
@@ -408,7 +421,6 @@ pub(super) fn all(
                 BlockKind::Math(tex) => {
                     let tagged = plan.outline.numbering.tagged(id).unwrap_or(tex);
                     generated = Some(plan.outline.numbering.resolve(tagged));
-                    kind = LineRole::Generated;
                 }
                 _ => (),
             }
@@ -418,12 +430,25 @@ pub(super) fn all(
             if style.hidden {
                 continue;
             }
-            if let BlockKind::Heading(_) = b.kind {
+            if matches!(b.kind, BlockKind::Math(_)) {
+                style = Arc::new(style.equation(&plan.styles.settings["math"]));
+            } else if b.continues
+                || (index > 0
+                    && plan.styles.settings["math"]["indentAfterDisplay"] == false
+                    && c.block(index - 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_))))
+            {
+                Arc::make_mut(&mut style).first_indent = 0.;
+            } else if let BlockKind::Heading(_) = b.kind {
             } else if index > 0
                 && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Heading(_)))
                 && plan.styles.settings["bodyText"]["indentAfterHeading"] == false
             {
                 Arc::make_mut(&mut style).first_indent = 0.0;
+            }
+            if plan.styles.settings["math"]["keepWithLeadIn"] == true
+                && c.block(index + 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
+            {
+                Arc::make_mut(&mut style).keep_next = true;
             }
             let ends = c.block(index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
             let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
@@ -454,14 +479,16 @@ pub(super) fn all(
                 |s| s.frame.inner,
             );
             let text = if let Some(value) = generated {
-                Text::plain(&value, 0)
+                if matches!(b.kind, BlockKind::Math(_)) {
+                    Text::display_math(&value, b.length.utf16, style.math.enabled)
+                } else {
+                    Text::plain(&value, 0)
+                }
             } else {
                 plan.outline.text(id, b, plan.labels, plan.exercises, diagnostics)
             };
-            if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_) | BlockKind::Math(_))
-                || b.text.spans.iter().any(|s| {
-                    matches!(s.role, Inline::Math(_)) || !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_))
-                })
+            if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_))
+                || b.text.spans.iter().any(|s| !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_)))
             {
                 diagnostics.push(
                     Diagnostic::warning("specialized-source", "specialized content is present as source text")

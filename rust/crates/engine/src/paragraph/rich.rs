@@ -52,7 +52,7 @@ pub(super) fn set(
         runt_min_width: if p.runt.0 > 0.0 { p.runt.1 * space } else { 0.0 },
         runt_graded: p.runt.2,
         looseness: widths.looseness,
-        tracking_per_char: if ragged || !input.chips.is_empty() { 0.0 } else { p.justify_tracking },
+        tracking_per_char: if ragged || !input.advances.is_empty() { 0.0 } else { p.justify_tracking },
         ragged_stretch: if ragged { 3.0 * p.text.size } else { 0.0 },
         hyphenation_zone: p.zone,
         ladder_run: if p.ladder.1 > 0.0 { p.ladder.0 } else { 0 },

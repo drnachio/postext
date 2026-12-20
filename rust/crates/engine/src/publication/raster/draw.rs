@@ -130,6 +130,16 @@ impl Surface {
             Command::Push(g) => self.push(g)?,
             Command::Pop => self.pop()?,
             Command::Path(p, b) => self.shape(p, b),
+            Command::Equation(ink) => {
+                let saved = self.map;
+                self.map = ink.transform.then(saved);
+                let result: Result<()> = ink.paths(&mut renderer.raw, |color, contours| {
+                    self.shape(Path::Contours(contours), Brush::Fill(color, Winding::NonZero));
+                    Ok(())
+                });
+                self.map = saved;
+                result?;
+            }
             Command::Glyphs(l) => {
                 let ink = paint(l.run.color);
                 for glyph in l.glyphs {

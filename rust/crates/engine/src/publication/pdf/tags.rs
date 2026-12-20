@@ -179,7 +179,11 @@ impl Tags {
                 if alt.is_empty()
                     && let BlockKind::Math(tex) = &read.block.kind
                 {
-                    alt = tex
+                    alt = f
+                        .lines
+                        .iter()
+                        .find_map(|line| line.line.display_equation())
+                        .map_or(tex.as_ref(), |e| e.formula.tex())
                 }
                 if alt.trim().is_empty() {
                     log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)))
@@ -264,6 +268,17 @@ impl Tags {
             }
             _ => Some(node),
         }
+    }
+    pub fn equation(&mut self, parent: Option<usize>, formula: &crate::math::Formula) -> Result<Option<usize>> {
+        let Some(parent) = parent else { return Ok(None) };
+        if self.nodes[parent].kind == "Formula" {
+            return Ok(Some(parent));
+        }
+        // A separate node for each occurrence, including repeated TeX on
+        // a single line. Its sibling painted text stays in reading order.
+        let node = self.child(Some(parent), "Formula");
+        write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(formula.tex()))?;
+        Ok(Some(node))
     }
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;

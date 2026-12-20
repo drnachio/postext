@@ -110,7 +110,15 @@ impl Scan<'_> {
             if run.space || color.a == 0 {
                 continue;
             }
-            let Some(segment) = line.text().get(run.text.clone()).filter(|s| !s.trim().is_empty()) else { continue };
+            let Some(segment) = run
+                .equation
+                .as_ref()
+                .map(|e| e.formula.tex())
+                .or_else(|| line.line.run_text(run))
+                .filter(|s| !s.trim().is_empty())
+            else {
+                continue;
+            };
             let size = if run.script_size { style.map_or(run.size, |p| p.text.size) } else { run.size };
             let tenths = (size / self.view.styles().page.dpi * 720.).round() as u32;
             let face = Face { color, tenths, weight: run.weight, italic: run.italic };

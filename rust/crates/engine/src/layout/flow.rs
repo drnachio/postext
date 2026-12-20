@@ -105,6 +105,9 @@ impl Flow {
                 (
                     match &item.content {
                         Content::Inset(frame) => frame.snap_top,
+                        _ if matches!(item.role, Role::Formula) => {
+                            plan.styles.settings["math"]["snapTopToGrid"] == true
+                        }
                         _ => body["snapTopToGrid"] == true,
                     },
                     BLK_FLAG_SNAP_TOP_TO_GRID,

@@ -58,6 +58,7 @@ impl Reader<'_> {
             _ => return Err(bad("unknown math environment")),
         }
         table = table.attr("columnspacing", spacing).attr("rowspacing", leading);
+        let mut row_start = self.labels.len();
         let mut cells = Vec::new();
         loop {
             let nodes = self.row(Stop::Cell, depth)?;
@@ -72,7 +73,10 @@ impl Reader<'_> {
             {
                 break;
             }
-            table.children.push(Node::group("mtr", std::mem::take(&mut cells)));
+            let mut row = Node::group("mtr", std::mem::take(&mut cells));
+            row.tagged = self.labels.len() > row_start;
+            row_start = self.labels.len();
+            table.children.push(row);
             if !self.eat("\\\\") {
                 break;
             }

@@ -104,9 +104,10 @@ impl PlacedLine {
     pub fn glyph_origin(&self, index: usize) -> Option<Point> {
         Some(self.origin() + self.line.glyphs.get(index)?.origin)
     }
-    /// Logical text of this line.
+    /// Logical text of this line. Display equations have no running text.
+    /// Their replacement character remains accessible on the underlying line.
     pub fn text(&self) -> &str {
-        &self.line.text
+        if self.line.display_equation().is_some() { "" } else { &self.line.text }
     }
 }
 

@@ -4,7 +4,9 @@
 mod chemistry;
 mod drawing;
 mod font;
+mod macros;
 pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
+pub use macros::Macros;
 pub mod numbering;
 mod parser;
 mod symbols;
@@ -21,16 +23,18 @@ pub struct Node {
     // TeX distinguishes an explicit operator from a multi-letter
     // identifier even when they have the same presentation MathML.
     operator: bool,
+    // Side labels do not change the interchange MathML of a row.
+    tagged: bool,
     text: String,
     attrs: Vec<(&'static str, String)>,
     children: Vec<Node>,
 }
 impl Node {
     fn token(name: &'static str, text: impl Into<String>) -> Self {
-        Self { name, operator: false, text: text.into(), attrs: vec![], children: vec![] }
+        Self { name, operator: false, tagged: false, text: text.into(), attrs: vec![], children: vec![] }
     }
     fn group(name: &'static str, children: Vec<Self>) -> Self {
-        Self { name, operator: false, text: String::new(), attrs: vec![], children }
+        Self { name, operator: false, tagged: false, text: String::new(), attrs: vec![], children }
     }
     fn row(children: Vec<Self>) -> Self {
         Self::group("mrow", children)
@@ -89,6 +93,15 @@ pub struct Formula {
     unknown: Vec<String>,
 }
 impl Formula {
+    pub(crate) fn literal(tex: &str, display: bool) -> Self {
+        Self {
+            tex: tex.to_owned(),
+            display,
+            root: Node::token("mtext", tex).attr("mathcolor", "red"),
+            labels: vec![],
+            unknown: vec![],
+        }
+    }
     /// Parse an expression only within the supported grammar. Unsupported
     /// control sequences and malformed groups return a structured error so
     /// an exporter can preserve the original source with a diagnostic.

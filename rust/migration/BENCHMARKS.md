@@ -2572,3 +2572,70 @@ do
   python3 rust/migration/math-geometry-diff.py "$work/$test-wasm" "$work/$test-rust"
 done
 ```
+
+### Native page equations and tagged export
+
+Repeat the 1,040 page stream from the standalone math section, with a
+fresh process, release profile, Lora test registrations and the same
+M4 reference machine. All 1,040 changed from raw source in the native
+baseline to measured equations. All match the original host projection.
+The word “page” here means opening and composing a small Markdown control
+into the VDT. It does not include rasterization or extraction of paths.
+
+| Page probe | p50 | p95 | p99 |
+|---|---:|---:|---:|
+| Native page with equations, ms | .213458 | .264334 | .297959 |
+| Allocation requests | 8,221 | 8,539 | 8,842 |
+| Requested bytes | 830,194 | 910,562 | 1,041,216 |
+
+The executable grew to 6,033,264 bytes. The process peaked at 9,469,952
+resident bytes with an empty PATH. The earlier raw-source and host
+numbers are above. Rerunning the same candidate under concurrent load
+gave .223333 / .543000 / .721458 ms. Do not treat the small reduction
+from the raw-source median as a throughput guarantee.
+
+Use 101 successive PDF exports of `90-inline-0` after the first export
+from an already composed document. Figures include writing an in-memory
+byte buffer and exclude writing it to disk. RSS covers the whole 22-case
+process including font preparation, layout, other exports and I/O.
+
+| PDF path | p50 ms | p95 ms | p99 ms | PDF bytes | Peak RSS bytes |
+|---|---:|---:|---:|---:|---:|
+| Previous Rust, literal source only | .127250 | .230250 | .285167 | 11,828 | 10,420,224 |
+| Rust with equation paths and tags | .354167 | .524166 | .594792 | 16,861 | 10,747,904 |
+| 1.x host with WASM after curve fix | 8.989416 | 14.340084 | 17.883333 | 16,857 | 405,913,600 |
+| 1.x host with addon after curve fix | 7.944625 | 11.933875 | 17.975542 | 16,857 | 363,560,960 |
+
+The faster old Rust result failed the equation contract. The two host
+rows run the TypeScript PDF writer. They are not measurements of a
+Rust PDF writer through a binding. The pre-integration probes can be
+rebuilt with the engine at `cc2b6531f` and the current fixture drivers.
+
+```sh
+# The math_geometry binary is built in the previous section.
+POSTEXT_ENGINE=wasm node rust/migration/math-geometry.mjs \
+  < rust/migration/math-rows.ndjson > "$work/rows-wasm"
+PATH="" rust/target/release/examples/math_geometry \
+  < rust/migration/math-rows.ndjson > "$work/rows-rust"
+python3 rust/migration/math-geometry-diff.py "$work/rows-wasm" "$work/rows-rust"
+node rust/migration/math-page-controls.mjs > "$work/editions"
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/math-page.mjs \
+    < "$work/editions" > "$work/editions-$backend"
+  POSTEXT_ENGINE="$backend" node rust/migration/pdf-host.mjs \
+    "$work/eq-$backend" --equations --bench > "$work/eq-$backend.json"
+done
+cargo build --manifest-path rust/Cargo.toml --release -p postext-engine --example math_page
+PATH="" rust/target/release/examples/math_page < "$work/editions-wasm" > "$work/editions-rust"
+python3 rust/migration/math-geometry-diff.py --page "$work/editions-wasm" "$work/editions-rust"
+cargo build --manifest-path rust/Cargo.toml --release -p postext-engine --all-features --example pdf_probe
+PATH="" rust/target/release/examples/pdf_probe "$work/eq-rust" --bench \
+  < "$work/eq-wasm/cases.ndjson" > "$work/eq-rust.json"
+python3 rust/migration/pdf-equations.py "$work/eq-wasm" "$work/eq-native"
+python3 rust/migration/pdf-equations.py "$work/eq-wasm" "$work/eq-rust"
+python3 rust/migration/pdf-validate.py "$work/eq-wasm/cases.ndjson" "$work/eq-rust" "$VERAPDF"
+# These strict checks report the residual differences described in CONFORMANCE.md.
+python3 rust/migration/pdf-diff.py "$work/eq-wasm" "$work/eq-rust"
+python3 rust/migration/pdf-paint.py "$work/eq-wasm" "$work/eq-rust"
+```

@@ -2,6 +2,8 @@
 mod grid;
 pub(crate) mod listing;
 mod marks;
+mod math;
+pub use math::MathStyle;
 mod regional;
 pub use marks::{CropMark, CutLines};
 mod page;
@@ -266,6 +268,7 @@ impl Styles {
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
         let body = &full["bodyText"];
         main.note_inline = full["footnotes"]["markerPosition"] == "inline";
+        main.math = Arc::new(MathStyle::read(&full["math"])?);
         main.cjk = Arc::new(full["cjk"].clone());
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()

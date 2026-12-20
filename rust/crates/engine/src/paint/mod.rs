@@ -1,6 +1,8 @@
 //! Resolution-independent display lists. A renderer may collect one page,
 //! consume an event stream, or request only events touching a visible
 //! rectangle. All positions are document pixels until the final transform.
+mod equation;
+pub use equation::{EquationInk, EquationPart};
 mod path;
 mod stream;
 
@@ -105,6 +107,8 @@ pub enum Command<'a> {
     Pop,
     /// Paint pre-shaped glyphs, without measuring text again.
     Glyphs(Letters<'a>),
+    /// Paint a TeX formula in place of its text marker.
+    Equation(EquationInk<'a>),
     /// Draw a vector primitive.
     Path(Path<'a>, Brush),
     /// Draw an image declared in the document.

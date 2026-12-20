@@ -130,6 +130,41 @@ impl Text {
         b.finish()
     }
 
+    // With math disabled, every literal character remains an editable
+    // scalar. Preserve projection jumps across marks and other objects.
+    pub(crate) fn literal_math(&self) -> Self {
+        let mut b = Builder::new(self.value.len());
+        let mut map = Vec::with_capacity(self.units());
+        for (span, part) in self.runs() {
+            let at = self.original(span.range.start).unwrap_or_default();
+            if let Inline::Math(tex) = &span.role {
+                let value = format!("${tex}$");
+                let n = Offset::len_of(&value).utf16;
+                let range = span.replacement.clone().filter(|r| r.len() != n);
+                b.push(&value, at, &span.marks, Inline::Text, &span.attrs, range);
+                map.extend(at..at + n);
+            } else {
+                b.push(part, at, &span.marks, span.role.clone(), &span.attrs, span.replacement.clone());
+                map.extend(span.range.clone().map(|pos| self.original(pos).unwrap_or(at)));
+            }
+        }
+        let mut text = b.finish();
+        text.set_map(map.into_iter());
+        text.expansions = self.expansions.clone();
+        text
+    }
+    pub(crate) fn display_math(tex: &str, length: usize, enabled: bool) -> Self {
+        let mut b = Builder::new(4);
+        if enabled {
+            b.push("\u{fffc}", 0, &Marks::default(), Inline::Math(tex.into()), &Attributes::new(), Some(0..length));
+        } else {
+            let value = format!("$${tex}$$");
+            let replacement = (Offset::len_of(&value).utf16 != length).then_some(0..length);
+            b.push(&value, 0, &Marks::default(), Inline::Text, &Attributes::new(), replacement);
+        }
+        b.finish()
+    }
+
     pub(crate) fn note(&self, label: &str, gap: char, superscript: bool) -> Self {
         let mut text = self.expanded(&format!("{label}{gap}"), &Default::default());
         let n = label.encode_utf16().count();
@@ -223,8 +258,13 @@ impl Text {
                 consume_full_stop = repl.value.ends_with('.');
             } else if let Some(value) = changes.get(&i) {
                 let replacement = s.replacement.clone().or_else(|| self.original_range(s.range.clone()));
-                b.push(value, at, &s.marks, s.role.clone(), &s.attrs, replacement);
-                projection.resize(projection.len() + value.encode_utf16().count(), at);
+                if matches!(s.role, Inline::Math(_)) {
+                    b.push("\u{fffc}", at, &s.marks, Inline::Math(value.as_str().into()), &s.attrs, replacement);
+                    projection.push(at);
+                } else {
+                    b.push(value, at, &s.marks, s.role.clone(), &s.attrs, replacement);
+                    projection.resize(projection.len() + value.encode_utf16().count(), at);
+                }
             } else {
                 b.push(&self.value[from + drop..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
                 projection.extend((s.range.start + drop..s.range.end).map(|pos| self.original(pos).unwrap_or(at)));

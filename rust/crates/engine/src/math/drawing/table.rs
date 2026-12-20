@@ -44,7 +44,7 @@ impl Style {
                 total += gap
             }
             total += h + d;
-            rows.push((h, d, cells));
+            rows.push((h, d, cells, row.tagged));
         }
         let mut b = Boxed {
             w: widths.iter().sum::<f64>() + cols.saturating_sub(1) as f64 * gutter,
@@ -53,10 +53,11 @@ impl Style {
             ..Boxed::default()
         };
         let mut y = b.h;
-        b.label_y = rows.first().map_or(0., |(h, _, _)| pos(y - h));
-
-        for (h, d, cells) in rows {
+        for (h, d, cells, tagged) in rows {
             y -= h;
+            if tagged {
+                b.label_y.push(pos(y))
+            }
             let mut x = 0.;
             for (i, (w, c)) in widths.iter().zip(cells).enumerate() {
                 let dx = match align.get(i).or_else(|| align.last()).copied() {
@@ -77,10 +78,13 @@ impl Style {
     // A tagged display is a pair of nested viewports. The body is
     // centered while the number keeps its right edge at the measure.
     pub(super) fn tagged(self, mut b: Boxed, labels: &[String], measure: Option<f64>) -> Result<MathLayout> {
-        let [label] = labels else { return Err(Error::Unsupported("multiple equation tags".into())) };
-        let mut number = self.token(&Node::token("mtext", label), false)?;
+        if b.label_y.len() != labels.len() {
+            return Err(Error::Unsupported("equation tags outside distinct rows".into()));
+        }
+        let numbers = labels.iter().map(|s| self.token(&Node::token("mtext", s), false)).collect::<Result<Vec<_>>>()?;
+        let widest = numbers.iter().map(|n| n.w).fold(0., f64::max);
         let em = self.em;
-        let width = ex(b.w + 2. * (number.w + 0.8), em).max(measure.unwrap_or(0.));
+        let width = ex(b.w + 2. * (widest + 0.8), em).max(measure.unwrap_or(0.));
         let height = ex(b.h + b.d, em);
         let depth = ex(b.d, em);
         let h = pos(b.h);
@@ -89,16 +93,19 @@ impl Style {
         let device = fixed(em / 1000., 1e6) * fixed(1000. / em, 100.);
         let y = (height - units * scale) / 2. + h * scale;
         let body_x = (width - scale) / 2. - pos(b.w / 2.) * scale;
-        let label_x = width - scale - pos(number.w) * scale;
-        let label_baseline = b.label_y;
-        for (boxx, x, dy) in [(&mut b, body_x, 0.), (&mut number, label_x, label_baseline)] {
+        let place = |boxx: &mut Boxed, x: f64, dy: f64| {
             boxx.scale_ink(scale * device, scale * device);
             for item in &mut boxx.ink {
                 item.origin.x += x * device;
                 item.origin.y += (dy * scale - y) * device;
             }
+        };
+        place(&mut b, body_x, 0.);
+        for (mut number, dy) in numbers.into_iter().zip(b.label_y) {
+            let label_x = width - scale - pos(number.w) * scale;
+            place(&mut number, label_x, dy);
+            b.ink.extend(number.ink);
         }
-        b.ink.extend(number.ink);
         Ok(MathLayout {
             width,
             ascent: height - depth,

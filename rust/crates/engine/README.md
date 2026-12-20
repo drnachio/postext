@@ -719,8 +719,11 @@ source. `labels()` contains explicit equation tags. No global equation
 label registry is shared between documents. `unsupported()` identifies
 non-Core MathML elements. `Formula::inspect` can additionally preserve
 unrecognised commands as inert text. Surface `unknown_macros()` to the
-reader when using it. The grammar has no macro expansion, network, files,
-processes or host callbacks. It accepts at most 65,536 input bytes and a
+reader when using it. The parser reads the supplied TeX without expanding
+macros. For edition settings, call `math::Macros::from_settings` with the
+`math.macros` object and `expand(tex)` before parsing. Page composition
+already does this. Substitutions run for up to 16 passes and have no
+network, file, process or host access. The parser accepts up to 65,536 input bytes and a
 bounded amount of recursive work. It covers the observed corpus grammar,
 with no claim to full TeX or MathJax compatibility.
 
@@ -765,9 +768,10 @@ assert_eq!(layout.fallback_text().count(), 0);
 ```
 
 `width`, `ascent` and `depth` are occupied pixels. To place the
-drawing at baseline `y`, map `view_box` onto the rectangle starting at
-`(x, y - ascent)` with the returned width and height. Both axes map
-in the same direction. Most formulas use TeX design units. A tagged
+drawing at baseline `y`, subtract the view box origin, scale both
+axes by `width / view_box.width` for a nonzero view width, then add
+`(x, y - ascent)`. Independently rounded dimensions may give the ink a
+slightly different height from the occupied rectangle. Most formulas use TeX design units. A tagged
 display has a pixel view box and moves its number with the available
 measure. The line cap is already reflected in the occupied rectangle.
 Keep the source for review and accessibility. An outline alone cannot
@@ -778,9 +782,59 @@ share the ink. The outline buffer borrowed by the callback is valid
 for one path. A scalar outside the packaged alphabet appears in
 `fallback_text()` with its position, size, variant and color. Give it
 a local face or report the missing character. These text records are
-separate from `paths()`. Multiple tags on a single standalone expression
-return a structured error. See the [font notices](data/tex/NOTICE) for
-the data included in the library.
+separate from `paths()`. Tags on distinct rows follow their individual
+baselines, including unnumbered rows in between. See the
+[font notices](data/tex/NOTICE) for the data included in the library.
+
+### Query and draw equations in a composed page
+
+```rust
+use postext_engine::{Command, Document, Engine, Page, Result};
+
+fn inspect(engine: &Engine) -> Result<()> {
+    // Use an engine with the edition's text fonts registered.
+    let doc = Document::markdown("Given $x$, find its square.\n\n$$x^2$$");
+    let view = engine.compose(&doc)?;
+    let mut count = 0;
+    for (_, line) in view.pages().flat_map(Page::lines) {
+        for run in line.line.runs.iter() {
+            if let Some(eq) = &run.equation {
+                assert!(eq.error.is_none());
+                assert!(eq.layout.width > 0.0);
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 2);
+    for command in &view.display_list(0)?.commands {
+        if let Command::Equation(ink) = command {
+            let bounds = ink.transform.bounds(ink.equation.layout.view_box);
+            assert!(bounds.height > 0.0);
+            ink.visit(|color, part| {
+                // Send each path or positioned glyph to the backend in order.
+                let _ = (color, part, ink.transform);
+                Ok::<_, postext_engine::Error>(())
+            })?;
+        }
+    }
+    Ok(())
+}
+# Ok::<(), postext_engine::Error>(())
+```
+
+A run shares its `Equation` with the display list. A marked object is
+one wrap and caret unit. The source span includes the delimiters. Display
+lines expose no ordinary text. Use `equation.formula` for the expression
+and keep the document for its original spelling. With `math.enabled`
+set to false, the delimiters and content remain selectable text.
+
+`EquationInk::visit` borrows paths and fallback glyphs in paint order.
+Apply the command's transform once and observe the active clip. Path-only
+consumers can call `paths` with a `GlyphCache` from the same font registry.
+Call `check_embedding` before distributing those outlines. A wide display
+can occupy the entire column and still have wider intrinsic ink. Preserve
+the clip when rendering a region. A recoverable parse error is reported
+on the equation and in the snapshot diagnostics.
 
 ### Numbered formulas and statements
 

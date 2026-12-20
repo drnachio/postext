@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {vectors} from './pdf-vector.mjs';
 import {production} from './pdf-print.mjs';
+import {equations} from './pdf-equations.mjs';
 import {extra} from './pdf-extra.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -55,19 +56,22 @@ const cases=[],times=[];
 const vector=process.argv.includes('--vector');
 const printing=process.argv.includes('--print');
 const extended=process.argv.includes('--extended');
+const math=process.argv.includes('--equations');
+if(math)await p.initMathEngine();
 const date='2026-12-12T10:00:00Z';
-for(const [i,[group,settings={},variant='',options]] of (vector?vectors:printing?production:extended?extra:modes).entries()){
+for(const [i,[group,settings={},variant='',options]] of (math?equations:vector?vectors:printing?production:extended?extra:modes).entries()){
   const flavours=group.split(' ').filter(Boolean);
   const conformance=flavours.map(f=>f.startsWith('ua')?'pdfua-'+f.slice(2):'pdfa-'+f);
   const config={...base,pdfGeneration:{...settings,conformance}};
+  if(math&&variant.math)config.math=variant.math;
   if(printing){
     Object.assign(config,variant);
     config.page={...base.page,...variant.page};
   }
   if(variant==='press')config.print={standard:'pdfx4',outputProfile:'fogra39'};
   const meta=variant==='article'?article:metadata;
-  const raw=vector?Array.from({length:variant.copies},(_,n)=>'![Plate '+(n+1)+'](map.svg)').join('\n\n:::pagebreak\n\n'):printing?'# Spring\n\nField guide to leaves. [Read](https://example.net).\n\n## Method\n\nA shaded leaf.':extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
-  const id=vector?(i+71)+'-'+variant.name:String(i+(printing?51:extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
+  const raw=math?variant.markdown:vector?Array.from({length:variant.copies},(_,n)=>'![Plate '+(n+1)+'](map.svg)').join('\n\n:::pagebreak\n\n'):printing?'# Spring\n\nField guide to leaves. [Read](https://example.net).\n\n## Method\n\nA shaded leaf.':extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
+  const id=math?(i+90)+'-'+variant.name:vector?(i+71)+'-'+variant.name:String(i+(printing?51:extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
   const spec={id,flavours,date,config,metadata:meta,markdown:raw,...(options?{options}:{})};
   if(vector)spec.svg=variant.svg;
   const warnings=[];
@@ -85,7 +89,7 @@ for(const [i,[group,settings={},variant='',options]] of (vector?vectors:printing
   write(id+'.pdf',bytes);
   cases.push(spec);
   const record={id,pages:doc.pages.length,size:bytes.length,warnings,layout:mid-t,publish:end-mid};
-  if(process.argv.includes('--bench')&&(vector?[0,5,19]:printing?[1,5,9,12]:extended?[3,5]:[3,11,12,22]).includes(i)){
+  if(process.argv.includes('--bench')&&(math?[0]:vector?[0,5,19]:printing?[1,5,9,12]:extended?[3,5]:[3,11,12,22]).includes(i)){
     record.samples=[];
     for(let n=0;n<101;n++){
       const start=performance.now();

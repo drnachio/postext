@@ -20,9 +20,41 @@ impl<'a> Stream<'a, '_> {
         if !self.visible.intersects(mapping.bounds(line.paint_bounds())) {
             return Ok(());
         }
-        (self.send)(Command::Push(Group::new(Owner::Line(id, line))))?;
+        let mut group = Group::new(Owner::Line(id, line));
+        if let Some(eq) = line.line.display_equation()
+            && eq.layout.width > line.line.advance + 1e-6
+            && let Some(id) = id
+            && let Some(fragment) = self.view.fragment(id.location)
+            && !fragment.floating
+            && fragment.transform == Transform::IDENTITY
+            && let Some(col) = self.view.page(id.location.page).and_then(|p| p.columns.get(fragment.column))
+        {
+            // Reserve exactly the column measure, but draw at the original
+            // scale. Keep the 2 pt lateral allowance for overhanging ink.
+            let side = 2. * self.view.styles().page.dpi / 72.;
+            let b = col.bounds;
+            let clip = if line.line.writing.vertical() {
+                Rect::new(b.x, b.y - side, b.width, b.height + 2. * side)
+            } else {
+                Rect::new(b.x - side, b.y, b.width + 2. * side, b.height)
+            };
+            if !self.visible.intersects(clip) {
+                return Ok(());
+            }
+            group.clip = Some(clip);
+        }
+        (self.send)(Command::Push(group))?;
         let origin = line.origin();
         for run in line.line.runs.iter() {
+            if let Some(equation) = run.equation.as_deref() {
+                let transform = equation
+                    .placement(run.start, line.line.baseline, line.line.writing.vertical())
+                    .then(Transform::translation(origin));
+                if self.visible.intersects(transform.then(mapping).bounds(equation.layout.view_box)) {
+                    (self.send)(Command::Equation(super::EquationInk { equation, run, transform }))?;
+                }
+                continue;
+            }
             if let Some(chip) = run.chip.as_deref() {
                 self.chip(chip, run, line, mapping)?;
                 continue;
@@ -30,7 +62,7 @@ impl<'a> Stream<'a, '_> {
             let face =
                 self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
             let glyphs = &line.line.glyphs[run.glyphs.clone()];
-            let text = &line.text()[run.text.clone()];
+            let text = &line.line.text[run.text.clone()];
             (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))?;
             if !run.underline && !run.strike {
                 continue;

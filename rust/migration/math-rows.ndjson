@@ -1,0 +1,6 @@
+{"tex": "\\begin{align}a&=b\\tag{A}\\\\c&=d\\tag{B}\\end{align}", "display": true}
+{"tex": "\\begin{align}a&=b\\\\c&=d\\tag{B}\\end{align}", "display": true}
+{"tex": "\\begin{align}a&=b\\tag{1}\\\\c&=d\\\\e&=f\\tag{123}\\end{align}", "display": true}
+{"tex": "\\begin{gather}t\\tag{1}\\\\b\\tag{2}\\end{gather}", "display": true}
+{"tex": "\\begin{align}a&=\\frac{a}{b}\\tag*{(a)}\\\\c&=d\\tag*{(b)}\\end{align}", "display": true}
+{"tex": "\\begin{align}\n&\\min_{\\pi} \\mathbb{E}_{x\\sim \\mathcal{D}}\\left[\\mathbb{E}_{y\\sim \\pi(y|x)}\\left[\\log\\frac{\\pi(y|x)}{\\pi^*(y|x)}\\right] - \\log Z(x)\\right]= \\tag*{(1)}\\\\\n&\\min_{\\pi}\\mathbb{E}_{x\\sim\\mathcal{D}}\\left[\\mathbb{D}_{\\text{KL}}(\\pi(y|x)\\mid\\mid\\pi^*(y|x)) - \\log Z(x)\\right] \\tag*{(2)}\n\\end{align}", "display": true}

@@ -79,6 +79,7 @@ pub(crate) struct Outline {
     pub targets: reference::Targets,
     pub numbering: Numbering,
     defaults: Value,
+    literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
@@ -115,7 +116,11 @@ impl Outline {
         Ok(self.citations.get_or_init(|| Arc::new(edition)))
     }
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
-        let mut out = Self { defaults: styles.settings["crossRefs"].clone(), ..Default::default() };
+        let mut out = Self {
+            defaults: styles.settings["crossRefs"].clone(),
+            literal_math: !styles.body.math.enabled,
+            ..Default::default()
+        };
         let scope = doc.config()["numbering"]["scope"].as_str();
         out.through_document = scope == Some("document");
         let mut refs = false;
@@ -500,7 +505,9 @@ impl Outline {
                     changes.insert(i, label);
                 }
                 Inline::Math(tex) => {
-                    changes.insert(i, self.numbering.resolve(tex));
+                    if !self.literal_math && (tex.contains("\\ref") || tex.contains("\\eqref")) {
+                        changes.insert(i, self.numbering.resolve(tex));
+                    }
                 }
                 Inline::Citation(c) => {
                     changes.insert(i, c.to_string());

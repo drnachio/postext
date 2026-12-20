@@ -34,7 +34,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut lines = vec![];
         for page in view.pages() {
             for (_, l) in page.lines() {
-                let objects = Vec::<Value>::new();
+                let objects: Vec<_> = l
+                    .line
+                    .runs
+                    .iter()
+                    .filter_map(|r| {
+                        let eq = &r.equation.as_ref()?.layout;
+                        Some(json!([px(r.advance), px(eq.width), px(eq.height()), px(eq.ascent), px(eq.depth)]))
+                    })
+                    .collect();
                 lines.push(json!([
                     l.text(),
                     px(l.bounds.x),

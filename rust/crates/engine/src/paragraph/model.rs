@@ -39,6 +39,8 @@ pub struct GlyphRun {
     /// An atomic inline box. Its glyph interval carries the replacement
     /// cluster for editing. Render its label and border from this descriptor.
     pub chip: Option<Arc<super::Chip>>,
+    /// Native TeX ink in place of the atomic replacement glyph.
+    pub equation: Option<Arc<super::Equation>>,
     /// Indices into the line's glyph array.
     pub glyphs: Range<usize>,
     /// UTF-8 bytes within the logical line, including generated hyphens.
@@ -184,12 +186,19 @@ impl Line {
     pub fn run_glyphs(&self, run: &GlyphRun) -> Option<&[Glyph]> {
         self.glyphs.get(run.glyphs.clone())
     }
+    /// Display equation carried by this line, excluding inline math.
+    pub fn display_equation(&self) -> Option<&super::Equation> {
+        let [run] = self.runs.as_ref() else { return None };
+        run.equation.as_deref().filter(|e| e.formula.display())
+    }
     /// Glyph count requiring a missing-glyph marker.
     pub fn missing_glyphs(&self) -> usize {
         self.runs
             .iter()
             .map(|r| {
-                if let Some(c) = &r.chip {
+                if let Some(eq) = &r.equation {
+                    eq.fallback.iter().filter(|g| g.id == 0).count()
+                } else if let Some(c) = &r.chip {
                     c.label.as_ref().map_or(0, |l| l.line.missing_glyphs())
                 } else {
                     self.glyphs[r.glyphs.clone()].iter().filter(|g| g.id == 0).count()

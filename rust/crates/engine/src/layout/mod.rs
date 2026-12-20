@@ -86,6 +86,9 @@ impl Item {
     fn height(&self) -> f64 {
         match &self.content {
             Content::Display(d) => d.depth,
+            Content::Text { paragraph, .. } if matches!(self.role, Role::Formula) && paragraph.lines.len() == 1 => {
+                paragraph.depth
+            }
             Content::Inset(frame) => frame.depth(0..frame.rows()),
             _ => self.style.text.leading,
         }

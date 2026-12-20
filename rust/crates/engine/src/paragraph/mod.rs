@@ -4,6 +4,8 @@
 mod chip;
 pub use chip::Chip;
 mod cjk;
+mod equation;
+pub use equation::{Equation, EquationGlyph};
 mod faces;
 mod general;
 mod ink;
@@ -114,6 +116,10 @@ impl Composer {
     }
     /// Measure a parsed block with individually specified line widths.
     pub fn compose(&mut self, b: &Block, style: &ParagraphStyle, measures: &Measures<'_>) -> Result<Paragraph> {
+        if let crate::BlockKind::Math(tex) = &b.kind {
+            let text = Text::display_math(tex, b.length.utf16, style.math.enabled);
+            return self.text(&text, b.length.utf16, &style.equation(&crate::Setting::Null), measures);
+        }
         self.text(&b.text, b.length.utf16, style, measures)
     }
     /// A short resource legend without hyphenation breaks at word and
@@ -194,8 +200,22 @@ impl Composer {
         if !(0.01..=1e6).contains(&style.text.size) || !(0.01..=1e6).contains(&style.text.leading) {
             return Err(Error::Layout("invalid font size or line height".into()));
         }
+        let literal;
+        let text = if !style.math.enabled && text.value.contains('\u{fffc}') {
+            literal = text.literal_math();
+            &literal
+        } else {
+            text
+        };
         let chips = self.chips(text, style)?;
         let faces = Faces::new(&mut self.worker, &style.text)?;
+        let equations = equation::measure(
+            text,
+            style,
+            measures.widths.first().copied().unwrap_or_default(),
+            &faces,
+            &mut self.worker,
+        )?;
         let mut lines = vec![];
         let mut offset = 0;
         let mut runt = false;
@@ -204,13 +224,18 @@ impl Composer {
             let widths = Widths::new(style, measures, lines.len())?;
             self.input.prepare(&mut self.languages, text, raw, offset, style)?;
             self.input.set_chips(&chips, faces.space);
+            self.input.set_equations(&equations, widths.at(0).0);
             offset += raw.encode_utf16().count() + 1;
             let ctx = Context { faces: &faces, input: &self.input, style, text, length };
             if self.input.units.is_empty() {
                 continue;
             }
             let result = if style.writing.vertical() || cjk::applies(raw, style) {
-                cjk::set(&mut self.worker, &mut self.cjk, &mut self.ink, &ctx, &widths, &mut lines)?
+                if self.input.equations.is_empty() {
+                    cjk::set(&mut self.worker, &mut self.cjk, &mut self.ink, &ctx, &widths, &mut lines)?
+                } else {
+                    None
+                }
             } else {
                 rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, &mut lines)?
             };

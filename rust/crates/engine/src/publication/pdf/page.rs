@@ -266,6 +266,56 @@ impl<'a> Output<'a> {
                 p.end(self.target.tagged);
             }
             Command::Glyphs(r) => self.letters(p, r)?,
+            Command::Equation(ink) => {
+                let tag = self.tags.equation(p.state.tag, &ink.equation.formula)?;
+                self.tags.begin(&mut p.data, tag, p.index, p.id)?;
+                p.data.push_str("q\n");
+                path::transform(&mut p.data, ink.transform)?;
+                let mut last = None;
+                ink.visit(|color, part| -> Result<()> {
+                    self.cancel.check()?;
+                    if last != Some(color) {
+                        self.inks.set(&mut p.data, color, false, false)?;
+                        last = Some(color);
+                    }
+                    match part {
+                        crate::paint::EquationPart::Contours(contours) => {
+                            path::contours(&mut p.data, contours.iter().copied())?;
+                            p.data.push_str("f\n");
+                        }
+                        crate::paint::EquationPart::Glyph(g) => {
+                            let face = self.book.view.fonts().get(g.face).ok_or(crate::Error::InvalidPosition)?;
+                            let font = self.fonts.select(&mut self.file, g.face, face)?;
+                            let mut units = [0; 2];
+                            let units = g.scalar.encode_utf16(&mut units);
+                            let replacement = !font.matches_mapping(g.id, units);
+                            let cid = font.cid(g.id, units);
+                            let [a, _, _, _, x, y] = g.transform.0;
+                            let size = a * f64::from(face.metrics().units_per_em);
+                            if replacement {
+                                writeln!(p.data, "/Span << /ActualText {} >> BDC", string(&g.scalar.to_string()))?
+                            }
+                            writeln!(
+                                p.data,
+                                "BT /F{} {} Tf 1 0 0 -1 {} {} Tm <{cid:04X}> Tj ET",
+                                g.face.index(),
+                                Num(size),
+                                Num(x),
+                                Num(y)
+                            )?;
+                            if replacement {
+                                p.data.push_str("EMC\n")
+                            }
+                        }
+                    }
+                    if p.data.len() > self.options.max_bytes {
+                        return Err(Error::Limit("publication bytes"));
+                    }
+                    Ok(())
+                })?;
+                p.data.push_str("Q\n");
+                p.end(self.target.tagged);
+            }
             Command::Image(image) => {
                 self.tags.place(p.state.tag, p.id, p.state.map.bounds(image.destination()), self.scale, p.height);
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;

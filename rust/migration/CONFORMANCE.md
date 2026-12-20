@@ -2273,3 +2273,48 @@ The rules used for the focused fixes are in the [Nemeth Code
 sections 6.2, 7.2, 15.1–2 and 15.6 and examples 19-11 and 19-34.
 See also the [BANA errata and chemistry code](https://brailleauthority.org/nemeth-code).
 The comparisons do not substitute for transcriber approval.
+
+### Equation placement and paint (ADR 056)
+
+The pre-integration page probe differed on all 1,040 corpus records
+and all 57 supplementary controls. With native composition all 1,040
+records match both unchanged host streams on text, line positions,
+extents, baselines, advances and object dimensions to .01 px. The
+controls cover scale, disabled math, macro arguments, adjacent objects,
+mixed inline styles, repeated formulas, multiline blocks and references.
+An independent six-case multi-row comparison also matched all 151
+path placements. Label scope remains per document.
+
+Against the original host, 56/57 controls pass. Index 24 exposed a
+literal inline expression measured as U+FFFC when math was disabled.
+[#2464](https://github.com/drnachio/postext/issues/2464) fixes the
+projection before measurement in `cce1efde4`. Only that case changed.
+Both host paths and the Rust page now match on all 57 controls with
+95 objects. The native tests also check source ranges, per-character
+literal carets, fallback faces, clip, hit bounds, cancellation of an
+ink visitor and semantic text in SVG and PDF.
+
+All 22 scientific PDFs differed against the original 1.x writer.
+Its quadratic conversion changed the outline, it lost SVG text and
+it overrode the configured foreground. Matching commands could be
+displaced by as much as 5.064377 pt. See
+[#2465](https://github.com/drnachio/postext/issues/2465) and
+`cc2b6531f` for the separate host correction. Keep these results
+distinct from comparisons against the corrected writer.
+
+`pdf-equations.py` checks the 22 one-page files independently of
+PDF object numbering. Both corrected hosts agree. The native release
+matches their 45 formula alternatives in marked-content order,
+extracted text including é, fill colours, 242 paths, 7,317 cubic
+segments and 65,856 coordinate scalars within .0001 pt. Maximum
+observed discrepancy was .000061036 pt. Both writers pass 38
+veraPDF checks (16 each for 2a and UA-1, three each for 4 and UA-2).
+These are automated checks only.
+
+Two observations remain open. Poppler's word list in `108-repeat-0`
+orders the same 38 words differently with identical positions at .001 pt.
+The flat extraction agrees. The independent 144 dpi pixel comparison
+reports differences on all 22 pages, up to 17/255 per channel and
+.001287 normalized page RMSE. The structural and raster comparators
+continue to fail on these differences. Neither is filtered by the
+equation comparator. See [measurements and commands](BENCHMARKS.md#native-page-equations-and-tagged-export).

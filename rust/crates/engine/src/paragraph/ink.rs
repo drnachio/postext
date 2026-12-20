@@ -202,9 +202,9 @@ impl Ink {
 
     pub fn measure(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
         if piece.units.len() == 1
-            && let Some(chip) = ctx.input.chip(piece.units.start)
+            && let Ok(i) = ctx.input.advances.binary_search_by_key(&(piece.units.start as u32), |(u, _)| *u)
         {
-            return Ok(chip.advance());
+            return Ok(ctx.input.advances[i].1);
         }
         let raw = &ctx.input.units[piece.units.clone()];
         let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
@@ -231,8 +231,13 @@ impl Ink {
     pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
         let style = ctx.style;
         let vertical = style.writing.vertical();
-        let height = style.text.leading;
-        let baseline = height * if vertical { 0.5 } else { 0.8 };
+        let (height, baseline) =
+            if let Some((_, eq)) = ctx.input.equations.first().filter(|(_, eq)| eq.formula.display()) {
+                (eq.layout.height(), eq.layout.ascent)
+            } else {
+                let height = style.text.leading;
+                (height, height * if vertical { 0.5 } else { 0.8 })
+            };
         let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
         let end = spec.pieces.last().unwrap().units.end;
         let mut plain = ctx.input.plain(first.units.start..end);
@@ -421,6 +426,7 @@ impl Ink {
                 let (weight, italic) = font.variant(p.slot);
                 let mut run = GlyphRun {
                     chip: ctx.input.chip(p.units.start).cloned(),
+                    equation: ctx.input.equation(p.units.start).cloned(),
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
@@ -446,6 +452,9 @@ impl Ink {
                     worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
                 if let Some(chip) = &run.chip {
                     run.ink = Some(chip.placement(run.start, baseline, vertical).bounds(chip.bounds()));
+                } else if let Some(eq) = &run.equation {
+                    run.color = style.math.color.unwrap_or(style.text.color);
+                    run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
                     let slot = worker.slot(part.font)?;
                     for glyph in &glyphs[run.glyphs.clone()] {

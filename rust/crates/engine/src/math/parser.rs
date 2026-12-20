@@ -6,7 +6,7 @@ pub(super) fn bad(reason: &str) -> Error {
 }
 pub(super) struct Reader<'a> {
     pub rest: &'a str,
-    labels: Vec<String>,
+    pub(super) labels: Vec<String>,
     unknown: Vec<String>,
     recover: bool,
     display: bool,
@@ -29,7 +29,8 @@ pub(super) fn parse(text: &str, display: bool, recover: bool) -> Result<(Node, V
     if !r.labels.is_empty() {
         if display {
             if !matches!(children.first(),Some(n)if n.name=="mtable") {
-                let row = Node::group("mtr", vec![Node::group("mtd", children)]);
+                let mut row = Node::group("mtr", vec![Node::group("mtd", children)]);
+                row.tagged = true;
                 children = vec![Node::group("mtable", vec![row]).attr("displaystyle", "true")];
             }
         } else {

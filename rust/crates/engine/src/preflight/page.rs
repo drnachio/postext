@@ -81,7 +81,13 @@ impl Scan<'_> {
     fn text(&mut self, s: &mut State<'_>, l: &PlacedLine, source: Option<SourceRange>, absolute: bool, design: bool) {
         let r = absolute.then_some(l.bounds);
         for run in l.line.runs.iter() {
-            let part = if design { l.text() } else { &l.text()[run.text.clone()] };
+            let part = if let Some(eq) = &run.equation {
+                eq.formula.tex()
+            } else if design {
+                l.text()
+            } else {
+                &l.line.text[run.text.clone()]
+            };
             if run.space || part.trim().is_empty() {
                 continue;
             }

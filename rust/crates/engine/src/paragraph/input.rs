@@ -20,6 +20,7 @@ pub(super) struct Input {
     pub fixed: Vec<u32>,
     pub label: Option<(u32, bool)>,
     pub chips: Vec<(u32, std::sync::Arc<super::Chip>)>,
+    pub equations: Vec<(u32, std::sync::Arc<super::Equation>)>,
     pub advances: Vec<(u32, f64)>,
     scripts: Vec<(Range<usize>, f64)>,
 }

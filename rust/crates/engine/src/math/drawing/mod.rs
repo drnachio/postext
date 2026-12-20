@@ -99,14 +99,31 @@ impl MathLayout {
     /// Visit each path in paint order, in the coordinates of the view
     /// box (positive y down). The buffer is reused between paths.
     pub fn paths(&self, mut visit: impl FnMut(MathFill, &[PathElement])) {
+        let _: std::result::Result<_, std::convert::Infallible> = self.visit(|fill, path| {
+            if let Some(path) = path {
+                visit(fill, path)
+            }
+            Ok(())
+        });
+    }
+    // A missing path requests the next resolved fallback in paint order.
+    pub(crate) fn visit<E>(
+        &self,
+        mut visit: impl FnMut(MathFill, Option<&[PathElement]>) -> std::result::Result<(), E>,
+    ) -> std::result::Result<(), E> {
         let mut path = Vec::new();
         for element in self.ink.iter() {
-            path.clear();
-            element.emit(&mut path);
-            if !path.is_empty() {
-                visit(element.fill, &path);
+            if matches!(element.shape, Shape::Text(..)) {
+                visit(element.fill, None)?;
+            } else {
+                path.clear();
+                element.emit(&mut path);
+                if !path.is_empty() {
+                    visit(element.fill, Some(&path))?;
+                }
             }
         }
+        Ok(())
     }
 }
 
@@ -285,7 +302,7 @@ struct Boxed {
     sk: f64,
     single: bool,
     large: bool,
-    label_y: f64,
+    label_y: Vec<f64>,
     accent_below: bool,
     accent_above: bool,
     ink: Vec<Ink>,

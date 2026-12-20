@@ -197,6 +197,23 @@ impl Writer<'_> {
             Command::Pop => self.body.push_str("</g>"),
             Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
             Command::Glyphs(letters) => self.letters(letters)?,
+            Command::Equation(ink) => {
+                ink.check_embedding()?;
+                write!(
+                    self.body,
+                    r#"<g role="math" aria-label="{}" transform="{}">"#,
+                    Xml(ink.equation.formula.tex()),
+                    Matrix(ink.transform)
+                )?;
+                ink.paths(&mut self.cache, |color, contours| {
+                    path(&mut self.body, Path::Contours(contours), Brush::Fill(color, Winding::NonZero))?;
+                    if self.body.len() > self.max_bytes {
+                        return Err(Error::Limit("publication bytes"));
+                    }
+                    Ok(())
+                })?;
+                self.body.push_str("</g>");
+            }
             Command::Image(i) => {
                 self.image(i.destination(), Asset::read(self.view.document(), i)?, &i.alt, i.decorative)?
             }
