@@ -270,6 +270,51 @@ The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
 
+### Composed sheets and views
+
+On a composed sheet the `page` response includes `composed`. Read
+`template`, `configPath`, `first`, `last`, `attrs` and `attrSources`
+for the authored design and exact chapter coordinates. `index` is
+the fence ordinal in the chapter. `continuation` counts the extra
+sheets for that fence. The zero-based physical page is still
+`page.index`. A two-page spread has `half` and `facingPage`.
+
+`frames` retains empty slots as well as occupied ones. `paintOrder`
+and `readingOrder` are indices in that array. To read each story
+once, skip frames whose `ownerPage` differs from `page.index`.
+`continuedFrom` and `continuesTo` contain both the chapter and
+the local ID, or null. IDs belong to one revision.
+
+Use `rect` for an unturned frame and `bounds` for its rotated
+envelope in the requested page. The surface paths and the label
+and title in `panel` use `transform`. For text in the owner's
+fragment range, apply the fragment's own transform followed by
+`offset`. This translation is zero on the original. Clip the result
+to the requested page's `bleed`. `contentTransform` is the frame's
+mapping including the fit scale. Avoid applying it a second time
+to a transformed fragment.
+
+`columns` and `fragments` are half-open ranges in `ownerPage`.
+A repeat shares its owner's content. It can be inspected with a
+single fragment request. In TypeScript, with a composed session and
+a visible page number, the following loads just one fragment.
+
+```ts
+const sheet = session.page(pageIndex);
+const frame = sheet.composed?.frames.find(f => f.name === 'band');
+if (frame && frame.fragments[0] < frame.fragments[1]) {
+  const ink = session.fragment(frame.ownerPage, frame.fragments[0], true);
+  console.log(ink.lines[0]?.text, frame.offset);
+}
+```
+
+Hits and windowed selections on the repeat carry `ownerPage` in
+addition to the visible `page`. Use the owner to resolve a fragment
+or a caret. Apply the visible frame's translation to draw its
+caret. A run's `chip.kind` distinguishes a label from a swatch.
+These fields are additive in protocol 1. Consumers of older modules
+should allow absent frame metadata and chip kinds.
+
 ### Reading equations and tables
 
 Check `capabilities().equations` before using this extension with older

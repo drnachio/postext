@@ -161,6 +161,7 @@ export type Glyph = readonly [
 ];
 /** Inline object. The label uses the chip's own coordinates. */
 export interface InlineBox {
+  kind?: 'label' | 'swatch' | 'other';
   style: string;
   field: string | null;
   attributes: Readonly<Record<string, string>>;
@@ -298,7 +299,73 @@ export interface Fragment {
     stripe: readonly [Rect,Color] | null;
   };
 }
+/** Stable only within a particular snapshot. */
+export interface FrameAddress {
+  chapter: number;
+  id: string;
+}
+
+export type FramePathSegment =
+  | readonly ['M' | 'L',number,number]
+  | readonly ['Q',number,number,number,number]
+  | readonly ['C',number,number,number,number,number,number]
+  | readonly ['Z'];
+
+/** A physical view of a template frame. Distances are document pixels. */
+export interface ComposedFrame extends FrameAddress {
+  name: string;
+  configPath: string;
+  style: string | null;
+  fence: Block | null;
+  source: SourceRange | null;
+  /** Before rotation, followed by the physical envelope after rotation. */
+  rect: Rect;
+  bounds: Rect;
+  writing: Writing;
+  rotate: number;
+  layer: number;
+  scale: number;
+  overflow: number;
+  transform: Fragment['transform'];
+  contentTransform: Fragment['transform'];
+  /** Half-open ranges refer to the owner page, even on a facing view. */
+  ownerPage: number;
+  columns: readonly [number, number];
+  fragments: readonly [number, number];
+  /** Translation from physical coordinates on the owner to this page. */
+  offset: Point;
+  continuedFrom: FrameAddress | null;
+  continuesTo: FrameAddress | null;
+  panel?: {
+    surfaces: Array<{bounds: Rect; outline: FramePathSegment[]; fill: Color; border: readonly [Color,number] | null}>;
+    label: Line | null;
+    title: Line[];
+  };
+  marks?: Line[];
+}
+
+export interface ComposedPage {
+  template: string;
+  configPath: string;
+  /** Fence ordinal within the source chapter. */
+  index: number;
+  first: Block;
+  last: Block;
+  source: SourceRange | null;
+  attrs: Record<string, string>;
+  attrSources: Record<string, SourceRange>;
+  continuation: number;
+  half: 0 | 1 | null;
+  facingPage: number | null;
+  frames: ComposedFrame[];
+  /** Indices in frames, back to front. */
+  paintOrder: number[];
+  /** Exchange order. Skip frames owned by another page when reading text. */
+  readingOrder: number[];
+}
 export interface Page {
+  /** Present on sheets filled by an authored page template. */
+  composed?: ComposedPage;
   revision: number;
   index: number;
   number: number;

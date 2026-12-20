@@ -65,7 +65,28 @@ data.unsignedArchive=Buffer.from(data.archive);
 data.unsignedArchive[6]=0;
 data.unsignedArchive.fill(0,8,16);
 data.badArchive=data.archive.subarray(0,data.archive.length-1);
+const px=value=>({value,unit:'px'});
+const spreadDesign={
+  page:{width:px(1000),height:px(1400)},layout:{layoutType:'single'},
+  header:{elements:[]},footer:{elements:[]},
+  bodyText:{textAlign:'center',fontFamily:'EB Garamond',fontSize:px(32),lineHeight:px(42),firstLineIndent:px(0)},
+  pageTemplates:[{id:'p',spread:true,area:'trim',frames:[{
+    name:'band',width:px(600),height:px(189),crossGutter:true,
+    placement:{anchor:{to:'container',edge:'top-left'},offset:{x:px(700),y:px(113)}},
+  }]}],
+};
+data.across='::::page{template=p spread topic="🦉"}\n:::frame{slot=band}\nA line on both pages.\n:::\n::::';
+data.sample='A :swatch{color=#18ac size=8pt border=none} B';
+const bandStart=data.across.indexOf('A line');
 const cases={
+  across:[font,[{op:'open',config:spreadDesign},'across'],compose,
+    [{op:'page',page:1,glyphs:true}],[{op:'page',page:2,glyphs:true}],
+    [{op:'select',fromPage:2,toPage:3,selections:[{
+      anchor:{chapter:0,utf16:bandStart},focus:{chapter:0,utf16:bandStart+21}}]}],
+    [{op:'hit',page:2,x:12,y:132}],
+    [{...edit,start:bandStart+2,end:bandStart+6},'word'],[{op:'page',page:2}],
+    [{op:'fragment',page:1,fragment:0,glyphs:true}]],
+  sample:[font,[{op:'open',config},'sample'],compose,first],
   archive:[[{op:'openCompact'},'archive'],[{op:'compactPage',page:0,archive:1}],
     [{op:'compactBlock',block:1,archive:1}],[{op:'compactField',field:'_wire',archive:1}],
     [{op:'open'},'book'],compose,[{op:'openCompact'},'badArchive'],[{op:'compactInfo',archive:1}],
@@ -154,6 +175,30 @@ const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
 admission?.checkImports(reference,data,decode);
+const cross=reference.across;
+assert.equal(cross[2].pages,3);
+assert.equal(cross[3].composed.template,'p');
+assert.deepEqual(cross[3].composed.paintOrder,[0]);
+assert.deepEqual(cross[3].composed.readingOrder,[0]);
+assert.equal(cross[3].composed.attrs.topic,'🦉');
+const topic=cross[3].composed.attrSources.topic;
+assert.equal(topic.end.utf16-topic.start.utf16,2);
+assert.equal(topic.end.utf8-topic.start.utf8,4);
+const band=cross[3].composed.frames[0];
+const facing=cross[4].composed.frames[0];
+assert.deepEqual(band.fragments,[0,1]);
+assert.deepEqual(facing.fragments,band.fragments);
+assert.equal(facing.ownerPage,1);
+assert.deepEqual(facing.offset,[-1000,0]);
+assert.deepEqual(facing.source,band.source);
+assert.equal(cross[4].fragments.length,0);
+assert.equal(cross[5][0].ownerPage,1);
+assert.equal(cross[6].ownerPage,1);
+assert.equal(cross[6].target.caret.page,1);
+assert.deepEqual(cross[7].damage.map(d=>d.page),[1,2]);
+assert.deepEqual(cross[8].composed.frames[0].offset,[-1000,0]);
+assert.equal(cross[9].lines[0].text,'A Café on both pages.');
+assert.equal(reference.sample[3].fragments[0].lines[0].runs.find(r=>r.chip).chip.kind,'swatch');
 assert.equal(reference.archive[0].archive,1);
 assert.deepEqual(reference.archive[0],reference.archive[7]);
 for(const i of [1,2,3]) {
@@ -301,9 +346,22 @@ for(const library of [web,addon]){
     assert.throws(()=>b.edit({chapter:0,start:0,end:1,text:'\ud83e'}),e=>e.code==='invalid-position');
     assert.equal(a.page(0).fragments[0].lines[0].glyphs,undefined);
     assert.equal(a.fragment(0,0,true).lines[0].text,'Chapter 1 Dusk');
-    assert.ok(old.length && Buffer.from(old).equals(Buffer.from(reference.book[11].base64,'base64')));
+    assert.ok(old.length && Buffer.from(old).equals(decode(reference.book[11])));
   }finally{a.close();b.close();}
   assert.throws(()=>a.compose(),e=>e instanceof SessionError && e.code==='closed');
+
+  const reader=library.session();
+  try{
+    reader.registerFont(face,{family:'EB Garamond'});
+    reader.open(data.across,{config:spreadDesign});
+    assert.equal(reader.compose().pages,3);
+    const requested=reader.page(2);
+    const view=requested.composed.frames[0];
+    assert.equal(view.ownerPage,1);
+    assert.deepEqual(view.offset,[-1000,0]);
+    assert.equal(reader.fragment(view.ownerPage,view.fragments[0],true).lines[0].text,'A line on both pages.');
+    assert.equal(reader.hit(2,12,132).ownerPage,view.ownerPage);
+  }finally{reader.close();}
 }
 if(flags.includes('--browser')){
   const {inBrowser}=await import('./session-browser.mjs');

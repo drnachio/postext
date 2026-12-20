@@ -4844,3 +4844,25 @@ Times give p50 / p95 / p99 in ms, five warmups and 101 samples.
 The placement case now breaks the lead into two lines in its real
 490 px width. Its median exceeds the earlier .0756 ms. The grid
 case now has three lines. Both use the same heights as the hosts.
+
+### Per-page binding cost with frame addresses
+
+Repeat the [single-page recipe](#querying-a-single-template-page-from-a-binding-2450-2474)
+with the same inputs and native release flags, five warmups and
+101 replies after video encoding. One column benchmark ran alongside
+the probe. Selected p50 / p95 / p99 values are in µs.
+
+| Control | Page | Glyphs | Bytes before → after | [Before](results/composed/frame-query-before.ndjson) | [After](results/composed/frame-query-after.ndjson) |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Centered | 1 | No | 1,126 → 2,144 | 11.83 / 12.67 / 13.21 | 19.96 / 21.42 / 22.79 |
+| Centered | 1 | Yes | 4,597 → 5,615 | 44.29 / 44.58 / 44.92 | 52.46 / 53.04 / 58.58 |
+| Centered | 2 | Yes | 272 → 1,296 | 2.46 / 2.50 / 2.54 | 10.33 / 24.50 / 31.83 |
+| Other frames | 1 | Yes | 6,663 → 8,221 | 66.08 / 146.00 / 163.46 | 78.50 / 82.50 / 99.42 |
+| Other frames | 2 | Yes | 2,490 → 4,052 | 24.83 / 25.04 / 25.17 | 35.67 / 36.50 / 42.33 |
+
+The facing page of the centered spread now carries one frame with
+the address of its original. It still has zero local fragments.
+The additional 1,024 bytes are independent of the glyph option for
+this text frame. Titles and panel labels can contain their own glyphs.
+Direct Rust calls can still borrow the original fragment and skip
+all protocol encoding.

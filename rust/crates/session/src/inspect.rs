@@ -1,4 +1,5 @@
 //! Small, opt-in projections. A compose response never traverses the VDT.
+mod composed;
 mod objects;
 use super::commands::{flag, index, text};
 use objects::{image, object};
@@ -105,6 +106,11 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
                     .placement(run.start, l.baseline, l.writing.vertical())
                     .then(postext_engine::Transform::translation(placed.origin()));
                 value["runs"][i]["chip"] = json!({
+                    "kind":match chip.kind {
+                        postext_engine::InlineBoxKind::Label=>"label",
+                        postext_engine::InlineBoxKind::Swatch=>"swatch",
+                        _=>"other"
+                    },
                     "style":chip.style.as_ref(),"field":chip.field.as_deref(),"attributes":chip.attrs,
                     "bounds":rect(map.bounds(chip.bounds())),"transform":map.0,
                     "size":chip.size,"width":chip.width,"ascent":chip.ascent,"descent":chip.descent,
@@ -188,7 +194,7 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
 
 fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
     let p = view.page(n).ok_or(Error::InvalidPosition)?;
-    Ok(json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
+    let mut result = json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
         "bounds":rect(p.bounds),"trim":rect(p.trim),"bleed":rect(p.bleed),
         "cropMarks":p.crop_marks().map(|m|json!([point(m.from),point(m.to)])).collect::<Vec<_>>(),
         "content":rect(p.content),"background":color(p.background),
@@ -201,7 +207,11 @@ fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
             Decoration::Fill(b,c)=>json!({"kind":"fill","bounds":rect(*b),"color":color(*c)}),
             Decoration::Text(l)=>json!({"kind":"text","line":line(view,None,l,glyphs)}),
             Decoration::Image(i)=>image(i),_=>Value::Null,
-        }).collect::<Vec<_>>() }))
+        }).collect::<Vec<_>>() });
+    if let Some(sheet) = &p.composed {
+        result["composed"] = composed::project(view, p, sheet, glyphs)?;
+    }
+    Ok(result)
 }
 
 fn review(view: &Snapshot) -> Result<Value> {

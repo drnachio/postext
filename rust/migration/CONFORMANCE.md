@@ -3757,3 +3757,15 @@ story, compares all pages to a fresh session and reads the old
 snapshot again. It checks explicit children on page axes, end
 alignment and fill in an elastic group and the position of a
 crossing and a constrained frame on the same spread.
+
+### Inspecting composed pages from the session adapters (#2450, #2474)
+
+The [session suite](session-diff.mjs) with `--idml-import --browser`
+now compares 71 sessions, 607 replies and 3,571,841 binary bytes
+per host. Node native, WASM, Python, Chromium and Web Worker agree.
+The new cases require a non-BMP attribute's source range, a shared
+frame address and fragment interval on opposite sides, a translated
+hit and selection, invalidation of both views after an edit, reading
+the updated owner via a single fragment and identifying a swatch.
+TypeScript also opens separate sessions over both binding types
+and follows the address from the second page. See the [API example](../crates/session/README.md#composed-sheets-and-views).
