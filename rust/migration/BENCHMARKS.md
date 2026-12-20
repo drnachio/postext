@@ -7864,3 +7864,30 @@ In the long 5,000-page run the caller keeps 19,685,376 bytes between
 requests. Peak live bytes increased by 1,602,534. Peak RSS fell from
 1,135,591,424 to 271,106,048 bytes. Treat these residency figures as a
 result for this process and allocator. See [SDK usage](../crates/engine/README.md#exporting-pdf-from-a-retained-revision).
+
+## Linked receiver exclusions after measurement (#2513)
+
+The [paired series](results/composed/receiver-wrap/threadwrap)
+replays all 108 cases before timing four of them. Run
+`python3 -B migration/composed/paired.py threadwrap migration/results/composed/receiver-wrap/threadwrap`
+from `rust` to summarize. For a new run give a fresh destination
+and the flags `--hosts`, `--before` and `--after` as above. The
+first two columns are end-to-end 1.x builds with the Rust kernel
+on Node 24. The Rust columns measure composition of an open book
+from the same inputs, before and after the change. Apple M4, host
+load 7.2 to 6.8, 101 samples after five warmups. p50/p95/p99 in ms.
+
+| Case | 1.x WASM | 1.x addon | Native before | Native after | Requests before → after | Cumulative bytes before → after |
+|---|---|---|---|---|---|---|
+| end-second | .7218/1.3113/1.7104 | .7313/1.3148/1.8864 | .3568/.4286/.4627 | .3760/.3856/.4026 | 1894 → 2059 | 439193 → 543463 |
+| end-three-both | .7335/.8818/2.1686 | .7221/.8860/2.2633 | .4794/.5359/.5653 | .5225/.5623/.5985 | 2902 → 3127 | 809815 → 879932 |
+| repeat-marks | 5.2345/6.4698/7.0060 | 5.1411/6.3726/6.4666 | .5356/.6018/.7005 | .5692/.6074/.6524 | 3094 → 3398 | 829600 → 986313 |
+| template-border | 2.0702/2.5851/3.2435 | 1.9734/2.8557/4.3706 | .4287/.4373/.4868 | .4725/.5075/.5408 | 2507 → 2717 | 727784 → 808758 |
+
+The extra measures cost 19–44 µs at p50 on this host. A masked
+handoff can restore a uniform paragraph, then wrap it again in the
+receiving band. It is worth measuring reuse of those two products
+separately. Keep the unmasked window of #2498. The earlier capture
+[after the change](results/composed/threadwrap-rust.ndjson) and the
+[original series](baseline/composed/threadwrap-rust.ndjson) remain
+available independently.

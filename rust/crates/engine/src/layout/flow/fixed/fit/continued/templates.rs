@@ -298,6 +298,7 @@ impl PageFit<'_> {
         let mut width = input.formats[head].measure;
         let mut style_slot = input.formats[head].style_slot;
         let linked = route.chain.len() > 1;
+        let mut masked = false;
         if linked
             && run.measured.is_none()
             && route
@@ -341,6 +342,15 @@ impl PageFit<'_> {
                 style_slot = format.style_slot;
                 run.unread = None;
                 width = format.measure;
+            }
+            if linked && !input.obstacles.is_empty() {
+                let band = input.band(k, self.layout.rects[k], format.scale);
+                let restore = (masked && same_width).then_some(format.measure);
+                masked = band.is_some();
+                if i > 0 && (masked || restore.is_some()) {
+                    trials.receive_band(story, run.start, restore, band, 0., job)?;
+                    run.unread = None;
+                }
             }
             if linked && send {
                 run.bottom = trials.mark(styles, format, &design.frames()[k], false, input.at + 2, None)?;

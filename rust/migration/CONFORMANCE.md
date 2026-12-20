@@ -5195,3 +5195,32 @@ punctuation and rejected fallback policies. The C11 example opened
 the two-page Lantern book with an empty PATH. Rust ran 23 protocol
 tests, and the Python package passed 49 tests. See [query usage](../crates/session/README.md#reading-or-editing-a-paragraph-initial)
 and [transport measurements](BENCHMARKS.md#reading-detached-initials-through-session-queries-2504-2450).
+
+## Receiving a story beside a pushing frame (#2513)
+
+The [linked exclusion fixtures](composed/threadwrap.mjs) now match
+108/108 across native composition and both 1.x hosts, up from 23/108.
+All 506 frames agree on the breaks of 2,215 lines, their positions,
+continuation names and source limits over 181 pages. The original
+run had 947 field differences. The [direct tests](../crates/engine/tests/exclusions.rs)
+also check the edge of the first four lines with both page directions,
+leaving an obstacle at equal width, reflow at unequal width, a new
+template, old snapshots and a cancelled edit. The unmasked linked
+proof still agrees for 327 stories, 1,429 pages and 11,562 lines.
+
+The 61-chapter comparison keeps 25 complete matches with only
+the primary face, 53 with the substituted families and 40 with the
+named registrations. With substitutions, field differences fall from
+179 to 110 and frames with matching breaks rise from 819 to 828 of
+846. With 132 named registrations they fall from 556 to 436 with
+no missing glyphs. The three threaded magazines explain these
+changes. The Spanish quotation still takes a different number of
+lines with the substitute font. Keep those discrepancies visible.
+
+An independent check against the obstacle rectangles found **42
+line intersections in 18 cases** even when the hosts agree. In
+`end-one-block` the receiver's first line and the quotation both
+start at (606, 52). This affects a paragraph continued from inside
+a child. [#2514](https://github.com/drnachio/postext/issues/2514)
+tracks that error and its separate acceptance criteria. The 108
+matches describe the recorded behavior before that repair.

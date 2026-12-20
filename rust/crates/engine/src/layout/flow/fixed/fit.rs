@@ -309,9 +309,11 @@ fn collect(
         // A named delivery transfers a whole suffix with a single
         // declared width. Keep that contract outside local continuations.
         let bounded = origin.is_none()
+            && input.obstacles.is_empty()
             && chain.iter().any(|&k| (width - input.formats[k].measure).abs() > 1e-8)
             && chain.last().is_some_and(|&k| design.frames()[k]["overflow"]["continueIn"] == "next-page");
         let mut measured = linked::Window::new(story, width, multi, bounded);
+        let mut masked_width = None::<f64>;
         'story: loop {
             job.cancel.check()?;
             let first = at;
@@ -344,7 +346,6 @@ fn collect(
                 measured.ensure(story, at, measure, slot, |items, from| {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(items, from, measure, job)
                 })?;
-                let window = measured.story(story);
                 let mut content = BoxContent { story: Some(s), linked_scale: search.scale(), ..BoxContent::default() };
                 let came = origin.filter(|_| leaf == arrived && p == 0);
                 if let Some(c) = came {
@@ -366,6 +367,18 @@ fn collect(
                     None
                 };
                 let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
+                if !input.obstacles.is_empty() {
+                    let band = input.band(k, rects[k], scale);
+                    let restore = masked_width.filter(|w| (*w - measure).abs() <= 1e-8);
+                    masked_width = band.is_some().then_some(measure);
+                    if (p > 0 || leaf != arrived || search.scale().is_some()) && (band.is_some() || restore.is_some()) {
+                        trials
+                            .as_deref_mut()
+                            .ok_or(Error::InvalidPosition)?
+                            .receive_band(story, at, restore, band, inset, job)?;
+                    }
+                }
+                let window = measured.story(story);
                 content.place(window, &mut at, format, capacity - inset, force, settings);
                 let mut bottom = None;
                 if next_page
@@ -443,6 +456,7 @@ fn collect(
                     prev = None;
                     // Rewind the whole chain. The preceding trial may
                     // have the same last width as the new opening frame.
+                    masked_width = None;
                     measured.rewind();
                     continue 'story;
                 }

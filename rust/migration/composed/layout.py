@@ -43,7 +43,7 @@ TIMED = {
     "initials": ("default", "lead", "linked-change"),
     "sinks": ("opening-126", "raised-211", "lead-420"),
     "symbols": ("he-auto", "he-explicit", "mixed-explicit"),
-    "threadwrap": ("end-second", "template-border", "repeat-marks", "end-three-both"),
+    "threadwrap": ("end-second", "end-three-both", "repeat-marks", "template-border"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }

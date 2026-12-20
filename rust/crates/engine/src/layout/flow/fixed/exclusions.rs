@@ -102,7 +102,7 @@ impl Rows {
     }
 }
 impl Band<'_> {
-    fn rows(&self, style: &ParagraphStyle, y: f64, cap: usize, first: bool) -> Rows {
+    fn rows(&self, style: &ParagraphStyle, y: f64, cap: usize) -> Rows {
         let mut rows = Rows::default();
         let leading = style.text.leading;
         if leading <= 0. {
@@ -132,7 +132,7 @@ impl Band<'_> {
                 let initial = rows.indents.is_empty();
                 rows.widths.resize(end + 1, w);
                 rows.indents.resize(end + 1, style.indent);
-                if first && initial {
+                if initial {
                     rows.indents[0] = style.first_indent;
                 }
             }
@@ -233,6 +233,30 @@ impl Trials<'_, '_> {
         Ok(())
     }
 
+    // The slot owns its exclusions. At equal widths the ordinary linked
+    // window can keep a sender's variable measures. Restore the original
+    // paragraphs before fitting around the new slot. Leave a child that
+    // opened inside a counted line range intact, including its vertical
+    // contribution to the first newly opened child.
+    pub(super) fn receive_band(
+        &mut self,
+        story: &mut [Item],
+        at: Cursor,
+        restore: Option<f64>,
+        band: Option<Band<'_>>,
+        top: f64,
+        job: &Job<'_>,
+    ) -> Result<()> {
+        if let Some(width) = restore {
+            let item = at.item + usize::from(at.line != 0);
+            self.reflow(story, Cursor { item, line: 0 }, width, job)?;
+        }
+        if let Some(band) = band {
+            self.wrap(&band, story, at, top, job)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn wrap(
         &mut self,
         band: &Band<'_>,
@@ -258,23 +282,20 @@ impl Trials<'_, '_> {
                 y += fit::spacing(after, item.style.before)
             }
             let cut = if i == at.item { at.line } else { 0 };
-            if let Content::Text { paragraph, generated: None, .. } = &mut item.content
+            if cut == 0
+                && let Content::Text { paragraph, generated: None, .. } = &mut item.content
                 && let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref()
             {
                 let cap = record.length.saturating_add(1).min(999_999);
-                let rows = band.rows(&item.style, y, cap, cut == 0);
+                let rows = band.rows(&item.style, y, cap);
                 if !rows.widths.is_empty() {
                     let m = rows.measures();
-                    if cut == 0 {
-                        *paragraph = record.reflow(self.worker, &item.style, &m)?;
-                    } else {
-                        super::trials::tail(self.worker, record, &item.style, paragraph, cut, &m)?;
-                    }
+                    *paragraph = record.reflow(self.worker, &item.style, &m)?;
                     // An RTL indent moves the logical leading edge. A mask at
                     // the physical left also moves the native line origin.
                     if item.style.rtl && !item.style.writing.vertical() {
                         use std::sync::Arc;
-                        for (l, w) in Arc::make_mut(&mut paragraph.lines)[cut..].iter_mut().zip(rows.widths) {
+                        for (l, w) in Arc::make_mut(&mut paragraph.lines).iter_mut().zip(rows.widths) {
                             if w < band.width {
                                 Arc::make_mut(l).offset += band.width - w;
                             }

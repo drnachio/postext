@@ -16,7 +16,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols")
+          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols", "threadwrap")
 REPAIRS = {
     "links": ("--corrected-cut", verify_corrected_cut),
     "initials": ("--corrected-initials", verify_corrected_initials),

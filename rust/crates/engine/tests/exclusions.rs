@@ -371,3 +371,85 @@ fn masked_vertical_lines_stack_in_the_declared_direction() {
         check(&v, TEXT);
     }
 }
+
+fn receivers(mask: usize, width: usize, route: bool, rtl: bool) -> (String, Document) {
+    let story = format!("At noon.  \nAll is well.\n\n{TEXT}\n\n{TEXT}");
+    let src = format!("::::page{{template=p}}\n:::frame{{slot=body}}\n{story}\n:::\n::::");
+    let mut tail = json!({"name":"tail","width":px(width),"height":px(1270),"placement":place(705,80)});
+    if route {
+        tail["overflow"] = json!({"continueIn":"template:more","mark":false});
+        tail["height"] = px(336);
+    }
+    let frames = json!([
+        {"name":"body","next":"tail","width":px(500),"height":px(84),"placement":place(72,80)},
+        tail,
+        {"name":"mask","width":px(134),"height":px(160),"placement":place(mask,80),"exclude":"push","layer":2}
+    ]);
+    let config = json!({
+        "page":{"width":px(1830),"height":px(1820)},
+        "layout":{"layoutType":"single","wrap":{"gap":px(6)}},
+        "direction":if rtl {"rtl"}else{"ltr"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),
+            "firstLineIndent":px(0),"textAlign":"left","snapToGrid":false,"hyphenation":{"enabled":false}},
+        "pageTemplates":[{"id":"p","area":"trim","frames":frames},
+            {"id":"more","area":"trim","frames":[
+                {"name":"tail","flow":true,"width":px(500),"height":px(1450),"placement":place(705,80)}
+            ]}]
+    });
+    let doc = Document::book("Rivers", "en", vec![Chapter::new("one.md", "", src.as_str())], config).unwrap();
+    (src, doc)
+}
+
+#[test]
+fn the_next_frame_uses_its_own_insets_even_at_the_same_measure() {
+    let e = engine();
+    for width in [500, 410] {
+        for route in [false, true] {
+            for rtl in [false, true] {
+                let (_, doc) = receivers(705, width, route, rtl);
+                let v = e.compose(&doc).unwrap();
+                assert_eq!(v.page_count(), if route { 2 } else { 1 });
+                assert_eq!(body(&v).lines[0].text(), "At noon.");
+                let page = v.page(0).unwrap();
+                let tail = &page.frame_content("tail").unwrap()[0];
+                assert_eq!(tail.first_line, 0);
+                assert!(tail.lines.len() >= 5);
+                for (i, l) in tail.lines.iter().enumerate() {
+                    let bounds = l.advance_bounds();
+                    if rtl {
+                        let edge = 1830. - 705. - if i < 4 { 140. } else { 0. };
+                        assert!(bounds.right() <= edge + 0.01, "{i} {bounds:?} {edge}");
+                    } else {
+                        assert_eq!(bounds.x, if i < 4 { 845. } else { 705. });
+                    }
+                }
+                check(&v, &format!("At noon. All is well. {TEXT} {TEXT}"));
+            }
+        }
+    }
+}
+
+#[test]
+fn leaving_a_mask_restores_the_next_paragraph_and_keeps_old_edits_queryable() {
+    let e = engine();
+    let (src, doc) = receivers(72, 500, false, false);
+    let mut session = e.session(doc).unwrap();
+    let old = session.compose().unwrap();
+    assert_eq!(body(&old).lines[0].bounds.x, 212.);
+    let tail = &old.page(0).unwrap().frame_content("tail").unwrap()[0];
+    assert_eq!(tail.lines[0].bounds.x, 705.);
+    assert_eq!(tail.lines[1].bounds.x, 705.);
+    let start = src.find("farmers").unwrap();
+    let edit = Edit::new(&old, 0, start..start + 7, "farmers from Lima");
+    let cancel = CancellationToken::new();
+    assert!(matches!(session.edit_with(edit.clone(), &cancel, |_| cancel.cancel()), Err(Error::Cancelled)));
+    assert_eq!(session.snapshot().unwrap().revision(), old.revision());
+    let after = session.edit(edit).unwrap().snapshot;
+    let fresh = e.compose(after.document()).unwrap();
+    assert!(after.pages().eq(fresh.pages()));
+    assert_eq!(after.diagnostics(), fresh.diagnostics());
+    let plain = format!("At noon. All is well. {TEXT} {TEXT}");
+    check(&after, &plain.replacen("farmers", "farmers from Lima", 1));
+    check(&old, &plain);
+}
