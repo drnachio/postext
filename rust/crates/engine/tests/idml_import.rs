@@ -75,3 +75,87 @@ fn hidden_content_path_text_and_preempted_planning() {
     token.cancel();
     assert_eq!(doc.plan_import_with(&review(), &token).err().unwrap().code, Code::Cancelled);
 }
+
+#[test]
+fn setup_keeps_edition_labels_variants_and_disambiguates_variable_names() {
+    use postext_engine::publication::idml::design::{Condition, ConditionSet, Variable};
+    use serde_json::json;
+    let mut doc = Document::default();
+    for (id, name, visible, value) in [("i", "Idioma: Inglés", false, "en"), ("e", "Idioma: Español", true, "es")] {
+        let label = Some(
+            [("postext:axis".into(), "language".into()), ("postext:value".into(), value.into())].into_iter().collect(),
+        );
+        doc.design.conditions.insert(id.into(), Condition { id: id.into(), name: name.into(), visible, label });
+    }
+    doc.design
+        .conditions
+        .insert("f".into(), Condition { id: "f".into(), name: "Índice 1".into(), ..Default::default() });
+    doc.design.conditions.insert(
+        "w".into(),
+        Condition {
+            id: "w".into(),
+            label: Some([("postext:when".into(), "x=y or q=z".into())].into_iter().collect()),
+            ..Default::default()
+        },
+    );
+    doc.design.condition_sets.push(ConditionSet {
+        id: "uk".into(),
+        name: "English".into(),
+        visibility: [("i".into(), true), ("e".into(), false), ("f".into(), true)].into_iter().collect(),
+    });
+    doc.design.active_condition_set = Some("uk".into());
+    for (id, title) in [("a", "Número"), ("b", "Numero"), ("c", "Número-2")] {
+        doc.design.text_variables.insert(
+            id.into(),
+            Variable { name: title.into(), kind: "CustomTextType".into(), contents: Some(id.into()) },
+        );
+    }
+    let mut setup = doc.plan_import(&Options::default()).unwrap().setup();
+    assert_eq!(setup.variable("b"), Some("numero-2"));
+    assert_eq!(setup.config["variables"], json!({"numero":"a","numero-2":"b","numero-2-2":"c"}));
+    let conditions = &setup.config["conditions"];
+    assert_eq!(
+        conditions["axes"]["language"],
+        json!({"label":"Idioma","values":["en","es"],"default":"es","labels":{"es":"Español","en":"Inglés"}})
+    );
+    assert_eq!(conditions["active"], "English");
+    assert_eq!(conditions["variants"]["English"], json!({"language":"en","indice-1":"shown"}));
+    assert_eq!(
+        setup.condition(&["i", "f", "e", "w", "i"].map(String::from)).unwrap(),
+        r#"indice-1=shown or language="en es" or (x=y or q=z)"#
+    );
+    assert_eq!(setup.condition(&["Condition/New".into()]).unwrap(), "new=shown");
+    assert!(setup.condition(&[]).is_none());
+    let visible = doc.plan_import(&Options { conditions: Conditions::Visible, ..Default::default() }).unwrap().setup();
+    assert!(!visible.config.contains_key("conditions"));
+    assert_eq!(visible.config["variables"], setup.config["variables"]);
+}
+
+#[test]
+fn setup_uses_the_body_master_and_preserves_the_page_policy() {
+    use postext_engine::publication::idml::design::Section;
+    let mut doc = fixture("reference");
+    let setup = doc.plan_import(&Options::default()).unwrap().setup();
+    assert!(setup.main_master.is_some());
+    let page = &setup.config["page"];
+    assert_eq!(page["width"]["value"].as_f64(), Some(170.));
+    assert_eq!(page["height"]["value"].as_f64(), Some(240.));
+    assert_eq!(page["pageNumbering"]["format"], "lower-roman");
+    assert_eq!(page["margins"]["mirror"], true);
+    assert_eq!(page["cutLines"]["enabled"], false);
+    assert_eq!(setup.config["layout"]["layoutType"], "double");
+    doc.resources.preferences.right_to_left = true;
+    doc.design.sections = vec![Section {
+        page_number_style: "Padded".into(),
+        include_prefix: true,
+        prefix: "A-".into(),
+        ..Default::default()
+    }];
+    doc.layout.spreads[0].pages[0].bounds.right += 100.;
+    let setup = doc.plan_import(&Options::default()).unwrap().setup();
+    assert_eq!(setup.config["page"]["binding"], "right");
+    assert_eq!(setup.config["page"]["pageNumbering"]["format"], "decimal");
+    for id in ["mixedPageSizes", "pageNumberStyle", "sectionPrefix"] {
+        assert!(setup.findings().iter().any(|f| f.id == id));
+    }
+}

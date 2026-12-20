@@ -1866,3 +1866,11 @@ Use `plan_import_with` to cancel an obsolete job. An explicit
 `Options::layout` overrides the choice inferred from story lengths,
 page coverage and frame positions. A plan includes findings known
 before asset resolution and placement.
+
+Call `plan.setup()` for the most common master, its body pages and the
+inferred edition settings. The page measures in `setup.config` carry
+explicit units. The original pages keep their coordinates in points.
+`setup.variable(id)` and `setup.condition(ids)` translate source
+identifiers to edition keys and expressions. A missing condition
+receives a local name for preview only. The inferred axes and variants
+reflect the original declarations.

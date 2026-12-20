@@ -15,6 +15,10 @@ MODES = {"auto": {}, "flow": {"layout": "flow"}, "pages": {"layout": "pages"},
                         pasteboard="include", nonPrinting="include", trackedChanges="reject", masterItems=True)}
 PLAN = {"unplacedStories", "continuedParagraphs", "textOnPath", "threadEdited"}
 
+SETUP = {"page", "layout", "variables", "conditions", "direction"}
+MEASURES = {"mixedPageSizes", "mixedMarginsComposed", "mixedMargins", "bleed", "slug",
+            "baselineGrid", "masterItemsOff", "verticalStoryInFlow"}
+
 
 def raw_asset(b):
     return {"length": len(b), "sha256": hashlib.sha256(b).hexdigest()}
@@ -72,6 +76,10 @@ def authored(folder, delivery):
 
 
 def fields(stage, record, *, plan_only=False):
+    if stage == "setup":
+        rows = record["findings"] if plan_only else record["report"]["findings"]
+        return dict(config={k: v for k, v in record["config"].items() if k in SETUP},
+                    findings=[f for f in rows if f["id"] in MEASURES])
     if stage == "plan":
         # Visibility totals also count artwork encountered later during placement.
         rows = record["findings"] if plan_only else record["report"]["findings"]
@@ -107,7 +115,7 @@ def main():
         key, value = json.loads(line)
         _, expected = records.pop(key)
         got = (fields(args.stage, value, plan_only=True)
-               if args.stage == "plan" and "error" not in value else value)
+               if args.stage in ("plan", "setup") and "error" not in value else value)
         problems = list(compare(fields(args.stage, expected), got, key))
         if problems:
             failures[key] = problems

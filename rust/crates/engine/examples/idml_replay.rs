@@ -41,6 +41,11 @@ mod driver {
         };
         let opt = policy(&req["policy"]);
         match stage {
+            "setup" => {
+                let plan = doc.plan_import(&opt)?;
+                let setup = plan.setup();
+                Ok(json!({"config": setup.config, "findings": setup.findings()}))
+            }
             "plan" => {
                 let plan = doc.plan_import(&opt)?;
                 Ok(json!({"layout": plan.layout, "reason": plan.reason, "findings": plan.findings()}))

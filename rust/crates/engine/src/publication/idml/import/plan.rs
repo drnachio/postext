@@ -51,6 +51,8 @@ pub struct Plan<'a> {
     pub layout: Layout,
     /// Explanation including the frame and page coverage for auto mode.
     pub reason: String,
+    pub(super) doc: &'a Document,
+    pub(super) options: Options,
     pub(super) items: ItemIndex<'a>,
     pub(super) order: ReadingOrder<'a>,
     pub(super) stories: Vec<Thread<'a>>,
@@ -234,6 +236,18 @@ impl Document {
         if layout == Layout::Flow {
             threads::rejoin(&order, &mut stories, &mut nested, &mut reporter, cancel)?;
         }
-        Ok(Plan { items, order, stories, main, aliases, nested, reporter, layout, reason })
+        Ok(Plan {
+            doc: self,
+            options: opt.clone(),
+            items,
+            order,
+            stories,
+            main,
+            aliases,
+            nested,
+            reporter,
+            layout,
+            reason,
+        })
     }
 }

@@ -1,8 +1,10 @@
 //! Conversion of an immutable Adobe authoring model into an editable
 //! publication. Inspect [Plan] before deciding whether to preserve the
 //! page designs or to reflow the stories.
+mod editions;
 mod plan;
 mod report;
+mod setup;
 mod threads;
 use super::{
     CancellationToken, Document, Result, checkpoint,
@@ -13,6 +15,8 @@ pub use plan::{Plan, Thread};
 use report::Reporter;
 pub use report::{Finding, Severity};
 use serde::Serialize;
+use serde_json::{Map, Value, json};
+pub use setup::Setup;
 
 /// Requested or selected strategy for the converted book.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]

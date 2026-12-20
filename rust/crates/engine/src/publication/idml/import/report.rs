@@ -29,7 +29,7 @@ pub struct Finding {
     pub examples: Vec<String>,
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 pub(super) struct Reporter {
     pub by_id: IndexMap<String, Finding>,
 }

@@ -2921,3 +2921,12 @@ continuations and edited thread markers. Visibility counts can increase
 when the converter places artwork. Check those in the complete report
 and cover text visibility separately in `idml_import`. These checks do
 not establish full book conversion or equivalence of final page breaks.
+
+Run the same command with `"$traces/setup" --stage setup` for all
+page, layout, direction, conditions and variables fields. These match
+in 168 cases, including unequal columns, mixed margins, mirrored pages,
+localized variants and custom text. The setup gate also checks page
+size and margin findings, bleed, slug, grid, master policy and vertical
+flow. Additional Rust tests cover colliding keys, unknown conditions,
+mixed Boolean expressions, unsupported numbering and a section prefix.
+The final report will include later changes of numbering as well.
