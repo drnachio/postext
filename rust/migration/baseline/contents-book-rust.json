@@ -1,0 +1,144 @@
+{
+  "engine": "rust",
+  "unit": "ms",
+  "n": 101,
+  "warmup": 5,
+  "results": [
+    {
+      "profile": "ua1",
+      "pages": 4,
+      "links": [
+        [
+          0,
+          "The first trip",
+          2
+        ],
+        [
+          0,
+          "The southern path",
+          2
+        ],
+        [
+          0,
+          "A long journey through the hills above the town and the valley",
+          3
+        ],
+        [
+          0,
+          "A bridge",
+          3
+        ],
+        [
+          1,
+          "The first trip",
+          2
+        ],
+        [
+          1,
+          "A long journey through the hills above the town and the valley",
+          3
+        ]
+      ],
+      "data": [
+        {
+          "name": "book.html",
+          "bytes": 93028,
+          "crc32": 945066310,
+          "p50": 0.432042,
+          "p95": 0.817458,
+          "p99": 0.9045000000000001,
+          "allocations": 457,
+          "allocatedBytes": 1029047
+        },
+        {
+          "name": "flow.html",
+          "bytes": 3277,
+          "crc32": 2461799866,
+          "p50": 0.009167,
+          "p95": 0.009290999999999999,
+          "p99": 0.009292,
+          "allocations": 113,
+          "allocatedBytes": 20712
+        },
+        {
+          "name": "flow.epub",
+          "bytes": 3628,
+          "crc32": 1779206272,
+          "p50": 0.085166,
+          "p95": 0.087,
+          "p99": 0.122042,
+          "allocations": 393,
+          "allocatedBytes": 505411
+        },
+        {
+          "name": "fixed.epub",
+          "bytes": 38757,
+          "crc32": 3686187612,
+          "p50": 2.512333,
+          "p95": 2.638459,
+          "p99": 2.8105,
+          "allocations": 1223,
+          "allocatedBytes": 2020100
+        },
+        {
+          "name": "book.pdf",
+          "bytes": 18929,
+          "crc32": 1185557131,
+          "p50": 0.301,
+          "p95": 0.316166,
+          "p99": 0.33120900000000003,
+          "allocations": 976,
+          "allocatedBytes": 3152078
+        }
+      ]
+    },
+    {
+      "profile": "ua2",
+      "pages": 4,
+      "links": [
+        [
+          0,
+          "The first trip",
+          2
+        ],
+        [
+          0,
+          "The southern path",
+          2
+        ],
+        [
+          0,
+          "A long journey through the hills above the town and the valley",
+          3
+        ],
+        [
+          0,
+          "A bridge",
+          3
+        ],
+        [
+          1,
+          "The first trip",
+          2
+        ],
+        [
+          1,
+          "A long journey through the hills above the town and the valley",
+          3
+        ]
+      ],
+      "data": [
+        {
+          "name": "book.pdf",
+          "bytes": 18491,
+          "crc32": 3305075461,
+          "p50": 0.311375,
+          "p95": 0.323667,
+          "p99": 0.45070899999999997,
+          "allocations": 986,
+          "allocatedBytes": 3150252
+        }
+      ]
+    }
+  ]
+}

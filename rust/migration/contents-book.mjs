@@ -1,0 +1,55 @@
+// Compare publication from an identical, retained contents example.
+// All family aliases use the very same face on both sides.
+import assert from 'node:assert/strict';
+import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { renderToEpub } from '../../packages/postext-epub/dist/index.js';
+const require = createRequire(new URL('../../packages/postext-cli/package.json', import.meta.url));
+const load = name => import(pathToFileURL(require.resolve(name)).href);
+const p = await load('postext');
+const shaping = await load('postext/shaping');
+const pdf=await load('postext-pdf');
+assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
+await shaping.measureWithFontFiles({});
+const face=new Uint8Array(readFileSync(new URL('../../apps/web/public/fonts/Lora-Regular.ttf',import.meta.url)));
+for(const family of ['Lora','EB Garamond','Open Sans']){
+  for(const weight of [400,600,700])for(const style of ['normal','italic'])
+    shaping.noteMeasuredFace(family,weight,style,face);
+}
+const v=JSON.parse(readFileSync(new URL('contents-book.json',import.meta.url),'utf8'));
+const {title,identifier,language,markdown}=v;
+const date=new Date(v.date),metadata={title,identifier,language,modified:date};
+const results=[];
+const out=process.argv[2];
+mkdirSync(out);
+for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],['ua2',['pdfa-4','pdfua-2']]]){
+  const config={...v.config,pdfGeneration:{conformance}};
+  const doc=p.buildDocument({markdown,metadata:{title,identifier}},config);
+  const links=doc.blocks.filter(b=>b.tocEntry).map(b=>[b.pageIndex,b.lines.map(l=>l.text).join(' '),b.tocEntry.pageIndex]);
+  const data=[];
+  for(const [name,run] of [
+    ['book.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:()=>undefined})],
+    ['flow.epub',()=>renderToEpub([doc],{metadata,layout:'reflowable'})],
+    ['fixed.epub',()=>renderToEpub([doc],{metadata,layout:'fixed'})],
+    ['book.pdf',()=>pdf.renderToPdf(doc,{fontProvider:async()=>face.slice(),date})],
+  ]){
+    if(profile==='ua2'&&name!=='book.pdf')continue;
+    let first;
+    const ms=[];
+    for(let i=-5;i<101;++i){
+      const t=performance.now();
+      const bytes=await run();
+      const elapsed=performance.now()-t;
+      if(i>=0)ms.push(elapsed);
+      const b=Buffer.from(bytes);
+      if(!first){first=b;writeFileSync(join(out,profile+'-'+name),b,{flag:'wx'})}
+      assert(first.equals(b),'non-deterministic '+name);
+    }
+    ms.sort((a,b)=>a-b);
+    data.push({name,bytes:first.length,p50:ms[50],p95:ms[95],p99:ms[99]});
+  }
+  results.push({profile,pages:doc.pages.length,links,data});
+}
+console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n:101,warmup:5,unit:'ms',results},null,2));

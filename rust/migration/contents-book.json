@@ -1,0 +1,135 @@
+{
+  "title": "The river at dusk",
+  "language": "en",
+  "identifier": "urn:uuid:3b9b8a2c-7f5e-4d43-9a3e-6a1f1f0c2b11",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 280,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 410,
+        "unit": "pt"
+      },
+      "margins": {
+        "top": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 22,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en-us",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "fontFamily": "Lora",
+      "levels": [
+        {
+          "level": 1,
+          "breakBefore": {
+            "enabled": false
+          }
+        },
+        {
+          "level": 2
+        }
+      ]
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left"
+    },
+    "toc": {
+      "levels": [
+        {
+          "level": 1,
+          "fontSize": {
+            "value": 12,
+            "unit": "pt"
+          },
+          "lineHeight": {
+            "value": 19,
+            "unit": "pt"
+          },
+          "numberWidth": {
+            "value": 24,
+            "unit": "pt"
+          },
+          "numberGap": {
+            "value": 6,
+            "unit": "pt"
+          }
+        },
+        {
+          "level": 2,
+          "fontSize": {
+            "value": 10,
+            "unit": "pt"
+          },
+          "indent": {
+            "value": 30,
+            "unit": "pt"
+          },
+          "lineHeight": {
+            "value": 16,
+            "unit": "pt"
+          }
+        }
+      ],
+      "subtitle": {
+        "enabled": true,
+        "fontSize": {
+          "value": 10,
+          "unit": "pt"
+        },
+        "indent": {
+          "value": 6,
+          "unit": "pt"
+        }
+      }
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  },
+  "markdown": ":::toc{levels=\"1-2\"}\n\n:::pagebreak\n\n:::toc{levels=\"1\"}\n\n:::pagebreak\n\n# The *first* trip {author=\"Rose Hill\"}\n\nThere were two routes to the source of the river.\n\n## The southern path\n\nBeyond the village.\n\n:::pagebreak\n\n# A long journey through the hills above the town and the valley\n\nThe evening train.\n\n## A bridge\n\nThe last stop."
+}

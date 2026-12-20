@@ -6639,3 +6639,47 @@ first Rust program combined a whole list in one paragraph and used
 the first frame's measure in subsequent frames. The new contents
 cases allocate fewer bytes across more requests. Neither implies
 bounded work for a long alternating chain or a changed book outline.
+
+## Two contents lists before publication links (#2494)
+
+Use the [same chapter](contents-book.json) and Lora bytes in
+each program. From `rust` run the following with a new temporary
+directory. The example creates the output directory itself. A
+JavaScript installation is needed for the two historical hosts.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/contents-book.mjs \
+    "$out/$host" > "$out/$host.json"
+done
+diff -r "$out/wasm" "$out/native"
+cargo build --locked --release -p postext-engine --no-default-features \
+  --features pdf --example contents_publication
+PATH='' target/release/examples/contents_publication "$out/rust" > "$out/rust.json"
+```
+
+These are completed exports from a retained four-page book. All
+106 calls in a process must reproduce the same bytes. Discard
+five warmups. The [WASM](baseline/contents-book-wasm.json) and
+[addon](baseline/contents-book-native.json) samples were recorded
+while the Rust release example compiled on the M4. The resulting
+files match byte for byte between the two 1.x hosts. Both include
+six row links in their EPUB and PDF files. The [Rust sample](baseline/contents-book-rust.json)
+at `954c33f06` emits none, although the six source and target
+page pairs in memory agree. Two entries in the second list
+reuse IDs in the first. The fixed reading layer misorders the
+first four rows. Compare ms p50/p95/p99 per export below.
+The native fixed reader embeds positioned vector artwork. Its
+larger compressed payload and the HTML output differ in scope
+from those of the original host.
+
+| Format | WASM | Node addon | Rust | Rust requests / bytes |
+|---|---|---|---|---|
+| HTML book | 0.2115/0.7508/1.3792 | 0.2325/0.3578/0.9468 | 0.4320/0.8175/0.9045 | 457 / 1029047 |
+| HTML reflow | — | — | 0.0092/0.0093/0.0093 | 113 / 20712 |
+| EPUB reflow | 0.7510/1.0680/1.1601 | 0.7239/1.0278/1.2225 | 0.0852/0.0870/0.1220 | 393 / 505411 |
+| EPUB fixed | 1.1227/1.3790/1.5315 | 1.0927/1.2901/1.3783 | 2.5123/2.6385/2.8105 | 1223 / 2020100 |
+| A-2u and UA-1 | 8.7343/10.4513/12.9948 | 8.7093/10.6110/11.8317 | 0.3010/0.3162/0.3312 | 976 / 3152078 |
+| A-4 and UA-2 | 8.5313/9.4510/9.8387 | 8.6184/9.7796/10.4375 | 0.3114/0.3237/0.4507 | 986 / 3150252 |

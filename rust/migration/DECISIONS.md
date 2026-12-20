@@ -2758,3 +2758,29 @@ Measure routing separately from the sign of a transform. Compare
 positions, text, baselines, source intervals, reading order and
 actual glyph identities. A matching box for an unsupported code
 point says nothing about a typeface's coverage.
+
+## 117 · Link the retained contents, including repeated lists
+
+**Accepted for #2494 and #2448.** An item number is local to a
+generated list. Use the source block and list kind with that
+number to distinguish two directives and a bibliography. Retain
+the public keys of existing citations. A continuation has the
+same identity as its first fragment. The exported label and link
+target both come from the converged view. A reading excerpt must
+only link to destinations it includes.
+
+Group rows in logical order and preserve physical pagination.
+For tagged PDF, use the existing TOC, TOCI, Lbl and Reference
+roles. Associate the text and the link annotation with the same
+Link. Keep one hit area per placed fragment, including its
+subtitle and folio. A split or rotated row needs a separate
+physical area at each placement. Use the file's structure
+destinations and target references in the PDF 2.0 path. Keep
+the print profile's exclusion of interactive annotations.
+
+Check the exported files independently. Count page and structure
+targets, duplicate HTML and EPUB IDs, reading order, visible text
+and links. Compare at least one pair of repeated destinations
+with two different heading levels on the same page. A validator
+can accept a document with every link missing. Keep its result
+separate from the six expected navigations in the control.

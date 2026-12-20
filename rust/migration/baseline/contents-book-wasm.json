@@ -1,0 +1,121 @@
+{
+  "version": "1.149.1",
+  "engine": "wasm",
+  "node": "v24.22.1",
+  "n": 101,
+  "warmup": 5,
+  "unit": "ms",
+  "results": [
+    {
+      "profile": "ua1",
+      "pages": 4,
+      "links": [
+        [
+          0,
+          "The first trip 3 Rose Hill",
+          2
+        ],
+        [
+          0,
+          "The southern path 3",
+          2
+        ],
+        [
+          0,
+          "A long journey through the hills above the town and the valley 4",
+          3
+        ],
+        [
+          0,
+          "A bridge 4",
+          3
+        ],
+        [
+          1,
+          "The first trip 3 Rose Hill",
+          2
+        ],
+        [
+          1,
+          "A long journey through the hills above the town and the valley 4",
+          3
+        ]
+      ],
+      "data": [
+        {
+          "name": "book.html",
+          "bytes": 25082,
+          "p50": 0.21154200000000856,
+          "p95": 0.7507500000000391,
+          "p99": 1.379209000000003
+        },
+        {
+          "name": "flow.epub",
+          "bytes": 6119,
+          "p50": 0.751041999999984,
+          "p95": 1.0680000000000405,
+          "p99": 1.1600840000000403
+        },
+        {
+          "name": "fixed.epub",
+          "bytes": 8311,
+          "p50": 1.1227080000001024,
+          "p95": 1.379000000000019,
+          "p99": 1.5314579999999864
+        },
+        {
+          "name": "book.pdf",
+          "bytes": 16591,
+          "p50": 8.73433399999999,
+          "p95": 10.45129099999997,
+          "p99": 12.994832999999971
+        }
+      ]
+    },
+    {
+      "profile": "ua2",
+      "pages": 4,
+      "links": [
+        [
+          0,
+          "The first trip 3 Rose Hill",
+          2
+        ],
+        [
+          0,
+          "The southern path 3",
+          2
+        ],
+        [
+          0,
+          "A long journey through the hills above the town and the valley 4",
+          3
+        ],
+        [
+          0,
+          "A bridge 4",
+          3
+        ],
+        [
+          1,
+          "The first trip 3 Rose Hill",
+          2
+        ],
+        [
+          1,
+          "A long journey through the hills above the town and the valley 4",
+          3
+        ]
+      ],
+      "data": [
+        {
+          "name": "book.pdf",
+          "bytes": 15824,
+          "p50": 8.531291999999667,
+          "p95": 9.4509579999999,
+          "p99": 9.83870799999977
+        }
+      ]
+    }
+  ]
+}
