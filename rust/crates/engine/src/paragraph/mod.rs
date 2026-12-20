@@ -6,6 +6,7 @@ mod chip;
 mod swatch;
 pub use chip::{Chip, InlineBoxKind};
 mod cjk;
+mod direction;
 mod equation;
 pub use equation::{Equation, EquationGlyph};
 pub(crate) mod faces;
@@ -89,6 +90,7 @@ pub struct Composer {
     languages: Languages,
     rich: RichParagraphMeasurer,
     cjk: postext_measure::CjkComposer,
+    direction: direction::Cache,
     ink: Ink,
     input: Input,
 }
@@ -104,6 +106,7 @@ impl Composer {
             languages,
             rich: RichParagraphMeasurer::new(),
             cjk: postext_measure::CjkComposer::new(),
+            direction: Default::default(),
             ink: Ink::default(),
             input: Input::default(),
         }
@@ -127,6 +130,7 @@ impl Composer {
         self.input = Input::default();
         self.rich = RichParagraphMeasurer::new();
         self.cjk = postext_measure::CjkComposer::new();
+        self.direction = Default::default();
     }
     /// Set a plain, in-memory paragraph without parsing Markdown.
     pub fn plain(&mut self, text: &str, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
@@ -279,7 +283,15 @@ impl Composer {
             }
             let result = if style.writing.vertical() || cjk::applies(raw, style) {
                 if self.input.equations.is_empty() {
-                    cjk::set(&mut self.worker, &mut self.cjk, &mut self.ink, &ctx, &widths, &mut lines)?
+                    cjk::set(
+                        &mut self.worker,
+                        &mut self.cjk,
+                        &mut self.direction,
+                        &mut self.ink,
+                        &ctx,
+                        &widths,
+                        &mut lines,
+                    )?
                 } else {
                     None
                 }

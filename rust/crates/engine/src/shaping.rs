@@ -182,6 +182,30 @@ impl Typesetter {
         options: &ShapeOptions,
         result: &mut Vec<ShapedGlyph>,
     ) -> Result<()> {
+        self.shape_with_clusters(font, text, options, BufferClusterLevel::MonotoneCharacters, result)
+    }
+
+    /// Shape with the cluster policy used by composed text. A base and
+    /// its combining marks share a UTF-16 cluster. For raw per-character
+    /// clusters use [Self::shape_into].
+    pub fn shape_graphemes_into(
+        &mut self,
+        font: FontId,
+        text: &str,
+        options: &ShapeOptions,
+        result: &mut Vec<ShapedGlyph>,
+    ) -> Result<()> {
+        self.shape_with_clusters(font, text, options, BufferClusterLevel::MonotoneGraphemes, result)
+    }
+
+    fn shape_with_clusters(
+        &mut self,
+        font: FontId,
+        text: &str,
+        options: &ShapeOptions,
+        clusters: BufferClusterLevel,
+        result: &mut Vec<ShapedGlyph>,
+    ) -> Result<()> {
         if text.len() > u32::MAX as usize {
             return Err(Error::Limit("run length"));
         }
@@ -206,7 +230,7 @@ impl Typesetter {
             script,
             lang,
             feature,
-            BufferClusterLevel::MonotoneCharacters,
+            clusters,
             BufferFlags::empty(),
             false,
             &mut self.output,

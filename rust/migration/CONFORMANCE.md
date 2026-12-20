@@ -4131,3 +4131,66 @@ reverse when Japanese follows on the same line. That run loses its
 odd embedding level on the CJK path. Track this independently in
 [#2485](https://github.com/drnachio/postext/issues/2485). A matching
 protocol response or character map alone cannot verify reading order.
+
+### Mixed CJK and RTL lines
+
+[ADR 102](DECISIONS.md#102--apply-bidi-levels-after-selecting-cjk-line-boundaries)
+now has a [direct replay](composed/directions.py). Run the following
+from the repository root. The first command must still report the 25
+original failures and return 1. Both hosts are pinned independently.
+
+```sh
+python3 -B rust/migration/composed/directions.py rust/migration/baseline/composed/directions-before.ndjson
+python3 -B rust/migration/composed/directions.py rust/migration/results/composed/directions.ndjson
+```
+
+33/33 cases now agree on levels, visual cluster order and the 46
+selected script words' glyph IDs, clusters and advances. The inputs
+contain 587 UTF-16 units, of which 581 occur on the composed lines.
+All 41 line texts, ranges and widths are unchanged. The run observations changed in 25 cases. The direction
+oracles use BMP text. Separate Rust tests include a supplementary
+character, mixed selection and hit testing, weak digits, combining
+marks, an edit and both vertical axes. The two 22-document layout and
+interaction replays remain exact. The 82 source and 92 story controls
+and both series of 100 to 5,000 linked pages retain their projections.
+
+The 61-document layout comparisons retain the same 25 primary, 39
+aliased and 30 named matches. The named comparison still has 1,831
+differences and zero missing glyphs. To diagnose changes below the line
+level we also compared the run order, font ordinals, embedding levels,
+glyph IDs and cluster bounds of placed text with `d4a6ef9ee`. Three
+documents changed. Positions here use zero-based page and block numbers.
+
+* In `idml-cjk-rtl-0` on page 1, block 21, the two words of the
+  Arabic quotation and their space change from level 0 to 1. The
+  second word now draws first. It uses seven glyphs of family 22
+  instead of five. The other word also gains contextual forms.
+* In the Arabic children's book, 76 runs keep the same glyph IDs
+  but join marks to the base cluster. The Arabic atlas has another
+  40 such runs. For example, the mark in `واحدًا` and the preceding
+  letter now share the UTF-16 interval [74, 76) within the line.
+* Page 3, block 30 of the same atlas no longer draws glyph 3 from
+  face 88 for U+200F. The visible parenthesis keeps glyph 1415.
+
+The five-host session comparison now exercises 106 sessions, 861
+replies and 3,615,719 identical binary bytes per host. The edited
+sample's content stream includes the logical Arabic word in
+`/ActualText`. Its PDF/A-2u and PDF/UA-1 checks pass. All 55 original
+PDF controls pass the structural comparison and veraPDF again.
+
+Add `--mixed-pdf "$out/edited.pdf"` to the session comparison using
+a new output name. Then run the independent reader check with
+PyMuPDF and Poppler installed on the test machine.
+
+```sh
+python3 -B rust/migration/composed/directions-pdf.py "$out/edited.pdf"
+```
+
+The reader check **still returns 1**. Compare the [original](baseline/composed/directions-reader-before.json)
+and [new observations](results/composed/directions-reader.json).
+MuPDF 1.27.2.3 now recovers the logical word when ignoring replacement
+text. Default extraction and both Poppler 26.10.0 modes still return
+the code points in visual order. Keep the logical string in the PDF.
+Reader and assistive-technology checks remain open in
+[#2417](https://github.com/drnachio/postext/issues/2417) and
+[#2454](https://github.com/drnachio/postext/issues/2454).

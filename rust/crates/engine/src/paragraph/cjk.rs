@@ -72,6 +72,7 @@ fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkD
 pub(super) fn set(
     worker: &mut Typesetter,
     cjk: &mut CjkComposer,
+    direction: &mut super::direction::Cache,
     ink: &mut Ink,
     ctx: &Context<'_>,
     widths: &Widths<'_>,
@@ -188,6 +189,7 @@ pub(super) fn set(
     if count == CJK_EMPTY_SENTINEL {
         return Ok(Some(false));
     }
+    let mut levels = direction.prepare(ctx);
     let out = &cjk.out;
     let mut pieces = vec![];
     let mut at = 0;
@@ -234,6 +236,9 @@ pub(super) fn set(
         }
         if pieces.is_empty() {
             continue;
+        }
+        if let Some(directions) = &mut levels {
+            directions.apply(worker, ink, ctx, &mut pieces)?;
         }
         let mut line = ink.line(
             worker,

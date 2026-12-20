@@ -35,7 +35,9 @@ fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Con
         let font = input.spans.get(slot).map_or(0, |s| s.font_slot as usize);
         let space = is_breaking_space_u16(input.units[a]);
         let level = levels[a];
-        let rotation = u8::from(ctx.style.writing.vertical() && g.is_ascii() && !space);
+        // Sideways Arabic and Hebrew keep their joining forms when a
+        // supplementary scalar sends this line to the general solver.
+        let rotation = u8::from(ctx.style.writing.vertical() && (g.is_ascii() || level & 1 != 0) && !space);
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b) {

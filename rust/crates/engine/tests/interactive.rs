@@ -209,3 +209,95 @@ fn glued_punctuation_and_adjacent_urls_keep_their_own_click_area_and_text() {
     let stop = l.line.glyphs.iter().find(|g| g.cluster as usize == idx).unwrap();
     assert_eq!(stop.source_end, stop.source_start + 1);
 }
+
+#[test]
+fn cjk_and_rtl_share_glyph_clusters_but_have_independent_caret_directions() {
+    let arabic = "السَّلَام";
+    let source = format!("ABC {arabic} 本。 end");
+    let start = source.find(arabic).unwrap();
+    let end = start + arabic.len();
+    let selection = Selection::new(pos(start), pos(end));
+    for (mode, inline) in [("horizontal-tb", Motion::Left), ("vertical-rl", Motion::Up), ("vertical-lr", Motion::Up)] {
+        let doc = view(
+            &source,
+            "en",
+            json!({"layout":{"layoutType":"single","writingMode":mode},"bodyText":{"textAlign":"left","hyphenation":{"enabled":false}}}),
+        );
+        let vertical = mode != "horizontal-tb";
+        let first = doc.caret(pos(start), Affinity::Downstream).unwrap();
+        assert_eq!(first.writing.vertical(), vertical);
+        let line = &doc.line(first.line).unwrap().line;
+        let run = line.runs.iter().find(|r| &line.text[r.text.clone()] == arabic).unwrap();
+        assert!(run.rtl() && first.rtl);
+        assert_eq!(run.rotation, u8::from(vertical));
+        let glyphs = line.run_glyphs(run).unwrap();
+        assert!(glyphs.windows(2).all(|pair| pair[0].cluster >= pair[1].cluster));
+        assert_eq!(glyphs.iter().filter(|g| g.source() == (6..9)).count(), 3);
+        assert_eq!(line.missing_glyphs(), 0);
+        let mut current = first;
+        let axis = |p: Point| if vertical { p.y } else { p.x };
+        for (byte, _) in arabic.grapheme_indices(true).skip(1) {
+            let next = doc.move_caret(current, inline).unwrap().caret;
+            assert_eq!(next.position(), pos(start + byte), "{mode} {byte}");
+            assert!(next.rtl && axis(next.center()) < axis(current.center()));
+            assert_eq!(doc.move_caret(current, Motion::Next).unwrap().caret.position(), next.position());
+            assert_eq!(doc.caret_at(0, next.center()).unwrap().position(), next.position());
+            current = next;
+        }
+        let last = doc.caret(pos(end), Affinity::Upstream).unwrap();
+        let delta = axis(first.center()) - axis(last.center());
+        assert!((delta - run.advance).abs() < 1e-6);
+        assert_eq!(doc.selected_source(selection, "").unwrap(), arabic);
+        let areas = doc.highlights(&[selection]).unwrap();
+        assert_eq!(areas.len(), 1);
+        assert!(areas[0].rtl);
+        let highlight = areas[0].bounds;
+        let extent = if vertical { highlight.height } else { highlight.width };
+        assert!((extent - delta).abs() < 1e-6);
+        assert_eq!(areas[0].source.bytes(), start..end);
+    }
+}
+
+#[test]
+fn changing_the_following_script_preserves_arabic_shaping_across_revisions() {
+    let source = "ABC السلام one end";
+    let engine = engine();
+    let mut session = engine.session(Document::markdown(source)).unwrap();
+    let mut snapshot = session.compose().unwrap();
+    let read = |view: &Snapshot| {
+        let first = view.page(0).unwrap().lines().next().unwrap().1;
+        let run = first.line.runs.iter().find(|r| &first.text()[r.text.clone()] == "السلام").unwrap();
+        assert!(run.rtl());
+        first.line.run_glyphs(run).unwrap().iter().map(|g| (g.id, g.cluster, g.source())).collect::<Vec<_>>()
+    };
+    let expected = read(&snapshot);
+    let at = source.find("one").unwrap();
+    let mut length = 3;
+    for word in ["本。", "あいう。", "one"] {
+        let next = session.edit(Edit::new(&snapshot, 0, at..at + length, word)).unwrap();
+        assert!(!next.damage.is_empty());
+        assert_eq!(read(&next.snapshot), expected);
+        assert_eq!(read(&snapshot), expected);
+        let fresh = engine.compose(session.document()).unwrap();
+        assert_eq!(fresh.page(0), next.snapshot.page(0));
+        snapshot = next.snapshot;
+        length = word.len();
+    }
+}
+
+#[test]
+fn isolate_controls_survive_in_source_but_own_no_ink_or_glyph() {
+    let s = "本 \u{2067}السلام 12\u{2069} あ";
+    let view = view(s, "en", json!({}));
+    let (_, line) = view.page(0).unwrap().lines().next().unwrap();
+    assert_eq!(line.text(), s);
+    assert_eq!(line.line.invisible.len(), 2);
+    for (at, c) in s.char_indices().filter(|(_, c)| matches!(c, '\u{2067}' | '\u{2069}')) {
+        let unit = s[..at].encode_utf16().count();
+        assert!(line.line.invisible.contains(&(unit..unit + 1)));
+        assert!(line.line.glyphs.iter().all(|g| !g.source().contains(&unit)));
+        let selection = Selection::new(pos(at), pos(at + c.len_utf8()));
+        assert_eq!(view.selected_source(selection, "").unwrap(), c.to_string());
+        assert!(view.highlights(&[selection]).unwrap().is_empty());
+    }
+}

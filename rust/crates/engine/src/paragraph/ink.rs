@@ -152,9 +152,14 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
     }
     let mut unit = 0;
     for (i, g) in text.grapheme_indices(true) {
+        if g.chars().all(super::direction::control) {
+            unit += g.encode_utf16().count();
+            continue;
+        }
         let font = faces.choose(worker, slot, g);
         let tag = script(g);
         if let Some(last) = result.last_mut()
+            && last.text.end == i
             && last.font == font
             && (tag == 0 || last.script == 0 || last.script == tag)
         {
@@ -197,7 +202,7 @@ impl Ink {
             features: ctx.style.text.features.to_vec(),
             script: (part.script != 0).then(|| part.script.to_be_bytes()),
         };
-        worker.shape_into(part.font, s, &options, &mut self.scratch)?;
+        worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
         let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);
         if self.count >= 32_768 {
             self.words.clear();
@@ -235,7 +240,8 @@ impl Ink {
             }
         }
         if ctx.style.text.tracking != 0.0 && !joining_script_in(raw) {
-            total += text.graphemes(true).count() as f64 * ctx.style.text.tracking;
+            total += text.graphemes(true).filter(|s| !s.chars().all(super::direction::control)).count() as f64
+                * ctx.style.text.tracking;
         }
         if piece.space {
             total += ctx.style.text.word_spacing

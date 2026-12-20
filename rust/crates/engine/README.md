@@ -189,6 +189,15 @@ returned by `shape` use the face's design units, clusters use UTF-16.
 `FontFace::open` exposes the same variation coordinates to outline consumers.
 No face is installed or discovered implicitly.
 
+Use `Typesetter::shape_graphemes_into` for the cluster policy of composed
+text. A letter and its combining marks share a cluster. The lower-level
+`shape_into` retains character clusters. The paragraph composer resolves
+embedding levels against the logical UTF-16 text, then orders runs within
+each line. This includes mixed CJK lines and sideways RTL text in both
+vertical modes. Directional marks stay in the source without generating
+ink. Use the run's level and the glyphs' cluster ranges for editing.
+An offset in the source need not own a separate glyph.
+
 For a paragraph, the engine tries the primary family, named fallbacks
 in `TextStyle::fallback`, then other registered families in registration
 order. It prefers the requested slant and closest weight. A

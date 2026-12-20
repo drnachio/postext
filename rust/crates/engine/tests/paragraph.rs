@@ -428,3 +428,65 @@ fn a_rtl_color_sample_places_the_gap_on_the_physical_left() {
     assert_eq!((c.left, c.right), (5., 0.));
     assert!((r.ink.unwrap().x - r.start - 5.).abs() < 1e-8);
 }
+
+#[test]
+fn fallback_to_the_general_solver_preserves_sideways_rtl_shaping() {
+    let mut c = composer();
+    c.typesetter()
+        .register_font(
+            "Books",
+            &include_bytes!(
+                "../../../../packages/postext-pdf/src/__tests__/fixtures/color/noto-emoji-colrv1-subset.ttf"
+            )[..],
+        )
+        .unwrap();
+    let mut p = (*Styles::resolve(&json!({}), "en").unwrap().body).clone();
+    let arabic = "السلام";
+    let shaped = |c: &mut Composer, text: &str, style: &postext_engine::ParagraphStyle| {
+        let result = c.plain(text, style, 700.).unwrap();
+        let l = &result.lines[0];
+        let r = l.runs.iter().find(|r| &l.text[r.text.clone()] == arabic).unwrap();
+        assert!(r.rtl());
+        assert_eq!(l.missing_glyphs(), 0);
+        let ids = l.run_glyphs(r).unwrap().iter().map(|g| g.id).collect::<Vec<_>>();
+        (r.rotation, ids)
+    };
+    let (_, expected) = shaped(&mut c, arabic, &p);
+    for mode in [WritingMode::VerticalRl, WritingMode::VerticalLr] {
+        p.writing = mode;
+        for text in ["本 السلام あ", "本 السلام 📚 あ"] {
+            let (rotation, ids) = shaped(&mut c, text, &p);
+            assert_eq!(ids, expected, "{text}");
+            assert_eq!(rotation, 1);
+        }
+    }
+}
+
+#[test]
+fn weak_digits_keep_their_advance_between_rtl_runs_on_a_cjk_line() {
+    let mut c = composer();
+    c.typesetter()
+        .register_font(
+            "Hebrew",
+            &include_bytes!(
+                "../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansHebrew-Regular.ttf"
+            )[..],
+        )
+        .unwrap();
+    let mut p = (*Styles::resolve(&json!({}), "en").unwrap().body).clone();
+    p.first_indent = 0.;
+    let widths = ["السلام", "123", "שלום"].map(|s| c.plain(s, &p, 700.).unwrap().lines[0].natural);
+    for text in ["あ السلام123שלום 本。", "あ السلام 123 שלום 本。"] {
+        let result = c.plain(text, &p, 700.).unwrap();
+        let l = &result.lines[0];
+        let mut positions = vec![];
+        for ((word, level), width) in [("السلام", 1), ("123", 2), ("שלום", 1)].into_iter().zip(widths) {
+            let r = l.runs.iter().find(|r| &l.text[r.text.clone()] == word).unwrap();
+            assert_eq!(r.level, level);
+            assert!((r.advance - width).abs() < 1e-6);
+            positions.push(r.start);
+        }
+        assert!(positions.windows(2).all(|p| p[0] > p[1]));
+        assert!((l.runs.iter().map(|r| r.advance).sum::<f64>() - l.advance).abs() < 1e-6);
+    }
+}

@@ -90,6 +90,9 @@ impl Input {
                     if !present {
                         return Err(Error::Layout("hyphenation changed the token".into()));
                     }
+                    if super::direction::control(c) {
+                        self.hidden.push(original);
+                    }
                     for (i, &unit) in c.encode_utf16(&mut [0; 2]).iter().enumerate() {
                         self.units.push(unit);
                         self.map.push((original + i) as u32);

@@ -1,7 +1,7 @@
 // Compare in-process engines only. This is separate from tests against
 // the 1.x TypeScript coordinator and its published interchange formats.
 import {strict as assert} from 'node:assert';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -14,7 +14,7 @@ const require=createRequire(new URL('../../packages/postext-cli/package.json',im
 const entry=pathToFileURL(require.resolve('postext/session'));
 const {SessionLibrary,SessionError}=await import(entry);
 const [wasmPath,addonPath,pythonPath,sharedPath,...flags]=process.argv.slice(2);
-if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--browser]');
+if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--browser] [--idml-import] [--mixed-pdf new-file.pdf]');
 const wasm=readFileSync(wasmPath);
 const module=await WebAssembly.compile(wasm);
 assert.deepEqual(WebAssembly.Module.imports(module),[]);
@@ -186,6 +186,16 @@ for(const [id,markdown,settings] of citationPages){
   cases[key]=[font,header,[{op:'open',config:settings},key],compose,first,
     [{op:'diagnostics'}],[{op:'review'}],[{op:'export',format:'html-flow'}]];
 }
+data.hebrewFace=fixture('packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansHebrew-Regular.ttf');
+const directions=fixture('rust/migration/baseline/composed/directions-wasm.ndjson').toString('utf8').trim().split('\n').map(JSON.parse);
+for (const {key,text,base,mode} of directions){
+  const name='direction-'+key;
+  data[name]=text;
+  const settings={...config,direction:base,layout:{...config.layout,writingMode:mode},
+    bodyText:{...config.bodyText,fontFamily:'EB Garamond',fontSize:px(24),lineHeight:px(36),firstLineIndent:px(0),textAlign:'left'}};
+  cases[name]=[font,[{op:'font',family:'Arabic'},'arabicFace'],[{op:'font',family:'Hebrew'},'hebrewFace'],
+    [{op:'font',family:'Japanese'},'japaneseFace'],[{op:'open',config:settings},name],compose,first];
+}
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
@@ -198,30 +208,60 @@ assert.equal(initial[1].taskBox.tick.length,3);
 assert.deepEqual(taskLines(reference.tasks[4]).map(l=>l.taskBox),initial.map(l=>l.taskBox));
 assert.deepEqual(taskLines(reference.tasks[6]).map(l=>l.taskBox.checked),[true,true]);
 const decode=item=>Buffer.from(item.base64,'base64');
+for (const {key,levels,words,text} of directions){
+  const replies=reference['direction-'+key];
+  const lines=replies[6].fragments.flatMap(f=>f.lines);
+  const shapes=[];
+  for(const l of lines){
+    for(const run of l.runs){
+      for(const [gid,,,at] of l.glyphs.slice(...run.glyphs)){
+        assert.equal(run.level,levels[at],key+' level at '+at);
+        assert.ok(!/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(text[at]),key);
+        shapes.push([gid,at]);
+      }
+    }
+  }
+  for(const {start,word,glyphs} of words){
+    const actual=shapes.filter(([,at])=>at>=start && at<start+word.length);
+    assert.deepEqual(actual,glyphs,key+' '+word+' at '+start);
+  }
+}
 const cascade=reference.cascade;
 assert.deepEqual(cascade.slice(0,7),[0,1,2,3,4,5,6]);
 for (const index of [9,12]){
   const lines=cascade[index].fragments.flatMap(f=>f.lines);
   const fonts=new Set(lines.flatMap(l=>l.runs.map(r=>r.font)));
   assert.deepEqual(fonts,new Set([0,5,6]));
+  const arabic=lines.flatMap(l=>l.runs.filter(r=>r.font===5).map(r=>{
+    assert.equal(r.level,1);
+    return l.glyphs.slice(...r.glyphs).map(g=>g[3]);
+  }));
+  assert.deepEqual(arabic,[[9,8,7,6,5,4]]);
   assert.ok(lines.every(l=>l.glyphs.every(g=>g[0]>0)));
   assert.ok(lines.some(l=>l.text.includes(index===9?'あいう':data.newEast)));
 }
 assert.ok(cascade[10].length>0);
 assert.deepEqual(cascade[11].damage.map(d=>d.page),[0]);
 const scriptPdf=decode(cascade[13]);
-// Read only this writer's indirect ToUnicode streams. PDF text lives
-// in the inflated map even when the stream dictionary is plain ASCII.
+// Read this writer's indirect streams. The tagged text and the
+// character map are independent checks of the Arabic run.
 const objects=scriptPdf.toString('latin1');
-const maps=Array.from(objects.matchAll(/\/ToUnicode (\d+) 0 R/g),([,id])=>{
-  const start=objects.indexOf('\n'+id+' 0 obj\n');
-  assert.ok(start>=0);
-  const fields=objects.slice(start,objects.indexOf('\nstream\n',start));
-  const offset=start+fields.length+8;
-  const bytes=scriptPdf.subarray(offset,offset+Number(fields.match(/\/Length (\d+)/)[1]));
-  return (fields.includes('/FlateDecode')?inflateSync(bytes):bytes).toString('ascii');
-});
+function streams(pattern){
+  return Array.from(objects.matchAll(pattern),([,id])=>{
+    const start=objects.indexOf('\n'+id+' 0 obj\n');
+    assert.ok(start>=0);
+    const fields=objects.slice(start,objects.indexOf('\nstream\n',start));
+    const offset=start+fields.length+8;
+    const bytes=scriptPdf.subarray(offset,offset+Number(fields.match(/\/Length (\d+)/)[1]));
+    return (fields.includes('/FlateDecode')?inflateSync(bytes):bytes).toString('ascii');
+  });
+}
+const maps=streams(/\/ToUnicode (\d+) 0 R/g);
 for (const code of ['0645','672C','3002']) assert.ok(maps.some(m=>m.includes('> <'+code+'>')),code);
+const content=streams(/\/Contents (\d+) 0 R/g);
+assert.ok(content.some(s=>s.includes('/ActualText <FEFF062706440633064406270645>')));
+const pdfCapture=flags.indexOf('--mixed-pdf');
+if(pdfCapture>=0)writeFileSync(flags[pdfCapture+1],scriptPdf,{flag:'wx'});
 const labelPdf=decode(reference.tasks[7]);
 assert.ok(labelPdf.includes('/Subtype /Type3 '));
 assert.ok(labelPdf.includes('<02> <2611>'));

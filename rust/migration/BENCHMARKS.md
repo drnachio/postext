@@ -5608,3 +5608,30 @@ run returns 1. Only 8/33 controls pass. There are 259 wrong levels,
 wrong advances and eight controls emitted as glyphs. The Arabic word
 before Japanese has level zero and ascending clusters. The same word
 before English has level one and descending clusters.
+
+### Direction after line breaking
+
+Repeat the preceding commands. The [first repeat](results/composed/directions.ndjson)
+uses the same binary as the [second](results/composed/directions-repeat.ndjson)
+and [concurrent build run](results/composed/directions-under-load.ndjson).
+All three have identical lines and glyphs. The first repeat came after
+the full corpus run with a release build still finishing. The second
+ran after the builds. The table uses the first repeat, in µs at
+p50 / p95 / p99. Requests and bytes show the median retained call.
+
+| Case | Fresh | Retained | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Japanese control | 20.38 / 21.67 / 23.38 | 6.08 / 6.54 / 7.50 | 33 | 6830 |
+| Arabic control | 28.83 / 29.58 / 32.12 | 3.71 / 3.79 / 4.21 | 30 | 6990 |
+| Mixed | 33.96 / 34.33 / 34.88 | 5.29 / 5.33 / 5.38 | 33 | 7011 |
+| RTL words and digits | 44.67 / 45.54 / 46.29 | 9.33 / 9.46 / 9.54 | 41 | 13867 |
+| Arabic marks | 33.96 / 36.54 / 52.58 | 5.21 / 5.67 / 7.54 | 32 | 6477 |
+| RTL base | 33.50 / 33.88 / 36.08 | 5.25 / 5.33 / 5.38 | 36 | 7231 |
+| Wrapped | 42.62 / 43.33 / 44.92 | 11.04 / 11.25 / 11.67 | 67 | 10703 |
+| Vertical | 41.29 / 42.04 / 43.33 | 7.92 / 8.08 / 8.08 | 37 | 11084 |
+
+The mixed paragraph took 5.58 / 5.67 / 5.67 µs retained in the second
+repeat and 6.33 / 15.71 / 30.08 under load. Its previous median was
+5.04. Wrapping and rotating a mixed paragraph also take more work.
+These timings cover short paragraphs in an existing process. Run the
+chapter edit benchmarks separately to account for propagation.
