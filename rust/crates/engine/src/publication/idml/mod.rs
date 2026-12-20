@@ -1,9 +1,12 @@
 //! Adobe InDesign Markup Language interchange. A [Package] borrows a
 //! ZIP in memory and opens individual parts on demand. No package name,
 //! URI, font or link triggers access to the filesystem or network.
+mod archive;
+pub use archive::{Archive, link_key};
 pub mod design;
 mod document;
 pub use document::Document;
+pub mod fonts;
 pub mod format;
 pub mod geometry;
 pub mod inspect;

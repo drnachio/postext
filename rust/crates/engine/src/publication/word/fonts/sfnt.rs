@@ -1,11 +1,9 @@
 //! Build a static, complete editable face. All source tables are borrowed
 //! from the registered instance. Bound the total before allocating a copy.
 use super::{Slot, names};
+use crate::font::collection::{Tables, assemble};
 use crate::{Error, FontFace, Result};
-use std::collections::BTreeMap;
 use std::fmt::Write;
-
-type Tables<'a> = BTreeMap<[u8; 4], &'a [u8]>;
 
 fn invalid() -> Error {
     Error::InvalidFont("malformed TrueType tables".into())
@@ -106,44 +104,12 @@ fn properties(tables: &Tables<'_>) -> Result<String> {
     Ok(s)
 }
 
-/// OpenType checksums use wrapping big-endian words, including padding.
-fn checksum(src: &[u8]) -> u32 {
-    src.as_chunks::<4>().0.iter().fold(0u32, |v, word| v.wrapping_add(long(word, 0)))
-}
-
 fn write(tables: &Tables<'_>, slot: Slot, limit: usize) -> Result<Vec<u8>> {
-    let count = tables.len();
-    if !(1..=4095).contains(&count) {
-        return Err(invalid());
-    }
-    let mut offset = 12 + count * 16;
-    let size = tables
-        .values()
-        .try_fold(offset, |n, bytes| n.checked_add(bytes.len().next_multiple_of(4)))
-        .ok_or_else(invalid)?;
-    if size > crate::font::MAX_FACE_BYTES || size > limit {
-        return Err(Error::Limit("Word font bytes"));
-    }
-    let mut out = vec![0; size];
-    out[..4].copy_from_slice(&0x10000u32.to_be_bytes());
-    let selector = count.ilog2() as u16;
-    let search = 16u16 << selector;
-    for (pair, num) in
-        out[4..12].as_chunks_mut::<2>().0.iter_mut().zip([count as u16, search, selector, count as u16 * 16 - search])
-    {
-        pair.copy_from_slice(&num.to_be_bytes());
-    }
-    let mut adjustment = None;
-    for (i, (&name, &original)) in tables.iter().enumerate() {
-        let next = offset + original.len().next_multiple_of(4);
-        let data = &mut out[offset..next];
-        data[..original.len()].copy_from_slice(original);
+    assemble(0x10000u32.to_be_bytes(), tables, limit, "Word font bytes", |name, data| {
         match &name {
             b"head" => {
                 let flags = (short(data, 44) & !3) | u16::from(slot.bold()) | (u16::from(slot.italic()) << 1);
                 data[44..46].copy_from_slice(&flags.to_be_bytes());
-                data[8..12].fill(0);
-                adjustment = Some(offset + 8);
             }
             b"OS/2" => {
                 // Only fsSelection changes. Preserve fsType, usWeightClass
@@ -156,18 +122,7 @@ fn write(tables: &Tables<'_>, slot: Slot, limit: usize) -> Result<Vec<u8>> {
             }
             _ => (),
         }
-        let sum = checksum(data);
-        let r = 12 + i * 16;
-        out[r..r + 4].copy_from_slice(&name);
-        out[r + 4..r + 8].copy_from_slice(&sum.to_be_bytes());
-        out[r + 8..r + 12].copy_from_slice(&(offset as u32).to_be_bytes());
-        out[r + 12..r + 16].copy_from_slice(&(original.len() as u32).to_be_bytes());
-        offset = next;
-    }
-    let at = adjustment.ok_or_else(invalid)?;
-    let delta = 0xb1b0afbau32.wrapping_sub(checksum(&out));
-    out[at..at + 4].copy_from_slice(&delta.to_be_bytes());
-    Ok(out)
+    })
 }
 
 pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -> Result<(Vec<u8>, String)> {
@@ -218,6 +173,7 @@ pub(super) fn prepare(face: &FontFace, family: &str, slot: Slot, limit: usize) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::font::collection::checksum;
     use crate::{FontDescriptor, FontLibrary};
     use postext_shaping::ttf_parser::{Face, Tag};
 

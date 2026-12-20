@@ -3494,3 +3494,31 @@ extracted faces. Conversion starts with a retained Adobe model.
 
 Whole Node process peaks of 238,304 and 240,480 KiB include fixture
 construction and controls. Compare those separately from engine costs.
+
+Build the engine example and use the exact same temporary controls.
+The verifier rejects any unpinned reference or input, launches with an
+empty PATH and compares expanded files by length and digest. Timers
+exclude I/O, JSON and the verifier. Native output verification includes
+the ZIP CRC and exact length. The host can return an inflated member
+without those checks.
+
+```sh
+(cd rust && cargo build --release --locked -p postext-engine --example idml_archive)
+python3 -B rust/migration/idml/archive.py "$folder" "$folder/rust" > "$folder/rust.json"
+```
+
+| [First Rust probe](baseline/idml/archive-rust-first.json) | p50 / p95 / p99 ms | Median calls | Requested bytes |
+| --- | ---: | ---: | ---: |
+| Index | .0043 / .0063 / .0088 | 117 | 7,027 |
+| Links | .0035 / .0049 / .0273 | 71 | 1,359 |
+| Open and read | 4.408 / 4.483 / 6.295 | 206 | 3,189,601 |
+| Split TTC | .0199 / .0202 / .0438 | 9 | 573,392 |
+| Metadata | .00083 / .00092 / .00175 | 36 | 1,109 |
+
+The 748,432-byte probe reached 8,464 KiB peak, with 8,486,912 bytes
+resident after the measured stages. Two entry lists, checked data,
+the queries and split faces are retained at that point. All twelve
+paths and declared sizes, six link lookups, six freshly read members,
+both reconstructed faces and six metadata results matched both
+controls. The read regression is tracked in #2473. Conversion is
+a separate experiment and is excluded here.

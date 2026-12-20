@@ -2798,3 +2798,27 @@ output. The test compares the link URI inside the package with the
 actual file and original picture bytes. The SDK command client and
 the direct binary write the same file. These checks cover active
 compositions. They do not prove all conditional variants are present.
+
+### Printer delivery ZIPs and collection faces
+
+[Archive](../crates/engine/src/publication/idml/archive.rs) resolves
+links inside one delivery. [The differential](idml/archive.py) checks
+complete contents against independent 1.x controls. The archive index
+includes 12 files after removing three Finder entries. Two distinct
+images have the same decoded basename. The controls select both,
+including a decomposed name and a percent-escaped URI. Rust and both
+host configurations agree on every selected byte, missing link, face,
+name, weight, embedding warning and style in this fixture.
+
+Record the boundaries separately from those matches. Rust rejects
+duplicate normalized paths and charges ignored members and directories
+against the entry limit. Ties use a deterministic name order independent
+of a machine's locale. The Rust extractor requires a supported sfnt
+signature, distinct table tags and a head adjustment slot. Only the
+requested face is expanded and the size is checked before copying.
+A bad sibling leaves the other indices intact. WOFF2 inspection here is
+only the 1.x placeholder. Actual decoding, font registration, permitted
+use and restrictions on export are separate steps. Tests cover invalid
+headers, overflowing offsets and truncated directories, name lookups,
+conflicting embedding bits, shared tables, cancellation and admission
+on an archive with discarded members.

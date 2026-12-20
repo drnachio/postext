@@ -1617,6 +1617,50 @@ produce warnings, and malformed, cancelled or over-budget reads return
 a typed error. Separate calls have independent XML budgets. The ZIP
 byte and member limits are checked at open time.
 
+### Choose documents and resources in a delivery ZIP
+
+A printer's package may include several IDMLs, linked images, fonts and
+an INDD. Pass the original bytes to `Archive` once. Present
+`documents()` to the caller, including the empty key for a bare IDML.
+Use `Archive::open_with` for custom budgets and cancellation.
+`resolve_link` never opens a filesystem path or URL. Names are relative
+to the archive. Keep external fallback and permissions in the application.
+
+```rust
+use postext_engine::{font::FontCollection, publication::idml::{
+    self, Archive, Document, fonts::{self, Candidate, Unusable},
+}};
+
+fn selected(data: &[u8], key: &str) -> idml::Result<Document> {
+    let archive = Archive::open(data)?;
+    let document = Document::read(&archive.document(key)?)?;
+    let image = archive.link_bytes("cover.png", None, Some(key))?;
+    for name in archive.fonts() {
+        let Some(bytes) = archive.bytes(name)? else { continue };
+        match fonts::inspect(name, &bytes) {
+            Candidate::Face(face) => println!("{:?}", face.family),
+            Candidate::Other { unusable: Unusable::Collection } => {
+                if let Ok(collection) = FontCollection::parse(&bytes) {
+                    // Inspect a standalone face only if needed.
+                    if let Ok(one) = collection.face_with_limit(0, 8 << 20) {
+                        println!("{:?}", fonts::inspect(name, &one));
+                    }
+                }
+            }
+            Candidate::Other { unusable } => println!("{unusable:?}"),
+        }
+    }
+    Ok(document)
+}
+```
+
+A verified member smaller than 64 MiB can borrow the cache until the
+archive is dropped. Larger reads return owned bytes. The default total
+limit is 2 GiB and individual entries are limited to 256 MiB. Lower these
+for smaller devices. Count actual face expansions against your own working
+set when requesting multiple standalone faces. Inspecting a font does
+not install it or authorize redistribution.
+
 ### Read a complete editable IDML model
 
 A document owns its contents. Retain the package separately only when

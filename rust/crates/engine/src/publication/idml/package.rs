@@ -29,8 +29,8 @@ pub(super) fn path(name: &str) -> Option<String> {
 /// The directory of a single IDML package, independent of its XML model.
 /// An entry is checked against its declared length and CRC when read.
 pub struct Package<'a> {
-    bytes: &'a [u8],
-    entries: IndexMap<String, ZipMember>,
+    pub(super) bytes: &'a [u8],
+    pub(super) entries: IndexMap<String, ZipMember>,
     mime: Option<String>,
 }
 
@@ -55,7 +55,7 @@ impl<'a> Package<'a> {
         }
         Ok(pkg)
     }
-    fn directory(bytes: &'a [u8], limits: Limits, cancel: &CancellationToken) -> Result<Self> {
+    pub(super) fn directory(bytes: &'a [u8], limits: Limits, cancel: &CancellationToken) -> Result<Self> {
         checkpoint(cancel)?;
         if bytes.len() > limits.max_archive_bytes {
             return Err(Error::new(Code::TooLarge, "package input exceeds budget"));

@@ -6,6 +6,9 @@
 #[cfg(feature = "bundled-fonts")]
 mod bundled;
 
+pub(crate) mod collection;
+pub use collection::FontCollection;
+
 use crate::{Error, Result};
 use postext_shaping::ttf_parser::{Face, Permissions, Tag};
 use postext_shaping::{PreparedFace, Variation};

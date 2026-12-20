@@ -864,3 +864,70 @@ fn inspection_counts_utf16_notes_and_variables_without_recounting_joined_endnote
     assert!(summary.attention.iter().any(|a| a.code == AttentionCode::Conditions && a.count == 1));
     assert!(summary.attention.iter().any(|a| a.code == AttentionCode::HiddenContent && a.count == 1));
 }
+
+#[test]
+fn deliveries_borrow_documents_and_resolve_links_without_external_access() {
+    use postext_engine::publication::idml::{Archive, Document, link_key};
+    let raw = Archive::open(HOST).unwrap();
+    assert_eq!(raw.documents(), &[""]);
+    assert_eq!(raw.document("").unwrap().as_ptr(), HOST.as_ptr());
+    assert_eq!(raw.size(""), Some(HOST.len()));
+    let data = stored(&[
+        ("old/copy/B.IDML", HOST),
+        ("A.idml", HOST),
+        ("A.INDD", b"native"),
+        ("images/Cafe\u{301}.png", b"near"),
+        ("old/copy/links/CAFÉ.png", b"far"),
+        ("Document fonts/Suitcase", b"legacy"),
+        ("Found/Other.TTC", b"ttcf"),
+        ("fonts/LICENSE.txt", b"rights"),
+        ("._Bad.idml", b"bad"),
+        ("found/.DS_Store", b"bad"),
+        ("__MACOSX/hello.otf", b"bad"),
+        ("../evil.idml", b"outside"),
+    ]);
+    let a = Archive::open(&data).unwrap();
+    assert_eq!(a.documents(), &["A.idml", "old/copy/B.IDML"]);
+    assert_eq!(a.indd(), &["A.INDD"]);
+    assert_eq!(a.fonts(), &["Document fonts/Suitcase", "Found/Other.TTC"]);
+    assert_eq!(a.files().len(), 8);
+    assert_eq!(a.document("A.INDD").unwrap_err().code, Code::MissingPart);
+    let doc = a.document("A.idml").unwrap();
+    assert_eq!(doc.as_ptr(), a.document("A.idml").unwrap().as_ptr());
+    assert!(Document::read(&doc).is_ok());
+    assert_eq!(link_key(r"D:\Shop\CaF%C3%A9.PNG"), "café.png");
+    assert_eq!(link_key("broken%Q1"), "broken%q1");
+    assert!(a.link_bytes("A.idml", None, None).unwrap().is_none());
+    assert!(a.link_bytes("absent", Some("file:///etc/passwd"), None).unwrap().is_none());
+    assert_eq!(&*a.link_bytes("absent", Some("file:///Caf%C3%A9.PNG"), None).unwrap().unwrap(), b"near");
+    assert_eq!(&*a.link_bytes("café.png", None, Some("old/copy/B.IDML")).unwrap().unwrap(), b"far");
+    assert_eq!(
+        &*a.link_bytes("café.png", Some("file:///IMAGES/Cafe%CC%81.png"), Some("old/copy/B.IDML")).unwrap().unwrap(),
+        b"near"
+    );
+    let token = CancellationToken::new();
+    token.cancel();
+    assert_eq!(a.document_with("A.idml", &token).unwrap_err().code, Code::Cancelled);
+}
+#[test]
+fn delivery_ties_are_stable_and_ignored_entries_count_toward_admission() {
+    use postext_engine::publication::idml::Archive;
+    assert_eq!(Archive::open(&[6, 6, 0xed, 0xf5]).err().unwrap().code, Code::Indd);
+    let mut entries: [(&str, &[u8]); 3] = [("Z/x.png", b"z"), ("a/x.png", b"a"), ("._X", b"jar")];
+    for _ in 0..2 {
+        let data = stored(&entries);
+        let a = Archive::open(&data).unwrap();
+        assert_eq!(a.resolve_link("x.png", None, None), Some("a/x.png"));
+        assert_eq!(
+            Archive::open_with(&data, Limits { max_parts: 2, ..Default::default() }, &CancellationToken::new())
+                .err()
+                .unwrap()
+                .code,
+            Code::TooManyParts
+        );
+        assert!(a.documents().is_empty());
+        entries.reverse();
+    }
+    let ambiguous = stored(&[("a/x", b"a"), ("a/./x", b"b")]);
+    assert_eq!(Archive::open(&ambiguous).err().unwrap().code, Code::Malformed);
+}
