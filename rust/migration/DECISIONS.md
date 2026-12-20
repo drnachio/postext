@@ -2209,3 +2209,18 @@ an unrepresentable measurement leaves the general path available.
 A width change may move the remaining words. It must preserve every
 line already placed and its tracking. Keep the comparison of source
 and geometry separate from the presence of a glyph in a test face.
+
+## 093 · Keep the plain wrap separator out of the caret range
+
+The 1.x plain greedy layout includes the collapsed word separator
+in its line string at a soft wrap. Its runs, source end, shaped
+advance and width exclude the separator. Formatted text, including
+an explicit word-spacing adjustment, can take a different path.
+Preserve the visible string and offsets in the native VDT. Provide
+a separate text accessor for the wire convention next to the
+exchange baseline, bounds and frame range queries. The exchange
+probe must call this accessor. Never normalize or trim the reference.
+
+Character spaces e.g. U+2003 and U+2009 can have actual advance
+at a line boundary. They require a fit and source decision in the
+breaker, independent of the collapsed ASCII separator.

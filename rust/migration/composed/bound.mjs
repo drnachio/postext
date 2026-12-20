@@ -76,6 +76,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--scalars')) {
   const { run } = await import('./scalars.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--greedy')) {
+  const { run } = await import('./greedy.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

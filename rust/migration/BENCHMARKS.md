@@ -5178,3 +5178,23 @@ samples overlap compilation. Only the ASCII control matches initially.
 The pinned faces do not cover every code point. A complete line
 projection here would establish placement including missing-glyph
 metrics. Test fallback to a covering face separately.
+
+### Greedy wrap text and ranges (#2479)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `greedy` in place of `caps`. Both 1.x paths agree over
+[31 cases](baseline/composed/greedy.sha256). At `5b035be61`
+native Rust matches 7 complete projections, with 31 open comparisons.
+Test simple and repeated spaces, marked spans, character spaces,
+discretionaries, lists, blocks, hard breaks and changes of alignment.
+The previous `scalars` probe revealed a trailing space that does
+not extend a line's source or ink.
+
+| Control | [1.x WASM](baseline/composed/greedy-wasm.ndjson) | [1.x Node native](baseline/composed/greedy-native.ndjson) | [Rust before](baseline/composed/greedy-rust.ndjson) | Median requests / bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | .4115 / 1.2450 / 1.5444 | .5347 / 1.8514 / 2.0446 | .0720 / .0750 / .0783 | 587 / 219,412 |
+| Double space | .3400 / .9361 / 1.8487 | .5070 / 1.2539 / 9.0395 | .0762 / .0775 / .0804 | 595 / 221,983 |
+| Bold word | .4010 / 1.1862 / 9.1145 | .5530 / 1.6217 / 3.9068 | .0795 / .0819 / .0828 | 617 / 253,102 |
+
+Times are p50 / p95 / p99 full composition in ms after five warmups
+and 101 samples. Only the bold control matches before the change.
