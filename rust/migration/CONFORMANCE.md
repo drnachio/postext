@@ -3480,3 +3480,20 @@ check increased in either run.
   and a fresh rebuild. Page text, positions and ranges are compared in
   the host set. The reflow event log and every warning field are outside
   this particular assertion.
+
+### Invisible edges in composed stories
+
+The same named destination run now agrees on both source boundaries
+of all 95 frames. Eleven discrepancies were at the start of a styled
+passage, a break or the final closing delimiter. The count on those 25
+documents fell from 36 to 25 failed comparisons. The two imported books
+still differ in line projection and placement. The 61 original-font cases
+went from 4,626 to 4,574 failed checks without a regression by case and
+check kind.
+
+A frame spans the segment of the story that fed it. A line still points
+to its own text. The public tests cover a hidden break across chapters,
+a styled paragraph with a supplementary character, and the retained
+bounds of an untouched styled frame when its neighbor grows. They read
+both the old revision and a fresh rebuild. The destination keeps the
+originating chapter even if both chapters use the same local frame ID.

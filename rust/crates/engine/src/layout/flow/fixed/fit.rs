@@ -383,6 +383,38 @@ struct SheetBuilder<'a> {
     half: Option<usize>,
 }
 impl SheetBuilder<'_> {
+    // A cut sits between story children, some of which have no ink.
+    // Keep an extra bound only if a fence or control extends the range
+    // beyond the blocks represented by visible fragments.
+    fn limits(&self, content: &BoxContent) -> Option<[BlockId; 2]> {
+        let s = content.story?;
+        let items = &self.stories[s];
+        let indices = &self.input.plan.stories[s].indices;
+        let mut pieces = content.columns.iter().flat_map(|c| &c.pieces);
+        let first = pieces.next()?;
+        let last = pieces.next_back().unwrap_or(first);
+        let a = items[first.item].id;
+        let b = items[last.item].id;
+        let start = if first.lines.start != 0 {
+            a.index
+        } else if let Some(prev) =
+            items[..first.item].iter().rev().find(|it| !matches!(it.content, Content::Control(_)))
+        {
+            let i = indices
+                .binary_search(&prev.id.index)
+                .ok()
+                .or_else(|| indices.iter().position(|&n| n == prev.id.index))?;
+            indices.get(i + 1).copied().unwrap_or(a.index)
+        } else {
+            *indices.first()?
+        };
+        let end = if content.to.is_none() { *indices.last()? } else { b.index };
+        if start >= a.index && end <= b.index {
+            return None;
+        }
+        Some([BlockId { index: start.min(a.index), ..a }, BlockId { index: end.max(b.index), ..b }])
+    }
+
     fn build(&self, boxes: &[BoxContent]) -> Sheet {
         let input = self.input;
         let design = &input.plan.template;
@@ -392,6 +424,7 @@ impl SheetBuilder<'_> {
         let mut columns = vec![];
         let mut order = vec![];
         let mut names = BTreeMap::new();
+        let mut limits = BTreeMap::new();
         let chapter = input.chapter;
         for (k, f) in design.frames().iter().enumerate() {
             let content = &boxes[k];
@@ -486,6 +519,9 @@ impl SheetBuilder<'_> {
                 fragments[start..].iter().map(|f| f.block.index).min().or(fence.map(|b| b.index)).unwrap_or(usize::MAX);
             order.push((key, frames.len()));
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
+            if let Some(span) = self.limits(content) {
+                limits.insert(frames.len(), span);
+            }
             names.insert(name.clone(), frames.len());
             frames.push(ComposedFrame {
                 id: id(input, k, self.continuation),
@@ -536,6 +572,7 @@ impl SheetBuilder<'_> {
             paint_order: paint.into(),
             reading_order: reading.into(),
             names,
+            limits,
         };
         Sheet { style: input.page.clone(), info: info.into(), columns: columns.into(), fragments: fragments.into() }
     }

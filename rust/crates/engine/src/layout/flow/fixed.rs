@@ -128,7 +128,7 @@ impl Prepared {
         trials.receive(start, &mut self, &mut stories, job)?;
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
-        trials.dispatch(&mut stories);
+        trials.dispatch(&mut stories, &mut self.plan.stories);
         if loose.is_empty() && retained::eligible(&self, &stories, &sheets, trials.work) {
             trials.work.sheets.insert(start, Box::new(SheetPlan::new(self, stories)));
         }

@@ -167,7 +167,7 @@ impl SheetPlan {
         if !warnings.is_empty() || result.pages.len() != 1 {
             return Ok(None);
         }
-        let sheet = result.pages.pop().unwrap();
+        let mut sheet = result.pages.pop().unwrap();
         // Existing reverse indices must still identify the same objects.
         if sheet.fragments.len() != page.fragments.len()
             || sheet.fragments.iter().zip(page.fragments.iter()).any(|(new, prior)| {
@@ -179,6 +179,12 @@ impl SheetPlan {
             || sheet.info.frames.iter().any(|f| f.overflow > fit::EPS)
         {
             return Ok(None);
+        }
+        // A retained sheet has one frame per story and the exact same
+        // source children. Reuse the invisible edges, which are absent
+        // from the compact replay plan. Offsets resolve on the new source.
+        if let Some(info) = page.composed.as_ref().filter(|s| !s.limits.is_empty()) {
+            Arc::make_mut(&mut sheet.info).limits.clone_from(&info.limits);
         }
         let mut updated = page.clone();
         updated.composed = Some(sheet.info);

@@ -568,3 +568,24 @@ fn a_sheet_with_different_page_dimensions_anchors_a_note_to_its_own_page_foot() 
     assert!((r.width - p.content.width).abs() < 1e-8);
     assert_eq!(view.page_count(), 1);
 }
+
+#[test]
+fn retained_frames_keep_their_unprinted_source_edges_after_growing() {
+    let source =
+        "::::page{template=p}\nIntro.\n\n:::frame{slot=side}\n:::paragraphs{style=lede}\nAside.\n:::\n:::\n::::";
+    let mut main = body();
+    main["height"] = "auto".into();
+    let mut worker = session(source, json!([main, frame("side")]));
+    let before = worker.compose().unwrap();
+    let pos = source.find("Intro.").unwrap();
+    let result = worker.edit(Edit::new(&before, 0, pos..pos + 6, SENTENCE)).unwrap();
+    assert_eq!(result.reflow, postext_engine::Reflow::Region);
+    let next = result.snapshot;
+    assert_eq!(next.statistics().parsed_blocks, 1);
+    let fresh = engine().compose(next.document()).unwrap();
+    assert!(fresh.pages().eq(next.pages()));
+    let updated = source.replace("Intro.", SENTENCE);
+    let span = next.frame_source(0, "side").unwrap();
+    assert_eq!(span, fresh.frame_source(0, "side").unwrap());
+    assert_eq!(updated[span.bytes()].trim_end(), ":::paragraphs{style=lede}\nAside.\n:::");
+}

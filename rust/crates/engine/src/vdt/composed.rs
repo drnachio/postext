@@ -132,6 +132,7 @@ pub struct ComposedPage {
     /// Indices into [Self::frames] ordered by logical story position.
     pub reading_order: Arc<[usize]>,
     pub(crate) names: BTreeMap<Arc<str>, usize>,
+    pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
 }
 impl ComposedPage {
     /// Find a placed frame by its effective name without rescanning the sheet.
@@ -217,15 +218,22 @@ impl VisualDocument {
         let page = self.page(index)?.composed.as_ref()?;
         self.source_units(page.first, page.sources.get(key)?.clone())
     }
-    /// Covering interval of the original blocks in a named frame. For
+    /// Covering interval of the original blocks in a named frame,
+    /// including style delimiters and breaks in its story segment. For
     /// disjoint selections, visit the individual [Self::fragment_source]
     /// or [Self::line_source] ranges of [Page::frame_content].
     pub fn frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
         let page = self.page(index)?;
-        let frame = page.composed.as_ref()?.frame(name)?;
+        let sheet = page.composed.as_ref()?;
+        let ordinal = *sheet.names.get(name)?;
+        let frame = sheet.frames.get(ordinal)?;
         let content = page.fragments.get(frame.fragments.clone())?;
         let mut spans = content.iter().filter_map(|f| self.fragment_source(f));
         let Some(mut span) = spans.next() else { return self.source(frame.fence?) };
+        if let Some([first, last]) = sheet.limits.get(&ordinal) {
+            span.start = span.start.min(self.source(*first)?.start);
+            span.end = span.end.max(self.source(*last)?.end);
+        }
         for r in spans {
             if r.chapter == span.chapter {
                 span.start = span.start.min(r.start);

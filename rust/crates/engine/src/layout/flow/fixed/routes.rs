@@ -43,6 +43,7 @@ pub(super) struct Delivery {
 }
 struct Incoming {
     name: String,
+    indices: Vec<usize>,
     origin: Origin,
     items: Vec<Item>,
 }
@@ -189,11 +190,12 @@ impl Trials<'_, '_> {
         }
         Ok(page.choose(goal, head, sender))
     }
-    pub(super) fn dispatch(&mut self, stories: &mut [Vec<Item>]) {
+    pub(super) fn dispatch(&mut self, stories: &mut [Vec<Item>], logical: &mut [Story]) {
         for Delivery { seat, origin, story } in self.outgoing.drain(..) {
             self.routes.deferred |= seat.leaf > 0;
             self.routes.pending.entry(seat.first).or_default().push(Incoming {
                 name: seat.name,
+                indices: std::mem::take(&mut logical[story].indices),
                 origin,
                 items: std::mem::take(&mut stories[story]),
             });
@@ -207,14 +209,14 @@ impl Trials<'_, '_> {
         job: &Job<'_>,
     ) -> Result<()> {
         let Some(batch) = self.routes.pending.remove(&first) else { return Ok(()) };
-        for Incoming { name, origin, mut items } in batch {
+        for Incoming { name, origin, mut items, indices } in batch {
             let frame = input.plan.template.frame_index(&name).ok_or(Error::InvalidPosition)?;
             let width = input.formats[frame].measure;
             if (width - origin.width).abs() > 1e-8 {
                 self.reflow(&mut items, origin.cursor, width, job)?;
             }
             input.received.insert(stories.len(), origin);
-            input.plan.stories.push(Story { head: name, indices: vec![], fence: None, cap_heading: None });
+            input.plan.stories.push(Story { head: name, indices, fence: None, cap_heading: None });
             stories.push(items);
         }
         Ok(())

@@ -258,3 +258,40 @@ fn isolated_edits_preserve_link_addresses_in_each_snapshot() {
     assert_eq!(path(&before, 1, "aside"), ["Middle."]);
     assert_eq!(path(&update.snapshot, 1, "aside"), ["Here."]);
 }
+
+#[test]
+fn the_frame_owns_its_style_fences_but_the_line_selects_only_ink() {
+    let source = target(":::paragraphs{style=lede}\nOpening 🦊\n:::");
+    let e = engine();
+    let mut session = e.session(book(&[&source], config("page:b", 300))).unwrap();
+    let first = session.compose().unwrap();
+    let check = |v: &Snapshot, src: &str, line: &str| {
+        let span = v.frame_source(0, "body").unwrap();
+        assert_eq!(src[span.bytes()].trim_end(), format!(":::paragraphs{{style=lede}}\n{line}\n:::"));
+        let f = &v.page(0).unwrap().frame_content("body").unwrap()[0];
+        let r = v.line_source(f, &f.lines[0]).unwrap();
+        assert_eq!(&src[r.bytes()], line);
+        assert!(span.start.utf16 < r.start.utf16 && r.end.utf16 < span.end.utf16);
+    };
+    check(&first, &source, "Opening 🦊");
+    let from = source.find("Opening").unwrap();
+    let edit = Edit::new(&first, 0, from..from + 7, "Overture");
+    let next = session.edit(edit).unwrap().snapshot;
+    check(&next, &source.replace("Opening", "Overture"), "Overture 🦊");
+    check(&first, &source, "Opening 🦊");
+    assert_eq!(next.frame_source(0, "body"), e.compose(next.document()).unwrap().frame_source(0, "body"));
+}
+
+#[test]
+fn the_destination_inherits_the_break_and_closer_from_the_originating_chapter() {
+    let source = origin("Start\n\nBefore\n\n:::columnbreak\n\n:::paragraphs{style=lede}\nAfter\n\nEnd\n:::");
+    let end = target("");
+    let v = engine().compose(&book(&[&source, &end], config("page:b", 300))).unwrap();
+    assert_eq!(path(&v, 0, "body"), ["Start", "Before"]);
+    assert_eq!(path(&v, 1, "body"), ["After", "End"]);
+    let sender = v.frame_source(0, "body").unwrap();
+    let receiver = v.frame_source(1, "body").unwrap();
+    assert_eq!(receiver.chapter, 0);
+    assert_eq!(source[sender.bytes()].trim_end(), "Start\n\nBefore");
+    assert_eq!(source[receiver.bytes()].trim_end(), ":::columnbreak\n\n:::paragraphs{style=lede}\nAfter\n\nEnd\n:::");
+}
