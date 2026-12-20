@@ -4649,3 +4649,26 @@ story .0826 / .1934 / .2155 ms (1,385 / 239,759). Full workspace
 tests were running during the latter capture. The tail has wide
 variance and the medians are slightly higher. This is a correctness
 change with extra layout work.
+
+### Facing page content (#2445, #2447, #2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `spreads` in place of `caps`. The 1.x paths agree on
+[41 controls](baseline/composed/spreads.sha256) including 84 composed
+pages. Unlike the basic layout trace, this gate also checks the
+opposite page, bleed clip and reversed or translated lines on the
+other page. At `4e6e8f79a` the native probe lacks those fields
+entirely, so it matches zero whole projections. Six match if only
+the two new page fields are set aside. The gate keeps those fields.
+
+| Control | [1.x WASM](baseline/composed/spreads-wasm.ndjson) | [1.x Node native](baseline/composed/spreads-native.ndjson) | [Rust before](baseline/composed/spreads-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Centered | 1.385 / 30.120 / 56.017 | 1.378 / 60.642 / 108.413 | .0764 / .0863 / .1116 | 427 / 121,124 |
+| Other frames | 1.825 / 33.291 / 48.587 | 2.804 / 81.216 / 108.796 | .1298 / .1545 / 8.9588 | 681 / 160,919 |
+| Gutter resize | .659 / 51.906 / 73.774 | 1.032 / 36.909 / 66.662 | .0264 / .0383 / .2179 | 406 / 115,818 |
+
+The capture includes unrelated simultaneous video encoding and
+compiler activity. Keep the 101 measured samples and five warmups
+per case, with p50 / p95 / p99 in ms, for diagnosis. Do not rank
+implementations from these wall times. Allocation counts come from
+the measured process alone.

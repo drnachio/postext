@@ -58,6 +58,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--insets')) {
   const { run } = await import('./insets.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--spreads')) {
+  const { run } = await import('./spreads.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

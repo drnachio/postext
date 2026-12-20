@@ -51,12 +51,13 @@ export function run(p,src,assets) {
   capture(p,assets,inputs,['quote','numbered-across-ten','collapsed-larger']);
 }
 
-export function capture(p,assets,inputs,timed) {
+export function capture(p,assets,inputs,timed,details) {
   const expected=[],times=[];
   for(const {key,config,markdown,resources} of inputs) {
     const build=()=>p.buildDocument({markdown,resources},config);
     const doc=build();
     const layout=projectLayout(p,doc);
+    details?.(layout,doc);
     expected.push({key,layout});
     if(timed.includes(key)){
       const ms=[];

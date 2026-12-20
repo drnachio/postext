@@ -2041,3 +2041,20 @@ its children. At its closing edge respect the container spacing
 policy, including the minimum set by the current body when margins
 collapse. Keep this policy in native layout, shared by insets,
 authored sheets and running matter.
+
+## 085 · One logical frame for two clipped views
+
+A crossing template frame has one owner. Choose the side containing
+the center of the turned bounds, with ties on the first side in
+flow coordinates. Reserve the gutter before measuring ordinary
+frames. Handle page binding independently of the writing axes.
+Map the facing view by one trim width, preserving page bleed.
+
+An opposite-side frame keeps the template ID, geometry and source.
+It refers back to the owner's immutable fragments. It has no new
+logical blocks, caret stops, resource numbers, PDF form fields or
+reading-order text. Stream its visible content as decoration through
+a translation and the page clip. Expose a way to resolve the owner
+and transform for consumers that need to map input across the spine.
+Keep frame ordering for the 1.x exchange trace separate from iteration
+over logical fragments. Include rotated and empty frames in tests.
