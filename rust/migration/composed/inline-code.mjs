@@ -227,7 +227,73 @@ function forcedLines(doc){
   assert.equal(printed.length,words.length);
   return {words,ranges,boxes,paint,spacing};
 }
+// Compare an overwide number as text and as an identified resource field.
+const numbers=process.argv.includes('--numbers');
+if(numbers){
+  rows.length=0;
+  const cases={serial:'1234567890123456789',price:'3,600',regional:'3.600,25',signed:'−12.5',sign:'+4',
+    exponent:'1.2e-3',positive:'12.3E+56',parentheses:'(€1,250.00)',temperature:'37\u00a0°C',percentage:'45%',
+    mass:'12kg',speed:'120km/h',decade:'1990s',arabic:'١٢٬٥',quoted:'“3,600”,',decimal:'0.5',
+    thin:'300\u2009000\u2009000',nbsp:'300\u00a0000\u00a0000',narrow:'300\u202f000\u202f000',
+    closing:'12345.60!',scientific:'6.022e23',subunit:'183.20m²',money:'$2999.00',
+    before:'COVID-19',date:'2026-11-13',paper:'A4',digit:'7',normal:'information',
+    doi:'10.1006/ijhc.2001.0458',range:'1990–2000',version:'v1.2'};
+  for (const [name,text] of Object.entries(cases)){
+    for(const width of [24,36,55,120]){
+      for (const [variant,make] of [['plain',t=>t],['strong',t=>'**'+t+'**']]){
+        const sample='echo '+make(text)+' now.';
+        const config={bodyText:{...body,textAlign:'justify'}};
+        add(variant+'-'+name+'-'+width,sample,{width,config,
+          measure:width===36&&['serial','parentheses','speed','nbsp'].includes(name)});
+      }
+    }
+  }
+  for(const [name,text] of Object.entries({serial:cases.serial,money:cases.money,nbsp:cases.nbsp,regional:cases.regional})){
+    for(const width of [31,57]){
+      const config={bodyText:{...body,textAlign:'left',hyphenation:{enabled:true}}};
+      add('frame-'+name+'-'+width,'echo '+text+' now.',{width,frame:true,config,measure:name==='serial'&&width===31});
+    }
+  }
+  for(const width of [120,160,216])for(const hyphenation of [false,true]){
+    const settings={bodyFontFamily:'EB Garamond',headerFontFamily:'EB Garamond',bodyFontSize:pt(12),headerFontSize:pt(12),
+      headerLetterSpacing:pt(0),lineHeight:pt(16),headerBold:true,cellPadding:pt(1),hyphenation};
+    const config={tableStyle:settings,captionStyle:{fontFamily:'EB Garamond',fontSize:pt(12),lineHeight:pt(16),hyphenation}};
+    const serial='12345678901234567890123456789012345678901234567890123456789';
+    const matrix=[['A','B','C','D'],['1','3,600','21%','4,356,000.00'],['2','45%','45,680.80','3,600']];
+    const table={id:'prices',typeId:'table',kind:'table',placement:{position:'here'},createdAt:0,updatedAt:0,
+      caption:'T '+serial,note:'N '+serial,table:{model:{rows:matrix.map(r=>r.map(content=>({content}))),columnWidths:[1,1,1,1]}}};
+    add('table-'+width+'-'+Number(hyphenation),'echo here.\n\n::resource{id="prices"}',{width,config,measure:width===160});
+    rows.at(-1).resources=[table];
+  }
+}
+function numberLines(doc){
+  const words=[],ranges=[],ink=[],numbers=[],fields=[],warnings=[];
+  for(const b of doc.blocks){
+    if(b.resourceBlock)continue;
+    for(const l of b.lines){
+      words.push([b.pageIndex,l.text]);
+      ranges.push([l.sourceStart,l.sourceEnd]);
+      ink.push(l.bbox.width);
+      if(l.numberOverflow)numbers.push([b.pageIndex,l.text]);
+    }
+  }
+  for(const [page,p] of doc.pages.entries()){
+    for(const block of p.columns.flatMap(c=>c.blocks).concat(p.floats??[])){
+      const r=block.resourceBlock;
+      if(!r)continue;
+      for(const cell of r.table.cells){
+        fields.push([page,cell.row,cell.col,cell.lines.map(l=>[l.text,!!l.numberOverflow])]);
+      }
+    }
+  }
+  for(const w of doc.contentWarnings??[])if(w.kind==='numberOverflow'){
+    warnings.push([w.pageIndex,w.text,w.sourceStart,w.sourceEnd,w.resourceId??null,w.part??null,w.cell?.row??null,w.cell?.col??null]);
+  }
+  warnings.sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0);
+  return {words,ranges,ink,numbers,fields,warnings};
+}
 function project(doc){
+  if(numbers)return numberLines(doc);
   if(forced)return forcedLines(doc);
   if(placement)return placed(doc);
   const words=[],ranges=[],ink=[],chips=[],faces=[];
@@ -258,7 +324,7 @@ function project(doc){
 }
 for(const row of rows){
   if(row.key==='math-loaded')await p.initMathEngine();
-  const build=()=>p.buildDocument({markdown:row.markdown},row.config);
+  const build=()=>p.buildDocument({markdown:row.markdown,...(row.resources?{resources:row.resources}:{})},row.config);
   const observed=project(build()),times=[];
   if(process.argv.includes('--measure')&&row.measure)for(let i=-5;i<101;i++){
     const start=performance.now(),doc=build(),ms=performance.now()-start;

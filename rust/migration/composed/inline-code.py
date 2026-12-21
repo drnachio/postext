@@ -23,6 +23,7 @@ def check(value, error):
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
 
+NUMBERS = "36a56a944e6d02cb41660f8537e995985aa455ce825c367677220ad4a3be576b"
 FORCED = "e0552b43043d8a67cbac394ac345e5ed823e4f315127d839b73957ab8f276159"
 
 
@@ -31,13 +32,15 @@ def records(path, args, verify=False):
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
-        if args.forced or args.placement:
+        if args.numbers:
+            check(hashlib.sha256(body).hexdigest() == NUMBERS, path)
+        elif args.forced or args.placement:
             check(hashlib.sha256(body).hexdigest() == (FORCED if args.forced else PLACEMENT), path)
         else:
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    check(len(result) == len(rows) == (240 if args.forced else 196 if args.placement else 80), path)
+    check(len(result) == len(rows) == (262 if args.numbers else 240 if args.forced else 196 if args.placement else 80), path)
     return result
 
 
@@ -49,6 +52,7 @@ def main():
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
@@ -77,6 +81,8 @@ def main():
         expected = Counter(labels=439, spacing=439, paint=277, warnings=79)
     if args.forced:
         expected = Counter(words=1367, ranges=1367, boxes=1367, paint=1633, spacing=1367)
+    if args.numbers:
+        expected = Counter(words=698, ranges=698, ink=698, numbers=60, fields=72, warnings=82)
     check(counts == expected, counts)
     costs = timings(control, addon, native)
     if any(row["times"] for row in control.values()) or any("cost" in row for row in native.values()):

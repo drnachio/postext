@@ -12,6 +12,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 fn open(row: &Value, text: &str) -> Result<Document> {
+    if let Some(resources) = row.get("resources") {
+        use postext_engine::{CONFIG_VERSION, OpenOptions};
+        let manifest = json!({"id":"prices","name":"Rivers","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "chapters":[{"file":"one.md","title":""}],"config":row["config"],"resources":resources});
+        return OpenOptions::default().from_parts(manifest, vec![Chapter::new("one.md", "", text)], Default::default());
+    }
     Document::book("Rivers", "en", vec![Chapter::new("one.md", "", text)], row["config"].clone())
 }
 fn visible(c: Color) -> Option<String> {
@@ -124,6 +130,30 @@ fn forced_lines(doc: &Snapshot) -> Value {
     }
     json!({"words":words,"ranges":ranges,"boxes":boxes,"paint":paint,"spacing":spacing})
 }
+fn number_lines(doc: &Snapshot) -> Value {
+    let (mut words, mut ranges, mut ink, mut fields) = (vec![], vec![], vec![], vec![]);
+    let numbers = Vec::<Value>::new();
+    let warnings = Vec::<Value>::new();
+    for page in doc.pages() {
+        for f in page.fragments.iter() {
+            if let Some(postext_engine::vdt::Object::Table(table)) = f.object.as_deref() {
+                for cell in table.cells.iter() {
+                    let lines =
+                        f.lines[cell.lines.clone()].iter().map(|l| json!([l.text(), false])).collect::<Vec<_>>();
+                    fields.push(json!([page.index, cell.row, cell.column, lines]));
+                }
+                continue;
+            }
+            for l in f.lines.iter() {
+                let s = doc.line_source(f, l).unwrap().utf16();
+                words.push(json!([page.index, doc.exchange_line_text(f, l)]));
+                ranges.push([s.start, s.end]);
+                ink.push(l.bounds.width);
+            }
+        }
+    }
+    json!({"words":words,"ranges":ranges,"ink":ink,"numbers":numbers,"fields":fields,"warnings":warnings})
+}
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut fonts = support::fonts()?;
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../packages/postext-pdf/src/__tests__/fixtures");
@@ -140,13 +170,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         }
     }
     let engine = Engine::with_fonts(fonts);
+    let numbers = std::env::args().any(|a| a == "--numbers");
     let forced = std::env::args().any(|a| a == "--forced");
     let placement = std::env::args().any(|a| a == "--placement");
     let measure = std::env::args().any(|a| a == "--measure");
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if forced{forced_lines(&view)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced{forced_lines(&view)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

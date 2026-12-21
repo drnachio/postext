@@ -9551,3 +9551,24 @@ box coordinates, scaling the summed design units instead of scaling
 each glyph before summing changes rounding by at most 1.14e-13 px.
 The cache applies only to covered horizontal ASCII letters with
 level zero. Other words keep the general grapheme measurement path.
+
+### Overwide figures before #2538
+
+Use the [overwide word procedure](#overwide-words-before-2537) with
+`--numbers` in place of `--forced` in all three commands. The
+[pre-change result](baseline/composed/forced-numbers.json) uses the
+engine from ffc6c5e7a. The two 1.x hosts agree on 262 documents
+including 698 body lines, 60 overflowing body numbers, 72 table cells
+and 82 number warnings in total. The direct path lacked numeric
+warning fields. Its initial projection represents these as empty
+and checks every word, width, source range and cell. Only 149
+documents match all fields. A 36 pt measure divides the 19 digits
+into four apparent values.
+
+With the plain 19-digit figure, 101 release compositions take
+0.2932 / 0.4508 / 0.5579 ms at p50 / p95 / p99. Native median edit
+cost is 0.0218 ms and 275 requests for 21,635 bytes. The original
+WASM and addon composition medians are 0.2597 and 0.2355 ms. On
+the 160 pt table without hyphenation, composition costs 0.3029 /
+0.3173 / 0.3395 ms. The timed edit changes the paragraph above
+the table. All 1,111 edits compare with independent compositions.

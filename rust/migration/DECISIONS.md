@@ -3874,3 +3874,23 @@ dictionary exceptions, combining marks, styled runs and long
 identifiers have separate [controls](baseline/composed/forced-words.json).
 Changes to these routes require inspecting the original painted
 text as well as the box, separators, source intervals and breaks.
+
+## 156 · Keep a complete number legible under overflow
+
+**Decision for #2538 and #2537.** Match the number grammar in
+`measure/rich/numbers.ts`. Keep a number that cannot fit on a line
+intact. Prefer a break at an existing no-break separator inside an
+overwide group when possible. Never insert a hyphen inside a number.
+Use a bounded, single-pass reader for the signs, currency, digit
+groups, exponent, unit and closing marks. A slash in a short unit
+and a sign in an exponent are part of the numeric token. A range,
+a date, a scholarly identifier and a plain long word have their
+own rules.
+
+Store the cause of the overflow on the native line and expose its
+final `LineId` with the indexed finding. The caller can resolve the
+same ID to its resource target, cell or note and local source range
+with the existing editing API. The chapter range continues to mark
+where that resource was placed. Keep references local to the current
+snapshot and avoid a second copy of the project or a parallel table
+of source offsets.
