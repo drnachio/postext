@@ -6,11 +6,14 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
     let source = req["markdown"].as_str().unwrap();
     let mut replies = Vec::new();
     let aligned = req["key"] == "decimal-comma";
+    let readings = req["key"] == "ruby";
     let wrap = req["wrapPrice"] == true;
     let changes: &[(&str, &str)] = if wrap {
         &[("Café", "Café con leche, zumo de naranja y una tostada de pan de centeno")]
     } else if aligned {
         &[("12", "711"), ("50", "390")]
+    } else if readings {
+        &[("先生", "先人"), ("せん", "せ")]
     } else {
         &[("H", "W"), ("sky", "horizon")]
     };
@@ -39,6 +42,25 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
             let after = update.snapshot;
             assert!(after.pages().eq(expected.pages()), "stale page at {} {i}", req["key"]);
             assert_eq!(after.diagnostics(), expected.diagnostics());
+            if readings {
+                let sheet = after.page_count() / 2;
+                let page = after.page(sheet).unwrap();
+                let (f, l) = page.lines().next().unwrap();
+                assert_eq!(l.line.missing_glyphs(), 0);
+                assert_eq!(l.line.readings().len(), 3);
+                let changed = i % 2 == 0;
+                let base = after.reading_source(f, l, 1).unwrap();
+                let raw = &after.document().chapter(0).unwrap().source;
+                assert_eq!(raw.slice(base.bytes())?.as_ref(), if old == "先生" && changed { "人" } else { "生" });
+                let rt = &l.line.readings()[0];
+                assert_eq!(&*rt.text, if old == "せん" && changed { "せ" } else { "せん" });
+                assert!(rt.runs.iter().all(|r| r.line.missing_glyphs() == 0));
+                let mark = f.transform.bounds(l.reading_bounds(0).unwrap());
+                let hit = after.caret_at(sheet, mark.center()).unwrap();
+                let target = expected.caret_at(sheet, mark.center()).unwrap();
+                assert_eq!((hit.line, hit.offset, hit.start), (target.line, target.offset, target.start));
+                assert!(update.damage.iter().any(|d| d.page == sheet && d.bounds.contains(mark.center())));
+            }
             if aligned {
                 let p = after.page(after.page_count() / 2).unwrap();
                 let (fragment, line) = p.lines().next().unwrap();
@@ -79,6 +101,10 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
                     assert_eq!(tabs.len(), 1);
                     assert_eq!(tabs[0].at, 359.);
                     assert_eq!(tabs[0].align, postext_engine::TabAlign::Decimal);
+                } else if readings {
+                    let predicted = &prediction.paragraph.lines[0];
+                    let placed = after.page(after.page_count() / 2).unwrap().lines().next().unwrap().1;
+                    assert_eq!(predicted.readings(), placed.line.readings());
                 } else {
                     assert!(prediction.paragraph.initial().is_some());
                 }

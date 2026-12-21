@@ -1,8 +1,8 @@
-"""Time the middle paragraph of an independent sequence of initials or aligned prices.
+"""Time the middle paragraph of independent initials, aligned prices or ruby pages.
 
-Input is the unmodified 'initials' run or 'aligned' with --prices.
-Use the same binary as for --opening-edits and --price-edits. Its independent reference compositions, memory for old
-snapshots and page equality checks count towards RSS, outside edit latency.
+Use the 'initials' run, the 'aligned' run with --prices or reading-book.json
+with --readings. The probe's two independent compositions, old snapshots
+and equality checks count towards RSS, outside edit latency.
 """
 import argparse
 import json
@@ -12,12 +12,27 @@ import subprocess
 import sys
 
 
-def run(program, path, count, smoke, prices, wrap):
-    controls = map(json.loads, path.read_text().splitlines())
-    key = "decimal-comma" if prices else "default"
-    row = next(r for r in controls if r["key"] == key)
+def reading_page(path, vertical):
+    config = json.loads(path.read_text())["config"]
+    config["layout"]["writingMode"] = "vertical-rl" if vertical else "horizontal-tb"
+    size = {"value": 470, "unit": "px"}
+    config["pageTemplates"] = [{"id": "p", "frames": [{"name": "a", "width": size, "height": size}]}]
+    return dict(config=config, key="ruby", resources=[],
+                markdown="::::page{template=p}\n:::frame{slot=a}\n私の{先生|せん|せい}は{本|ほん}を見た。\n:::\n::::")
+
+
+def run(program, path, count, smoke, prices, wrap, ruby=False, vertical=False):
+    if ruby:
+        row = reading_page(path, vertical)
+    else:
+        controls = map(json.loads, path.read_text().splitlines())
+        key = "decimal-comma" if prices else "default"
+        row = next(r for r in controls if r["key"] == key)
     story = row["markdown"]
-    if prices:
+    if ruby:
+        other = story.replace("{先生|せん|せい}", "本")
+        assert "先生" not in other and "せん" not in other
+    elif prices:
         other = story.replace("12,50", "83,60")
         if wrap:
             other = other.replace("Café", "Té")
@@ -28,7 +43,8 @@ def run(program, path, count, smoke, prices, wrap):
         assert "Half past" not in other and "sky" not in other and story != other
     row["markdown"] = "\n\n".join(story if i == count // 2 else other for i in range(count))
     aliases = Path(__file__).with_name("bound-families.json")
-    args = [program.resolve(), "--aliases", aliases, "--price-edits" if prices else "--opening-edits"]
+    args = ([program.resolve(), "--reading-edits"] if ruby else
+            [program.resolve(), "--aliases", aliases, "--price-edits" if prices else "--opening-edits"])
     if smoke:
         args.append("--smoke")
     load = os.getloadavg()[0]
@@ -41,7 +57,7 @@ def run(program, path, count, smoke, prices, wrap):
         if proc.returncode:
             raise RuntimeError(f"probe returned {proc.returncode}")
     edits = json.loads(result)["edits"]
-    expected = ["12", "50"] if prices else ["H", "sky"]
+    expected = ["先生", "せん"] if ruby else ["12", "50"] if prices else ["H", "sky"]
     assert [r["from"] for r in edits] == (["Café"] if wrap else expected)
     for r in edits:
         assert len(r["work"]) == (2 if smoke else 101)
@@ -49,6 +65,7 @@ def run(program, path, count, smoke, prices, wrap):
             if pages + reused != count or damage != 1:
                 raise ValueError(f"{count} requested, {pages} updated, {reused} retained, {damage} damaged")
     return dict(pages=count, index=count // 2, peakRSS=usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024),
+                **({"writing": row["config"]["layout"]["writingMode"]} if ruby else {}),
                 load=[load, os.getloadavg()[0]], edits=edits)
 
 
@@ -67,19 +84,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--program", type=Path, default=Path("target/release/examples/composed_layout"))
-    parser.add_argument("--input", type=Path, help="initials or aligned wasm/inputs.ndjson")
+    parser.add_argument("--input", type=Path, help="initials or aligned wasm/inputs.ndjson, or reading-book.json")
     parser.add_argument("--prices", action="store_true", help="use decimal-comma in the aligned panel")
     parser.add_argument("--wrap", action="store_true", help="edit a price label that changes the line count")
+    parser.add_argument("--readings", action="store_true", help="use reading-book.json and change a base and reading")
+    parser.add_argument("--vertical", action="store_true", help="set the ruby pages in vertical columns")
     parser.add_argument("--smoke", action="store_true", help="two samples per edit after five warmups")
     parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
     opt = parser.parse_args()
+    if (opt.readings and (opt.prices or opt.wrap)) or (opt.vertical and not opt.readings):
+        parser.error("--vertical needs --readings, which excludes --prices and --wrap")
     if not opt.input:
         for record in map(json.loads, opt.out.read_text().splitlines()):
             report(record)
         return
     with opt.out.open("x", encoding="utf-8") as file:
         for count in opt.pages:
-            measured = run(opt.program, opt.input, count, opt.smoke, opt.prices or opt.wrap, opt.wrap)
+            measured = run(opt.program, opt.input, count, opt.smoke, opt.prices or opt.wrap, opt.wrap,
+                           opt.readings, opt.vertical)
             print(json.dumps(measured, separators=(",", ":"), allow_nan=False), file=file, flush=True)
             report(measured)
 

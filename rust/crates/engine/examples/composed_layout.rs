@@ -500,6 +500,12 @@ fn main() -> Result<()> {
         }
     }
     let mut engine = Engine::with_fonts(fonts);
+    let ruby_edits = std::env::args().any(|a| a == "--reading-edits");
+    if ruby_edits {
+        let face: &[u8] =
+            include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+        engine.register_font("Noto Serif JP", face)?;
+    }
     if std::env::args().any(|a| a == "--declared-fonts") {
         engine.set_font_fallback(postext_engine::FontFallback::Declared);
     }
@@ -534,8 +540,9 @@ fn main() -> Result<()> {
     }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        if openings || prices {
-            if (prices && req["key"] == "decimal-comma")
+        if openings || prices || ruby_edits {
+            if (ruby_edits && req["key"] == "ruby")
+                || (prices && req["key"] == "decimal-comma")
                 || (openings
                     && matches!(req["key"].as_str(), Some("default" | "lead" | "linked-change" | "flow-default")))
             {

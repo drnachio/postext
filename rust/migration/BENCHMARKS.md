@@ -8868,3 +8868,52 @@ requests and 95,306 fewer requested bytes. Plain text and the explicit
 vertical group each cost an extra allocation. Plain p99 rose by
 0.00725 ms. Differences this small in two process runs do not establish
 a speedup or a general tail bound.
+
+## Editing an annotated paragraph before #2531
+
+[Horizontal](baseline/composed/reading-edits-h.ndjson) and
+[vertical](baseline/composed/reading-edits-v.ndjson) readings on a
+32 GiB Apple M4 with a one-minute load average between 4.05 and
+4.59, engine b0755e005. From `rust/`, using new output paths,
+reproduce with the [driver](composed/initial-cost.py) and the bundled
+vertical JP test face.
+
+```sh
+cargo build --locked --offline --release -p postext-engine \
+  --no-default-features --example composed_layout
+for axis in h v
+do
+  flag=
+  if [ "$axis" = v ]; then flag=--vertical; fi
+  python3 -B migration/composed/initial-cost.py "$axis.ndjson" \
+    --readings $flag --input migration/reading-book.json || exit 1
+done
+```
+
+The same fixed sheet is repeated at four scales with an edited
+paragraph in the middle. One session alternates 先生 and 先人, the
+other alternates the first cell's reading between せん and せ.
+Vertical pages run from right to left. The native process has an
+empty executable search path. Five warmups precede 101 samples for
+each edit at each scale. Preview, commit and allocation deltas are
+timed separately. Page, diagnostic, source, hit, glyph and damage
+checks run outside the timer. The peak process resident set includes
+the previous snapshot and two independently composed controls.
+
+| Axis | Pages | Base edit p50 / p95 / p99 ms | Reading edit p50 / p95 / p99 ms | Reading allocations / bytes | Peak RSS bytes |
+|---|---:|---|---|---:|---:|
+| Horizontal | 100 | .7904 / 1.1880 / 1.3928 | .7733 / 1.4167 / 1.8392 | 17,896 / 3,342,839 | 19,546,112 |
+| Horizontal | 500 | 4.4538 / 5.0895 / 5.6164 | 4.4705 / 6.2480 / 8.2657 | 89,195 / 16,377,810 | 48,201,728 |
+| Horizontal | 1,000 | 10.3441 / 12.4596 / 20.2835 | 10.2880 / 12.5614 / 12.8804 | 178,298 / 32,557,933 | 85,327,872 |
+| Horizontal | 5,000 | 54.2676 / 56.9338 / 69.2325 | 51.3854 / 54.7465 / 63.5856 | 891,079 / 164,463,697 | 373,620,736 |
+| Vertical | 100 | .7514 / .8064 / .8573 | .7411 / .8035 / .8676 | 17,889 / 3,342,620 | 19,202,048 |
+| Vertical | 500 | 4.2933 / 4.7624 / 4.9286 | 4.3096 / 4.8225 / 4.9109 | 89,188 / 16,377,591 | 47,988,736 |
+| Vertical | 1,000 | 9.7467 / 10.6360 / 12.7951 | 10.4598 / 12.1130 / 12.4980 | 178,291 / 32,557,714 | 84,082,688 |
+| Vertical | 5,000 | 53.7659 / 58.7459 / 65.7325 | 52.4455 / 75.0500 / 102.4155 | 891,072 / 164,463,478 | 374,603,776 |
+
+All 1,616 commits agree with a clean composition. Every preview
+declines and no commit takes the local paragraph path. Even before
+this change, only one paragraph is measured and one sheet recomposed
+and damaged. The broader planning work grows with the book and
+accounts for the high cumulative requested bytes. The time of a
+declined preview measures refusal only.
