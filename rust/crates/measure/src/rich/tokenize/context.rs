@@ -30,6 +30,27 @@ pub fn is_letterless_u16(text: &[u16]) -> bool {
     !text.is_empty() && char::decode_utf16(text.iter().copied()).all(|ch| ch.is_ok_and(|c| script(c) == SC_NONE))
 }
 
+/// First supported script of an even-level word which can yield a
+/// neutral fragment. A word with only letters needs no hint. A word
+/// with no letters receives its context from the paragraph instead.
+pub fn word_piece_script_u16(word: &[u16]) -> u8 {
+    let mut first = SC_NONE;
+    let mut common = false;
+    for scalar in char::decode_utf16(word.iter().copied()) {
+        let Ok(ch) = scalar else { return SC_NONE };
+        let sc = script(ch);
+        if sc == SC_NONE {
+            common |= ch.is_ascii() || ch.script() == Script::Common;
+        } else if first == SC_NONE {
+            if sc == OTHER {
+                return SC_NONE;
+            }
+            first = sc;
+        }
+    }
+    if common { first } else { SC_NONE }
+}
+
 pub(super) fn contains_neutral(text: &[u16]) -> bool {
     char::decode_utf16(text.iter().copied()).any(|ch| ch.is_ok_and(|c| script(c) == SC_NONE))
 }
@@ -137,6 +158,25 @@ mod tests {
         let neighbours = text[..word.start].chars().rev().chain(text[word.end..].chars());
         let near = neighbours.filter(eligible).map(script).find(|s| *s != SC_NONE).unwrap_or(fallback);
         if near == OTHER || (odd && !matches!(near, SC_ARAB | SC_HEBR)) { SC_NONE } else { near }
+    }
+
+    #[test]
+    fn word_fragments_take_the_first_script_only_if_it_is_supported() {
+        for (text, expected) in [
+            ("Book", SC_NONE),
+            ("4.0", SC_NONE),
+            ("A\u{301}", SC_NONE),
+            ("4.0-Book", SC_LATN),
+            ("Δ4.0", SC_GREK),
+            ("־ספר-4", SC_HEBR),
+            ("نص 4", SC_ARAB),
+            ("10.Ч", SC_CYRL),
+            ("4.漢A", SC_NONE),
+            ("𐐀-ABC", SC_NONE),
+        ] {
+            assert_eq!(word_piece_script_u16(&text.encode_utf16().collect::<Vec<_>>()), expected, "{text}");
+        }
+        assert_eq!(word_piece_script_u16(&[65, 45, 0xdc00]), SC_NONE);
     }
 
     #[test]

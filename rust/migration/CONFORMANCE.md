@@ -7394,3 +7394,28 @@ a different line range, 53 with different ink, 54 with different
 script tags, 78 with different exchange text and four with
 different hits. These sets overlap. Until the line ranges and
 generated marks agree, the direction check fails as well.
+
+### Word context at an actual division (#2559)
+
+The [pieces check](#cell-spacing-and-broken-words-2485-2559)
+moves from 133 to 252 complete matches out of 256. All 661
+lines, 4,284 glyphs, source ranges, positions, tags, 2,048
+stops, 2,048 clicks and 1,024 selections agree. The four
+differences are omitted levels in 1.x for `كتاب-4.0` at
+82 px. All 256 [direction checks](#break-switches-language-and-optimal-lines-2559)
+agree including level 2 for the digits. Keep both reports.
+
+The [native tests](../crates/engine/tests/paragraph/script.rs)
+cover the intact word, the selected cut and a second cut in a
+numeric remainder. The registered Naskh test face remaps its
+glyph ids. Check the same 34.65 px or 33.1 px for `4.0` with
+context on or off and verify the source of the period.
+
+Both cell exchange strings now agree as well (60/112 fully
+matching). The neighbour series remains at 180/192. The
+direction checks pass on both. The 336 original contexts,
+729 other Arabic cases and 2,885 layout projections retain
+identical captures. The 4,065 inline comparisons pass.
+The independent `piece-rules` suite moves from 152 to
+209/256. Its missing mark at `naskh-en-noDash-82` is
+still an error. [Timings and allocation counts](BENCHMARKS.md#resolving-the-script-at-the-selected-cut-2559).

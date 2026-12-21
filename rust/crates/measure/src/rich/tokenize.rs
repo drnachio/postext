@@ -249,7 +249,7 @@ fn is_letter_bmp(c: u16) -> bool {
 }
 
 mod context;
-pub use context::{ScriptResolver, is_letterless_u16, resolve_script_context};
+pub use context::{ScriptResolver, is_letterless_u16, resolve_script_context, word_piece_script_u16};
 
 /// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
 pub fn measure_script_text_width(

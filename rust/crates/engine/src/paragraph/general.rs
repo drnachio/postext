@@ -126,6 +126,7 @@ pub(super) fn emergency(
     if ctx.input.example(piece.units.start).is_some() {
         return Ok(None);
     }
+    let initial = super::script::mixed(worker, ctx, piece);
     if raw.iter().copied().any(super::number::group) {
         // Only a group wider than a whole line may part at this space.
         // Consume its single source unit without inserting a hyphen.
@@ -134,6 +135,7 @@ pub(super) fn emergency(
             if super::number::group(raw[i]) && !super::number::group(raw[i - 1]) {
                 let mut head = piece.clone();
                 head.units.end = piece.units.start + i;
+                super::script::fragment(ctx, piece, &mut head, initial);
                 head.width = ink.measure(worker, ctx, &head)?;
                 if head.width > width {
                     break;
@@ -144,6 +146,7 @@ pub(super) fn emergency(
         if let Some(head) = best {
             let mut rest = piece.clone();
             rest.units.start = head.units.end + 1;
+            super::script::fragment(ctx, piece, &mut rest, initial);
             rest.width = ink.measure(worker, ctx, &rest)?;
             return Ok(Some((head, rest)));
         }
@@ -155,7 +158,7 @@ pub(super) fn emergency(
     let mut sum = 0.0;
     let mut fitted = 0;
     let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
-    if token.composite && super::number::protected(&text) {
+    if !plain && super::number::protected(&text) {
         return Ok(None);
     }
     // A formatted word asks for a real syllable even on a ragged line.
@@ -222,6 +225,7 @@ pub(super) fn emergency(
         let mut trial = piece.clone();
         trial.units.end = boundary;
         trial.hyphen = mark;
+        super::script::fragment(ctx, piece, &mut trial, initial);
         trial.width = ink.measure(worker, ctx, &trial)?;
         if trial.width <= width {
             first = Some(trial);
@@ -233,8 +237,12 @@ pub(super) fn emergency(
         head
     } else if !plain
         && (token.composite
+            || initial != 0
+            || matches!(raw.last(), Some(0x2013 | 0x2014))
             || ctx.input.inside_address(piece.units.start)
-            || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "\u{3000}")))
+            || text
+                .graphemes(true)
+                .all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "\u{3000}")))
     {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
@@ -248,6 +256,8 @@ pub(super) fn emergency(
                 trial.hyphen = ctx.input.units[at - 1] != b'-' as u16
                     && ctx.input.units[at - 1] != 0x3000
                     && ctx.input.units[at] != 0x3000;
+                trial.context_script = piece.context_script;
+                super::script::fragment(ctx, piece, &mut trial, initial);
                 trial.width = ink.measure(worker, ctx, &trial)?;
                 if trial.width <= width {
                     first = Some(trial);
@@ -267,6 +277,7 @@ pub(super) fn emergency(
     };
     let mut rest = piece.clone();
     rest.units.start = end;
+    super::script::fragment(ctx, piece, &mut rest, initial);
     rest.width = ink.measure(worker, ctx, &rest)?;
     Ok(Some((first, rest)))
 }
@@ -322,10 +333,12 @@ pub(super) fn set(
     let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
     let plain = ctx.input.addresses.is_empty()
         && super::plain_words(ctx.text, ctx.style)
+        && !(super::script::mask(worker, ctx) != 0 && super::script::neutral_word(&ctx.input.units))
         && !tokens.iter().any(|t| {
             t.piece.width > widths.at(0).0
                 && (t.number
                     || t.composite
+                    || super::script::mixed(worker, ctx, &t.piece) != 0
                     || ctx.input.units[t.piece.units.clone()].iter().copied().any(super::number::group))
         });
     // The plain path has one style. Measure its fallback space once

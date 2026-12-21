@@ -65,6 +65,9 @@ pub(super) fn set(
         last_word_demerits: p.last_word_cost,
         extra_hyphen_penalty: p.hyphen_cost,
     };
+    // A contextual word takes the formatted breaker even without
+    // explicit markup. Its terminal space belongs to the source gap.
+    let contextual = !p.rtl && options.face_reads_script_mask != 0 && super::script::neutral_word(&input.units);
     let retain = !input.character_spaces.is_empty();
     let breaks = NativeBreaks {
         points: &input.breaks,
@@ -240,7 +243,9 @@ pub(super) fn set(
                 last: line.is_last_line,
             },
         )?;
-        if fallback {
+        if contextual {
+            Arc::make_mut(&mut output).formatted_fallback = true;
+        } else if fallback {
             Arc::make_mut(&mut output).plain_fallback = true;
         }
         lines.push(output);

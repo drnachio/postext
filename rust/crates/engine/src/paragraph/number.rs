@@ -67,17 +67,23 @@ pub(super) fn protected(word: &str) -> bool {
     chars.next().is_none()
 }
 
-// A year range or a word followed by a numerical suffix is a
-// single token. It may still need a marked emergency division.
+// A year range or a number joined by a hyphen is a single token.
+// A dash between a word and a number already has its own break.
 fn mixed(word: &str) -> bool {
-    let mut previous = false;
-    let mut joint = false;
-    for c in word.chars() {
-        if joint && digit(c) {
-            return true;
+    let mut chars = word.chars().peekable();
+    let mut previous = None;
+    while let Some(c) = chars.next() {
+        if let (Some(left), Some(&right)) = (previous, chars.peek()) {
+            match c {
+                '–' if digit(left) && digit(right) => return true,
+                '-' if (digit(left) && right.is_alphanumeric()) || (left.is_alphanumeric() && !letter(right)) => {
+                    return true;
+                }
+                '‐' if left.is_alphanumeric() && right.is_alphanumeric() => return true,
+                _ => {}
+            }
         }
-        joint = previous && matches!(c, '-' | '–');
-        previous = c.is_alphanumeric();
+        previous = Some(c);
     }
     false
 }

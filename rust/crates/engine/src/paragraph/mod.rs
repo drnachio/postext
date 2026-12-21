@@ -54,6 +54,11 @@ pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
 }
 fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
     use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
+    // The language-aware breaker measures an intact word across
+    // potential cuts. At a real cut, both sides get measured again.
+    let whole = !style.text.shaping_language().is_empty()
+        && !style.writing.vertical()
+        && !(style.optimal && style.align == crate::Alignment::Justify && !style.hard_hyphen);
     !style.rtl
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
@@ -66,6 +71,7 @@ fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
         })
         && !text.value.chars().any(|c| {
             matches!(c, '\n' | '\u{00ad}' | '\u{2028}' | '\u{2029}' | '\u{2007}')
+                || (whole && matches!(c, '-' | '\u{2010}'..='\u{2015}'))
                 || (!c.is_ascii() && matches!(class_code(c as u32), R | AL | RLE | RLO | RLI | FSI))
         })
         && cjk::route(&text.value, style, true) == cjk::Route::Words

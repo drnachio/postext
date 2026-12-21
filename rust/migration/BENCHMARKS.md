@@ -11042,3 +11042,25 @@ Values are ms p50/p95/p99. The edit changes `CC` to `ED`.
 | Break switches off | .22575/.87150/1.34417 | .23287/.59296/1.67725 | .19637/.22017/.26629 | .00621/.00721/.01463 |
 | Host language | .17225/.23246/1.23925 | .19433/.51267/1.71867 | .23904/.27192/.30383 | .00613/.00713/.00908 |
 | Optimal | .22504/.29829/.52000 | .26992/1.04021/2.08000 | .24458/.26138/.30488 | .00900/.00933/.01200 |
+
+### Resolving the script at the selected cut (#2559)
+
+[Original](results/composed/arabic/pieces-before.json) and
+[replay](results/composed/arabic/pieces-after.json), same M4,
+101 samples and [inputs](CONFORMANCE.md#cell-spacing-and-broken-words-2485-2559).
+Times are warm native ms p50/p95/p99.
+
+| Paragraph | Composition | Edit | Eight hits |
+|---|---|---|---|
+| Price | .22417/.24204/.27646 | .00413/.00537/.00733 | .00196/.00225/.00229 |
+| Hyphen | .18821/.22121/.26442 | .00379/.00625/.01112 | .00158/.00221/.00229 |
+| Long mixed word | .24475/.27000/.32442 | .01058/.01217/.01588 | .00150/.00154/.00158 |
+
+All three edits have lower medians and higher p99. The long
+word edit now uses 226 allocation requests and 18,920 bytes,
+down from 268 and 20,066. Its full composition uses 8,899
+requests and 872,763 bytes, down 90 requests but up 24,410
+bytes. The two shorter cases have unchanged counts and volumes.
+Composition includes changed line choices. The direct full
+composition median for the long word remains above the 1.x
+document builds (.18358 on WASM, .18883 on the addon).

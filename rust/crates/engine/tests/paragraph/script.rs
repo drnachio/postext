@@ -88,3 +88,57 @@ fn the_fallback_is_local_to_the_publication() -> Result<()> {
     }
     Ok(())
 }
+
+fn subset(width: f64, word: &str, enabled: bool) -> Result<Paragraph> {
+    let s = Styles::resolve(
+        &json!({"direction":"ltr","bodyText":{
+            "fontFamily":"Book","scriptContext":enabled,"textAlign":"left",
+            "fontSize":{"unit":"px","value":25},"firstLineIndent":{"unit":"px","value":0},
+            "optimalLineBreaking":false,"hyphenation":{"enabled":false}
+        }}),
+        "en",
+    )?;
+    worker()?.plain(word, &s.body, width)
+}
+
+#[test]
+fn a_neutral_suffix_takes_the_word_script_only_after_a_real_break() -> Result<()> {
+    for (word, first, whole) in [("Latin-4.0", 70.325, 104.975), ("Latin–4.0", 78.725, 113.375)] {
+        for enabled in [false, true] {
+            let intact = subset(230., word, enabled)?;
+            let l = &intact.lines[0];
+            assert_eq!(l.text.as_ref(), word);
+            assert!((l.natural - whole).abs() < 1e-8, "{word}, width {}", l.natural);
+            assert!(l.runs.iter().all(|r| r.script_context.is_none()));
+            let p = subset(90., word, enabled)?;
+            assert_eq!(p.lines.len(), 2);
+            assert_eq!(p.lines[0].source, 0..6);
+            assert!((p.lines[0].natural - first).abs() < 1e-8);
+            let tail = &p.lines[1];
+            assert_eq!(tail.source, 6..9);
+            assert_eq!(tail.text.as_ref(), "4.0");
+            assert_eq!(tail.glyphs[1].source(), 7..8);
+            let expected = if enabled { 34.65 } else { 33.1 };
+            assert_eq!(tail.runs[0].script_context, enabled.then_some(*b"Latn"));
+            assert_eq!(tail.glyphs[1].id, if enabled { 91 } else { 90 });
+            assert!((tail.natural - expected).abs() < 1e-8);
+            assert!((tail.advance - expected).abs() < 1e-8);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn an_overwide_numeric_remainder_inherits_the_last_letter_of_the_original_word() -> Result<()> {
+    let p = subset(90., "Latin1234.56789", true)?;
+    assert_eq!(p.lines.iter().map(|l| l.text.as_ref()).collect::<Vec<_>>(), ["Lat-", "in-", "1234.56789"]);
+    let tail = &p.lines[2];
+    assert_eq!(tail.source, 5..15);
+    assert_eq!(tail.glyphs[4].source(), 9..10);
+    assert_eq!(tail.glyphs[4].id, 91);
+    assert_eq!(tail.runs[0].script_context, Some(*b"Latn"));
+    assert!((tail.natural - 132.475).abs() < 1e-8);
+    let off = subset(90., "Latin1234.56789", false)?;
+    assert_eq!(off.lines.iter().map(|l| l.text.as_ref()).collect::<Vec<_>>(), ["Latin1", "234.56", "789"]);
+    Ok(())
+}
