@@ -50,11 +50,17 @@ impl<'a> Output<'a> {
             return Ok(());
         }
         let line = p.state.line.ok_or_else(|| Error::Export("glyphs outside a line".into()))?;
+        if p.state.annotation {
+            // Search and copy should recover only the base. Keep the
+            // pronunciation in the RT structure and the glyph CMap.
+            return self.marked(p, p.state.tag, r, Reading::Detached);
+        }
         if r.run.is_leader() {
             return self.marked(p, None, r, Reading::Leader(&line.line));
         }
         let r = if r.text == "\t" && !line.line.tabs().is_empty() { Letters { text: " ", ..r } } else { r };
         let mut node = p.state.tag;
+        let reading = line.line.reading_index(r.run);
         if !p.state.nested
             && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
             && let Some(target) = self.link(i, line.role, k as usize)
@@ -67,6 +73,7 @@ impl<'a> Output<'a> {
             } else {
                 Rect::new(r.origin.x + start, r.origin.y, r.run.advance, line.line.height)
             };
+            let rect = reading.and_then(|n| line.reading_bounds(n)).map_or(rect, |ink| rect.union(ink));
             let rect = p.state.map.bounds(rect);
             if let Some(last) = p.links.last_mut().filter(|l| l.row == p.row && l.item == i && l.span == span) {
                 last.rect = last.rect.union(rect);
@@ -76,6 +83,16 @@ impl<'a> Output<'a> {
             }
         }
 
+        if !p.state.nested
+            && node.is_some()
+            && let Some(n) = reading
+        {
+            let pair = &mut p.ruby[n];
+            if pair.0.is_none() {
+                *pair = self.tags.ruby(node, &line.line.readings()[n]);
+            }
+            node = pair.0;
+        }
         if !p.state.nested
             && line.role.is_text()
             && let Some(i) = p.state.item
@@ -148,7 +165,9 @@ impl<'a> Output<'a> {
             self.tags.begin(&mut p.data, node, p.index, p.id)?;
             p.open_tag = Some(node);
         }
-        self.paint_reading(&mut p.data, &p.units, r, reading)?;
+        let units = if p.state.annotation { &p.label } else { &p.units };
+        let vertical = p.state.vertical && r.run.rotation == 0 && !r.run.combined;
+        self.paint_reading(&mut p.data, units, r, reading, vertical)?;
         Ok(())
     }
 }
@@ -162,9 +181,16 @@ impl<'a> Output<'a> {
         units: &[u16],
         r: Letters<'_>,
     ) -> Result<Ref> {
-        self.paint_reading(data, units, r, Reading::Original)
+        self.paint_reading(data, units, r, Reading::Original, false)
     }
-    fn paint_reading(&mut self, data: &mut String, units: &[u16], r: Letters<'_>, reading: Reading<'_>) -> Result<Ref> {
+    fn paint_reading(
+        &mut self,
+        data: &mut String,
+        units: &[u16],
+        r: Letters<'_>,
+        reading: Reading<'_>,
+        vertical: bool,
+    ) -> Result<Ref> {
         let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
         let font = self.fonts.select(&mut self.file, r.run.font, face)?;
         let text = |g: &crate::Glyph| {
@@ -189,7 +215,11 @@ impl<'a> Output<'a> {
                 slot = Some(font.reading(&mut self.file, first.id, text(first)?, &value));
             }
         }
-        if let Some(slot) = slot {
+        let vertical = vertical && slot.is_none();
+        if vertical {
+            font.vertical.get_or_insert_with(|| self.file.reserve());
+            writeln!(data, "BT /V{} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
+        } else if let Some(slot) = slot {
             writeln!(data, "BT /I{}_{slot} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
         } else {
             writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
@@ -204,10 +234,19 @@ impl<'a> Output<'a> {
         // Leave raised marks and rotations on independent text matrices.
         let mut glyphs = r.glyphs;
         while let Some(first) = glyphs.first() {
-            let [a, b, c, d, x, y] = r.placement(first).0;
+            let [a, b, c, d, mut x, mut y] = r.placement(first).0;
+            if vertical {
+                // In Identity-V the PDF pen is above the alphabetic
+                // origin by 880 units and to its right by half the
+                // encoded width. Preserve the shaped origin exactly.
+                let dx = font.width(first.id) * em / 2000.;
+                let dy = 0.88 * em;
+                x += a * dx + c * dy;
+                y += b * dx + d * dy;
+            }
             let [a, b, c, d] = [a, b, c, d].map(|v| Num(v * em / r.run.size));
             write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x * self.scale), Num(y * self.scale))?;
-            let n = if r.run.rotation == 0 && a.0 > 0. {
+            let n = if !vertical && r.run.rotation == 0 && a.0 > 0. {
                 glyphs.iter().take_while(|g| g.origin.y == first.origin.y).count()
             } else {
                 1

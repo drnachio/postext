@@ -115,3 +115,141 @@ fn overhanging_ink_remains_editable_beyond_the_box_in_a_rotated_frame() {
         assert!(v.page(0).unwrap().visible(hit.bounds).any(|x| std::ptr::eq(x, f)));
     }
 }
+
+#[test]
+fn the_display_list_borrows_each_positioned_reading_exactly_once() {
+    use postext_engine::{Command, Owner};
+    for mode in MODES {
+        let (engine, book, _) = setup(mode, None);
+        let v = engine.compose(&book).unwrap();
+        let mut current = None;
+        let mut part = None;
+        let mut labels = Vec::new();
+        let mut count = 0;
+        for cmd in v.display_list(0).unwrap().commands {
+            match cmd {
+                Command::Push(g) => match g.owner {
+                    Owner::Line(_, placed) => current = Some(placed),
+                    Owner::Reading(i, r, p) => {
+                        let l = current.unwrap();
+                        assert!(std::ptr::eq(r, &l.line.readings()[i]));
+                        assert!(l.line.runs.iter().any(|b| l.line.reading_index(b) == Some(i)));
+                        assert!(r.runs.iter().any(|run| std::ptr::eq(run, p)));
+                        part = Some(p);
+                        labels.push(p.line.text.to_string());
+                    }
+                    _ => {}
+                },
+                Command::Glyphs(g) if part.is_some() => {
+                    let p = part.unwrap();
+                    assert!(std::ptr::eq(g.glyphs, p.line.run_glyphs(g.run).unwrap()));
+                    assert_eq!(g.origin, current.unwrap().origin() + p.origin);
+                    assert_eq!(g.text, p.line.run_text(g.run).unwrap());
+                    assert!(g.glyphs.iter().all(|glyph| glyph.id != 0));
+                    count += g.glyphs.len();
+                }
+                Command::Pop => part = None,
+                _ => {}
+            }
+        }
+        assert_eq!(labels, lines(&v));
+        assert_eq!(count, 16);
+    }
+}
+
+#[test]
+fn regions_intersecting_only_the_overhang_still_receive_the_label() {
+    use postext_engine::{Command, Owner, Rect};
+    for turn in [0, 30, -15] {
+        let v = turned(turn);
+        let (f, l) = v.page(0).unwrap().lines().find(|(_, l)| !l.line.readings().is_empty()).unwrap();
+        let at = f.transform.apply(l.reading_bounds(0).unwrap().center());
+        let mark = Rect::new(at.x - 0.5, at.y - 0.5, 1., 1.);
+        let includes = |area| {
+            v.display_region(0, area)
+                .unwrap()
+                .commands
+                .iter()
+                .any(|c| matches!(c,Command::Push(g)if matches!(g.owner,Owner::Reading(..))))
+        };
+        assert!(includes(mark));
+        assert!(!includes(Rect::new(1., 1., 3., 3.)));
+    }
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn svg_exposes_the_authored_association_and_actual_glyph_paint() {
+    use postext_engine::Format;
+    for mode in MODES {
+        let (e, b, _) = setup(mode, None);
+        let svg = String::from_utf8(e.compose(&b).unwrap().export(Format::Svg).unwrap().bytes).unwrap();
+        assert_eq!(svg.matches("data-reading=").count(), 6);
+        assert!(svg.contains("data-rt=\"せんせい\""));
+        assert_eq!(svg.matches("fill=\"#802742\"").count(), 6);
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn accessible_ruby_has_a_single_pair_per_base_including_the_link() {
+    use postext_engine::Format;
+    for mode in MODES {
+        let (e, b, _) = setup(mode, None);
+        let pdf = e.compose(&b).unwrap().export(Format::Pdf).unwrap();
+        let data = String::from_utf8_lossy(&pdf.bytes);
+        for kind in ["Ruby", "RB", "RT"] {
+            assert_eq!(data.matches(&format!("/S /{kind} ")).count(), 6);
+        }
+        assert_eq!(data.matches("/Subtype /Link").count(), 1);
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn upright_vertical_fonts_share_subsets_and_cmaps_with_horizontal_runs() {
+    use postext_engine::Format;
+    for (mode, text, vertical) in [
+        ("horizontal-tb", "本と先生。", false),
+        ("vertical-rl", ":sideways[ABC]", false),
+        ("vertical-rl", ":tcy[12]", false),
+        ("vertical-rl", "本:tcy[12]の:sideways[ABC]本", true),
+        ("vertical-lr", "本と先生。", true),
+        ("vertical-rl", ":ruby[先生]{rt=\"せんせい\" group}", true),
+    ] {
+        let (e, b, _) = setup(mode, Some(text));
+        let v = e.compose(&b).unwrap();
+        let pdf = v.export(Format::Pdf).unwrap();
+        let data = String::from_utf8_lossy(&pdf.bytes);
+        assert_eq!(data.matches("/FontFile2 ").count(), 1, "{mode} {text}");
+        assert_eq!(data.matches("/Encoding /Identity-H ").count(), 1);
+        assert_eq!(data.matches("/Encoding /Identity-V ").count(), usize::from(vertical), "{mode} {text}");
+        assert_eq!(data.matches("/DW2 [880 -1000]").count(), usize::from(vertical));
+        let descendants =
+            data.lines().filter_map(|s| s.split_once("/DescendantFonts ").map(|p| p.1)).collect::<Vec<_>>();
+        assert_eq!(descendants.len(), 1 + usize::from(vertical));
+        assert!(descendants.iter().all(|d| *d == descendants[0] && d.contains("/ToUnicode ")));
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn separate_links_keep_their_readings_across_unannotated_lines() {
+    use postext_engine::Format;
+    let raw = "先生の本。\n\n[{本|ほん}](https://one.example/)と[:ruby[先生]{rt=\"せんせい\" group}](https://two.example/)。\n\n私の本。";
+    for mode in MODES {
+        let (e, b, _) = setup(mode, Some(raw));
+        let v = e.compose(&b).unwrap();
+        assert_eq!(lines(&v), ["ほん", "せんせい"]);
+        let pdf = v.export(Format::Pdf).unwrap();
+        let data = String::from_utf8_lossy(&pdf.bytes);
+        assert_eq!(data.matches("/Subtype /Link").count(), 2, "{mode}");
+        assert_eq!(data.matches("/S /Link ").count(), 2);
+        for kind in ["Ruby", "RB", "RT"] {
+            assert_eq!(data.matches(&format!("/S /{kind} ")).count(), 2);
+        }
+        for uri in ["https://one.example/", "https://two.example/"] {
+            assert_eq!(data.matches(uri).count(), 1);
+        }
+    }
+}

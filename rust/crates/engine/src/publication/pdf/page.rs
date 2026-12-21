@@ -17,6 +17,8 @@ struct Context<'a> {
     item: Option<usize>,
     tag: Option<usize>,
     line: Option<&'a PlacedLine>,
+    annotation: bool,
+    vertical: bool,
     nested: bool,
     widget: bool,
     marks: bool,
@@ -40,6 +42,10 @@ struct Page<'a> {
     annots: Vec<Ref>,
     links: Vec<Link>,
     units: Vec<u16>,
+    // Scratch scoped to one line. The reading can have many more
+    // clusters than its base, and uses an unrelated local character map.
+    label: Vec<u16>,
+    ruby: Vec<(Option<usize>, Option<usize>)>,
     row: usize,
     // Use one marked content reference for adjacent runs belonging
     // to the same semantic node, including a hyperlink across words.
@@ -75,6 +81,8 @@ impl<'a> Output<'a> {
             annots: vec![],
             links: vec![],
             units: vec![],
+            label: vec![],
+            ruby: vec![],
             row: 0,
             open_tag: None,
             negative: self.target.negative.then_some(sheet.bleed),
@@ -208,6 +216,7 @@ impl<'a> Output<'a> {
             Owner::Line(_, line) => {
                 p.row += 1;
                 p.state.line = Some(line);
+                p.state.vertical = line.line.writing.vertical();
                 p.units.clear();
                 if line.line.tabs().is_empty() {
                     p.units.extend(line.text().encode_utf16());
@@ -217,6 +226,8 @@ impl<'a> Output<'a> {
                     p.units.extend(line.text().encode_utf16().map(|u| if u == 9 { 32 } else { u }));
                 }
                 if !p.state.nested {
+                    p.ruby.clear();
+                    p.ruby.resize(line.line.readings().len(), (None, None));
                     p.state.tag = p.state.item.and_then(|i| self.tags.line(i, line.role))
                 }
                 if let Some(task) = line.line.task {
@@ -229,6 +240,13 @@ impl<'a> Output<'a> {
                     self.fonts.task(&mut p.data, task, self.scale)?;
                     p.end(self.target.tagged);
                 }
+            }
+            Owner::Reading(i, _, part) => {
+                p.state.annotation = true;
+                p.state.vertical = part.line.writing.vertical();
+                p.state.tag = if p.state.nested { None } else { p.ruby.get(i).and_then(|pair| pair.1) };
+                p.label.clear();
+                p.label.extend(part.line.text.encode_utf16());
             }
             Owner::CellImage(row, column) => {
                 p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));

@@ -91,6 +91,7 @@ impl Seed {
         }
         Reading {
             text: self.text.clone(),
+            span: self.span as u32,
             base: self.base.clone(),
             source: self.source.clone(),
             id: self.ordinal,

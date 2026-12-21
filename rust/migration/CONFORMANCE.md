@@ -5886,3 +5886,57 @@ three frame turns, marks outside the advance box, immutable old
 snapshots, damage bounds and equivalent composition after editing
 only a pronunciation. The hit test uses the inverse frame mapping.
 A generated label with no editable source has no invented interval.
+
+## Annotated Japanese publications (#2530, #2528)
+
+Repeat the [before experiment](BENCHMARKS.md#reading-paint-and-vertical-extraction-before-2530) with
+FontTools available and `--require` on `reading-proof.py`. Use a
+fresh directory for every run. Compare the [untouched controls](baseline/reading-book.json)
+and the [native replay](results/reading-book.json). The two original
+JavaScript hosts reproduce all ten publication files byte for byte.
+
+Both native PDF profiles preserve the thirty base glyphs and draw
+all sixteen reading glyphs in the configured colour. The verifier
+visits the six `Ruby` elements in structure order, follows the `RB`
+and `RT` references, checks their parent references and marked content,
+then checks Japanese language, pronunciation and the linked fifth
+reading. All four files extract the authored base exactly once with
+default, layout and raw Poppler and with MuPDF, after removing
+whitespace. The control still records the two repeated suffixes in
+MuPDF. The [writing mode decision](DECISIONS.md#146--encode-the-actual-writing-mode-of-each-pdf-run)
+explains the change in vertical order.
+
+| Axis | Equal contours | Vertical alternates | Differing pixels at 72 / 144 / 288 dpi |
+| --- | ---: | ---: | ---: |
+| Horizontal | 46 | 0 | 0 / 0 / 0 |
+| Vertical, right to left | 19 | 27 | 1,684 / 4,281 / 10,363 |
+
+Counts apply separately to UA-1 and UA-2. The [outline check](reading_outlines.py)
+compares the embedded outlines with the original JP face and its
+`vert` substitutions. Both vertical subsets draw the brackets with
+the expected substitutions. The 1.x writer also keeps nominal kana
+where the shaper uses a vertical variant. The native PDF uses the
+shaped forms. Every differing pixel lies within the union of those
+changed glyph bounds with one pixel of antialiasing allowance.
+The four changed origins are を and three occurrences of た. The
+face reports a vertical origin of 881 units for these glyphs. At
+18 pt the difference from 880 units in a 1,000-unit em is 0.018 pt.
+The verifier recomputes this from the glyph bounds and `vmtx`.
+
+The URI in both orientations stays the same. The linked reading
+extends the clickable base by 3.568 pt at the bottom horizontally
+and by 0.406 pt to the left vertically. The check recomputes the
+union of the base and the four actual reading glyph boxes. It
+rejects an oversized link as well as a clipped one.
+
+veraPDF passed the eight profile checks across both axes. Both
+reflowable and fixed EPUBs passed EPUBCheck 5.4.0 in both directions
+without warnings. All four HTML and EPUB variants retain the six
+`rt` elements and their link. Fixed pages and the standalone SVG draw
+the six coloured readings. Standalone page SVG carries no live URI.
+Reflowable readers keep the semantics and rely on the reader's
+presentation. This test does not establish exact CSS colour in reflow,
+vertical left-to-right extraction, assistive technology output or
+parity for all fonts. The [Rust tests](../crates/engine/tests/readings.rs)
+also exercise left-to-right columns, rotated frames, sideways Latin,
+combined numbers and distinct links.

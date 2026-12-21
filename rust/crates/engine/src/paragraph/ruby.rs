@@ -44,6 +44,9 @@ impl ReadingRun {
 pub struct Reading {
     /// Original text of the reading, before any full-size kana substitution.
     pub text: Arc<str>,
+    /// Span of the base in the resolved paragraph. It is also the
+    /// span on its glyph runs. A span can use several fallback faces.
+    pub span: u32,
     /// Base in the displayed paragraph.
     pub base: Range<usize>,
     /// Original source interval of the base, excluding annotation syntax.
@@ -85,6 +88,13 @@ impl Reading {
 }
 
 impl Line {
+    /// Index of the reading attached to a particular base glyph run.
+    /// The run must belong to this line. All fallback runs of a single
+    /// base resolve to the same entry in [Line::readings].
+    pub fn reading_index(&self, run: &crate::GlyphRun) -> Option<usize> {
+        self.readings.as_ref()?.binary_search_by_key(&run.span?, |r| r.span).ok()
+    }
+
     /// Attached reading ink in logical order. The base glyph runs
     /// remain in [Line::runs] and the base text stays in [Line::text].
     pub fn readings(&self) -> &[Reading] {

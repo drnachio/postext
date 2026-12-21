@@ -328,6 +328,18 @@ impl Tags {
     pub fn word_owner(&self, item: usize, unit: u32) -> Option<usize> {
         self.openings.range((item, unit as usize + 1)..=(item, usize::MAX)).next().map(|(_, n)| *n)
     }
+    /// Reserve both children when the base is encountered. The RT ink
+    /// paints later but must immediately follow its RB in reading order.
+    pub fn ruby(&mut self, parent: Option<usize>, reading: &crate::Reading) -> (Option<usize>, Option<usize>) {
+        let Some(parent) = parent else { return (None, None) };
+        let ruby = self.child(Some(parent), "Ruby");
+        let base = self.child(Some(ruby), "RB");
+        let text = self.child(Some(ruby), "RT");
+        self.nodes[text].attrs =
+            format!(" /Lang {} /ActualText {}", string(&language(&reading.language)), string(&reading.text));
+        (Some(base), Some(text))
+    }
+
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;
         if let Some(&node) = self.links.get(&(parent, span)) {

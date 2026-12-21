@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -37,7 +38,7 @@ def pdf_objects(doc):
                 raise
 
 
-def structure(doc):
+def structure(doc, verify=False):
     objects = dict(pdf_objects(doc))
     kinds = {}
     for i, o in objects.items():
@@ -55,6 +56,25 @@ def structure(doc):
         pairs += 1
     counts = Counter(kinds.values())
     assert pairs == counts["RB"] == counts["RT"]
+    if verify:
+        # Follow the tree. The six annotations are painted at the
+        # end of each line and have non-consecutive content ids.
+        logical = []
+
+        def walk(i, parent):
+            if kinds.get(i) == "RT":
+                assert doc.xref_get_key(i, "Lang") == ("string", "ja")
+                logical.append((doc.xref_get_key(i, "ActualText")[1], parent))
+                return
+            children = doc.xref_get_key(i, "K")[1]
+            for ref in re.findall(r"(\d+) 0 R", children):
+                j = int(ref)
+                if j in kinds:
+                    walk(j, kinds[i] if kinds.get(j) == "Ruby" else parent)
+
+        top = doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")[1]
+        walk(int(top.split()[0]), None)
+        assert logical == [(t, "Link" if i == 4 else "P") for i, t in enumerate(LABELS)], logical
     return pairs
 
 
@@ -96,17 +116,28 @@ def compare_ink(a, b):
     return result
 
 
-def page_pixels(before, after, dpi):
+def page_pixels(before, after, dpi, changed):
     def image(p):
         pix = p.get_pixmap(dpi=dpi, alpha=False, colorspace=fitz.csRGB)
         return np.frombuffer(pix.samples, np.uint8).reshape((pix.height, pix.width, 3))
     a, b = image(before), image(after)
     assert a.shape == b.shape
     delta = np.abs(a.astype(np.int16) - b)
-    return [int(np.any(delta != 0, axis=2).sum()), int(delta.max())]
+    mismatch = np.any(delta != 0, axis=2)
+    if changed is not None:
+        # Keep the original difference count. Require exact agreement
+        # outside the actual changed outlines, allowing one edge pixel
+        # for subpixel rasterization of either glyph.
+        outside = mismatch.copy()
+        for box in changed:
+            x0, y0, x1, y1 = [v * dpi / 72 for v in box]
+            outside[max(0, math.floor(y0) - 1):math.ceil(y1) + 1,
+                    max(0, math.floor(x0) - 1):math.ceil(x1) + 1] = False
+        assert not outside.any(), (dpi, int(outside.sum()))
+    return [int(mismatch.sum()), int(delta.max())]
 
 
-def pdf(a, b):
+def pdf(a, b, direction, require):
     with fitz.open(a) as old, fitz.open(b) as new:
         assert len(old) == len(new) == 1
         left, right = old[0], new[0]
@@ -114,7 +145,7 @@ def pdf(a, b):
         assert "".join(t[0] for t in original["base"]) == BASE
         assert "".join(t[0] for t in original["label"]) == "".join(LABELS)
         assert structure(old) == len(LABELS)
-        result = {"host": sha(a), "rust": sha(b), "pairs": structure(new)}
+        result = {"host": sha(a), "rust": sha(b), "pairs": structure(new, require)}
         for key in original:
             result[key] = compare_ink(original[key], candidate[key])
         result["extraction"] = {}
@@ -124,7 +155,13 @@ def pdf(a, b):
             links = page.get_links()
             assert len(links) == 1 and links[0]["uri"] == LINK
             result[label + "Link"] = [round(c, 4) for c in links[0]["from"]]
-        result["raster"] = {dpi: page_pixels(left, right, dpi) for dpi in [72, 144, 288]}
+        changed = None
+        if require:
+            from reading_outlines import proof
+            assert result["pairs"] == len(LABELS) and not result["extraction"]["rust"]
+            result["verified"], changed = proof(left, right, direction == "v")
+            result["verified"]["changedGlyphs"] = len(changed) // 2
+        result["raster"] = {dpi: page_pixels(left, right, dpi, changed) for dpi in [72, 144, 288]}
         return result
 
 
@@ -148,6 +185,7 @@ def main():
     parser.add_argument("addon", help="prefix of the identical addon replay")
     parser.add_argument("native", help="prefix of the two Rust output directories")
     parser.add_argument("report", type=Path)
+    parser.add_argument("--require", action="store_true", help="check writing modes, contours, links and both readers")
     opt = parser.parse_args()
     records = {}
     for d in "hv":
@@ -156,9 +194,16 @@ def main():
         for name in shared:
             assert (a / name).read_bytes() == (b / name).read_bytes(), (d, name)
         row = dict(host=readers(a), rust=readers(n))
+        if opt.require:
+            assert set(row["rust"]) == {*shared[2:], "ua1-flow.html", "page.svg"}
+            for k, item in row["rust"].items():
+                if k != "page.svg":
+                    assert item["tags"] == 6 and item["links"] == 1, (k, item)
+                if k in ("page.svg", "ua1-book.html", "ua1-fixed.epub"):
+                    assert item["colours"] >= 6, (k, item)
         for kind in ("ua1", "ua2"):
             f = kind + "-book.pdf"
-            info = pdf(a / f, n / f)
+            info = pdf(a / f, n / f, d, opt.require)
             print(d, kind, "pairs", info["pairs"], "glyphs", info["label"]["placed"],
                   "extraction differences", list(info["extraction"]["rust"]), "rasters", info["raster"])
             row[kind] = info

@@ -16,6 +16,14 @@ impl<'a> Stream<'a, '_> {
         }
         Ok(())
     }
+    fn glyphs(&mut self, origin: Point, line: &'a crate::Line, run: &'a crate::GlyphRun) -> Result<()> {
+        let face =
+            self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
+        let glyphs = &line.glyphs[run.glyphs.clone()];
+        let text = &line.text[run.text.clone()];
+        (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))
+    }
+
     fn text(&mut self, line: &'a PlacedLine, id: Option<LineId>, mapping: Transform) -> Result<()> {
         if !self.visible.intersects(mapping.bounds(line.paint_bounds())) {
             return Ok(());
@@ -85,14 +93,10 @@ impl<'a> Stream<'a, '_> {
                 self.chip(chip, run, line, mapping)?;
                 continue;
             }
-            let face =
-                self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
-            let glyphs = &line.line.glyphs[run.glyphs.clone()];
-            let text = &line.line.text[run.text.clone()];
             if run.is_leader() {
                 (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
             }
-            (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))?;
+            self.glyphs(origin, &line.line, run)?;
             if run.is_leader() {
                 (self.send)(Command::Pop)?;
             }
@@ -114,6 +118,21 @@ impl<'a> Stream<'a, '_> {
                 if enabled {
                     (self.send)(Command::Path(across(run.size * delta), Brush::Stroke(run.color, width)))?;
                 }
+            }
+        }
+        // Draw the annotation layer once per attached base, independent of
+        // the number or visual order of fallback runs in the base.
+        for (i, reading) in line.line.readings().iter().enumerate() {
+            for part in reading.runs.iter() {
+                if part.ink_bounds().is_some_and(|ink| !self.visible.intersects(mapping.bounds(ink.translate(origin))))
+                {
+                    continue;
+                }
+                (self.send)(Command::Push(Group::new(Owner::Reading(i, reading, part))))?;
+                for run in part.line.runs.iter() {
+                    self.glyphs(origin + part.origin, &part.line, run)?;
+                }
+                (self.send)(Command::Pop)?;
             }
         }
         (self.send)(Command::Pop)

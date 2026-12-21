@@ -150,6 +150,14 @@ impl Writer<'_> {
                 }
             }
             Owner::Line(Some(_), l) => write!(s, r#" role="img" aria-label="{}""#, Xml(l.text()))?,
+            Owner::Reading(i, reading, part) => write!(
+                s,
+                r#" data-reading="{i}" data-base="{} {}" data-rt="{}" lang="{}" aria-hidden="true""#,
+                reading.base.start,
+                reading.base.end,
+                Xml(&part.line.text),
+                Xml(&reading.language)
+            )?,
             _ => (),
         }
         if group.transform != Transform::IDENTITY {

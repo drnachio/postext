@@ -34,6 +34,7 @@ impl<'a> Fonts<'a> {
                 }
                 v.insert(Font {
                     id: file.reserve(),
+                    vertical: None,
                     face,
                     sfnt: face.open()?,
                     subset: face.embedding().subset,
@@ -71,6 +72,7 @@ impl<'a> Fonts<'a> {
         }
         let mut font = Font {
             id: file.reserve(),
+            vertical: None,
             face,
             sfnt: sfnt.clone(),
             subset: false,
@@ -113,6 +115,9 @@ impl<'a> Fonts<'a> {
         for (alias, primary) in self.aliases {
             let font = &self.text[&primary];
             write!(resources, " /F{} {}", alias.index(), font.id)?;
+            if let Some(vertical) = font.vertical {
+                write!(resources, " /V{} {vertical}", alias.index())?;
+            }
             for (slot, (reference, _)) in font.readings.maps.iter().enumerate() {
                 write!(resources, " /I{}_{slot} {reference}", alias.index())?;
             }
@@ -165,6 +170,7 @@ impl Readings {
 
 pub(super) struct Font<'a> {
     pub id: Ref,
+    pub vertical: Option<Ref>,
     face: &'a FontFace,
     sfnt: Face<'a>,
     subset: bool,
@@ -322,12 +328,19 @@ impl Font<'_> {
             self.text.entry(cid).or_insert(units);
         }
         let unicode = file.stream("", Self::unicode(&self.text)?.as_bytes(), true)?;
-        let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{map} >>"))?;
+        // PDF vertical position and displacement in thousandths of
+        // an em. Both resources share this font program and its widths.
+        let vertical = if self.vertical.is_some() { " /DW2 [880 -1000]" } else { "" };
+        let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{vertical}{map} >>"))?;
         let suffix = if cff { "-Identity-H" } else { "" };
         let write_font = |file: &mut File, id: Ref, map: Ref| {
             file.write(id,&format!("<< /Type /Font /Subtype /Type0 /BaseFont {base}{suffix} /Encoding /Identity-H /DescendantFonts [{cid}] /ToUnicode {map} >>"))
         };
         write_font(file, self.id, unicode)?;
+        if let Some(vertical) = self.vertical {
+            let suffix = if cff { "-Identity-V" } else { "" };
+            file.write(vertical, &format!("<< /Type /Font /Subtype /Type0 /BaseFont {base}{suffix} /Encoding /Identity-V /DescendantFonts [{cid}] /ToUnicode {unicode} >>"))?;
+        }
         for (reference, map) in &self.readings.maps {
             let reading = file.stream("", Self::unicode(map)?.as_bytes(), true)?;
             write_font(file, *reference, reading)?;

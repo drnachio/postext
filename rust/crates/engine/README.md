@@ -356,6 +356,39 @@ block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
 A missing primary family sets `substituted`. Check `Line::missing_glyphs`
 when supplying fonts for many scripts.
 
+### Read and paint a pronunciation
+
+A Japanese base can pair its characters with separate readings as in
+`{先生|せん|せい}`. An unsplittable base can share one reading as in
+`:ruby[先生]{rt="せんせい" group}`. Provide the primary family and
+any fallback fonts to the engine. Check the shaped readings as well
+as the body for coverage.
+
+The base remains in `Line::text`. Iterate `Line::readings()` in
+logical order or use `Line::reading_index(run)` to find the annotation
+on a particular base run. Several fallback runs can share one
+annotation. Paired characters can share an `id`. The index is local to
+the current line. `Reading::base` addresses the displayed paragraph
+in UTF-16. `Reading::source` addresses the original block in UTF-16.
+`Snapshot::reading_source(fragment, placed, index)` resolves the base
+to both UTF-8 bytes and UTF-16 units in its chapter, when available.
+The Markdown delimiters and the reading have no extra caret stops.
+Hitting a reading targets its own base. Selection includes the ink.
+
+Each `ReadingRun` borrows its metrics from a shaped line whose
+glyphs and clusters belong to the reading. Its `origin` is relative
+to the aligned origin of the parent. For a page-space bound use
+`placed.reading_bounds(i).map(|r| fragment.transform.bounds(r))`.
+Ink can fall outside the base and outside the advance rectangle.
+Use paint bounds for culling. In the display list,
+`Owner::Reading(index, reading, part)` wraps the glyph commands for
+that fragment. Their origins already include both displacements.
+Apply the enclosing group transforms once. A renderer consuming
+those commands never needs to shape or draw the reading separately.
+
+See [the three writing modes, cropped regions, links and edits](tests/readings.rs)
+and [the reproducible publication](../../migration/reading-book.json).
+
 ### Read aligned fields and leaders
 
 A literal tab in prose uses a configured stop or a repeated interval.
