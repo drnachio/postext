@@ -184,6 +184,7 @@ def main():
     cli.add_argument("reference", type=Path)
     cli.add_argument("--require", action="store_true")
     cli.add_argument("--corrected-epub", action="store_true", help="compare 1.x corrected to original")
+    cli.add_argument("--fonts", action="store_true", help="require mapped leader glyphs")
     args = cli.parse_args()
     d, ref = args.directory, args.reference
     placements = meta(d)
@@ -196,9 +197,12 @@ def main():
     if args.corrected_epub:
         result["changed"] = compare_hosts(d, ref)
     print(json.dumps(result, indent=2))
-    if args.require:
-        for k in ["ua1-book.pdf", "ua2-book.pdf"]:
+    for k in ["ua1-book.pdf", "ua2-book.pdf"]:
+        if args.fonts or args.require:
+            check(result[k]["artifactScalars"] == 0, k, "unmapped glyph")
+        if args.require:
             check(result[k]["ruleAgreement"], k, "rules")
+    if args.require:
         check([flow[k] for k in ["rows", "parts", "dots", "rules"]] == [12, 26, 8, 2], flow)
 
 

@@ -11,8 +11,9 @@ impl Composer {
                 continue;
             }
             let row = Arc::make_mut(row);
-            let Some(stops) = row.tab_stops.as_mut() else { continue };
-            let stops = Arc::make_mut(stops);
+            let Some(fields) = row.fields.as_mut() else { continue };
+            let fields = Arc::make_mut(fields);
+            let stops = &mut fields.stops;
             // A plain field or a rule can use the original shaped line.
             // Only a text leader needs to insert additional glyphs.
             let mut decorated = stops
@@ -59,6 +60,7 @@ impl Composer {
                     let x = left(leader.start, leader.width);
                     leader.x = x;
                     let (Some(value), Some((glyphs, runs))) = (fitted, &mut decorated) else { continue };
+                    fields.ink.include(&value);
                     let delta = Point::new(x, row.baseline - value.baseline);
                     let base = glyphs.len();
                     let (cluster, source) = (tab.cluster, tab.source_start);

@@ -8471,3 +8471,26 @@ two-page menu. Times below are ms over 101 samples on the M4.
 The change is for fit. The small timing difference is within normal
 run variation. The two overflowing fields at both 200 and 320 px
 now fit. The 720 px control remains clear.
+
+### Subset mappings for decorative patterns (#2524)
+
+[Adjacent release replays](results/leader-fonts) of the original
+two-page proof on the M4, five warmups then 101 writes apiece,
+without another benchmark in parallel. Each replay agrees byte for
+byte with its own first run. See `before-quiet.json` and `after-quiet.json`.
+
+| PDF | Original p50/p95/p99 ms | Mapped p50/p95/p99 ms | Requests | Requested bytes | File bytes |
+|---|---|---|---|---|---|
+| UA-1 and A-2u | .2724/.3445/.4160 | .2770/.3844/.4430 | 740 → 700 | 743,358 → 735,307 | 18,331 → 18,299 |
+| UA-2 and A-4 | .2702/.3277/.3713 | .2647/.2798/.2809 | 745 → 705 | 739,833 → 731,782 | 17,642 → 17,610 |
+
+The [layout pair](results/composed/leader-map) records the cost
+before export. A line holds one optional pointer to stops and the
+pattern dictionary. The inline size on arm64 drops from 240 to
+232 bytes. Ordinary lines have no dictionary allocation. There is
+a tradeoff for aligned text. A forty-row case goes from 4,578 to
+4,618 requests (+960 bytes) and .3358 to .3387 ms median. The basic
+contents case grows from 1,590 to 1,608 requests (+2,124 bytes)
+and .2007 to .2055 ms. All 135 aligned and 67 contents projections
+match before and after. Neither the file timings nor these small
+layout deltas establish a general speedup.

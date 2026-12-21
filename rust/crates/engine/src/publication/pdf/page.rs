@@ -191,7 +191,13 @@ impl<'a> Output<'a> {
                 p.row += 1;
                 p.state.line = Some(line);
                 p.units.clear();
-                p.units.extend(line.text().encode_utf16());
+                if line.line.tabs().is_empty() {
+                    p.units.extend(line.text().encode_utf16());
+                } else {
+                    // A field separator has the space glyph. Mapping its CID
+                    // to a control would also change later ordinary spaces.
+                    p.units.extend(line.text().encode_utf16().map(|u| if u == 9 { 32 } else { u }));
+                }
                 if !p.state.nested {
                     p.state.tag = p.state.item.and_then(|i| self.tags.line(i, line.role))
                 }

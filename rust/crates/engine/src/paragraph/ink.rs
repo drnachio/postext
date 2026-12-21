@@ -544,7 +544,7 @@ impl Ink {
         let offset = if rtl { style.end_inset.unwrap_or(style.inset) } else { style.inset + spec.indent };
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
-            tab_stops: None,
+            fields: None,
             listing: None,
             plain_fallback: false,
             resumed_wrap: false,

@@ -92,6 +92,9 @@ pub(super) fn finish(
     let (reserved, gap) = reserve(format, em);
     let edge = width - reserved;
     let dots = leader(worker, format, edge - title.advance - gap)?;
+    if let Some(shape) = dots.as_deref() {
+        title.retain_leader(shape);
+    }
     let pen = width - folio.advance;
     let leader_pen = edge - dots.as_ref().map_or(0., |l| l.advance);
     let mut row = Row {

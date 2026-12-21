@@ -1,0 +1,150 @@
+{
+  "fixed": [
+    {
+      "epub": false,
+      "width": 320,
+      "matched": 0,
+      "linked": 1,
+      "maxPt": 179.47541,
+      "off": [
+        "12,50",
+        "9,75",
+        "6,40",
+        "5,60",
+        "3,00",
+        "4,25",
+        "Acto",
+        "El",
+        "II",
+        "Una",
+        "EUR",
+        "13,75",
+        "kg",
+        "2,10",
+        "25,00"
+      ]
+    },
+    {
+      "epub": false,
+      "width": 850,
+      "matched": 0,
+      "linked": 1,
+      "maxPt": 179.47519,
+      "off": [
+        "12,50",
+        "9,75",
+        "6,40",
+        "5,60",
+        "3,00",
+        "4,25",
+        "Acto",
+        "El",
+        "II",
+        "Una",
+        "EUR",
+        "13,75",
+        "kg",
+        "2,10",
+        "25,00"
+      ]
+    },
+    {
+      "epub": true,
+      "width": 450,
+      "matched": 0,
+      "linked": 1,
+      "maxPt": 179.47519,
+      "off": [
+        "12,50",
+        "9,75",
+        "6,40",
+        "5,60",
+        "3,00",
+        "4,25",
+        "Acto",
+        "El",
+        "II",
+        "Una",
+        "EUR",
+        "13,75",
+        "kg",
+        "2,10",
+        "25,00"
+      ]
+    }
+  ],
+  "flow": [
+    {
+      "epub": false,
+      "width": 200,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    },
+    {
+      "epub": false,
+      "width": 320,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    },
+    {
+      "epub": false,
+      "width": 720,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 200,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 320,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 720,
+      "rows": 0,
+      "parts": 0,
+      "outside": 0,
+      "overflow": [],
+      "columns": false,
+      "leaders": 0,
+      "forced": false,
+      "links": 2
+    }
+  ]
+}

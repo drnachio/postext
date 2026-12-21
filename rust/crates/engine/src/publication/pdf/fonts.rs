@@ -39,6 +39,7 @@ impl<'a> Fonts<'a> {
                     subset: face.embedding().subset,
                     mapper: GlyphRemapper::new(),
                     text: BTreeMap::new(),
+                    decoration: BTreeMap::new(),
                     readings: Readings::default(),
                 })
             }
@@ -75,6 +76,7 @@ impl<'a> Fonts<'a> {
             subset: false,
             mapper: GlyphRemapper::new(),
             text: BTreeMap::new(),
+            decoration: BTreeMap::new(),
             readings: Readings::default(),
         };
         // The entire cmap stays in the embedded SFNT. Give fill software
@@ -167,6 +169,7 @@ pub(super) struct Font<'a> {
     subset: bool,
     mapper: GlyphRemapper,
     text: BTreeMap<u16, Vec<u16>>,
+    decoration: BTreeMap<u16, Vec<u16>>,
     readings: Readings,
 }
 fn tag(mut ordinal: usize) -> String {
@@ -200,6 +203,13 @@ impl Font<'_> {
         }
         cid
     }
+    /// A later semantic use of this CID must still be able to supply its
+    /// own reading. Merge decorative fallbacks only when closing the font.
+    pub fn leader(&mut self, cid: u16, text: &[u16]) {
+        if !self.text.contains_key(&cid) && !text.is_empty() && text.len() <= 256 {
+            self.decoration.entry(cid).or_insert_with(|| text.to_vec());
+        }
+    }
     /// Give a single cluster another logical reading on this occurrence.
     pub fn reading(&mut self, file: &mut File, gid: u16, normal: &[u16], logical: &[u16]) -> usize {
         let cid = self.cid(gid, normal);
@@ -225,7 +235,7 @@ impl Font<'_> {
         s.push_str("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
         Ok(s)
     }
-    fn write(self, file: &mut File, ordinal: usize, old: bool) -> Result<()> {
+    fn write(mut self, file: &mut File, ordinal: usize, old: bool) -> Result<()> {
         let face = self.face;
         let f = &self.sfnt;
         let subset = self.subset;
@@ -307,6 +317,9 @@ impl Font<'_> {
         }
         descriptor.push_str(" >>");
         let desc = file.add(&descriptor)?;
+        for (cid, units) in self.decoration {
+            self.text.entry(cid).or_insert(units);
+        }
         let unicode = file.stream("", Self::unicode(&self.text)?.as_bytes(), true)?;
         let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{map} >>"))?;
         let suffix = if cff { "-Identity-H" } else { "" };

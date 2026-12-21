@@ -5595,3 +5595,26 @@ The fixed layers keep 15/15 starts and both link targets. See the
 [separate measurements](results/price-epub). The EPUB suite passed
 416 checks with 36 skipped on each host. Three focused regressions
 failed on the original writer. #2523 tracks the direct Rust writers.
+
+### Mapped decorative leaders (#2524)
+
+[The native field proof](results/leader-fonts) passes
+`fields-check.py --fonts` against the 1.x exports. The same
+check rejects [the pinned Rust control](baseline/fields-book).
+Both PDF generations now have the correct reading for all 550
+painted glyphs, including 26 en dashes used only as decorations.
+All four veraPDF checks pass. Both extraction tools still return
+the same 48 words. Eight decorative groups remain outside reading
+order, with empty replacement text. The two annotation rectangles
+and reachable links survive. Comparing the Rust PDFs immediately
+before and after this change gives identical glyph origins and
+pixels on both pages at both 72 and 144 dpi.
+
+The [font tests](../crates/engine/tests/leader_fonts.rs) inspect
+the actual font streams, including one shaped `fi` glyph, a contents
+leader, a pattern with spaces and a glyph also used by ordinary text.
+A tab painted with a space glyph keeps the normal U+0020 mapping
+for that CID. Literal tab positions remain in the VDT. The 49
+targeted layout and PDF tests and all-feature Clippy pass.
+This result leaves rule geometry and reading editions to #2523.
+It does not settle the separate assistive-technology work in #2417.

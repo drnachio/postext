@@ -23,6 +23,7 @@ enum Reading<'a> {
     #[default]
     Original,
     Detached,
+    Leader(&'a crate::Line),
     Sole(&'a str),
     Restored(&'a str),
 }
@@ -49,6 +50,10 @@ impl<'a> Output<'a> {
             return Ok(());
         }
         let line = p.state.line.ok_or_else(|| Error::Export("glyphs outside a line".into()))?;
+        if r.run.is_leader() {
+            return self.marked(p, None, r, Reading::Leader(&line.line));
+        }
+        let r = if r.text == "\t" && !line.line.tabs().is_empty() { Letters { text: " ", ..r } } else { r };
         let mut node = p.state.tag;
         if !p.state.nested
             && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
@@ -214,6 +219,11 @@ impl<'a> Output<'a> {
                 let logical = text(glyph)?;
                 replacement |= !font.matches_mapping(glyph.id, logical);
                 let cid = font.cid(glyph.id, logical);
+                if let Reading::Leader(line) = &reading
+                    && let Some(pattern) = line.leader_units(r.run.font, glyph.id)
+                {
+                    font.leader(cid, pattern);
+                }
                 write!(data, "{cid:04X}")?;
                 if let Some(next) = row.get(i + 1) {
                     let actual = (next.origin.x - glyph.origin.x) * 1000. / (a.0 * r.run.size);
@@ -233,7 +243,7 @@ impl<'a> Output<'a> {
             let logical = match reading {
                 Reading::Detached => "<FEFF>".to_owned(),
                 Reading::Restored(text) | Reading::Sole(text) => string(text),
-                Reading::Original => string(r.text),
+                Reading::Original | Reading::Leader(_) => string(r.text),
             };
             data.insert_str(
                 if inner { text_start } else { start },

@@ -71,7 +71,7 @@ impl Line {
     /// Aligned fields in reading order. A literal space or a tab after
     /// the last available stop does not create an entry.
     pub fn tabs(&self) -> &[TabPlacement] {
-        self.tab_stops.as_deref().unwrap_or_default()
+        self.fields.as_ref().map_or(&[], |f| &f.stops)
     }
 }
 
@@ -313,7 +313,7 @@ pub(super) fn set(
         let mut row = ink.line(worker, ctx, spec)?;
         if aligned {
             let line = Arc::make_mut(&mut row);
-            line.tab_stops = Some(placements.into());
+            line.fields = Some(Arc::new(super::leader::Fields { stops: placements.into(), ..Default::default() }));
             if matches!(ctx.style.align, Alignment::Center | Alignment::Right | Alignment::End) {
                 if line.rtl {
                     line.alignment = (width - line.advance).max(0.);
