@@ -23,6 +23,7 @@ def check(value, error):
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
 
+HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
 JOINTS = "dae59a7e88937d0917d96096d5dd9f1e354c0067598982d6248c900f6258a55a"
 NUMBERS = "36a56a944e6d02cb41660f8537e995985aa455ce825c367677220ad4a3be576b"
 FORCED = "e0552b43043d8a67cbac394ac345e5ed823e4f315127d839b73957ab8f276159"
@@ -53,7 +54,9 @@ def records(path, args, verify=False):
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
-        if args.joints:
+        if args.hanging:
+            check(hashlib.sha256(body).hexdigest() == HANGING, path)
+        elif args.joints:
             original = prior_space_ranges(lines) if args.corrected_spaces else body
             check(hashlib.sha256(original).hexdigest() == JOINTS, path)
         elif args.numbers:
@@ -64,7 +67,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -78,6 +81,7 @@ def main():
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
@@ -114,6 +118,9 @@ def main():
         expected = Counter(words=698, ranges=698, ink=698, numbers=60, fields=72, warnings=82)
     if args.joints:
         expected = Counter(words=1173, ranges=1173, boxes=1173, paint=2505, spacing=1173, links=95)
+    if args.hanging:
+        expected = Counter(words=543, ranges=543, boxes=543, paint=1033, spacing=543,
+                           stops=772, hits=772, highlights=386)
     check(counts == expected, counts)
     costs = timings(control, addon, native)
     if any(row["times"] for row in control.values()) or any("cost" in row for row in native.values()):

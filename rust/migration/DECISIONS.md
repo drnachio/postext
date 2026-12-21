@@ -3952,3 +3952,25 @@ Keep the ordinary collapsed separator, hidden opportunity,
 forced line break and editing rules. Use the actual source
 ranges in the Rust VDT. Check the original offsets separately
 from the corrected 1.x observations. See #2540 and #2480.
+
+## 160 · Give a hanging ideographic space its full advance
+
+When the plain word breaker admits a word because its final
+U+3000 can hang past the measure, distinguish the width used
+for fitting from the advance of the complete text. The logical
+box excludes only the hanging width actually used. The glyph,
+caret endpoints and source interval keep the entire character.
+Use the extended measure when justifying or aligning that line.
+An ordinary space must not acquire negative width just because
+the line ends in a hanging space. A required ratio above three
+still triggers the existing loose-line rule.
+
+Use the 1.x line span with the original direction and alignment
+for this exception. Respect any narrower width beside a picture.
+The choice of this span belongs to composition. PDF, Canvas,
+HTML and hit testing should not infer it from the substring.
+In a proportional word with only U+3000 outside the Latin text,
+measure the letters and the actual space. Reserve CJK cell
+geometry for actual CJK text. Preserve the prior mixed-style
+and CJK line choices. Record any other change as a difference
+against the original [control](baseline/composed/hanging.json).

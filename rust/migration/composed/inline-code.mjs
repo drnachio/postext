@@ -218,6 +218,11 @@ if(joints){
   rows.length=0;
   (await import('./word-joints.mjs')).collect(add,body,pt);
 }
+const hanging=process.argv.includes('--hanging')?await import('./word-hangs.mjs'):undefined;
+if(hanging){
+  rows.length=0;
+  hanging.collect(add,body);
+}
 function forcedLines(doc){
   const words=[],ranges=[],boxes=[],paint=[],spacing=[],links=[];
   const printed=p.documentDisplayList(doc).flatMap(q=>q.items.filter(i=>i.kind==='text').flatMap(i=>i.lines));
@@ -300,7 +305,8 @@ function numberLines(doc){
   warnings.sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0);
   return {words,ranges,ink,numbers,fields,warnings};
 }
-function project(doc){
+function project(doc,source){
+  if(hanging)return {...forcedLines(doc),...hanging.geometry(p,doc,source)};
   if(numbers)return numberLines(doc);
   if(forced||joints)return forcedLines(doc);
   if(placement)return placed(doc);
@@ -333,11 +339,11 @@ function project(doc){
 for(const row of rows){
   if(row.key==='math-loaded')await p.initMathEngine();
   const build=()=>p.buildDocument({markdown:row.markdown,...(row.resources?{resources:row.resources}:{})},row.config);
-  const observed=project(build()),times=[];
+  const observed=project(build(),row.markdown),times=[];
   if(process.argv.includes('--measure')&&row.measure)for(let i=-5;i<101;i++){
     const start=performance.now(),doc=build(),ms=performance.now()-start;
     if(i>=0)times.push(ms);
-    assert.deepEqual(project(doc),observed);
+    assert.deepEqual(project(doc,row.markdown),observed);
   }
   console.log(JSON.stringify({...row,observed,times}));
 }

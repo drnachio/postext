@@ -150,6 +150,37 @@ fn forced_lines(doc: &Snapshot, joints: bool, segments: bool) -> Value {
     }
     out
 }
+fn hanging_lines(doc: &Snapshot, source: &str) -> Value {
+    use postext_engine::{Affinity, Position, Selection};
+    let mut out = forced_lines(doc, false, true);
+    let mut stops = vec![];
+    let mut hits = vec![];
+    let mut highlights = vec![];
+    for (i, s) in source.match_indices('\u{3000}') {
+        let start = Position::new(0, i);
+        let end = Position::new(0, i + s.len());
+        for (at, affinity) in [(start, Affinity::Downstream), (end, Affinity::Upstream)] {
+            let point = doc.caret(at, affinity).map(|p| p.center());
+            stops.push(point.map(|p| [p.x, p.y]));
+            hits.push(point.and_then(|p| doc.caret_at(0, p)).map(|hit| doc.offset(hit.position()).unwrap().utf16));
+        }
+        let boxes = doc.highlights(&[Selection::new(start, end)]).unwrap();
+        highlights.push(
+            boxes
+                .iter()
+                .map(|h| {
+                    let b = h.bounds;
+                    [b.x, b.y, b.width, b.height]
+                })
+                .collect::<Vec<_>>(),
+        );
+    }
+    out["stops"] = json!(stops);
+    out["hits"] = json!(hits);
+    out["highlights"] = json!(highlights);
+    out
+}
+
 fn number_lines(doc: &Snapshot) -> Value {
     let (mut words, mut ranges, mut ink, mut fields) = (vec![], vec![], vec![], vec![]);
     use postext_engine::ResourceField;
@@ -226,6 +257,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         fonts.set_fallback(postext_engine::FontFallback::Declared);
     }
     let engine = Engine::with_fonts(fonts);
+    let hanging = std::env::args().any(|a| a == "--hanging");
     let joints = std::env::args().any(|a| a == "--joints");
     let segments = std::env::args().any(|a| a == "--segments");
     let numbers = std::env::args().any(|a| a == "--numbers");
@@ -235,7 +267,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

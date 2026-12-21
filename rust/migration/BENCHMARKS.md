@@ -9690,3 +9690,28 @@ takes 0.0204 / 0.0208 / 0.0220 ms. These are small corrections
 to the layout. They do not establish a general speed gain.
 All 1,010 timed joint edits and 1,111 timed number edits per
 face policy agreed with independent native results.
+
+### Hanging spaces before #2541
+
+Run [the overwide word comparison](#overwide-words-before-2537)
+using `--hanging` in place of `--forced` on all three commands.
+The Rust probe also queries both caret affinities around each
+U+3000, calls hit testing at each returned point and selects
+the source interval. The timed loops measure composition and
+editing separately from these additional queries.
+
+The [original result](baseline/composed/hanging.json) compares
+9d8cb8eac with the WASM and addon hosts. All 176 host documents
+agree, including 543 lines, 1,033 runs, 772 stops, 772 hits and
+386 selections. Eleven documents have a negative ordinary word
+space. Direct Rust matches 16 documents completely, 117 sets of
+words, 125 source and box projections, 16 paint projections, 139
+spacing projections, 16 sets of stops and selections and 131 sets
+of hits. The eight CJK controls already agree.
+
+At 48 pt, `plain-48-justify-best` takes 0.1973 / 0.2207 / 0.2690
+ms for native composition and 0.0111 / 0.0126 / 0.0196 ms for
+an edit (128 allocation requests for 14,851 bytes at p50).
+Warmed 1.x host composition medians are 0.2371 ms and 0.3260
+ms. The hosts were sampled under concurrent load. Use these as
+a record of this trial. Do not rank implementations from it.

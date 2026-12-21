@@ -1,0 +1,38 @@
+// An ideographic space can be the last character of a plain line.
+// Include ink, advance, source ownership and the two edges of the gap.
+export function collect(add,body){
+  for(const [sample,value] of [
+    ['plain','red　blue　ink'],['digits','300　000　000'],['bold','**red　blue　ink**'],
+    ['double','red　　blue　ink'],
+  ])for(const width of [28,48,58,75,140]){
+    for (const textAlign of ['justify','left','right','center']){
+      for(const optimal of [true,false]){
+        const key=[sample,width,textAlign,optimal?'best':'greedy'].join('-');
+        const config={bodyText:{...body,textAlign,optimalLineBreaking:optimal}};
+        const measure=textAlign==='justify'&&width===48;
+        add(key,'echo '+value+' now.',{config,width,measure});
+        if(measure)add('frame-'+key,'echo '+value+' now.',{config,width,frame:true,measure:optimal});
+      }
+    }
+  }
+  for(const width of [28,48,75,140]){
+    for(const textAlign of ['left','justify']){
+      const config={bodyText:{...body,textAlign,fontFamily:'Noto Serif JP'}};
+      add('cjk-'+textAlign+'-'+width,'日本語　日本語', {width,config});
+    }
+  }
+}
+export function geometry(p,doc,source){
+  const stops=[],hits=[],highlights=[];
+  for(let i=source.indexOf('　');i!==-1;i=source.indexOf('　',i+1)){
+    for(const [at,affinity]of [[i,'downstream'],[i+1,'upstream']]){
+      const e=p.caretRect(doc,at,{affinity});
+      if(!e){stops.push(null);hits.push(null);continue;}
+      const x=(e.from.x+e.to.x)/2,y=(e.from.y+e.to.y)/2;
+      stops.push([x,y]);
+      hits.push(p.caretAt(doc,e.pageIndex,x,y)?.offset??null);
+    }
+    highlights.push(p.rangeRects(doc,{start:i,end:i+1}).map(({rect:r})=>[r.x,r.y,r.width,r.height]));
+  }
+  return {stops,hits,highlights};
+}
