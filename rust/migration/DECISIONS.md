@@ -4901,3 +4901,29 @@ Check embedded advances and outlines, extracted text, glyph origins
 and raster samples. Track PDF language metadata separately in #2569.
 Changing a catalogue tag must never be needed to obtain a particular
 glyph advance.
+
+## 197 — Keep publication language independent of shaping
+
+**Decision for #2569.** An editorial setting, an explicitly named
+language in a chapter and the language actually served by an edition
+have different sources. The PDF catalogue and XMP must name the same
+content language. Use the existing native publication order. A caller
+override wins. For ordinary project exports use the configured locale,
+then the book's `lang` front matter, then the served chapter locale.
+A translated chapter map can serve a different locale from the one
+requested. Hyphenation patterns can come from another language.
+
+Carry the edition as optional data through the original composed
+document and the existing chapter job. Keep it outside the resolved
+settings, so that loading an older document or inspecting settings
+cannot change the shaping language or break opportunities. Older VDTs
+and loose Markdown without a supplied edition retain the existing
+fallback in each client. Preserve their before records separately,
+including the difference between default `en` in the Rust command
+and `en-US` in 1.x. A programmatically supplied `en` is explicit.
+
+Use this choice consistently in tagged, untagged and archival metadata.
+Keep the original paint language until the physical effect has been
+verified independently. The final period in the Korean paragraph
+(#2570) illustrates why. Altering the locale used for glyph selection
+can change outlines even if every origin stays the same.

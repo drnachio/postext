@@ -8177,3 +8177,49 @@ verapdf --format text --flavour ua1 "$out"/test-*/*.pdf
   Its GSUB and GPOS rules run in the engine tests and the PDF suite.
   This small fixture requires no installed font or network download.
   The full-file matrix above remains independent of the subset.
+
+### Edition metadata before #2569
+
+Use the [running title setup](#running-text-from-vdt-to-pdf-before-2568)
+and the same native binary and font folder as the
+[offline weight check](#static-publication-weights-after-2567).
+Build the updated `running_spaces` example. Use a fresh directory
+and the 1.x addon at `POSTEXT_NATIVE_PATH`.
+
+```sh
+out=$(mktemp -d)
+for mode in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode" node rust/migration/config/editions.mjs \
+    "$fonts" "$out/test-$mode" --measure > "$out/test-$mode.jsonl" || exit 1
+done
+PATH="" rust/target/release/examples/running_spaces "$fonts" "$out/test-rust" \
+  --measure < "$out/test-wasm.jsonl" > "$out/test-rust.jsonl"
+python3 -B rust/migration/config/verify-editions.py "$out/test" "$out/report.json" \
+  --capture-before --period-control
+python3 -B rust/migration/config/editions-cli.py "$native" "$fonts" "$out/test-wasm.jsonl" \
+  "$out/cli.json" --capture-before --period-control
+```
+
+- [24 cases](results/config/editions-before.json) cover twelve
+  editions with and without a structure tree. Each original host
+  sends actual chapter jobs to a Node worker. Compare the returned
+  VDT with an in-process build, then demand identical PDF bytes.
+  Direct Rust opens the same two files through an in-memory provider.
+  Its second export must be identical.
+- The selected edition, extracted text and all glyph origins agree
+  within 0.0001 pt. Twenty language tags differ between the original
+  writers and Rust. The original catalogue inherits `en-US` or a
+  hyphenation override unless the config has its own locale. Tagged
+  outputs name the same language in the catalogue and XMP. Plain
+  files have no structure tree or Dublin Core language entry.
+- [CLI checks](results/config/editions-cli-before.json) compare 36
+  project PDFs plus a loose file on each host. Two two-chapter
+  projects are also exported with `--threads 2` on both original
+  hosts. Ten of twelve project tags disagree. Explicit `es_mx`
+  and `ja` overrides agree. The two loose input defaults still
+  differ and remain checked independently.
+- Eight single-page cases preserve a difference of nine RGB
+  channels, maximum 20, at 72 dpi. A period after `한지` uses
+  278 or 279 font units (#2570). Changing language metadata must
+  preserve each host's recorded paint, content stream and text.

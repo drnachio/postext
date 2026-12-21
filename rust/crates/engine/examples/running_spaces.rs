@@ -6,7 +6,9 @@ mod timings;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use postext_engine::paint::{Command, Owner};
     use postext_engine::vdt::{Decoration, DecorationSource};
-    use postext_engine::{Engine, FontDescriptor, FontMatching, Format, OpenOptions, Point, Transform};
+    use postext_engine::{
+        CancellationToken, Engine, ExportOptions, FontDescriptor, FontMatching, Format, OpenOptions, Point, Transform,
+    };
     use serde_json::{Value, json};
     use std::{
         collections::BTreeMap,
@@ -35,7 +37,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ("preset.json".into(), Arc::from(serde_json::to_vec(&req["manifest"])?)),
             ("01.md".into(), Arc::from(req["markdown"].as_str().ok_or("missing source")?.as_bytes())),
         ]);
-        let book = OpenOptions::default().from_provider(Arc::new(files))?;
+        let open = OpenOptions { locale: req["requested"].as_str().map(String::from), ..OpenOptions::default() };
+        let book = open.from_provider(Arc::new(files))?;
+        let mut options = ExportOptions::default();
+        options.pdf.accessible = req["accessible"].as_bool();
         let view = engine.compose(&book)?;
         assert_eq!(view.page_count(), 1);
         let page = view.page(0).unwrap();
@@ -81,20 +86,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(placed.line.glyphs.len(), glyphs.len());
         let mut rec = Recorder::default();
         let timed = measure && req["measure"] == true;
-        let bytes = view.export(Format::Pdf)?.bytes;
+        let export = || view.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {});
+        let bytes = export()?.bytes;
+        if options.pdf.accessible.is_some() {
+            assert!(export()?.bytes == bytes, "PDF changed on second export");
+        }
         fs::write(out.join(format!("{name}.pdf")), &bytes)?;
         if timed {
             for i in 0..106 {
                 if i == 5 {
                     rec = Recorder::default();
                 }
-                let new = rec.time("pdf", || view.export(Format::Pdf))?;
+                let new = rec.time("pdf", export)?;
                 assert!(new.bytes == bytes, "repeated PDF changed");
             }
         }
         println!(
             "{}",
-            json!({"name":name,"text":text,"glyphs":glyphs,
+            json!({"name":name,"text":text,"glyphs":glyphs,"edition":book.locale(),
             "x":placed.origin().x*scale,"y":placed.baseline()*scale,"width":placed.line.advance*scale,
             "warnings":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>(),
             "bytes":bytes.len(),"ms":rec.samples.get("pdf"),

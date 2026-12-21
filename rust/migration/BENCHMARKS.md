@@ -11585,3 +11585,18 @@ experiment, with the same 474 allocations and 571,648 requested bytes.
 The new legacy subset includes both measured forms of the space.
 Treat the 12-byte increase and the corrected advances as observed
 changes. These runs do not establish a speedup.
+
+### Edition metadata before #2569
+
+The [12-edition test](CONFORMANCE.md#edition-metadata-before-2569)
+times one tagged, current Korean export in each host using the same
+in-memory providers, M4, five warmups and 101 samples as #2568.
+Layout, worker comparison and reading the output are outside the timed
+interval. [Samples](results/config/editions-before.json) also record
+native allocator requests, page content hashes and metadata.
+
+| Host | p50 ms | p95 ms | p99 ms | PDF bytes |
+|---|---:|---:|---:|---:|
+| WASM | 25.485166 | 28.805542 | 32.821250 | 4,732 |
+| Addon | 24.873917 | 28.613167 | 31.469250 | 4,732 |
+| Native Rust | .088625 | .092459 | .094500 | 7,349 |
