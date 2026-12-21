@@ -413,6 +413,20 @@ Text leaders carry empty source intervals and `GlyphRun::is_leader()`
 identifies them. Use `Owner::Decoration` when replaying the display
 list to keep both rules and dots out of the accessibility tree.
 
+For an edit inside a price, `Session::preview` returns the
+paragraph with the **new** field positions. Literal tabs can take
+several stops. A self-contained `:tab` may specify `at`, `align`,
+`leader`, `gap` and `decimal`. An explicit vertical directive needs
+a fresh diagnostic pass. Use the actual `Update::reflow` at commit.
+
+A single-line change in a fixed linked story can retain its page
+when it preserves a single row at every possible width. The preview
+uses the width of the receiving frame. The next publication pass
+still starts from the head width. Changing a single isolated sheet
+can instead use `Reflow::Region` if a field wraps. A linked story
+that changes its cuts needs `Reflow::Publication`. In all three
+cases the previous snapshot stays readable.
+
 ## Inspect a composed page design
 
 A named design can be queried without a renderer or a font service.

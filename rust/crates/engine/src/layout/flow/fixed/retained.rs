@@ -114,9 +114,16 @@ pub(super) fn linked(
         return None;
     }
     let chain = template.chain(&input.plan.stories.first()?.head);
-    if chain.len() != input.formats.len() || template.frames()[*chain.last()?]["overflow"]["continueIn"] != "next-page"
-    {
+    if chain.len() != input.formats.len() {
         return None;
+    }
+    // A fixed chain that ends on this sheet has the same invariant
+    // as a repeating one when all of the story fits at natural size.
+    // Transfers to other designs still need the publication plan.
+    match template.frames()[*chain.last()?]["overflow"]["continueIn"].as_str() {
+        Some("next-page") => (),
+        None if sheets.pages.len() == 1 => (),
+        _ => return None,
     }
     let head = &input.formats[chain[0]];
     let mut widths = Vec::new();

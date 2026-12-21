@@ -201,17 +201,26 @@ fn the_receiving_measure_and_both_sides_of_the_decimal_recompose_like_a_new_book
         close(line(&original).line.tabs()[0].at, 331.5);
         let at = raw.find(find).unwrap();
         let edit = Edit::new(&original, 0, at..at + find.len(), change);
+        let prediction = session.preview(edit.clone()).unwrap().expect("independent tab");
+        assert_eq!(prediction.preserves_flow, find != "Water");
+        if find != "Water" {
+            close(prediction.paragraph.lines[0].tabs()[0].at, 273.);
+        }
         let token = CancellationToken::new();
         assert!(matches!(session.edit_with(edit.clone(), &token, |_| token.cancel()), Err(Error::Cancelled)));
         assert_eq!(session.snapshot().unwrap().revision(), original.revision());
-        let next = session.edit(edit).unwrap().snapshot;
+        let applied = session.edit(edit).unwrap();
+        assert_eq!(applied.reflow == postext_engine::Reflow::Paragraph, find != "Water");
+        let next = applied.snapshot;
         let fresh = e.compose(next.document()).unwrap();
         assert!(next.pages().eq(fresh.pages()));
         assert_eq!(next.diagnostics(), fresh.diagnostics());
         assert_eq!(tail.text(), "Water\t15,80");
         if find != "Water" {
             let frame = next.page(0).unwrap().frame_content("tail").unwrap();
-            let after = &frame.last().unwrap().lines[0].line.tabs()[0];
+            let final_line = &frame.last().unwrap().lines[0].line;
+            assert_eq!(final_line, &prediction.paragraph.lines[0]);
+            let after = &final_line.tabs()[0];
             if find == "80" {
                 close(after.end, stop.end);
             } else {
@@ -278,4 +287,132 @@ fn typed_stops_in_a_standalone_composer_keep_an_integer_at_the_end() {
         close(l.glyphs.iter().map(|g| g.advance).sum(), l.advance);
         assert!(l.glyphs.iter().all(|g| g.source_end <= 6));
     }
+}
+
+#[test]
+fn edit_inline_stops_and_repeated_literal_tabs_in_place() {
+    let e = engine();
+    let mut c = settings();
+    c["bodyText"]["tabStops"] = json!([{"position":px(125)},{"position":px(350),"align":"decimal","leader":"."}]);
+    for (s, old, new, stops, position) in [
+        ("Thé :tab{at=72% align=end leader=rule gap=2px} 35", "72%", "65%", 1, 331.5),
+        ("Thé :tab{at=72% align=decimal decimal=,} 35,5", "35", "211", 1, 367.2),
+        ("Thé\t\t35,5", "35", "812", 2, 350.),
+        ("Thé\t\t35,5", "\t\t", "\t", 1, 125.),
+        ("Thé 35", " ", " :tab{at=270px align=end} ", 1, 270.),
+    ] {
+        let mut session = e.session(book(s, c.clone())).unwrap();
+        let original = session.compose().unwrap();
+        let at = source(s).find(old).unwrap();
+        let edit = Edit::new(&original, 0, at..at + old.len(), new);
+        let prediction = session.preview(edit.clone()).unwrap().expect("self-contained field");
+        assert!(prediction.preserves_flow, "{s}");
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, postext_engine::Reflow::Paragraph);
+        let view = &update.snapshot;
+        let stats = view.statistics();
+        assert_eq!((stats.parsed_chapters, stats.parsed_blocks, stats.measured), (0, 1, 1));
+        assert_eq!(update.damage.len(), 1);
+        assert_eq!(update.damage[0].block, Some(prediction.block));
+        let applied = &line(view).line;
+        assert_eq!(applied, &prediction.paragraph.lines[0]);
+        assert_eq!(applied.tabs().len(), stops);
+        close(applied.tabs().last().unwrap().at, position);
+        let fresh = e.compose(view.document()).unwrap();
+        assert!(view.pages().eq(fresh.pages()));
+        assert_eq!(view.diagnostics(), fresh.diagnostics());
+        assert_eq!(
+            view.selected_source(view.frame_source(0, "prices").unwrap().into(), "").unwrap(),
+            s.replacen(old, new, 1)
+        );
+        assert_eq!(original.selected_source(original.frame_source(0, "prices").unwrap().into(), "").unwrap(), s);
+    }
+}
+
+#[test]
+fn adding_moving_and_removing_a_vertical_stop_rebuilds_its_source_warning() {
+    let e = engine();
+    let mut c = settings();
+    c["layout"]["writingMode"] = json!("vertical-rl");
+    let mut session = e.session(book("Tea 35", c)).unwrap();
+    let mut view = session.compose().unwrap();
+    let mut raw = source("Tea 35");
+    for (old, new, n) in [(" ", " :tab ", 1), ("Tea", "Thé, café", 1), (":tab", "", 0)] {
+        let at = raw.find(old).unwrap();
+        raw.replace_range(at..at + old.len(), new);
+        let edit = Edit::new(&view, 0, at..at + old.len(), new);
+        assert!(session.preview(edit.clone()).unwrap().is_none());
+        let next = session.edit(edit).unwrap();
+        assert_eq!(next.reflow, postext_engine::Reflow::Publication);
+        view = next.snapshot;
+        let fresh = e.compose(view.document()).unwrap();
+        assert!(view.pages().eq(fresh.pages()));
+        assert_eq!(view.diagnostics(), fresh.diagnostics());
+        let warnings = view.diagnostics().iter().filter(|d| d.code == "tabInVerticalText").collect::<Vec<_>>();
+        assert_eq!(warnings.len(), n);
+        if let Some(d) = warnings.first() {
+            let at = raw.find(":tab").unwrap();
+            assert_eq!(d.source.unwrap().bytes(), at..at + 4);
+        }
+    }
+}
+
+#[test]
+fn a_linked_price_can_move_to_the_following_line_and_back_after_local_edits() {
+    use postext_engine::{Reflow, Stage};
+    let e = engine();
+    let mut c = settings();
+    c["bodyText"]["tabStops"] = json!([{"position":"64%","align":"decimal","leader":"."}]);
+    c["pageTemplates"][0]["frames"] = json!([
+        {"name":"prices","flow":true,"width":px(510),"height":px(84),"next":"tail"},
+        {"name":"tail","width":px(298),"height":px(500),
+         "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(615),"y":px(0)}}}
+    ]);
+    let s = "Thé :tab 3,00\n\nCafé :tab 4,25\n\nCitron :tab 7,30\n\nWater :tab 15,80";
+    let mut raw = source(s);
+    let mut session = e.session(book(s, c)).unwrap();
+    let original = session.compose().unwrap();
+    let mut view = original.clone();
+    let long = "Freshly pressed lemon and lime juice";
+    for (old, new, local) in [
+        ("15", "9", true),
+        ("Café", "Cacao", true),
+        ("Water", long, false),
+        (long, "Water", false),
+        ("9,80", "8,05", true),
+        (":tab 7", ":tab{at=72% align=end} 7", true),
+    ] {
+        let start = raw.find(old).unwrap();
+        let offset = raw[..start].encode_utf16().count();
+        let edit = Edit::utf16(&view, 0, offset..offset + old.encode_utf16().count(), new).unwrap();
+        let preview = session.preview(edit.clone()).unwrap().unwrap();
+        assert_eq!(preview.preserves_flow, local, "{old} -> {new}");
+        let token = CancellationToken::new();
+        let interrupted = session.edit_with(edit.clone(), &token, |p| {
+            if p.stage == Stage::Complete {
+                token.cancel()
+            }
+        });
+        assert!(matches!(interrupted, Err(Error::Cancelled)));
+        assert_eq!(session.snapshot().unwrap().revision(), view.revision());
+        let next = session.edit(edit.clone()).unwrap();
+        assert_eq!(session.edit(edit).unwrap_err(), Error::StaleRevision);
+        assert_eq!(next.reflow, if local { Reflow::Paragraph } else { Reflow::Publication });
+        if local {
+            assert_eq!(next.snapshot.statistics().measured, 3);
+            assert_eq!(next.damage[0].block, Some(preview.block));
+        }
+        raw.replace_range(start..start + old.len(), new);
+        view = next.snapshot;
+        let fresh = e.compose(view.document()).unwrap();
+        assert!(view.pages().eq(fresh.pages()));
+        assert_eq!(view.diagnostics(), fresh.diagnostics());
+        for (f, l) in view.page(0).unwrap().lines() {
+            let r = view.line_source(f, l).unwrap();
+            assert_eq!(view.selected_source(r.into(), "").unwrap(), &raw[r.bytes()]);
+            let hit = l.advance_bounds().center();
+            assert_eq!(view.caret_at(0, hit), fresh.caret_at(0, hit));
+        }
+    }
+    assert_eq!(line(&original).text(), "Thé\t3,00");
 }

@@ -8153,3 +8153,54 @@ A worker still owns a 65,536-byte classification table once used.
 still returns 0/808 previews. Integer commits in 5,000 pages take
 38.2888 / 39.4609 / 39.8653 ms and request 114,953,258 bytes
 (65,556 fewer). The planning cost in #2520 remains visible.
+
+## Middle price edit with a retained paragraph (#2520)
+
+[Results](results/composed/price-pages.ndjson) use the
+[original command and comparisons](#middle-price-edit-before-2520)
+on the M4, load 3.20–3.11. The script starts the process with
+`PATH` empty. Each triplet is p50 / p95 / p99 in ms. The two
+operations are timed separately. The commit rechecks the proposed
+change. The integer grows from two digits to three and the beginning
+of the field moves. The fractional edit extends the end.
+
+| Pages | Integer preview | Integer edit | Fraction edit | Integer requests | Integer bytes | Peak resident bytes |
+|---:|---|---|---|---:|---:|---:|
+| 100 | .0131 / .0157 / .0172 | .0141 / .0168 / .0171 | .0112 / .0126 / .0127 | 150 | 18,072 | 15,892,480 |
+| 500 | .0080 / .0085 / .0092 | .0092 / .0097 / .0100 | .0085 / .0104 / .0109 | 182 | 23,193 | 32,980,992 |
+| 1,000 | .0077 / .0106 / .0318 | .0089 / .0104 / .0210 | .0092 / .0095 / .0110 | 187 | 22,689 | 54,853,632 |
+| 5,000 | .0103 / .0184 / .0353 | .0092 / .0127 / .0152 | .0089 / .0096 / .0108 | 213 | 24,321 | 230,621,184 |
+
+All 808 speculative paragraphs match the subsequent placement.
+All 808 commits used paragraph reflow and match the independent
+full composition, including the field, glyphs, source and caret.
+In the same 5,000-page case the immediately preceding cache change
+alone took 38.2888 / 39.4609 / 39.8653 ms, with 659,410 requests.
+Both versions reuse 4,999 pages. Only the new version avoids the
+global plan. These are isolated pages and hot sessions. They do
+not predict the cost of a new page in the middle of a novel.
+
+### When the label wraps
+
+Pass `--wrap` in place of `--prices` to cycle from `Café` to
+`Café con leche, zumo de naranja y una tostada de pan de centeno`
+and back. The neighbouring pages use `Té`. The probe checks the
+change in line count, the placement of the decimal, the caret,
+the paragraph prediction and the full reference. It requires
+`Reflow::Region` in both directions. Each of the
+[404 measurements](results/composed/wrapped-prices.ndjson)
+recomposes and damages a single page. Load was 3.77–4.19.
+
+| Pages | Commit p50 / p95 / p99 ms | Grow median ms | Reduce median ms | Grow / reduce requested bytes |
+|---:|---|---:|---:|---:|
+| 100 | .0127 / .0201 / .0221 | .0198 | .0091 | 53,690 / 25,291 |
+| 500 | .0129 / .0204 / .0223 | .0200 | .0098 | 56,490 / 28,091 |
+| 1,000 | .0136 / .0217 / .0294 | .0202 | .0100 | 57,770 / 29,430 |
+| 5,000 | .0229 / .0388 / .0463 | .0263 | .0159 | 59,818 / 31,478 |
+
+After five warmups there are 51 reductions at even sample indices
+and 50 expansions at odd indices. Split columns use the upper
+middle observation. The pooled p50 can mask this asymmetry.
+A separate test deliberately changes the number of lines in a
+linked receiver. The engine requests publication reflow there
+and retains later single-line edits again when they fit.

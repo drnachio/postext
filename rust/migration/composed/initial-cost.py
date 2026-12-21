@@ -12,13 +12,16 @@ import subprocess
 import sys
 
 
-def run(program, path, count, smoke, prices):
+def run(program, path, count, smoke, prices, wrap):
     controls = map(json.loads, path.read_text().splitlines())
     key = "decimal-comma" if prices else "default"
     row = next(r for r in controls if r["key"] == key)
     story = row["markdown"]
     if prices:
         other = story.replace("12,50", "83,60")
+        if wrap:
+            other = other.replace("Café", "Té")
+            row["wrapPrice"] = True
         assert "12" not in other and "50" not in other and story != other
     else:
         other = story.replace("Half past", "Just past").replace("sky", "sun")
@@ -38,7 +41,8 @@ def run(program, path, count, smoke, prices):
         if proc.returncode:
             raise RuntimeError(f"probe returned {proc.returncode}")
     edits = json.loads(result)["edits"]
-    assert [r["from"] for r in edits] == (["12", "50"] if prices else ["H", "sky"])
+    expected = ["12", "50"] if prices else ["H", "sky"]
+    assert [r["from"] for r in edits] == (["Café"] if wrap else expected)
     for r in edits:
         assert len(r["work"]) == (2 if smoke else 101)
         for _, pages, reused, damage in r["work"]:
@@ -65,6 +69,7 @@ def main():
     parser.add_argument("--program", type=Path, default=Path("target/release/examples/composed_layout"))
     parser.add_argument("--input", type=Path, help="initials or aligned wasm/inputs.ndjson")
     parser.add_argument("--prices", action="store_true", help="use decimal-comma in the aligned panel")
+    parser.add_argument("--wrap", action="store_true", help="edit a price label that changes the line count")
     parser.add_argument("--smoke", action="store_true", help="two samples per edit after five warmups")
     parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
     opt = parser.parse_args()
@@ -74,7 +79,7 @@ def main():
         return
     with opt.out.open("x", encoding="utf-8") as file:
         for count in opt.pages:
-            measured = run(opt.program, opt.input, count, opt.smoke, opt.prices)
+            measured = run(opt.program, opt.input, count, opt.smoke, opt.prices or opt.wrap, opt.wrap)
             print(json.dumps(measured, separators=(",", ":"), allow_nan=False), file=file, flush=True)
             report(measured)
 

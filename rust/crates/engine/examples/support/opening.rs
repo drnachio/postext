@@ -6,8 +6,15 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
     let source = req["markdown"].as_str().unwrap();
     let mut replies = Vec::new();
     let aligned = req["key"] == "decimal-comma";
-    let changes = if aligned { [("12", "711"), ("50", "390")] } else { [("H", "W"), ("sky", "horizon")] };
-    for (old, new) in changes {
+    let wrap = req["wrapPrice"] == true;
+    let changes: &[(&str, &str)] = if wrap {
+        &[("Café", "Café con leche, zumo de naranja y una tostada de pan de centeno")]
+    } else if aligned {
+        &[("12", "711"), ("50", "390")]
+    } else {
+        &[("H", "W"), ("sky", "horizon")]
+    };
+    for &(old, new) in changes {
         let start = source.find(if old == "H" { "Half past" } else { old }).unwrap();
         let initial = open(req, source)?;
         let mut changed = source.to_string();
@@ -37,17 +44,24 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
                 let (fragment, line) = p.lines().next().unwrap();
                 let range = after.line_source(fragment, line).unwrap();
                 assert!(range.bytes().contains(&start));
-                assert_eq!(
-                    line.text(),
-                    if i % 2 == 1 {
-                        "Café\t12,50"
-                    } else if old == "12" {
-                        "Café\t711,50"
-                    } else {
-                        "Café\t12,390"
-                    }
-                );
-                assert_eq!(line.line.tabs()[0].at, 359.);
+                if wrap {
+                    assert_eq!(update.reflow, postext_engine::Reflow::Region);
+                    assert_eq!(p.lines().count() > 1, i % 2 == 0);
+                    assert!(p.lines().any(|(_, l)| l.line.tabs().iter().any(|t| t.at == 359.)));
+                    assert!(preview.is_some());
+                } else {
+                    assert_eq!(
+                        line.text(),
+                        if i % 2 == 1 {
+                            "Café\t12,50"
+                        } else if old == "12" {
+                            "Café\t711,50"
+                        } else {
+                            "Café\t12,390"
+                        }
+                    );
+                    assert_eq!(line.line.tabs()[0].at, 359.);
+                }
                 let caret = after.caret_at(p.index, line.advance_bounds().center()).unwrap();
                 let target = expected.caret_at(p.index, line.advance_bounds().center()).unwrap();
                 assert_eq!((caret.line, caret.offset, caret.start), (target.line, target.offset, target.start));
@@ -57,7 +71,11 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
             assert_eq!(stable, accepted, "inconsistent preview at {} {i}", req["key"]);
             if let Some(prediction) = &preview {
                 if aligned {
-                    let tabs = prediction.paragraph.lines[0].tabs();
+                    let tabs = prediction.paragraph.lines.iter().find(|line| !line.tabs().is_empty()).unwrap().tabs();
+                    if wrap {
+                        assert_eq!(prediction.paragraph.lines.len() > 1, i % 2 == 0);
+                        assert!(!prediction.preserves_flow);
+                    }
                     assert_eq!(tabs.len(), 1);
                     assert_eq!(tabs[0].at, 359.);
                     assert_eq!(tabs[0].align, postext_engine::TabAlign::Decimal);

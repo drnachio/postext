@@ -17,7 +17,7 @@ pub(super) struct Change {
     linked: bool,
 }
 
-fn independent(block: &Block, math_enabled: bool) -> bool {
+fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
     block.kind == BlockKind::Paragraph
         && block.attrs.is_empty()
         && block.language.is_none()
@@ -28,9 +28,20 @@ fn independent(block: &Block, math_enabled: bool) -> bool {
         && !block.verse
         && block.model.is_none()
         && block.text.spans.iter().all(|s| {
+            // A vertical directive can add, remove or move a document
+            // warning. Let the chapter pass rebuild its source range.
+            if let Inline::Mark(name) = &s.role
+                && &**name == "tab"
+            {
+                return !vertical
+                    && s.range.len() == 1
+                    && s.replacement.is_some()
+                    && s.attrs.keys().all(|k| matches!(k.as_str(), "at" | "align" | "decimal" | "gap" | "leader"));
+            }
             s.attrs.is_empty()
                 && match &s.role {
                     Inline::Text | Inline::Code => s.replacement.is_none(),
+                    Inline::Tabs(count) => *count > 0 && s.range.len() == 1 && s.replacement.is_some(),
                     // Only an atomic inline object with its own delimiters
                     // can be rebuilt without the publication outline.
                     Inline::Math(tex) => {
@@ -95,9 +106,10 @@ pub(super) fn prepare(
     let chapter = old.chapter(id.chapter).ok_or(Error::InvalidPosition)?;
     let Some(block) = chapter.block(id.index) else { return Ok(None) };
     let range = chapter.range(id.index).ok_or(Error::InvalidPosition)?;
+    let local = |b: &Block| independent(b, record.style.math.enabled, session.styles.page.writing.vertical());
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
-        || !independent(block, record.style.math.enabled)
+        || !local(block)
         || record.text != block.text
         || record.length != block.length.utf16
     {
@@ -121,7 +133,7 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !independent(new, record.style.math.enabled) || new.length != part.len() {
+    if !local(new) || new.length != part.len() {
         return Ok(None);
     }
 
