@@ -98,6 +98,7 @@ pub(crate) struct Outline {
     pub prefixes: BTreeMap<BlockId, String>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
     pub(super) contents: Vec<super::contents::Target>,
+    pub(super) parts: BTreeMap<BlockId, usize>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
@@ -155,6 +156,7 @@ impl Outline {
                 next_note = 0
             }
             let mut part_depth = 0usize;
+            let mut outer_part = None;
             for (index, b) in chapter.blocks().enumerate() {
                 let id = BlockId { chapter: c, index };
                 let explicit = b.attrs.get("id").filter(|s| !s.is_empty());
@@ -184,12 +186,18 @@ impl Outline {
                 match &b.kind {
                     BlockKind::Begin(name) if &**name == "part" => {
                         if part_depth == 0 {
+                            outer_part = Some(id);
                             out.contents.push(super::contents::Target::part(id, b));
                         }
                         part_depth += 1;
                     }
                     BlockKind::End(name) if &**name == "part" => {
                         part_depth = part_depth.saturating_sub(1);
+                        if part_depth == 0
+                            && let Some(start) = outer_part.take()
+                        {
+                            out.parts.insert(start, index);
+                        }
                     }
                     BlockKind::Heading(level) => {
                         let k = usize::from(level.saturating_sub(1)).min(5);

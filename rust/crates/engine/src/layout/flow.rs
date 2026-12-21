@@ -42,6 +42,7 @@ struct Pagination {
     blanks: Vec<Padding>,
     requested_pages: usize,
     fixed: BTreeMap<usize, (usize, usize)>,
+    parts: BTreeMap<usize, (crate::BlockId, Arc<crate::PageStyle>)>,
     space: floats::Space,
 }
 /// The first of several adjacent parity blanks can inherit a mark from
@@ -64,6 +65,7 @@ impl Pagination {
         for (start, change) in std::mem::take(&mut self.numbers) {
             let at = self.slices.partition_point(|s| s.page < start);
             let text = self.slices.get(at).map_or(usize::MAX, |s| s.page);
+            let text = self.parts.range(start..).next().map_or(text, |(&index, _)| text.min(index));
             let mut sheets = self.fixed.range(start..);
             let target = match sheets.next() {
                 Some((&index, &(item, _))) if index <= text => {
@@ -138,7 +140,10 @@ struct Flow {
 }
 impl Flow {
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
-        let occupied = self.cursor.blocks_in_col != 0 || self.cursor.used_height > FIT_EPS || self.top != 0.0;
+        let opening = out.parts.contains_key(&(self.cursor.page_index as usize));
+        let ncol = if opening { 1 } else { ncol };
+        let occupied =
+            opening || self.cursor.blocks_in_col != 0 || self.cursor.used_height > FIT_EPS || self.top != 0.0;
         if how == PageBreak::Column && self.cursor.col_index + 1 < ncol {
             self.cursor = FlowCursor {
                 page_index: self.cursor.page_index,
@@ -264,9 +269,11 @@ impl Flow {
         space: &floats::Space,
         out: &mut Pagination,
     ) -> Result<usize> {
-        let wide = items[0].style.span && config.cols_per_page > 1;
-        self.pack(plan, items, config.baseline_grid);
         let section = self.cursor.page_index;
+        let opening =
+            out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
+        let wide = items[0].style.span && config.cols_per_page > 1 && opening.is_none();
+        self.pack(plan, items, config.baseline_grid);
         let mut cfg = config;
         let mut begins = self.cursor;
         if wide {
@@ -303,11 +310,14 @@ impl Flow {
                     f.height = f.height.min((cap - space.top(f.page, f.column)).max(0.));
                 }
             }
-            paginate_with_limits(
+            let following = FlowRunConfig { col_height: cap, ..cfg };
+            let first =
+                opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
+            paginate_across_pages(
                 items.len(),
                 &self.ints,
                 &self.dimensions,
-                FlowRunConfig { col_height: cap, ..cfg },
+                FlowPages { first, following },
                 begins,
                 buf,
                 FlowLimits { frames: &probe, openings: &self.openings },
@@ -318,6 +328,7 @@ impl Flow {
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
         if !wide
+            && opening.is_none()
             && cfg.cols_per_page > 1
             && self.balance
             && space.can_balance(section)
@@ -349,6 +360,22 @@ impl Flow {
             }
             let start = loc[4] as usize;
             let index = loc[0] as usize;
+            // A whole-block tail on the last ordinary sheet can go
+            // through the normal closing-column balancer. A split
+            // paragraph already committed its first lines on the
+            // previous page, so retain the kernel's complete result.
+            if opening.is_some()
+                && self.balance
+                && cfg.cols_per_page > 1
+                && p != last_page
+                && loc[2] == self.output.cursor.page_index
+                && index > 0
+                && start == 0
+            {
+                self.cursor = FlowCursor { page_index: loc[2], ..FlowCursor::default() };
+                self.top = 0.;
+                return Ok(index);
+            }
             let top = if p == section as usize { self.top } else { 0.0 };
             out.slices.push(Slice {
                 item: offset + index,
@@ -401,13 +428,36 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
     };
     let mut out = Pagination::default();
     let mut flow = Flow::default();
+    let mut after_part = None;
     let mut i = 0;
     while i < items.len() {
         job.cancel.check()?;
         let item = &items[i];
+        if let Some((target, force)) = after_part.take()
+            && !matches!(&item.content, Content::Control(Control::Part(_)))
+        {
+            flow.page(target, force, columns, &mut out);
+        }
         if let Content::Control(c) = &item.content {
             match c {
-                Control::Break { target, force } => {
+                Control::Part(sheet) => {
+                    let parts = &plan.styles.settings["parts"];
+                    let (target, force) = PageBreak::for_parity(parts["breakBefore"]["parity"].as_str());
+                    flow.page(target, force, columns, &mut out);
+                    let destination = flow.cursor.page_index as usize;
+                    if destination >= plan.max_pages {
+                        return Err(Error::Limit("pages"));
+                    }
+                    out.requested_pages = destination + 1;
+                    out.parts.insert(destination, (item.id, sheet.clone()));
+                }
+                Control::EndPart => {
+                    let after = &plan.styles.settings["parts"]["breakAfter"];
+                    if after["enabled"] != false {
+                        after_part = Some(PageBreak::for_parity(after["parity"].as_str()));
+                    }
+                }
+                Control::Break { target, force, .. } => {
                     flow.page(*target, *force, columns, &mut out);
                     let destination = flow.cursor.page_index as usize;
                     if destination >= plan.max_pages {
@@ -475,12 +525,12 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         if flow.cursor.page_index as usize >= plan.max_pages {
             return Err(Error::Limit("pages"));
         }
-        // A manual column break fixes the starting column of the next
-        // run. It is not the end of a balanced band.
+        // A manual page or column break freezes the current flow.
+        // Generated chapter boundaries still close a balanced band.
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
                 panels::can_split(next, config)
-                    || matches!(next.content, Content::Control(Control::Break { target: PageBreak::Column, .. }))
+                    || matches!(next.content, Content::Control(Control::Break { manual: true, .. }))
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
             });
@@ -702,6 +752,7 @@ pub(super) fn paginate(
     let labels = placed.printed_labels(&items, plan, job)?;
     let mut changes = placed.numbers.iter().peekable();
     let mut padding = placed.blanks.iter().peekable();
+    let mut parts = super::parts::Marks::new(plan);
     let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
     for index in first..count {
@@ -723,9 +774,12 @@ pub(super) fn paginate(
             if begin < from {
                 notes::on_sheet(&geometry, &mut page, &items, &placed.slices[begin..from], &placed.space)?;
             }
+            parts.apply(plan, &mut page, None)?;
             pages.deliver(plan, worker, page, Some(count), job)?;
             continue;
         }
+        let opening = placed.parts.get(&index);
+        let style = opening.map_or(style, |(_, sheet)| sheet.as_ref());
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
         let content = style.content_area(index);
@@ -781,11 +835,15 @@ pub(super) fn paginate(
         while padding.peek().is_some_and(|p| p.pages.end <= index) {
             padding.next();
         }
+        let mut mark = opening.map(|(id, _)| (index, *id));
         if page.fragments.is_empty()
             && let Some(pad) = padding.peek().filter(|p| p.pages.contains(&index))
         {
             page.role = PageRole::Blank;
             page.blank_reason = Some(pad.reason);
+            if pad.reason == BlankReason::Parity {
+                mark = placed.parts.get(&pad.pages.end).map(|(id, _)| (pad.pages.end, *id));
+            }
             if pad.reason == BlankReason::Parity
                 && index == pad.pages.start
                 && let Some(chapter) = placed.chapter_on(pad.pages.end, from, &items, plan)
@@ -793,6 +851,7 @@ pub(super) fn paginate(
                 pages.heading = chapter;
             }
         }
+        parts.apply(plan, &mut page, mark)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
     Ok(pages.ready)

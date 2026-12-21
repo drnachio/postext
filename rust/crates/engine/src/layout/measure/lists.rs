@@ -114,9 +114,8 @@ struct Settings<'a> {
 }
 impl<'a> Settings<'a> {
     fn new(plan: &'a Plan<'_>, ordered: bool, local: Option<&'a Value>) -> Self {
-        let global = &plan.styles.settings;
-        let base = &global[if ordered { "orderedLists" } else { "unorderedLists" }];
-        let common = if local.is_some() { &global["unorderedLists"] } else { base };
+        let base = plan.styles.list(ordered);
+        let common = if local.is_some() { plan.styles.list(false) } else { base };
         Self { base, common, local: local.unwrap_or(&Value::Null), ordered }
     }
 

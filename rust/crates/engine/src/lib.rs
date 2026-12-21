@@ -68,6 +68,6 @@ pub use style::{
     TabPosition, TabSettings, TabStop, TextStyle, WritingMode,
 };
 pub use vdt::{
-    Column, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Fragment, FrameText, Location, Page,
+    Column, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Fragment, FrameText, Location, Page, Part,
     PlacedLine, ProjectedFragment, ReadingItem, Snapshot, Statistics, TaskBox, VisualDocument,
 };

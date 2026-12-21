@@ -106,6 +106,7 @@ impl Pages {
             number_format: self.format.clone(),
             role: PageRole::Body,
             blank_reason: None,
+            part: None,
             composed: None,
             bounds: style.sheet(),
             trim: style.trim(),

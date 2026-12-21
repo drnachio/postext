@@ -12,6 +12,7 @@ mod tabs;
 pub use marks::{CropMark, CutLines};
 pub use tabs::{TabAlign, TabLength, TabPosition, TabSettings, TabStop};
 mod page;
+mod parts;
 pub use grid::CharacterGrid;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
@@ -182,6 +183,7 @@ pub struct Styles {
     pub named_headings: BTreeMap<String, Vec<Arc<ParagraphStyle>>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
+    part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
@@ -191,7 +193,7 @@ impl Styles {
     // Shared by native measurement and reflowable reading formats. Applies
     // to the body only. The checkbox retains its own level's color.
     pub(crate) fn completed_task(&self) -> (bool, Option<Color>) {
-        let v = &self.settings["unorderedLists"];
+        let v = self.list(false);
         let color = &v["taskCompletedColor"];
         let muted = color.as_str().or_else(|| color["hex"].as_str()).and_then(Color::from_hex);
         (v["taskCompletedStrikethrough"] != false, muted)
@@ -417,6 +419,7 @@ impl Styles {
             code: Arc::new(code),
             named,
             settings: Arc::new(full),
+            part_lists: None,
             callout_issues,
             print: OnceLock::new(),
             templates: OnceLock::new(),

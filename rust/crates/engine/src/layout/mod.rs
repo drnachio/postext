@@ -14,6 +14,7 @@ mod measure;
 mod objects;
 mod opening;
 mod outline;
+mod parts;
 mod reuse;
 pub(crate) use flow::fixed::SheetPlan;
 pub(crate) use reuse::Measured;
@@ -85,7 +86,9 @@ struct Numbering {
 #[derive(Clone)]
 enum Control {
     Sheets(Arc<flow::fixed::Set>),
-    Break { target: PageBreak, force: bool },
+    Break { target: PageBreak, force: bool, manual: bool },
+    Part(Arc<crate::PageStyle>),
+    EndPart,
     Number(Numbering),
     Skip(f64),
 }
@@ -301,6 +304,9 @@ fn compose_reusing(
         let mut next = BTreeMap::new();
         if outline.dependent {
             for page in &pages {
+                if let Some(part) = page.part_opener() {
+                    next.insert(part.block, page.label.clone());
+                }
                 for f in page.fragments.iter() {
                     next.entry(f.block).or_insert_with(|| page.label.clone());
                 }

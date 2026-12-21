@@ -15,7 +15,7 @@ mod reading;
 pub(crate) mod reference;
 pub use model::{
     BlankReason, Callout, Cell, Column, ContentsEntry, Decoration, DecorationSource, Fragment, Generated,
-    GeneratedKind, Image, LineRole, Location, NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table,
+    GeneratedKind, Image, LineRole, Location, NoteArea, Object, Page, PageRole, Part, PlacedLine, Role, Spread, Table,
     TableRules, TaskBox,
 };
 pub use postext_layout::vdt::compact;
@@ -193,6 +193,12 @@ impl VisualDocument {
     /// Resolve a block-local UTF-16 interval to exact source coordinates.
     pub fn source_units(&self, id: BlockId, units: Range<usize>) -> Option<SourceRange> {
         self.source(id)?.units(&self.document, units)
+    }
+    /// Locate the current part's title in the original chapter. This
+    /// works from the divider, a parity blank or a later body page.
+    pub fn part_title_source(&self, page: usize) -> Option<SourceRange> {
+        let part = self.page(page)?.part.as_ref()?;
+        self.source_units(part.block, part.title_range.clone())
     }
     /// Resolve a fragment's own span in the original document. Generated
     /// bibliography paragraphs map to insertion points, including when

@@ -42,6 +42,15 @@ fn project(doc: &Snapshot) -> Value {
                 None => Value::Null,
             },
         );
+        if let Some(part) = page.part_opener() {
+            let span = doc.part_title_source(n).unwrap().utf16();
+            let palette = part
+                .palette
+                .iter()
+                .map(|(key, value)| (key.to_string(), json!(value.as_ref())))
+                .collect::<serde_json::Map<_, _>>();
+            add("parts", json!([n, part.number.as_ref(), part.title.as_ref(), palette, span.start, span.end]));
+        }
         let mut footer = String::new();
         for (d, src) in page.decorations.iter().zip(page.decoration_sources.iter()) {
             if let (Decoration::Text(l), DecorationSource::Footer(_)) = (d, src) {

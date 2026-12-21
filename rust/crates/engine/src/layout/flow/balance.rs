@@ -18,7 +18,9 @@ pub(super) fn cap(
     let max = (config.col_height / grid).floor() as usize;
     let mut lo = ((occupied / columns as f64 - 0.01) / grid).ceil().max(1.0) as usize;
     lo = lo.max(((reservations.min_height - 0.01) / grid).ceil() as usize);
-    if lo >= max || grid <= 0.0 {
+    // Even the last grid line can be short of the physical edge.
+    // Probe it when the initial estimate consumes every full row.
+    if lo > max || grid <= 0.0 {
         return None;
     }
     let mut hi = max;

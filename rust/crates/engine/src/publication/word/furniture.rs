@@ -82,6 +82,7 @@ impl Writer<'_> {
                 meta["title"].as_str().unwrap_or_default(),
                 heading,
                 meta["author"].as_str().unwrap_or_default(),
+                None,
             );
             if value.is_empty() {
                 continue;

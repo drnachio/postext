@@ -629,6 +629,28 @@ pub enum DecorationSource {
     NoteRule,
 }
 
+/// The part in effect on a page. An opening and its running marks
+/// share the same record, including the identity of the source fence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Part {
+    /// Opening fence, including for a part with no separate page.
+    pub block: BlockId,
+    /// Physical divider page. Hidden parts start at the next placed block.
+    pub opening: Option<usize>,
+    /// Author's spelling, preserving scripts and Roman numerals.
+    pub number: Arc<str>,
+    /// Trimmed title, without the number.
+    pub title: Arc<str>,
+    /// UTF-16 interval relative to the opening block. A missing title
+    /// maps to the whole fence. Use [super::Snapshot::part_title_source]
+    /// to resolve it to both coordinate systems in this revision.
+    pub title_range: Range<usize>,
+    /// Palette identifier to normalized hex value, in lexical order.
+    pub palette: std::collections::BTreeMap<Arc<str>, Arc<str>>,
+    /// Optional named style used by this part.
+    pub style: Option<Arc<str>>,
+}
+
 /// An immutable page. Page and fragment coordinates use the physical
 /// document DPI and are independent of zoom, raster backend or viewport.
 #[derive(Clone, Debug, PartialEq)]
@@ -646,6 +668,8 @@ pub struct Page {
     /// Cause of a blank inserted by pagination. A forced separator is
     /// distinct from an additional page needed to align the opening.
     pub blank_reason: Option<BlankReason>,
+    /// Current part, including inherited titles on following pages.
+    pub part: Option<Arc<Part>>,
     /// Placed template, if this is a fixed page or part of a spread.
     pub composed: Option<Arc<super::ComposedPage>>,
     /// Full physical sheet. Its origin is the origin of page coordinates.
@@ -673,6 +697,11 @@ pub struct Page {
 }
 
 impl Page {
+    /// The part introduced by this page. Inherited running titles and
+    /// hidden marks are available separately in [Page::part].
+    pub fn part_opener(&self) -> Option<&Part> {
+        self.part.as_deref().filter(|part| part.opening == Some(self.index))
+    }
     /// Crop and fold marks in drawing order, absent on a trimmed page.
     pub fn crop_marks(&self) -> impl Iterator<Item = crate::CropMark> + '_ {
         self.cut_lines.iter().flat_map(|m| m.segments(self.trim))

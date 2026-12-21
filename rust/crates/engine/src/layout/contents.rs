@@ -159,7 +159,7 @@ impl Layout<'_, '_, '_> {
                 if had_part && settings["parts"]["breakBefore"] == true {
                     list.push(Item::control(
                         id,
-                        Control::Break { target: PageBreak::Page, force: false },
+                        Control::Break { target: PageBreak::Page, force: false, manual: false },
                         self.plan.styles,
                     ));
                 }

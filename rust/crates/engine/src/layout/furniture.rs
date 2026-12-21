@@ -26,6 +26,7 @@ pub(crate) fn running_text(
     title: &str,
     chapter: &RunningChapter,
     author: &str,
+    mark: Option<&crate::Part>,
 ) -> String {
     let mut out = String::with_capacity(template.len());
     for part in template.split_inclusive('}') {
@@ -36,6 +37,8 @@ pub(crate) fn running_text(
                 "title}" => Some(title),
                 "chapterTitle}" | "h1}" => Some(chapter.title.as_ref()),
                 "chapterNumber}" => Some(chapter.number.as_ref()),
+                "partTitle}" => Some(mark.map_or("", |p| p.title.as_ref())),
+                "partNumber}" => Some(mark.map_or("", |p| p.number.as_ref())),
                 "author}" => Some(author),
                 _ => None,
             }
@@ -185,6 +188,7 @@ impl Cache {
                     title,
                     heading,
                     plan.doc.metadata()["author"].as_str().unwrap_or_default(),
+                    page.part.as_deref(),
                 );
                 if content.is_empty() {
                     continue;

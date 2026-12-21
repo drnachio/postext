@@ -98,14 +98,10 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> 
     let command = match name {
         "pagebreak" => {
             let (target, force) = PageBreak::for_parity(attr("parity"));
-            Control::Break { target, force }
+            Control::Break { target, force, manual: true }
         }
-        "columnbreak" => Control::Break { target: PageBreak::Column, force: false },
-        "numbering" => Control::Number(super::Numbering::read(
-            attr("startAt").or_else(|| attr("start")),
-            attr("format"),
-            &plan.styles.locale,
-        )),
+        "columnbreak" => Control::Break { target: PageBreak::Column, force: false, manual: true },
+        "numbering" => Control::Number(super::Numbering::read(attr("startAt"), attr("format"), &plan.styles.locale)),
         "space" => Control::Skip(
             attr("lines")
                 .and_then(|s| s.parse::<f64>().ok())
@@ -215,6 +211,7 @@ pub(super) fn all(
         total
     };
     let mut list = Vec::with_capacity(capacity);
+    let mut part_scope = None;
     let mut pages = super::flow::Pages::new(plan);
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
@@ -227,13 +224,14 @@ pub(super) fn all(
         if chapter > 0 && !c.is_empty() {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
-                Control::Break { target: PageBreak::Page, force: false },
+                Control::Break { target: PageBreak::Page, force: false, manual: false },
                 plan.styles,
             ));
         }
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = None::<super::flow::fixed::Prepared>;
-        let mut hidden_part = 0usize;
+        let mut hidden_through = None;
+        let mut part_end = None;
         let mut names: Vec<Passage<'_>> = vec![];
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
@@ -262,24 +260,37 @@ pub(super) fn all(
                 job.cancel.check()?
             }
             let id = BlockId { chapter, index };
-            // An opener without its own page is a structural mark.
-            // Suppress its artwork and nested blocks through the matching
-            // end. Keep the parsed blocks (and their source) in the outline.
-            if let BlockKind::Begin(name) = &b.kind
-                && &**name == "part"
-                && (hidden_part > 0
-                    || plan.styles.settings["parts"]["page"] == false
-                    || b.attrs.get("page").is_some_and(|v| {
-                        matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off")
-                    }))
-            {
-                hidden_part += 1;
+            if hidden_through.is_some_and(|end| index <= end) {
                 continue;
             }
-            if hidden_part > 0 {
-                if matches!(&b.kind,BlockKind::End(s)if &**s=="part") {
-                    hidden_part -= 1;
+            if matches!(&b.kind,BlockKind::Begin(s) if &**s=="part")
+                && let Some(&end) = plan.outline.parts.get(&id)
+            {
+                if super::parts::hidden(plan.styles, b) {
+                    hidden_through = Some(end);
+                    continue;
                 }
+                // A fixed frame or box owns its own geometry. Only a
+                // paired outer fence in the main flow opens a sheet.
+                if active.is_none() && scopes.is_empty() {
+                    if part_scope.is_none() {
+                        let styles = plan.styles.part_body()?;
+                        let sheet = Arc::new(styles.page.clone());
+                        part_scope = Some((styles, sheet));
+                    }
+                    let (_, sheet) = part_scope.as_ref().unwrap();
+                    list.push(Item::control(id, Control::Part(sheet.clone()), plan.styles));
+                    part_end = Some(end);
+                    lists.active = None;
+                    names.push(Passage::new(None));
+                    continue;
+                }
+            }
+            if part_end == Some(index) {
+                list.push(Item::control(id, Control::EndPart, plan.styles));
+                lists.active = None;
+                part_end = None;
+                names.pop();
                 continue;
             }
             if let Some(mut page) = fixed.at(index, b)? {
@@ -297,13 +308,21 @@ pub(super) fn all(
             if active.as_ref().is_some_and(|p| p.closes(index)) {
                 let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
                 active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
-                if notes.is_empty() && routes.streaming() {
+                if notes.is_empty() && routes.streaming() && plan.outline.parts.range(..=id).next_back().is_none() {
                     pages.offer(plan, worker, &list, job)?;
                 }
                 lists.active = None;
                 continue;
             }
             let frame = active.as_ref().and_then(|p| p.format(index));
+            let scoped;
+            let (plan, measure) = if part_end.is_some() && active.is_none() {
+                let (styles, sheet) = part_scope.as_ref().unwrap();
+                scoped = Plan { styles, ..*plan };
+                (&scoped, sheet.writing.measure(sheet.content_area(0)))
+            } else {
+                (plan, measure)
+            };
             let measure = frame.map_or(measure, |f| f.measure);
             if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
             {

@@ -2966,3 +2966,24 @@ wins, then the preferred resolver, package entries and the fallback.
 The importer checks preferred font family names and collection faces
 against declared families. Pass `Assets` to `Document::import_with`
 when supplying an already selected inventory for a bare document.
+## Part boundaries and running marks
+
+On a page, `part_opener()` returns the visible divider introduced
+there. `part.as_deref()` returns the mark in effect, including on
+subsequent sheets. Its `block` names the authored fence. Retrieve
+`snapshot.part_title_source(index)` to address its trimmed title in
+UTF-8 and UTF-16. An absent title maps to the fence. Query the range
+again after an edit, even if the same page allocation survived.
+A change in a preceding paragraph can move the source without
+invalidating the title geometry.
+
+Paired outer `:::part` fences open a single unbalanced frame in the
+edition's part margins. Subsequent sheets have the ordinary columns.
+List and body overrides end at the closing fence. By default the
+next content starts a fresh page. An empty divider counts as a
+page, including when it ends the book. A hidden divider
+(`page=false`) suppresses its body and updates `{partTitle}` and
+`{partNumber}` on the first page with following content. Parity
+blanks can inherit the next opener's mark. A forced separator
+keeps the previous title. Only `startAt` restarts a numbering
+sequence, including when the next occupied page is an empty part.
