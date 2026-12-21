@@ -224,10 +224,12 @@ if(hanging){
   if(process.argv.includes('--edges')) hanging.edges(add,body);
   else hanging.collect(add,body);
 }
-const trimmed=process.argv.includes('--trimmed')?await import('./trimmed-ends.mjs'):undefined;
+const terminal=process.argv.includes('--terminal');
+const trimmed=terminal||process.argv.includes('--trimmed')?await import('./trimmed-ends.mjs'):undefined;
 if(trimmed){
   rows.length=0;
-  trimmed.collect(add,body,code);
+  if(terminal) trimmed.terminal(add,body,pt);
+  else trimmed.collect(add,body,code);
 }
 const directions=process.argv.includes('--directions')?await import('./line-directions.mjs'):undefined;
 if(directions){

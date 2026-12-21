@@ -39,3 +39,30 @@ export function project(p,doc,source){
   }
   return {words,ranges,stops,hits,highlights};
 }
+
+// Track a legal last line separately from an empty line introduced by
+// the paragraph-ending glue. Use the same positions as trimmed-ends.
+export function terminal(add, body, pt) {
+  const sources = {
+    plain: 'echo red', strong: 'echo **red**', lead: '**echo** red',
+    link: '[echo](https://example.org) red', trailing: 'echo red　',
+    words: 'echo ink red', hard: 'echo red  \nink', separate: 'echo red\n\nink',
+    short: 'echo red\n\nink', foot: 'echo red\n\nink',
+  };
+  const margins = { top: pt(18), right: pt(18), bottom: pt(18), left: pt(18) };
+  for (const [sample, source] of Object.entries(sources)) {
+    for (const width of [23, 26, 32, 36, 39, 45, 59]) {
+      for (const option of ['left', 'center', 'right', 'justify', 'greedy', 'unpenalized']) {
+        const height = sample === 'short' ? 68 : sample === 'foot' ? 84 : 364;
+        const textAlign = ['greedy', 'unpenalized'].includes(option) ? 'right' : option;
+        const config = {
+          page: { height: pt(height), width: pt(width + 36), margins, dpi: 72 },
+          bodyText: { ...body, textAlign, optimalLineBreaking: option !== 'greedy',
+            runtPenalty: option === 'unpenalized' ? 0 : 1000, runtMinCharacters: 20 },
+        };
+        const measure = width === 26 && option === 'right';
+        add([sample, width, option].join('-'), source, { width, config, measure });
+      }
+    }
+  }
+}

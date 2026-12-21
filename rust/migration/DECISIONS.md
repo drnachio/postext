@@ -4173,3 +4173,21 @@ gate. Report the single-pass research variant separately, since
 its response to a requested line count can legitimately differ.
 Neither the corpus reader nor the benchmark chooses the breaks
 on behalf of an implementation.
+
+## 170 · The final stretch completes a line and cannot start another
+
+For #2546, treat zero-width, positive-stretch glue with no shrink
+immediately before the final zero-width forced penalty as part
+of the paragraph terminator. Keep its width and stretch in the
+prefix sums. The forced penalty is the sole candidate of the
+pair. Apply this in both Rust searches, before evaluating
+demerits, and in the TypeScript fallback. This also applies to a
+request for extra lines or an obsolete fixed choice on the filler.
+
+Do not filter the resulting VDT, discount the short-line penalty
+or drop authored hard breaks. A visible separator, an internal
+stretch, a discretion with its own advance and a following
+non-forced penalty must retain their ordinary behavior. Use the
+existing forced-break semantics for the closing penalty. Keep
+the original corpus records available and check each changed
+page assignment, source interval and stroke.

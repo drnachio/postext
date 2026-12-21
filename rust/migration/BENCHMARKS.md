@@ -10196,3 +10196,23 @@ algorithm missed. None of the production searches failed the
 comparison. Earlier runs labeled `ts` could select the loaded
 kernel. Use the explicit reference introduced with #2547 when
 comparing TypeScript speed.
+
+### The final stretch before #2546
+
+The [adversarial baseline](baseline/composed/final-stretch.json)
+was measured at 140c3912f on the M4. With `--terminal` the two
+1.x paths agree on 420 cases. They set 967 lines. The native
+`--trimmed` projection agrees on 312 cases, all 1,260 upstream
+strokes and hits and 840 selections. The 108 divergent cases
+each have one extra empty 1.x line on the right, left or centered
+setting at 23, 26, 32 or 36 pt. In 12 cases that pushes the next
+paragraph to a second page. The 42 authored-break cases agree.
+
+At 26 pt, right-aligned `echo red` took 0.25542 and 0.25604 ms
+at p50 on the two hosts. Native composition took
+0.17467 / 0.19267 / 0.22596 ms and a retained edit took
+0.00942 / 0.01075 / 0.01204 ms, 171 requests and 15,860 bytes
+at p50. Each measured sample used 101 observations. Add
+`--measure` to each producer and pass `--terminal` to
+`composed/inline-code.py`. As with the trimmed-end controls,
+the timed build excludes the subsequent geometry probe.
