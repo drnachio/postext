@@ -5485,3 +5485,65 @@ HASHES
 )
 node rust/migration/decimal-data.mjs "$out"
 ```
+
+## Full bidirectional classification and resolution (#2522)
+
+The engine contains the versioned Unicode 18 ranges. Building or
+using it requires no UCD download. The default tests read the
+existing 4,966 character cases and 19,260 sequence/direction pairs
+from the repository. The slow comparison with the external class
+file is explicitly ignored in that mode. To run the full
+[UAX #9](https://www.unicode.org/reports/tr9/) controls, download
+these three [Unicode 18 UCD](https://www.unicode.org/Public/18.0.0/ucd/)
+files to a fresh directory. Use the plain filenames, including
+the one from the `extracted` directory.
+
+| File | SHA-256 |
+|---|---|
+| [BidiCharacterTest.txt](https://www.unicode.org/Public/18.0.0/ucd/BidiCharacterTest.txt) | `045b24d2c8ab066951bd32fe8c6b4de34647f72b5b1c7df0265f24ab53573e01` |
+| [BidiTest.txt](https://www.unicode.org/Public/18.0.0/ucd/BidiTest.txt) | `9af2f882a4ab50912e388f069a673b94eacd82fa6d07d20a3ff7f3c759e905aa` |
+| [DerivedBidiClass.txt](https://www.unicode.org/Public/18.0.0/ucd/extracted/DerivedBidiClass.txt) | `d9e23222522551348ea1ccfbb4f62efbf98982afb95840f8959c08ed992c5607` |
+
+From the repository root, with the current WASM and native addon built,
+set `POSTEXT_UCD_DIR` to that absolute directory.
+
+```sh
+export POSTEXT_UCD_DIR
+(cd rust && cargo test --offline --locked -p postext-bidi -- --include-ignored)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 pnpm --dir packages/postext \
+    exec vitest run --testTimeout=180000 --maxWorkers=1 src/__tests__/rtl/bidi.test.ts
+done
+```
+
+The Rust fixture reader checks the full case counts when the directory
+is set. It rejects a missing file or an accidental subset. The
+complete replay includes 91,707 character records and 770,241
+sequence/direction combinations from 490,846 class sequences. It
+compares embedding levels and visual order, including removed
+controls. The independent class reader applies the UCD default
+ranges and explicit overrides to all 1,114,112 code points. A
+second test compares the compiled classifier with the original
+ranges, all 65,536 individual UTF-16 values including unpaired
+surrogates and all 1,048,576 valid supplementary pairs. Each
+pair must preserve its tail. Lengths around the batch threshold
+exercise both the classes and the bitmask used by the resolver.
+Four simultaneous workers check 384 dependent calls with changing
+paragraph direction, controls, empty text, combining marks and emoji.
+
+The production classifier passed all eight Rust checks with the
+external data. The rebuilt WASM and Node addon each passed 27 bidi
+checks with the full data and 2,132 tests in the wider typography
+and layout panel. The workspace passed 827 tests, the engine passed
+680 with all features and the SDK passed 58 documentation examples.
+All 441 paired layout records, 327 full session digests and 7,000
+replies on 829 session cases agreed with the previous results.
+The 61-book comparisons remain at 25 exact with primary fonts, 57
+with identical aliases and 43 with named faces. None of their open
+differences disappeared from the report.
+
+The timing comparator initially treated request counts as output.
+It now reports cold and retained costs independently of content.
+Four deliberate mutations still fail. The captured reference records
+and content digests remain unchanged.

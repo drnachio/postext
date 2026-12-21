@@ -8250,3 +8250,72 @@ The first host loads its module before timing. The optimized
 kernel WASM is 1,315,401 bytes, or 546,343 raw-deflated. The
 darwin-arm64 native addon is 2,149,968 bytes. The classification
 example is 467,072 bytes. The complete layout probe is 6,989,776.
+
+## Choosing an immutable classifier (#2522)
+
+The [design trial](results/composed/bidi-designs.ndjson) ran three
+rounds per candidate in mixed order on the M4, load 5.34–5.15. Each
+line stores `[run, method, input, operation, p50, p95, p99, requests,
+bytes]`. Times are ns per input. The final two fields are medians
+per call. Every candidate's six outputs matched the unmodified
+[pre-change capture](baseline/composed/bidi-workers/rust.ndjson).
+The following numbers are medians of the three run medians.
+
+| Candidate | Scalar, 2,368 units | Warm classify, 528 Arabic | Warm classify, 2,368 Latin | Resolve new, price | Warm resolve, vertical | Native probe bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| `orig` private 64 KiB | 10,921.9 | 283.9 | 1,231.8 | 2,096.5 | 6,192.7 | 467,072 |
+| `shared` once per process | 1,070.3 | 283.9 | 1,234.4 | 16.1 | 6,164.1 | 468,800 |
+| `flat` static 64 KiB | 406.2 | 307.3 | 1,346.3 | 15.5 | 6,164.1 | 533,136 |
+| `packed` 16-value blocks | 664.1 | 385.4 | 1,265.6 | 15.5 | 6,231.8 | 467,088 |
+| `head` direct through U+08FF | 742.2 | 291.7 | 1,242.2 | 15.6 | 6,237.0 | 467,088 |
+| `fast` packed, scan at 16 | 664.1 | 218.8 | 984.4 | 14.8 | 6,239.6 | 467,088 |
+| `final` packed, scan at 32 | 666.7 | 218.8 | 979.2 | 16.3 | 6,239.6 | 467,088 |
+
+A fresh workspace here reuses the caller's output vectors. The
+`shared` initialization happens before the timer. It retains a
+64 KiB heap allocation. Both compact batch candidates improve the
+repeated long-text case. At 32 units the 31-unit isolate test
+keeps one pass. Its warm classification takes 26.7 ns, equal to
+the original, against 31.6 ns at the 16-unit threshold. A single
+warm price takes 9.0 ns to classify, up from 7.7 ns. The vertical
+case with emoji also grows from 450.5 to 494.8 ns for classification,
+6,192.7 to 6,239.6 ns including resolution. Keep both in the gate.
+Only the chosen classifier is part of the shipped library.
+
+The [first production replay](results/composed/bidi-workers/)
+and the [repeat](results/composed/bidi-repeat/) use the same
+Rust source as the rebuilt WASM and native addon. Run the
+following after the [original commands](#per-worker-classifier-before-2522).
+
+```sh
+python3 -B migration/composed/bidi-cost.py after --record \
+  --before migration/baseline/composed/bidi-workers
+python3 -B migration/composed/bidi-cost.py migration/results/composed/bidi-repeat \
+  --before migration/baseline/composed/bidi-workers
+```
+
+On the first run, load 4.13, the short Arabic composition with a
+fresh worker rose from 29.375 to 32.625 µs. A Japanese control with
+the same allocations on both sides rose from 21.708 to 27.334 µs.
+At load 3.64 the independent repeat returned 26.542 and 20.917 µs.
+The Arabic request count and bytes fell consistently from 231 and
+127,470 to 230 and 61,934. Seven cold controls remove a request.
+The repeat `resolveParagraph` p50/p95/p99 in ns is 916/959/4,000 in
+WASM, 792/1,000/3,000 through the addon. The raw report includes
+every measured host and retained operation.
+
+The [four layout panels](results/composed/bidi-layout/) keep all
+441 projected documents identical to the previous native binary.
+The 40-row comparison drops one allocation and 65,560 requested
+bytes to 4,578 and 960,424. Its median decreases from .3381 to
+.3337 ms. The p99 **increases** from .3923 to .4066 ms. In the
+[independent field repeat](results/composed/bidi-price-repeat/aligned/)
+the decimal-comma row takes .0302 → .0273 ms at p50, following
+.0313 → .0483 ms in the first run. Its cumulative requests
+fall from 177,940 to 112,380 bytes in both captures.
+
+The production kernel WASM is 1,313,102 bytes, down 2,299.
+Raw-deflate size falls 2,663 bytes to 543,680. The darwin-arm64
+addon grows by 80 bytes to 2,150,048. The full layout probe grows
+by 80 bytes to 6,989,856. These sizes use the repository build
+scripts with the pinned compiler and source path remapping.

@@ -3356,3 +3356,22 @@ classification. Check every BMP code unit, every scalar, both
 conformance subsets, concurrent callers and the public binding
 results. Keep a single source for the versioned classes. Rebuild
 the embedded module and check the production addon together.
+
+**Resolution.** Use a fixed 4,096-byte index of 16-unit blocks.
+The block table fits 256 slots, with a compile-time overflow check
+if a future Unicode release needs more. The two tables occupy 8 KiB
+together. Each worker keeps only mutable solver state. The same
+lookup serves individual code points and paragraph input. Keep the
+existing supplementary search and UTF-16 pair logic. For 32 units
+or more, use a simpler loop when the maximum unit lies below the
+surrogate range. Shorter inputs keep the original single pass.
+
+In the [comparison](BENCHMARKS.md#choosing-an-immutable-classifier-2522)
+a flat array had the cheapest scalar lookup and substantially grew
+the native test binary. Initialization on first use required a heap
+allocation and synchronization. The compact scalar loop alone was
+slower on repeated Arabic paragraphs. The selected variant keeps
+that data compact and improves both the repeated Arabic and long
+Latin batches. It gives up several nanoseconds on some short inputs
+and still needs a second scan on long text with supplementary
+characters. Keep those controls in the performance report.

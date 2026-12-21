@@ -142,22 +142,53 @@ fn is_bracket_close(cp: u16) -> bool {
     BRACKET_CLOSES.binary_search(&cp).is_ok()
 }
 
-#[inline]
-fn class_code_bmp_search(cp: u16) -> u8 {
-    let mut lo = 0usize;
-    let mut hi = BMP_CLASS_RANGES.len();
-    while lo < hi {
-        let mid = (lo + hi) >> 1;
-        let (first, last, cls) = BMP_CLASS_RANGES[mid];
-        if cp < first {
-            hi = mid;
-        } else if cp > last {
-            lo = mid + 1;
-        } else {
-            return cls;
+/// Intern each distinct 16-code-point block at compile time. The
+/// byte index covers the whole BMP and requires no initialization,
+/// process-global allocator or extra table in a new worker.
+struct Bmp {
+    index: [u8; 4096],
+    blocks: [[u8; 16]; 256],
+}
+
+impl Bmp {
+    const fn new() -> Self {
+        let mut table = [[L; 16]; 4096];
+        let mut i = 0;
+        while i < BMP_CLASS_RANGES.len() {
+            let (start, end, class) = BMP_CLASS_RANGES[i];
+            let mut u = start as usize;
+            while u <= end as usize {
+                table[u >> 4][u & 15] = class;
+                u += 1;
+            }
+            i += 1;
         }
+        let mut packed = Self { index: [0; 4096], blocks: [[L; 16]; 256] };
+        let mut used = 1;
+        i = 0;
+        while i < table.len() {
+            let key = u128::from_le_bytes(table[i]);
+            let mut at = 0;
+            while at < used && u128::from_le_bytes(packed.blocks[at]) != key {
+                at += 1;
+            }
+            if at == used {
+                assert!(used < packed.blocks.len(), "Unicode BMP needs a wider block index");
+                packed.blocks[used] = table[i];
+                used += 1;
+            }
+            packed.index[i] = at as u8;
+            i += 1;
+        }
+        packed
     }
-    L
+}
+
+#[inline]
+fn bmp_class(u: u16) -> u8 {
+    static TABLE: Bmp = Bmp::new();
+    let i = u as usize;
+    TABLE.blocks[TABLE.index[i >> 4] as usize][i & 15]
 }
 
 #[inline]
@@ -181,7 +212,7 @@ fn class_code_astral(cp: u32) -> u8 {
 /// Returns a code point's Unicode 18 `Bidi_Class` code (`0..=22`).
 #[inline]
 pub fn class_code(cp: u32) -> u8 {
-    if cp < 0x10000 { class_code_bmp_search(cp as u16) } else { class_code_astral(cp) }
+    if cp < 0x10000 { bmp_class(cp as u16) } else { class_code_astral(cp) }
 }
 
 /// Returns a code point's `Bidi_Mirroring_Glyph` (UAX #9 L4), or `cp` unchanged.
@@ -206,8 +237,6 @@ pub fn mirrored_code_point(cp: u32) -> u32 {
 /// Reusable scratch buffers for zero-allocation paragraph resolution across calls.
 #[derive(Default)]
 pub struct WorkBuf {
-    /// Lazily materialized 64 KB BMP `Bidi_Class` LUT.
-    bmp: Vec<u8>,
     types: Vec<u8>,
     explicit: Vec<u8>,
     match_pdi: Vec<i32>,
@@ -229,7 +258,6 @@ pub struct WorkBuf {
 impl WorkBuf {
     pub const fn new() -> Self {
         Self {
-            bmp: Vec::new(),
             types: Vec::new(),
             explicit: Vec::new(),
             match_pdi: Vec::new(),
@@ -248,24 +276,24 @@ impl WorkBuf {
         }
     }
 
-    fn ensure_bmp(&mut self) {
-        if self.bmp.is_empty() {
-            self.bmp = vec![L; 0x10000];
-            for &(first, last, cls) in &BMP_CLASS_RANGES {
-                self.bmp[first as usize..=last as usize].fill(cls);
-            }
-        }
-    }
-
     /// Computes per-UTF-16-code-unit `Bidi_Class` codes (with `TAIL` for
     /// surrogate low units) into `out` and returns the bitmask of seen classes.
     fn classes_of_masked(&mut self, text: &[u16], out: &mut Vec<u8>) -> u32 {
-        self.ensure_bmp();
         let n = text.len();
         out.clear();
         out.resize(n, L);
-        let bmp = &self.bmp;
         let mut seen_mask = 0u32;
+        // For a run entirely below the surrogate range, each unit
+        // maps independently. Short runs keep the one-pass path to
+        // avoid an extra scan for only a few characters.
+        if n >= 32 && text.iter().copied().max().is_some_and(|u| u < 0xd800) {
+            for (&u, dest) in text.iter().zip(out.iter_mut()) {
+                let cls = bmp_class(u);
+                *dest = cls;
+                seen_mask |= 1u32 << cls;
+            }
+            return seen_mask;
+        }
         let mut i = 0;
         while i < n {
             let u = text[i];
@@ -281,7 +309,7 @@ impl WorkBuf {
                     continue;
                 }
             }
-            let cls = bmp[u as usize];
+            let cls = bmp_class(u);
             out[i] = cls;
             seen_mask |= 1u32 << u32::from(cls);
             i += 1;
@@ -1014,19 +1042,28 @@ pub fn visual_order(levels: &[u8], start: usize, end: usize, order: &mut Vec<u32
 }
 
 #[cfg(test)]
+mod coverage;
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    const NAMES: [&str; 23] = [
+    pub(super) const NAMES: [&str; 23] = [
         "L", "R", "AL", "EN", "ES", "ET", "AN", "CS", "NSM", "BN", "B", "S", "WS", "ON", "LRE", "LRO", "RLE", "RLO",
         "PDF", "LRI", "RLI", "FSI", "PDI",
     ];
 
-    fn fixture_path(file: &str) -> PathBuf {
-        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let root = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
-        root.join("packages/postext/src/__tests__/fixtures/bidi").join(file)
+    fn fixture(name: &str, subset: usize, full: usize) -> (String, usize) {
+        // Use the same opt-in directory as the public TypeScript suite.
+        // An explicitly requested full run must never silently use a subset.
+        let (path, count) = if let Some(dir) = std::env::var_os("POSTEXT_UCD_DIR") {
+            (PathBuf::from(dir).join(format!("{name}.txt")), full)
+        } else {
+            let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+            let root = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
+            (root.join("packages/postext/src/__tests__/fixtures/bidi").join(format!("{name}-subset.txt")), subset)
+        };
+        (std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())), count)
     }
 
     fn order_without(levels: &[u8], removed: &[bool]) -> Vec<usize> {
@@ -1044,9 +1081,8 @@ mod tests {
     }
 
     #[test]
-    fn conforms_to_bidi_character_test_subset() {
-        let raw = std::fs::read_to_string(fixture_path("BidiCharacterTest-subset.txt"))
-            .expect("BidiCharacterTest-subset.txt fixture");
+    fn conforms_to_bidi_character_test() {
+        let (raw, expected) = fixture("BidiCharacterTest", 4_966, 91_707);
         let mut ws = WorkBuf::default();
         let mut classes = Vec::new();
         let mut levels = Vec::new();
@@ -1099,13 +1135,13 @@ mod tests {
                 }
             }
         }
-        assert!(count > 1000, "expected >1000 cases, got {count}");
         assert!(failures.is_empty(), "failures:\n{}", failures.join("\n"));
+        assert_eq!(count, expected);
     }
 
     #[test]
-    fn conforms_to_bidi_test_subset() {
-        let raw = std::fs::read_to_string(fixture_path("BidiTest-subset.txt")).expect("BidiTest-subset.txt fixture");
+    fn conforms_to_bidi_test() {
+        let (raw, expected) = fixture("BidiTest", 19_260, 770_241);
         let mut ws = WorkBuf::default();
         let mut levels_out = Vec::new();
         let mut line_lv = Vec::new();
@@ -1160,8 +1196,8 @@ mod tests {
                 break;
             }
         }
-        assert!(count > 1000, "expected >1000 cases, got {count}");
         assert!(failures.is_empty(), "failures:\n{}", failures.join("\n"));
+        assert_eq!(count, expected);
     }
 
     #[test]

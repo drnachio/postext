@@ -42,7 +42,26 @@ def capture(folder, binaries):
 
 
 def observations(rows):
-    return [{k: v for k, v in r.items() if k not in ("times", "allocations", "bytes")} for r in rows]
+    return [{k: v for k, v in r.items() if k not in ("times", "allocations", "bytes", "requests")} for r in rows]
+
+
+def line_costs(lines, original):
+    # directions.rs names its allocation counts requests. Preserve every
+    # row and report performance separately from equality of glyphs.
+    for candidate, previous in zip(lines, original, strict=True):
+        for op in ("cold", "retained"):
+            if not candidate["times"]:
+                assert not previous["times"]
+                continue
+            def measured(r):
+                t = summary(r["times"][op], 1)
+                counts = []
+                for key in ("requests", "bytes"):
+                    values = r[key][op]
+                    assert len(values) == 101 and all(isinstance(x, int) and x >= 0 for x in values)
+                    counts.append(sorted(values)[50])
+                return [t, *counts]
+            print(candidate["key"], op, *measured(previous), "->", *measured(candidate))
 
 
 def report(folder, before):
@@ -55,7 +74,10 @@ def report(folder, before):
         if host != "lines":
             assert observations(lines) == observations(load(BASE / f"directions-{host}.ndjson"))
         if before:
-            assert observations(lines) == observations(load(before / f"{host}.ndjson"))
+            original = load(before / f"{host}.ndjson")
+            assert observations(lines) == observations(original), host + " output changed"
+            if host == "lines":
+                line_costs(lines, original)
     subprocess.run([sys.executable, "-B", HERE / "directions.py", folder / "lines.ndjson",
                     "--wasm", folder / "wasm.ndjson", "--native", folder / "native.ndjson"], check=True)
     print("Nanoseconds per paragraph or scalar pass. Median allocation count and requested bytes per call.")
