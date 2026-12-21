@@ -3551,3 +3551,49 @@ cache a base position, source span, neighbour allowance or break in
 the label. Prior snapshots retain their own glyphs. Two labels can
 share one shaped line even when their base intervals and positions
 differ.
+
+## 146 · Encode the actual writing mode of each PDF run
+
+**Decision for #2530 and #2528.** An upright glyph in a vertical
+line needs a vertical PDF text resource even when a horizontal
+text matrix can put its outlines in the right place. The original
+Rust control gave Poppler four columns in reverse order. Raw content
+order and MuPDF already agreed with the logical text. Changing just
+the writing mode and compensating for the PDF origin in memory fixed
+both Poppler reading orders while leaving all rendered pixels intact
+at 72, 144 and 288 dpi. Repeating the experiment with the annotations
+attached gave the same result.
+
+Create the `Identity-V` Type 0 resource on demand. Share the
+descendant font, widths, embedded program, CID sequence and Unicode
+map with the horizontal resource. Use the standard default `DW2`
+values, 880 and −1000. The horizontal component of the position
+vector is half the encoded glyph width. Translate that vector through
+the glyph's linear text matrix before setting the pen. See the
+[Adobe PDF Reference, CIDFont glyph metrics](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.5_v6.pdf#page=424)
+and the [1.x vertical font adapter](../../packages/postext-pdf/src/verticalFonts.ts).
+The VDT continues to specify all glyph origins, including offsets in
+the actual font. Never rotate or advance the glyph a second time.
+Keep horizontal text in a vertical line, combined numbers, horizontal
+form appearances and turned Latin runs on their horizontal resource.
+No vertical resource is needed for an ordinary horizontal book.
+
+Create one `Ruby` structure per annotated base. Place its `RB`
+and `RT` under the same logical owner as the base, including any
+link. Assign their page content references in paint order. Keep the
+authored pronunciation on the `RT` and the real glyph Unicode in the
+font. Suppress the extra pronunciation only in plain text extraction.
+A reading can extend beyond the line or base. Include its ink in the
+link hit area and record the intentional expansion separately from
+page artwork. Validate structure, pixels, links and both text readers
+independently.
+
+Retain the vertical glyphs produced by the shaper when the font
+supplies them for upright kana. The test font maps の from 120 to
+469 and た from 108 to 457 through both `vert` and `vrt2`. Comparing
+the actual contours embedded by the two writers confirms that the
+old export selected the nominal forms for these characters and used
+vertical alternates for the brackets. Keep this delta visible, and
+test against the source font's substitution table. Relevant references
+are the [OpenType vertical feature definitions](https://learn.microsoft.com/en-us/typography/opentype/spec/features_uz)
+and [Unicode vertical text layout](https://unicode.org/reports/tr50/).
