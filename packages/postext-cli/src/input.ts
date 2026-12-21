@@ -7,7 +7,7 @@ import { applyConditionOptions, bookVariant } from './conditions';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import type { PostextConfig, Resource } from 'postext';
-import { imageResourceFor, scoreFormatOfFile } from 'postext';
+import { collectConfigWarnings, formatWarning, imageResourceFor, scoreFormatOfFile } from 'postext';
 import {
   bitmapInfo,
   createBundle,
@@ -444,7 +444,16 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
       watchPaths = [inputs[0]!];
     } else {
       looseFiles = markdownFiles(inputs);
-      const created = await createBundle(await looseBundleInput(inputs, opts));
+      const input = await looseBundleInput(inputs, opts);
+      // Default removal can discard misspelt keys in a plain section
+      // (#2560). Review them before packing. Reporter coalesces the same
+      // finding if it also reaches layout through a chapter or --set.
+      if (opts.string('config')) {
+        for (const w of collectConfigWarnings(input.config)) {
+          if (w.kind === 'unknownConfigKey') reporter.warn({ kind: w.kind, severity: 'warning', message: formatWarning(w) });
+        }
+      }
+      const created = await createBundle(input);
       for (const w of created.warnings) warn(w);
       bytes = created.bytes;
       watchPaths = [...inputs, ...['config', 'resources', 'fonts'].map((k) => opts.string(k)).filter((p): p is string => !!p)];

@@ -62,6 +62,8 @@ A book is any of:
 
 `postext import-idml` reads an InDesign Markup package (an `.indd` is not read: save it as InDesign Markup first) and writes a new book, a folder or a `.postext`, as composed pages that follow the document or as a flowing book (`--layout auto|pages|flow`). A book exported from Postext comes back with the same lines; a document made in InDesign is read with losses, which the summary counts and `--report` lists. The file may also be a zipped InDesign package (the folder File › Package makes, zipped, with Include IDML ticked): its IDML is imported with the pictures of its `Links/` and the font files of its `Document fonts/`, which the book carries (`--document PATH` names the IDML when the zip holds several; an `.indd` alone is refused). Linked pictures are read from `--links` first, then from the package, then from beside the file and its `Links/`; with a package, a face found in `--font-dir` is carried instead of the package's.
 
+When checking loose Markdown, `--config` is checked for unknown keys before the temporary bundle removes defaults. For example, `bodyText.fontSzie` produces one `unknownConfigKey` warning suggesting `fontSize`. Use `--strict` to fail on warnings or `--fail-on unknownConfigKey` to fail on that kind. A failing check exits with code 3.
+
 `--set path=value` changes one setting without editing the book (`--set page.dpi=150`, `--set bodyText.fontFamily=Lora`), and `--chapters 2-4` lays out part of it.
 
 ### Fonts

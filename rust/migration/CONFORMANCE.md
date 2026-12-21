@@ -7830,3 +7830,16 @@ python3 -B rust/migration/config/commands.py rust/target/release/postext-native 
 Run from the root of a built workspace. Point `POSTEXT_NATIVE_PATH`
 at the local addon if needed. The JavaScript fixture uses Node
 24.22.1 and the command fixture uses Bun 1.4.5.
+
+[After the loose Markdown fix](results/config/commands-loose.json),
+the two existing kernel selections agree on all 15 command cases.
+The CLI checks authored keys before constructing the in-memory
+bundle. The existing per-run reporter coalesces a repeated spelling
+from `--set` or a key that survives default removal. Two chapters
+produce two warnings for the two distinct typos. Adding a frame typo
+adds just its own warning. The clean spelling stays clean. With
+`--fail-on unknownConfigKey` the example fails. Without either
+failure policy it succeeds with the original warning. The native
+program in this record is still the baseline control. The
+[focused command tests](../../packages/postext-cli/src/__tests__/looseKeys.test.ts)
+also cover a settings file wrapped in a manifest and `$schema`.

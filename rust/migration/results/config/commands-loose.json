@@ -1,0 +1,999 @@
+{
+  "wasm": [
+    {
+      "name": "plain",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 262.583667,
+      "internal": {
+        "canvas": 17,
+        "load": 89,
+        "read": 37.2,
+        "fonts": 70,
+        "layout": 32.6,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.3,
+        "total": 237
+      }
+    },
+    {
+      "name": "correct",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 271.449916,
+      "internal": {
+        "canvas": 17,
+        "load": 83,
+        "read": 36.4,
+        "fonts": 72.7,
+        "layout": 39.5,
+        "contrast": 2.7,
+        "crossRefs": 0.5,
+        "readingOrder": 1.2,
+        "total": 243
+      }
+    },
+    {
+      "name": "body",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 313.113459,
+      "internal": {
+        "canvas": 21,
+        "load": 92,
+        "read": 46,
+        "fonts": 85.2,
+        "layout": 43.4,
+        "contrast": 1,
+        "crossRefs": 0.8,
+        "readingOrder": 1.8,
+        "total": 275
+      }
+    },
+    {
+      "name": "layout",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ]
+      ],
+      "ms": 308.531542,
+      "internal": {
+        "canvas": 21,
+        "load": 99,
+        "read": 44.2,
+        "fonts": 82.5,
+        "layout": 39.1,
+        "contrast": 1,
+        "crossRefs": 0.4,
+        "readingOrder": 1.2,
+        "total": 272
+      }
+    },
+    {
+      "name": "both",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 320.733833,
+      "internal": {
+        "canvas": 21,
+        "load": 107,
+        "read": 48.1,
+        "fonts": 78.4,
+        "layout": 44.3,
+        "contrast": 1,
+        "crossRefs": 0.4,
+        "readingOrder": 1.2,
+        "total": 286
+      }
+    },
+    {
+      "name": "set",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 297.882875,
+      "internal": {
+        "canvas": 20,
+        "load": 92,
+        "read": 51.8,
+        "fonts": 73.9,
+        "layout": 38.1,
+        "contrast": 1,
+        "crossRefs": 0.4,
+        "readingOrder": 1.3,
+        "total": 265
+      }
+    },
+    {
+      "name": "duplicate",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 279.665542,
+      "internal": {
+        "canvas": 18,
+        "load": 82,
+        "read": 39.6,
+        "fonts": 67.9,
+        "layout": 36.4,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.1,
+        "total": 232
+      }
+    },
+    {
+      "name": "frame",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "/pageTemplates/0/frames/0/roatte: unknown setting \"roatte\" — ignored (did you mean \"rotate\"?)"
+        ]
+      ],
+      "ms": 300.79025,
+      "internal": {
+        "canvas": 19,
+        "load": 104,
+        "read": 54,
+        "fonts": 76.5,
+        "layout": 30,
+        "contrast": 0.9,
+        "crossRefs": 0.3,
+        "readingOrder": 1.1,
+        "total": 270
+      }
+    },
+    {
+      "name": "mixed",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "/pageTemplates/0/frames/0/roatte: unknown setting \"roatte\" — ignored (did you mean \"rotate\"?)"
+        ]
+      ],
+      "ms": 248.835042,
+      "internal": {
+        "canvas": 19,
+        "load": 82,
+        "read": 35.5,
+        "fonts": 65.7,
+        "layout": 31.7,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.1,
+        "total": 221
+      }
+    },
+    {
+      "name": "manifest",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 248.620084,
+      "internal": {
+        "canvas": 18,
+        "load": 81,
+        "read": 34.9,
+        "fonts": 66.1,
+        "layout": 31.9,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.1,
+        "total": 220
+      }
+    },
+    {
+      "name": "folder",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 236.727875,
+      "internal": {
+        "canvas": 17,
+        "load": 79,
+        "read": 2.7,
+        "fonts": 67.4,
+        "layout": 30.5,
+        "contrast": 0.9,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 210
+      }
+    },
+    {
+      "name": "folder-override",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 236.886375,
+      "internal": {
+        "canvas": 17,
+        "load": 78,
+        "read": 2.5,
+        "fonts": 68.5,
+        "layout": 29,
+        "contrast": 1,
+        "crossRefs": 0.4,
+        "readingOrder": 1,
+        "total": 211
+      }
+    },
+    {
+      "name": "chapters",
+      "exit": 3,
+      "pages": 2,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 246.8,
+      "internal": {
+        "canvas": 17,
+        "load": 78,
+        "read": 37.3,
+        "fonts": 65,
+        "layout": 33.7,
+        "contrast": 1.1,
+        "crossRefs": 0.4,
+        "readingOrder": 1.3,
+        "total": 220
+      }
+    },
+    {
+      "name": "non-strict",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 248.33875,
+      "internal": {
+        "canvas": 17,
+        "load": 78,
+        "read": 32.9,
+        "fonts": 65.5,
+        "layout": 39.9,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 222
+      }
+    },
+    {
+      "name": "fail-on",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 231.822208,
+      "internal": {
+        "canvas": 16,
+        "load": 73,
+        "read": 34.1,
+        "fonts": 64.4,
+        "layout": 29.4,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.1,
+        "total": 207
+      }
+    }
+  ],
+  "native": [
+    {
+      "name": "plain",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 200.143958,
+      "internal": {
+        "canvas": 16,
+        "load": 73,
+        "read": 7.3,
+        "fonts": 63.2,
+        "layout": 24.8,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 174
+      }
+    },
+    {
+      "name": "correct",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 193.628,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 8.2,
+        "fonts": 61,
+        "layout": 24.6,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 0.9,
+        "total": 170
+      }
+    },
+    {
+      "name": "body",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 195.053042,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 10.5,
+        "fonts": 61.1,
+        "layout": 24.3,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 172
+      }
+    },
+    {
+      "name": "layout",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ]
+      ],
+      "ms": 199.520458,
+      "internal": {
+        "canvas": 15,
+        "load": 72,
+        "read": 10.1,
+        "fonts": 64.1,
+        "layout": 24.3,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 176
+      }
+    },
+    {
+      "name": "both",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 196.467458,
+      "internal": {
+        "canvas": 15,
+        "load": 72,
+        "read": 9.7,
+        "fonts": 61.3,
+        "layout": 24.7,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 173
+      }
+    },
+    {
+      "name": "set",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 197.015417,
+      "internal": {
+        "canvas": 15,
+        "load": 70,
+        "read": 7.4,
+        "fonts": 61.9,
+        "layout": 26.1,
+        "contrast": 0.9,
+        "crossRefs": 0.4,
+        "readingOrder": 1.2,
+        "total": 173
+      }
+    },
+    {
+      "name": "duplicate",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 194.509708,
+      "internal": {
+        "canvas": 14,
+        "load": 71,
+        "read": 9.8,
+        "fonts": 61,
+        "layout": 24.4,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 0.9,
+        "total": 171
+      }
+    },
+    {
+      "name": "frame",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "/pageTemplates/0/frames/0/roatte: unknown setting \"roatte\" — ignored (did you mean \"rotate\"?)"
+        ]
+      ],
+      "ms": 196.633167,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 10.7,
+        "fonts": 61.5,
+        "layout": 25.2,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 173
+      }
+    },
+    {
+      "name": "mixed",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "/pageTemplates/0/frames/0/roatte: unknown setting \"roatte\" — ignored (did you mean \"rotate\"?)"
+        ]
+      ],
+      "ms": 195.635667,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 10.6,
+        "fonts": 61.4,
+        "layout": 24.9,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 0.9,
+        "total": 173
+      }
+    },
+    {
+      "name": "manifest",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 194.832625,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 10,
+        "fonts": 61.4,
+        "layout": 24.3,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 171
+      }
+    },
+    {
+      "name": "folder",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 191.494917,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 2.2,
+        "fonts": 60.7,
+        "layout": 24.6,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 0.9,
+        "total": 168
+      }
+    },
+    {
+      "name": "folder-override",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 190.298541,
+      "internal": {
+        "canvas": 15,
+        "load": 71,
+        "read": 2.2,
+        "fonts": 61.4,
+        "layout": 23.3,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 167
+      }
+    },
+    {
+      "name": "chapters",
+      "exit": 3,
+      "pages": 2,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "layout.guterWidth: unknown setting \"guterWidth\" — ignored (did you mean \"gutterWidth\"?)"
+        ],
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 222.256334,
+      "internal": {
+        "canvas": 15,
+        "load": 79,
+        "read": 11.9,
+        "fonts": 68.8,
+        "layout": 29.5,
+        "contrast": 2,
+        "crossRefs": 0.5,
+        "readingOrder": 1.3,
+        "total": 197
+      }
+    },
+    {
+      "name": "non-strict",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 212.642833,
+      "internal": {
+        "canvas": 16,
+        "load": 76,
+        "read": 10.7,
+        "fonts": 70.2,
+        "layout": 23.1,
+        "contrast": 0.8,
+        "crossRefs": 0.3,
+        "readingOrder": 1,
+        "total": 185
+      }
+    },
+    {
+      "name": "fail-on",
+      "exit": 3,
+      "pages": 1,
+      "warnings": [
+        [
+          "unknownConfigKey",
+          "warning",
+          "bodyText.fontSzie: unknown setting \"fontSzie\" — ignored (did you mean \"fontSize\"?)"
+        ]
+      ],
+      "ms": 214.589959,
+      "internal": {
+        "canvas": 15,
+        "load": 73,
+        "read": 10.6,
+        "fonts": 65.9,
+        "layout": 32.6,
+        "contrast": 1.8,
+        "crossRefs": 0.4,
+        "readingOrder": 1.1,
+        "total": 190
+      }
+    }
+  ],
+  "rust": [
+    {
+      "name": "plain",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 6.339,
+      "internal": {
+        "read": 0.3375,
+        "fonts": 0.7775,
+        "layout": 1.048459,
+        "firstPage": 1.036959,
+        "review": 0.06899999999999999,
+        "total": 2.316666
+      }
+    },
+    {
+      "name": "correct",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.856416,
+      "internal": {
+        "read": 0.358375,
+        "fonts": 0.789958,
+        "layout": 1.10575,
+        "firstPage": 1.093833,
+        "review": 0.068291,
+        "total": 2.405209
+      }
+    },
+    {
+      "name": "body",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 6.373542,
+      "internal": {
+        "read": 0.346791,
+        "fonts": 0.753541,
+        "layout": 1.0397500000000002,
+        "firstPage": 1.028375,
+        "review": 0.06583399999999999,
+        "total": 2.289667
+      }
+    },
+    {
+      "name": "layout",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.405667,
+      "internal": {
+        "read": 0.338125,
+        "fonts": 0.783458,
+        "layout": 1.015125,
+        "firstPage": 1.003583,
+        "review": 0.064459,
+        "total": 2.281417
+      }
+    },
+    {
+      "name": "both",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.937542,
+      "internal": {
+        "read": 0.34625,
+        "fonts": 0.771833,
+        "layout": 1.235084,
+        "firstPage": 1.2237500000000001,
+        "review": 0.068792,
+        "total": 2.505
+      }
+    },
+    {
+      "name": "set",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.598792,
+      "internal": {
+        "read": 0.315292,
+        "fonts": 0.7547079999999999,
+        "layout": 1.058584,
+        "firstPage": 1.047334,
+        "review": 0.065125,
+        "total": 2.276875
+      }
+    },
+    {
+      "name": "duplicate",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.518125,
+      "internal": {
+        "read": 0.332792,
+        "fonts": 0.767,
+        "layout": 1.022042,
+        "firstPage": 1.010334,
+        "review": 0.067334,
+        "total": 2.2712499999999998
+      }
+    },
+    {
+      "name": "frame",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 6.887417,
+      "internal": {
+        "read": 0.394708,
+        "fonts": 0.795958,
+        "layout": 1.0421250000000002,
+        "firstPage": 1.0316670000000001,
+        "review": 0.062792,
+        "total": 2.3803330000000003
+      }
+    },
+    {
+      "name": "mixed",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.706792,
+      "internal": {
+        "read": 0.34,
+        "fonts": 0.752083,
+        "layout": 1.045458,
+        "firstPage": 1.0341669999999998,
+        "review": 0.06325,
+        "total": 2.286958
+      }
+    },
+    {
+      "name": "manifest",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.704375,
+      "internal": {
+        "read": 0.338959,
+        "fonts": 0.788083,
+        "layout": 0.9829159999999999,
+        "firstPage": 0.9714160000000001,
+        "review": 0.07091599999999999,
+        "total": 2.2686249999999997
+      }
+    },
+    {
+      "name": "folder",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 6.004167,
+      "internal": {
+        "read": 0.39675000000000005,
+        "fonts": 0.762875,
+        "layout": 0.9519580000000001,
+        "firstPage": 0.940208,
+        "review": 0.073208,
+        "total": 2.272625
+      }
+    },
+    {
+      "name": "folder-override",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 6.362833,
+      "internal": {
+        "read": 0.356625,
+        "fonts": 0.832167,
+        "layout": 0.958875,
+        "firstPage": 0.946875,
+        "review": 0.07087500000000001,
+        "total": 2.313125
+      }
+    },
+    {
+      "name": "chapters",
+      "exit": 0,
+      "pages": 2,
+      "warnings": [],
+      "ms": 5.308333,
+      "internal": {
+        "read": 0.37045900000000004,
+        "fonts": 0.782667,
+        "layout": 1.049083,
+        "firstPage": 1.025958,
+        "review": 0.067458,
+        "total": 2.35275
+      }
+    },
+    {
+      "name": "non-strict",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.0145,
+      "internal": {
+        "read": 0.318083,
+        "fonts": 0.753834,
+        "layout": 0.996666,
+        "firstPage": 0.9867910000000001,
+        "review": 0.061375,
+        "total": 2.2057499999999997
+      }
+    },
+    {
+      "name": "fail-on",
+      "exit": 0,
+      "pages": 1,
+      "warnings": [],
+      "ms": 5.3355,
+      "internal": {
+        "read": 0.31254200000000004,
+        "fonts": 0.702625,
+        "layout": 0.890416,
+        "firstPage": 0.8816660000000001,
+        "review": 0.051666000000000004,
+        "total": 2.0288749999999998
+      }
+    }
+  ]
+}
