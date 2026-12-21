@@ -10138,3 +10138,35 @@ Pass `--trimmed --require` to `inline-code.py`. On the separate
 1,008-record detached-space sweep, hit agreement increases to
 995, with 876 complete records. Thirteen 1.x hits still fall
 one floating-point step outside their frame.
+
+### Leading em cell after a forced split (#2543)
+
+On the M4 the original retained edit on `space-em-plain-28`
+at ae038c0ee took 0.01167 ms at p50 and requested 19,983 bytes
+in 220 allocations. After removing the unintended separator
+classification we repeated five batches of 101 measured edits
+each, alternating the order of the two release executables.
+[The paired measurements](results/composed/detached-pairs.json)
+include both controls and the eight other samples. Compare
+them against the [conformance results](CONFORMANCE.md#fixed-cells-after-forced-breaks-2543-2540).
+
+| Edit, ms (p50 / p95 / p99) | Earlier | Fixed |
+| --- | --- | --- |
+| Em space, optimal | 0.01200 / 0.01242 / 0.01442 | 0.01229 / 0.01375 / 0.02263 |
+| Em space, greedy | 0.01138 / 0.01171 / 0.01438 | 0.01171 / 0.01304 / 0.01604 |
+
+Each edit of these two samples saves one allocation and 48
+requested bytes. Both medians and the observed tail increased.
+An unaffected case, `before-52-justify-best`, also showed a
+longer p99 (0.01321 to 0.01658 ms). No latency gain is inferred.
+
+To reproduce, select the keys of the paired results first
+from the `--hanging --edges` host stream, then the remaining two
+from `--joints` in their original order. Set `measure` to true
+only in this timing input. Pipe it to both `inline_code` builds
+with `--hanging --edges --measure` and empty `PATH`. Run
+`composed/paired-edits.py --before` with the five earlier files
+and `--after` with the five later files. Each edit alternates
+`echo` and `print`. The probe checks every changed page and
+diagnostic against independent full composition. Keep the
+unmodified streams for digest verification.

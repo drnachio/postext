@@ -4125,3 +4125,24 @@ the more specific padded code hit from ADR 165. Avoid projecting
 the end of a generated reading, reference, caption or resource
 onto unrelated Markdown. Test lists separately because their
 parser owns the prefix and applies different line-end rules.
+
+## 168 · A forced cut does not turn a fixed character into word glue
+
+For #2543 and #2540, use the prepared character's break class
+through the end of plain line construction. A standalone full
+cell such as U+3000 and the suffix of a split text segment such
+as U+2003 keep their measured advance. Preserve its face,
+selection and corresponding source range even if it is the only
+painted character. If an ordinary word space precedes the cell,
+only the ordinary space may stretch. Apply ADR 160 independently
+when the last cell actually hangs past the nominal measure.
+
+The previous greedy path classified the visible slice again by
+trimming the string. The native fallback explicitly reclassified
+a detached em space before another word as a separator. Both
+produced a required space ratio of 5.456666666666667 on the
+line `\u2003ink` at 28 pt. That line has no adjustable gap.
+Keep both original findings recoverable under the old digest
+and check their removal independently of the source changes
+in ADR 159. The measured intervals must still distinguish the
+cell from the letters that follow it.

@@ -425,12 +425,6 @@ pub(super) fn set(
             hanging_advance = trim(pieces.last().unwrap());
             natural -= hanging_advance;
         }
-        // A detached character space can start a line after a forced
-        // fit. Alone it keeps its width. Before another word the plain
-        // exchange treats this segment as a separator.
-        if pieces.len() > 1 && ctx.input.character_space(pieces[0].units.start) {
-            pieces[0].space = true;
-        }
         let width = width + hanging_advance;
         let spaces = pieces.iter().filter(|p| p.space).count();
         let is_last = start == tokens.len();

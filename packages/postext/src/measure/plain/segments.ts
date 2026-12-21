@@ -57,7 +57,11 @@ export function extractSegments(
     // slash) is no text: Knuth–Plass lines leave it out too.
     if (kinds[i] === 'zero-width-break') continue;
 
-    if (seg.trim().length === 0) {
+    // A cut inside a word can leave only its final U+3000. It still
+    // owns a cell of the prepared text, even when it stands between
+    // an ordinary space and the line end. Only breakable whitespace
+    // can stretch or disappear at that end.
+    if (kinds[i] !== 'text' && seg.trim().length === 0) {
       result.push({ kind: 'space', text: seg, width: w });
     } else {
       result.push({ kind: 'text', text: seg, width: w });

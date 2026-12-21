@@ -295,3 +295,28 @@ fn right_and_centre_alignment_leave_trailing_tracking_for_the_caret() {
         }
     }
 }
+
+#[test]
+fn a_fixed_cell_detached_by_a_tight_measure_has_no_word_space_ratio() {
+    use postext_engine::{Position, Selection};
+    let text = "echo red\u{2003}blue\u{2003}ink now.";
+    let engine = engine();
+    for optimal in [true, false] {
+        let mut c = cfg(28);
+        c["bodyText"]["optimalLineBreaking"] = json!(optimal);
+        let v = engine.compose(&book(text, c)).unwrap();
+        let (f, l) = v.page(0).unwrap().lines().nth(3).unwrap();
+        let line = &l.line;
+        assert_eq!(l.text(), "\u{2003}ink");
+        assert_eq!(v.line_source(f, l).unwrap().utf16(), 13..17);
+        assert!(line.required_space_ratio().is_none());
+        let pieces = line.segments().map(|s| s.text).collect::<Vec<_>>();
+        assert_eq!(pieces, ["\u{2003}", "ink"]);
+        let byte = text.rfind('\u{2003}').unwrap();
+        let selection = Selection::new(Position::new(0, byte), Position::new(0, byte + 3));
+        let marks = v.highlights(&[selection]).unwrap();
+        assert_eq!(marks.len(), 1);
+        assert!((marks[0].bounds.width - 12.).abs() < 1e-8);
+        assert_eq!(marks[0].source.bytes(), byte..byte + 3);
+    }
+}

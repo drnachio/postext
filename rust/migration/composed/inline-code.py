@@ -32,6 +32,32 @@ NUMBERS = "36a56a944e6d02cb41660f8537e995985aa455ce825c367677220ad4a3be576b"
 FORCED = "e0552b43043d8a67cbac394ac345e5ed823e4f315127d839b73957ab8f276159"
 
 
+def prior_em_ratios(lines):
+    """Recover the two incorrect attempts to stretch a fixed leading em cell."""
+    expected = {"space-em-plain-28", "space-em-greedy-28"}
+    result = []
+    for line in lines:
+        row = json.loads(line)
+        key = row["key"]
+        if key in expected:
+            expected.remove(key)
+            obs = row["observed"]
+            check(obs["paint"][3:5] == [[3, "\u2003", 18, 12], [3, "ink", 30, 14.904]], key)
+            check(obs["spacing"] == [[None, None, 0]] * 5, key)
+            def field(ratios):
+                return b'"spacing":' + json.dumps(ratios, separators=(",", ":")).encode()
+
+            current = field(obs["spacing"])
+            check(line.count(current) == 1, key)
+            previous = obs["spacing"].copy()
+            previous[3] = [None, 5.456666666666667, 0]
+            old = field(previous)
+            line = line.replace(current, old)
+        result.append(line)
+    check(not expected, expected)
+    return result
+
+
 def prior_space_ranges(lines):
     """Prove that #2540 changes exactly six source intervals and no other data."""
     expected = {
@@ -95,6 +121,8 @@ def records(path, args, verify=False):
                 body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
         elif args.joints:
+            if args.fixed_cells:
+                lines = prior_em_ratios(lines)
             original = prior_space_ranges(lines) if args.corrected_spaces else body
             check(hashlib.sha256(original).hexdigest() == JOINTS, path)
         elif args.numbers:
@@ -119,6 +147,7 @@ def main():
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--math-ready", action="store_true", help="check the initialized formula and restore the old pin")
     parser.add_argument("--corrected-labels", action="store_true", help="require shaped code stops and padding hits")
+    parser.add_argument("--fixed-cells", action="store_true", help="require the two fixed U+2003 cells in #2543")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
@@ -142,6 +171,8 @@ def main():
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
         parser.error("--corrected-hanging requires --hanging or --joints")
+    if args.fixed_cells and not args.corrected_spaces:
+        parser.error("--fixed-cells requires --corrected-spaces")
     if args.corrected_spaces and not args.joints:
         parser.error("--corrected-spaces requires --joints")
     control = records(args.wasm, args, True)
@@ -184,7 +215,7 @@ def main():
     if args.trimmed:
         expected = Counter(words=720, ranges=720, stops=1440, hits=1440, highlights=960)
     if args.edges:
-        expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5424, spacing=2890,
+        expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5488 if args.corrected_edges else 5424, spacing=2890,
                            stops=4200, hits=4200, highlights=2100)
     check(counts == expected, counts)
     costs = timings(control, addon, native)

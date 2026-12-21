@@ -6502,3 +6502,30 @@ pass over the blocks. An exact neighbor still wins. The unit test
 at x = 82 also rejects a point 0.00000001 pt beyond the frame.
 Both hosts and native Rust now agree on all 4,200 hit results.
 At this step 889 of 1,008 records agree in full.
+
+### Fixed cells after forced breaks (#2543, #2540)
+
+With `--corrected-edges`, the checker now also reconstructs each
+affected source range from its line text, computes the first
+detached cell's row from independent font advances and checks
+the remaining runs against the original capture. For 64 cases it
+uses the [old fields](baseline/composed/detached-fields.ndjson)
+to reproduce the unmodified host digest after checking all the
+new values. Changing a single word-space ratio, advance, source
+limit, stroke or selection fails validation.
+
+* The 64 records comprise 48 cases after an ordinary space,
+  12 after a long word and four after a shorter split.
+* Restoring the cells and adjacent gaps adds 64 painted intervals
+  across 46 records. In 32 records it corrects the range of at
+  least one line. The line text, boxes and hits do not change.
+  This step gives 953/1,008 complete matches, with 5,488 painted
+  intervals on the current hosts.
+* In the separate word-joint sweep, pass `--fixed-cells` along
+  with `--joints --corrected-spaces --corrected-hanging`. The two
+  former leading-em-space warnings are the only additional
+  changes. The checker verifies the exact two intervals on the
+  affected line, restores those warnings, then independently
+  checks the earlier source correction and the original pin.
+  The previous native build agrees in 367/369 and the current
+  one in 369/369, with no change in paint or link ownership.

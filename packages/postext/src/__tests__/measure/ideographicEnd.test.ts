@@ -92,3 +92,31 @@ it('accepts a roundoff at a block edge after testing exact hits in neighboring b
   const joined = { ...doc, blocks: [doc.blocks[0]!, neighbor] };
   expect(caretAt(joined, 0, edge, y + height + step)?.offset).toBe(9);
 });
+
+describe('an ideographic space split from a word (#2543)', () => {
+  for (const optimal of [false, true]) {
+    it('paints the detached cell at its measured width ' + JSON.stringify({ optimal }), () => {
+      const narrow = measureBlock('abc \u3000def\u3000ghi now.', font, 22, 18, { textAlign: 'justify', optimal });
+      const cell = narrow.lines.find(l => l.text === '\u3000')!;
+      expect(cell.bbox.width).toBe(14);
+      expect(cell.segments).toEqual([{ kind: 'text', text: '\u3000', width: 14 }]);
+      expect(cell.justifiedSpaceRatio).toBeUndefined();
+      expect(cell.justifiedSpaceLimitRatio).toBeUndefined();
+    });
+
+    it('only adjusts the ordinary gap before a full cell ' + JSON.stringify({ optimal }), () => {
+      const wide = measureBlock('abc \u3000def\u3000ghi now.', font, 43, 18, { textAlign: 'justify', optimal });
+      const first = wide.lines[0]!;
+      expect(first.text).toBe('abc \u3000');
+      expect(first.segments?.map(s => [s.kind, s.text, s.width]))
+        .toEqual([['text', 'abc', 21], ['space', ' ', 7], ['text', '\u3000', 14]]);
+      expect(first.justifiedSpaceRatio).toBeCloseTo(8 / 7);
+    });
+  }
+
+  it('retains the remainder of an overwide segment when the last grapheme stands alone', () => {
+    const { lines } = measureBlock('abcdef\u3000ghi now.', font, 22, 18, { textAlign: 'right', optimal: false });
+    expect(lines.map(l => l.text).slice(0, 3)).toEqual(['abc', 'def', '\u3000']);
+    expect(lines[2]!.segments).toEqual([{ kind: 'text', text: '\u3000', width: 14 }]);
+  });
+});

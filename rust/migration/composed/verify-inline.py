@@ -15,7 +15,7 @@ CASES = (
     ("direction", ["--directions", "--corrected-labels"], [], []),
     ("forced", ["--forced"], ["--segments", "--declared"], []),
     ("numbers", ["--numbers"], ["--declared"], []),
-    ("joints", ["--joints"], ["--segments"], ["--corrected-spaces", "--corrected-hanging"]),
+    ("joints", ["--joints"], ["--segments"], ["--corrected-spaces", "--corrected-hanging", "--fixed-cells"]),
     ("hanging", ["--hanging"], [], ["--corrected-hanging"]),
     ("trimmed", ["--trimmed"], [], []),
 )
