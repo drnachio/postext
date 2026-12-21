@@ -5760,3 +5760,32 @@ python3 -B physical-books.py "$host_caps" "$old_caps" "$new_caps" --initials
   and flowing EPUB of each of the three proofs, including fields,
   pass their machine validators. Passing does not establish
   assistive-technology equivalence.
+
+## Explicit orientation in vertical text (#2528)
+
+The first [release replay](results/composed/ruby-orientation-layout.json)
+uses the inputs and fonts from [the original measurement](BENCHMARKS.md#ruby-and-explicit-orientation-before-2528).
+Only five of 115 projections changed. `vertical-manual`,
+`vertical-mixed`, `vertical-numbers`, `vertical-sideways` and
+`vertical-upright` now agree with both 1.x hosts. Complete line
+and frame matches rose from 80 to 85. The 30 remaining documents
+have 85 differences and zero missing glyphs in the base text.
+Annotation ink is a separate comparison.
+
+The native solver accepts optional cluster boundaries and advances
+for sideways text. This preserves the source and font coverage of
+`:sideways[本ABC]` through the ordinary CJK solver. Word-oriented
+prose can also include explicit upright and combined cells.
+A combined group uses the same horizontal scale through script
+and face changes. Test horizontal controls, column progression in
+both directions, combining marks, an astral ideograph and UTF-16
+intervals with `cargo test --locked -p postext-engine --test
+paragraph orientation::`. The 61 existing vertical, CJK and
+binding suites passed 773 tests on each rebuilt 1.x backend.
+
+On the same M4 the explicit group now takes
+[.0529/.0537/.0557 ms](results/composed/ruby-orientation-rust.ndjson)
+in the warmed release probe (101 compositions), with 650 requests
+and 939,476 bytes at the median. The earlier run used 673 requests
+and 947,144 bytes. The plain control used 621 requests and 688,437
+bytes on both. The timings are too close to establish a speedup.

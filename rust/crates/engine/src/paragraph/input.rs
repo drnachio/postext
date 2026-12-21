@@ -17,6 +17,8 @@ pub(super) struct Input {
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
     pub hidden: Vec<usize>,
+    /// Authored vertical settings in prepared UTF-16 coordinates.
+    pub oriented: Vec<(Range<usize>, u8)>,
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
     pub label: Option<(u32, bool)>,
@@ -55,6 +57,7 @@ impl Input {
         self.advances.clear();
         self.equations.clear();
         self.hidden.clear();
+        self.oriented.clear();
         self.stacked.clear();
         self.fixed.clear();
         self.label = None;
@@ -178,6 +181,20 @@ impl Input {
                     linked = link;
                 }
                 previous_span = Some(span);
+                if style.writing.vertical()
+                    && let Inline::Mark(name) = &span.role
+                {
+                    use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT};
+                    let orient = match &**name {
+                        "tcy" => Some(ORIENT_TCY),
+                        "upright" => Some(ORIENT_UPRIGHT),
+                        "sideways" => Some(ORIENT_SIDEWAYS),
+                        _ => None,
+                    };
+                    if let Some(value) = orient {
+                        self.oriented.push((start..end, value));
+                    }
+                }
                 let shift = match &span.role {
                     Inline::Footnote(_) if !style.note_inline => -0.333,
                     Inline::Mark(name) if &**name == "smallcaps" => {
@@ -221,6 +238,15 @@ impl Input {
         if next < self.units.len() {
             self.span(next..self.units.len(), false, false)
         }
+        if !self.oriented.is_empty() {
+            let spans = &self.oriented;
+            self.breaks.retain(|b| {
+                let at = b.at as usize;
+                spans
+                    .get(spans.partition_point(|(range, _)| range.end <= at))
+                    .is_none_or(|(range, _)| at <= range.start)
+            });
+        }
         if style.uppercase {
             self.uppercase();
         }
@@ -228,6 +254,12 @@ impl Input {
             self.small_caps(text, style.small_caps);
         }
         Ok(())
+    }
+
+    pub fn orientation(&self, at: usize) -> Option<&(Range<usize>, u8)> {
+        self.oriented
+            .get(self.oriented.partition_point(|(range, _)| range.end <= at))
+            .filter(|(range, _)| range.contains(&at))
     }
 
     pub fn shift(&self, at: usize) -> f64 {

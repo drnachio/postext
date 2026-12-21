@@ -137,6 +137,7 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                     Some(a),
                     Some(b),
                 )
+                && input.orientation(at as usize).is_none_or(|(r, _)| r.start == at as usize)
             {
                 input.boundaries.push(at);
             }
@@ -235,7 +236,7 @@ pub(super) fn set(
             italic: s.italic,
             caption_label: false,
             inserted: false,
-            orient: ORIENT_NONE,
+            orient: input.orientation(s.start as usize).map_or(ORIENT_NONE, |(_, kind)| *kind),
             style_key: i as u32,
         })
         .collect();
@@ -302,13 +303,39 @@ pub(super) fn set(
         looseness: widths.looseness,
         label_length: 0,
     };
-    let count = cjk.compose_with_objects(
+    // A word selected by an author can include ideographs, combining
+    // marks and multiple faces. Keep its actual horizontal advance
+    // even outside the simple-word cache's domain.
+    let mut words = Vec::new();
+    if !input.oriented.is_empty() {
+        for s in &spans {
+            if s.orient != postext_measure::cjk::units::ORIENT_SIDEWAYS {
+                continue;
+            }
+            let a = s.start as usize;
+            let mut piece = Piece::new(a..a + s.len as usize, s.font_slot as usize, 0, false, 0.);
+            piece.rotation = 1;
+            let graphemes = if input.clusters.is_empty() {
+                s.len
+            } else {
+                (input.clusters.partition_point(|&e| e <= s.start + s.len)
+                    - input.clusters.partition_point(|&e| e <= s.start)) as u32
+            };
+            words.push(postext_measure::rich::WordAdvance {
+                start: s.start,
+                len: s.len,
+                width: ink.measure(worker, ctx, &piece)?,
+                graphemes,
+            });
+        }
+    }
+    let count = cjk.compose_prepared(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &spans,
         &params,
-        &input.advances,
+        postext_measure::cjk::Prepared { objects: &input.advances, words: &words, clusters: &input.clusters },
     );
     if count == 0 {
         return Ok(None);

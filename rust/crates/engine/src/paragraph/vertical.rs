@@ -47,7 +47,7 @@ impl Cells {
         let s = &input.units;
         let digits = upright_digits(style);
         let region = region(style);
-        if !may_hold_vertical_cell_u16(s, digits, region) {
+        if input.oriented.is_empty() && !may_hold_vertical_cell_u16(s, digits, region) {
             return Self::default();
         }
         let enclosed = style.cjk["enclosedAsCjk"] != false;
@@ -58,6 +58,18 @@ impl Cells {
         while at < s.len() {
             while clusters.next_if(|&end| end as usize <= at).is_some() {}
             let mut end = clusters.peek().map_or(at + 1, |&e| e as usize);
+            if let Some((range, kind)) = input.orientation(at) {
+                use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY};
+                let combined = *kind == ORIENT_TCY;
+                if combined || *kind == ORIENT_SIDEWAYS {
+                    end = end.max(range.end);
+                }
+                if *kind != ORIENT_SIDEWAYS {
+                    cells.push(Cell { start: at, end, ems: 1., combined });
+                }
+                at = end;
+                continue;
+            }
             let cp = char::decode_utf16(s[at..end].iter().copied()).next().and_then(|c| c.ok()).map_or(0, u32::from);
             while runs.next_if(|&(start, _)| start < at).is_some() {}
             let combined = if let Some((_, len)) = runs.next_if(|&(start, _)| start == at) {

@@ -45,6 +45,19 @@ pub struct CjkParams<'a> {
     pub label_length: usize,
 }
 
+/// Additional measurements for one native paragraph. All offsets are
+/// in UTF-16 and all slices are sorted in source order. The original
+/// host ABI uses empty slices and retains its fallback behaviour.
+#[derive(Clone, Copy, Default)]
+pub struct Prepared<'a> {
+    /// One-unit inline boxes and their advances in pixels.
+    pub objects: &'a [(u32, f64)],
+    /// Runs shaped with the language and fallback faces of the document.
+    pub words: &'a [crate::rich::WordAdvance],
+    /// Extended grapheme ends. May be empty for simple BMP text.
+    pub clusters: &'a [u32],
+}
+
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
 pub struct CjkComposer {
     units: Vec<CjkUnit>,
@@ -111,6 +124,19 @@ impl CjkComposer {
         params: &CjkParams<'_>,
         objects: &[(u32, f64)],
     ) -> u32 {
+        self.compose_prepared(reg, word_cache, text, spans, params, Prepared { objects, ..Default::default() })
+    }
+
+    /// Compose with document-specific advances and cluster boundaries.
+    pub fn compose_prepared(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        text: &[u16],
+        spans: &[CjkSpanIn],
+        params: &CjkParams<'_>,
+        prepared: Prepared<'_>,
+    ) -> u32 {
         let c = &params.composition;
         let ok = build_with_objects(
             reg,
@@ -126,7 +152,7 @@ impl CjkComposer {
             c.enclosed_as_cjk,
             params.route,
             &mut self.units,
-            objects,
+            prepared,
         );
         if !ok {
             return 0;

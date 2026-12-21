@@ -268,7 +268,7 @@ pub fn build_units(
         enclosed_as_cjk,
         route,
         units,
-        &[],
+        super::Prepared::default(),
     )
 }
 
@@ -287,8 +287,9 @@ pub(super) fn build_with_objects(
     enclosed_as_cjk: bool,
     route: CjkRouteMode,
     units: &mut Vec<CjkUnit>,
-    objects: &[(u32, f64)],
+    prepared: super::Prepared<'_>,
 ) -> bool {
+    let objects = prepared.objects;
     units.clear();
     let track1 = letter_spacing_px;
     let mut zwsp = false;
@@ -350,10 +351,23 @@ pub(super) fn build_with_objects(
                 let Some(font) = fonts.get(slot) else {
                     return false;
                 };
-                let Some(m) = word_cache.measure(reg, font, &text[s_start..s_start + s_len], false, false) else {
-                    return false;
+                let (width, graphemes) = if let Ok(i) = prepared.words.binary_search_by_key(&span.start, |a| a.start) {
+                    let word = prepared.words[i];
+                    if word.len != span.len
+                        || !word.width.is_finite()
+                        || word.width < 0.
+                        || word.graphemes == 0
+                        || word.graphemes > word.len
+                    {
+                        return false;
+                    }
+                    (word.width, word.graphemes)
+                } else {
+                    let Some(m) = word_cache.measure(reg, font, &text[s_start..s_start + s_len], false, false) else {
+                        return false;
+                    };
+                    (m.advance + track1 * s_len as f64, span.len)
                 };
-                let track_w = if track1 == 0.0 { 0.0 } else { track1 * (s_len as f64) };
                 let mut flags = UFLAG_RUN;
                 if zwsp {
                     flags |= UFLAG_ZWSP_BEFORE;
@@ -365,9 +379,9 @@ pub(super) fn build_with_objects(
                     kind: UnitKind::Text,
                     text_start: span.start,
                     text_len: span.len,
-                    width: m.advance + track_w,
+                    width,
                     full_width: 0.0,
-                    graphemes: span.len,
+                    graphemes,
                     first: CjkClass::Western,
                     last: CjkClass::Western,
                     font_slot: span.font_slot,
@@ -409,7 +423,17 @@ pub(super) fn build_with_objects(
                 });
             } else {
                 // ORIENT_UPRIGHT: one cell per grapheme, glued after the first.
-                for idx in 0..s_len {
+                let mut idx = 0;
+                let mut ends = prepared.clusters[prepared.clusters.partition_point(|&e| e <= span.start)..].iter();
+                while idx < s_len {
+                    let at = s_start + idx;
+                    let end = ends.next().map_or(at + 1, |&e| e as usize);
+                    if end <= at
+                        || end > s_start + s_len
+                        || (end < text.len() && (0xdc00..=0xdfff).contains(&text[end]))
+                    {
+                        return false;
+                    }
                     let mut flags = UFLAG_FIRST_CJK | UFLAG_LAST_CJK;
                     if idx == 0 {
                         if zwsp {
@@ -423,8 +447,8 @@ pub(super) fn build_with_objects(
                     }
                     units.push(CjkUnit {
                         kind: UnitKind::Text,
-                        text_start: (s_start + idx) as u32,
-                        text_len: 1,
+                        text_start: at as u32,
+                        text_len: (end - at) as u32,
                         width: vert_em + track1,
                         full_width: 0.0,
                         graphemes: 1,
@@ -440,6 +464,7 @@ pub(super) fn build_with_objects(
                         shift: 0.0,
                         punct: PunctBox::default(),
                     });
+                    idx = end - s_start;
                 }
             }
             zwsp = false;

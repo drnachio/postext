@@ -354,6 +354,17 @@ impl Ink {
                 continue;
             }
             let count = pieces.len();
+            // The whole tate-chu-yoko group fits in one cell. A change
+            // of face or script must not allocate another cell. The
+            // regular one-run case needs no preliminary shape.
+            let mut group_advance = 0.;
+            if p.combined && count > 1 {
+                for part in &pieces {
+                    let shaped = self.shape(worker, ctx, p, part, &logical[part.text.clone()])?;
+                    let scale = ctx.scale(worker, part.font, p.slot);
+                    group_advance += shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>();
+                }
+            }
             for (j, part) in pieces.into_iter().enumerate() {
                 let logical_part = &logical[part.text.clone()];
                 let (paint, inserted) = elongate(logical_part, part.unit, &p.kashida);
@@ -367,13 +378,16 @@ impl Ink {
                 let shift =
                     p.shift + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
                 let direction = p.direction(vertical);
-                let tracking = if joining_script_in(&ctx.input.units[p.units.clone()]) {
+                let tracking = if p.combined || joining_script_in(&ctx.input.units[p.units.clone()]) {
                     0.0
                 } else {
                     style.text.tracking + spec.tracking + p.extra_tracking
                 };
-                let unscaled =
-                    if p.combined { shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>() } else { 0.0 };
+                let unscaled = if p.combined && count == 1 {
+                    shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>()
+                } else {
+                    group_advance
+                };
                 let horizontal = if p.combined && unscaled > 0.0 { (piece_width / unscaled).min(1.0) } else { p.scale };
                 let length = paint.encode_utf16().count();
                 if !vertical
@@ -437,7 +451,7 @@ impl Ink {
                         let y = -f64::from(g.y_offset) * scale;
                         let origin = if p.combined {
                             Point::new(
-                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x,
+                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal,
                                 piece_start + style.text.size * 0.85 + y,
                             )
                         } else if vertical && p.rotation == 0 {
