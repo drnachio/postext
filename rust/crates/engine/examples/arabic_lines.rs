@@ -1,0 +1,136 @@
+//! Inspect Arabic line measures, placed glyphs, source ownership and
+//! editor queries. Read the output of migration/composed/arabic-lines.mjs.
+#[path = "support/editions.rs"]
+mod editions;
+pub mod support;
+#[path = "support/timings.rs"]
+mod timings;
+use postext_engine::{Affinity, Chapter, Document, Engine, FontFallback, Position, Result, Selection, Snapshot};
+use serde_json::{Value, json};
+use std::io::{self, BufRead};
+use std::sync::Arc;
+
+fn open(row: &Value, text: &str) -> Result<Document> {
+    let config = &row["config"];
+    Document::book("Atlas", config["locale"].as_str().unwrap(), vec![Chapter::new("one.md", "", text)], config.clone())
+}
+
+fn project(doc: &Snapshot, source: &str) -> Result<Value> {
+    let (mut words, mut ranges, mut ink, mut spacing) = (vec![], vec![], vec![], vec![]);
+    let (mut glyphs, mut origins, mut owners) = (vec![], vec![], vec![]);
+    for page in doc.pages() {
+        let axes = doc.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            for l in f.lines.iter() {
+                let index = words.len();
+                let range = doc.line_source(f, l).unwrap().utf16();
+                let b = l.exchange_bounds(axes);
+                words.push(doc.exchange_line_text(f, l));
+                ranges.push([range.start, range.end]);
+                ink.push([b.x, b.y, b.width, b.height, b.y + l.exchange_baseline(doc.fonts())]);
+                spacing.push([l.line.space_ratio, l.line.ragged_space_ratio]);
+                for r in l.line.runs.iter() {
+                    if l.line.run_text(r).unwrap().trim().is_empty() {
+                        continue;
+                    }
+                    for i in r.glyphs.clone() {
+                        let g = &l.line.glyphs[i];
+                        let pos = f.transform.apply(l.glyph_origin(i).unwrap());
+                        glyphs.push([index, usize::from(g.id)]);
+                        owners.push([g.source_start, g.source_end]);
+                        origins.push([pos.x, pos.y]);
+                    }
+                }
+            }
+        }
+    }
+    let (mut stops, mut hits, mut highlights) = (vec![], vec![], vec![]);
+    for word in source.split_whitespace() {
+        let i = word.as_ptr() as usize - source.as_ptr() as usize;
+        let start = Position::new(0, i);
+        let end = Position::new(0, i + word.len());
+        for (at, affinity) in [(start, Affinity::Downstream), (end, Affinity::Upstream)] {
+            let caret = doc.caret(at, affinity);
+            stops.push(caret.map(|p| [p.center().x, p.center().y]));
+            hits.push(
+                caret
+                    .and_then(|p| doc.caret_at(p.line.location.page, p.center()))
+                    .map(|hit| doc.offset(hit.position()).unwrap().utf16),
+            );
+        }
+        let boxes = doc.highlights(&[Selection::new(start, end)])?;
+        highlights.push(
+            boxes
+                .iter()
+                .map(|h| {
+                    let b = h.bounds;
+                    [b.x, b.y, b.width, b.height]
+                })
+                .collect::<Vec<_>>(),
+        );
+    }
+    Ok(json!({"words":words,"ranges":ranges,"ink":ink,"spacing":spacing,"glyphs":glyphs,
+        "owners":owners,"origins":origins,"stops":stops,"hits":hits,"highlights":highlights}))
+}
+fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    let start = std::time::Instant::now();
+    let mut fonts = support::fonts()?;
+    let naskh: Arc<[u8]> = std::fs::read(std::env::args().nth(1).expect("path to verified Noto Naskh Arabic"))?.into();
+    for family in ["Noto Naskh Arabic", "Aref Ruqaa", "Ruqʿa", "Diwani", "Dīwānī", "Nastaʿlīq", "Nasta'liq"] {
+        fonts.register(family, naskh.clone())?;
+    }
+    fonts.register(
+        "Plex Arabic",
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf")
+            .as_slice(),
+    )?;
+    fonts.register(
+        "Atlas substitution",
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice(),
+    )?;
+    fonts.set_fallback(FontFallback::Declared);
+    let engine = Engine::with_fonts(fonts);
+    let measure = std::env::args().any(|a| a == "--measure");
+    let setup = start.elapsed().as_secs_f64() * 1000.;
+    let cold = std::env::args().any(|a| a == "--cold");
+    for line in io::stdin().lock().lines() {
+        let row: Value = serde_json::from_str(&line?)?;
+        let source = row["markdown"].as_str().unwrap();
+        let before = std::time::Instant::now();
+        let view = engine.compose(&open(&row, source)?)?;
+        let elapsed = before.elapsed().as_secs_f64() * 1000.;
+        let mut out = json!({"key":row["key"],"observed":project(&view,source)?,
+            "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if cold {
+            assert_eq!(row["key"], "named-first");
+            out["cold"] = json!([setup, elapsed]);
+        }
+        if measure && row["measure"] == true {
+            let change = (source.split_whitespace().next().unwrap(), "الشمال");
+            out["cost"] = editions::measure(&engine, &row, &view, 101, change, "edit")?;
+            let points = out["observed"]["stops"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|centre| postext_engine::Point::new(centre[0].as_f64().unwrap(), centre[1].as_f64().unwrap()))
+                .collect::<Vec<_>>();
+            let mut query = timings::Recorder::default();
+            for i in 0..106 {
+                if i == 5 {
+                    query = timings::Recorder::default();
+                }
+                let hits = query.time("batch", || {
+                    points
+                        .iter()
+                        .map(|&point| view.caret_at(0, point).map(|hit| view.offset(hit.position()).unwrap().utf16))
+                        .collect::<Vec<_>>()
+                });
+                assert_eq!(json!(hits), out["observed"]["hits"]);
+            }
+            out["cost"]["queries"] = json!({"time":query.samples["batch"],"requests":query.requests["batch"],
+                "bytes":query.bytes["batch"], "count":points.len()});
+        }
+        println!("{out}");
+    }
+    Ok(())
+}

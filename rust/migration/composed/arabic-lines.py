@@ -1,0 +1,163 @@
+"""Verify original-host Arabic traces, direct glyphs and editing geometry."""
+from argparse import ArgumentParser
+from collections import Counter
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+from compare import difference
+from verify import digest, traces
+
+HERE = Path(__file__).resolve().parent
+PIN = "57faae87c75fba7ca34e8c6873d18623c30fd4c70b86305f30485c0108c53ef5"
+COLD = "named-first"
+COUNT = 101
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def original(path):
+    body = path.read_bytes()
+    plain = re.sub(rb',"times":\[[\d.eE+,\-]*\](?:,"queries":\[[\d.eE+,\-]*\])?}\n', b',"times":[]}\n', body)
+    check(digest(plain) == PIN, f"{path} differs from the original controls")
+    return [json.loads(row) for row in traces(path)]
+
+
+def face(cache):
+    manifest = json.loads((HERE / "named-faces.json").read_bytes())
+    spec = next(v for v in manifest["faces"] if v["family"] == "Noto Naskh Arabic"
+                and v["weight"] == 400 and v["style"] == "normal")
+    path = (cache / spec["file"]).resolve(strict=True)
+    check(digest(path.read_bytes()) == spec["sha256"], "unexpected face")
+    return path
+
+
+def cold(wasm, native, cache, program, path, candidate):
+    """One named paragraph per fresh process. Exclude transport and projection."""
+    host = original(wasm)
+    check(original(native)[0]["key"] == host[0]["key"], "host order")
+    row = next(r for r in host if r["key"] == COLD)
+    rust = next(r for r in map(json.loads, traces(candidate)) if r["key"] == COLD)
+    source = json.dumps(row, ensure_ascii=False).encode() + b"\n"
+    data = {k: {"setup": [], "first": []} for k in ("wasm", "native", "rust")}
+    font = face(cache)
+    for n in range(COUNT):
+        for name in (data if n % 2 == 0 else reversed(data)):
+            if name == "rust":
+                cmd = [program.resolve(strict=True), font, "--cold"]
+                observed = subprocess.check_output(cmd, env=dict(os.environ, PATH=""), input=source)
+                baseline = rust
+            else:
+                cmd = ["node", HERE / "arabic-lines.mjs", cache, "--cold"]
+                env = dict(os.environ, POSTEXT_ENGINE=name, POSTEXT_THREADS="1")
+                observed = subprocess.check_output(cmd, env=env)
+                baseline = row
+            actual = json.loads(observed)
+            check(actual["key"] == COLD and not difference(baseline["observed"], actual["observed"]),
+                  f"{name} changed its first paragraph at sample {n}")
+            if name != "rust":
+                check(actual["config"] == row["config"] and actual["markdown"] == row["markdown"], "cold input")
+            setup, first = actual["cold" if name == "rust" else "times"]
+            data[name]["setup"].append(setup)
+            data[name]["first"].append(first)
+    with path.open("x") as f:
+        json.dump(data, f, separators=(",", ":"))
+        f.write("\n")
+
+
+def samples(values):
+    check(len(values) == COUNT and all(type(n) in (float, int) and math.isfinite(n) and n >= 0
+                                       for n in values), "invalid samples")
+    return "/".join("%.5f" % sorted(values)[math.ceil(p * COUNT / 100) - 1] for p in (50, 95, 99))
+
+
+def summary(rows):
+    for k, row in rows.items():
+        times = row["rust"]["times"]
+        for metric in ("bytes", "requests", "times"):
+            for stage in ("open", "compose", "edit"):
+                samples(row["rust"][metric][stage])
+        samples(times["first"])
+        q = row["rust"]["queries"]
+        for f in ("requests", "bytes"):
+            samples(q[f])
+        print(k, *[samples(row[host]["times"]) for host in ("wasm", "native")],
+              *[samples(times[n]) for n in ("open", "compose", "edit")])
+        print("  hit", q["count"], *[samples(row[host]["queries"]) for host in ("wasm", "native")],
+              samples(q["time"]))
+
+
+def compare(wasm, native, candidate, capture):
+    left, right = original(wasm), original(native)
+    result = [json.loads(row) for row in traces(candidate)]
+    errors, timing = [], {}
+    counts = Counter()
+    size = Counter()
+    for a, b, r in zip(left, right, result, strict=True):
+        name = a["key"]
+        check(name == b["key"] == r["key"], "mismatched case")
+        check(a["observed"].keys() == r["observed"].keys(), "missing checks")
+        issues = []
+        for field, expected in a["observed"].items():
+            size[field] += len(expected)
+            problem = difference(expected, r["observed"][field])
+            if problem:
+                issues.append([field, *problem])
+                counts[field] += 1
+        if issues:
+            errors.append([name, issues])
+        if capture and a["measure"]:
+            pair = {}
+            for host, obj in (("wasm", a), ("native", b)):
+                pair[host] = {k: obj[k] for k in ("times", "queries")}
+            pair["rust"] = r["cost"]
+            check(r["cost"]["queries"]["count"] == len(a["observed"]["stops"]), "partial queries")
+            timing[name] = pair
+    print(len(result) - len(errors), "/", len(result), "fully matching")
+    print("Different cases", dict(counts))
+    print("Host records", dict(size))
+    return {"count": len(result), "sizes": size, "failures": errors, "samples": timing}
+
+
+def save(path, data):
+    if path:
+        with path.open("x") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            f.write("\n")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("wasm", type=Path)
+    parser.add_argument("native", type=Path)
+    parser.add_argument("rust", type=Path)
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--samples", type=Path)
+    parser.add_argument("--cold", type=Path)
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--program", type=Path)
+    parser.add_argument("--require", action="store_true")
+    args = parser.parse_args()
+    if args.cold and not (args.cache and args.program):
+        parser.error("--cold requires --program and --cache")
+    report = compare(args.wasm, args.native, args.rust, args.samples)
+    timing = report.pop("samples")
+    if timing:
+        summary(timing)
+    save(args.report, report)
+    save(args.samples, timing)
+    if args.cold:
+        cold(args.wasm, args.native, args.cache, args.program, args.cold, args.rust)
+        for key, row in json.loads(args.cold.read_bytes()).items():
+            print(key, samples(row["setup"]), samples(row["first"]))
+    if args.require and report["failures"]:
+        raise SystemExit("paragraphs differ")
+
+
+if __name__ == "__main__":
+    main()

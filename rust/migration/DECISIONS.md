@@ -4351,3 +4351,30 @@ measurement, painting and publication. Keep the actual picture
 target addressable even when the caption has no printed label.
 Test the counter and the resource line independently, since either
 can look correct while the other is wrong.
+
+## 177 · Resolve permission to elongate before choosing insertion points
+
+For #2553, use the publication's likely or explicit script to turn on
+automatic kashida. A local language for shaping, paragraph direction
+or the mere presence of Arabic text cannot stand in for the document
+locale. A request for `auto` is explicit permission in any script.
+Honor `none`, the local alignment, the effective face, the number of
+points per word and the maximum length at each point. Preserve the
+authored configuration on disk.
+
+Keep one algorithm for finding and prioritizing insertion points.
+Pass the resolved preset, count and pixel budget to the existing
+rich measurement kernel. It can remeasure a changed word and accept
+whole tatweels. The default 0.6 em budget can admit one in a
+substitute face and two in the named face at the same size. Capping
+the number of characters globally would lose this distinction.
+A synthesized tatweel can change a word's ink and its caret edges.
+It must not add a position to the source or remove a typed tatweel.
+
+Use the 1.x publication runs as the reference for the physical
+origins, keeping glyph distance, advance box, logical owner,
+selection and the answer to a physical click separately testable.
+In #2554 a valid stroke can round just outside the containing
+fragment. Resolve that at the editing boundary. Do not round the
+composed paragraph, alter the display list to match a click, or
+make the document margin editable.

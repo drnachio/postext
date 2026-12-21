@@ -6835,3 +6835,50 @@ differ (#2553). Retain the vertical-lr difference in the exclusion
 controls. Linked, rotated, vertical and multi-column picture frames
 and safe-area fitting need separate coverage. A matching paint
 command does not validate the final decoded SVG or PDF.
+
+### Arabic elongation and word edges (#2553, #2554)
+
+[The controls](composed/arabic-lines.mjs) reduce the first and
+second page of the Arabic atlas to two plain paragraphs. Set their
+available measures to 476.96850393700794 and 501.96850393700794 px
+respectively. Distinguish typed tatweels, attached marks, automatic
+elongation, language overrides, word limits and mixed Arabic, Latin
+and numbers. Face names in the pattern controls are deliberate
+aliases of one Noto Naskh Arabic file. `Atlas substitution` uses the
+same EB Garamond bytes as the alias corpus. Missing glyphs in this
+case are intentional. Check [the pinned face](composed/named-faces.json)
+before running. Use the same Node setup as other paragraph checks,
+with `POSTEXT_NATIVE_PATH` set to the absolute path of the addon.
+
+```sh
+cd rust
+cargo build --locked --offline --release -p postext-engine --no-default-features --example arabic_lines
+BIN="$PWD/target/release/examples/arabic_lines"
+cd migration/composed
+for s in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$s" node arabic-lines.mjs "$CACHE" --measure > "$OUT/$s"
+done
+PATH="" "$BIN" "$CACHE/noto-naskh-arabic/400-normal.ttf" --measure < "$OUT/wasm" > "$OUT/rust"
+python3 -B arabic-lines.py "$OUT/wasm" "$OUT/native" "$OUT/rust" \
+  --report "$OUT/report.json" --samples "$OUT/warm.json" --require
+```
+
+Both 1.x hosts produce the identical pinned record after removing
+timings. Use [the direct probe](../crates/engine/examples/arabic_lines.rs)
+and [field comparison](composed/arabic-lines.py) with new output
+paths. Compare every array with absolute tolerance 1e-8 for numeric
+fields. A failed field retains the first difference for each
+paragraph. Rebuild the 1.x ink from the actual publication runs and
+the host shaper. Remove only inserted indices from glyph source
+ownership. Compare physical word edges and selections directly
+with the editor API.
+
+Before either fix (9ecc5e5ff engine), **187/305** paragraphs match
+all ten fields. Text and source spans agree on all 826 lines.
+97 paragraphs differ in natural width and spacing, 101 in glyphs,
+owners, origins, stops and highlights, and 61 in hit results. Four
+pattern controls differ in glyphs with the same line widths. In 17
+cases only the click differs. The reference has 25,921 non-space
+glyphs, 8,306 word edges and 4,153 selections. Switching only the
+limit from 0.6 to 1 em on the substitute changes the two reduced
+lines from 450 and 480.75 to 462.5 and 493.25 px.

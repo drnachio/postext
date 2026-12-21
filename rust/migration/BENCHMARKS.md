@@ -10630,3 +10630,48 @@ failed attempt before continuing also adds work. The previous
 layout was wrong in 75/96 cases. These timings include changed
 placement and overflow choices. They exclude rasterization, font
 registration, page queries and interactive edits.
+
+### Arabic paragraphs before #2553 and #2554
+
+Use the [paragraph replay](CONFORMANCE.md#arabic-elongation-and-word-edges-2553-2554).
+Omit `--require` to inspect a known failing build. Add `--cold
+"$OUT/cold.json" --program "$BIN" --cache "$CACHE"` to collect
+101 first calls per backend. [Cold data](results/composed/arabic/before-cold.json)
+and [warm data](results/composed/arabic/before-warm.json) use the
+9ecc5e5ff engine on the Apple M4 with the same compiler, platform,
+Node and addon as the preceding tests. Times are ms p50/p95/p99.
+
+The first `named-first` paragraph in each process uses Noto Naskh
+Arabic. Alternate invocation order. The setup timer in Node includes
+importing the package, installing the measurer and registering the
+faces. The direct Rust timer starts in main and includes font setup.
+The face sets include different supporting styles. Exclude process
+launch, reference parsing, projection and comparison from both
+timers. The first call opens and composes. Check every process's
+result against its own warm output.
+
+| Runtime | Setup | First call |
+|---|---|---|
+| 1.x WASM | 116.10217/121.96179/125.64504 | 33.89763/35.89963/36.89854 |
+| 1.x addon | 92.05608/96.95583/99.82571 | 25.79721/27.40642/28.29450 |
+| Native Rust | .53754/.63158/.65704 | .84096/.92208/1.03446 |
+
+With a warm engine, take 101 measurements after five warmups. The
+1.x call builds a document. Rust times the open and complete compose
+separately. For retained edits, replace the first word with الشمال
+and undo, checking each update against independent full composition.
+Time a batch of clicks at both edges of all 13 words, including
+result collection, outside those operations.
+
+| Warm operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Named first, build | .16796/.33271/.74229 | .16571/.28762/.71629 | open .00771/.00867/.01096, compose .23062/.24763/.29279 |
+| Named first, edit | — | — | .01308/.01521/.02275 |
+| Named first, 26 hits | .06758/.08508/.11346 | .06392/.07771/.11608 | .04167/.04554/.04729 |
+| Plex first, build | .07042/.13121/.30725 | .07683/.14337/.23000 | open .00771/.00779/.00983, compose .27917/.28792/.29437 |
+| Plex first, 26 hits | .01675/.02146/.02654 | .01417/.01554/.02387 | .03842/.03908/.04633 |
+
+The native median full composition is slower than either warm host
+in both rows. The warm query comparison changes direction with the
+face. Do not extrapolate cold setup ratios to steady state or infer
+correctness from speed.
