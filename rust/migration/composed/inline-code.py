@@ -30,6 +30,7 @@ PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 DIVISIONS = "257fb289469f597a290d5fa9fe72d3d471564ed641b0b7e889745c7e87b7c387"
 EDGES = "fd6249a86f7c90f65a0d7ce2082b38b813f407277921b1c110b932eec8fa7068"
 HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
+THRESHOLDS = "f4e9a1efd37bb25cec6e6a7ca43ef80dd71dc2da987778c834923549a3e91808"
 ZONES = "681ad6381f673937f48cdc538d8ae221d77044ed2d37418d1ab5c140c25e1364"
 RAGGED_DICTIONARY = "0641907307c7efa81aa3b7ae3f8b362152de3b21ae29b83683605cd20bf302f9"
 DICTIONARY = "77016046320aabc50b31c62e3c5449f52e1a7e44bfcf0021bd5d51fc14a65f9c"
@@ -167,6 +168,8 @@ def records(path, args, verify=False):
                 prior = runpy.run_path(str(Path(__file__).with_name("detached-geometry.py")))["prior_edge_hits"]
                 body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
+        elif args.thresholds:
+            check(hashlib.sha256(body).hexdigest() == THRESHOLDS, path)
         elif args.zones:
             check(hashlib.sha256(body).hexdigest() == ZONES, path)
         elif args.slashes:
@@ -187,7 +190,14 @@ def records(path, args, verify=False):
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     if args.joints:
-        expected = 520 if args.zones else 352 if args.dictionary or args.ragged_dictionary else 572 if args.slashes else 369
+        if args.thresholds:
+            expected = 714
+        elif args.zones:
+            expected = 520
+        elif args.dictionary or args.ragged_dictionary:
+            expected = 352
+        else:
+            expected = 572 if args.slashes else 369
     check(len(result) == len(rows) == expected, path)
     return result
 
@@ -205,6 +215,7 @@ def main():
     dictionaries = parser.add_mutually_exclusive_group()
     dictionaries.add_argument("--dictionary", action="store_true", help="request English hyphenation with ragged defaults")
     dictionaries.add_argument("--ragged-dictionary", action="store_true", help="enable hyphenation for ragged lines")
+    parser.add_argument("--thresholds", action="store_true", help="kerning and tracking near a break (#2561)")
     parser.add_argument("--zones", action="store_true", help="ragged dictionary and authored breaks (#2562)")
     parser.add_argument("--slashes", action="store_true", help="ordinary and emergency slash breaks (#2561)")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
@@ -247,8 +258,10 @@ def main():
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
         parser.error("--corrected-hanging requires --hanging or --joints")
-    if args.zones and (not args.joints or args.corrected_hanging or args.corrected_spaces or args.slashes):
-        parser.error("--zones requires --joints with the original measurements")
+    if args.thresholds and args.zones:
+        parser.error("choose either --thresholds or --zones")
+    if (args.zones or args.thresholds) and (not args.joints or args.corrected_hanging or args.corrected_spaces or args.slashes):
+        parser.error("these break controls require --joints with the original measurements")
     if (args.dictionary or args.ragged_dictionary) and not args.slashes:
         parser.error("dictionary controls require --slashes")
     if args.slashes and (not args.joints or args.corrected_hanging or args.corrected_spaces):
@@ -287,7 +300,9 @@ def main():
         expected = Counter(words=1367, ranges=1367, boxes=1367, paint=1633, spacing=1367)
     if args.numbers:
         expected = Counter(words=698, ranges=698, ink=698, numbers=60, fields=72, warnings=82)
-    if args.zones:
+    if args.thresholds:
+        expected = Counter(words=2047, ranges=2047, boxes=2047, paint=3929, spacing=2047, links=0)
+    elif args.zones:
         expected = Counter(words=2086, ranges=2086, boxes=2086, paint=6140, spacing=2086, links=0)
     elif args.ragged_dictionary:
         expected = Counter(words=984, ranges=984, boxes=984, paint=1586, spacing=984, links=0)

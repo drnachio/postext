@@ -95,3 +95,20 @@ export function zones(add,body,pt){
     }
   }
 }
+
+// Widths around a change of line count, including differences smaller
+// than a point from kerning across unused joints and one combining mark.
+export function thresholds(add,body){
+  const words={marks:'ab\u0301/xyz',both:'abc/xyz',title:'ACC/AHA/AAPA',
+    phrase:'entrada/salida',simple:'editorial',shy:'edi\u00adtorial',zws:'edi\u200btorial'};
+  const widths=[32,35,36,37,38,38.5,38.60,39,39.6,39.9,40,40.2,40.7,41,42,45,46,48,
+    50,53,56,60,62,68,72,78,80,84,84.6,85,86,88,92,96];
+  for(const [kind,text] of Object.entries(words))for(const mode of ['greedy','optimal','justify']){
+    const optimal=mode!=='greedy';
+    const dictionary=kind==='simple'||kind==='phrase';
+    const config={bodyText:{...body,textAlign:mode==='justify'?'justify':'left',
+      optimalLineBreaking:optimal,optimalRagged:optimal,
+      ...(dictionary?{hyphenation:{enabled:true,locale:'en-us',ragged:true}}:{})}};
+    for(const width of widths)add([kind,mode,width].join('-'),'echo **'+text+'** end.',{width,config});
+  }
+}

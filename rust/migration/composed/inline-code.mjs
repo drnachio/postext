@@ -219,6 +219,7 @@ if(joints){
   const cases=await import('./word-joints.mjs');
   if(process.argv.includes('--slashes'))cases.slashes(add,body,process.argv.includes('--dictionary'),process.argv.includes('--ragged-dictionary'));
   else if(process.argv.includes('--zones'))cases.zones(add,body,pt);
+  else if(process.argv.includes('--thresholds'))cases.thresholds(add,body);
   else cases.collect(add,body,pt);
 }
 const hanging=process.argv.includes('--hanging')?await import('./word-hangs.mjs'):undefined;

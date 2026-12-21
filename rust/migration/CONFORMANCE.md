@@ -7555,3 +7555,22 @@ Both 1.x paths agree over 2,086 lines and 6,140 runs. Before
 the change, 363 native results agree across all fields. Line
 ranges and words agree in 444 cases, boxes in 428, spacing in
 489 and paint in 363. `--require` fails for any mismatch.
+
+### Subpoint widths at word joints (#2561, #2562)
+
+Reuse the [zone procedure](#ragged-hyphenation-zones-2562)
+with `--thresholds` instead of `--zones` on both hosts and
+on the comparison command. Timing is disabled for this sweep.
+Seven words at 34 widths and three settings cover 714 inputs
+and 2,047 lines. A word with a combining acute accent exercises
+the tracking trials and both sides of a slash. A bare and a
+marked break at the same offset distinguish the source ranges.
+
+The [pre-change report](results/composed/slash-thresholds-before.json)
+uses the same b37eabe11 release binary as the other two sets.
+The hosts agree on all cases. Rust matches in 555, including
+630 matches on line breaks and ranges, 606 on geometry,
+555 on paint and 669 on spacing. Check the first differing
+field at each width, including 38.6 pt for `abc/xyz` and
+84.6 pt for `ACC/AHA/AAPA`. Both fit with the kerning across
+the first slash preserved.
