@@ -37,7 +37,7 @@ pub(super) fn set(
         greedy: !p.optimal,
         ragged,
         base_rtl: p.rtl,
-        arabic_numbers: p.text.language.starts_with("ar"),
+        arabic_numbers: p.arabic_numbers,
         script_context_enabled: true,
         has_measure_lang: !p.text.shaping_language().is_empty(),
         own_pieces: !p.text.shaping_language().is_empty(),

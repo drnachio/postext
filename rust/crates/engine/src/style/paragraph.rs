@@ -179,6 +179,9 @@ pub struct ParagraphStyle {
     pub text: TextStyle,
     /// Direction of the paragraph embedding level.
     pub rtl: bool,
+    /// Treat the start of an RTL sequence as Arabic for European
+    /// digits. Derived from the publication direction and script.
+    pub arabic_numbers: bool,
     /// Place note references on the baseline at normal size.
     pub note_inline: bool,
     /// Writing axes.
@@ -370,6 +373,11 @@ impl ParagraphStyle {
             tabs: super::TabSettings::inherit(None, v, page.dpi),
             decimal: super::tabs::decimal(locale),
             note_inline: false,
+            arabic_numbers: base_rtl
+                && matches!(
+                    crate::language::tag::parts(&crate::language::tag::normalized(locale)).script,
+                    "arab" | "aran"
+                ),
             rtl: match v["direction"].as_str() {
                 Some("rtl") => true,
                 Some("ltr") => false,

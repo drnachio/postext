@@ -54,7 +54,7 @@ impl Cache {
             text,
             i8::from(ctx.style.rtl),
             &[],
-            ctx.style.text.language.starts_with("ar"),
+            ctx.style.arabic_numbers,
             &mut levels.work,
             &mut levels.classes,
             &mut levels.paragraph,

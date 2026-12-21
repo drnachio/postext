@@ -7151,3 +7151,20 @@ from 203 to 291 of 336. No sort or order tolerance was added to
 the verifier. The previous 305 paragraph, 128 edge and 296
 division controls still pass in full. The 45 other cases retain
 their differences in script, direction or both.
+
+#### Initial number direction (#2557)
+
+Both the general and the rich paragraph paths now take the Arabic
+number rule from the publication direction and the resolved
+language script. For an RTL edition of `az-Arab` or `ks-Aran`,
+the percent sign in `4.0. 2026 10%` starts the visual line at
+level 1. In `ar-Latn` it follows the digits at level 2. Run
+`cargo test -p postext-engine --test paragraph arabic::` to
+exercise the same text with a language override, a changed local
+direction, both context settings and a closed dash.
+
+The strict score rises from 291 to 308 of 336. All 18 outstanding
+level failures now pass, including the case that still differs
+in width. All 6,198 levels, source owners and 2,988 hits agree.
+The 28 remaining cases differ on width, glyphs, origins, carets
+and highlights. Three also differ on spacing.

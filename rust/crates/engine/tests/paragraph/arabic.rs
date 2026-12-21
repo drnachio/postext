@@ -145,3 +145,51 @@ fn the_optimal_break_at_a_dash_does_not_pay_a_syllable_penalty() -> Result<()> {
     }
     Ok(())
 }
+#[test]
+fn the_percent_sign_follows_the_publication_script_even_with_a_language_override() -> Result<()> {
+    let mut composer = plex()?;
+    for (locale, arabic) in [
+        ("ar", true),
+        ("fa", true),
+        ("az-Arab", true),
+        ("ks-Aran", true),
+        ("ar-Latn", false),
+        ("arc-Syrc", false),
+        ("az", false),
+        ("he", false),
+        ("en", false),
+    ] {
+        for language in ["en", "ar"] {
+            for context in [false, true] {
+                let s = settings(locale, json!({"language":language,"scriptContext":context}))?;
+                for text in ["4.0. 2026 10%", "4.0. 2026 10% أ–ب"] {
+                    let p = composer.plain(text, &s.body, 380.)?;
+                    let first = &p.lines[0];
+                    let sign = first.runs.iter().find(|r| first.run_text(r).unwrap().contains('%')).unwrap();
+                    assert_eq!(
+                        (sign.level, sign.text.start),
+                        if arabic { (1, 12) } else { (2, 10) },
+                        "{locale}, {language}, {context}, {text}"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn the_number_policy_does_not_change_with_a_local_base_level() -> Result<()> {
+    for direction in ["ltr", "rtl"] {
+        let local = if direction == "ltr" { "rtl" } else { "ltr" };
+        let paragraph = Styles::resolve(
+            &json!({"direction":direction, "bodyText":{"direction":local},
+          "paragraphStyles":[{"name":"inset","direction":direction}]}),
+            "az-Arab",
+        )?;
+        assert_eq!(paragraph.body.rtl, local == "rtl");
+        assert_eq!(paragraph.body.arabic_numbers, direction == "rtl");
+        assert_eq!(paragraph.named["inset"].arabic_numbers, direction == "rtl");
+    }
+    Ok(())
+}
