@@ -9431,3 +9431,32 @@ the figures are 0.0333 / 0.0530 / 0.0615 ms and 922 requests for
 94,040 bytes. In the original capture these requested 143 and 1,131
 allocations respectively. Several changes separate these observations.
 Use them as reproduction points for placement and edit work.
+
+### Placed warning index before #2536
+
+Use `plain-line-60` from the [placement capture](#line-positions-before-2536).
+Repeat its paragraph once per explicit page and alternate `echo` and
+`echoing` on the middle page. Six warmups precede 101 edits. Query
+the count, last item and entire slice on each new snapshot and
+compare all pages and findings to an independent composition outside
+the timed calls. Each process also records one initial composition.
+The [pre-change result](baseline/composed/line-findings.json) uses the
+engine from e9aaee603. Neither edition produced any loose-line
+warnings then. Zeroes for empty queries are below clock resolution.
+At 5,000 pages edit p50 / p95 / p99 was 0.0262 / 0.0360 / 0.0438 ms,
+with 395 requests and 46,548 bytes at p50 on the same M4 machine.
+
+From `rust` set `reference` to the 196-case WASM reference stream.
+All times are in milliseconds. Each triple is p50, p95 and p99.
+The four work values are damaged regions, measured paragraphs,
+recomposed pages and reused pages.
+
+```sh
+cargo build --offline --locked --release --no-default-features \
+  -p postext-engine --example line_findings
+for n in 100 500 1000 5000
+do
+  grep '"key":"plain-line-60"' "$reference" |
+    PATH="" target/release/examples/line_findings "$n" 101
+done | python3 -B migration/composed/line-findings.py
+```

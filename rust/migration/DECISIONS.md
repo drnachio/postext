@@ -3822,3 +3822,28 @@ Resolve it with the local paragraph, just like an explicit Note that
 omits the body fields. Use the edition's actual declaration when it
 is present. A serialized factory example includes already resolved
 text, list and title defaults belonging to a different edition.
+
+## 154 · Index line findings by their final sheets
+
+**Decision for #2536 and #2446.** A solver may try many widths
+and line counts before it commits a paragraph. A loose-line
+finding belongs to one placed line. Keep its ratio next to its
+glyphs and store the number of such findings in the page
+sequence. Reuse its subtree totals, which currently carry zero
+source offsets for pages. Give the sequence a private additive
+type parameter. Block sequences keep both offset units.
+
+A snapshot exposes the existing parser and composition findings,
+then the final line findings in sheet and reading order. Count is
+constant time. A single lookup descends the page index and visits
+the lines on one sheet. Only consumers requesting the whole slice
+pay to build and cache all the messages. Local recomposition
+recounts replaced pages and drops a cached slice even when the
+edited source has the same length. Earlier snapshots retain their
+own caches. The index of protected parser ranges stays independent.
+A new line warning must not disable the next local edit.
+
+Check adding, changing and removing a finding against independent
+compositions including its page and both source units. Retain the
+[cost without these findings](baseline/composed/line-findings.json)
+as an explicit baseline.
