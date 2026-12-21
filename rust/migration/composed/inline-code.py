@@ -162,6 +162,7 @@ def main():
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--corrected-terminal", action="store_true", help="require the reviewed #2546 changes")
     parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
+    parser.add_argument("--time-cuts", action="store_true", help="time the extra #2548 controls")
     parser.add_argument("--divisions", action="store_true", help="discretionaries near a U+3000 cell (#2543)")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
@@ -182,6 +183,8 @@ def main():
         parser.error("--corrected-terminal requires --terminal or --corrected-edges")
     if args.corrected_edges and not args.edges:
         parser.error("--corrected-edges requires --edges")
+    if args.time_cuts and not args.divisions:
+        parser.error("--time-cuts requires --divisions")
     if args.divisions and (not args.hanging or args.corrected_hanging or args.edges):
         parser.error("--divisions requires --hanging alone")
     if args.edges and (not args.hanging or args.corrected_hanging):
@@ -245,6 +248,12 @@ def main():
         expected = Counter(words=n, ranges=n, boxes=n, paint=5488 if args.corrected_edges else 5424, spacing=n,
                            stops=4200, hits=4200, highlights=2100)
     check(counts == expected, counts)
+    if args.time_cuts:
+        extra = {f"{p}-{a}-{b}" for p in ("twice-18", "twice-23", "vowel-18")
+                 for a in ("justify", "right") for b in ("best", "greedy")}
+        for key in extra:
+            check(len(control[key]["times"]) == len(addon[key]["times"]) == 101, key)
+            control[key] = dict(control[key], measure=True)
     costs = timings(control, addon, native)
     if any(row["times"] for row in control.values()) or any("cost" in row for row in native.values()):
         check(set(costs) == {k for k, row in control.items() if row["measure"]}, "missing timings")

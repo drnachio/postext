@@ -4216,3 +4216,22 @@ the existing 1,008 observations or the narrower controls. Report
 legacy inconsistencies between the remaining advance and the glyphs
 that actually paint. Do not repair those by silently stretching
 individual glyphs.
+
+## 172 · Remeasure the remaining letters after a forced division
+
+For #2548, a CJK opportunity elsewhere in a token cannot justify
+carrying a kerning adjustment between Latin letters separated by a
+line break. Reuse the bounded remainder measurement from #770 for
+horizontal text with ideographic spaces. Retain the CJK break
+positions, the width of cells outside that letter run, the tracking
+and the width of any later discretionary. Do not introduce a
+second hyphenation algorithm or infer the space width from a
+hardcoded em. Keep the existing rules for vertical composition,
+joining scripts and actual CJK punctuation.
+
+In EB Garamond at 12 pt, `bove` measures 21.576 pt. When cut
+between `bo` and `ve`, the letters measure 12.120 and 9.636 pt.
+Subtracting the prefix leaves a spurious −0.180 pt. The same
+effect can reach a separate full-em space after a further cut.
+Check the cuts with independent isolated measurements before
+checking the original digests.

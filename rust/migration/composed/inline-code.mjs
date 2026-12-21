@@ -365,7 +365,10 @@ for(const row of rows){
   if(!mathReady&&row.key==='math-loaded')await p.initMathEngine();
   const build=()=>p.buildDocument({markdown:row.markdown,...(row.resources?{resources:row.resources}:{})},row.config);
   const observed=project(build(),row.markdown),times=[];
-  if(process.argv.includes('--measure')&&row.measure)for(let i=-5;i<101;i++){
+  // Keep the original division records pinned, including the first
+  // timing sample. Time the 12 additional witnesses on request.
+  const tail=process.argv.includes('--time-cuts')&&/^(twice-(18|23)|vowel-18)-/.test(row.key);
+  if(process.argv.includes('--measure')&&(row.measure||tail))for(let i=-5;i<101;i++){
     const start=performance.now(),doc=build(),ms=performance.now()-start;
     if(i>=0)times.push(ms);
     assert.deepEqual(project(doc,row.markdown),observed);

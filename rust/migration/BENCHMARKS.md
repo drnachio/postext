@@ -10289,3 +10289,22 @@ take the greedy path. Full composition of `twice` rose from
 Track the cost of unsuccessful attempts to save a line in #2549.
 The generated WASM artifact is 1,362,229 bytes, 563,821 compressed
 (+690). The 25 frozen books retain every VDT hash and decision.
+
+### The painted remainder before #2548
+
+At 5df89db90 both 1.x implementations agree on all 480 inputs from
+ADR 171. Use `--hanging --divisions --measure --time-cuts` on the
+two hosts, `--hanging --divisions --measure` on the standalone
+`inline_code` probe, and `--hanging --divisions --time-cuts` on the
+checker. The 12 [extra measurements](baseline/composed/space-remainders.json)
+use the same input hash as the earlier sweep. The extra sampling
+affects only the unpinned time arrays. Each build and retained edit
+is verified on every trial.
+
+On the M4, in `twice-18-right-best`, 101 WASM-backed builds
+took .17892 / .28221 / .76271 ms at p50 / p95 / p99. The addon
+took .17642 / .31654 / .51229 ms. Direct Rust composition took
+.20488 / .21263 / .26358 ms. Its retained edit took .02050 /
+.02550 / .03642 ms (391 requests and 26,696 bytes at p50).
+Keep the [original fields](baseline/composed/space-remainder-fields.ndjson)
+to verify both independent widths and the earlier host digests.
