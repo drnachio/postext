@@ -11333,3 +11333,13 @@ a mirrored paragraph beside a short line. Times are in ms.
 | Mirrored | Insertion, wrong line | .001791/.001834/.001875 | 4 and 5,664 |
 | Mirrored | Exact hit | .000125/.000167/.000167 | 0 and 0 |
 | Mirrored | Nearest | .001750/.001833/.001834 | 4 and 5,664 |
+
+[After choosing the line by its local block axis](results/composed/line-clicks-after.ndjson),
+insertion at the ordinary point takes .000709/.000750/.000792 ms.
+The mirrored point takes .000709/.000792/.000792 ms and now
+selects position 171. The latter uses two requests for 1,528
+bytes instead of four for 5,664 by resolving the intended line.
+Both runs use 101 samples after five warmups. The unchanged hit
+and drag queries were also faster on the second run. Host speed
+varies at this scale. The reliable observations are the change
+of line and the reduction in requested memory for this point.

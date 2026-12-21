@@ -186,8 +186,9 @@ impl Snapshot {
         Some(result)
     }
 
-    /// Closest editable edge inside a text block on this page. Page
-    /// margins and the gap between columns do not select a block.
+    /// Insertion point inside a text block on this page. Choose a line
+    /// on the block axis before looking for the closest inline edge.
+    /// Margins and the gap between columns do not select a block.
     /// The trailing edge of prose resolves to the insertion point after
     /// closing markup and trimmed whitespace owned by that line. A padded
     /// code label keeps clicks inside its editable text.
@@ -276,7 +277,7 @@ impl Snapshot {
             {
                 return Some(caret);
             }
-            if inside {
+            let local = if inside {
                 let Some(inverse) = f.transform.inverse() else { continue };
                 let local = inverse.apply(point);
                 // Raised letters and hung opening punctuation can sit
@@ -306,11 +307,14 @@ impl Snapshot {
                     }
                     continue;
                 }
-            }
+                Some(local)
+            } else {
+                None
+            };
             for (line, l) in f.lines.iter().enumerate() {
                 if !l.role.is_text()
                     && (Row::new(self, LineId { location, line }).is_none()
-                        || (inside && !l.advance_bounds().contains(f.transform.inverse()?.apply(point))))
+                        || local.is_some_and(|p| !l.advance_bounds().contains(p)))
                 {
                     continue;
                 }
@@ -319,7 +323,19 @@ impl Snapshot {
                     let Some(visible) = bounds.translate(projected.offset).intersection(clip) else { continue };
                     bounds = visible.translate(Point::ZERO - projected.offset);
                 }
-                let d = bounds.distance_squared(point);
+                // The blank end of a short line belongs to that line.
+                // Keep physical distance for free dragging and ink-only
+                // targets, including a raised initial spanning several rows.
+                let d = if let Some(p) = local
+                    && l.role == LineRole::Body
+                {
+                    let band = l.advance_bounds();
+                    let axis =
+                        if l.line.writing.vertical() { Point::new(p.x, band.y) } else { Point::new(band.x, p.y) };
+                    band.distance_squared(axis)
+                } else {
+                    bounds.distance_squared(point)
+                };
                 if d < distance {
                     best = Some((LineId { location, line }, point));
                     distance = d

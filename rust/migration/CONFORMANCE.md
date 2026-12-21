@@ -7755,3 +7755,12 @@ query at the old coordinate. The editor uses [block and line
 selection](../../packages/postext/src/geometry/textGeometry.ts)
 followed by inline clamping. The exact object query intentionally
 leaves whitespace assigned to its owning fragment.
+
+The [after capture](results/composed/line-clicks-after.ndjson)
+matches all 1,080 editor positions. The [regression test](../crates/engine/tests/interactive/line_clicks.rs)
+also checks all 1,080 object results and 1,080 drag results
+against the native baseline. Both are unchanged. The row test
+runs in upright frame coordinates. Additional checks exercise
+rotations of −23° and 29°, the exact boundary of two adjacent
+lines, both vertical directions and a point off the text. Run
+`cargo test --manifest-path rust/Cargo.toml --locked --no-default-features -p postext-engine --test interactive`.

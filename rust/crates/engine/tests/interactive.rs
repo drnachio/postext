@@ -435,6 +435,8 @@ fn revising_a_hidden_suffix_keeps_old_insertion_points_and_matches_a_fresh_book(
 
 #[path = "interactive/boundaries.rs"]
 mod boundaries;
+#[path = "interactive/line_clicks.rs"]
+mod line_clicks;
 
 #[test]
 fn the_two_sides_of_a_mirrored_han_boundary_keep_distinct_source_positions() {
