@@ -11617,3 +11617,24 @@ served edition for the publication language.
 Median native allocator requests fell from 474 to 470 and requested
 bytes from 571,648 to 571,452. The addon and Rust p99 increased in
 this run. The measurement supports the correctness comparison only.
+
+### Edition layout before #2570
+
+[Reproduce](CONFORMANCE.md#edition-selection-and-opentype-before-2570)
+the [32 cases](results/config/edition-ink-before.json) on the M4 with
+the two static Korean faces. For the implicit one-line case, time a
+full composition of the open project after five warmups, 101 samples.
+Use the original bundle builder with a fresh measurement cache and
+the direct engine with its retained document and registered faces.
+Other host caches can stay warm. Instrumentation of HarfBuzz is removed
+during the timed loop. Exclude file access, PDF generation and checks.
+
+| Host | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|
+| WASM | .296750 | .974542 | 1.646042 |
+| Addon | .308208 | .924083 | 1.975042 |
+| Native Rust | .023083 | .027000 | .029209 |
+
+The Rust allocator records 210 requests for 682,130 bytes per sample.
+This is allocation traffic. It does not measure live memory or the
+cost of editing a retained paragraph.

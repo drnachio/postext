@@ -8250,3 +8250,61 @@ verapdf --format text --flavour ua1 "$out"/test-*/*-tagged.pdf
   require a genuine passage override, script and region casing and
   preservation of extension and private-use subtags. The earlier
   27 spacing controls also pass PDF/UA-1 in all three hosts (81 PDFs).
+
+### Edition selection and OpenType before #2570
+
+At the revision introducing this section, build the original packages
+and the native addon as in [the edition controls](#edition-metadata-before-2569).
+Use the same Noto Sans KR folder, with `POSTEXT_NATIVE_PATH` set.
+Use the repository root, an empty output folder, Python with fontTools,
+NumPy and PyMuPDF 1.27.2.3, and the locked Rust workspace.
+
+```sh
+out=$(mktemp -d)
+python3 -B rust/migration/project-cases.py > "$out/projects"
+for mode in wasm native
+do
+  export POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode"
+  node rust/migration/config/edition-ink.mjs "$fonts" "$out/test-$mode" \
+    --measure > "$out/test-$mode.jsonl" || exit 1
+  node rust/migration/project-host.mjs --languages < "$out/projects" \
+    > "$out/projects-$mode" || exit 1
+done
+(cd rust && cargo build --locked --release -p postext-engine --no-default-features \
+  --features pdf --example edition_ink --example project_probe)
+PATH="" rust/target/release/examples/edition_ink "$fonts" "$out/test-rust" \
+  --measure < "$out/test-wasm.jsonl" > "$out/test-rust.jsonl"
+PATH="" rust/target/release/examples/project_probe --languages \
+  < "$out/projects" > "$out/projects-rust"
+python3 -B rust/migration/config/verify-edition-ink.py "$out/test" "$out/projects" \
+  "$out/report.json" --capture-before
+verapdf --format text --flavour ua1 "$out"/test-*/*.pdf
+```
+
+- [Before record](results/config/edition-ink-before.json). The original
+  hosts agree on all 32 layouts and produce identical PDF bytes. The
+  driver records the actual advance requests that reach HarfBuzz.
+  Cached requests can be absent. It also shapes the first word and
+  the isolated period directly on the original font. The PDF check
+  expands the TrueType outlines and compares points and contour ends.
+  Subset glyph numbers are local to a file.
+- The regular period in `한지.` is glyph 15 (278 units) under `en-US`
+  and glyph 22503 (279) in a Korean Hangul run. On its own it is 15
+  under either language. With no explicit text language, 1.x resolves
+  `en-US` and permits character breaks. Rust uses the Korean edition,
+  keeps words together and measures 16.952 pt against 16.944 pt.
+  The suffix after that period moves by 0.008 pt in the mixed sample.
+- Across the 32 cases there are 14 different shaping languages, 12
+  different effective passage languages, ten changes of word breaking
+  policy, nine first-word glyph differences, 13 line width differences
+  and 12 pages with different outlines and pixels. The controls include
+  explicit `ko_kr`, local language declarations, Latin kerning and a
+  ligature, digits, two weights, a legacy config and a locale map.
+  All 96 PDFs pass veraPDF 1.28.0 UA-1.
+- The configuration-only check opens 602 archives and 11 project
+  folders, selecting 2,445 editions with 3,479 chapters. Served locales
+  and the Korean word break flag agree. There are 92 different layout
+  tags and 91 shaping languages after ignoring case and separators.
+  Ninety differences belong to empty designs. One chapter is affected
+  by the OpenType language discrepancy. This comparison does not render
+  the archived books.

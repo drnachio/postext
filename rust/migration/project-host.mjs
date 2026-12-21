@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(new URL('../../packages/postext-cli/package.json', import.meta.url));
 const {openBundleZip, readBundle, pickBundleMeta} = await import(pathToFileURL(require.resolve('postext/bundle')).href);
 const input = readFileSync(0,'utf8').trim().split('\n').map(line => JSON.parse(line));
-const checker = process.argv.includes('--keys') ? await import(pathToFileURL(require.resolve('postext'))) : undefined;
+const languages = process.argv.includes('--languages');
+const checker = languages || process.argv.includes('--keys') ? await import(pathToFileURL(require.resolve('postext'))) : undefined;
 if (checker && checker.activeEngineKind() !== process.env.POSTEXT_ENGINE) throw new Error('unexpected kernel');
 for (const {file, request} of input) {
   const zip = file.endsWith('.postext') ? openBundleZip(readFileSync(file)) : {
@@ -18,6 +19,15 @@ for (const {file, request} of input) {
   const start = performance.now();
   const book = await readBundle(zip.manifest, zip.readFile, {locale:request ?? undefined, onWarning:w => warnings.push(w)});
   const elapsed = performance.now() - start;
+  if (languages) {
+    const {locale, bodyText, cjk} = book.config;
+    const raw = {locale, bodyText:checker.resolveBodyTextConfig(bodyText, locale)};
+    const tag = checker.documentLanguageOf(raw);
+    const language = checker.shapingLanguageOf(raw) ?? '';
+    const keep = checker.resolveCjkConfig(cjk, tag).wordBreak === 'keep-all';
+    console.log(JSON.stringify({file, request, locale:book.locale, chapters:book.chapters.length, tag, language, keep}));
+    continue;
+  }
   if (checker) {
     const keys = checker.collectConfigWarnings(book.config).filter(w => w.kind === 'unknownConfigKey');
     const fields = keys.map(w => [w.path, w.value, w.suggestion ?? null, checker.formatWarning(w)]);

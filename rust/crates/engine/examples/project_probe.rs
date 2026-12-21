@@ -5,7 +5,7 @@ use std::io::{self, BufRead};
 use std::path::Path;
 use std::time::Instant;
 
-fn project(case: &Value, adopt: bool, keys: bool) -> Result<Value> {
+fn project(case: &Value, adopt: bool, keys: bool, languages: bool) -> Result<Value> {
     let path = Path::new(case["file"].as_str().unwrap());
     let options = OpenOptions { locale: case["request"].as_str().map(str::to_owned), ..Default::default() };
     let bytes = (path.extension().is_some_and(|e| e == "postext")).then(|| std::fs::read(path).unwrap());
@@ -26,6 +26,12 @@ fn project(case: &Value, adopt: bool, keys: bool) -> Result<Value> {
     } else {
         (book, t.elapsed().as_secs_f64() * 1000.)
     };
+    if languages {
+        let styles = book.resolved_styles()?;
+        return Ok(json!({"file":case["file"],"request":case["request"],"locale":book.locale(),
+            "chapters":book.chapter_count(),"tag":styles.locale,"language":styles.body.text.shaping_language(),
+            "keep":styles.body.cjk["wordBreak"] == "keep-all"}));
+    }
     if keys {
         let fields = book
             .unknown_config_keys()
@@ -52,10 +58,11 @@ fn project(case: &Value, adopt: bool, keys: bool) -> Result<Value> {
 
 fn main() {
     let adopt = std::env::args().skip(1).any(|s| s == "--adopt");
+    let languages = std::env::args().skip(1).any(|s| s == "--languages");
     let keys = std::env::args().skip(1).any(|s| s == "--keys");
     for line in io::stdin().lock().lines() {
         let case: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        let row = project(&case, adopt, keys)
+        let row = project(&case, adopt, keys, languages)
             .unwrap_or_else(|e| json!({"file":case["file"],"request":case["request"],"error":e.to_string()}));
         println!("{row}");
     }

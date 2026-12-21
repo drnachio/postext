@@ -4951,3 +4951,30 @@ override `lang: pt-BR` with the edition's `ko` or the declared `ko`
 edition with the `de` dictionary. The latter are syntactically valid
 and must be tested separately. The same record can prevent both
 problems while still allowing an explicitly marked passage.
+
+## 199 — Resolve layout language independently of edition selection
+
+**Decision for #2570.** The selected edition chooses chapters, localized
+resources and the fallback publication language (ADR 197). A project
+can select Korean chapters without asking for Korean line breaking.
+Follow the layout input used by `pipeline/config.ts`. An editorial
+locale takes priority over an explicit hyphenation tag or locale.
+Absent both, use the factory hyphenation locale from the checked-in
+defaults. Preserve legacy host shaping. An explicitly declared passage
+can select a different OpenType language in document mode. Normalize
+regional separators before interning shaper keys, including raw shape
+requests. Keep the requested and served edition available separately.
+
+Resolve these defaults together at the project boundary. In particular
+the resolved tag governs neutral script fallback and Korean word breaks.
+A low-level `Styles::resolve` caller supplying an explicit default text
+language can still use that language. Keep publication metadata, logical
+reading order and an explicit paragraph language independently testable.
+Avoid substituting a code point, rounding an advance or matching a
+specific font family to repair a layout difference.
+
+The original CJK line builder can measure an isolated punctuation mark
+and later paint the contextual glyph. The advance of a cell, the
+position of a glyph, the natural width of its outline and the embedded
+font's nominal advance are separate observations. Compare all of them.
+Keep the original host record when a writer and a line builder disagree.
