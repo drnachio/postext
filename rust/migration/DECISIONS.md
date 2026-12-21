@@ -3240,3 +3240,22 @@ reading order and physical clearance independent of host agreement.
 Archive both original host projections using their existing digests.
 A correction must identify each changed case and demonstrate which
 obstacle it cleared.
+
+## 135 · Resolve breaks in the local measure and source at the final cut
+
+**Accepted for #2515.** The text style that supplies the initial
+metrics can be justified even if a named paragraph or box is
+ragged. Resolve dictionary use and its ragged zone from the final
+alignment and size. Keep the publication's permission for ragged
+hyphenation, each local enable switch and the separate optimal
+ragged control. A heading uses its own alignment and break policy.
+A plain greedy line can consume a word separator in the 1.x exchange
+string, while its glyphs, selection geometry and source range still
+end at the visible word. Check emphasis and a number prefix too.
+
+An addressable empty receiver has no text to claim. Decide which
+fragment ends a story from the cut and the remaining content,
+independently of whether a next slot exists. Include trailing
+container delimiters in the enclosing frame span of the final piece.
+Keep the paragraph, word and glyph ranges unchanged. Never add a
+delimiter to a piece with unread content in a later frame.

@@ -7947,3 +7947,36 @@ the suffix. 1.x can also probe a forced cut a second time before
 applying the mask. Keep an unmasked control and the complete word
 check when eliminating redundant work. A build timing here does
 not measure local edit latency.
+
+## Local editorial styles and the end of a story before #2515
+
+The [journal](composed/journal.mjs) isolates 38 settings per
+language from the English, Spanish and German threaded magazines,
+including three distinct uses of the same words. Each 1.x host
+receives the original page resolution and an identical face mapping.
+59/114 Rust projections match and 146 field checks fail. In the
+Spanish quote, four lines replace three. Some headings have the
+correct ink yet a different final blank. The [terminal controls](composed/storyend.mjs)
+have 60 stories, 86 pages, 198 frames and 396 lines. 26/60 match.
+All 34 differences are in the frame's final manuscript position.
+Both 1.x hosts agree on each set. None have configuration warnings.
+
+Run the paired recipe using `--journal` or `--storyend` for
+`bound.mjs` and `layout.py`. Apple M4 with Node 24, release Rust,
+five warmups then 101 trials. The 1.x columns include building
+the document and the native column measures composition of an open
+document. p50/p95/p99 in ms, followed by median requests and bytes.
+
+| Journal | [1.x WASM](baseline/composed/journal-wasm.ndjson) | [1.x addon](baseline/composed/journal-native.ndjson) | [Rust](baseline/composed/journal-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| en-title | .5842/1.0598/1.2985 | .3713/1.0444/1.2464 | .0352/.0413/.0640 | 551 | 81381 |
+| es-quoted | .6046/.8423/1.1328 | .3526/.4395/.4846 | .1210/.1265/.1295 | 1089 | 180938 |
+| es-combined | .6043/.6874/.8130 | .3398/.4670/.6567 | .3870/.4466/.5065 | 2168 | 419831 |
+| de-tail | .5495/.6402/.9894 | .3039/.3426/.4064 | .3613/.4123/.4308 | 1965 | 384417 |
+
+| Story end | [1.x WASM](baseline/composed/storyend-wasm.ndjson) | [1.x addon](baseline/composed/storyend-native.ndjson) | [Rust](baseline/composed/storyend-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| single-one | .4359/1.4680/3.3316 | .5279/1.7267/2.7835 | .0418/.0490/.1012 | 664 | 136341 |
+| chain-head | .3767/1.6200/2.4983 | .3748/1.1138/1.8692 | .0373/.0394/.0534 | 571 | 124175 |
+| repeat-last | .4841/1.5414/2.2539 | .4280/.9487/1.9131 | .0654/.1848/.2259 | 935 | 182499 |
+| template-empty-next | 1.0386/3.5277/3.9898 | .8697/2.9220/3.7530 | .1264/.3440/1.0082 | 807 | 169200 |
