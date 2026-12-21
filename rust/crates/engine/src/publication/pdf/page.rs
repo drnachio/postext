@@ -412,7 +412,7 @@ impl<'a> Output<'a> {
         };
         match &span.role {
             Inline::Link(href) => url(href),
-            Inline::Mark(_) => span.attrs.get("href").and_then(|href| url(href)),
+            Inline::Mark(_) | Inline::Ruby(..) => span.attrs.get("href").and_then(|href| url(href)),
             Inline::Reference(key) => self.book.target(key).map(|p| self.destination(p)),
             Inline::Footnote(key) => self.book.note(read.id.chapter, key).map(|p| self.destination(p)),
             _ => None,

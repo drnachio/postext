@@ -179,7 +179,7 @@ impl Snapshot {
         for (chapter, c) in self.chapters.iter().enumerate() {
             for (index, b) in c.parsed.blocks().enumerate() {
                 cancel.check()?;
-                if !b.text.spans.iter().any(|s| matches!(s.role, Inline::Link(_) | Inline::Reference(_))) {
+                if !b.text.spans.iter().any(|s| s.hyperlink().is_some() || matches!(s.role, Inline::Reference(_))) {
                     continue;
                 }
                 let id = BlockId { chapter, index };
@@ -187,8 +187,8 @@ impl Snapshot {
                 for (span, text) in b.text.runs() {
                     let prefix = &b.text.value[..byte];
                     byte += text.len();
-                    let (key, label) = match &span.role {
-                        Inline::Link(href) if href.starts_with('#') => {
+                    let (key, label) = match (span.hyperlink(), &span.role) {
+                        (Some(href), _) if href.starts_with('#') => {
                             let key = &href[1..];
                             let key = if key.contains('%') {
                                 crate::project::decode_url(key, true).map_or(Cow::Borrowed(key), Cow::Owned)
@@ -197,7 +197,7 @@ impl Snapshot {
                             };
                             (key, last_label(text))
                         }
-                        Inline::Reference(key) => {
+                        (_, Inline::Reference(key)) => {
                             let label = if let Some(s) = span.attrs.get("text") {
                                 last_label(s)
                             } else if span.attrs.get("style").is_some_and(|s| s == "number") {
@@ -214,7 +214,7 @@ impl Snapshot {
                     let Some(kind) = vocabulary.check(target, word, number) else { continue };
                     let Some(units) = b.text.original_range(span.range.clone()) else { continue };
                     let Some(mut source) = self.source_units(id, units) else { continue };
-                    if matches!(span.role, Inline::Link(_)) {
+                    if span.hyperlink().is_some() {
                         source = self.link_extent(source);
                     }
                     out.push(ReferenceIssue {

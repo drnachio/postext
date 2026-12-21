@@ -140,6 +140,19 @@ pub struct Span {
     pub replacement: Option<Range<usize>>,
 }
 
+impl Span {
+    /// Hyperlink on ordinary text or an annotated base. The returned
+    /// value is authored data. A consumer must resolve internal targets
+    /// and validate external destinations before activating them.
+    pub fn hyperlink(&self) -> Option<&str> {
+        match &self.role {
+            Inline::Link(url) => Some(url),
+            Inline::Ruby(..) => self.attrs.get("href").map(String::as_str),
+            _ => None,
+        }
+    }
+}
+
 /// A piecewise linear map. Only a jump away from the previous source
 /// position needs a new record. Ordinary paragraphs need no records.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

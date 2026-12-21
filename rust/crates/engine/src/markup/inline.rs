@@ -5,7 +5,6 @@ use postext_parse::arena::OPT_PLUS_UNDERLINE;
 use postext_parse::edges::{is_ruby_base_char, trim_line};
 use postext_parse::utf16::utf16_len;
 use std::ops::Range;
-use unicode_segmentation::UnicodeSegmentation;
 
 fn units(s: &str) -> usize {
     utf16_len(s.as_bytes()) as usize
@@ -521,16 +520,9 @@ impl Reader<'_, '_> {
         if base.is_empty() || !base.chars().all(is_ruby_base_char) || rt.trim().is_empty() || rt.contains('{') {
             return None;
         }
-        let parts: Vec<_> = rt.split('|').collect();
-        if parts.len() == base.graphemes(true).count() {
-            let mut start = at + 1;
-            for (s, r) in base.graphemes(true).zip(parts) {
-                self.out.push(s, start, &f.marks, Inline::Ruby(r.into(), false), &f.attrs, None);
-                start += units(s);
-            }
-        } else {
-            self.out.push(base, at + 1, &f.marks, Inline::Ruby(rt.into(), true), &f.attrs, None);
-        }
+        let start = self.out.reading_start();
+        self.out.push(base, at + 1, &f.marks, Inline::Ruby("".into(), true), &f.attrs, None);
+        self.out.reading(start, rt, &f.attrs, &f.role);
         Some(end + 1)
     }
 
@@ -624,7 +616,19 @@ impl Reader<'_, '_> {
                 inner.attrs = props;
                 match name {
                     "underline" => inner.marks.underline = true,
-                    "ruby" => inner.role = Inline::Ruby(inner.attrs.get("rt")?.as_str().into(), true),
+                    "ruby" => {
+                        let rt = inner.attrs.get("rt")?;
+                        let start = self.out.reading_start();
+                        // Prevent the base from merging with preceding text.
+                        let base = Format {
+                            marks: f.marks.clone(),
+                            role: Inline::Ruby("".into(), true),
+                            attrs: Attributes::new(),
+                        };
+                        self.scan(body, inner_at, &base, depth + 1);
+                        self.out.reading(start, rt, &inner.attrs, &f.role);
+                        return Some(n);
+                    }
                     "ref" | "anchor" | "index" | "swatch" | "icon" => return None,
                     _ => inner.role = Inline::Mark(name.into()),
                 }

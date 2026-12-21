@@ -139,8 +139,8 @@ impl Writer<'_> {
                     span.replacement.clone().or_else(|| text.original_range(span.range.clone())).unwrap_or_default();
                 base + r.start..base + r.end
             };
-            let mut style = "";
-            let mut href = None;
+            let mut href = span.hyperlink();
+            let mut style = if href.is_some() { "Hyperlink" } else { "" };
             let mut atom = None;
             let mut page = None;
             let mut label;
@@ -149,10 +149,6 @@ impl Writer<'_> {
             let anchor;
             match &span.role {
                 Inline::Code => style = "PostextCodeChar",
-                Inline::Link(dest) => {
-                    style = "Hyperlink";
-                    href = Some(dest.as_ref());
-                }
                 Inline::Reference(key) => {
                     label = s.source.outline.reference_text(key, &span.attrs, |_| None).unwrap_or_else(|| {
                         self.warnings.push(

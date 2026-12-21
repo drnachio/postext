@@ -17,7 +17,7 @@ pub(super) fn joined(one: &Span, two: &Span) -> bool {
 
 pub(super) fn target(text: &Text, first: usize, end: usize) -> Option<NonZeroU32> {
     let spans = text.spans.get(first..)?;
-    let delta = spans.iter().take_while(|s| s.range.start < end).position(|s| matches!(s.role, Inline::Link(_)))?;
+    let delta = spans.iter().take_while(|s| s.range.start < end).position(|s| s.hyperlink().is_some())?;
     NonZeroU32::new((first + delta) as u32 + 1)
 }
 
@@ -30,7 +30,7 @@ pub(super) fn resolve(runs: &mut [GlyphRun], text: &Text) {
             continue;
         }
         if let (Some(a), Some(b)) = (previous, run.link_span)
-            && text.spans[(a.get() - 1) as usize].role == text.spans[(b.get() - 1) as usize].role
+            && text.spans[(a.get() - 1) as usize].hyperlink() == text.spans[(b.get() - 1) as usize].hyperlink()
         {
             run.link_span = previous;
         }

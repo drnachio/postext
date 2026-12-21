@@ -177,3 +177,69 @@ fn pipe_weights_ignore_destinations_but_preserve_the_labels_and_links() {
     assert_eq!(m["columnWidths"], json!([9., 10.]));
     assert_eq!(m["rows"][2][1]["content"], "[Work](https://example.org/hours)");
 }
+
+#[test]
+fn paired_readings_follow_base_graphemes_and_preserve_sources() {
+    for raw in [
+        "{先生|せん|せい}",
+        "{先生|せん せい}",
+        ":ruby[先生]{rt=\"せん せい\" mode=jukugo}",
+        ":ruby[先生]{rt=\"せん|せい\" mode=mono}",
+        ":ruby[**先**生]{rt=\"せん せい\"}",
+        ":ruby[A\u{301}𠀀]{rt=\"せん|せい\"}",
+    ] {
+        let p = Document::markdown(raw.to_owned()).parse(0).unwrap();
+        let text = &p.block(0).unwrap().text;
+        let mut spans = text.runs();
+        for (i, (rt, base)) in ["せん", "せい"]
+            .into_iter()
+            .zip(if raw.contains('𠀀') { ["A\u{301}", "𠀀"] } else { ["先", "生"] })
+            .enumerate()
+        {
+            let (s, actual) = spans.next().unwrap();
+            assert_eq!(actual, base, "{raw}");
+            assert_eq!(s.role, Inline::Ruby(rt.into(), false), "{raw}");
+            assert_eq!(raw.contains("**") && i == 0, s.marks.bold);
+            let at = raw[..raw.find(base).unwrap()].encode_utf16().count();
+            assert_eq!(text.original_range(s.range.clone()).unwrap(), at..at + base.encode_utf16().count(), "{raw}");
+        }
+        assert!(spans.next().is_none());
+    }
+}
+
+#[test]
+fn group_readings_collapse_separators_once_and_keep_explicit_properties() {
+    for raw in
+        [":ruby[先生]{rt=\"せん|せい\" group pos=under}", ":ruby[**先**生]{rt=\"せん   せい\" mode=group pos=under}"]
+    {
+        let p = Document::markdown(raw.to_owned()).parse(0).unwrap();
+        let text = &p.block(0).unwrap().text;
+        let mut spans = text.runs();
+        let (s, b) = spans.next().unwrap();
+        assert_eq!(b, "先生");
+        assert_eq!(s.role, Inline::Ruby("せん せい".into(), true));
+        assert_eq!(s.attrs["pos"], "under");
+        assert!(spans.next().is_none());
+        for (i, ch) in b.chars().enumerate() {
+            assert_eq!(text.original(i), Some(raw[..raw.find(ch).unwrap()].encode_utf16().count()));
+        }
+    }
+}
+
+#[test]
+fn annotated_links_keep_the_same_destination_across_cells() {
+    for raw in [
+        "[{先生|せん|せい}](https://example.org/1)",
+        "[:ruby[先生]{rt=\"せん せい\"}](https://example.org/1)",
+        ":ruby[[先生](https://example.org/1)]{rt=\"せん せい\"}",
+    ] {
+        let p = Document::markdown(raw.to_owned()).parse(0).unwrap();
+        let text = &p.block(0).unwrap().text;
+        assert_eq!(&*text.value, "先生", "{raw}");
+        assert_eq!(text.spans.len(), 2, "{raw}");
+        for s in &*text.spans {
+            assert!(matches!(s.role, Inline::Ruby(_, false)), "{raw}");
+            assert_eq!(s.hyperlink(), Some("https://example.org/1"), "{raw}");
+        }
+    }
+}

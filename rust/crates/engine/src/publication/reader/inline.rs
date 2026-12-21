@@ -64,7 +64,7 @@ impl Reader<'_> {
             }
             Inline::Link(url) if external(url) => Some(url.to_string()),
             Inline::Reference(key) => self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p)),
-            Inline::Mark(_) => span.attrs.get("href").and_then(|url| {
+            Inline::Mark(_) | Inline::Ruby(..) => span.attrs.get("href").and_then(|url| {
                 if url.starts_with('#') {
                     self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
                 } else {

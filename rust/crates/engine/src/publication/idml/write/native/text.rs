@@ -192,16 +192,14 @@ impl Projection<'_> {
         };
         let span = |i: u32| source?.spans.get(i as usize);
         if let Some(s) = r.hyperlink_span().and_then(span) {
-            match &s.role {
-                crate::Inline::Link(link) => {
-                    if let Some(id) = link.strip_prefix('#') {
-                        out.page_link = self.target(id);
-                    } else {
-                        out.href = Some(link.to_string())
-                    }
+            if let Some(link) = s.hyperlink() {
+                if let Some(id) = link.strip_prefix('#') {
+                    out.page_link = self.target(id);
+                } else {
+                    out.href = Some(link.to_string())
                 }
-                crate::Inline::Reference(id) => out.page_link = self.target(id),
-                _ => {}
+            } else if let crate::Inline::Reference(id) = &s.role {
+                out.page_link = self.target(id);
             }
         }
         if let Some(s) = r.span.and_then(span) {

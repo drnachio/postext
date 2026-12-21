@@ -208,7 +208,7 @@ impl Writer<'_> {
         let mut run = String::new();
         for (i, (span, raw)) in input.runs().enumerate() {
             self.guard(out.len() + run.len())?;
-            let next = if let Inline::Link(dest) = &span.role { dest.as_ref() } else { "" };
+            let next = span.hyperlink().unwrap_or("");
             if next != href {
                 out += &self.link(href, std::mem::take(&mut run));
                 href = next;
