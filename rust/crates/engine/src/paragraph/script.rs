@@ -3,8 +3,8 @@
 use super::{Context, ink::Piece};
 use crate::Typesetter;
 use postext_measure::rich::tokenize::{
-    SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, is_breaking_space_u16, is_letterless_u16,
-    measure_script_text_width, needs_bidi_u16, resolve_script_context,
+    SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver, is_breaking_space_u16, is_letterless_u16,
+    measure_script_text_width, needs_bidi_u16,
 };
 use postext_measure::{FaceSlot, FontSpec};
 
@@ -111,7 +111,7 @@ pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
     result
 }
 
-pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece) {
+pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece, contexts: &mut ScriptResolver<'_>) {
     if !ctx.style.script_context
         || ctx.style.writing.vertical()
         || piece.space
@@ -122,11 +122,5 @@ pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Pie
     {
         return;
     }
-    piece.context_script = tag(resolve_script_context(
-        &ctx.input.units,
-        piece.units.start,
-        piece.units.end,
-        piece.level & 1 != 0,
-        fallback(ctx),
-    ));
+    piece.context_script = tag(contexts.resolve(piece.units.start, piece.units.end, piece.level & 1 != 0));
 }

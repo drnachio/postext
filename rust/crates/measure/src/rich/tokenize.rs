@@ -249,7 +249,7 @@ fn is_letter_bmp(c: u16) -> bool {
 }
 
 mod context;
-pub use context::{is_letterless_u16, resolve_script_context};
+pub use context::{ScriptResolver, is_letterless_u16, resolve_script_context};
 
 /// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
 pub fn measure_script_text_width(
@@ -453,6 +453,7 @@ pub(super) fn tokenize_prepared(
     sc: &mut TokenizeScratch,
     layout: Option<super::NativeLayout<'_>>,
 ) -> bool {
+    let mut contexts = ScriptResolver::new(text, cfg.fallback_script);
     let native = layout.map(|l| l.paragraph);
     let mut boxes = super::Boxes(layout.map_or(&[][..], |l| l.inline));
     let supplied = native.map(|n| n.breaks);
@@ -645,7 +646,7 @@ pub(super) fn tokenize_prepared(
                         has_piece_script = true;
                     }
                 } else {
-                    word_sc = resolve_script_context(text, p_start, p_end, rtl, cfg.fallback_script);
+                    word_sc = contexts.resolve(p_start, p_end, rtl);
                     word_rtl = rtl;
                 }
             }

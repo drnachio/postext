@@ -10919,3 +10919,71 @@ Each numeric variant with 2,048 words produces 129 lines and
 requests 2,567,342 bytes in 5,535 requests. The extra cost is
 the repeated scan to a distant letter. These times measure a
 complete paragraph, including shaping and breaking.
+
+### Reusing the nearest eligible script (#2558)
+
+Use 6e8b9493e for the earlier binary and both earlier hosts. Save
+the resulting files outside the checkout. Repeat on this revision
+with `after` in place of `before`. Use an addon and a built
+`postext` distribution from the same revision. Run from the
+repository root with the pinned Naskh file in the named face cache.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked --no-default-features -p postext-engine --example arabic_lines
+cp rust/target/release/examples/arabic_lines "$dir/before"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_NATIVE_PATH="$addon" POSTEXT_ENGINE="$host" \
+    node rust/migration/composed/arabic-lines.mjs "$cache" --punctuation > "$dir/before-$host"
+done
+```
+
+Run the pair on the same host. The last command also works on the
+[recorded samples](results/composed/arabic/neutral-sweep.ndjson).
+
+```sh
+python3 -B rust/migration/composed/neutral-series.py "$dir/results" \
+  --cache "$cache" --before "$dir/before" --after "$dir/after" \
+  --hosts "$dir/before-wasm" "$dir/before-native" "$dir/after-wasm" "$dir/after-native"
+python3 -B rust/migration/composed/neutral-series.py "$dir/results"
+```
+
+On the same M4 each native binary runs three times with five
+warmups and 101 measured calls per case. The order is old, new,
+new, old, old, new. The table pools all 303 observations. Hosts
+use a separate single run of 101 calls per revision. Native times
+measure `Composer::plain` in a warm composer. 1.x times measure
+`buildDocument` for a single sheet, with its own caches. None
+of the timed intervals includes the observation or comparison.
+
+| Native composition, ms p50/p95/p99 | 6e8b9493e | With reuse |
+|---|---|---|
+| Prefix, 128 | .08300/.09846/.10225 | .04717/.04946/.05212 |
+| Prefix, 512 | .75392/.85746/.89287 | .18425/.19192/.19725 |
+| Prefix, 2,048 | 10.41175/11.63046/12.19229 | .73154/.75742/.76475 |
+| Suffix, 128 | .10846/.11950/.12362 | .04675/.04863/.05050 |
+| Suffix, 512 | 1.06971/1.27021/1.32517 | .18354/.19083/.19533 |
+| Suffix, 2,048 | 14.37725/16.02650/16.57908 | .72546/.75338/.76100 |
+| Context off, 2,048 | .68092/.69908/.70629 | .69188/.71388/.71796 |
+| Ordinary, 2,048 | .78833/.80363/.81371 | .79917/.83958/.89942 |
+
+| 1.x build, 2,048 words, ms p50/p95/p99 | 6e8b9493e | With reuse |
+|---|---|---|
+| WASM, prefix | 20.81713/23.58908/24.43829 | .67021/.81121/1.01871 |
+| WASM, suffix | 38.03363/43.82658/49.61629 | .62825/.73154/.87387 |
+| Addon, prefix | 11.22408/12.28850/14.95267 | .60025/.65304/.78275 |
+| Addon, suffix | 15.81029/16.72338/17.50354 | .49329/.53483/.65046 |
+| WASM, ordinary | .54167/.58796/.68825 | .54346/.59242/5.51292 |
+| Addon, ordinary | .46829/.51200/.78667 | .48375/.56100/.80604 |
+
+Both 2,048-number variants retain 5,535 requests and 2,567,342
+requested bytes at p50. Across the fourfold increase from 512 to
+2,048, the new native medians grow about fourfold. The native
+controls for ordinary words and disabled context cost about 1–2%
+more at p50. The 1.x WASM ordinary case has a slower p99 in this
+run. The [atlas repeat](results/composed/arabic/contexts-reuse.json)
+takes .33933/.35350/.36542 ms to compose with Naskh in native Rust,
+.02121/.02312/.02671 ms for the edit. The new WASM artifact is
+1,365,847 bytes, 565,860 deflated (+254 and +184). The local
+arm64 addon with session IDML grew from 12,331,984 to 12,348,832
+bytes.

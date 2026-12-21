@@ -34,40 +34,171 @@ pub(super) fn contains_neutral(text: &[u16]) -> bool {
     char::decode_utf16(text.iter().copied()).any(|ch| ch.is_ok_and(|c| script(c) == SC_NONE))
 }
 
-/// Resolve the script of an already verified letterless piece inside
-/// its containing paragraph or isolate. Odd levels only consult
-/// strong RTL letters. An unsupported neighbour suppresses fallback.
+/// A lookup for neutral pieces of one paragraph or isolate. The last
+/// gap between strong letters is retained for each bidi parity. Request
+/// the pieces in source order for a linear scan with constant space.
+pub struct ScriptResolver<'a> {
+    paragraph: &'a [u16],
+    fallback: u8,
+    gaps: [Gap; 2],
+}
+
+#[derive(Default, Clone, Copy)]
+struct Gap {
+    start: usize,
+    end: usize,
+    script: u8,
+}
+
+impl<'a> ScriptResolver<'a> {
+    /// Share the input and keep the fallback fixed for its lifetime.
+    pub fn new(paragraph: &'a [u16], fallback: u8) -> Self {
+        Self { paragraph, fallback, gaps: [Gap::default(); 2] }
+    }
+
+    /// Resolve a verified letterless piece at UTF-16 scalar boundaries.
+    /// Odd levels consider only strong RTL letters. A letter of an
+    /// unsupported script stops the search without selecting a context.
+    pub fn resolve(&mut self, start: usize, end: usize, odd: bool) -> u8 {
+        if start >= end
+            || end > self.paragraph.len()
+            || (0xdc00..=0xdfff).contains(&self.paragraph[start])
+            || (0xd800..=0xdbff).contains(&self.paragraph[end - 1])
+        {
+            return SC_NONE;
+        }
+        let gap = &mut self.gaps[usize::from(odd)];
+        if start >= gap.start && end <= gap.end {
+            return gap.script;
+        }
+        let relevant = |c: char| {
+            if odd && !matches!(class_code(u32::from(c)), R | AL) {
+                return None;
+            }
+            let sc = script(c);
+            (sc != SC_NONE).then_some(sc)
+        };
+        let mut left = start;
+        let mut right = end;
+        let mut found = None;
+        while left > 0 {
+            let mut at = left - 1;
+            if (0xdc00..=0xdfff).contains(&self.paragraph[at]) {
+                if at == 0 || !(0xd800..=0xdbff).contains(&self.paragraph[at - 1]) {
+                    return SC_NONE;
+                }
+                at -= 1;
+            }
+            let Some(Ok(c)) = char::decode_utf16(self.paragraph[at..left].iter().copied()).next() else {
+                return SC_NONE;
+            };
+            found = relevant(c);
+            if found.is_some() {
+                break;
+            }
+            left = at;
+        }
+        // A preceding letter wins throughout this gap. When it is
+        // absent, every word in the gap sees the same following letter.
+        for scalar in char::decode_utf16(self.paragraph[end..].iter().copied()) {
+            let Ok(c) = scalar else {
+                found = found.or(Some(OTHER));
+                break;
+            };
+            if let Some(s) = relevant(c) {
+                found = found.or(Some(s));
+                break;
+            }
+            right += c.len_utf16();
+        }
+        let selected = found.unwrap_or(self.fallback);
+        let script =
+            if selected == OTHER || (odd && !matches!(selected, SC_ARAB | SC_HEBR)) { SC_NONE } else { selected };
+        *gap = Gap { start: left, end: right, script };
+        script
+    }
+}
+
+/// One-off lookup for a letterless piece in its surrounding text.
+/// Use [ScriptResolver] when visiting more than one piece.
 pub fn resolve_script_context(paragraph: &[u16], start: usize, end: usize, odd: bool, fallback: u8) -> u8 {
-    if start >= end || end > paragraph.len() {
-        return SC_NONE;
+    ScriptResolver::new(paragraph, fallback).resolve(start, end, odd)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ops::Range;
+
+    // Independent scalar scan. Include scripts outside the supported
+    // set and vary the query order to exercise reuse across both sides.
+    fn expected(text: &str, word: Range<usize>, odd: bool, fallback: u8) -> u8 {
+        let eligible = |&c: &char| !odd || matches!(class_code(u32::from(c)), R | AL);
+        let neighbours = text[..word.start].chars().rev().chain(text[word.end..].chars());
+        let near = neighbours.filter(eligible).map(script).find(|s| *s != SC_NONE).unwrap_or(fallback);
+        if near == OTHER || (odd && !matches!(near, SC_ARAB | SC_HEBR)) { SC_NONE } else { near }
     }
-    let relevant = |c: char| {
-        if odd && !matches!(class_code(u32::from(c)), R | AL) {
-            return None;
-        }
-        let sc = script(c);
-        (sc != SC_NONE).then_some(sc)
-    };
-    let allowed = |s| {
-        if s == OTHER || (odd && !matches!(s, SC_ARAB | SC_HEBR)) { SC_NONE } else { s }
-    };
-    let mut at = start;
-    while at > 0 {
-        let end = at;
-        at -= 1;
-        if (0xdc00..=0xdfff).contains(&paragraph[at]) && at > 0 {
-            at -= 1;
-        }
-        let Some(Ok(c)) = char::decode_utf16(paragraph[at..end].iter().copied()).next() else { return SC_NONE };
-        if let Some(s) = relevant(c) {
-            return allowed(s);
+
+    #[test]
+    fn reusing_a_gap_preserves_the_nearest_eligible_script_in_any_order() {
+        let words = ["", "Latin", "नदी", "𐐀", "𞸀", "ζ", "א", "ع", "ܟ", "ק", "б", "🔖", "–", "ـ"];
+        for i in 0..words.len() {
+            let mut text = String::new();
+            for w in words.iter().cycle().skip(i).take(words.len()) {
+                text.push_str(" 4 . 7 ");
+                text.push_str(w);
+            }
+            text.push_str(" 4 . 7");
+            let units = text.encode_utf16().collect::<Vec<_>>();
+            let positions = text
+                .match_indices(['4', '.', '7'])
+                .map(|(i, _)| (i, text[..i].encode_utf16().count()))
+                .collect::<Vec<_>>();
+            for fallback in [SC_NONE, SC_LATN, SC_HEBR] {
+                let mut resolver = ScriptResolver::new(&units, fallback);
+                for &(byte, at) in positions.iter().chain(positions.iter().rev()).chain(positions.iter().step_by(5)) {
+                    for odd in [false, true] {
+                        assert_eq!(
+                            resolver.resolve(at, at + 1, odd),
+                            expected(&text, byte..byte + 1, odd, fallback),
+                            "{text:?} {byte} {odd}"
+                        );
+                    }
+                }
+            }
         }
     }
-    for c in char::decode_utf16(paragraph[end..].iter().copied()) {
-        let Ok(c) = c else { return SC_NONE };
-        if let Some(s) = relevant(c) {
-            return allowed(s);
+
+    #[test]
+    fn incomplete_surrogates_stop_a_search_and_malformed_ranges_are_rejected() {
+        let raw = [0xd800, 0x20, 0x34, 0x20, 0xdc00];
+        let mut r = ScriptResolver::new(&raw, SC_LATN);
+        for (start, end) in [(2, 3), (3, 3), (4, 1), (4, usize::MAX), (usize::MAX, 0)] {
+            assert_eq!(r.resolve(start, end, false), SC_NONE);
         }
+        let units = "A 🔖 7".encode_utf16().collect::<Vec<_>>();
+        let mut r = ScriptResolver::new(&units, SC_GREK);
+        assert_eq!(r.resolve(5, 6, false), SC_LATN);
+        assert_eq!(r.resolve(2, 3, false), SC_NONE);
+        assert_eq!(r.resolve(3, 4, false), SC_NONE);
+        assert_eq!(r.resolve(2, 4, false), SC_LATN);
+        let raw = [0x41, 0xdc00, 0x34];
+        assert_eq!(resolve_script_context(&raw, 2, 3, false, SC_LATN), SC_NONE);
+        let raw = [0x41, 0x20, 0x34, 0x20, 0xdc00];
+        let mut r = ScriptResolver::new(&raw, SC_NONE);
+        assert_eq!(r.resolve(2, 3, false), SC_LATN);
+        assert_eq!(r.resolve(2, 3, true), SC_NONE);
     }
-    allowed(fallback)
+
+    #[test]
+    fn a_single_query_covers_the_entire_gap_but_stops_before_the_next_script() {
+        let raw = "A 1 2 3 4 5 6 7 8 9 0 ב 4".encode_utf16().collect::<Vec<_>>();
+        let mut r = ScriptResolver::new(&raw, SC_NONE);
+        assert_eq!(r.resolve(4, 5, false), SC_LATN);
+        assert_eq!(r.resolve(4, 5, true), SC_HEBR);
+        assert_eq!((r.gaps[0].start, r.gaps[0].end), (1, 22));
+        assert_eq!((r.gaps[1].start, r.gaps[1].end), (0, 22));
+        assert_eq!(r.resolve(24, 25, false), SC_HEBR);
+        assert_eq!(r.resolve(2, 3, false), SC_LATN);
+    }
 }

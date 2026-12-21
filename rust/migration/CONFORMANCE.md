@@ -7232,3 +7232,21 @@ of an all-LTR line or a Han line. The legacy segment can omit the
 level there. Three mixed Han and number cases still differ on
 geometry, one on the mapping of a physical hit. Keep these records
 and determine the cause independently.
+
+### Reuse within a script interval (#2558)
+
+The [series checker](composed/neutral-series.py) checks 813
+line ranges and advances and 5,376 Latin script assignments by
+count in 12 paragraphs. It pins the reference geometry independently
+of timings. The Rust executable compares every line and its glyphs
+on each iteration. A second check in the shared measurer resolves
+the same UTF-16 pieces in both directions and out of order against
+an independent scalar scan. Boundaries include split surrogate
+pairs, malformed inputs and unexpected strong scripts. The
+resolver never shares state between paragraphs or parities.
+
+The 336 contextual and 192 neighbour outputs are byte-identical
+to the earlier native outputs. The two rebuilt hosts reproduce
+both pins. All 2,885 projections across the 49 other layout
+sets also remain byte-identical. The 12 open neighbour differences
+above remain visible. See the [paired runs](BENCHMARKS.md#reusing-the-nearest-eligible-script-2558).

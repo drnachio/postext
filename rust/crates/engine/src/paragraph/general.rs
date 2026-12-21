@@ -102,8 +102,9 @@ pub(super) fn units(
         a = b;
     }
     super::number::group_words(&mut result, ctx);
+    let mut contexts = postext_measure::rich::tokenize::ScriptResolver::new(&input.units, super::script::fallback(ctx));
     for u in &mut result {
-        super::script::assign(worker, ctx, &mut u.piece);
+        super::script::assign(worker, ctx, &mut u.piece, &mut contexts);
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
     }
