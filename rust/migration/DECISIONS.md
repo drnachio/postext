@@ -4645,3 +4645,30 @@ has its own Latin-1 pair boundaries. Check the original raw
 run output as well as the segment projection. Preserve these
 differences in the Rust layer so no host has to infer the
 policy from glyph IDs.
+
+## 188 · Apply the ragged zone to dictionary syllables (#2562)
+
+An unmarked joint in a word, a soft hyphen supplied by the
+author and a dictionary syllable can have different eligibility
+at the same position. Keep these distinctions through line
+selection, including after splitting off a prefix. A line with
+a printed hyphen need not count toward the dictionary run limit.
+
+Follow the [1.x defaults](../../packages/postext/src/defaults/text/bodyText/defaults.ts)
+and [greedy selector](../../packages/postext/src/measure/rich/measure.ts).
+On a ragged line with dictionary hyphenation enabled, compare
+the remaining measure before adding the word, excluding trailing
+space, to the resolved zone. Offer normal dictionary breaks
+strictly above that threshold and only after fewer than two
+successive dictionary endings. Keep zero distinct from the
+default of three ems. The author, free joints and hard hyphens
+remain eligible. Preserve the separate escape for an overlong
+word on an empty line to guarantee progress. In the optimal
+path preserve the [penalty attributes](../../packages/postext/src/knuthPlass/richAdapter.ts)
+and leave line choice to the existing search. The ragged
+threshold has no effect on a justified paragraph.
+
+Inputs, modes and baselines are in
+[conformance](CONFORMANCE.md#ragged-hyphenation-zones-2562).
+Any new default must also pass the existing composition,
+retained edit and publication controls.

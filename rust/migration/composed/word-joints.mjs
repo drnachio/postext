@@ -67,3 +67,31 @@ export function slashes(add,body,dictionary,ragged){
     }
   }
 }
+
+// Ragged dictionary decisions, authored points and the zone between words.
+export function zones(add,body,pt){
+  const words={
+    simple:'editorial production',formatted:'**editorial production**',
+    long:'internationalization reproducibility characterization publication',
+    repeated:'**typography typography typography typography typography**',
+    author:'**edi\u00adtorial publication**',zero:'**edi\u200btorial publication**',
+    dash:'**letter-press type**',slash:'**entrada/salida**',
+  };
+  for(const [name,value] of Object.entries(words))for(const [kind,zone] of [
+    ['default',undefined],['zero',pt(0)],['length',pt(12)],['em',{value:3,unit:'em'}],['large',pt(80)],
+  ]){
+    for(const [method,style] of [
+      ['greedy',{optimalLineBreaking:false}],
+      ['optimal',{optimalLineBreaking:true,optimalRagged:true}],
+      ['justify',{textAlign:'justify',optimalLineBreaking:true}],
+    ]){
+      for(const width of [40,60,96,118]){
+        const timed=kind==='default'&&width===60&&['simple','repeated'].includes(name);
+        const config={bodyText:{...body,...style,hyphenation:{enabled:true,locale:'en-us',ragged:true,...(zone?{zone}:{})}}};
+        const key=[name,kind,method,width].join('-');
+        add(key,'echo '+value+' end.',{width,measure:timed,config});
+        if(width===60&&method==='greedy')add('frame-'+key,'echo '+value+' end.',{width,frame:true,config});
+      }
+    }
+  }
+}

@@ -30,6 +30,7 @@ PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 DIVISIONS = "257fb289469f597a290d5fa9fe72d3d471564ed641b0b7e889745c7e87b7c387"
 EDGES = "fd6249a86f7c90f65a0d7ce2082b38b813f407277921b1c110b932eec8fa7068"
 HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
+ZONES = "681ad6381f673937f48cdc538d8ae221d77044ed2d37418d1ab5c140c25e1364"
 RAGGED_DICTIONARY = "0641907307c7efa81aa3b7ae3f8b362152de3b21ae29b83683605cd20bf302f9"
 DICTIONARY = "77016046320aabc50b31c62e3c5449f52e1a7e44bfcf0021bd5d51fc14a65f9c"
 SLASHES = "52b1ba6f1cfa1d492b38dacb7ceabe8a3e97e183e8a648663ef2da6f022a8647"
@@ -166,6 +167,8 @@ def records(path, args, verify=False):
                 prior = runpy.run_path(str(Path(__file__).with_name("detached-geometry.py")))["prior_edge_hits"]
                 body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
+        elif args.zones:
+            check(hashlib.sha256(body).hexdigest() == ZONES, path)
         elif args.slashes:
             pin = RAGGED_DICTIONARY if args.ragged_dictionary else DICTIONARY if args.dictionary else SLASHES
             check(hashlib.sha256(body).hexdigest() == pin, path)
@@ -183,7 +186,9 @@ def records(path, args, verify=False):
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
-    check(len(result) == len(rows) == (352 if args.dictionary or args.ragged_dictionary else 572 if args.slashes else 369 if args.joints else expected), path)
+    if args.joints:
+        expected = 520 if args.zones else 352 if args.dictionary or args.ragged_dictionary else 572 if args.slashes else 369
+    check(len(result) == len(rows) == expected, path)
     return result
 
 
@@ -200,6 +205,7 @@ def main():
     dictionaries = parser.add_mutually_exclusive_group()
     dictionaries.add_argument("--dictionary", action="store_true", help="request English hyphenation with ragged defaults")
     dictionaries.add_argument("--ragged-dictionary", action="store_true", help="enable hyphenation for ragged lines")
+    parser.add_argument("--zones", action="store_true", help="ragged dictionary and authored breaks (#2562)")
     parser.add_argument("--slashes", action="store_true", help="ordinary and emergency slash breaks (#2561)")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
@@ -241,6 +247,8 @@ def main():
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
         parser.error("--corrected-hanging requires --hanging or --joints")
+    if args.zones and (not args.joints or args.corrected_hanging or args.corrected_spaces or args.slashes):
+        parser.error("--zones requires --joints with the original measurements")
     if (args.dictionary or args.ragged_dictionary) and not args.slashes:
         parser.error("dictionary controls require --slashes")
     if args.slashes and (not args.joints or args.corrected_hanging or args.corrected_spaces):
@@ -279,7 +287,9 @@ def main():
         expected = Counter(words=1367, ranges=1367, boxes=1367, paint=1633, spacing=1367)
     if args.numbers:
         expected = Counter(words=698, ranges=698, ink=698, numbers=60, fields=72, warnings=82)
-    if args.ragged_dictionary:
+    if args.zones:
+        expected = Counter(words=2086, ranges=2086, boxes=2086, paint=6140, spacing=2086, links=0)
+    elif args.ragged_dictionary:
         expected = Counter(words=984, ranges=984, boxes=984, paint=1586, spacing=984, links=0)
     elif args.dictionary:
         expected = Counter(words=977, ranges=977, boxes=977, paint=1565, spacing=977, links=0)

@@ -11109,3 +11109,16 @@ exclude collecting the comparison fields.
 | 2020/2021 | .15421 | .15613 | .30671/.33967/.35413 | .01092/.01383/.01787 | 197 and 17,486 |
 | entrada/salida | .09683 | .08767 | .30842/.32333/.34429 | .01242/.01300/.01696 | 234 and 20,012 |
 | entrada/salida, ragged hyphenation | .07746 | .08925 | .32600/.33637/.35913 | .01150/.01213/.01354 | 175 and 15,689 |
+
+### Ragged zone baseline (#2562)
+
+[Procedure](CONFORMANCE.md#ragged-hyphenation-zones-2562) and
+[all differences and timings](results/composed/ragged-zones-before.json).
+Use the same hardware, release build, five warmups, 101 samples
+and definitions as the slash baseline, with a 60 pt measure.
+Values in ms give 1.x document medians and native p50/p95/p99.
+
+| Greedy case | WASM | Node addon | Native composition | Native edit | Edit requests and bytes |
+|---|---|---|---|---|---|
+| Simple | .24642 | .22554 | .27750/.52996/1.43450 | .01254/.03517/.06975 | 183 and 17,953 |
+| Repeated | .15108 | .15058 | .33208/.34679/.39725 | .02517/.02633/.03058 | 381 and 35,088 |

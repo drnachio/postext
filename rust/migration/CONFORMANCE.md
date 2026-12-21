@@ -7531,3 +7531,27 @@ At 60 pt `echo PDF/` fits as the first line but that cut
 is ineligible for `PDF/UA`. Use the [named-face comparison](composed/named-faces.json)
 to check the actual guide, whose publishing card uses
 8.3 pt Lora with 11.8 pt leading.
+
+### Ragged hyphenation zones (#2562)
+
+Use the executable, host paths and working directory from the
+[slash probe](#slash-opportunities-and-emergency-cuts-2561) with
+a fresh `dir`. The 520 [controls](composed/word-joints.mjs)
+combine eight phrases, five zones (omitted, zero, 12 pt,
+3 em and 80 pt), greedy and optimal left alignment and optimal
+justification at 40, 60, 96 and 118 pt, plus framed greedy
+text at 60 pt. All request US English ragged hyphenation.
+
+```sh
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node inline-code.mjs --joints --zones --measure > "$dir/$host"
+done
+PATH="" "$probe" --joints --segments --measure < "$dir/wasm" > "$dir/engine"
+python3 -B inline-code.py "$dir/wasm" "$dir/native" "$dir/engine" --joints --zones --report "$dir/diff.json"
+```
+
+Both 1.x paths agree over 2,086 lines and 6,140 runs. Before
+the change, 363 native results agree across all fields. Line
+ranges and words agree in 444 cases, boxes in 428, spacing in
+489 and paint in 363. `--require` fails for any mismatch.
