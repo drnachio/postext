@@ -9238,3 +9238,39 @@ artifact. The matching 1.x builders take 8.0663 ms (WASM) and 7.8674
 ms (addon) for the full book. Comparing these numbers as a speedup
 would credit Rust for dropping content. The report retains p95, p99,
 lengths, native allocation counts and requested bytes as well.
+
+## Measured opening bands and title edits (#2533)
+
+[Original Rust binary](baseline/composed/part-measured.json)
+and [opening implementation](results/composed/part-measured.json).
+The host traces are common to both runs. Follow the part opening
+recipe above with `--extended --measure` for each 1.x build, then
+`--measure` for Rust and `--check-reviewed` on the new comparison.
+The original comparison must run without that flag. Its eight
+matches document what the old binary omitted. A second capture
+keeps the first, heavily loaded run separate. This series used the
+same 32 GiB M4 with a one-minute system load below four when the
+native samples began. Five warmups and 101 measured calls per case.
+Times in ms as p50 / p95 / p99.
+
+| Document | Build with WASM | Build with addon | Native composition | Native title edit |
+| --- | --- | --- | --- | --- |
+| before-odd | 0.4524 / 1.5731 / 2.1029 | 0.4060 / 0.7178 / 1.6486 | 0.2615 / 0.3733 / 0.4973 | 0.0424 / 0.0678 / 0.0945 |
+| empty | 0.1840 / 0.3231 / 0.5303 | 0.1737 / 0.2317 / 0.3222 | 0.2064 / 0.4822 / 0.6195 | 0.0313 / 0.1102 / 0.1768 |
+| hidden | 0.4121 / 0.7682 / 3.2955 | 0.3372 / 0.4609 / 2.3012 | 0.1851 / 0.3110 / 0.4458 | 0.0072 / 0.0157 / 0.0246 |
+| styled | 0.3531 / 0.7027 / 1.2778 | 0.3452 / 0.4938 / 0.6814 | 0.2485 / 0.3297 / 0.4073 | 0.0408 / 0.0514 / 0.0904 |
+| long | 0.6018 / 0.7906 / 3.9853 | 0.6010 / 0.9517 / 1.0586 | 0.3033 / 0.3640 / 0.3897 | 0.0442 / 0.0579 / 0.0675 |
+| design | 0.2899 / 0.3708 / 0.7000 | 0.3041 / 0.4308 / 0.7212 | 0.2712 / 0.3347 / 0.5235 | 0.0608 / 0.0752 / 0.0896 |
+
+Every measured title edit alternates `Foundations` and `New shores`
+and compares pages and diagnostics against an independent fresh
+build. All 606 match. These are small, retained, in-process
+documents. Opening, first page, allocation calls, requested bytes
+and affected pages are separate entries in the reports. The
+designed edit uses 1,390 requests for 153,748 bytes, recomposes
+three pages and reuses one. The long title edit touches four and
+reuses one. No body paragraph needs measuring again. The earlier
+implementation reported zero damaged pages and reused one for each
+case, including the visible ones it did not draw. That smaller cost
+is not a usable edit baseline. The long-book and mixed reference
+tests remain necessary.
