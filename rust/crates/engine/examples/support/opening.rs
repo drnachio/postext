@@ -5,7 +5,9 @@ use super::{Edit, Engine, Result, Value, json, open, timings::Recorder};
 pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Value> {
     let source = req["markdown"].as_str().unwrap();
     let mut replies = Vec::new();
-    for (old, new) in [("H", "W"), ("sky", "horizon")] {
+    let aligned = req["key"] == "decimal-comma";
+    let changes = if aligned { [("12", "711"), ("50", "390")] } else { [("H", "W"), ("sky", "horizon")] };
+    for (old, new) in changes {
         let start = source.find(if old == "H" { "Half past" } else { old }).unwrap();
         let initial = open(req, source)?;
         let mut changed = source.to_string();
@@ -30,11 +32,38 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
             let after = update.snapshot;
             assert!(after.pages().eq(expected.pages()), "stale page at {} {i}", req["key"]);
             assert_eq!(after.diagnostics(), expected.diagnostics());
+            if aligned {
+                let p = after.page(after.page_count() / 2).unwrap();
+                let (fragment, line) = p.lines().next().unwrap();
+                let range = after.line_source(fragment, line).unwrap();
+                assert!(range.bytes().contains(&start));
+                assert_eq!(
+                    line.text(),
+                    if i % 2 == 1 {
+                        "Café\t12,50"
+                    } else if old == "12" {
+                        "Café\t711,50"
+                    } else {
+                        "Café\t12,390"
+                    }
+                );
+                assert_eq!(line.line.tabs()[0].at, 359.);
+                let caret = after.caret_at(p.index, line.advance_bounds().center()).unwrap();
+                let target = expected.caret_at(p.index, line.advance_bounds().center()).unwrap();
+                assert_eq!((caret.line, caret.offset, caret.start), (target.line, target.offset, target.start));
+            }
             let stable = preview.as_ref().is_some_and(|p| p.preserves_flow);
             let accepted = update.reflow == postext_engine::Reflow::Paragraph;
             assert_eq!(stable, accepted, "inconsistent preview at {} {i}", req["key"]);
             if let Some(prediction) = &preview {
-                assert!(prediction.paragraph.initial().is_some());
+                if aligned {
+                    let tabs = prediction.paragraph.lines[0].tabs();
+                    assert_eq!(tabs.len(), 1);
+                    assert_eq!(tabs[0].at, 359.);
+                    assert_eq!(tabs[0].align, postext_engine::TabAlign::Decimal);
+                } else {
+                    assert!(prediction.paragraph.initial().is_some());
+                }
                 if accepted {
                     let mut placed = after
                         .pages()

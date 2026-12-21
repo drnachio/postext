@@ -8079,3 +8079,40 @@ p50/p95/p99 moves from .3372/.3449/.3471 to .4276/.4330/.4402 ms.
 The additional 2,928,912 requested bytes are cumulative. #2521
 tracks directional work buffers. Neither a skipped stop nor an
 unprinted leader is acceptable as an optimization.
+
+## Middle price edit before #2520
+
+[Raw samples](baseline/composed/price-pages.ndjson) use the aligned
+paragraph engine at `b1e3b76cb`, the M4 with 32 GiB and load
+8.54–9.64. Run from `rust/`, using the `aligned` input directory
+from #2518 and a release example without default features.
+
+```sh
+python3 -B migration/composed/initial-cost.py prices.ndjson \
+  --prices --input "$aligned/wasm/inputs.ndjson"
+python3 -B migration/composed/initial-cost.py prices.ndjson
+```
+
+Repeat independent fixed pages. The middle price is `Café :tab 12,50`
+and the rest are `83,60`. Replace `12` with `711` and back, then in
+another session `50` with `390` and back. Five warmups precede 101
+measured preview/commit pairs **per side, per size**. The Rust probe
+runs with an empty executable search path. It checks every page,
+diagnostic, the middle line's text, source, 359 px decimal position
+and a caret against an independent composition outside the timer.
+Peak resident bytes include both reference views. Requested bytes
+are cumulative allocations per commit.
+
+| Pages | Integer p50 / p95 / p99 ms | Fraction p50 / p95 / p99 ms | Integer requests | Integer bytes | Peak resident bytes |
+|---:|---|---|---:|---:|---:|
+| 100 | .5857 / .6149 / .6477 | .5774 / .5896 / .6484 | 13,338 | 2,377,600 | 17,137,664 |
+| 500 | 3.1271 / 3.4330 / 3.9801 | 3.0717 / 3.1478 / 3.1774 | 66,085 | 11,484,681 | 39,354,368 |
+| 1,000 | 6.5362 / 6.8336 / 7.0822 | 6.5961 / 6.7210 / 6.8541 | 132,016 | 22,716,018 | 66,928,640 |
+| 5,000 | 38.1430 / 39.0763 / 39.2152 | 38.1846 / 38.7534 / 39.1970 | 659,413 | 115,018,814 | 287,490,048 |
+
+All 808 commits pass. The original issue overstated the work.
+The fallback already reuses all but one page. It measures one
+paragraph, composes one page and damages one page in every sample.
+However, it still rebuilds a plan over the whole document. No
+preview returned a paragraph and no edit used paragraph reflow.
+The timing of a declined preview measures only refusal.

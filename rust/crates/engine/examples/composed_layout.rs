@@ -506,6 +506,7 @@ fn main() -> Result<()> {
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
     let openings = std::env::args().any(|a| a == "--opening-edits");
+    let prices = std::env::args().any(|a| a == "--price-edits");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
         // Keep the long-chain workload independent of the publication ceiling.
@@ -528,8 +529,11 @@ fn main() -> Result<()> {
     }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        if openings {
-            if matches!(req["key"].as_str(), Some("default" | "lead" | "linked-change" | "flow-default")) {
+        if openings || prices {
+            if (prices && req["key"] == "decimal-comma")
+                || (openings
+                    && matches!(req["key"].as_str(), Some("default" | "lead" | "linked-change" | "flow-default")))
+            {
                 println!("{}", opening::edits(&engine, &req, count)?);
             }
             continue;

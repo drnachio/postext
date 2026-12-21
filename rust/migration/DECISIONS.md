@@ -3313,3 +3313,25 @@ should never have to parse a PDF or subtract the widths of words
 to discover them. Keep decorative runs separate from accessible
 text. Do not copy entire tab settings into every line or perform
 an extra measurement pass for a document without tab characters.
+
+## 138 · Reuse directional scratch and limit isolated field edits
+
+**Accepted for #2520 and #2521.** A Unicode line and an aligned
+field both need paragraph embedding levels, before the line reset.
+Compute these on each call with the original direction, language
+and text. Reuse the composer’s classification table, level vectors
+and work space. A fast path for a label that needs no reordering
+is insufficient here. Keep this scratch private to the composer,
+clear it with the other caches and never store a reference to it
+in a retained paragraph.
+
+Reparse the entire changed paragraph when editing a field, including
+the stop and the text on both sides. Check eligibility on both
+versions. A literal tab or a local, self-contained stop needs no
+outline lookup. An explicit vertical stop can add, move or remove
+a warning and must use the diagnostic path. Keep the existing
+admission checks on continuation, column width, height, other
+inline objects and source boundaries. A preview may predict a
+change in flow. Only publish a local replacement if the final
+geometry satisfies the retained plan, including any receiving
+frames. Check cancellation before replacing a live revision.
