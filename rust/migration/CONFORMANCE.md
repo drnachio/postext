@@ -6419,7 +6419,7 @@ explicit input conditions all 80 logical and 196 placement
 controls pass `--require`. Use the original commands without
 these options to inspect the raw differences.
 
-### Seven inline text comparisons in CI (#2451)
+### Eight inline text comparisons in CI (#2451)
 
 The Linux session job also runs the following from the repository
 root. Use the same Node installation and compiled native addon as
@@ -6454,9 +6454,27 @@ native difference fails the job.
 | Numbers | 262 | Declared fonts and original diagnostic positions |
 | Word joints | 369 | Registered fallback, measured intervals and reviewed source and spacing changes |
 | Hanging spaces | 176 | Registered fallback and reviewed optical edges |
+| Paragraph ends | 480 | Printed, closing and authored positions, hit and selection |
 
-The 1,557 comparisons include some of the same inputs measured
+The 2,037 comparisons include some of the same inputs measured
 through different projections. Keep the broader registered-font
 and cold-start comparisons, the detached-space sweep and the PDF
 raster proofs separate. A match here cannot establish the absence
 of missing glyphs, identical pixels or full-book equivalence.
+
+### Editing a trimmed endpoint (#2543)
+
+`--trimmed` reads [the original observations](baseline/composed/trimmed-ends.json).
+All 480 records agree on 720 lines and their source ranges, 1,440
+strokes and hits and 960 selections. In `- echo red\t` the raw
+list body retains the tab while the line and click stop at offset
+10. In `> echo red\t` the quote owns the trimmed suffix through
+offset 11. A list item ending in a regular space, U+3000, tab and
+U+3000 preserves both full cells and the intervening measured gap.
+
+The native `interactive` tests also check an immutable revision
+while a later edit removes or reinstates the suffix, emphasis or
+a link. Each revision has the same page and endpoint as a fresh
+composition. A hidden suffix remains selectable as source without
+an extra visible rectangle. A padded code label retains its own
+click behavior.

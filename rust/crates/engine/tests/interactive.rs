@@ -335,3 +335,100 @@ fn mixed_vertical_selection_keeps_source_boundaries_through_upright_and_sideways
         }
     }
 }
+
+#[test]
+fn hit_after_trimmed_prose_returns_the_block_insertion_point() {
+    for base in ["écho red", "echo **red**", "echo [red](https://example.org)", "# echo red", "> echo red"] {
+        for tail in [" ", "　", " \t　\t"] {
+            let first = format!("{base}{tail}");
+            let source = format!("{first}\n\nNext paragraph.");
+            let doc = view(&source, "en", json!({}));
+            let end = pos(first.len());
+            let printed = pos(first.find("red").unwrap() + 3);
+            let c = doc.caret(printed, Affinity::Upstream).unwrap();
+            let clicked = doc.caret_at(c.line.location.page, c.center()).unwrap();
+            assert_eq!(clicked.position(), end, "{first:?}");
+            assert_eq!(clicked.offset.utf16, first.encode_utf16().count());
+            let restored = doc.caret(end, clicked.affinity).unwrap();
+            assert_eq!(restored, clicked);
+            assert_eq!(restored.center(), c.center());
+            let hit = doc.hit_test(c.line.location.page, c.center()).unwrap();
+            assert_eq!(hit.target, Target::Text(clicked));
+            let sel = Selection::new(printed, end);
+            assert!(doc.highlights(&[sel]).unwrap().is_empty());
+            assert_eq!(doc.selected_source(sel, "").unwrap(), &source[printed.byte..end.byte]);
+            assert_eq!(doc.move_caret(clicked, Motion::Next).unwrap().caret.position(), pos(first.len() + 2));
+        }
+    }
+}
+
+#[test]
+fn an_upstream_caret_before_a_visible_space_preserves_the_preceding_rtl_edge() {
+    for tail in ['\u{2003}', '\u{a0}'] {
+        let start = "echo **red**";
+        let s = format!("{start}{tail}");
+        let doc = view(&s, "en", json!({"direction":"rtl","bodyText":{"textAlign":"left"}}));
+        let at = pos(start.len());
+        let before = doc.caret(pos(start.len() - 2), Affinity::Upstream).unwrap();
+        let marker = doc.caret(at, Affinity::Upstream).unwrap();
+        let space = doc.caret(at, Affinity::Downstream).unwrap();
+        assert_eq!(marker.position(), at);
+        assert_eq!(before.center(), marker.center());
+        assert_ne!(before.center(), space.center());
+        assert_eq!(doc.caret_at(0, marker.center()).unwrap().position(), at);
+        assert_eq!(doc.caret_at(0, space.center()).unwrap().position(), at);
+        let marks = doc.highlights(&[Selection::new(at, pos(s.len()))]).unwrap();
+        assert_eq!(marks.len(), 1);
+        assert_eq!(marks[0].source.bytes(), at.byte..s.len());
+    }
+}
+
+#[test]
+fn list_body_and_painted_line_can_end_at_different_source_positions() {
+    for (source, body, line, end) in [
+        ("- echo red\t", "echo red\t", "echo red", 10),
+        ("- echo red 　\t　", "echo red 　\t　", "echo red 　 　", 14),
+        ("> echo red\t", "echo red", "echo red", 11),
+    ] {
+        let doc = view(source, "en", json!({}));
+        let block = doc.block_at(pos(4)).unwrap();
+        assert_eq!(doc.source(block).unwrap().bytes(), 0..source.len());
+        assert_eq!(doc.block(block).unwrap().text.value.as_ref(), body);
+        let c = doc.caret(pos(source.len()), Affinity::Upstream).unwrap();
+        let loc = c.line.location;
+        let f = doc.fragment(loc).unwrap();
+        let l = doc.line(c.line).unwrap();
+        assert_eq!(doc.exchange_line_text(f, l), line);
+        assert_eq!(doc.line_source(f, l).unwrap().utf16(), 0..end);
+        let hit = doc.caret_at(loc.page, c.center()).unwrap();
+        assert_eq!(hit.offset.utf16, end);
+        assert_eq!(doc.chapter_position_at(loc.page, c.center()), Some(hit.position()));
+    }
+}
+
+#[test]
+fn revising_a_hidden_suffix_keeps_old_insertion_points_and_matches_a_fresh_book() {
+    let engine = engine();
+    let prefix = "écho ";
+    let head = "red　";
+    let mut session = engine.session(Document::markdown(format!("{prefix}{head}\n\nNext paragraph."))).unwrap();
+    let mut doc = session.compose().unwrap();
+    let endpoint = |doc: &Snapshot, end| {
+        let c = doc.caret(pos(end), Affinity::Upstream).unwrap();
+        assert_eq!(c.position(), pos(end));
+        assert_eq!(doc.caret_at(c.line.location.page, c.center()), Some(c));
+        c
+    };
+    let mut end = prefix.len() + head.len();
+    let original = endpoint(&doc, end);
+    for phrase in ["red", "**red**", "[red](https://example.org)　", "red \t　", head] {
+        let next = session.edit(Edit::new(&doc, 0, prefix.len()..end, phrase)).unwrap();
+        assert_eq!(endpoint(&doc, end).center(), original.center());
+        let fresh = engine.compose(session.document()).unwrap();
+        end = prefix.len() + phrase.len();
+        doc = next.snapshot;
+        assert_eq!(doc.page(0), fresh.page(0));
+        assert_eq!(endpoint(&doc, end).center(), endpoint(&fresh, end).center());
+    }
+    assert_eq!(endpoint(&doc, end).center(), original.center());
+}

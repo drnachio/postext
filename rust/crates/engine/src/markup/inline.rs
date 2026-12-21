@@ -38,6 +38,7 @@ pub(super) fn read_snippet(item: &mut Block, raw: &str, opts: &Options<'_>) {
 
 fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, snippet: bool) {
     let quote = matches!(item.kind, BlockKind::Quote);
+    let list = matches!(item.kind, BlockKind::ListItem(..));
     let mut builder = Builder::new(raw.len());
     let mut annotations = vec![];
     let mut start = offset;
@@ -45,7 +46,10 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
     let lines = raw.split_inclusive('\n');
     for source in lines {
         let line = source.trim_end_matches(['\n', '\r']);
-        let mut t = trim_line(line);
+        // The list scanner has already removed the marker and leading
+        // indentation. Keep an authored final tab and character spaces
+        // even when an inline construct takes the extended reader.
+        let mut t = if list { line.trim_end_matches(' ') } else { trim_line(line) };
         if quote && let Some(s) = t.strip_prefix('>') {
             t = s.strip_prefix([' ', '\t', '\u{3000}']).unwrap_or(s);
         }

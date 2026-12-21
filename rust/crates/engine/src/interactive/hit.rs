@@ -40,13 +40,85 @@ fn finite(p: Point) -> bool {
     p.x.is_finite() && p.y.is_finite()
 }
 
+// The last printed letter can precede both closing Markdown and a
+// trimmed suffix. Its shaped cluster remains unchanged. This interval
+// is used only when interpreting a chapter insertion address.
+#[derive(Clone, Copy)]
+struct Gap {
+    printed: usize,
+    after: usize,
+    terminal: bool,
+    code: bool,
+}
+
+fn prose_gap(block: &crate::Block, unit: usize) -> Option<Gap> {
+    use crate::{BlockKind, Inline};
+    if !matches!(block.kind, BlockKind::Paragraph | BlockKind::Heading(_) | BlockKind::Quote | BlockKind::ListItem(..))
+    {
+        return None;
+    }
+    let text = &block.text;
+    // The span starting exactly at the requested offset belongs to
+    // the downstream side. Look for its logical predecessor.
+    let index = text.spans.partition_point(|s| text.original(s.range.start).is_some_and(|n| n < unit));
+    let span = text.spans.get(index.checked_sub(1)?)?;
+    if span.replacement.is_some() || !matches!(span.role, Inline::Text | Inline::Link(_) | Inline::Code) {
+        return None;
+    }
+    let limit = span.range.end;
+    let terminal = limit == text.units();
+    if !terminal && span.role == Inline::Text && span.marks == Default::default() {
+        return None;
+    }
+    let after = if terminal { block.length.utf16 } else { text.original(limit)? };
+    if unit > after || text.escape_at(limit).is_some() {
+        return None;
+    }
+    let last = limit.checked_sub(1)?;
+    if text.original(last)? + 1 >= after {
+        return None;
+    }
+    let printed = text.original_range(last..limit)?.end;
+    (printed < after && unit >= printed).then_some(Gap {
+        printed,
+        after,
+        terminal,
+        code: matches!(span.role, Inline::Code),
+    })
+}
+
+impl Row<'_> {
+    fn prose(self) -> bool {
+        self.base == 0 && self.line.role == LineRole::Body && self.f.generated.is_none()
+    }
+    fn clicked(self, view: &Snapshot, mut edge: super::cells::Edge) -> Option<Caret> {
+        if self.prose()
+            && edge.side == Affinity::Upstream
+            && let Some(gap) = view.block(self.owner).and_then(|b| prose_gap(b, edge.unit))
+            && gap.printed == edge.unit
+            && gap.after <= self.line.line.source.end
+            && !(gap.code && !self.line.line.code_boxes().is_empty())
+        {
+            edge.unit = gap.after;
+        }
+        self.caret(view, edge)
+    }
+}
+
 impl Snapshot {
     /// Find a character edge by its position in original Markdown. Inside
     /// markup the nearest real character edge is used. At a wrap or bidi
     /// boundary affinity selects the preceding or following visual run.
+    /// A closing delimiter or trimmed suffix can share a stroke with the
+    /// last printed letter. An upstream lookup retains the requested
+    /// source offset there without extending the glyph's source range.
     pub fn caret(&self, position: Position, side: Affinity) -> Option<Caret> {
         let id = self.block_at(position)?;
         let unit = self.offset(position).ok()?.utf16 - self.source(id)?.start.utf16;
+        let alias = self
+            .block(id)
+            .and_then(|block| prose_gap(block, unit))
+            .filter(|gap| unit > gap.printed && (side == Affinity::Upstream || unit < gap.after || gap.terminal));
         let mut best = None;
         let mut score = (usize::MAX, true);
         for location in self.text_locations(id) {
@@ -69,7 +141,14 @@ impl Snapshot {
                 if bound > score.0 {
                     continue;
                 }
-                for edge in row.edges() {
+                for mut edge in row.edges() {
+                    if edge.side == Affinity::Upstream
+                        && row.prose()
+                        && alias.is_some_and(|gap| gap.printed == edge.unit)
+                        && unit <= range.end
+                    {
+                        edge.unit = unit;
+                    }
                     let key = ((row.base + edge.unit).abs_diff(unit), edge.side != side);
                     if key < score {
                         score = key;
@@ -93,6 +172,9 @@ impl Snapshot {
 
     /// Closest editable edge inside a text block on this page. Page
     /// margins and the gap between columns do not select a block.
+    /// The trailing edge of prose resolves to the insertion point after
+    /// closing markup and trimmed whitespace owned by that line. A padded
+    /// code label keeps clicks inside its editable text.
     /// The stroke stays on the owning line's page. Use projected_bounds
     /// to show it on the facing page or to split it over the spine.
     pub fn caret_at(&self, page: usize, point: Point) -> Option<Caret> {
@@ -228,7 +310,7 @@ impl Snapshot {
         }
         let (id, point) = best.or(margin)?;
         let row = Row::new(self, id)?;
-        row.caret(self, row.nearest(row.axis(point)?)?)
+        row.clicked(self, row.nearest(row.axis(point)?)?)
     }
 
     /// Test the topmost object or line at a point in physical page pixels.
@@ -282,7 +364,7 @@ impl Snapshot {
                     return Some(hit(Target::Auxiliary(placed.role), bounds));
                 };
                 let edge = row.nearest(row.axis(point)?)?;
-                let caret = row.caret(self, edge)?;
+                let caret = row.clicked(self, edge)?;
                 return Some(Hit { block: row.owner, source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
             }
             if let Some(frame) = &f.callout

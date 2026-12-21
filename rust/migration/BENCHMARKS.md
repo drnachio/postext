@@ -10123,3 +10123,18 @@ For the plain LTR example on the M4, native composition takes
 requests 6,190 bytes in 55 allocations at the median. WASM and
 addon 1.x median builds take 0.23779 and 0.20721 ms. These timings
 exclude reading the caret back from the VDT.
+
+After separating the printed edge and insertion address, the same
+480 records agree on every field. The plain example takes
+0.24254 / 0.32796 / 0.33208 ms to compose, and
+0.00533 / 0.00733 / 0.01054 ms to edit. The median edit still
+requests 6,190 bytes in 55 allocations. This isolated repeat checks
+for an unexpected change in composition cost. It does not measure
+the extra source lookup during hit testing or establish a speedup.
+
+Run `--trimmed --measure` on both hosts and the native example
+as in the [inline comparison](CONFORMANCE.md#eight-inline-text-comparisons-in-ci-2451).
+Pass `--trimmed --require` to `inline-code.py`. On the separate
+1,008-record detached-space sweep, hit agreement increases to
+995, with 876 complete records. Thirteen 1.x hits still fall
+one floating-point step outside their frame.
