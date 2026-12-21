@@ -94,3 +94,55 @@ fn a_joiner_survives_an_emergency_split_in_a_plain_word() {
     let (f, l) = v.page(0).unwrap().lines().nth(2).unwrap();
     assert_eq!(v.line_source(f, l).unwrap().utf16(), 11..17);
 }
+
+#[test]
+fn shaped_glyphs_cross_segment_boundaries_without_duplicating_ink() {
+    let e = engine();
+    for (marked, plain, expected) in [
+        ("of\u{ad}fice", "office", &["of", "fice"][..]),
+        ("a\u{ad}v\u{ad}a", "ava", &["a", "v", "a"][..]),
+        ("caf\u{ad}été", "cafété", &["caf", "été"][..]),
+        ("coun\u{ad}try\u{ad}side", "countryside", &["coun", "try", "side"][..]),
+    ] {
+        let full = e.compose(&book(plain, cfg(220))).unwrap();
+        let divided = e.compose(&book(marked, cfg(220))).unwrap();
+        let line = |v: &Snapshot| v.page(0).unwrap().lines().next().unwrap().1.line.clone();
+        let reference = line(&full);
+        let l = line(&divided);
+        let ink = |l: &postext_engine::Line| {
+            l.glyphs.iter().map(|g| (g.id, g.cluster, g.cluster_end, g.origin)).collect::<Vec<_>>()
+        };
+        assert_eq!(ink(&l), ink(&reference));
+        assert_eq!(l.runs.len(), 1);
+        let mut x = 0.;
+        let mut parts = vec![];
+        for s in l.segments() {
+            assert_eq!(s.text, &l.text[s.bytes]);
+            assert!(std::ptr::eq(s.run, &l.runs[0]));
+            assert!((s.start - x).abs() < 1e-8);
+            x += s.advance;
+            parts.push(s.text);
+        }
+        assert_eq!(parts, expected);
+        assert!((x - l.advance).abs() < 1e-8);
+        if plain == "office" {
+            assert!(l.glyphs.iter().any(|g| g.cluster < 2 && g.cluster_end > 2));
+        }
+    }
+}
+
+#[test]
+fn a_discretionary_must_leave_room_for_the_hyphen_itself() {
+    let v = engine().compose(&book("echo coun\u{ad}try\u{ad}side now.", cfg(24))).unwrap();
+    assert_eq!(words(&v), ["echo", "cou-", "ntry-", "side", "now."]);
+    let mut previous = 0;
+    for (f, l) in v.page(0).unwrap().lines() {
+        assert!(!l.line.overfull);
+        let r = v.line_source(f, l).unwrap().utf16();
+        assert!(r.start >= previous);
+        previous = r.end;
+        if l.text() == "ntry-" {
+            assert_eq!(r, 8..14);
+        }
+    }
+}

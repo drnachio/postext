@@ -169,6 +169,7 @@ impl Line {
             fields: None,
             readings: None,
             code: None,
+            cuts: None,
             listing: None,
             task: None,
             base_color: style.text.color,
@@ -207,6 +208,7 @@ impl Line {
 /// another frame without reshaping or rewriting its source coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
+    pub(super) cuts: Option<Arc<[super::segments::Cut]>>,
     pub(crate) fields: Option<Arc<super::leader::Fields>>,
     pub(crate) readings: Option<Arc<Vec<super::Reading>>>,
     pub(crate) code: Option<Arc<Vec<super::CodeBox>>>,

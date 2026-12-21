@@ -50,7 +50,8 @@ pub use paint::{
 };
 pub use paragraph::{
     Chip, CodeBox, Composer, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line, ListingLine,
-    Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader, TabLeaderKind, TabPlacement, TaskMark,
+    MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader, TabLeaderKind,
+    TabPlacement, TaskMark,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{

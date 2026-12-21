@@ -330,6 +330,7 @@ impl Ink {
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
         let mut letter_edges = Vec::new();
         let mut code = Vec::new();
+        let mut cuts = Vec::new();
         let hidden = &ctx.input.hidden;
         let invisible = hidden
             [hidden.partition_point(|&v| v < plain.start)..hidden.partition_point(|&v| v < plain.end)]
@@ -383,6 +384,15 @@ impl Ink {
                 continue;
             }
             let count = pieces.len();
+            if !p.cuts.is_empty()
+                && count == 1
+                && p.level.is_multiple_of(2)
+                && !vertical
+                && p.kashida.is_empty()
+                && !p.combined
+            {
+                super::segments::record(&mut cuts, bytes.start, logical, &p.cuts);
+            }
             // The whole tate-chu-yoko group fits in one cell. A change
             // of face or script must not allocate another cell. The
             // regular one-run case needs no preliminary shape.
@@ -586,7 +596,10 @@ impl Ink {
         let align = if spec.ratio.is_some() { Alignment::Start } else { style.align };
         let offset = if rtl { style.end_inset.unwrap_or(style.inset) } else { style.inset + spec.indent };
         let alignment = align.offset(rtl, spec.width - pen);
+        // Visual order can differ from the byte order of the string.
+        cuts.sort_unstable_by_key(|cut| cut.byte);
         Ok(Arc::new(Line {
+            cuts: (!cuts.is_empty()).then(|| cuts.into()),
             fields: None,
             readings: None,
             code: (!code.is_empty()).then(|| Arc::new(code)),

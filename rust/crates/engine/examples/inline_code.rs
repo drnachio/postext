@@ -108,7 +108,7 @@ fn placed(doc: &Snapshot) -> Value {
     }
     json!({"labels":labels,"spacing":spacing,"paint":paint,"warnings":warnings})
 }
-fn forced_lines(doc: &Snapshot, joints: bool) -> Value {
+fn forced_lines(doc: &Snapshot, joints: bool, segments: bool) -> Value {
     let mut links = vec![];
     let (mut words, mut ranges, mut boxes, mut paint, mut spacing) = (vec![], vec![], vec![], vec![], vec![]);
     for page in doc.pages() {
@@ -123,12 +123,22 @@ fn forced_lines(doc: &Snapshot, joints: bool) -> Value {
                 ranges.push([s.start, s.end]);
                 boxes.push([b.x, b.y, b.width, b.height, baseline]);
                 spacing.push(json!([l.line.space_ratio, l.line.ragged_space_ratio, l.line.tracking]));
-                for run in l.line.runs.iter() {
-                    paint.push(json!([i, l.line.run_text(run), l.origin().x + run.start, run.advance]));
-                    if joints && let Some(s) = run.hyperlink_span() {
+                let mut record = |r: &postext_engine::GlyphRun, text: &str, start: f64, advance: f64| {
+                    let x = l.origin().x + start;
+                    paint.push(json!([i, text, x, advance]));
+                    if joints && let Some(s) = r.hyperlink_span() {
                         let t = doc.resolved_text(f.block).unwrap();
                         let url = t.spans[s as usize].hyperlink().unwrap();
-                        links.push(json!([i, l.line.run_text(run), l.origin().x + run.start, run.advance, url]));
+                        links.push(json!([i, text, x, advance, url]));
+                    }
+                };
+                if segments {
+                    for s in l.line.segments() {
+                        record(s.run, s.text, s.start, s.advance);
+                    }
+                } else {
+                    for r in l.line.runs.iter() {
+                        record(r, l.line.run_text(r).unwrap(), r.start, r.advance);
                     }
                 }
             }
@@ -217,6 +227,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     let engine = Engine::with_fonts(fonts);
     let joints = std::env::args().any(|a| a == "--joints");
+    let segments = std::env::args().any(|a| a == "--segments");
     let numbers = std::env::args().any(|a| a == "--numbers");
     let forced = std::env::args().any(|a| a == "--forced");
     let placement = std::env::args().any(|a| a == "--placement");
@@ -224,7 +235,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

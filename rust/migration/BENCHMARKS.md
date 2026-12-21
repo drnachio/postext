@@ -9609,3 +9609,51 @@ Native editing takes 0.0380 / 0.0458 / 0.0597 ms with 545 requests
 for 62,128 bytes at p50. The DOI in a link takes 0.1966 ms to
 compose and 0.0129 ms to edit at p50. All 1,010 edits are checked
 against fresh composition and warnings.
+
+### Native identifier breaks and measured segments (#2537–#2539)
+
+The [identifier pass](results/composed/addresses.json) at
+e18771499 matches 268 of 369 documents against both original
+hosts. All 143 controls for web addresses, DOI labels and their
+lookalikes now agree, including the 22 with destinations. Each
+uses nine widths and two frame controls per label. All 95 linked
+intervals agree in label, horizontal position, advance, line and
+target. The general breaker restores kerning in a chunk spanning
+several joints. The plain word walker can fit a word containing
+a word joiner when no line can hold the whole word.
+
+Use the same commands again after decision 158. Add `--segments`
+to the Rust invocation only, once with `--joints` and once with
+`--forced`. Run both again without `--segments` for the separate
+glyph-run observation. The source documents, 1.x captures, hash
+checks, equality function and tolerances stay the same.
+
+| Input | Whole documents by glyph run | Whole documents by measured segment |
+| --- | ---: | ---: |
+| Identifiers, spaces and controls | [174 / 369](results/composed/joints-runs.json) | [279 / 369](results/composed/joints-segments.json) |
+| Overwide words | [222 / 240](results/composed/forced-runs.json) | [234 / 240](results/composed/forced-segments.json) |
+
+The two views answer different questions. One physical run
+can paint an entire address. Its 1.x segments retain separate
+intervals at the unused joints. Comparing the physical run
+itself to those intervals leaves 18 link projections different.
+The measured segments reproduce all 95 intervals. Both views
+have the same line text, ranges and boxes. A separate Rust test
+checks identical glyph IDs, clusters and origins for `office`
+with and without an authored discretionary inside the ligature.
+The soft hyphen at 24 pt now leaves room for its own mark.
+All 240 overwide documents agree on text, source and spacing.
+The six Arabic fallback differences in boxes and paint remain.
+The 90 remaining identifier-suite differences involve spaces.
+
+At 55 pt the address case takes 0.3019 / 0.3142 / 0.3170 ms
+to compose and 0.0183 / 0.0187 / 0.0224 ms to edit with the
+segments retained. Edit requests drop from 545 for 62,128 bytes
+to 282 for 27,792 bytes. Median composition still exceeds both
+warmed 1.x hosts. For the linked DOI the median edit changes
+from 0.0129 ms before the address pass to 0.0091 ms in that
+pass and 0.0100 ms with the measured intervals. The latter
+costs 170 requests for 17,698 bytes against 162 for 17,339.
+Its median independent composition rises from 0.1966 to 0.2183 ms.
+Each view compares all 1,010 timed identifier edits and 1,111
+overwide edits with fresh native pages and diagnostics.

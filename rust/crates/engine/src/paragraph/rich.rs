@@ -161,11 +161,7 @@ pub(super) fn set(
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
             if input.example(at).is_some() || !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
-                if input.inside_address(at) {
-                    pieces.push(piece)
-                } else {
-                    Piece::append(&mut pieces, piece, input);
-                }
+                Piece::append(&mut pieces, piece, input);
             }
             at = end;
         }

@@ -186,6 +186,16 @@ pub(super) fn emergency(
         end = to;
         fitted += g.len();
     }
+    // The letters up to a discretionary may fit while the required
+    // mark does not. Leave a non-empty tail in that same syllable.
+    if end == piece.units.end
+        && !plain
+        && token.end == Some(true)
+        && let Some(g) = text.graphemes(true).next_back()
+    {
+        end -= g.encode_utf16().count();
+        fitted -= g.len();
+    }
     if end == piece.units.end || end <= piece.units.start {
         return Ok(None);
     }
@@ -341,7 +351,9 @@ pub(super) fn set(
         }
         pieces.clear();
         let mut hyphen = false;
-        if z == start
+        let mark_overflows =
+            !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
+        if (z == start || mark_overflows)
             && split_words
             && let Some((head, rest)) = emergency(worker, segmentation.lang, ink, ctx, &tokens[start], width, plain)?
         {
@@ -378,6 +390,7 @@ pub(super) fn set(
                 pieces.pop();
             }
             if hyphen && let Some(p) = pieces.last_mut() {
+                p.cuts.clear();
                 p.hyphen = true;
                 p.width = ink.measure(worker, ctx, p)?;
             }

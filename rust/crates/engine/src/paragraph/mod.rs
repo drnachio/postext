@@ -28,7 +28,9 @@ mod model;
 mod number;
 mod rich;
 mod ruby;
+mod segments;
 pub use ruby::{Reading, ReadingRun, RubyPosition};
+pub use segments::MeasuredSegment;
 mod tabs;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
