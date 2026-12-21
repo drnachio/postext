@@ -1,0 +1,1226 @@
+{
+  "sha256": {
+    "ua1-book.html": "7804bd9433442106dc48ccaa5b6615a702b3397117a09b556f557b86cef0a51d",
+    "ua1-book.pdf": "0f6781417dbad58e718182510f71b1be3e3be35809625b3519fcd49a9190238c",
+    "ua2-book.pdf": "293ac6647dbbf36fd300845c1853520cae24334b5c869c380bbaa556e5dfc8b5",
+    "ua1-fixed.epub": "6dd42744aac6b257a1bf9e3a7c9bbbadb944292b513c43ae88f17cfbbb834d31",
+    "ua1-flow.epub": "d4d6c17a1926606ee4c6587ef8e80aaf795d49c4587211f1abaf22832833c444"
+  },
+  "nativeSha256": {
+    "ua1-book.html": "8226416fcafddf67f543f73ff12d16d623166cf904524a9958ec28c77c8c17b9",
+    "ua1-book.pdf": "fd0c6674c980d47a358b4da8ffc5e7824f3a4c57b0a54abbd6c4b3259e7b5dd8",
+    "ua2-book.pdf": "3d5fae9cedbb36d7e2981e0d6f18efacd86d928cdd2e0234a0d522d909fdf43d",
+    "ua1-fixed.epub": "846ca2e7c6e4355fc1b69357f1ac7c90b1c55aa7676ac4c7e7d0c760534475e5",
+    "ua1-flow.epub": "4bd9d6478d129bf836695b128b616d910dd7197722b02228c48c3df81ee694f2"
+  },
+  "original": {
+    "pdf": {
+      "ua1": {
+        "pages": 6,
+        "outline": [
+          [
+            1,
+            "I Headwaters",
+            3
+          ],
+          [
+            2,
+            "First light",
+            4
+          ],
+          [
+            1,
+            "II The estuary",
+            5
+          ],
+          [
+            2,
+            "Last light",
+            6
+          ]
+        ],
+        "fromPages": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "targets": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "rectangles": [
+          [
+            22.0,
+            22.0,
+            258.0,
+            46.0
+          ],
+          [
+            22.0,
+            46.0,
+            258.0,
+            65.0
+          ],
+          [
+            22.0,
+            65.0,
+            258.0,
+            89.0
+          ],
+          [
+            22.0,
+            89.0,
+            258.0,
+            108.0
+          ]
+        ],
+        "tagged": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "panels": [
+          [
+            3,
+            [
+              220,
+              243,
+              234
+            ]
+          ],
+          [
+            5,
+            [
+              210,
+              231,
+              250
+            ]
+          ]
+        ],
+        "index": [
+          [
+            "1",
+            39.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "First light ",
+            49.0,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "4",
+            251.496,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "2",
+            37.556,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "Last light ",
+            49.0,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "6",
+            251.064,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "I Headwaters",
+            22.0,
+            38.32,
+            12.0,
+            0
+          ],
+          [
+            "3",
+            251.316,
+            38.32,
+            12.0,
+            0
+          ],
+          [
+            "II The estuary",
+            22.0,
+            81.32,
+            12.0,
+            0
+          ],
+          [
+            "5",
+            251.46,
+            81.32,
+            12.0,
+            0
+          ]
+        ],
+        "headings": [
+          [
+            [
+              "I Headwaters",
+              87.895,
+              35.32,
+              17.0,
+              1913662
+            ]
+          ],
+          [
+            [
+              "First light",
+              22.0,
+              38.32,
+              17.0,
+              2710179
+            ]
+          ],
+          [
+            [
+              "II The estuary",
+              85.09,
+              35.32,
+              17.0,
+              1913662
+            ]
+          ],
+          [
+            [
+              "Last light",
+              22.0,
+              38.32,
+              17.0,
+              2710179
+            ]
+          ]
+        ],
+        "blank": [
+          2
+        ],
+        "headingLevels": [
+          "H1",
+          "H1",
+          "H1",
+          "H1"
+        ]
+      },
+      "ua2": {
+        "pages": 6,
+        "outline": [
+          [
+            1,
+            "I Headwaters",
+            3
+          ],
+          [
+            2,
+            "First light",
+            4
+          ],
+          [
+            1,
+            "II The estuary",
+            5
+          ],
+          [
+            2,
+            "Last light",
+            6
+          ]
+        ],
+        "fromPages": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "targets": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "rectangles": [
+          [
+            22.0,
+            22.0,
+            258.0,
+            46.0
+          ],
+          [
+            22.0,
+            46.0,
+            258.0,
+            65.0
+          ],
+          [
+            22.0,
+            65.0,
+            258.0,
+            89.0
+          ],
+          [
+            22.0,
+            89.0,
+            258.0,
+            108.0
+          ]
+        ],
+        "tagged": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "panels": [
+          [
+            3,
+            [
+              220,
+              243,
+              234
+            ]
+          ],
+          [
+            5,
+            [
+              210,
+              231,
+              250
+            ]
+          ]
+        ],
+        "index": [
+          [
+            "1",
+            39.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "First light ",
+            49.0,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "4",
+            251.496,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "2",
+            37.556,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "Last light ",
+            49.0,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "6",
+            251.064,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "I Headwaters",
+            22.0,
+            38.32,
+            12.0,
+            0
+          ],
+          [
+            "3",
+            251.316,
+            38.32,
+            12.0,
+            0
+          ],
+          [
+            "II The estuary",
+            22.0,
+            81.32,
+            12.0,
+            0
+          ],
+          [
+            "5",
+            251.46,
+            81.32,
+            12.0,
+            0
+          ]
+        ],
+        "headings": [
+          [
+            [
+              "I Headwaters",
+              87.895,
+              35.32,
+              17.0,
+              1913662
+            ]
+          ],
+          [
+            [
+              "First light",
+              22.0,
+              38.32,
+              17.0,
+              2710179
+            ]
+          ],
+          [
+            [
+              "II The estuary",
+              85.09,
+              35.32,
+              17.0,
+              1913662
+            ]
+          ],
+          [
+            [
+              "Last light",
+              22.0,
+              38.32,
+              17.0,
+              2710179
+            ]
+          ]
+        ],
+        "blank": [
+          2
+        ],
+        "headingLevels": [
+          "H1",
+          "H1",
+          "H1",
+          "H1"
+        ]
+      }
+    },
+    "epub": {
+      "flow": {
+        "navigation": [
+          [
+            1,
+            "I Headwaters"
+          ],
+          [
+            2,
+            "First light"
+          ],
+          [
+            1,
+            "II The estuary"
+          ],
+          [
+            2,
+            "Last light"
+          ]
+        ],
+        "navTargets": [
+          [
+            0,
+            "I Headwaters"
+          ],
+          [
+            0,
+            "First light"
+          ],
+          [
+            0,
+            "II The estuary"
+          ],
+          [
+            0,
+            "Last light"
+          ]
+        ],
+        "rowTargets": [
+          [
+            0,
+            "I Headwaters"
+          ],
+          [
+            0,
+            "First light"
+          ],
+          [
+            0,
+            "II The estuary"
+          ],
+          [
+            0,
+            "Last light"
+          ]
+        ],
+        "rows": [
+          "Headwaters",
+          "First light",
+          "The estuary",
+          "Last light"
+        ],
+        "fixedIndex": null,
+        "headings": [
+          [
+            "1",
+            "I Headwaters"
+          ],
+          [
+            "1",
+            "First light"
+          ],
+          [
+            "1",
+            "II The estuary"
+          ],
+          [
+            "1",
+            "Last light"
+          ]
+        ]
+      },
+      "fixed": {
+        "navigation": [
+          [
+            1,
+            "I Headwaters"
+          ],
+          [
+            2,
+            "First light"
+          ],
+          [
+            1,
+            "II The estuary"
+          ],
+          [
+            2,
+            "Last light"
+          ]
+        ],
+        "navTargets": [
+          [
+            3,
+            "Walking the river (3) I Headwaters"
+          ],
+          [
+            4,
+            "First light The river flows between the trees."
+          ],
+          [
+            5,
+            "Walking the river (5) II The estuaryA short path by the shore."
+          ],
+          [
+            6,
+            "Last light The boats return to port."
+          ]
+        ],
+        "rowTargets": [
+          [
+            3,
+            "I Headwaters"
+          ],
+          [
+            4,
+            "First light The river flows between the trees."
+          ],
+          [
+            5,
+            "II The estuaryA short path by the shore."
+          ],
+          [
+            6,
+            "Last light The boats return to port."
+          ]
+        ],
+        "rows": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "fixedIndex": "I Headwaters31First light .......................................... 4 II The estuary52Last light ........................................... 6",
+        "headings": []
+      }
+    },
+    "html": {
+      "rows": [],
+      "titleOccurrences": [
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "native": {
+    "pdf": {
+      "ua1": {
+        "pages": 1,
+        "outline": [
+          [
+            1,
+            "First light",
+            1
+          ],
+          [
+            1,
+            "Last light",
+            1
+          ]
+        ],
+        "fromPages": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "targets": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "rectangles": [
+          [
+            22.0,
+            22.0,
+            258.0,
+            46.0
+          ],
+          [
+            22.0,
+            46.0,
+            258.0,
+            65.0
+          ],
+          [
+            22.0,
+            65.0,
+            258.0,
+            89.0
+          ],
+          [
+            22.0,
+            89.0,
+            258.0,
+            108.0
+          ]
+        ],
+        "tagged": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "panels": [],
+        "index": [
+          [
+            "1",
+            39.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "First light",
+            49.0,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "1",
+            253.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "2",
+            37.556,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "Last light",
+            49.0,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "1",
+            253.632,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "First light",
+            22.0,
+            149.82,
+            17.0,
+            2710179
+          ],
+          [
+            "The river flows between the trees.",
+            22.0,
+            178.8,
+            11.0,
+            0
+          ],
+          [
+            "A short path by the shore.",
+            22.0,
+            194.8,
+            11.0,
+            0
+          ],
+          [
+            "Last light",
+            22.0,
+            239.82,
+            17.0,
+            2710179
+          ],
+          [
+            "The boats return to port.",
+            22.0,
+            274.8,
+            11.0,
+            0
+          ]
+        ],
+        "headings": [],
+        "blank": [],
+        "headingLevels": [
+          "H1",
+          "H1"
+        ]
+      },
+      "ua2": {
+        "pages": 1,
+        "outline": [
+          [
+            1,
+            "First light",
+            1
+          ],
+          [
+            1,
+            "Last light",
+            1
+          ]
+        ],
+        "fromPages": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "targets": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "rectangles": [
+          [
+            22.0,
+            22.0,
+            258.0,
+            46.0
+          ],
+          [
+            22.0,
+            46.0,
+            258.0,
+            65.0
+          ],
+          [
+            22.0,
+            65.0,
+            258.0,
+            89.0
+          ],
+          [
+            22.0,
+            89.0,
+            258.0,
+            108.0
+          ]
+        ],
+        "tagged": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "panels": [],
+        "index": [
+          [
+            "1",
+            39.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "First light",
+            49.0,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "1",
+            253.632,
+            61.2,
+            12.0,
+            0
+          ],
+          [
+            "2",
+            37.556,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "Last light",
+            49.0,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "1",
+            253.632,
+            104.2,
+            12.0,
+            0
+          ],
+          [
+            "First light",
+            22.0,
+            149.82,
+            17.0,
+            2710179
+          ],
+          [
+            "The river flows between the trees.",
+            22.0,
+            178.8,
+            11.0,
+            0
+          ],
+          [
+            "A short path by the shore.",
+            22.0,
+            194.8,
+            11.0,
+            0
+          ],
+          [
+            "Last light",
+            22.0,
+            239.82,
+            17.0,
+            2710179
+          ],
+          [
+            "The boats return to port.",
+            22.0,
+            274.8,
+            11.0,
+            0
+          ]
+        ],
+        "headings": [],
+        "blank": [],
+        "headingLevels": [
+          "H1",
+          "H1"
+        ]
+      }
+    },
+    "epub": {
+      "flow": {
+        "navigation": [
+          [
+            1,
+            "First light"
+          ],
+          [
+            1,
+            "Last light"
+          ]
+        ],
+        "navTargets": [
+          [
+            0,
+            "First light"
+          ],
+          [
+            0,
+            "Last light"
+          ]
+        ],
+        "rowTargets": [
+          [
+            0,
+            "First light"
+          ],
+          [
+            0,
+            "First light"
+          ],
+          [
+            0,
+            "A short path by the shore."
+          ],
+          [
+            0,
+            "Last light"
+          ]
+        ],
+        "rows": [
+          "Headwaters",
+          "First light 1",
+          "The estuary",
+          "Last light 1"
+        ],
+        "fixedIndex": null,
+        "headings": [
+          [
+            "1",
+            "First light"
+          ],
+          [
+            "1",
+            "Last light"
+          ]
+        ]
+      },
+      "fixed": {
+        "navigation": [
+          [
+            1,
+            "First light"
+          ],
+          [
+            1,
+            "Last light"
+          ]
+        ],
+        "navTargets": [
+          [
+            1,
+            "First light"
+          ],
+          [
+            1,
+            "Last light"
+          ]
+        ],
+        "rowTargets": [
+          [
+            1,
+            "First light"
+          ],
+          [
+            1,
+            "First light"
+          ],
+          [
+            1,
+            "A short path by the shore."
+          ],
+          [
+            1,
+            "Last light"
+          ]
+        ],
+        "rows": [
+          "",
+          "1 First light 1",
+          "",
+          "2 Last light 1"
+        ],
+        "fixedIndex": "1 First light 1 2 Last light 1 First light The river flows between the trees. A short path by the shore. Last light The boats return to port.",
+        "headings": [
+          [
+            "1",
+            "First light"
+          ],
+          [
+            "1",
+            "Last light"
+          ]
+        ]
+      }
+    },
+    "html": {
+      "rows": [
+        [
+          "#c1b4",
+          "\n"
+        ],
+        [
+          "#c1b4",
+          "1\nFirst light 1\n"
+        ],
+        [
+          "#c1b7",
+          "\n"
+        ],
+        [
+          "#c1b9",
+          "2\nLast light 1\n"
+        ]
+      ],
+      "titleOccurrences": [
+        0,
+        3,
+        0,
+        3
+      ]
+    }
+  },
+  "differences": [
+    "ua1.layout",
+    "ua1.physical",
+    "ua1.semantic",
+    "ua1.navigation",
+    "ua1.headings",
+    "ua1.index",
+    "ua2.layout",
+    "ua2.physical",
+    "ua2.semantic",
+    "ua2.navigation",
+    "ua2.headings",
+    "ua2.index",
+    "flow.navigation",
+    "flow.navTargets",
+    "flow.rowTargets",
+    "flow.headings",
+    "fixed.navigation",
+    "fixed.navTargets",
+    "fixed.rowTargets",
+    "fixed.headings",
+    "fixed.index",
+    "fixed.linkText",
+    "html.occurrences",
+    "html.links"
+  ],
+  "differentSamples": {
+    "ua1": {
+      "72": [
+        11532,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "144": [
+        33057,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "288": [
+        105585,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "ua2": {
+      "72": [
+        11532,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "144": [
+        33057,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "288": [
+        105585,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "ms": {
+    "wasm": {
+      "ua1-book.html": {
+        "bytes": 12828,
+        "p50": 0.128166,
+        "p95": 0.371541,
+        "p99": 0.848125
+      },
+      "ua1-flow.epub": {
+        "bytes": 7876,
+        "p50": 1.674458,
+        "p95": 2.042125,
+        "p99": 2.252583
+      },
+      "ua1-fixed.epub": {
+        "bytes": 8170,
+        "p50": 0.777541,
+        "p95": 0.93025,
+        "p99": 1.089041
+      },
+      "ua1-book.pdf": {
+        "bytes": 15589,
+        "p50": 8.066333,
+        "p95": 10.914083,
+        "p99": 11.750166
+      },
+      "ua2-book.pdf": {
+        "bytes": 14949,
+        "p50": 7.787916,
+        "p95": 8.970625,
+        "p99": 10.219958
+      }
+    },
+    "addon": {
+      "ua1-book.html": {
+        "bytes": 12828,
+        "p50": 0.130333,
+        "p95": 0.210125,
+        "p99": 0.719917
+      },
+      "ua1-flow.epub": {
+        "bytes": 7876,
+        "p50": 1.68175,
+        "p95": 2.102125,
+        "p99": 2.262667
+      },
+      "ua1-fixed.epub": {
+        "bytes": 8170,
+        "p50": 0.733166,
+        "p95": 0.917208,
+        "p99": 0.98125
+      },
+      "ua1-book.pdf": {
+        "bytes": 15589,
+        "p50": 7.867417,
+        "p95": 10.064375,
+        "p99": 11.606417
+      },
+      "ua2-book.pdf": {
+        "bytes": 14949,
+        "p50": 8.317375,
+        "p95": 9.765125,
+        "p99": 10.719166
+      }
+    },
+    "rust": {
+      "ua1-book.html": {
+        "bytes": 40826,
+        "crc32": 3853618859,
+        "p50": 0.159,
+        "p95": 0.170375,
+        "p99": 0.174834,
+        "allocations": 226,
+        "allocatedBytes": 463486
+      },
+      "ua1-flow.html": {
+        "bytes": 2743,
+        "crc32": 343601682,
+        "p50": 0.004833,
+        "p95": 0.005,
+        "p99": 0.006166,
+        "allocations": 83,
+        "allocatedBytes": 13561
+      },
+      "ua1-flow.epub": {
+        "bytes": 3417,
+        "crc32": 4083436821,
+        "p50": 0.064292,
+        "p95": 0.068167,
+        "p99": 0.069542,
+        "allocations": 347,
+        "allocatedBytes": 501528
+      },
+      "ua1-fixed.epub": {
+        "bytes": 11813,
+        "crc32": 2613271971,
+        "p50": 0.621125,
+        "p95": 0.69525,
+        "p99": 0.829083,
+        "allocations": 527,
+        "allocatedBytes": 904564
+      },
+      "ua1-book.pdf": {
+        "bytes": 15622,
+        "crc32": 2535261049,
+        "p50": 0.164334,
+        "p95": 0.22025,
+        "p99": 0.279334,
+        "allocations": 705,
+        "allocatedBytes": 679818
+      },
+      "ua2-book.pdf": {
+        "bytes": 15428,
+        "crc32": 3982357810,
+        "p50": 0.163,
+        "p95": 0.172709,
+        "p99": 0.224417,
+        "allocations": 720,
+        "allocatedBytes": 677449
+      }
+    }
+  }
+}

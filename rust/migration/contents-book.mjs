@@ -14,15 +14,16 @@ const pdf=await load('postext-pdf');
 assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
 await shaping.measureWithFontFiles({});
 const readings=process.argv.includes('--readings');
+const parts=process.argv.includes('--parts');
 const smoke=process.argv.includes('--smoke');
 const file=readings?'../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf':'../../apps/web/public/fonts/Lora-Regular.ttf';
 const face=new Uint8Array(readFileSync(new URL(file,import.meta.url)));
-for(const family of (readings?['Noto Serif JP','EB Garamond','Open Sans','serif','monospace']:['Lora','EB Garamond','Open Sans'])){
+for(const family of (readings?['Noto Serif JP','EB Garamond','Open Sans','serif','monospace']:['Lora','EB Garamond','Open Sans',...parts?['serif','monospace']:[]])){
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,face);
 }
 const fields=process.argv.includes('--fields');
-const input=readings?'reading-book.json':fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
+const input=parts?'part-book.json':readings?'reading-book.json':fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
 const v=JSON.parse(readFileSync(new URL(input,import.meta.url),'utf8'));
 if(readings&&process.argv.includes('--vertical')) v.config.layout.writingMode='vertical-rl';
 const {title,identifier,language,markdown}=v;

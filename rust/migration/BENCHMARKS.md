@@ -9194,3 +9194,47 @@ The original `number` input has `start`, which 1.x ignores. The series
 cases use `startAt`. Both inputs remain in the comparison. The
 `vertical-lr` extension uses the horizontal fallback in 1.x, as in
 the earlier frame controls. Report these differences individually.
+
+## Part publication control for #2533 and #2494
+
+[Measured before opening support](baseline/part-publication.json)
+using the engine at 0bf28dd49 plus the `--parts` driver and
+[book](part-book.json) from this change. Build an archived copy of
+that Cargo workspace with the new driver, fixtures and the same
+`apps/web/public/fonts/Lora-Regular.ttf`. Run from the repository
+root with the three built 1.x packages and both engine backends.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 node rust/migration/contents-book.mjs \
+    "$out/$backend" --parts > "$out/$backend.json" || exit 1
+done
+(cd rust && cargo build --release --locked --offline --no-default-features \
+  --features pdf -p postext-engine --example contents_publication)
+PATH="" rust/target/release/examples/contents_publication "$out/rust" \
+  --parts > "$out/rust.json"
+python3 -B rust/migration/part-publication.py "$out/wasm" "$out/native" \
+  "$out/rust" --report "$out/report.json"
+```
+
+Five warmups and 101 writes per retained document and format on the
+32 GiB M4. The comparison pins the input and both sets of five 1.x
+files. Decode each PDF in MuPDF, follow its physical and tagged
+links, inspect real text, baselines, colors, panels and outline.
+Rasterize each page at 72, 144 and 288 dpi. Read the spine in OPF
+order, resolve both navigation and in-document links in each EPUB,
+check visible text and inspect the fixed HTML. Each host produces
+the same five byte strings. The physical book has an index, a
+parity blank, two opening pages and two ordinary pages. Its
+outline nests chapters under parts while the individual chapter
+and part headings remain H1. Preserve these as separate tests.
+
+The original Rust result has one page, omits both titles, routes
+all four annotations to the same sheet and exposes two navigation
+entries. The UA1 PDF median of 0.1643 ms measures this incomplete
+artifact. The matching 1.x builders take 8.0663 ms (WASM) and 7.8674
+ms (addon) for the full book. Comparing these numbers as a speedup
+would credit Rust for dropping content. The report retains p95, p99,
+lengths, native allocation counts and requested bytes as well.

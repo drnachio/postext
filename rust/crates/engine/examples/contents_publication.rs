@@ -1,6 +1,6 @@
 //! Measure publication from one retained edition with two generated
 //! lists (default), detached initials (--initials), aligned fields (--fields)
-//! or Japanese readings (--readings, optionally with --vertical).
+//! part dividers (--parts) or Japanese readings (--readings, optionally with --vertical).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -21,7 +21,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let initials = env::args_os().any(|a| a == "--initials");
     let fields = env::args_os().any(|a| a == "--fields");
     let readings = env::args_os().any(|a| a == "--readings");
-    let v: Value = serde_json::from_str(if readings {
+    let parts = env::args_os().any(|a| a == "--parts");
+    let v: Value = serde_json::from_str(if parts {
+        include_str!("../../../migration/part-book.json")
+    } else if readings {
         include_str!("../../../migration/reading-book.json")
     } else if fields {
         include_str!("../../../migration/fields-book.json")
@@ -39,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let face: Arc<[u8]> = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path))?.into();
     let families = [name, "EB Garamond", "Open Sans", "serif", "monospace"];
-    for &family in &families[..if readings { 5 } else { 3 }] {
+    for &family in &families[..if readings || parts { 5 } else { 3 }] {
         for weight in [400, 600, 700] {
             for italic in [false, true] {
                 engine.register_font(FontDescriptor::new(family).style(weight, italic), face.clone())?;

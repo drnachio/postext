@@ -1,0 +1,207 @@
+{
+  "title": "Walking the river",
+  "language": "en",
+  "identifier": "urn:uuid:bb915456-322e-491e-8714-76f4ddd9e073",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 280,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 410,
+        "unit": "pt"
+      },
+      "dpi": 72,
+      "margins": {
+        "left": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 22,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en-us",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "fontFamily": "Lora",
+      "levels": [
+        {
+          "level": 1,
+          "breakBefore": {
+            "enabled": false
+          },
+          "fontSize": {
+            "value": 17,
+            "unit": "pt"
+          }
+        }
+      ]
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left"
+    },
+    "parts": {
+      "margins": {
+        "top": {
+          "value": 84,
+          "unit": "pt"
+        }
+      },
+      "breakBefore": {
+        "parity": "odd"
+      },
+      "design": {
+        "elements": [
+          {
+            "kind": "box",
+            "id": "tint",
+            "style": {
+              "backgroundColor": {
+                "model": "hex",
+                "hex": "#efdeda",
+                "paletteId": "band"
+              }
+            },
+            "placement": {
+              "anchor": {
+                "to": "page",
+                "edge": "top-left"
+              },
+              "size": {
+                "width": "fill",
+                "height": {
+                  "value": 60,
+                  "unit": "pt"
+                }
+              }
+            }
+          },
+          {
+            "kind": "text",
+            "id": "chapter",
+            "fontFamily": "Lora",
+            "fontSize": {
+              "value": 17,
+              "unit": "pt"
+            },
+            "fontWeight": 400,
+            "color": {
+              "model": "hex",
+              "hex": "#1d333e"
+            },
+            "content": "{number} {titleText}",
+            "overflow": "wrap",
+            "placement": {
+              "anchor": {
+                "to": "page",
+                "edge": "top-left"
+              },
+              "offset": {
+                "x": {
+                  "value": 22,
+                  "unit": "pt"
+                },
+                "y": {
+                  "value": 19,
+                  "unit": "pt"
+                }
+              },
+              "size": {
+                "width": {
+                  "value": 236,
+                  "unit": "pt"
+                },
+                "height": "auto"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "colorPalette": [
+      {
+        "id": "band",
+        "name": "Band",
+        "value": {
+          "model": "hex",
+          "hex": "#efdeda"
+        }
+      }
+    ],
+    "toc": {
+      "parts": {
+        "enabled": true,
+        "breakBefore": false,
+        "height": {
+          "value": 24,
+          "unit": "pt"
+        }
+      },
+      "levels": [
+        {
+          "level": 1,
+          "fontSize": {
+            "value": 12,
+            "unit": "pt"
+          },
+          "lineHeight": {
+            "value": 19,
+            "unit": "pt"
+          },
+          "numberWidth": {
+            "value": 22,
+            "unit": "pt"
+          },
+          "numberGap": {
+            "value": 5,
+            "unit": "pt"
+          }
+        }
+      ]
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  },
+  "markdown": ":::toc{levels=\"1\"}\n\n:::part{number=\"I\" title=\"Headwaters\" palette=\"band=#dcf3ea\"}\n:::\n\n# First light\n\nThe river flows between the trees.\n\n:::part{number=\"II\" title=\"The estuary\" palette=\"band=#d2e7fa\"}\nA short path by the shore.\n:::\n\n# Last light\n\nThe boats return to port."
+}
