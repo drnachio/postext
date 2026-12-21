@@ -4752,3 +4752,30 @@ content list in a separate field. It has no effect on the
 press-only critical threshold. Older peers can still request
 `diagnostics` and `preflight` separately. No adapter classifies
 a word or chooses a severity.
+
+## 192 · Separate point insertion, object hits and drag snapping (#2565)
+
+The receiver in #2514 is an especially useful counterexample.
+After #2545 aligned a ragged line to its real edge, the printed
+advance starts at x = 815.17. The old session test expected an
+object hit on that text at x = 774. Both 1.x display lists put
+that point outside the text. A text editor must still be able
+to place the cursor there. A drag measuring Euclidean distance
+can select a longer line below it.
+
+Preserve three separate questions. The exact hit test checks the
+painted advance and returns the containing fragment in a blank
+part of its box. The drag operation can search outside the box
+for the closest editable line. Text insertion on the other hand
+must first find the line under the pointer inside the block,
+then look for a character on that line. Use the block axis in
+the local coordinate system, including for vertical or rotated
+frames. On an exact shared boundary use the first matching line.
+Keep the special treatment of initials, ruby and object labels.
+
+Expose the third operation directly from the session. A consumer
+should never have to guess it from the origin of the next line.
+Retain the original point in regression tests for all three
+queries, including the old object hit as a recorded difference.
+Check a point inside the actual ink independently and compare
+before and after edits against fresh documents.

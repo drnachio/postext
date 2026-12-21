@@ -11315,3 +11315,21 @@ kind of finding and current position of the final warning.
 The edit response contains only the count. The time grows
 because the Rust side resolves all the source positions to
 produce that count, even when the caller never requests them.
+
+### Cursor placement beside a receiver exclusion (#2565)
+
+[The native click baseline](results/composed/line-clicks-before.ndjson)
+uses the [receiver inputs](CONFORMANCE.md#cursor-placement-at-the-ragged-edge-of-a-receiver-2565).
+Measure an already composed snapshot for five warmups and 101
+queries each at (770, 70) and (774, 70) on the M4 host. The
+first point is on an ordinary LTR line. The second is inside
+a mirrored paragraph beside a short line. Times are in ms.
+
+| Point | Operation | p50/p95/p99 | Median requests and bytes |
+|---|---|---|---|
+| Ordinary | Insertion | .001542/.001625/.001667 | 2 and 1,528 |
+| Ordinary | Exact hit | .002041/.002125/.002125 | 2 and 1,528 |
+| Ordinary | Nearest | .001583/.001625/.001625 | 2 and 1,528 |
+| Mirrored | Insertion, wrong line | .001791/.001834/.001875 | 4 and 5,664 |
+| Mirrored | Exact hit | .000125/.000167/.000167 | 0 and 0 |
+| Mirrored | Nearest | .001750/.001833/.001834 | 4 and 5,664 |

@@ -7715,3 +7715,43 @@ escapes the page. A stored earlier revision remains readable.
 The retained mixed-script projections lose the generic warning
 on 69 of 256 rule cases and 52 of 256 ordinary cases. Removing
 only that code from the earlier captures yields exact equality.
+
+### Cursor placement at the ragged edge of a receiver (#2565)
+
+The [recorded input and 1.x observations](baseline/composed/line-clicks.ndjson)
+cover a paragraph split across frames with an exclusion, left,
+right and centre alignment in both directions. Each version of
+the story is opened separately. At 90 points per layout the
+[host probe](composed/line-clicks.mjs) records the source offset
+under the pointer. The printed run edges are independent of the
+cursor query. Native and WASM kernels give byte-identical input
+to the Rust probe.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$backend" node rust/migration/composed/line-clicks.mjs > "$out/$backend" || exit 1
+  cmp "$out/$backend" rust/migration/baseline/composed/line-clicks.ndjson || exit 1
+done
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline --no-default-features \
+  -p postext-engine --example composed_layout
+PATH="" rust/target/release/examples/composed_layout --line-clicks < "$out/wasm" > "$out/rust"
+```
+
+[The native baseline](results/composed/line-clicks-before.ndjson)
+on `c0fe11f65` matches 980/1,080 offsets. All twelve documents
+have at least one error. After replacing `water` with `café`,
+the first line in frame B reads `sun makes a long path` between
+815.17 and 1066 in the mirrored left-aligned case. At (774, 70)
+the correct UTF-16 position is 171. The exact hit returns the
+fragment. Both native caret calls selected 193 on the next line.
+At (821, 70) both the editor and Rust select 172.
+
+The retained receiver test was written before `ad1a221d9`.
+At that earlier origin (768) the same point hit the first
+word. Preserve the test of the actual advance as well as a
+query at the old coordinate. The editor uses [block and line
+selection](../../packages/postext/src/geometry/textGeometry.ts)
+followed by inline clamping. The exact object query intentionally
+leaves whitespace assigned to its owning fragment.

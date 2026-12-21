@@ -3,6 +3,8 @@
 mod contents;
 #[path = "support/heights.rs"]
 mod heights;
+#[path = "support/line_clicks.rs"]
+mod line_clicks;
 #[path = "support/linked.rs"]
 mod linked;
 #[path = "support/list_projection.rs"]
@@ -514,6 +516,7 @@ fn main() -> Result<()> {
     if std::env::args().any(|a| a == "--until-page-limit") {
         engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
     }
+    let clicks = std::env::args().any(|a| a == "--line-clicks");
     let objects = std::env::args().any(|a| a == "--objects");
     let notes = std::env::args().any(|a| a == "--notes");
     let jumps = std::env::args().any(|a| a == "--jumps");
@@ -575,6 +578,10 @@ fn main() -> Result<()> {
             continue;
         }
         let result = open(&req, req["markdown"].as_str().unwrap()).and_then(|d| engine.compose(&d));
+        if clicks {
+            println!("{}", line_clicks::project(&result?, &req, count));
+            continue;
+        }
         if objects {
             let doc = result?;
             println!("{}", json!({"key":req["key"],"items":objects::project(&doc)}));
