@@ -79,3 +79,30 @@ export function neighbours(add,rows,naskh){
     }
   }
 }
+
+// Long runs of neutral words (#2558). Keep fixture construction and
+// comparison out of the measured build. One sheet avoids page splitting.
+export function series(p,add,rows,naskh,smoke){
+  for(const key of ['prefix','suffix','isolated','words'])for(const words of [128,512,2048]){
+    const body=Array(words).fill(key==='words'?'Book':'4.0').join(' ');
+    const markdown=key==='suffix'?body+' CC':'CC '+body;
+    add(key,markdown,642,naskh,{textAlign:'left',kashida:'none',scriptContext:key!=='isolated'});
+    const {config}=rows.pop();
+    config.page.height.value=15600;
+    const project=doc=>{
+      if(doc.pages.length!==1)throw Error('unexpected page count');
+      const lines=doc.blocks.flatMap(b=>b.lines);
+      const contexts=lines.flatMap(l=>l.segments).filter(s=>s.scriptContext==='Latn').length;
+      if(contexts!==((key==='prefix'||key==='suffix')?words:0))throw Error('unexpected context count');
+      return {lines:lines.length,contexts,geometry:lines.map(l=>[l.sourceStart,l.sourceEnd,l.bbox.width])};
+    };
+    const build=()=>p.buildDocument({markdown},config);
+    const reference=project(build()),signature=JSON.stringify(reference),times=[];
+    for(let i=smoke?0:-5;i<(smoke?2:101);i++){
+      const before=performance.now(),doc=build(),ms=performance.now()-before;
+      if(JSON.stringify(project(doc))!==signature)throw Error('unstable geometry');
+      if(i>=0)times.push(ms);
+    }
+    console.log(JSON.stringify({key,words,...reference,times}));
+  }
+}

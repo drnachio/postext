@@ -131,6 +131,11 @@ if(process.argv.includes('--divisions')){
   for(const row of inputs)row.divisions=true;
 }
 
+if(process.argv.includes('--punctuation')){
+  const {series}=await import('./script-context.mjs');
+  series(p,add,inputs,labels[0],process.argv.includes('--smoke'));
+  inputs.length=0;
+}
 const neighbours=process.argv.includes('--neighbours');
 const contexts=neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
 if(contexts){

@@ -36,6 +36,7 @@ pub fn series(engine: &Engine, smoke: bool) -> Result<()> {
             println!(
                 "{}",
                 json!({"key":case,"words":count,"contexts":runs,"lines":reference.lines.len(),
+              "geometry": reference.lines.iter().map(|l|(l.source.start,l.source.end,l.natural)).collect::<Vec<_>>(),
               "times":work.samples["compose"],"requests":work.requests["compose"],"bytes":work.bytes["compose"]})
             );
         }

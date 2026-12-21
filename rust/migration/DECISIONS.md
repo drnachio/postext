@@ -4530,3 +4530,25 @@ Keep the supported marker set identical to the existing probe.
 Testing Hebrew alone would turn absence of a positioning table
 in otherwise ordinary Latin fonts into a false positive. Hebrew
 can still be the selected context when a face is sensitive.
+
+## 183 · Reuse the script between successive strong letters
+
+For #2558 the 2,048 numbers in the initial measurement cost
+10.55 ms with an earlier Latin word, 14.94 ms with a later one
+and 0.72 ms with the probe disabled. Each query currently inspects
+many of the same UTF-16 scalars again. A preceding eligible letter
+wins for every neutral piece before the next such letter. Without
+one the following letter or the publication fallback wins.
+
+Keep the most recent interval and result per bidi parity on the
+stack, scoped to a single immutable input and fallback. An odd
+level ignores strong LTR letters. An unsupported eligible script
+ends the interval. Keep the one-off entry point for callers that
+do not traverse a paragraph. Check malformed boundaries and
+compare forward, reverse and mixed orders with a scalar scan.
+
+Capture both original hosts before changing the kernel. Check
+line endpoints, natural widths and contextual glyph counts against
+the same pin on every run. Alternate native binaries and include
+ordinary words, both ends of a neutral interval and the disabled
+case. Recheck full glyph placement on the multilingual corpus.
