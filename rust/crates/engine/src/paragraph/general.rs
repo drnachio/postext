@@ -8,30 +8,28 @@ use postext_measure::rich::tokenize::{is_breaking_space_u16, joining_script_in};
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
+/// The Unicode and tab solvers share segmentation and hyphenation
+/// scratch across lines and paragraphs owned by this composer.
+pub(super) struct Segmentation<'a> {
+    pub lang: &'a mut Languages,
+    pub direction: &'a mut super::direction::Cache,
+}
+
 pub(super) struct Unit {
     pub piece: Piece,
     pub end: Option<bool>,
 }
 pub(super) fn units(
     worker: &mut Typesetter,
-    lang: &mut Languages,
+    segmentation: &mut Segmentation<'_>,
     ink: &mut Ink,
     ctx: &Context<'_>,
 ) -> Result<Vec<Unit>> {
     let input = ctx.input;
     let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
-    let mut breaks = lang.line_breaks(&text)?.into_iter().peekable();
+    let mut breaks = segmentation.lang.line_breaks(&text)?.into_iter().peekable();
     let mut discretionary = input.breaks.iter().peekable();
-    let mut levels = vec![];
-    postext_bidi::resolve_paragraph(
-        &input.units,
-        i8::from(ctx.style.rtl),
-        &[],
-        ctx.style.text.language.starts_with("ar"),
-        &mut postext_bidi::WorkBuf::new(),
-        &mut vec![],
-        &mut levels,
-    );
+    let levels = segmentation.direction.paragraph(ctx);
     let mut result: Vec<Unit> = vec![];
     let mut a = 0;
     for g in text.graphemes(true) {
@@ -188,14 +186,14 @@ pub(super) fn emergency(
 
 pub(super) fn set(
     worker: &mut Typesetter,
-    lang: &mut Languages,
+    mut segmentation: Segmentation<'_>,
     ink: &mut Ink,
     ctx: &Context<'_>,
     widths: &Widths<'_>,
     lines: &mut Vec<Arc<Line>>,
     split_words: bool,
 ) -> Result<bool> {
-    let mut tokens = units(worker, lang, ink, ctx)?;
+    let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
     let plain = super::plain_words(ctx.text, ctx.style);
     let first_line = lines.len();
     let mut start = 0;
@@ -234,7 +232,8 @@ pub(super) fn set(
         let mut hyphen = false;
         if z == start
             && split_words
-            && let Some((head, rest)) = emergency(worker, lang, ink, ctx, &tokens[start].piece, width, plain)?
+            && let Some((head, rest)) =
+                emergency(worker, segmentation.lang, ink, ctx, &tokens[start].piece, width, plain)?
         {
             forced = true;
             hyphen = head.hyphen;

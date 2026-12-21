@@ -8116,3 +8116,40 @@ paragraph, composes one page and damages one page in every sample.
 However, it still rebuilds a plan over the whole document. No
 preview returned a paragraph and no edit used paragraph reflow.
 The timing of a declined preview measures only refusal.
+
+## Directional work per composer (#2521)
+
+[Four panels](results/composed/directional-reuse/) and a separate
+[repeat](results/composed/directional-repeat/aligned/) use the same
+two release binaries, starting with `85efe0204`. The 441 before
+and after layout objects compare equal, including the controls
+with mixed direction, shaped leaders, rotated cells and emergency
+cuts. The 327 linked stories still match their pinned digests
+(1,429 pages and 11,562 lines). The three book profiles have the
+same matches and differences, respectively 25/61 and 2,748,
+57/61 and 50, 43/61 and 369. The resolver keeps raw paragraph
+levels in the general path. It still applies line-level resets to
+CJK lines and generated labels. An integration test alternates
+nine inputs in nine different orders and compares each complete
+paragraph with a fresh resolution after clearing caches.
+
+| Native composition | Before p50 / p95 / p99 ms | After p50 / p95 / p99 ms | Before → after requested bytes |
+|---|---|---|---:|
+| 40 rows | .4097 / .4900 / .5576 | .3282 / .3458 / .3539 | 3,582,634 → 1,025,984 |
+| 40 rows, repeat | .4025 / .4204 / .4637 | .3265 / .3367 / .3405 | 3,582,634 → 1,025,984 |
+| Tea | .0281 / .0324 / .0340 | .0747 / .0910 / .1630 | 176,870 → 177,358 |
+| Tea, repeat | .0282 / .0309 / .0338 | .0257 / .0285 / .0347 | 176,870 → 177,358 |
+| Mixed fields, repeat | .0304 / .0335 / .0365 | .0332 / .0335 / .0358 | 188,268 → 188,756 |
+| Rich beside a mask | .9989 / 1.0151 / 1.0187 | 1.0032 / 1.0269 / 1.1349 | 1,466,640 → 1,466,640 |
+| Vertical year | .3175 / .3238 / .3317 | .3145 / .3282 / .3707 | 647,840 → 647,840 |
+
+The M4 load was 4.25–4.15, then 2.94. Keep both trials. The
+first short row changed sign on repeat. A new worker pays one
+extra 488-byte request for its first general paragraph. The 40-row
+worker saves 114 requests and 2,556,650 bytes across those rows.
+A worker still owns a 65,536-byte classification table once used.
+
+[Repeating the middle edit](results/composed/directional-reuse/price-pages.ndjson)
+still returns 0/808 previews. Integer commits in 5,000 pages take
+38.2888 / 39.4609 / 39.8653 ms and request 114,953,258 bytes
+(65,556 fewer). The planning cost in #2520 remains visible.

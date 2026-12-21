@@ -9,7 +9,7 @@ use super::{
     general::{self, Unit},
     ink::{LineSpec, Piece},
 };
-use crate::{Alignment, Inline, Languages, ParagraphStyle, Result, TabAlign, Typesetter, markup::Text};
+use crate::{Alignment, Inline, ParagraphStyle, Result, TabAlign, Typesetter, markup::Text};
 use field::{Field, Outcome, Stops};
 use std::sync::Arc;
 
@@ -111,7 +111,7 @@ fn carry(ctx: &Context<'_>, tokens: &[Unit], from: usize, end: usize) -> usize {
 // carry one preceding word, but never cross an earlier aligned field.
 pub(super) fn set(
     worker: &mut Typesetter,
-    lang: &mut Languages,
+    mut segmentation: general::Segmentation<'_>,
     ink: &mut Ink,
     ctx: &Context<'_>,
     widths: &Widths<'_>,
@@ -121,7 +121,7 @@ pub(super) fn set(
     if ctx.input.units.iter().all(|&u| matches!(u, 9..=13 | 32 | 0xfeff | 0x2028 | 0x2029)) {
         return Ok(false);
     }
-    let mut tokens = general::units(worker, lang, ink, ctx)?;
+    let mut tokens = general::units(worker, &mut segmentation, ink, ctx)?;
     let mut pieces = vec![];
     let mut start = 0;
     let mut n = 0;
@@ -208,7 +208,7 @@ pub(super) fn set(
                     forced = true;
                     if split_words
                         && let Some((first, rest)) =
-                            general::emergency(worker, lang, ink, ctx, &item.piece, width, false)?
+                            general::emergency(worker, segmentation.lang, ink, ctx, &item.piece, width, false)?
                     {
                         hyphen = first.hyphen;
                         head = Some(first);

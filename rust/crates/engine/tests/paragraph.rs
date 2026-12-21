@@ -570,3 +570,44 @@ fn quoted_cells_and_paired_marks_keep_a_single_vertical_advance() {
     let cells = l.runs.iter().filter(|r| r.rotation == 0).map(|r| l.run_text(r).unwrap()).collect::<String>();
     assert_eq!(cells, "先生");
 }
+
+#[test]
+fn directional_scratch_can_alternate_tabs_cells_and_unicode_without_leaking_levels() {
+    let mut hot = composer();
+    let mut cold = composer();
+    let config = json!({"bodyText":{"tabStops":[{"position":"64%","align":"decimal","leader":"."}]}});
+    let english = Styles::resolve(&config, "en").unwrap();
+    let arabic = Styles::resolve(
+        &json!({"direction":"rtl","bodyText":{"fontFamily":"Amiri","tabInterval":{"value":180,"unit":"px"}}}),
+        "ar",
+    )
+    .unwrap();
+    let mut vertical = (*english.body).clone();
+    vertical.writing = WritingMode::VerticalRl;
+    let controls = [
+        (&*english.body, "Café\t7.80", 206.),
+        (&*arabic.body, "السلام\t(9.25)", 480.),
+        (&vertical, "「日」١٢ السلام", 250.),
+        (&*english.body, "", 90.),
+        (&*arabic.body, "a \u{2066}42\u{2069}\tب", 130.),
+        (&*english.body, "😀\tA\u{301} 12", 230.),
+        (&vertical, "「日本語」📚 السلام", 116.),
+        (&*english.body, "x\t", 51.),
+        (&*arabic.body, "٨٣\t١٢٫٥٠", 720.),
+    ];
+    let expected = controls.map(|(style, text, width)| {
+        cold.clear_cache();
+        cold.plain(text, style, width).unwrap()
+    });
+    for rotation in 0..controls.len() {
+        if rotation == 4 {
+            hot.clear_cache();
+        }
+        for i in 0..controls.len() {
+            let at = (i + rotation) % controls.len();
+            let (style, text, width) = controls[at];
+            let line = hot.plain(text, style, width).unwrap();
+            assert_eq!(line, expected[at], "rotation {rotation} at {text:?}");
+        }
+    }
+}

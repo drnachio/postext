@@ -331,20 +331,11 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
-                if !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none() {
+                let fields = !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
+                let result = if fields {
                     aligned = true;
-                    let forced = tabs::set(
-                        &mut self.worker,
-                        &mut self.languages,
-                        &mut self.ink,
-                        &ctx,
-                        &widths,
-                        lines,
-                        split_words,
-                    )?;
-                    return Ok((false, forced));
-                }
-                let result = if route == cjk::Route::Cells {
+                    None
+                } else if route == cjk::Route::Cells {
                     if self.input.equations.is_empty() {
                         cjk::set(
                             &mut self.worker,
@@ -364,9 +355,10 @@ impl Composer {
                 if let Some(short) = result {
                     Ok((last && short, false))
                 } else {
-                    let emergency = general::set(
+                    let set = if fields { tabs::set } else { general::set };
+                    let emergency = set(
                         &mut self.worker,
-                        &mut self.languages,
+                        general::Segmentation { lang: &mut self.languages, direction: &mut self.direction },
                         &mut self.ink,
                         &ctx,
                         &widths,

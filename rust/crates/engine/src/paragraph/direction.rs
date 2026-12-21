@@ -1,4 +1,4 @@
-//! Resolve the inline direction of a generated mark or a CJK line.
+//! Resolve paragraph levels and the direction of generated marks and CJK lines.
 //! Preserve punctuation compression, spacing and the solver's breaks.
 use super::ink::{Context, Ink, Piece};
 use crate::{Result, Typesetter};
@@ -31,9 +31,19 @@ impl Cache {
         {
             return None;
         }
+        Some(self.resolve(ctx))
+    }
+
+    /// Grapheme segmentation needs the original levels, before the
+    /// line-specific reset of whitespace and separators.
+    pub fn paragraph(&mut self, ctx: &Context<'_>) -> &[u8] {
+        &self.resolve(ctx).paragraph
+    }
+
+    fn resolve(&mut self, ctx: &Context<'_>) -> &mut Levels {
         let levels = self.0.get_or_insert_with(Default::default);
         levels.base = resolve_paragraph(
-            text,
+            &ctx.input.units,
             i8::from(ctx.style.rtl),
             &[],
             ctx.style.text.language.starts_with("ar"),
@@ -41,7 +51,7 @@ impl Cache {
             &mut levels.classes,
             &mut levels.paragraph,
         );
-        Some(levels)
+        levels
     }
 }
 
