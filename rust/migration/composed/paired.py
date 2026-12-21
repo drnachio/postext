@@ -18,7 +18,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
+          "sideways", "contents", "links", "pictures", "labels", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
           "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
     "aligned": ("--corrected-tabs", verify_wrapped_tabs),

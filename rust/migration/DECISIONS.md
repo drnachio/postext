@@ -4300,3 +4300,54 @@ certify a minimum. This rule makes no assumption that a merged
 natural search will choose the same chain, or that longer lines
 are inherently worse. Keep TypeScript and the single-pass reference
 available for exact differential checks.
+## 175 · Fit pictures in the space shared by their neighbours
+
+For #2551, follow the template's order for competing requests. A
+short frame can ask all the pictures in its group to scale, including
+its own. In a repeated grid the boundary is one occurrence. In a
+module, use the local group if it exists and the enclosing module
+otherwise. Neither a shared file ID nor a placement anchor grants
+access to another group's pictures.
+
+Use the triggering frame's minimum, growth and continuation policy.
+Test the minimum first, retaining that trial if the frame is still
+short. Otherwise find the largest fitting step by bisection. A later
+request replaces the earlier scale relative to the **original** body.
+For a frame that goes on, undo changes that it alone requested.
+Never shrink the caption or note as a side effect of a picture trial.
+
+At fixed measure, keep the already composed words and the original
+body depths. Evaluate trial sizes through the same group solver as
+the final frame placement. Only move ink for the chosen scale. Keep
+the arithmetic path for an isolated fixed box. Constrain the number
+of trials and check cancellation before resolving another set of
+boxes. Changing an exclusion, a story cut or a receiver requires
+checking the resulting text geometry as well.
+
+The controls compare frame rectangles, line geometry, source ranges,
+continuation and overflow separately from inner image, note and
+caption positions. A matching placeholder does not prove a matching
+picture. A caption text mismatch caused by the project's resource
+type catalog is a separate failure (#2552).
+## 176 · Keep the counter, reference and printed caption distinct
+
+For #2552, retain the authored catalog and compute the effective
+type separately. Complete partial types from their localized built-in
+record or the custom type's name. Add video, music example and
+unnumbered defaults for matching resources where the project left
+those types out. An otherwise unlisted type has no number entry. A
+declared empty numbering template has an entry with an empty number.
+
+Store the counter result once. A reference can still print a number
+when the caption prefix is empty. A missing entry yields `?` for an
+automatic inline reference, while explicit reference text takes
+priority. Join a reference to its number only when both are present.
+
+Build the caption from the prefix and number separately. No prefix
+means description only. Without a number, trim the end of the prefix
+and honor its existing punctuation. Use the configured separator for
+a numbered prefix. Share the resulting content through layout,
+measurement, painting and publication. Keep the actual picture
+target addressable even when the caption has no printed label.
+Test the counter and the resource line independently, since either
+can look correct while the other is wrong.

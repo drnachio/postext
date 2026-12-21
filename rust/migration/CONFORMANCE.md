@@ -6715,3 +6715,46 @@ paragraph settings and 3,945 strict inline comparisons also pass.
 All 1,132 standalone outputs in the 18 frame and book groups
 are byte-identical to the earlier Rust captures. No 1.x reference
 was replaced.
+### Picture neighbours and caption labels (#2551, #2552)
+
+Use the verified original host captures from this chapter as `HOSTS`
+and a release `composed_layout` executable as `BIN`. The host adapters
+select the embedded kernel and the locally built addon explicitly.
+Use empty output paths. Each host's inputs, font aliases, full
+layout and inner resources are pinned separately from timing.
+The Rust subprocess runs with an empty `PATH`.
+
+```sh
+cd rust/migration/composed
+for s in peers labels; do
+  for b in wasm native; do
+    POSTEXT_ENGINE="$b" POSTEXT_THREADS=1 node bound.mjs "$HOSTS/$b" "$OUT/$s-$b" "--$s"
+    pin="$PWD/../baseline/composed/$s.sha256"
+    (cd "$OUT/$s-$b" && shasum -c "$pin")
+  done
+  python3 -B layout.py "$OUT/$s-wasm" "$BIN" "--$s" --measure --report "$OUT/$s-layout.json"
+  python3 -B objects.py "$HOSTS/wasm" "$OUT/$s-wasm" "$BIN" "--$s" --strict --report "$OUT/$s-objects.json"
+done
+```
+
+- [Peer fit](composed/peers.mjs) exercises 60 authored layouts,
+  69 picture placements and five caption or note lines. Include
+  placements on both sides of the short frame, floors, fixed boxes,
+  padding, alignment, two pictures, a spread, columns, continuation,
+  conflicting rules and independent grid or module instances. The
+  89943d287 executable matches 15/60 layouts (315 differences) and
+  15/60 inner traces (58 differences). Three caption strings belong
+  to a second failure, an undeclared type in an explicit catalog.
+- [Labels](composed/labels.mjs) isolates 35 projects at ample height.
+  All 35 bodies agree. Only 11/35 layouts and 12/35 inner traces
+  agree, with 49 and 48 differences respectively. Each project asks
+  for five references (short, full, number, uppercase, explicit).
+  Check label punctuation and the spacing before the description
+  separately from the space before the reference number. The
+  picture fixture retains the host warning for the legacy key
+  `bodyText.snapToGrid`. These projections do not assert general
+  diagnostic parity, accessible tagging or pixel equality.
+
+The two gates are independent. Failure of either is visible in the
+corresponding report. Do not use the reported timings as a substitute
+for the inner resource check.

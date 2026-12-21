@@ -10532,3 +10532,33 @@ Every warm Rust sweep used zero new allocation requests. No JS
 allocation count was measured here. Rebuilding the embedded
 module with Binaryen 133 takes it from 1,362,229 to 1,363,969
 bytes and from 563,821 to 564,818 bytes after raw deflate.
+### Pictures requested by neighbouring frames and labels before #2551 and #2552
+
+[Peer samples](results/composed/peers) and [label samples](results/composed/labels)
+use 89943d287 on the reference M4. Five warmups then 101 complete
+rebuilds per timed case. Host calls include `buildDocument` in Node
+24.22.1, with the embedded WASM kernel or native addon. Rust 1.99
+release times start with an open document and registered faces. The
+last column gives allocator requests and requested bytes in Rust.
+These are three separate boundaries. The native baseline has
+known layout errors in both series.
+
+| Controls | 1.x WASM ms p50/95/99 | 1.x addon ms p50/95/99 | Direct Rust ms p50/95/99 | Requests / bytes |
+|---|---|---|---|---|
+| Ample | .37088/.76796/.98417 | .40925/1.00571/1.83967 | .04350/.04708/.04842 | 706 / 168208 |
+| Sibling | .31567/.36292/1.13512 | .32342/.48712/1.57692 | .05208/.06642/.10375 | 800 / 180068 |
+| Two pictures | .33879/.55633/.61004 | .34308/.41083/.51383 | .05171/.06696/.08125 | 862 / 188695 |
+| Spread | 1.27854/3.34992/6.64942 | 1.02113/1.50242/2.57317 | .08662/.08900/.09312 | 1364 / 263952 |
+| Shortage | .32412/.69354/.97042 | .31612/.38104/.68483 | .04971/.05496/.05625 | 800 / 180068 |
+| Plate | .51008/1.14442/1.37825 | .56237/1.27575/2.19238 | .08383/.08787/.09000 | 955 / 279212 |
+| Unknown type | .40887/.54854/1.76137 | .43250/.64071/1.65888 | .09517/.10617/.14979 | 1045 / 292627 |
+| Empty prefix | .36208/.58300/1.73446 | .35700/.59275/1.49333 | .08033/.08471/.08662 | 952 / 277793 |
+| Punctuation | .36633/.80108/1.89633 | .35563/.57421/1.69092 | .07867/.07929/.08388 | 991 / 281062 |
+| No counter | .39358/1.58808/2.69550 | .37354/.85267/1.70746 | .08058/.08679/.08829 | 952 / 276197 |
+
+Reproduce the controls in [CONFORMANCE](CONFORMANCE.md#picture-neighbours-and-caption-labels-2551-2552).
+Save the previous binary before rebuilding. To compare two releases,
+run `python3 -B paired.py peers "$NEW" --hosts "$HOSTS" --before "$OLD" --after "$BIN"`
+from `rust/migration/composed` and repeat with `labels` and a fresh
+destination. The comparison rejects an incorrect candidate layout.
+Check `objects.py` separately for the actual picture and caption.

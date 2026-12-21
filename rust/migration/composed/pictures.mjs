@@ -71,8 +71,12 @@ export function cases(){
 }
 
 export function run(p,src,assets) {
-  const inputs=cases(), fields=[];
-  capture(p,assets,inputs,['tall','contour','inline'],(_,doc)=>{
+  capturePictures(p,assets,cases(),['tall','contour','inline']);
+}
+
+export function capturePictures(p,assets,inputs,timed) {
+  const fields=[];
+  capture(p,assets,inputs,timed,(_,doc)=>{
     const key=inputs[fields.length].key;
     const items=[];
     const blocks=new Map(doc.blocks.map(b=>[b.id,b]));
@@ -80,7 +84,7 @@ export function run(p,src,assets) {
       const block=blocks.get(id);
       if(block?.resourceBlock)items.push(geometry(p,page,f,block));
     }
-    if(items.length!==1)throw Error(key+' placed '+items.length+' pictures');
+    if(items.length!==inputs[fields.length].resources.length)throw Error(key+' placed '+items.length+' pictures');
     fields.push({key,items});
   });
   writeFileSync(assets('fields.ndjson'),fields.map(v=>JSON.stringify(v)+'\n').join(''),{flag:'wx'});
