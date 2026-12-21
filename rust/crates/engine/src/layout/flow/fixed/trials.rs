@@ -6,6 +6,7 @@ use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
     pub(super) plan: &'a super::Plan<'a>,
+    pub(super) originals: Option<super::pictures::Originals>,
     pub(super) routes: &'a mut super::Routes,
     pub(super) outgoing: Vec<super::routes::Delivery>,
     pub work: &'a mut Working<'b>,
@@ -20,7 +21,7 @@ impl<'a, 'b> Trials<'a, 'b> {
         worker: &'a mut Composer,
         stats: &'a mut Statistics,
     ) -> Self {
-        Self { plan, routes, outgoing: vec![], work, worker, stats }
+        Self { plan, routes, originals: None, outgoing: vec![], work, worker, stats }
     }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
@@ -43,10 +44,36 @@ pub(super) fn scales(min: f64) -> Vec<f64> {
     }
     result
 }
+pub(super) const BUDGET: usize = 95;
+pub(super) fn initial_fit(
+    k: usize,
+    pictures: &mut super::pictures::Groups,
+    trial: super::pictures::Trial<'_, '_>,
+) -> Result<bool> {
+    let super::pictures::Trial { input, sizing, boxes, em, budget, job } = trial;
+    let mut lacks = sizing.short(input, k, boxes);
+    if lacks && *budget > 0 {
+        job.cancel.check()?;
+        let f = &input.plan.template.frames()[k];
+        let px = |v: &Value| crate::style::dim(v, input.page.dpi, em, 0.);
+        let h = px(&f["height"]);
+        if f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5 {
+            sizing.grown.insert(k, h.max(px(&f["minHeight"])));
+            *boxes = sizing.resolve(input, em);
+            *budget -= 1;
+            lacks = sizing.short(input, k, boxes);
+        }
+        if lacks && pictures.request(k, super::pictures::Trial { input, sizing, boxes, em, budget, job })? {
+            lacks = sizing.short(input, k, boxes);
+        }
+    }
+    Ok(lacks)
+}
+
 type Slot = (Option<usize>, Option<(usize, bool)>);
-fn stack_order(input: &Prepared) -> Option<Vec<Slot>> {
+fn stack_order(input: &Prepared, pictures: bool) -> Option<Vec<Slot>> {
     let template = &input.plan.template;
-    let mut order = None;
+    let mut order = pictures.then(|| vec![(None, None); template.frames().len()]);
     for step in template.order() {
         let Some(g) = step.group else { continue };
         let group = &template.groups()[g];
@@ -171,16 +198,25 @@ impl Trials<'_, '_> {
         boxes: &mut super::groups::Boxes,
         job: &Job<'_>,
     ) -> Result<()> {
-        self.fit_pictures(input, stories, sizing, boxes, job)?;
+        let keep = !input.pictures.is_empty()
+            && sizing.turn.is_none()
+            && !input.plan.template.spread()
+            && input.plan.template.pushes().is_empty()
+            && input.received.is_empty();
+        let mut fitter = super::pictures::Fitter {
+            doc: self.plan.doc,
+            em: self.plan.styles.body.text.size,
+            originals: keep.then(Default::default),
+        };
+        let mut pictures = fitter.fit_pictures(input, stories, sizing, boxes, job)?;
         self.exclusions(input, stories, sizing, boxes, job)?;
         let template = &input.plan.template;
         let em = self.plan.styles.body.text.size;
-        let dpi = input.page.dpi;
-        let mut budget = 95;
+        let mut budget = BUDGET;
         // The fit ladder follows the template rather than source order.
         // Include unoccupied reservations. A short one may release a sibling.
         let routed = sizing.turn.as_ref().is_some_and(|t| t.routed());
-        let order = stack_order(input);
+        let order = stack_order(input, pictures.active());
         let responsive = template.groups().iter().any(|g| g["kind"] == "grid" || g["modules"] == true);
         // A whole-module turn uses the natural height even for a
         // fixed box. Its transfer decision can change when text shrinks.
@@ -219,40 +255,27 @@ impl Trials<'_, '_> {
                 continue;
             }
             let owner = index;
-            let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let format = &input.formats[k];
             let f = &template.frames()[k];
             let fit = &f["fit"];
             let mode = format.body.writing;
             let start = sizing.turn.as_ref().map(|t| t.start(k)).unwrap_or_default();
             let top = sizing.turn.as_ref().map_or(0., |t| t.inset(k));
-            let padding = super::fit::padding(format);
-            let short = |boxes: &super::groups::Boxes, sz: &super::groups::Sizing| {
-                boxes.missing(k) > 0.5
-                    || sz.heights[k] - padding - mode.depth(format.column(boxes.rects[k], 0)) > 0.5
-                    || sz.turn.as_ref().is_some_and(|t| t.squeezes(input, k, boxes))
-            };
-            let mut lacks = short(boxes, sizing);
-            if lacks && budget > 0 {
-                job.cancel.check()?;
-                let px = |v: &Value| crate::style::dim(v, dpi, em, 0.);
-                let h = px(&f["height"]);
-                if f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5 {
-                    sizing.grown.insert(k, h.max(px(&f["minHeight"])));
-                    *boxes = sizing.resolve(input, em);
-                    budget -= 1;
-                    lacks = short(boxes, sizing);
-                }
-                if lacks
-                    && let Some((g, true)) = group
-                    && budget > 0
-                    && sizing.redistribute.insert(g)
-                {
-                    *boxes = sizing.resolve(input, em);
-                    budget -= 1;
-                    lacks = short(boxes, sizing);
-                }
+            let mut lacks = initial_fit(
+                k,
+                &mut pictures,
+                super::pictures::Trial { input, sizing, boxes, em, budget: &mut budget, job },
+            )?;
+            if lacks
+                && let Some((g, true)) = group
+                && budget > 0
+                && sizing.redistribute.insert(g)
+            {
+                *boxes = sizing.resolve(input, em);
+                budget -= 1;
+                lacks = sizing.short(input, k, boxes);
             }
+            let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let r = boxes.rects[k];
             let capacity = mode.depth(format.column(r, 0));
             let deferred = sizing.turn.is_none()
@@ -285,6 +308,7 @@ impl Trials<'_, '_> {
             let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
             if !shrink {
                 if lacks && can_continue {
+                    pictures.release(input, k, sizing, boxes, em);
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
                 continue;
@@ -296,6 +320,7 @@ impl Trials<'_, '_> {
             let candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
             if candidates.is_empty() {
                 if lacks && can_continue {
+                    pictures.release(input, k, sizing, boxes, em);
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
                 continue;
@@ -365,10 +390,15 @@ impl Trials<'_, '_> {
             } else {
                 sizing.heights[k] = base;
                 if lacks && can_continue {
+                    pictures.release(input, k, sizing, boxes, em);
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
             }
         }
+        if pictures.place(&mut fitter, input, stories, sizing) && !template.pushes().is_empty() {
+            self.exclusions(input, stories, sizing, boxes, job)?;
+        }
+        self.originals = fitter.originals;
         Ok(())
     }
     pub(super) fn mark(

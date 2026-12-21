@@ -1,55 +1,21 @@
 //! Step three of the frame fit ladder. The body of a picture scales
 //! independently. A caption, its background and a note remain typeset.
 use super::{
-    Content, Item, Job, Prepared, Trials, fit,
+    Content, Item, Job, Prepared, fit,
     groups::{Boxes, Sizing},
 };
-use crate::{
-    Document, Point, Result,
-    layout::{Display, objects::Frame},
-    vdt::Object,
-};
-use std::sync::Arc;
+use crate::{Document, Result, layout::Display};
+mod neighbours;
+pub(super) use neighbours::{Groups, Trial};
 
-fn height(d: &Display) -> Option<f64> {
-    if matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. })) {
-        return None;
-    }
-    let Object::Image(img) = d.object.as_deref()? else { return None };
-    Some(img.bounds.height)
-}
-
-// All unchanged glyphs and clusters stay shared, including the text
-// above the picture. Change only the physical origins below it.
-fn reduce(doc: &Document, d: &mut Display, measure: f64, mirror: bool, scale: f64) {
-    if height(d).is_none() {
-        return;
-    }
-    let Some(Object::Image(img)) = d.object.as_mut().map(Arc::make_mut) else { return };
-    let width = if let Some(Frame::Narrow { width, .. }) = d.frame { width } else { measure };
-    let align = doc.resource(&img.id).and_then(|r| r.placement(doc, "align").as_str());
-    let edge = match align {
-        Some("center") => 0.5,
-        Some("right" | "end") => 1.,
-        _ => 0.,
-    };
-    let edge = if mirror { 1. - edge } else { edge };
-    let old = img.bounds;
-    img.bounds.width *= scale;
-    img.bounds.x = (width - img.bounds.width) * edge;
-    img.bounds.height *= scale;
-    let dy = img.bounds.height - old.height;
-    d.depth += dy;
-    if let Some(bg) = d.caption_background.as_mut()
-        && bg.0.y >= old.bottom() - fit::EPS
-    {
-        Arc::make_mut(bg).0.y += dy;
-    }
-    for line in Arc::make_mut(&mut d.lines) {
-        if line.bounds.y >= old.bottom() - fit::EPS {
-            line.bounds = line.bounds.translate(Point::new(0., dy));
-        }
-    }
+fn picture_depth(story: &[Item]) -> f64 {
+    story
+        .iter()
+        .filter_map(|it| match &it.content {
+            Content::Display(d) => d.picture_height(),
+            _ => None,
+        })
+        .sum()
 }
 
 fn steps(minimum: f64, images: f64, extra: f64) -> f64 {
@@ -60,20 +26,53 @@ fn steps(minimum: f64, images: f64, extra: f64) -> f64 {
     values.get(at).copied().unwrap_or(minimum)
 }
 
-impl Trials<'_, '_> {
+// An isolated sheet plan must start the next edit with full-size
+// pictures. Only capture displays that actually changed. The source,
+// object, lines, runs and glyphs are shared by these shallow clones.
+#[derive(Default)]
+pub(super) struct Originals(Vec<(usize, usize, Display)>);
+impl Originals {
+    pub fn restore(self, stories: &mut [Vec<Item>]) {
+        for (story, at, d) in self.0 {
+            stories[story][at].content = Content::Display(d);
+        }
+    }
+}
+
+pub(super) struct Fitter<'a> {
+    pub doc: &'a Document,
+    pub em: f64,
+    pub originals: Option<Originals>,
+}
+impl Fitter<'_> {
+    fn place(&mut self, input: &Prepared, k: usize, s: usize, from: fit::Cursor, story: &mut [Item], scale: f64) {
+        let format = &input.formats[k];
+        for (index, it) in story.iter_mut().enumerate().skip(from.item) {
+            if let Content::Display(d) = &mut it.content
+                && d.picture_height().is_some()
+            {
+                if let Some(originals) = &mut self.originals {
+                    originals.0.push((s, index, d.clone()));
+                }
+                d.reduce_picture(self.doc, format.measure, input.page.mirrored_flow, scale);
+            }
+        }
+    }
+
     pub(super) fn fit_pictures(
-        &self,
+        &mut self,
         input: &Prepared,
         stories: &mut [Vec<Item>],
         sizing: &mut Sizing,
         boxes: &mut Boxes,
         job: &Job<'_>,
-    ) -> Result<()> {
+    ) -> Result<Groups> {
+        let mut peers = Groups::default();
         if input.pictures.is_empty() {
-            return Ok(());
+            return Ok(peers);
         }
         let template = &input.plan.template;
-        let em = self.plan.styles.body.text.size;
+        let em = self.em;
         let count = if sizing.turn.is_some() { input.formats.len() } else { input.pictures.len() };
         for index in 0..count {
             let (s, k, at, inset) = if let Some(turn) = &sizing.turn {
@@ -99,6 +98,13 @@ impl Trials<'_, '_> {
                 continue;
             }
             let natural = sizing.heights[k];
+            if let Some(&Some(g)) = template.picture_groups().get(k) {
+                let images = picture_depth(&stories[s][at.item..]) * format.scale;
+                if images > 0. {
+                    peers.include(g, k, s, at, natural, images);
+                }
+                continue;
+            }
             let short = |b: &Boxes| natural - b.rects[k].height;
             if short(boxes) <= 0.5 {
                 continue;
@@ -120,22 +126,12 @@ impl Trials<'_, '_> {
                 continue;
             }
             let story = &mut stories[s];
-            let images = story[at.item..]
-                .iter()
-                .filter_map(|it| match &it.content {
-                    Content::Display(d) => height(d),
-                    _ => None,
-                })
-                .sum::<f64>();
+            let images = picture_depth(&story[at.item..]);
             if images <= 0. {
                 continue;
             }
             let scale = steps(min, images, short(boxes));
-            for it in &mut story[at.item..] {
-                if let Content::Display(d) = &mut it.content {
-                    reduce(self.plan.doc, d, format.measure, input.page.mirrored_flow, scale);
-                }
-            }
+            self.place(input, k, s, at, story, scale);
             if let Some(turn) = &mut sizing.turn {
                 turn.clear_extent(k);
             }
@@ -144,6 +140,6 @@ impl Trials<'_, '_> {
                 *boxes = sizing.resolve(input, em);
             }
         }
-        Ok(())
+        Ok(peers)
     }
 }

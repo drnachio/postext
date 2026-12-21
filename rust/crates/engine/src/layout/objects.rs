@@ -90,6 +90,7 @@ fn image(
     (img, dh)
 }
 
+mod sizing;
 mod table;
 use table::table;
 
@@ -223,7 +224,16 @@ pub(super) fn build(
     let (mut object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
-        let max_height = if across { slot_width.max(1.) } else { (area.height - style.text.leading * 2.).max(1.) };
+        let max_height = if across {
+            slot_width.max(1.)
+        } else if fixed.is_some() {
+            // A composed frame can cross the gutter or occupy the trim.
+            // Applying the running text inset here changes the ladder's
+            // original size and its discrete 2.5% rungs.
+            f64::MAX
+        } else {
+            (area.height - style.text.leading * 2.).max(1.)
+        };
         let align = if across { Some("left") } else { align };
         if across
             && !vertical
@@ -351,7 +361,7 @@ pub(super) fn build(
         depth = width;
     }
     style.writing = writing;
-    let display = Display {
+    let mut display = Display {
         columns,
         frame,
         caption: resolved,
@@ -362,6 +372,9 @@ pub(super) fn build(
         lines: lines.into(),
         depth: depth.max(0.01),
     };
+    if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
+        display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);
+    }
     Ok(vec![Item {
         id,
         role: if is_table { Role::Table } else { Role::Figure },

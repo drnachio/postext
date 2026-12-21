@@ -10601,3 +10601,32 @@ The custom override now prints a real label and is slower. These
 are measurements of a correctness change, including the cost of
 printing different text. They do not measure asset decoding or cold
 catalog initialization.
+
+### Fit requests and page limits (#2551)
+
+Use the [previous protocol](#resolving-partial-resource-types-and-caption-labels-2552)
+with `peers` and `tall`. Compare the release executable from f6e54014d
+with the same release profile after fitting, on the same Apple M4.
+[Peer timings](results/composed/peers/paired) and
+[page-limit timings](results/composed/tall/paired) include one
+101-sample run for each host and native version as well as the six
+alternating rounds per native version reported here. All values
+are warm, in ms at p50/p95/p99. Counts cover one direct composition.
+
+| Case | 1.x WASM | 1.x addon | Native before | Native after | Requests / bytes before → after |
+|---|---|---|---|---|---|
+| Ample | .3736/.8414/1.3576 | .5153/1.2882/3.2541 | .04275/.05296/.08063 | .04288/.05813/.15217 | 706 / 168560 → 708 / 169384 |
+| Sibling | .3487/.8815/1.7982 | .3532/.7719/1.7097 | .04888/.06237/.08363 | .04900/.06367/.11829 | 800 / 180420 → 741 / 173736 |
+| Two pictures | .4195/.9245/1.1500 | .3583/.8131/2.2105 | .05371/.06492/.08983 | .05212/.06575/.09892 | 862 / 189047 → 810 / 183955 |
+| Spread | 1.1381/2.2660/3.7515 | 1.0823/1.6145/2.6002 | .08621/.10292/.16083 | .06042/.06513/.07425 | 1364 / 264304 → 901 / 190626 |
+| Shortage | .3015/.5080/.7680 | .3210/.5825/.7414 | .05046/.05517/.06800 | .05196/.05683/.06342 | 800 / 180420 → 813 / 182884 |
+| Caption and note | .3260/.4926/.5977 | .3463/.5425/.7194 | .05875/.07129/.11017 | .05917/.07292/.10938 | 789 / 157007 → 791 / 157831 |
+| Both limits | .2856/.4289/.5621 | .3002/.4974/1.9205 | .05275/.12892/.22400 | .05004/.06838/.11854 | 800 / 180420 → 741 / 173736 |
+| Continuation at 284 px | 1.3043/2.9497/4.2329 | 1.2490/2.2095/2.8777 | .05862/.06613/.12046 | .06054/.07337/.12658 | 889 / 197329 → 910 / 200105 |
+
+The spread avoids costly text trials. Ample space still costs two
+more requests and 824 bytes, and its p99 rises by 0.072 ms. A
+failed attempt before continuing also adds work. The previous
+layout was wrong in 75/96 cases. These timings include changed
+placement and overflow choices. They exclude rasterization, font
+registration, page queries and interactive edits.

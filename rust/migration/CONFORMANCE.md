@@ -6792,3 +6792,46 @@ precedence. Default labels for a missing field use `config.locale`,
 then the hyphenation locale and then the selected edition. The public
 `Document::resource_type` remains the original catalog view. This
 change does not introduce example types into saved projects.
+
+#### Pictures in a stack or on a spread (#2551)
+
+Use the commands under [Picture neighbours](#picture-neighbours-and-caption-labels-2551-2552)
+with `for s in peers tall`. The 1.x WASM and addon records agree
+with the saved hashes. With the label correction in f6e54014d, only
+15/60 layouts and 15/60 inner traces match for `peers`. The other
+45 projects account for 315 and 55 differences respectively.
+For `tall` the same executable matches 6/36 layouts and 6/36
+inner traces, with 160 and 38 differences.
+
+The native solver now matches all **96 layouts and inner traces**,
+including 105 picture bodies. Two checks separate different limits.
+
+- A picture in a horizontal fixed frame can take its natural height.
+  With `fitFiguresToPage` enabled reserve one line plus actual caption
+  and note depth. A 420 × 840 px picture therefore uses 747.559055 px
+  without fields and 644.229055 px with both. Vary crop, automatic
+  width, caption edge, alignment in both directions, padding and
+  fractions near the page limit.
+- Apply group requests to that body. Preserve the caption and note
+  size. Give back any reduction requested by a frame that continues.
+  On the Arabic atlas spread the map goes from 944.882 to 897.638 px.
+  On the last sheet it takes 80% with the alias faces and 97.5% with
+  the named faces. The legend fits without a residual overset.
+
+[Direct tests](../crates/engine/tests/picture_groups.rs) check hit
+targets, reference identity, alt text, physical paint commands and
+cancellation. Replacing four words with one and undoing takes a map
+from 178.5 to 210 and back to 178.5 px. Each revision reparses and
+measures one block, damages a single page and agrees with a fresh
+layout including diagnostics. Keeping the reduced picture as the next
+edit's starting point used to leave the shorter legend at 178.5.
+
+Of 1,132 captures across 18 suites, only the two registrations of the
+Arabic atlas change relative to f6e54014d. The alias set matches
+225/225 frame rectangles but two lines are 12.5 px too wide
+(60/61 documents). The named set matches 43/61 documents. In its
+atlas three line widths, one hyphen flag and one frame height still
+differ (#2553). Retain the vertical-lr difference in the exclusion
+controls. Linked, rotated, vertical and multi-column picture frames
+and safe-area fitting need separate coverage. A matching paint
+command does not validate the final decoded SVG or PDF.

@@ -309,6 +309,9 @@ impl Prepared {
         }
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
+        if let Some(originals) = trials.originals.take() {
+            originals.restore(&mut stories);
+        }
         trials.dispatch(&mut stories, &mut self.plan.stories);
         if loose.is_empty() && self.plan.template.pushes().is_empty() && self.obstacles.is_empty() {
             if retained::eligible(&self, &stories, &sheets, trials.work) {

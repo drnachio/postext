@@ -105,6 +105,7 @@ pub struct Template {
     order: OnceLock<Vec<Step>>,
     instances: OnceLock<Vec<Instance>>,
     grids: OnceLock<Box<[OnceLock<Box<GridOrder>>]>>,
+    picture_groups: OnceLock<Box<[Option<usize>]>>,
     frames: BTreeMap<String, usize>,
     groups: BTreeMap<String, usize>,
     issues: Vec<Issue>,
@@ -130,6 +131,7 @@ impl Template {
             order: OnceLock::new(),
             instances: OnceLock::new(),
             grids: OnceLock::new(),
+            picture_groups: OnceLock::new(),
         }
     }
     /// Stable design ID in the source book.

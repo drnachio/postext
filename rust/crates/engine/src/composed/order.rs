@@ -269,3 +269,52 @@ impl Template {
         })
     }
 }
+// An ordinary group shares a picture fit request. A repeated grid
+// shares it within one cell only. Ungrouped members of a module share
+// it with one another, without reaching another copy of that module.
+impl Template {
+    pub(crate) fn picture_groups(&self) -> &[Option<usize>] {
+        if self.groups().is_empty() {
+            return &[];
+        }
+        self.picture_groups.get_or_init(|| {
+            let mut owners = vec![None; self.frames().len()];
+            self.assign_picture_groups(&mut owners, self.order(), false);
+            for instance in self.instances() {
+                self.assign_picture_groups(&mut owners, &instance.steps, true);
+            }
+            owners.into_boxed_slice()
+        })
+    }
+
+    fn assign_picture_groups(&self, owners: &mut [Option<usize>], steps: &[Step], module: bool) {
+        let mut fallback = None;
+        for step in steps {
+            let Some(g) = step.group else {
+                if module {
+                    for &k in &step.frames {
+                        owners[k] = Some(*fallback.get_or_insert(k));
+                    }
+                }
+                continue;
+            };
+            let group = &self.groups()[g];
+            if group["modules"] == true {
+                continue;
+            }
+            if group["kind"] == "grid" && group["items"].is_array() {
+                let grid = self.grid_order(g, &step.frames);
+                for cell in &grid.cells {
+                    let members = &grid.members[cell.clone()];
+                    for member in members {
+                        owners[member.index] = Some(members[0].index);
+                    }
+                }
+            } else {
+                for &k in &step.frames {
+                    owners[k] = Some(step.frames[0]);
+                }
+            }
+        }
+    }
+}

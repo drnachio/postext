@@ -38,6 +38,7 @@ TIMED = {
     "exclusions": ("control", "masks", "picture-triangle"),
     "catalog": ("bare-id", "partial", "custom", "example-en", "figure-es"),
     "labels": ("plate", "unknown", "bare", "punctuated", "prefix-0"),
+    "tall": ("unbounded", "enabled", "both", "page-and-frame", "continue-false-284"),
     "peers": ("ample", "sibling", "two", "spread", "shortage"),
     "pictures": ("tall", "contour", "inline"),
     "obstructed": ("rich", "rich-disabled", "optimal-0-83"),
@@ -339,6 +340,7 @@ def main():
     group.add_argument("--exclusions", action="store_true", help="measure line boxes and source ranges around pushing frames")
     group.add_argument("--catalog", action="store_true", help="partial resource declarations and localized implicit types")
     group.add_argument("--labels", action="store_true", help="resource type counters and printed caption prefixes")
+    group.add_argument("--tall", action="store_true", help="separate page and frame constraints on tall pictures")
     group.add_argument("--peers", action="store_true", help="picture scaling requested by neighbouring frames")
     group.add_argument("--pictures", action="store_true", help="separate picture fitting, captions and overset")
     group.add_argument("--obstructed", action="store_true", help="forced lines and emergency word breaks at partial measures")

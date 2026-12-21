@@ -247,7 +247,38 @@ impl Isolated {
             return Ok(None);
         }
         let input = &self.prepared;
-        let placement = fit::measurements(input, &stories).resolve(input, geometry.styles.body.text.size);
+        let em = geometry.styles.body.text.size;
+        let mut sizing = fit::measurements(input, &stories);
+        let mut placement = sizing.resolve(input, em);
+        if !input.pictures.is_empty() {
+            let mut fitter = super::pictures::Fitter { doc: old.document(), em, originals: None };
+            let mut pictures = fitter.fit_pictures(input, &mut stories, &mut sizing, &mut placement, job)?;
+            let mut budget = trials::BUDGET;
+            if pictures.active() {
+                for k in 0..input.formats.len() {
+                    if placement.skip(k) {
+                        continue;
+                    }
+                    // Fall back to the full pipeline when text, a cut or
+                    // redistribution must also change.
+                    if trials::initial_fit(
+                        k,
+                        &mut pictures,
+                        super::pictures::Trial {
+                            input,
+                            sizing: &mut sizing,
+                            boxes: &mut placement,
+                            em,
+                            budget: &mut budget,
+                            job,
+                        },
+                    )? {
+                        return Ok(None);
+                    }
+                }
+                pictures.place(&mut fitter, input, &mut stories, &mut sizing);
+            }
+        }
         if !placement.short.is_empty() {
             return Ok(None);
         }

@@ -26,6 +26,13 @@ pub(super) struct Sizing {
     pub redistribute: std::collections::BTreeSet<usize>,
 }
 impl Sizing {
+    pub fn short(&self, input: &super::Prepared, k: usize, boxes: &Boxes) -> bool {
+        let format = &input.formats[k];
+        let mode = format.body.writing;
+        boxes.missing(k) > 0.5
+            || self.heights[k] - super::fit::padding(format) - mode.depth(format.column(boxes.rects[k], 0)) > 0.5
+            || self.turn.as_ref().is_some_and(|t| t.squeezes(input, k, boxes))
+    }
     pub fn hidden(&self, k: usize) -> bool {
         self.turn.as_ref().is_some_and(|t| t.hidden.contains(&k))
     }

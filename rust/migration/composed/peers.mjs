@@ -132,6 +132,53 @@ export function cases(){
   ];
 }
 
+// An opt-in page limit has a different reference area from the frame.
+// The original 60 inputs include a cross-gutter picture wider than
+// the ordinary content area. Keep those controls pinned independently.
+export function tallCases(){
+  const controls=[];
+  const image=(height=1680,align,caption='')=>({
+    svg:{fileId:'lake.svg',width:840,height},placement:{position:'here',align},caption,
+  });
+  const put=(key,asset,opts={})=>{
+    const {pageFit=true,height=1120,extra={},...rest}=opts;
+    controls.push(sheet(key,{...rest,asset,height,extra:{...extra,
+      layout:{layoutType:'single',fitFiguresToPage:pageFit}}}));
+  };
+  put('unbounded',image(),{pageFit:false});
+  put('enabled',image());
+  put('small',image(940));
+  put('caption',image(1680,'center','Village.'));
+  put('above',image(1680,'right','Village.'),{extra:{captionStyle:{position:'above'}}});
+  put('note',{...image(),note:'Sea level.'});
+  put('both',{...image(1680,'left','Village.'),note:'Sea level.'});
+  put('page-and-frame',image(),{height:853});
+  put('page-and-floor',image(),{height:699});
+  put('frame-alone',image(),{height:853,pageFit:false});
+  put('natural',{...image(),crop:{x:0,y:.25,width:.5,height:.65}},{pageFit:false});
+  put('crop',{...image(),crop:{x:0,y:.25,width:.5,height:.65}});
+  put('narrow',image(2520),{map:{width:px(305)}});
+  put('padded',image(1980),{map:{padding:{left:px(11),right:px(11),top:px(8)}}});
+  for(const direction of ['ltr','rtl']){
+    for(const align of ['left','right','center']){
+      put(align+'-'+direction,image(2400,align),{extra:{direction}});
+    }
+  }
+  for(const y of [1460,1494,1495,1495.1,1495.12,1495.13,1495.14,1496,1520,1970]){
+    put('pixels-'+y,image(y));
+  }
+  for(const preferContinue of [true,false]){
+    for (const height of [284,310,351]) {
+      controls.push(sheet('continue-'+preferContinue+'-'+height,{height,
+        keyFrame:{overflow:{continueIn:'next-page',mark:false}},fit:{preferContinue}}));
+    }
+  }
+  return controls;
+}
+
 export function run(p,src,assets) {
+  if(process.argv.includes('--tall')){
+    return capturePictures(p,assets,tallCases(),['unbounded','enabled','both','page-and-frame','continue-false-284']);
+  }
   capturePictures(p,assets,cases(),['ample','sibling','two','spread','shortage']);
 }

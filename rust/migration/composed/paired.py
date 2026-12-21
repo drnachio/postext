@@ -18,7 +18,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "catalog", "labels", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
+          "sideways", "contents", "links", "pictures", "catalog", "labels", "tall", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
           "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
     "aligned": ("--corrected-tabs", verify_wrapped_tabs),
@@ -70,7 +70,7 @@ def measure(name, directory, args):
             elif digest((dst / file).read_bytes()) != expected:
                 raise ValueError(f"{backend} {file} differs from {name}.sha256")
         write(read(dst / "times.ndjson"), directory / (backend + ".ndjson"))
-    if name in ("labels", "catalog", "peers", "pictures"):
+    if name in ("labels", "catalog", "tall", "peers", "pictures"):
         with (directory / "after-objects.log").open("xb") as log:
             subprocess.run([
                 sys.executable, "-B", HERE / "objects.py", args.hosts / "wasm", directory / "wasm",
