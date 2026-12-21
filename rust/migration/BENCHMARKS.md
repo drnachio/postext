@@ -9135,3 +9135,33 @@ observed p50 / p95 / p99 in ms were 1.6904 / 23.2648 / 47.5611 for
 0.2298 / 0.7580 / 2.6099 for native composition. Keep this noisy
 capture as evidence of the original omissions. Use adjacent quiet
 runs of both native binaries for a performance comparison.
+## Reading queries and previews in #2531
+
+[Measured replies](results/composed/reading-timing.ndjson) for
+560757448 with the preceding inputs, machine, runner and 101-sample
+protocol. Use the original reference as the fourth argument.
+
+```sh
+node rust/migration/composed/reading-timing.mjs "$WASM" "$ADDON" "$out/after.ndjson" \
+  rust/migration/baseline/composed/reading-timing.ndjson
+```
+
+| Query | Horizontal WASM | Horizontal Node addon | Vertical WASM | Vertical Node addon |
+|---|---|---|---|---|
+| Plain line | .0077 / .0097 / .0190 | .0056 / .0058 / .0060 | .0069 / .0073 / .0159 | .0054 / .0056 / .0057 |
+| Readings alone | .0380 / .0912 / .1252 | .0277 / .0282 / .0400 | .0376 / .0398 / .0456 | .0320 / .0355 / .0376 |
+| Detailed line | .0789 / .0881 / .1402 | .0566 / .0604 / .1191 | .0760 / .0836 / .1477 | .0568 / .0590 / .0649 |
+| Detailed page | .3365 / .7797 / .8256 | .2349 / .3518 / .4195 | .3144 / .3604 / .4230 | .2318 / .2617 / .3185 |
+| Preview | .0683 / .0767 / .0828 | .0429 / .0492 / .0563 | .0617 / .0724 / .2216 | .0418 / .0477 / .0746 |
+
+Times in ms, p50 / p95 / p99. All 16 original page and line
+digests still match with only `readings` and `readingIndex` stripped.
+Plain lines retain their byte counts. Detailed lines now include
+three readings and grow to 5,827 / 5,637 bytes. Their medians
+roughly double. The dedicated query returns 2,611 / 2,559 bytes
+and avoids transferring the base glyphs. Detailed pages cost more
+as well, reaching 15,390 / 14,956 bytes. The preview now returns
+2,630 / 2,565 bytes and a changed pronunciation without committing
+the edit. A previous refusal cannot serve as a latency comparison.
+These are warm, synchronous session calls. Browser scheduling,
+painting and transport between threads are outside this sample.
