@@ -252,6 +252,39 @@ pub fn paginate_with_limits(
     out: &mut FlowRunOutput,
     limits: FlowLimits<'_>,
 ) -> u32 {
+    paginate_across_pages(block_count, blocks_u32, blocks_f64, FlowPages::uniform(cfg), initial, out, limits)
+}
+
+/// Geometry at the initial cursor and on all following sheets. A divider
+/// can have one deeper or shallower frame while later leaves keep the
+/// ordinary number of columns. Both configurations use the same units.
+#[derive(Clone, Copy, Debug)]
+pub struct FlowPages {
+    /// Configuration used while the cursor is still on its initial page.
+    pub first: FlowRunConfig,
+    /// Configuration after the first page break, even mid-paragraph.
+    pub following: FlowRunConfig,
+}
+
+impl FlowPages {
+    /// All sheets have the same maximum depth and column count.
+    pub fn uniform(config: FlowRunConfig) -> Self {
+        Self { first: config, following: config }
+    }
+}
+
+/// Paginate a run whose first sheet can differ from its continuation.
+/// Frame reservations are keyed by absolute physical page and column.
+/// The packed slice and cursor formats are identical to [paginate_with_limits].
+pub fn paginate_across_pages(
+    block_count: usize,
+    blocks_u32: &[u32],
+    blocks_f64: &[f64],
+    pages: FlowPages,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    limits: FlowLimits<'_>,
+) -> u32 {
     let FlowLimits { frames, openings } = limits;
     out.slices_u32.clear();
     out.slices_f64.clear();
@@ -308,6 +341,9 @@ pub fn paginate_with_limits(
         let mut need_host_yield = false;
 
         while start_line < total_lines {
+            // A split, carry or heading rewind can change sheets even
+            // while processing a single input block.
+            let cfg = if cursor.page_index == initial.page_index { pages.first } else { pages.following };
             let remain_lines = total_lines - start_line;
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
@@ -686,6 +722,50 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+    #[test]
+    fn one_opening_frame_then_ordinary_columns_preserve_all_lines() {
+        let following = FlowRunConfig { col_height: 40., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut out = FlowRunOutput::default();
+        for first in 1..=9u32 {
+            for n in 1..=36u32 {
+                let pages = FlowPages {
+                    first: FlowRunConfig { cols_per_page: 1, col_height: f64::from(first) * 10., ..following },
+                    following,
+                };
+                let start = FlowCursor { page_index: 7, ..FlowCursor::default() };
+                paginate_across_pages(
+                    1,
+                    &[n, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0],
+                    &[10., 0., 0., 0., 0., 0.],
+                    pages,
+                    start,
+                    &mut out,
+                    FlowLimits::default(),
+                );
+                assert_eq!(out.blocks_consumed, 1);
+                let mut next = 0;
+                let (slices, tail) = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>();
+                assert!(tail.is_empty());
+                for slice in slices {
+                    let page = slice[2];
+                    let column = slice[3];
+                    assert_eq!(slice[4], next);
+                    next = slice[5];
+                    assert!(next > slice[4]);
+                    if page == 7 {
+                        assert_eq!(column, 0);
+                        assert_eq!(next, first.min(n));
+                    } else {
+                        assert!(column < 2);
+                        assert!(next - slice[4] <= 4);
+                        assert_eq!(slice[4], first + (page - 8) * 8 + column * 4);
+                    }
+                }
+                assert_eq!(next, n);
+            }
+        }
+    }
+
     #[test]
     fn opening_space_belongs_to_the_first_piece_only() {
         let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
