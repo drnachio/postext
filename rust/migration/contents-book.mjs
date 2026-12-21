@@ -18,7 +18,9 @@ for(const family of ['Lora','EB Garamond','Open Sans']){
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,face);
 }
-const v=JSON.parse(readFileSync(new URL(process.argv.includes('--initials')?'initial-book.json':'contents-book.json',import.meta.url),'utf8'));
+const fields=process.argv.includes('--fields');
+const input=fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
+const v=JSON.parse(readFileSync(new URL(input,import.meta.url),'utf8'));
 const {title,identifier,language,markdown}=v;
 const date=new Date(v.date),metadata={title,identifier,language,modified:date};
 const results=[];
@@ -29,6 +31,16 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
   const doc=p.buildDocument({markdown,metadata:{title,identifier}},config);
   const links=doc.blocks.filter(b=>b.tocEntry).map(b=>[b.pageIndex,b.lines.map(l=>l.text).join(' '),b.tocEntry.pageIndex]);
   const initials=doc.blocks.flatMap(({dropCap:c,pageIndex})=>c?[[pageIndex,c.word,c.wordRest,c.hang?.text??'',c.text,c.lines,c.sink]]:[]);
+  const positions=fields?doc.blocks.flatMap(b=>(b.lines??[]).flatMap(l=>{
+    let x=0;
+    return (l.segments??[]).flatMap((s,i,a)=>{
+      const start=x;
+      x+=s.width;
+      const next=a[i+1];
+      return s.tab?[[b.pageIndex,s.tab.align,s.tab.at,start,x+(next?.leader?next.width+(a[i+2]?.labelTab?a[i+2].width:0):0),
+        next?.leader?[next.leader,next.text,x,next.width]:null]]:[];
+    });
+  })):null;
   const data=[];
   for(const [name,run] of [
     ['book.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:()=>undefined})],
@@ -51,6 +63,6 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
     ms.sort((a,b)=>a-b);
     data.push({name,bytes:first.length,p50:ms[50],p95:ms[95],p99:ms[99]});
   }
-  results.push({profile,pages:doc.pages.length,links,data,...(initials.length?{initials}:{})});
+  results.push({profile,pages:doc.pages.length,links,data,...(initials.length?{initials}:{}),...(fields?{positions}:{})});
 }
 console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n:101,warmup:5,unit:'ms',results},null,2));

@@ -3396,3 +3396,51 @@ the data for all hosts. Host libraries may validate protocol types,
 but must not recover stops from text, infer alignment from glyphs or
 measure leaders. A missing line is an error. A line with no aligned
 fields returns an empty list.
+
+## 141 · Keep the Unicode of decorative ink separate from copy
+
+**Decision for #2523 and #2524.** Repeated text in a gap is ink.
+A leader has no selectable text, no hyperlink, no spoken content
+and no source interval of its own. Its glyph IDs nevertheless need
+a mapping in an embedded PDF font. An empty extraction result and
+an empty font mapping have different meanings. [The proof](BENCHMARKS.md#aligned-fields-in-reading-editions-before-2523)
+fails three independent validator profiles when the only use of
+the en dash is a leader.
+
+Preserve a small dictionary of real cluster readings per affected
+line while the source shape is still available. Share it on retained
+lines. Allocate no extra space in ordinary glyphs or runs. A Unicode
+value from ordinary text takes priority over an artifact for the
+same subset CID. Preserve the existing empty ActualText and zero
+logical clusters. Verify the glyph indices and appearance separately
+from the words reported by readers. Apply the same rule to generated
+contents and body leaders, including repeated text, mixed faces,
+spaces and ligatures.
+
+For solid leaders use the paragraph text size, including in otherwise
+empty gaps. Follow the established #622 geometry shared by the 1.x
+renderers. Place the centre 0.1 em below the baseline. Use the larger
+of 0.05 em and 0.5 layout pixels as the thickness. Generate one
+backend-independent rule. Check changed ink independently of the
+unchanged text and link rectangles.
+
+## 142 · Preserve fields across fixed and reflowable reading editions
+
+**Decision for #2523 and #2525.** The visual edition already has
+positioned ink from Rust. Place its selectable text and links at
+the shaped field coordinates, with the original logical tab between
+them. No browser tab width can reconstruct decimal alignment or
+a repeated leader. Measure the first character and the clickable
+link at the actual viewport size.
+
+A reflowable reader can resize both the type and the viewport.
+Preserve authored rows separated by hard breaks. Let automatic
+line breaks adapt. Divide a row only at tabs that actually take
+a stop. Retain the source text, reading order, links, emphasis,
+page anchors and note identities. Size intermediate columns in em.
+Count an advance once, reserve space for a terminal price and allow
+shrinkage on small screens. Preserve a leading right-aligned column
+as in #2119. Reflow may approximate a terminal centred or decimal
+stop by end alignment as in #622. Represent decorative guides by
+hidden, non-textual borders. Include field CSS only in editions
+which use it. The fixed edition remains the exact position reference.

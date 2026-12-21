@@ -8375,3 +8375,82 @@ for placement data, with p50/p95/p99 rising from .3351/.3399/.3439
 to .3400/.3895/.4733 ms at load 9.69. Avoid turning this sample into
 a slowdown ratio across machines. The WASM session module grew by
 5,892 bytes, the Node addon by 160 and the arm64 dylib by 16,688.
+
+## Aligned fields in reading editions before #2523
+
+At 9e95cb729 the [Spanish price and theatre proof](fields-book.json)
+has 48 words, two live external links, 16 aligned gaps and ten
+leaders. [Measurements and file digests](baseline/fields-book/)
+include the old WASM and Node hosts and the native writers.
+Every family alias uses the same Lora Regular bytes, including
+the emphasis variants. Generic serif and monospace environment
+probes in 1.x use the built-in estimate. Neither generic family
+appears in the content. The positions of all 16 fields agree,
+including decimal commas and the forced and automatic breaks.
+
+From `rust` run the following with the built 1.x packages. Browser
+and validation programs are test dependencies. Neither writing nor
+reading a native document starts them. Use the two original 1.x
+builds for the initial comparison.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/contents-book.mjs \
+    "$out/$host" --fields > "$out/$host.json"
+done
+diff -r "$out/wasm" "$out/native"
+cargo build --locked --release -p postext-engine --no-default-features \
+  --features pdf --example contents_publication
+PATH='' target/release/examples/contents_publication "$out/rust" --fields > "$out/rust.json"
+for host in wasm native rust
+do
+  python3 -B migration/fields-check.py "$out/$host" "$out/wasm"
+  node migration/fields-browser.mjs "$out/$host"
+  for profile in ua1 2u ua2 4
+  do
+    case "$profile" in ua1|2u) file=ua1 ;; *) file=ua2 ;; esac
+    "$verapdf" --format text --flavour "$profile" "$out/$host/$file-book.pdf"
+  done
+  java -jar "$epubcheck" "$out/$host/ua1-flow.epub"
+  java -jar "$epubcheck" "$out/$host/ua1-fixed.epub"
+done
+```
+
+On the M4 with five warmups and 101 measured writes per export,
+the native p50/p95/p99 in ms are below. The same fixture and harness
+as the opening proof check byte equality on every write. Time
+excludes layout, file I/O and external validation.
+
+| Output | Rust ms | Requests | Requested bytes | 1.x WASM p50 | 1.x addon p50 |
+|---|---|---:|---:|---:|---:|
+| Fixed HTML | .4082/.5983/.7204 | 312 | 901,234 | .2229 | .1793 |
+| Reflowable HTML | .0079/.0080/.0082 | 87 | 13,892 | — | — |
+| Reflowable EPUB | .0754/.0769/.0787 | 340 | 500,210 | .8274 | .7921 |
+| Fixed EPUB | 1.8323/1.9758/2.0357 | 769 | 1,440,247 | .8503 | .9585 |
+| PDF/UA-1 and A-2u | .2693/.2790/.2850 | 740 | 743,358 | 11.0459 | 11.6520 |
+| PDF/UA-2 and A-4 | .2662/.2910/.4117 | 745 | 739,833 | 11.3935 | 13.2671 |
+
+The two 1.x hosts agree byte-for-byte. The native fixed writers
+include vector art and selectable text. Both cost more than the
+HTML-based 1.x edition. These are separate representations and
+the red checks below prevent treating timing alone as parity.
+
+- MuPDF and Poppler extract 48/48 words in both generations.
+  All 550 PDF glyphs use the same subset IDs and positions within
+  .000321 pt. Both link rectangles and reachable annotation tags
+  agree. The en dash occurs only in a leader. Its 26 instances
+  lack a Unicode mapping in Rust. veraPDF fails UA-1 clause 7.21.7,
+  A-2u clause 6.2.11.7.2 and UA-2 clause 8.4.5.8. A-4 passes. The
+  1.x exports pass all four. The two native rules are 1.1 pt too
+  high and .05 pt too thin. The complete rasters differ.
+- In the fixed HTML and EPUB overlay 0/15 following field starts
+  and 1/2 link targets fall within .04 pt in Rust, versus 15/15
+  and 2/2 on both older hosts. The worst error is 179.48 pt.
+- Both EPUBs pass EPUBCheck on all hosts. The native flow file has
+  the correct words and links but 0/12 structured rows. The old
+  hosts have 12/12 and overflow on the two three-field prices at
+  widths of 200 and 320 CSS pixels. At 720 px all fit. The control
+  also measures the two dialogue columns and a hard line break.
+  Add `--require` to the two field probes for the corrected editions.

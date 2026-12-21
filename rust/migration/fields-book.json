@@ -1,0 +1,193 @@
+{
+  "title": "Carta y programa",
+  "language": "es",
+  "identifier": "urn:uuid:bb306d2d-c95e-48f4-a374-ef4ed50ab204",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 280,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 220,
+        "unit": "pt"
+      },
+      "margins": {
+        "top": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 22,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "es",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "fontFamily": "Lora",
+      "levels": [
+        {
+          "level": 1,
+          "breakBefore": {
+            "enabled": false
+          }
+        },
+        {
+          "level": 2
+        }
+      ]
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left",
+      "tabStops": [
+        {
+          "position": {
+            "value": 198,
+            "unit": "pt"
+          },
+          "align": "decimal",
+          "leader": ".",
+          "leaderGap": {
+            "value": 4,
+            "unit": "pt"
+          }
+        }
+      ]
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    },
+    "paragraphStyles": [
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "escena",
+        "name": "escena",
+        "tabStops": [
+          {
+            "position": {
+              "value": 43,
+              "unit": "pt"
+            },
+            "align": "end"
+          },
+          {
+            "position": {
+              "value": 58,
+              "unit": "pt"
+            },
+            "align": "start"
+          }
+        ]
+      },
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "menu",
+        "name": "menu",
+        "tabStops": [
+          {
+            "position": {
+              "value": 125,
+              "unit": "pt"
+            },
+            "align": "end"
+          },
+          {
+            "position": {
+              "value": 198,
+              "unit": "pt"
+            },
+            "align": "decimal",
+            "leader": ".",
+            "leaderGap": {
+              "value": 4,
+              "unit": "pt"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "markdown": "[Café](https://example.org/cafe) :tab 12,50\n\nChocolate\t9,75\n\n*Sopa* :tab{at=end align=end leader=rule gap=5pt} 6,40\n\nPan :tab{at=90% align=center leader=\"–\"} [5,60](https://example.org/pan)\n\nFresas :tab 3,00  \nCiruelas :tab 4,25\n\nNombre :tab{at=end leader=rule}\n\n:::paragraphs{style=escena}\n:tab Acto I :tab El jardín de la casa\n\n:tab II :tab Una sala de lectura\n:::\n\n:::paragraphs{style=menu}\nAzúcar :tab EUR :tab 13,75\n\nSal :tab kg :tab 2,10\n:::\n\nFrutas del mercado y un segundo plato de verduras de temporada :tab 25,00\n\nGuía de precios sin tabuladores.",
+  "reading": [
+    "Café 12,50",
+    "Chocolate 9,75",
+    "Sopa 6,40",
+    "Pan 5,60",
+    "Fresas 3,00 Ciruelas 4,25",
+    "Nombre",
+    "Acto I El jardín de la casa II Una sala de lectura",
+    "Azúcar EUR 13,75 Sal kg 2,10",
+    "Frutas del mercado y un segundo plato de verduras de temporada 25,00",
+    "Guía de precios sin tabuladores."
+  ]
+}

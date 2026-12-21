@@ -1,5 +1,5 @@
 //! Measure publication from one retained edition with two generated
-//! lists (default) or detached initials (--initials).
+//! lists (default), detached initials (--initials) or aligned fields (--fields).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -18,7 +18,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let out = PathBuf::from(env::args_os().nth(1).ok_or("missing output directory")?);
     fs::create_dir(&out)?;
     let initials = env::args_os().any(|a| a == "--initials");
-    let v: Value = serde_json::from_str(if initials {
+    let fields = env::args_os().any(|a| a == "--fields");
+    let v: Value = serde_json::from_str(if fields {
+        include_str!("../../../migration/fields-book.json")
+    } else if initials {
         include_str!("../../../migration/initial-book.json")
     } else {
         include_str!("../../../migration/contents-book.json")
@@ -124,6 +127,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     })
                     .collect(),
             );
+        }
+        if fields {
+            let mut positions = vec![];
+            for page in view.pages() {
+                for (_, line) in page.lines() {
+                    for t in line.line.tabs() {
+                        let leader = t.leader.as_ref().map(|l| {
+                            let (kind, text) = match &l.kind {
+                                postext_engine::TabLeaderKind::Text(s) => ("text", s.as_ref()),
+                                postext_engine::TabLeaderKind::Rule => ("rule", ""),
+                            };
+                            json!([kind, text, l.start, l.width])
+                        });
+                        positions.push(json!([page.index, t.align.as_str(), t.at, t.start, t.end, leader]));
+                    }
+                }
+            }
+            record["positions"] = Value::Array(positions);
         }
         stats.push(record);
     }
