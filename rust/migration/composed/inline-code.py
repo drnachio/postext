@@ -20,6 +20,7 @@ def check(value, error):
         raise ValueError(error)
 
 
+DIRECTIONS = "caeb7b423b84f63b50b76ed4f0230f74c4303721d48dbf51d1133c5feb519694"
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
 
@@ -59,7 +60,9 @@ def records(path, args, verify=False):
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
-        if args.hanging:
+        if args.directions:
+            check(hashlib.sha256(body).hexdigest() == DIRECTIONS, path)
+        elif args.hanging:
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
         elif args.joints:
             original = prior_space_ranges(lines) if args.corrected_spaces else body
@@ -72,7 +75,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -88,6 +91,7 @@ def main():
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--directions", action="store_true", help="compare physical text, code and caret geometry")
     mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
@@ -132,6 +136,9 @@ def main():
     if args.hanging:
         expected = Counter(words=543, ranges=543, boxes=543, paint=1033, spacing=543,
                            stops=772, hits=772, highlights=386)
+    if args.directions:
+        expected = Counter(words=258, ranges=258, labels=234, boxes=174, stops=468,
+                           inner=702, hits=1170, highlights=234, slices=234)
     if args.edges:
         expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5424, spacing=2890,
                            stops=4200, hits=4200, highlights=2100)

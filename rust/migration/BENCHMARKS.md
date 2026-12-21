@@ -9989,3 +9989,46 @@ before and 0.4808 / 0.6333 / 0.7200 after. Fixed EPUB went from
 1.6150 / 1.8114 / 1.8723 to 1.7376 / 1.9257 / 2.2953 ms. It
 carries 406 more bytes of fixed art and remains slower than
 both 1.x exports.
+
+### Paragraph direction and turned inline code (#2545)
+
+The [initial run](baseline/composed/line-directions.json) uses
+7707d324e with the new probes. On an Apple M4 with Node 24.22.1,
+both 1.x backends give the same 234 records before timing.
+Use the same faces and pinned toolchain as the inline code
+comparison. The `--measure` flag is optional on all three probes.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 \
+    node rust/migration/composed/inline-code.mjs --directions --measure \
+    > "$out/$backend" || exit 1
+done
+(cd rust && cargo build --locked --offline --release --no-default-features \
+  -p postext-engine --example inline_code)
+PATH="" rust/target/release/examples/inline_code --directions --measure \
+  < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/inline-code.py "$out/wasm" "$out/native" \
+  "$out/rust" --directions --report "$out/directions.json"
+```
+
+The digest covers the input, 258 lines and source ranges, 234
+target advances, 174 actual borders, 468 outer and 702 interior
+caret centers, 1,170 hits and two sets of 234 selections. Use
+`--require` to fail on any difference. Before correction, 52/234
+match every field. All 258 line texts and ranges agree. Thirty
+target positions differ for the two physical names in a reversed
+flow. Twelve more place a Latin label between Arabic or Hebrew
+words differently. Each of the 42 vertical labels is 4.56 pt
+off across its column, even though its inline position agrees.
+
+On the one-line RTL example with `textAlign` set to `left`,
+an edit from `echo` to `print` takes 0.00688 / 0.00888 /
+0.01025 ms p50/95/99 in Rust across 101 observations. Initial
+composition takes 0.1831 / 0.2099 / 0.2587 ms. Median full
+builds on the 1.x WASM and addon hosts take 0.1623 and 0.1598 ms.
+The vertical edition takes 0.00633 / 0.00658 / 0.00904 ms per
+native edit. See the report for the other 22 timed controls
+and allocation and invalidation counts.

@@ -2,6 +2,8 @@
 //! Read the controls from migration/composed/inline-code.mjs on stdin.
 #[path = "support/editions.rs"]
 mod editions;
+#[path = "support/line_directions.rs"]
+mod line_directions;
 pub mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -261,6 +263,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         fonts.set_fallback(postext_engine::FontFallback::Declared);
     }
     let engine = Engine::with_fonts(fonts);
+    let directions = std::env::args().any(|a| a == "--directions");
     let hanging = std::env::args().any(|a| a == "--hanging");
     let joints = std::env::args().any(|a| a == "--joints");
     let segments = std::env::args().any(|a| a == "--segments");
@@ -271,7 +274,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if directions{line_directions::project(&view,row["markdown"].as_str().unwrap())}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

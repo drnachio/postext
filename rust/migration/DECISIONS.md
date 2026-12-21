@@ -4043,3 +4043,37 @@ The [linked book](results/publication-code-labels.json) captures
 the original inset of 0.15 pt on all 14 native fills. Compare
 path coordinates and text independently of antialiasing. Keep
 the original glyph placement when changing a background.
+
+## 165 · Compare alignment on the sheet and editing at the glyphs
+
+An edition's body and paragraph `textAlign` values are expressed
+in its flow. Treat `left` and `start` as the start of the paragraph,
+`right` and `end` as its end. Resolve an override on the paragraph
+before choosing the physical edge. Keep explicit physical
+`Alignment::Left` and `Alignment::Right` for Rust callers that
+position objects, furniture or labels in a fixed local frame.
+Never mirror an entire run of Latin glyphs to obtain right
+alignment. A justified line owns its own spacing.
+
+A sideways label in vertical composition follows the alphabetic
+baseline of the surrounding style relative to its central axis.
+Keep the caret and highlight centered on the line. Apply the
+fragment transform only once. Compare the 1.x painted label after
+rotation around its text item's center. Keep the unturned positions
+in the existing placement corpus for diagnosis.
+
+A label's internal glyph clusters and source ranges remain
+available even when its surrounding paragraph needs a single
+embedding level and one atomic measurement. Avoid replacing a
+strong Latin example between Arabic words with a neutral that
+can reverse the two neighbouring words. Keep explicit formatting
+controls inside the label from escaping into the surrounding
+paragraph. Test with both paragraph base directions.
+
+For editing, test the box and each actual glyph boundary
+separately. The 1.x caret model can distribute the whole padded
+width evenly over four letters. The native text cursor must
+track the actual shaped letters. Padding belongs to the label's
+border and link area. Preserve the source byte of the last
+letter independently of a following Markdown delimiter. Record
+these differences in the raw comparison.

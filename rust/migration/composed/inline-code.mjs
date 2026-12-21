@@ -224,6 +224,11 @@ if(hanging){
   if(process.argv.includes('--edges')) hanging.edges(add,body);
   else hanging.collect(add,body);
 }
+const directions=process.argv.includes('--directions')?await import('./line-directions.mjs'):undefined;
+if(directions){
+  rows.length=0;
+  directions.collect(add,body,code,pt);
+}
 function forcedLines(doc){
   const words=[],ranges=[],boxes=[],paint=[],spacing=[],links=[];
   const printed=p.documentDisplayList(doc).flatMap(q=>q.items.filter(i=>i.kind==='text').flatMap(i=>i.lines));
@@ -307,6 +312,7 @@ function numberLines(doc){
   return {words,ranges,ink,numbers,fields,warnings};
 }
 function project(doc,source){
+  if(directions)return directions.project(p,doc,source);
   if(hanging)return {...forcedLines(doc),...hanging.geometry(p,doc,source)};
   if(numbers)return numberLines(doc);
   if(forced||joints)return forcedLines(doc);
