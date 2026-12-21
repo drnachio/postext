@@ -66,7 +66,7 @@ fn project(doc: &Snapshot, source: &str) -> Result<Value> {
         }
         let boxes = doc.highlights(&[Selection::new(start, end)])?;
         highlights.push(
-            postext_engine::Highlight::regions(&boxes)
+            doc.flow_regions(&boxes)
                 .map(|h| {
                     let b = h.bounds;
                     [b.x, b.y, b.width, b.height]

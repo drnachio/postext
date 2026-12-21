@@ -7132,3 +7132,22 @@ Shaping it as 169 with 206 units changes the first line from
 465.375 to 464.2770833333334 px. The isolated control measures
 464.2770833333334 on both sides. A separate difference in the
 percent sign of `10%` follows the locale, even with context off.
+
+#### Order of selection paint (#2554)
+
+The previous [physical iterator](../crates/engine/src/interactive/selection.rs)
+remains available as `Highlight::regions`. A caller of
+`Snapshot::flow_regions` can request the order of the 1.x
+`rangeRects` API. It orders the separate pieces before mapping
+them to the physical sheet. Only horizontal lines on a mirrored
+sheet reverse the region traversal. The first menu target in a
+two-line selection still belongs to the first line. Both paths
+borrow the same pieces, positions and source ranges.
+
+On the `--contexts` replay this single change accounts for all
+88 differences with identical coverage. Each affected selection
+had two disjoint rectangles in the opposite order. The score rises
+from 203 to 291 of 336. No sort or order tolerance was added to
+the verifier. The previous 305 paragraph, 128 edge and 296
+division controls still pass in full. The 45 other cases retain
+their differences in script, direction or both.

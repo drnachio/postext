@@ -87,3 +87,43 @@ fn a_paint_band_borrows_the_three_directions_of_a_parenthesized_word() -> Result
     assert_eq!(Highlight::regions(&gap).count(), 3);
     Ok(())
 }
+#[test]
+fn mirrored_selection_regions_reverse_only_the_islands_of_each_horizontal_line() -> Result<()> {
+    let source = "Αθήνα 4.0. الخرائط";
+    let at = source.find("4.0.").unwrap();
+    let sel = Selection::new(pos(at), pos(at + 4));
+    let v = view(source, "rtl", 428.)?;
+    let both = v.highlights(&[sel, Selection::new(sel.focus, sel.anchor)])?;
+    let physical = Highlight::regions(&both).collect::<Vec<_>>();
+    assert_eq!(physical.len(), 4);
+    let flow = v.flow_regions(&both).collect::<Vec<_>>();
+    assert_eq!(flow, [physical[1], physical[0], physical[3], physical[2]]);
+    assert!(flow[0].bounds.x > flow[1].bounds.right());
+    assert_eq!(flow[0].pieces.as_ptr(), physical[1].pieces.as_ptr());
+    assert_eq!(v.flow_regions(&[]).count(), 0);
+    let window = v.visible_highlights(&[sel], 0..1)?;
+    assert!(v.flow_regions(&window).eq(flow[..2].iter().copied()));
+    let other = view(source, "ltr", 428.)?;
+    let boxes = other.highlights(&[sel])?;
+    assert!(other.flow_regions(&boxes).eq(Highlight::regions(&boxes)));
+    Ok(())
+}
+#[test]
+fn the_first_selection_region_on_a_mirrored_page_stays_on_the_first_line() -> Result<()> {
+    let row = "Αθήνα 4.0. الخرائط";
+    let source = format!("{row}\n\n{row}");
+    let v = view(&source, "rtl", 428.)?;
+    let sel = Selection::new(pos(source.find("4.0.").unwrap()), pos(source.rfind("4.0.").unwrap() + 4));
+    let pieces = v.highlights(&[sel])?;
+    let physical = Highlight::regions(&pieces).collect::<Vec<_>>();
+    let flow = v.flow_regions(&pieces).collect::<Vec<_>>();
+    assert_eq!(flow.len(), physical.len());
+    assert!(flow.len() >= 2);
+    assert!(flow.first().unwrap().bounds.y < flow.last().unwrap().bounds.y);
+    for (a, b) in flow.windows(2).map(|p| (&p[0], &p[1])) {
+        if a.pieces[0].block == b.pieces[0].block {
+            assert!(a.bounds.x > b.bounds.x)
+        }
+    }
+    Ok(())
+}

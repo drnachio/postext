@@ -67,21 +67,24 @@ pub struct HighlightRegion<'a> {
 }
 
 impl Highlight {
+    fn same_line(a: &Self, b: &Self) -> bool {
+        a.selection == b.selection
+            && a.page == b.page
+            && a.location == b.location
+            && a.block == b.block
+            && a.line.is_some()
+            && a.line == b.line
+    }
+
     /// Group adjoining text bands for painting without allocating
     /// another list or querying the document again. Pass the results of
     /// [Snapshot::highlights] or [Snapshot::visible_highlights] in order.
     /// Direction changes may join. Different selections, lines, objects,
     /// pages, unequal bands and gaps stay separate.
-    pub fn regions(items: &[Self]) -> impl Iterator<Item = HighlightRegion<'_>> {
+    pub fn regions(items: &[Self]) -> impl DoubleEndedIterator<Item = HighlightRegion<'_>> {
         items
             .chunk_by(|a, b| {
-                if a.selection != b.selection
-                    || a.page != b.page
-                    || a.location != b.location
-                    || a.block != b.block
-                    || a.line.is_none()
-                    || a.line != b.line
-                {
+                if !Self::same_line(a, b) {
                     return false;
                 }
                 let (a, b) = (a.bounds, b.bounds);
@@ -236,6 +239,29 @@ impl Snapshot {
             }
         }
         Ok(out)
+    }
+
+    /// Borrow the contiguous paint regions in exchange flow order.
+    /// On a mirrored sheet the first region of a horizontal line is
+    /// the rightmost one. Vertical lines retain their inline order.
+    /// Coordinates stay in physical page pixels, and selections, lines
+    /// and the individual source pieces within a region keep their order.
+    ///
+    /// Pass the result of [Self::highlights] or [Self::visible_highlights]
+    /// on this snapshot. Use [Highlight::regions] for physical order.
+    pub fn flow_regions<'a>(&'a self, items: &'a [Highlight]) -> impl Iterator<Item = HighlightRegion<'a>> + 'a {
+        let mirror = self.styles().page.mirrored_flow;
+        items.chunk_by(Highlight::same_line).flat_map(move |line| {
+            let item = &line[0];
+            let reverse = mirror
+                && line.len() > 1
+                && item
+                    .line
+                    .and_then(|i| self.fragment(item.location)?.lines.get(i))
+                    .is_some_and(|l| !l.line.writing.vertical());
+            let mut bands = Highlight::regions(line);
+            std::iter::from_fn(move || if reverse { bands.next_back() } else { bands.next() })
+        })
     }
 
     /// Intersect annotations or selections with a visible page window.

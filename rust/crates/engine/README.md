@@ -1275,6 +1275,13 @@ allocates no additional list. Use `region.pieces` for the individual
 directions, source intervals and annotation owners. A single visible
 area can cover several logical runs.
 
+When placing a menu at the first region in page flow, call
+`book.flow_regions(&pieces).next()`. On a mirrored page the two
+disjoint areas of a word like `4.0.` can appear in the opposite
+order to `Highlight::regions`. The latter visits the ink in its
+physical order. Both yield physical page coordinates and borrow
+the same pieces. A vertical line keeps its inline order.
+
 Clicking exactly on the common edge of two direction runs selects
 the first segment in logical order. A click inside either run stays
 on its side. A caret returned by the engine can lie a few floating
