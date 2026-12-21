@@ -224,6 +224,11 @@ if(hanging){
   if(process.argv.includes('--edges')) hanging.edges(add,body);
   else hanging.collect(add,body);
 }
+const trimmed=process.argv.includes('--trimmed')?await import('./trimmed-ends.mjs'):undefined;
+if(trimmed){
+  rows.length=0;
+  trimmed.collect(add,body,code);
+}
 const directions=process.argv.includes('--directions')?await import('./line-directions.mjs'):undefined;
 if(directions){
   rows.length=0;
@@ -312,6 +317,7 @@ function numberLines(doc){
   return {words,ranges,ink,numbers,fields,warnings};
 }
 function project(doc,source){
+  if(trimmed)return trimmed.project(p,doc,source);
   if(directions)return directions.project(p,doc,source);
   if(hanging)return {...forcedLines(doc),...hanging.geometry(p,doc,source)};
   if(numbers)return numberLines(doc);

@@ -7,6 +7,8 @@ mod line_directions;
 pub mod support;
 #[path = "support/timings.rs"]
 mod timings;
+#[path = "support/trimmed_ends.rs"]
+mod trimmed_ends;
 use postext_engine::{Chapter, Color, Document, Engine, FontDescriptor, Result, Snapshot};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
@@ -266,6 +268,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         fonts.set_fallback(postext_engine::FontFallback::Declared);
     }
     let engine = Engine::with_fonts(fonts);
+    let trimmed = std::env::args().any(|a| a == "--trimmed");
     let directions = std::env::args().any(|a| a == "--directions");
     let corrected = std::env::args().any(|a| a == "--corrected-labels");
     let hanging = std::env::args().any(|a| a == "--hanging");
@@ -278,7 +281,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if trimmed{trimmed_ends::project(&view,row["markdown"].as_str().unwrap())}else if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

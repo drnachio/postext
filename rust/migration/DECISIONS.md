@@ -4099,3 +4099,29 @@ For a 90 degree text item rotate the measured origin back around
 the item's center when comparing this trace. The separate physical
 comparison applies the forward transformation on 1.x and queries
 the native sheet directly. Keep both controls and their digests.
+
+## 167 · Distinguish the printed endpoint from the source insertion point
+
+For #2543 retain the original UTF-16 range and UTF-8 byte mapping
+of each printed glyph. Do not assign delimiters, link targets or
+unprinted edge spaces to the last glyph. A selected suffix with
+no ink contributes no rectangle. A visible em space or nonbreaking
+space still has two edges and its own selection.
+
+A text click at the end of ordinary prose names the insertion point
+after the block's closing marks and trimmed suffix. Keep the
+stroke on the last printed character's edge and respect that
+block's source extent. An explicit caret query inside a trimmed
+suffix may use the same stroke without changing its requested
+insertion address. Do not advance to the following paragraph or
+walk a different page to find a matching coordinate.
+
+At a gap between displayed characters, respect affinity. For
+example, after closing marks and before a retained em space, the
+upstream caret can be on the preceding word and the downstream
+caret on the space, even at opposite ends of a bidi line. The
+source map determines the corresponding plain boundary. Preserve
+the more specific padded code hit from ADR 165. Avoid projecting
+the end of a generated reading, reference, caption or resource
+onto unrelated Markdown. Test lists separately because their
+parser owns the prefix and applies different line-end rules.

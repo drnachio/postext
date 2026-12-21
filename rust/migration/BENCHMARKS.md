@@ -10097,3 +10097,29 @@ after the change. A single explicit label goes from 14,339
 to 14,059 bytes and 0.00608 to 0.00613 ms median. An unboxed
 paragraph still takes 63 requests for 9,615 bytes. This is a
 storage improvement. Timing changes are small in both directions.
+
+### Visible and source ends of a paragraph (#2543)
+
+The [baseline](baseline/composed/trimmed-ends.json) at 7caeee258
+with the added probes uses ten contexts, eight endings, three
+directions and either a following paragraph or end of file.
+Use the direction probe commands with `--trimmed` in place of
+`--directions`, without `--corrected-labels`. Include `--measure`
+on all producers for timings. Both 1.x hosts agree on the same
+720 text lines and ranges, 1,440 caret centers and hits, and
+960 selections. Every probe inspects the last letter, the end of
+the closing marks and the full source endpoint independently.
+
+Before adjusting hit behavior, 174 of 480 records agree in full.
+There are 300 records with different hits and 30 with different
+strokes. Six list records differ in text and six in source ranges.
+A trimmed final U+3000 in `echo red　` puts the caret at x=56.604 pt
+in both paths. Clicking the caret returns offset 9 in 1.x and
+offset 8 in Rust. Both select no visible text in that suffix.
+
+For the plain LTR example on the M4, native composition takes
+0.26771 / 0.33388 / 0.37142 ms and a retained edit takes
+0.00513 / 0.00675 / 0.00796 ms across 101 observations. The latter
+requests 6,190 bytes in 55 allocations at the median. WASM and
+addon 1.x median builds take 0.23779 and 0.20721 ms. These timings
+exclude reading the caret back from the VDT.

@@ -20,6 +20,7 @@ def check(value, error):
         raise ValueError(error)
 
 
+TRIMMED = "9c333c3738f45ec7db18f5fe8ccad5944957baf0f68e7569a1340b00eb8e201f"
 DIRECTIONS = "caeb7b423b84f63b50b76ed4f0230f74c4303721d48dbf51d1133c5feb519694"
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
@@ -81,7 +82,9 @@ def records(path, args, verify=False):
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
-        if args.directions:
+        if args.trimmed:
+            check(hashlib.sha256(body).hexdigest() == TRIMMED, path)
+        elif args.directions:
             if args.corrected_labels:
                 prior = runpy.run_path(str(Path(__file__).with_name("label-geometry.py")))["prior_labels"]
                 body = prior(lines, compare)
@@ -99,7 +102,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 480 if args.trimmed else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -117,6 +120,7 @@ def main():
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--trimmed", action="store_true", help="compare source and visible edges at the end of a block")
     mode.add_argument("--directions", action="store_true", help="compare physical text, code and caret geometry")
     mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
@@ -124,7 +128,7 @@ def main():
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
-    if args.math_ready and any((args.directions, args.hanging, args.joints, args.numbers, args.forced)):
+    if args.math_ready and any((args.trimmed, args.directions, args.hanging, args.joints, args.numbers, args.forced)):
         parser.error("--math-ready only applies to the two inline code modes")
     if args.corrected_labels and not args.directions:
         parser.error("--corrected-labels requires --directions")
@@ -171,6 +175,8 @@ def main():
                            inner=702, hits=1170, highlights=234, slices=234)
         if args.corrected_labels:
             expected["padding"] = 696
+    if args.trimmed:
+        expected = Counter(words=720, ranges=720, stops=1440, hits=1440, highlights=960)
     if args.edges:
         expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5424, spacing=2890,
                            stops=4200, hits=4200, highlights=2100)
