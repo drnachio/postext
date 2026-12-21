@@ -22,9 +22,53 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def original(path, pin=PIN):
+# Reviewed #2555 changes. Word-edge ordinal, old answer, logical first
+# answer. Both sides are independently pinned at 0.00001 px distance.
+CORRECTIONS = {
+    "named-rtl-1-652": [(0, 3, 0)],
+    "named-rtl-2-652": [(3, 9, 6)],
+    "named-rtl-3-652": [(0, 4, 0)],
+    **{f"named-rtl-4-{w}": [(0, 3, 0)] for w in (183, 296, 380)},
+    "named-rtl-4-652": [(3, 7, 4), (7, 16, 13)],
+    "named-rtl-6-652": [(0, 3, 0)],
+    "named-ltr-2-183": [(9, 24, 19)],
+    **{f"plex-rtl-0-{w}": [(5, 13, 5)] for w in (296, 380)},
+    "plex-rtl-0-652": [(2, 13, 5)],
+    **{f"plex-rtl-1-{w}": [(7, 21, 17)] for w in (296, 380, 652)},
+    "plex-rtl-4-183": [(3, 7, 4)],
+    "plex-rtl-6-380": [(5, 12, 9)],
+    "plex-rtl-6-652": [(5, 12, 9)],
+    **{f"plex-rtl-7-{w}": [(3, 8, 5)] for w in (183, 296, 380)},
+}
+
+
+def restore_edges(body):
+    seen = set()
+    lines = []
+    for line in body.splitlines(keepends=True):
+        row = json.loads(line)
+        key = row["key"]
+        if key in CORRECTIONS:
+            check(key not in seen, key)
+            seen.add(key)
+            measured = row["observed"]
+            hits = measured["hits"]
+            for index, before, after in CORRECTIONS[key]:
+                check(hits[index] == after, f"{key} hit {index}")
+                check(sorted(measured["sides"][index]) == [after, before], f"{key} adjacent hits")
+                hits[index] = before
+            old = json.dumps(hits, separators=(",", ":")).encode()
+            line = re.sub(rb'"hits":\[[^]]*\]', b'"hits":' + old, line, count=1)
+        lines.append(line)
+    check(seen == CORRECTIONS.keys(), "incomplete edge controls")
+    return b"".join(lines)
+
+
+def original(path, pin=PIN, corrected=False):
     body = path.read_bytes()
     plain = re.sub(rb',"times":\[[\d.eE+,\-]*\](?:,"queries":\[[\d.eE+,\-]*\])?}\n', b',"times":[]}\n', body)
+    if corrected:
+        plain = restore_edges(plain)
     check(digest(plain) == pin, f"{path} differs from the original controls")
     return [json.loads(row) for row in traces(path)]
 
@@ -93,9 +137,9 @@ def summary(rows):
               samples(q["time"]))
 
 
-def compare(wasm, native, candidate, capture, edges):
+def compare(wasm, native, candidate, capture, edges, corrected):
     pin = EDGES if edges else PIN
-    left, right = original(wasm, pin), original(native, pin)
+    left, right = original(wasm, pin, corrected), original(native, pin, corrected)
     result = [json.loads(row) for row in traces(candidate)]
     errors, timing = [], {}
     counts = Counter()
@@ -144,13 +188,16 @@ def main():
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--program", type=Path)
     parser.add_argument("--edges", action="store_true")
+    parser.add_argument("--corrected-edges", action="store_true", help="check the 22 roundoff fixes in #2555")
     parser.add_argument("--require", action="store_true")
     args = parser.parse_args()
     if args.cold and not (args.cache and args.program):
         parser.error("--cold requires --program and --cache")
     if args.edges and (args.samples or args.cold):
         parser.error('the edge controls have no timed samples')
-    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges)
+    if args.corrected_edges and not args.edges:
+        parser.error('--corrected-edges requires --edges')
+    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges)
     timing = report.pop("samples")
     if timing:
         summary(timing)

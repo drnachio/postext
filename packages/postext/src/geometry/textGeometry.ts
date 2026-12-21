@@ -327,12 +327,16 @@ export function sourceHitAt(
       right = Math.max(right, p.x + p.width);
     }
     const clampedX = Math.max(left, Math.min(xPage, right));
+    // A turn or mirror can put a caret a few ulps past a shared edge.
+    // Keep the first logical segment there. A pointer inside either
+    // neighbour still selects that segment, including nested digits.
+    const roundoff = 8 * Number.EPSILON * Math.max(1, Math.abs(left), Math.abs(right), page?.width ?? 0, page?.height ?? 0);
     let hit = placed[0]!;
     let best = Infinity;
     for (const p of placed) {
       const d = clampedX < p.x ? p.x - clampedX : clampedX > p.x + p.width ? clampedX - p.x - p.width : 0;
       if (d < best) { best = d; hit = p; }
-      if (d === 0) break;
+      if (d <= roundoff) break;
     }
     // Two scripts set one over the other share their place along the
     // line: the one the point is over (#1816).

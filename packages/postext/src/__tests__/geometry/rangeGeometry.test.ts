@@ -191,3 +191,26 @@ describe('wordRangeAt', () => {
     expect(wordRangeAt('alphabet', 4, { within: { start: 2, end: 6 } })).toEqual({ start: 2, end: 6 });
   });
 });
+
+describe('coincident caret edges on a mirrored page (#2555)', () => {
+  for (const width of [223, 336, 420, 692]) {
+    it('keeps the first logical segment at the shared boundary at ' + width + ' pt', () => {
+      const markdown = 'ABC كتاب المسافر 2026 ABC';
+      const inset = pt(20);
+      const doc = buildDocument({ markdown }, {
+        locale: 'ar', direction: 'rtl',
+        page: { width: pt(width), height: pt(310), dpi: 72,
+          margins: { top: inset, right: inset, bottom: inset, left: inset } },
+        layout: { layoutType: 'single' },
+        bodyText: { fontSize: pt(9.9), lineHeight: pt(16), firstLineIndent: pt(0),
+          textAlign: 'justify', optimalLineBreaking: false, hyphenation: { enabled: false } },
+      }, createMeasurementCache());
+      const at = caretRect(doc, 0, { affinity: 'downstream' })!;
+      const mid = (at.from.y + at.to.y) / 2;
+      const click = (dx: number) => caretAt(doc, at.pageIndex, at.from.x + dx, mid)?.offset;
+      expect(click(-0.00001)).toBe(3);
+      expect(click(0.00001)).toBe(0);
+      expect(click(0)).toBe(0);
+    });
+  }
+});

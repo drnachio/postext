@@ -6922,3 +6922,27 @@ the two parentheses and their enclosed Latin word in eight RTL
 selections where Rust reports three independently directed pieces.
 No paragraph matches every check. Keep these records separate
 from the initial 305 controls.
+
+#### Round trip through page coordinates (#2555)
+
+With a 20 px inset and 25 px Noto Naskh Arabic in an RTL document,
+the left edge of the leading `ABC` in `ABC كتاب المسافر 2026 ABC`
+falls at 350.675 for a 380 px measure. At 652 px it is 622.675.
+Converting to flow coordinates gave 69.32499999999999 and
+69.32500000000005 respectively. On the first page both 1.x paths
+resolved the caret to the beginning of the word and on the second
+to its end. A deterministic size-aware stub reproduces the error
+at three of four widths in the unit test.
+
+The 1.x compatibility path now considers distances within eight
+machine epsilons at the scale of the page and the placed line
+to be the same edge. Select in logical order there. This changes
+exactly **22** of the 1,056 edge hits in 21 paragraphs. No adjacent
+hit changes. All 305 original records remain byte-identical.
+The [checker](composed/arabic-lines.py) accepts the old files in
+`--edges` mode. For current host files also pass `--corrected-edges`
+to the Python comparison only. It must see each of the 22 corrected
+answers with both neighbours. Undo only those entries in memory to
+verify the complete original byte digest. Independent negative
+checks reject an old answer, a changed side, changed glyph, changed
+origin, an additional hit change and a missing record.
