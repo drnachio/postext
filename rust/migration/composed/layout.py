@@ -43,6 +43,7 @@ TIMED = {
     "pictures": ("tall", "contour", "inline"),
     "obstructed": ("rich", "rich-disabled", "optimal-0-83"),
     "ribbons": ("h-both", "v-both", "v-stack"),
+    "autosize": ("ltr-auto-167", "ltr-below-fit", "rtl-beside-fit"),
     "ribbonfit": ("h-fit-167", "v-multi", "r-fit-187"),
     "initials": ("default", "lead", "linked-change"),
     "sinks": ("opening-126", "raised-211", "lead-420"),
@@ -345,6 +346,7 @@ def main():
     group.add_argument("--pictures", action="store_true", help="separate picture fitting, captions and overset")
     group.add_argument("--obstructed", action="store_true", help="forced lines and emergency word breaks at partial measures")
     group.add_argument("--ribbons", action="store_true", help="compare frame tabs, titles and body insets")
+    group.add_argument("--autosize", action="store_true", help="compare automatic height and anchors after fitting")
     group.add_argument("--ribbonfit", action="store_true", help="compare fitted titles, body and tab placement and initial punctuation")
     group.add_argument("--initials", action="store_true", help="compare raised and sunk initials, their lead-ins and original source")
     group.add_argument("--sinks", action="store_true", help="check paragraph openings across ordinary page boundaries")
@@ -446,7 +448,7 @@ def main():
             command.append("--initials")
         if opt.contents:
             command.append("--contents")
-        if opt.ribbons or opt.ribbonfit:
+        if opt.ribbons or opt.ribbonfit or opt.autosize:
             command.append("--ribbons")
         if opt.aligned:
             command.append("--aligned")
@@ -618,7 +620,7 @@ def main():
                         hit = placed[j] if j < len(placed) else {}
                         for label in ("row", "x", "end", "at", "align", "leader"):
                             compare("tabs." + label, f"{path}/tab/{j}", field.get(label), hit.get(label))
-                if opt.ribbons or opt.ribbonfit:
+                if opt.ribbons or opt.ribbonfit or opt.autosize:
                     want = frame["furniture"]
                     have = raw.get("furniture", {})
                     compare("panel.tab", path, want["tab"], have.get("tab"))

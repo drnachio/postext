@@ -7032,3 +7032,49 @@ A separate comparison of 31 older suites against the pre-change
 release has identical native captures on 1,753 controls, including
 the original 61 object records. This last test checks stability
 even on older suites with outstanding differences against 1.x.
+
+### Automatic frame height after a scale change (#2556)
+
+Use the original inputs for `bound.mjs` with the same substitute
+registrations as the [fitted frames](composed/ribbonfit.mjs).
+Set `BASE` to the verified original host pair, `BIN` to the release
+`composed_layout` executable and `OUT` to a fresh directory. Set
+`POSTEXT_NATIVE_PATH` to the absolute path of the compiled addon.
+From `rust/migration/composed` run the following.
+
+```sh
+for host in wasm native; do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node bound.mjs \
+    "$BASE/$host" "$OUT/$host" --autosize
+  (cd "$OUT/$host" && shasum -c "$PINS")
+done
+python3 -B layout.py "$OUT/wasm" "$BIN" --autosize \
+  --capture "$OUT/rust" --report "$OUT/layout.json"
+PATH="" "$BIN" --aliases bound-families.json --height-edits \
+  < "$OUT/wasm/inputs.ndjson" > "$OUT/edits"
+```
+
+Use the absolute path to [the digests](baseline/composed/autosize.sha256)
+as `PINS`. The 112 [controls](composed/autosize.mjs) test the
+implicit and explicit automatic height, anchored frames and the
+frame below, a neighbour in a stack, both page directions, top
+and bottom alignment, fixed and fill heights, rotation, minima and
+maxima, multi-line titles and disabled fitting. Check the body,
+title and label geometry, page, scale, overflow, order and source
+ranges. All three original host files agree byte for byte.
+
+Before the change 64/112 projections pass. There are 114
+field mismatches, including 52 frame rectangles. With 167 px
+available and a chosen scale of 0.75 an automatic frame is 164.5 px
+high. Rust originally keeps 167 px, leaving a 2.5 px displacement
+at a bottom anchor or a dependent frame. With the named fonts
+on the Arabic atlas the key's natural 271.029111 px at 0.975 must
+occupy 264.253383 px. Rust leaves 265.748031 px there.
+
+The [edit probe](../crates/engine/examples/support/heights.rs)
+alternates a short text and the full passage. Each edit is checked
+against independent full composition including diagnostics.
+Round-trip the physical caret inside the body and, when present,
+a second caret in the following frame. The opening and restored
+layouts can both agree with an incorrect fresh layout. Keep the
+host comparison independent.

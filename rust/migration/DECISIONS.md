@@ -4454,3 +4454,23 @@ Do not infer either flag from a painted dash alone. Do not divide
 a numeric range at its en dash or begin a continuation with the
 dash in a closed word. Preserve the existing plain paragraph and
 CJK break policies, including their different exchange flags.
+
+## 180 · Resolve automatic frame heights from the accepted trial
+
+For #2556, shrinking a frame changes the available text width in
+local coordinates. It can also change the number of lines, the
+height of a title, and the final height of the whole frame. Fixed
+heights stay fixed. For an automatic height, use the fitted natural
+height, subject to the same minimum, maximum, cell and page-edge
+rules that apply on initial placement. A bottom anchor changes
+the origin too. Anything referring to the frame's new bottom must
+see the accepted rectangle before hit testing or paint.
+
+Use the existing dependency-ordered geometry solver. A changing
+constraint in a stack or repeated grid may affect other trials.
+For an independent frame that only shrinks within the current
+capacity, defer resolution until the chosen trial. Keep the
+bounded scale search, overflow tolerance and whole-word preference.
+Restoring an earlier trial must keep its own title, body, scale
+and resolved bounds together. A failed trial must leave the
+previous geometry intact.

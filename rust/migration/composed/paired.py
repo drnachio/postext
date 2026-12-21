@@ -18,7 +18,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "catalog", "labels", "tall", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
+          "sideways", "contents", "links", "pictures", "catalog", "labels", "tall", "peers", "obstructed", "ribbons", "ribbonfit", "autosize", "initials", "sinks", "symbols",
           "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
     "aligned": ("--corrected-tabs", verify_wrapped_tabs),
@@ -35,8 +35,8 @@ def read(path):
     return [json.loads(row) for row in traces(path)]
 
 
-def samples(row, field="ms"):
-    values = row[field] if field == "ms" else row[field]["compose"]
+def samples(row, field="ms", stage="compose"):
+    values = row[field] if field == "ms" else row[field][stage]
     if len(values) != 101 or not all(type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in values):
         raise ValueError(f"{row['key']} has invalid {field} measurements")
     if field in ("allocations", "bytes") and any(type(v) is not int for v in values):
@@ -108,11 +108,33 @@ def measure(name, directory, args):
             timed = [r for r in rows if r["times"]]
             if not i:
                 write(timed, directory / (tag + ".ndjson"))
+                if name == "autosize":
+                    with (directory / f"edit-{tag}.ndjson").open("xb") as output:
+                        subprocess.run([binary.resolve(), "--aliases", HERE / "bound-families.json", "--height-edits"],
+                                       input=(directory / "wasm/inputs.ndjson").read_bytes(),
+                                       env={"PATH": ""}, stdout=output, check=True)
             if args.rounds > 1:
                 sweep.extend(dict(trial=i, version=tag, **r) for r in timed)
         order.reverse()
     if sweep:
         write(sweep, directory / "sweep.ndjson")
+
+
+def check_heights(rows):
+    expected = ("ltr-auto-167", "ltr-bottom-167", "ltr-below-fit", "rtl-beside-fit")
+    if tuple(r["key"] for r in rows) != expected:
+        raise ValueError("unexpected fitted edit cases")
+    for row in rows:
+        work = row["work"]
+        if len(work) != 101 or not all(len(w) == 4 and all(type(n) is int and n >= 0 for n in w) for w in work):
+            raise ValueError("invalid work counters")
+        times = []
+        for stage in ("edit", "caret", "hit"):
+            for field in ("times", "allocations", "bytes"):
+                values = samples(row, field, stage)
+                if field == "times":
+                    times.append("/".join(f"{n:.6f}" for n in values))
+        print(row["key"], *times)
 
 
 def check_sweep(name, directory, rounds):
@@ -158,6 +180,10 @@ def check(name, directory):
     print("case  WASM  Node  before  after  allocations before  allocations after")
     for row in table:
         print(*row)
+    if name == "autosize":
+        for tag in ("before", "after"):
+            print(tag, "edit, caret, hit in ms p50/p95/p99")
+            check_heights(read(directory / f"edit-{tag}.ndjson"))
 
 
 def main():

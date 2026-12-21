@@ -10770,3 +10770,31 @@ higher cost with elongation includes choosing, measuring and
 shaping the inserted characters that were missing before. Both
 warm reference builds remain faster at the median. The experiment
 covers one paragraph on one page.
+
+### Automatic frame height before #2556
+
+Use the [controls and commands](CONFORMANCE.md#automatic-frame-height-after-a-scale-change-2556)
+with the probe in the baseline commit. Add `--measure` to
+`layout.py`. The original host and Rust projection samples are in
+[the autosize directory](results/composed/autosize). Times in
+this section use the same M4, five warmups and 101 repetitions.
+The Rust timer covers composition of an open document, the host
+timers their respective build calls. Figures are ms p50/p95/p99.
+
+| Configuration | 1.x WASM | 1.x addon | Native Rust | Native requests / bytes p50 |
+|---|---|---|---|---|
+| One frame | .38375/.50233/1.10604 | .38496/.47854/1.15408 | .21046/.28113/.28517 | 1,062 / 312,003 |
+| Frame below | .35829/.39271/.44429 | .35279/.42454/1.20150 | .14904/.15746/.16258 | 1,181 / 330,991 |
+| RTL beside stack | .33842/.37921/.42854 | .33008/.36883/.41542 | .14279/.14929/.15142 | 1,248 / 306,908 |
+
+In the [edit samples](results/composed/autosize/edit-before.ndjson),
+one page is composed per operation. The initial Rust result is
+incorrect in all four cases. Times include neither serialization
+nor checking against the fresh reference.
+
+| Configuration | Retained edit | Caret | Hit |
+|---|---|---|---|
+| One frame | .058541/.065833/.066625 | .000792/.000917/.000959 | .001291/.001500/.001500 |
+| Bottom anchor | .063417/.064416/.064667 | .000791/.000917/.000959 | .001375/.001500/.001541 |
+| Frame below | .069542/.070250/.079750 | .000833/.000958/.001000 | .001458/.001542/.001542 |
+| RTL beside stack | .080459/.083166/.083459 | .000833/.000958/.000959 | .001375/.001500/.001542 |

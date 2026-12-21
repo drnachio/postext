@@ -139,6 +139,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--ribbons')) {
   const { run } = await import('./ribbons.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--autosize')) {
+  const { run } = await import('./autosize.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--ribbonfit')) {
   const { run } = await import('./ribbonfit.mjs');
   run(p,src,assets);

@@ -1,6 +1,8 @@
 //! Page placement and edit probe. JSON appears only at the process boundary.
 #[path = "support/contents.rs"]
 mod contents;
+#[path = "support/heights.rs"]
+mod heights;
 #[path = "support/linked.rs"]
 mod linked;
 #[path = "support/list_projection.rs"]
@@ -517,6 +519,7 @@ fn main() -> Result<()> {
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
     let openings = std::env::args().any(|a| a == "--opening-edits");
+    let heights = std::env::args().any(|a| a == "--height-edits");
     let prices = std::env::args().any(|a| a == "--price-edits");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
@@ -540,6 +543,15 @@ fn main() -> Result<()> {
     }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        if heights {
+            if matches!(
+                req["key"].as_str(),
+                Some("ltr-auto-167" | "ltr-below-fit" | "rtl-beside-fit" | "ltr-bottom-167")
+            ) {
+                println!("{}", heights::edits(&engine, &req, count)?);
+            }
+            continue;
+        }
         if openings || prices || ruby_edits {
             if (ruby_edits && req["key"] == "ruby")
                 || (prices && req["key"] == "decimal-comma")
