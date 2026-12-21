@@ -9317,3 +9317,52 @@ text and the fixed HTML has the same targets. Four veraPDF
 profiles passed (UA1, A-2u, UA2 and A-4). Both EPUBCheck runs
 reported zero warnings or errors. A check with an assistive reader
 and books with clipped or rotated artwork remain separate work.
+
+## Inline code before #2535
+
+[Original measurements](baseline/composed/inline-code.json) with
+the engine at ba39dcd7f, the bundled CLI fonts and the three
+indicated PDF test faces. Both backends of 1.x produce the same
+80 observations, including 144 lines and 150 inline boxes. These
+are in-memory documents at 72 dpi. Check 75 original controls,
+four explicit frame contents and a fifth added case with the
+1.x math engine initialized. The earlier formula control retains
+the original placeholder, including the warning on stderr.
+The 1.x captures use the same order and the same two source hashes.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 \
+    node rust/migration/composed/inline-code.mjs --measure > "$out/$backend" || exit 1
+done
+(cd rust && cargo build --locked --offline --release --no-default-features \
+  -p postext-engine --example inline_code)
+PATH="" rust/target/release/examples/inline_code --measure \
+  < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/inline-code.py "$out/wasm" "$out/native" \
+  "$out/rust" --report "$out/differences.json"
+```
+
+Omit both `--measure` flags for a geometry replay. Use `--require`
+for strict parity. Absolute tolerance is 1e-8 layout pixels. The
+script reports the first difference per field in every case. The
+line content agrees for 66 controls and the source ranges agree
+for 68. Only the two controls without styled examples match in
+full. Record both unfilled slots and missing glyphs separately.
+The original native path ignores the inline style.
+
+On the M4 with Node 24.22.1 and Rust 1.99.0, use five warmups and
+101 samples each for nine documents. The 1.x build clock includes
+opening and composition. Rust separates those stages and records
+the first page progress event, allocations and work counters.
+In a session replace the first `echo` with `print` and back.
+All 909 measured updates must match the corresponding fresh
+pages and diagnostics. Projection and equality checks are outside
+the timed regions. Native composition of 32 occurrences costs
+0.2516 / 0.5010 / 0.6479 ms at p50 / p95 / p99. Its first-word
+edit costs 0.0648 / 0.1735 / 0.2043 ms with 372 allocation
+requests and 175,040 requested bytes at the median. WASM and
+Node addon builds have medians of 0.4006 and 0.3913 ms.
+The absent native work makes this an incomplete baseline.

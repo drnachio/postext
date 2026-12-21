@@ -4,13 +4,13 @@ pub mod support;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{
-    CancellationToken, Chapter, Color, Document, Edit, Engine, Rect, Result, Snapshot,
+    Chapter, Color, Document, Engine, Rect, Result, Snapshot,
     vdt::{BlankReason, Decoration, DecorationSource, LineRole},
 };
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
-use std::time::Instant;
-use timings::Recorder;
+#[path = "support/editions.rs"]
+mod editions;
 
 fn open(row: &Value, text: &str) -> Result<Document> {
     Document::book("Rivers", "en", vec![Chapter::new("one.md", "", text)], row["config"].clone())
@@ -158,50 +158,6 @@ fn project(doc: &Snapshot) -> Value {
     groups
 }
 
-// The timed path never builds the JSON projection. Check it afterwards
-// and compare both directions of the edit with independent compositions.
-fn measure(engine: &Engine, row: &Value, view: &Snapshot, rounds: usize) -> Result<Value> {
-    let source = row["markdown"].as_str().unwrap();
-    let pos = source.find("Foundations").unwrap();
-    let alternative = source.replacen("Foundations", "New shores", 1);
-    let next = engine.compose(&open(row, &alternative)?)?;
-    let mut session = engine.session(open(row, source)?)?;
-    let mut previous = session.compose()?;
-    let mut time = Recorder::default();
-    let mut work = vec![];
-    for i in 0..rounds + 5 {
-        if i == 5 {
-            time = Recorder::default()
-        }
-        let mut first = None;
-        let document = time.time("open", || open(row, source))?;
-        let actual = time.time("compose", || {
-            let clock = Instant::now();
-            engine.compose_with(&document, &CancellationToken::new(), |event| {
-                if first.is_none() && event.page.is_some() {
-                    first = Some(clock.elapsed().as_secs_f64() * 1000.);
-                }
-            })
-        })?;
-        if let Some(t) = first {
-            time.samples.entry("first").or_default().push(t);
-        }
-        assert!(actual.pages().eq(view.pages()));
-        assert_eq!(actual.diagnostics(), view.diagnostics());
-        let (from, to, target) =
-            if i % 2 == 0 { ("Foundations", "New shores", &next) } else { ("New shores", "Foundations", view) };
-        let edit = Edit::new(&previous, 0, pos..pos + from.len(), to);
-        let update = time.time("title", || session.edit(edit))?;
-        assert!(update.snapshot.pages().eq(target.pages()));
-        assert_eq!(update.snapshot.diagnostics(), target.diagnostics());
-        if i >= 5 {
-            let stats = update.snapshot.statistics();
-            work.push([update.damage.len(), stats.measured, stats.composed_pages, stats.reused_pages]);
-        }
-        previous = update.snapshot;
-    }
-    Ok(json!({"times":time.samples,"requests":time.requests,"bytes":time.bytes,"work":work}))
-}
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let engine = Engine::with_fonts(support::fonts()?);
     let inspect = if std::env::args().any(|a| a == "--contents") { contents } else { project };
@@ -219,7 +175,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let mut out = json!({"key":row["key"],"observed":inspect(&view),
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if rounds != 0 && row["measure"] == true {
-            out["cost"] = measure(&engine, &row, &view, rounds)?;
+            out["cost"] = editions::measure(&engine, &row, &view, rounds, ("Foundations", "New shores"), "title")?;
         }
         println!("{out}");
     }

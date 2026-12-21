@@ -3767,3 +3767,38 @@ The [pre-migration book](baseline/part-publication.json) tests
 navigation, title ink, page geometry, link ownership and spoken
 text separately. Empty link text can survive format validation.
 Check the decoded artifacts as well as running the validators.
+
+## 152 · Measure literal code before selecting line breaks
+
+**Decision for #2535, #2474 and #2445.** The configuration for
+an inline example is optional. Only activate it when the edition
+supplies `codeStyle.inline`. Use the family on the fenced code
+style as a fallback. Resolve the size from the surrounding text,
+including a callout, a heading or a named frame. Keep the existing
+ordinary-text path in editions that omit the option.
+
+A styled example is a sequence of shaped words. Its spaces and
+some existing hyphens are legal line endings. On a given line the
+sequence shares one background and two outer edges. When the solver
+keeps adjacent words together, charge the width of the intervening
+separator less the two inner edges. That correction can be negative.
+It has no justification stretch or shrink. Drop it at a break.
+Each remaining half then has its own complete border. A single
+indivisible label fails the narrow controls. Painting a border around
+each word changes both the width and the appearance of a wide line.
+
+Keep original UTF-16 intervals through the existing line solver.
+Reuse positioned glyphs in the public line and attach the box as
+decoration. A native reader must be able to query the letters and
+select a substring. A single replacement cluster for the entire
+example would lose those boundaries. The same geometry must feed
+the display list and export. Preserve the style, link owner, nested
+emphasis, logical text and original source when a piece moves to
+the next line. Explicitly test differences between requested and
+installed faces, ink and line advance. A correct offset alone does
+not imply the correct glyph was painted.
+
+The [control](baseline/composed/inline-code.json) records the
+pre-change measurements. Each 1.x input and observation is pinned
+independently of timing noise. Keep the existing composed guide
+and its separate named-font trace as integration checks.
