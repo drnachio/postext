@@ -8017,3 +8017,36 @@ program ran with an empty executable search path.
   controls gain one configuration warning each from #2566.
   The change is confined to diagnostic codes and their counts.
   The 61 object controls and the 9,365 inline controls still agree.
+
+### Static publication weights before #2567
+
+Use the original CSS helper through the public package with both
+backends active. Run from the checkout with built TypeScript packages,
+`POSTEXT_NATIVE_PATH` set to the addon and a locked offline Rust
+toolchain. The positive and negative input values encode upright and
+italic static cuts respectively. The Rust probe registers the same
+descriptor matrix over test fonts. It uses a Latin primary in the
+small stack and an Arabic letter supplied by the nineteenth family
+in the extended stack.
+
+```sh
+out=$(mktemp -d)
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline --no-default-features \
+  -p postext-engine --example face_matching
+for mode in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode" node rust/migration/config/weights.mjs > "$out/$mode" || exit 1
+done
+PATH="" rust/target/release/examples/face_matching < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/config/verify-weights.py "$out/wasm" "$out/native" "$out/rust" "$out/result.json"
+```
+
+All twelve families cover both requested slants and every integer
+weight from 1 to 1,000. The TypeScript hosts agree on 24,000 picks.
+The direct native method matches 21,106. The 24 shaped weights per
+slant include 399–401 and 499–501. Both shaped paths agree with the
+native lookup in all 576 cases. Each agrees with the CSS selection
+in 468 cases. The validator independently computes the nearest
+cut including its original ordinal. An exact tie keeps the first
+registered face. The [running text test](#placed-design-lines-and-first-use-after-2534)
+separately verifies actual static fonts embedded in PDFs.

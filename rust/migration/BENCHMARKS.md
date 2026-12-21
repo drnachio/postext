@@ -11497,3 +11497,24 @@ and requested bytes from 2,525,082 to 2,534,334. The 100 instances
 share the shaped title and the font issue, with a single publication
 warning. An edit to the final plain paragraph needed no running text
 change. The latency figures exclude PDF generation and transport.
+
+### Static family selection before #2567
+
+The [weight matrix](CONFORMANCE.md#static-publication-weights-before-2567)
+uses five warmups and 101 measured sweeps. Each sweep writes the
+24,000 answers to a preallocated buffer. Registration, shaping,
+verification and protocol I/O are outside the timed interval. The
+public callers use the same JavaScript helper to rank the weights
+of a preselected slant pool. Native lookups also resolve family and
+slant. This measures the cost paid in each API. The WASM and addon
+columns identify the loaded host, with no kernel calls in the timed
+helper. [Raw samples and face ordinals](results/config/weights-before.json)
+are from the same M4 reference machine.
+
+| API | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|
+| Public helper, WASM host | 5.473209 | 6.180500 | 7.390083 |
+| Public helper, addon host | 5.325333 | 5.655708 | 6.043084 |
+| Rust nearest | .368583 | .396583 | .398042 |
+
+The native timed lookup loops issued zero allocator requests.

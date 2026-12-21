@@ -4845,3 +4845,34 @@ warnings without losing the first physical page. Verify the actual
 embedded glyphs as well as the preflight status. A weight reported
 as unavailable in an offline catalogue is independent of glyph
 coverage.
+
+## 195 — Separate family eligibility, weight matching and availability
+
+**Decision for #2567 and #2444.** Retain registration order for
+equal candidates, the existing choice of eligible fallback families
+and the library's nearest-weight contract. Make static publication
+matching an explicit library policy. The 1.x publication hosts use
+[CSS Fonts 4, font matching](https://www.w3.org/TR/css-fonts-4/#font-matching-algorithm).
+For both policies prefer the requested slant and evaluate a tuple
+for each candidate without allocating or sorting. The policy belongs
+to the library that selects the font. Apply it in the short stack,
+the extended family index, registered project families, native
+lookups and the CLI. Keep already-open sessions independent.
+
+The native publication CLI selects CSS weights. Session transports
+can request that same policy when opening a document. Keep their
+existing default for previous consumers. The protocol carries a
+choice, never a table of rules or a selected glyph id. A variation
+instance already registered by the caller is a fixed face. Continuous
+matching within a variable range requires registering the chosen
+instance before shaping and remains a separate contract.
+
+Keep knowledge of available variants out of the shaping result.
+The standalone executable may read the variant metadata of an
+explicitly configured offline cache. Treat metadata only as evidence
+that a particular requested variant exists and was unavailable.
+Its presence must never supply a face or change the text or metrics.
+Use no cache or system font lookup in the library. Unknown variants
+and explicitly absent cuts retain the existing expected-substitution
+diagnostic. Compare the output font, the actual paint and the
+availability report separately.
