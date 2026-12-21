@@ -4262,3 +4262,41 @@ This change concerns materialization only. #2550 tracks a separate
 cost in the shorter-line search. Do not silently substitute the
 fast natural setting when a shorter one would pass the quality
 tests.
+
+## 174 · Preserve exact shorter settings with a checked line-count limit
+
+For #2550 keep the complete negative-looseness search as a
+reference and a fallback. Once all following measures, fixed
+positions and avoid rules are independent of line number, candidates
+at the same break can take the same future breaks. Keep several
+successive counts starting at the smallest such line count `m`,
+and every earlier nonuniform count. Beyond this range retain the
+cheapest candidate per fitness class to bound the competing cost.
+Do this after all offers for a position. Preserve original order
+among every retained low-count candidate.
+
+Two facts make this check possible.
+
+1. A longer prefix at the same position can never catch up to
+   the retained range. Every legal extension of that prefix is
+   also available from `m`, even when the two have different
+   fitness. At the next break the smallest uniform count is thus
+   at most `m + 1`. Inductively the same gap or a larger one
+   remains. Replacing a prefix by a cheaper one at its own count
+   does not invalidate reachability.
+2. Within the longer range, prior fitness affects the next cost.
+   Retain one minimum per fitness. At a given break the hyphen flag
+   is fixed, so the cost of a consecutive hyphen also agrees. A
+   shared suffix adds identical demerits. If the best longer result
+   ties or beats the retained minimum, repeat the complete search.
+   With a strictly cheaper retained winner, its requested shorter
+   count also lies entirely in the exact range. The existing final
+   gates then see the original spacing, fault counts and tie order.
+
+Disable this reduction where a stack or a longer ladder can change
+future costs, or the search needs the exact history cap. Keep the
+fallback for an irregular ending and for arithmetic that cannot
+certify a minimum. This rule makes no assumption that a merged
+natural search will choose the same chain, or that longer lines
+are inherently worse. Keep TypeScript and the single-pass reference
+available for exact differential checks.

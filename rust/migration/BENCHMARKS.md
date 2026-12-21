@@ -10407,3 +10407,51 @@ and 39,481 → 12,356 bytes. In the [detached-space set](results/composed/tracki
 .01125/.01233/.01500 ms, 275 → 100 requests and 37,986 → 11,780
 bytes. The two 28 pt em controls take slightly longer at p50 with
 unchanged allocations. No extrapolation to a whole book is implied.
+
+### Searching for a shorter setting before #2550
+
+The first four calls in the [25-call control](baseline/composed/shorter-breaks.json)
+come from a 1.x build of the 871-unit reference paragraph. It
+offers 481 breaker items at 732.480315 px on the first line and
+782.480315 px thereafter. The generator observes actual calls,
+checks each against TypeScript, and adds repeated words, obstacles,
+fixed breaks, tracking, stack policy and a paragraph where no word
+fits. The verifier checks the digest including every item, option
+and break and launches the probes with an empty `PATH`.
+
+```sh
+out=$(mktemp -d)
+bun=packages/postext-cli/node_modules/.bin/bun
+POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 "$bun" rust/bench/shorter.mjs \
+  > "$out/shorter.jsonl" 2> "$out/labels"
+"$bun" rust/bench/replay.mjs --require --embedded --addon "$out/shorter.jsonl"
+(cd rust && cargo build --locked --offline --release -p postext-bench --example shorter)
+probe="$PWD/rust/target/release/examples/shorter"
+python3 -B rust/migration/composed/shorter-breaks.py "$out/shorter.jsonl" "$probe"
+# With a saved copy of the previous release executable
+python3 -B rust/migration/composed/shorter-breaks.py "$out/shorter.jsonl" \
+  "$probe" --before "$old" --pairs 5
+```
+
+On the same M4 at b00c81447 the first call uses a fresh breaker.
+After five warmups each subsequent set of 101 searches uses its
+retained buffers, with zero new allocation requests throughout.
+The timer covers the solver alone. The memory column counts the
+total bytes requested on the fresh call, including buffer growth.
+
+| Search | Lines | Warm ms at p50 / p95 / p99 | Cold bytes |
+| --- | ---: | --- | ---: |
+| Reference, natural | 16 | .18688/.25558/.26242 | 126896 |
+| Request one fewer, zero tracking | 16 | 6.64504/6.76246/6.86121 | 15009792 |
+| Same, −5 thousandths | 15 | 6.87296/6.94129/6.96013 | 15009792 |
+| Same, −10 thousandths | 15 | 6.36863/6.60675/7.00425 | 15009792 |
+| 64 repeated words | 10 | .18929/.19221/.20142 | 963840 |
+| 128 repeated words | 19 | .85425/.86525/.88417 | 3763584 |
+| 256 repeated words | 37 | 3.52846/3.59183/3.62138 | 14868096 |
+| 512 repeated words | 74 | 14.50038/15.15417/15.95013 | 59097216 |
+
+A returned 15-line chain still has to meet the paragraph quality
+gate. Only the final tracking value passes in the reference example.
+The three negative searches alone take about 19.89 ms in total
+when adding their medians. These calls explain most of the cost
+seen in #2549 without relying on glyph timings.
