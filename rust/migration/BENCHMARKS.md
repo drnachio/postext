@@ -10798,3 +10798,36 @@ nor checking against the fresh reference.
 | Bottom anchor | .063417/.064416/.064667 | .000791/.000917/.000959 | .001375/.001500/.001541 |
 | Frame below | .069542/.070250/.079750 | .000833/.000958/.001000 | .001458/.001542/.001542 |
 | RTL beside stack | .080459/.083166/.083459 | .000833/.000958/.000959 | .001375/.001500/.001542 |
+
+### Automatic frame height after #2556
+
+From `rust/migration/composed` use
+`python3 -B paired.py autosize ../results/composed/autosize --rounds 3`
+to verify the [stored samples](results/composed/autosize).
+For a new run replace the results directory with a fresh path,
+add `--hosts "$BASE" --before "$OLD" --after "$BIN"` and use the
+same environment as the [projection check](CONFORMANCE.md#automatic-frame-height-after-a-scale-change-2556).
+Build `OLD` at 4d68d2638 and `BIN` with the solver change. The
+alternating sweep changes which binary runs first on each of
+three trials. It has 303 samples per case and binary. The original
+host and edit baselines above are retained separately. Times in
+ms p50/p95/p99, requests and bytes at p50.
+
+| Case | Before | After | Additional requests / bytes |
+|---|---|---|---|
+| One frame | .12400/.13325/.14317 | .12400/.27671/.33617 | 2 / 72 |
+| Frame below | .13487/.14329/.15821 | .13571/.15700/.16333 | 2 / 144 |
+| RTL beside stack | .14367/.15133/.16500 | .14413/.14971/.15429 | 7 / 792 |
+
+The extra resolution runs once for the winning height in the
+independent case. The one-frame tail is slower in this sample.
+Recomputing a stack still requires the dependent rectangles.
+The retained path only recomposes the sheet under test. These
+measurements do not cover a continuation onto another sheet.
+
+| Case | Retained edit | Caret | Hit |
+|---|---|---|---|
+| One frame | .058042/.065083/.066458 | .000791/.000917/.000958 | .001291/.001500/.001500 |
+| Bottom anchor | .057125/.064458/.069625 | .000791/.000917/.000917 | .001291/.001500/.001500 |
+| Frame below | .064875/.070292/.075625 | .000791/.000917/.000917 | .001333/.001542/.001542 |
+| RTL beside stack | .077250/.081542/.082000 | .000792/.000917/.000958 | .001291/.001500/.001500 |

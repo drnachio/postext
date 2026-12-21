@@ -591,3 +591,76 @@ fn retained_frames_keep_their_unprinted_source_edges_after_growing() {
     assert_eq!(span, fresh.frame_source(0, "side").unwrap());
     assert_eq!(updated[span.bytes()].trim_end(), ":::paragraphs{style=lede}\nAside.\n:::");
 }
+
+#[test]
+fn the_accepted_story_height_moves_the_next_anchor_and_its_caret() {
+    use postext_engine::{Affinity, Position};
+    let full = "Summer. \\\\\nAutumn. \\\\\nWinter.";
+    let mut text = format!("::::page{{template=p}}\n{full}\n\n:::frame{{slot=side}}\nRiver.\n:::\n::::");
+    let mut main = body();
+    main.as_object_mut().unwrap().remove("height");
+    main["maxHeight"] = json!({"value":137,"unit":"px"});
+    let mut other = frame("side");
+    other["placement"] = json!({"anchor":{"to":"#body","edge":"below"},"offset":{"y":{"value":15,"unit":"px"}}});
+    let mut session = session(&text, json!([main, other]));
+    let original = session.compose().unwrap();
+    let check = |doc: &Snapshot, text: &str, scale: f64, height: f64| {
+        let p = first(doc);
+        let sheet = p.composed.as_ref().unwrap();
+        let body = sheet.frame("body").unwrap();
+        let side = sheet.frame("side").unwrap();
+        assert_eq!(body.scale, scale);
+        assert!(body.overflow.abs() < 1e-8);
+        assert!((body.rect.height - height).abs() < 1e-8, "{}", body.rect.height);
+        assert!((side.rect.y - body.rect.bottom() - 15.).abs() < 1e-8);
+        let pos = Position::new(0, text.find("River").unwrap() + 2);
+        let c = doc.caret(pos, Affinity::Downstream).unwrap();
+        assert!(side.rect.contains(c.center()));
+        assert_eq!(doc.caret_at(0, c.center()).unwrap().position(), pos);
+        c.center()
+    };
+    let point = check(&original, &text, 0.9, 135.);
+    let mut current = original.clone();
+    for (from, to, scale, height) in [(full, "Summer.", 1., 50.), ("Summer.", full, 0.9, 135.)] {
+        let start = text.find(from).unwrap();
+        let range = start..start + from.len();
+        let update = session.edit(Edit::new(&current, 0, range.clone(), to)).unwrap();
+        text.replace_range(range, to);
+        assert_eq!(update.damage.len(), 1);
+        current = update.snapshot;
+        let fresh = engine().compose(current.document()).unwrap();
+        assert!(current.pages().eq(fresh.pages()));
+        assert_eq!(current.diagnostics(), fresh.diagnostics());
+        let next = check(&current, &text, scale, height);
+        assert!((point.y - next.y - (135. - height)).abs() < 1e-8);
+    }
+    assert!(original.pages().eq(current.pages()));
+}
+#[test]
+fn the_turn_centre_follows_the_fitted_rectangle_at_a_bottom_anchor() {
+    let source = "::::page{template=p}\nSummer. \\\\\nAutumn. \\\\\nWinter.\n::::";
+    let px = |value| json!({"value":value,"unit":"px"});
+    let mut bottom = None;
+    for (spec, min, height) in [(px(137), 0, 137.), (json!("auto"), 136, 136.), (json!("auto"), 0, 135.)] {
+        let mut main = body();
+        main["rotate"] = 30.into();
+        main["placement"] = json!({"anchor":{"to":"container","edge":"bottom-left"}});
+        main["height"] = spec;
+        main["minHeight"] = px(min);
+        main["maxHeight"] = px(137);
+        let doc = session(source, json!([main])).compose().unwrap();
+        let p = first(&doc);
+        let f = p.composed.as_ref().unwrap().frame("body").unwrap();
+        assert_eq!(f.scale, 0.9);
+        let c = f.rect.center();
+        assert!((f.rect.height - height).abs() < 1e-8, "{}", f.rect.height);
+        assert!((f.rect.bottom() - *bottom.get_or_insert(f.rect.bottom())).abs() < 1e-8);
+        let b = f.bounds().center();
+        assert!((c.x - b.x).abs() < 1e-8 && (c.y - b.y).abs() < 1e-8);
+        let fragment = &p.frame_content("body").unwrap()[0];
+        let last = fragment.lines.last().unwrap();
+        let point = fragment.transform.apply(last.bounds.center());
+        assert_eq!(p.frame_at(point), Some(f));
+        assert_eq!(doc.hit_test(0, point).unwrap().block, fragment.block);
+    }
+}

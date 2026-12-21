@@ -7078,3 +7078,23 @@ Round-trip the physical caret inside the body and, when present,
 a second caret in the following frame. The opening and restored
 layouts can both agree with an incorrect fresh layout. Keep the
 host comparison independent.
+
+After #2556 all 112 projections match. This covers 124 frame
+rectangles with their labels, titles, line ink, baselines, ranges
+and overflow. Run `cargo test -p postext-engine --test fixed_pages`
+to check the two physical regressions as well. A three-line story
+fitted to 0.90 fills 135 of 137 px. Its neighbour must follow the
+new bottom edge, including the 85 px shift when the story loses
+two lines and the reverse shift when they return. A rotated frame
+at a bottom anchor must keep its bottom edge, with the pivot at
+the new centre. A 136 px minimum and a 137 px fixed height each
+take precedence over the 135 px natural height.
+
+Of 2,885 previously recorded inputs in 49 other sets, 2,884 give
+byte-identical native projections. The named Arabic atlas is the
+one change. Its key is now 264.25338336614163 px high. The other
+field, overflow, changes from zero to 5.54e-14 px, below the
+solver and comparison tolerances. The frame now matches the host.
+The issue with the period in its colophon remains in #2557. The
+substitute-face set still matches 61/61, the named set 43/61,
+and the separate frozen object replay 61/61.

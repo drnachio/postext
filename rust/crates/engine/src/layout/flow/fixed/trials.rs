@@ -383,6 +383,10 @@ impl Trials<'_, '_> {
                 sizing.heights[k] = height;
                 if let Some(next) = next {
                     *boxes = next;
+                } else if !refit && f["height"] == "auto" && height != base {
+                    // Independent trials share a capacity, but the winning
+                    // height moves bottom-aligned frames and their dependants.
+                    *boxes = sizing.resolve(input, em);
                 }
                 input.formats[k].measure = measure(scale);
                 input.formats[k].scale = scale;
