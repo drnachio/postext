@@ -3478,3 +3478,21 @@ examples, transformed artwork, trim and bleed, forms and negative
 proofs. Keep both versions of the observations. The byte stream and
 its compressed length can change. Determinism requires identical
 repeats of one edition with the same version and inputs.
+
+## 144 · Every placed note owns its resolved reading
+
+**Decision for #2527.** An authored note and a generated citation
+note both expose the text used to shape their physical lines. This
+includes the formatted label and its gap. The source definition and
+the citation processor's unnumbered record stay available separately.
+The original outline remains unnumbered so a later pagination pass can
+renumber from its own counters. No text prefix is removed by comparing
+characters. The first authored character can be the same digit as the
+number.
+
+A note can have any number of backlinks. Each stores the address of
+a call only. The reader writes exactly the resolved spans, preserving
+superscript or inline position, numeral style, gap width, links and
+emphasis, then provides a return link for each call. The editable
+Word writer still takes the source definition and lets the word
+processor generate its own note reference.

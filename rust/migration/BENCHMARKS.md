@@ -8573,3 +8573,32 @@ encoding video. The fixed EPUB p99 varies from 20.89 to 46.28 ms.
 Use those records for byte and allocation accounting only. See
 [the reading checks](CONFORMANCE.md#read-aligned-text-in-a-publication-2523-2518)
 for the browser and validator results.
+
+## Reading a resolved footnote before #2527
+
+Repeat the [two reader controls](CONFORMANCE.md#reading-formats)
+with the pinned inputs, an empty process search path and five
+warmup exports followed by 101 measured writes per format. The
+[pre-fix native reports](baseline/note-reading) are additional
+observations. The [original reports](results/reader) stay intact.
+Recreate the native files from fe511a485 for the `before` pair.
+Keep the same targets under the prefix `after` in the new checkout.
+
+```sh
+# Run from rust/ with <prefix> in $out, e.g. /tmp/before
+cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf --example reader_probe
+PATH='' target/release/examples/reader_probe "$out-read" --bench > "$out-read.json"
+PATH='' target/release/examples/reader_probe "$out-lantern" --lantern --bench > "$out-lantern.json"
+# After both pairs exist, use independently exported 1.x editions
+python3 -B migration/note-reading.py "$READ_HOST" "$LANTERN_HOST" /tmp/before /tmp/after
+```
+
+Read & learn now agrees on 43 of 46 flow checks, down from 45.
+The note and its child paragraph both include a duplicated label.
+The fixed checks remain 21/25. The Lantern remains at 35/35 and
+11/15. The verifier checks the uncompressed chapter and all other
+entries separately. It also requires the complete set of previous
+reader observations, including the nine unresolved differences.
+The additional timings are under concurrent CPU load on the M4.
+Use a fresh adjacent run before drawing any speed conclusion.
