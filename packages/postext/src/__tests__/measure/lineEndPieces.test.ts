@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { clearMeasurementCache } from '../../measure/index.js';
 import { setMeasureLanguage } from '../../measure/canvas.js';
-import { measureRichBlock } from '../../measure/rich.js';
+import { emergencySplit, measureRichBlock, type RichToken } from '../../measure/rich.js';
 import { setHyphenationLocale } from '../../hyphenation/hyphenate.js';
 import type { MeasureBlockOptions } from '../../measure/types.js';
 import type { VDTLine, VDTLineSegment } from '../../vdt.js';
@@ -376,5 +376,68 @@ describe.each([['line by line', GREEDY], ['Knuth–Plass', OPTIMAL]])('a word ov
       });
     }
     expect(longMiddles).toBeGreaterThan(20);
+  });
+});
+
+describe('the Latin part of a word that also contains full-em spaces (#2548)', () => {
+  for (const spacing of [0, 0.1, -0.1]) {
+    it('does not charge a kerned pair across a forced cut at tracking ' + spacing, () => {
+      setMeasureLanguage('en');
+      const width = (s: string) => ink(s, 'en') + spacing * s.length;
+      const text = 'xyox\u3000\u3000z';
+      const token: RichToken = {
+        kind: 'text', text, bold: false, italic: false, width: width(text), hyphenWidth: width('-'),
+        breakPoints: [
+          { charIndex: 3, widthBefore: width('xyo') },
+          { charIndex: 6, widthBefore: width(text.slice(0, 6)), cjk: true, bare: true },
+        ],
+      };
+      const { head, tail } = emergencySplit(token, PUNT, spacing, 13.5)!;
+      expect(head.text).toBe('xy-');
+      expect(tail.text).toBe('ox\u3000\u3000z');
+      expect(tail.width).toBeCloseTo(width(tail.text));
+      expect(tail.breakPoints?.map(p => p.charIndex)).toEqual([1, 4]);
+      expect(tail.breakPoints?.[0]?.widthBefore).toBeCloseTo(width('o'));
+      expect(tail.breakPoints?.[1]?.widthBefore).toBeCloseTo(width('ox\u3000\u3000'));
+      expect(tail.breakPoints?.[1]?.cjk).toBe(true);
+      expect(token.breakPoints?.[0]?.widthBefore).toBeCloseTo(width('xyo'));
+    });
+  }
+
+  it('reuses the advance beyond the first letters even for hundreds of later opportunities', () => {
+    setMeasureLanguage('en');
+    const text = 'xyo' + 'z'.repeat(30) + 'e\u0301' + 'z'.repeat(128) + '\u3000'.repeat(300) + 'z';
+    const end = text.indexOf('\u3000');
+    // Keep a supplied width for each cell. The correction must not
+    // replace it with the font's nominal width.
+    const first = ink(text.slice(0, end), 'en');
+    const width = first + 300 * 9 + ink('z', 'en');
+    const breakPoints = Array.from({ length: 300 }, (_, i) => ({
+      charIndex: end + i + 1, widthBefore: first + (i + 1) * 9, cjk: true, bare: true,
+    }));
+    const token: RichToken = { kind: 'text', text, bold: false, italic: false, width, breakPoints };
+    const { head, tail } = emergencySplit(token, PUNT, 0, 13.5)!;
+    expect(head.text).toBe('xy-');
+    expect(tail.width).toBe(width - 9);
+    expect(tail.breakPoints).toHaveLength(300);
+    expect(tail.breakPoints?.[0]?.widthBefore).toBe(first);
+    expect(tail.breakPoints?.[299]?.widthBefore).toBe(first + 300 * 9 - 9);
+    expect(token.breakPoints?.[0]?.widthBefore).toBe(first + 9);
+  });
+
+  it('keeps the original advance when the cut falls at the cell', () => {
+    setMeasureLanguage('en');
+    const text = 'xy\u3000\u3000';
+    const token: RichToken = { kind: 'text', text, bold: false, italic: false, width: 28 };
+    const { head, tail } = emergencySplit(token, PUNT, 0, 11)!;
+    expect([head.text, tail.width]).toEqual(['xy', 18]);
+  });
+
+  it('keeps the host-language widths when no document language is selected', () => {
+    const text = 'xyox\u3000z';
+    const token: RichToken = { kind: 'text', text, bold: false, italic: false, width: ink(text, 'en') };
+    const { head, tail } = emergencySplit(token, PUNT, 0, 13.5)!;
+    expect(head.text).toBe('xy-');
+    expect(tail.width).toBe(ink(text, 'en') - ink('xy', 'en'));
   });
 });

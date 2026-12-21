@@ -6457,10 +6457,11 @@ native difference fails the job.
 | Paragraph ends | 480 | Printed, closing and authored positions, hit and selection |
 | Final stretch | 420 | Ragged, justified, authored breaks, short pages and last-line costs |
 | Detached spaces | 1,008 | Reviewed hits, detached cells, paragraph endings and warning counts |
+| Divided words | 480 | Fallback cells, discretionary breaks and independently measured remainders |
 
-The 3,465 comparisons include some of the same inputs measured
+The 3,945 comparisons include some of the same inputs measured
 through different projections. Keep the broader registered-font
-and cold-start comparisons, the mixed-word sweep and the PDF
+and cold-start comparisons and the PDF
 raster proofs separate. A match here cannot establish the absence
 of missing glyphs, identical pixels or full-book equivalence.
 
@@ -6633,3 +6634,26 @@ on different lines. A tighter `twice` and `strong` setting loses a
 loose-line warning at 49 and 64 pt respectively. `hidden` gains
 one at each of those widths. Both hosts confirm the changed
 findings. All other diagnostic sequences are unchanged.
+
+### The next line after a mandatory split (#2548)
+
+Use `--corrected-cuts --require` with `--hanging --divisions`
+on the checker. The 1.x measurement of the remainder now uses
+the kerning of the letters that actually share the new line.
+In a narrow setting of `a­bove­board　red`, `ve-` is 12.924 pt
+and `e-` is 7.968 pt. The earlier widths of 12.744 and 7.668 pt
+kept the pair adjustment with the preceding line. An isolated
+U+3000 now takes a full 12 pt after `board` or bold `ground`.
+The old widths of 11.76 and 11.856 pt also narrowed selections
+and displaced the leading or trailing caret.
+
+The [checker](composed/space-remainders.py) uses the isolated
+advances of the printed pieces to predict the boxes, run widths,
+alignment, stops and selections. It verifies those fields before
+restoring their [original values](baseline/composed/space-remainder-fields.ndjson)
+and hashing both recordings. Only 12 records change across the
+two widths, two alignments and two breaking modes. Perturbing any
+of the reviewed widths, a stop or a selection fails the check.
+All 480 records agree with direct Rust, with the same line breaks,
+source ranges and findings as before. All 1,008 detached-space
+records and 25 frozen book traces stay unchanged.

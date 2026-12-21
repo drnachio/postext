@@ -10308,3 +10308,15 @@ took .17642 / .31654 / .51229 ms. Direct Rust composition took
 .02550 / .03642 ms (391 requests and 26,696 bytes at p50).
 Keep the [original fields](baseline/composed/space-remainder-fields.ndjson)
 to verify both independent widths and the earlier host digests.
+
+Repeat the #2548 run with `--corrected-cuts --require` on the
+checker. The [same 12 controls](results/composed/space-remainders.json)
+have identical Rust allocation counts and volumes. With the same
+Rust executable, `twice-18-right-best` took .20504 / .21754 /
+.28588 ms for a full build and .02017 / .02242 / .03675 ms for
+a retained edit. The rebuilt 1.x hosts took .17613 / .30850 /
+.71842 ms for WASM and .16625 / .28933 / .69246 ms for Node
+native. The mixed tail movements in these short runs support
+no speed claim. The change removes the measured width errors
+while bounding the new shaping work to the first full-em space
+or a 32-unit grapheme-safe window.

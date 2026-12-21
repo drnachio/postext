@@ -124,6 +124,9 @@ def records(path, args, verify=False):
                 body = prior(lines, compare)
             check(hashlib.sha256(body).hexdigest() == DIRECTIONS, path)
         elif args.divisions:
+            if args.corrected_cuts:
+                prior = runpy.run_path(str(Path(__file__).with_name("space-remainders.py")))["prior_remainders"]
+                body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == DIVISIONS, path)
         elif args.hanging:
             if args.corrected_edges:
@@ -162,6 +165,7 @@ def main():
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--corrected-terminal", action="store_true", help="require the reviewed #2546 changes")
     parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
+    parser.add_argument("--corrected-cuts", action="store_true", help="require the measured #2548 remainders")
     parser.add_argument("--time-cuts", action="store_true", help="time the extra #2548 controls")
     parser.add_argument("--divisions", action="store_true", help="discretionaries near a U+3000 cell (#2543)")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
@@ -183,8 +187,8 @@ def main():
         parser.error("--corrected-terminal requires --terminal or --corrected-edges")
     if args.corrected_edges and not args.edges:
         parser.error("--corrected-edges requires --edges")
-    if args.time_cuts and not args.divisions:
-        parser.error("--time-cuts requires --divisions")
+    if (args.time_cuts or args.corrected_cuts) and not args.divisions:
+        parser.error("--time-cuts and --corrected-cuts require --divisions")
     if args.divisions and (not args.hanging or args.corrected_hanging or args.edges):
         parser.error("--divisions requires --hanging alone")
     if args.edges and (not args.hanging or args.corrected_hanging):

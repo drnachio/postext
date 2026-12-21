@@ -20,6 +20,7 @@ CASES = (
     ("trimmed", ["--trimmed"], [], []),
     ("terminal", ["--terminal"], ["--trimmed"], ["--corrected-terminal"]),
     ("edges", ["--hanging", "--edges"], [], ["--corrected-edges", "--corrected-terminal"]),
+    ("divisions", ["--hanging", "--divisions"], [], ["--corrected-cuts"]),
 )
 
 

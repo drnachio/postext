@@ -7,7 +7,7 @@ import { cjkJoinBreaks, hasCJK } from '../cjk/cjk.js';
 import type { CjkWordBreaks } from '../cjk/cjkCompose.js';
 import { graphemeCount, cutsBetweenGraphemes } from '../graphemes.js';
 import { measuringVertically } from '../vertical.js';
-import { NO_BREAK_SPACES } from '../spaces.js';
+import { IDEOGRAPHIC_SPACE, NO_BREAK_SPACES } from '../spaces.js';
 import { isDash, breaksAfterDash, breaksAfterHardHyphen, slashBreakIndices, getSlashBreaks } from '../breakRules.js';
 import { isNumberWord } from './numbers.js';
 import { syllabify, type SoftBreak } from './syllables.js';
@@ -305,8 +305,40 @@ export function emergencySplit(
   // In a document shaped in its own language the rest is measured as the
   // text that opens the next line (#770, `ownRest`), with the tracking
   // this division measures the word with.
-  const own = getMeasureLanguage() !== undefined && !measuringVertically() && !hasCJK(text) ? { ...token, ownPieces: spacing } : undefined;
-  const restFrom = (at: number): RichToken => (own ? tailAfter(own, at, 0, font) : tailAfter(token, at, widthBefore(at)));
+  const inDocument = getMeasureLanguage() !== undefined && !measuringVertically();
+  const cjkText = hasCJK(text);
+  const own = inDocument && !cjkText ? { ...token, ownPieces: spacing } : undefined;
+  const restFrom = (at: number): RichToken => {
+    if (own) return tailAfter(own, at, 0, font);
+    const cut = widthBefore(at);
+    const tail = tailAfter(token, at, cut);
+    if (!inDocument || !cjkText || joining) return tail;
+    // A word can contain full-em cells and kerned letters (#2548).
+    // Only reshape letters at the cut. Later cells keep their existing
+    // advances and opportunities, even in a very long mixed word.
+    const space = text.indexOf(IDEOGRAPHIC_SPACE, at);
+    if (space <= at || hasCJK(text.slice(at - 1, at + 1))) return tail;
+    let end = Math.min(space, at + REST_WINDOW);
+    while (end > at && !cutsBetweenGraphemes(text, end)) end--;
+    if (end === at || hasCJK(text.slice(at, end))) return tail;
+    const painted = ownRest({ ...token, ownPieces: spacing }, at, font);
+    const before = widthBefore(end);
+    const delta = painted(end) - (before - cut);
+    // Preserve the original coordinates if only the order of the
+    // additions changed.
+    const noise = 8 * Number.EPSILON * Math.max(1, before, cut);
+    const shift = Math.abs(delta) > noise ? delta : 0;
+    tail.width += shift;
+    for (const bp of tail.breakPoints ?? []) {
+      const to = bp.charIndex + at;
+      const change = to < end ? painted(to) - bp.widthBefore : shift;
+      if (Math.abs(change) > noise) bp.widthBefore += change;
+      if (bp.replacesWidth !== undefined && to <= end) {
+        bp.replacesWidth = bp.widthBefore - painted(to - 1);
+      }
+    }
+    return tail;
+  };
   // A group glued by no-break spaces too wide for any line: the space is
   // the least bad place to part it (EF-66). The line ends before it and the
   // next one opens after it.
@@ -335,7 +367,7 @@ export function emergencySplit(
     if (text[idx - 1] === '/' && text[idx] !== '/' && text[idx - 2] !== '/') joints.add(idx);
   }
   for (const bp of token.breakPoints ?? []) if (bp.free && !bp.cjk && !token.bareBreaks) joints.add(bp.charIndex);
-  if (joints.size > 0 && !hasCJK(text)) {
+  if (joints.size > 0 && !cjkText) {
     const sorted = [...joints].filter((idx) => idx > 0 && idx < text.length).sort((a, b) => b - a);
     for (const idx of sorted) {
       const headWidth = widthBefore(idx);
@@ -397,7 +429,6 @@ export function emergencySplit(
     // A word with CJK text (a Korean 어절 under `keep-all`, #2013) is cut
     // first where the line-break rules allow it, so no line opens on a
     // closing mark (`”라고`) nor ends on an opening one; else anywhere.
-    const cjkText = hasCJK(text);
     for (const kinsoku of cjkText ? [true, false] : [false]) {
       for (let idx = reach; idx >= 1; idx--) {
         // Not right before a hyphen of the text: the next line would open
