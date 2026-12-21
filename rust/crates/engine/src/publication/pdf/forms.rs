@@ -271,7 +271,7 @@ impl Output<'_> {
         let mut data = String::from("/Tx BMC q\n");
         let mut faces = BTreeMap::new();
         if let Some(l) = &c.label {
-            writeln!(data, "{} 0 0 {} 0 {} cm", Num(self.scale), Num(-self.scale), Num(h))?;
+            writeln!(data, "1 0 0 -1 0 {} cm", Num(h))?;
             let units = l.text().encode_utf16().collect::<Vec<_>>();
             for run in l.line.runs.iter() {
                 let face =

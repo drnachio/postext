@@ -115,7 +115,7 @@ def compare_pdf(path, ref):
     check(len(different) in (0, 26), path, "decorative en dashes", different)
     return dict(words=len(WORDS), glyphs=len(a), maxDeltaPt=round(maximum, 7), links=links,
                 artifactScalars=len(different), rules=lines, ruleAgreement=equal(lines, prior, .001),
-                equalRasters=sum(a == b for a, b in zip(pixels, expected)))
+                equalRasters=sum(a == b for a, b in zip(pixels, expected, strict=True)))
 
 
 def classes(element):
@@ -184,6 +184,7 @@ def main():
     cli.add_argument("reference", type=Path)
     cli.add_argument("--require", action="store_true")
     cli.add_argument("--corrected-epub", action="store_true", help="compare 1.x corrected to original")
+    cli.add_argument("--exact-pixels", action="store_true", help="require both pages at both resolutions")
     cli.add_argument("--fonts", action="store_true", help="require mapped leader glyphs")
     args = cli.parse_args()
     d, ref = args.directory, args.reference
@@ -198,6 +199,8 @@ def main():
         result["changed"] = compare_hosts(d, ref)
     print(json.dumps(result, indent=2))
     for k in ["ua1-book.pdf", "ua2-book.pdf"]:
+        if args.exact_pixels:
+            check(result[k]["equalRasters"] == 4, k, "page pixels")
         if args.fonts or args.require:
             check(result[k]["artifactScalars"] == 0, k, "unmapped glyph")
         if args.require:

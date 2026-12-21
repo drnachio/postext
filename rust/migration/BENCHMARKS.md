@@ -8622,3 +8622,95 @@ The effect is on reading. The variation in throughput is small.
 Read & learn loses the duplicate number in the HTML (15 bytes)
 and in one chapter of the compressed EPUB (two bytes in the file).
 The two fixed artifacts and all four Lantern files are unchanged.
+
+### Reading timing replay after the video workload (#2523)
+
+The [adjacent pair](results/aligned-readers) in `before-idle.json`
+and `after-idle.json` uses the exact binaries from the earlier
+contended comparison. The output sizes, requested bytes, allocation
+counts and output bytes agree across repeats of each version. One
+single-core Rust compiler job was still active. The proof uses
+extra markup and a small amount of additional work in the flowing
+edition. Times are ms. Sample counts and inputs are unchanged.
+
+| Edition | Earlier p50/p95/p99 | With field spans p50/p95/p99 |
+|---|---|---|
+| Fixed HTML | .2808/.3067/.3183 | .2801/.2910/.3625 |
+| Reflowable HTML | .0067/.0069/.0070 | .0086/.0104/.0108 |
+| Reflowable EPUB | .0667/.0680/.0693 | .0813/.0836/.0859 |
+| Fixed EPUB | 1.8696/2.1659/2.4033 | 1.8918/2.0944/2.2124 |
+
+## Physical points at the PDF boundary (#2526)
+
+[The release samples](results/physical-fields) repeat the same menu
+at the same physical size, with a retained snapshot, five warmup
+exports and 101 measured writes per generation. The four non-PDF
+files stay byte-identical. Both PDFs drop one allocation, 14,619
+requested bytes and 184 output bytes. See the [independent pixel
+and glyph results](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526).
+
+| PDF | Previous p50/p95/p99 ms | Direct points p50/p95/p99 ms | Requests | Requested bytes | File bytes |
+|---|---|---|---|---|---|
+| UA-1 and A-2u | .2702/.2939/.3038 | .2546/.2921/.3402 | 699 | 720,688 | 18,124 |
+| UA-2 and A-4 | .2698/.2834/.3030 | .2547/.2908/.2939 | 704 | 717,163 | 17,435 |
+
+Repeat the [mixed books](#live-memory-before-pdf-output-reuse-2512)
+with `--reuse` for each binary. Since physical output operands
+change, compare repeated runs of each version with `--before`.
+Compare the two versions with `physical-stations.py`. Both inputs
+must contain the corresponding `times.ndjson` and the actual
+station PDFs. Use a fresh folder for each process.
+
+```sh
+# from rust/
+cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf,raster \
+  --example pdf_stream_cost --example pdf_stream_live
+python3 -B migration/pdf-streams.py "$out/cost" --reuse \
+  --program target/release/examples/pdf_stream_cost
+for n in 1 101
+do
+  python3 -B migration/pdf-streams.py "$out/live-$n" --reuse --rounds "$n" \
+    --before "$out/cost" --program target/release/examples/pdf_stream_live
+done
+python3 -B migration/physical-stations.py "$previous/cost" "$out/cost"
+```
+
+The [earlier writer](results/type-size/before.ndjson) and the
+[direct-point build](results/type-size/after.ndjson) ran consecutively
+on the same Apple M4 with 32 GiB. One process per size, one retained
+buffer, five warmups, 101 observed exports, no external process or
+file access in the measured call. Load was 3.40–2.55. The older
+binary is the original #2512 release probe, replayed and compared
+byte for byte with that series. Other changes landed between the two
+builds. Treat this as a writer comparison. It cannot attribute all
+timing variation to a particular floating-point operation.
+
+| Pages | Before p50/p95/p99 ms | Direct p50/p95/p99 ms | Requests | Direct requested bytes | Output bytes before → after |
+|---:|---|---|---:|---:|---|
+| 100 | 9.2422/9.6412/10.2880 | 9.5468/10.3633/10.9490 | 13,848 | 5,821,134 | 298,247 → 289,586 |
+| 500 | 44.8140/47.2350/48.5463 | 43.3286/45.9483/48.9653 | 64,331 | 24,475,961 | 1,394,883 → 1,354,413 |
+| 1,000 | 88.0480/89.7858/92.2973 | 85.6652/91.3757/94.0170 | 127,394 | 47,840,680 | 2,764,704 → 2,684,555 |
+| 5,000 | 440.7501/447.8588/469.4257 | 426.6366/435.0096/451.7126 | 631,894 | 235,562,152 | 13,895,708 → 13,478,567 |
+
+The direct writer has fewer output bytes for all four sizes. At
+100 pages it was slower in this replay. The 500 and 1,000 page
+runs have higher p99. At 5,000 pages its median was 3.2% lower,
+output 417,141 bytes smaller and peak RSS 268,402,688 bytes versus
+274,546,688. An [earlier run](results/type-size/buffer.ndjson)
+of this build measured 432.0237/440.2056/450.0611 ms. Repeats agree
+on all output bytes, allocation counts and requested bytes.
+The [short](results/type-size/live1.ndjson) and
+[long](results/type-size/live101.ndjson) live-memory checks retain
+a 19,685,376 byte output buffer at 5,000 pages. The latter reaches
+231,048,890 live bytes versus 230,802,132 for the old writer. Peak
+RSS for that separate process drops from 271,106,048 to 268,091,392.
+The counted live bytes and process RSS measure different things.
+
+The [independent comparison](results/type-size/stations.ndjson)
+verifies text and station number on all 6,600 pages, every page
+box, labels, outlines, 1,650 links, all 1,305,018 traced characters
+and glyph IDs. The maximum origin delta between the two versions
+is .00006104 pt. All 5,012 compressed streams in the largest book
+decode completely. These checks complement the separate visual
+corpus. The 5,000-page run does not rasterize every page.

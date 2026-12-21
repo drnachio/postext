@@ -190,9 +190,9 @@ impl<'a> Output<'a> {
             }
         }
         if let Some(slot) = slot {
-            writeln!(data, "BT /I{}_{slot} {} Tf", r.run.font.index(), Num(r.run.size))?;
+            writeln!(data, "BT /I{}_{slot} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
         } else {
-            writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size))?;
+            writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
         }
         // A reading supplied by a CMap needs no second copy. Restoring
         // text by ActualText alone must happen after Tf, otherwise
@@ -206,7 +206,7 @@ impl<'a> Output<'a> {
         while let Some(first) = glyphs.first() {
             let [a, b, c, d, x, y] = r.placement(first).0;
             let [a, b, c, d] = [a, b, c, d].map(|v| Num(v * em / r.run.size));
-            write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x), Num(y))?;
+            write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x * self.scale), Num(y * self.scale))?;
             let n = if r.run.rotation == 0 && a.0 > 0. {
                 glyphs.iter().take_while(|g| g.origin.y == first.origin.y).count()
             } else {

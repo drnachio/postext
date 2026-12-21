@@ -57,6 +57,7 @@ impl Output<'_> {
             self.images.names.insert(if vector.is_some() { reusable } else { key }, p);
             p
         };
+        let r = super::path::points(r, self.scale);
         let (w, h, y) = if let Some((w, h)) = placement.vector {
             (r.width / w, r.height / h, r.y)
         } else {

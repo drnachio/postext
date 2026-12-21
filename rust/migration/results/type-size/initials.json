@@ -1,0 +1,229 @@
+{
+  "unchanged": [
+    "ua1-book.html",
+    "ua1-fixed.epub",
+    "ua1-flow.epub",
+    "ua1-flow.html"
+  ],
+  "profiles": {
+    "ua1-book.pdf": [
+      {
+        "page": 0,
+        "dpi": 72,
+        "before": 4858,
+        "after": {
+          "pixels": 49,
+          "peak": 189,
+          "regions": [
+            [
+              7,
+              18.0,
+              74.0,
+              20.0,
+              78.0
+            ],
+            [
+              42,
+              35.0,
+              174.0,
+              48.0,
+              184.0
+            ]
+          ]
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 144,
+        "before": 8815,
+        "after": {
+          "pixels": 93,
+          "peak": 255,
+          "regions": [
+            [
+              19,
+              18.0,
+              74.5,
+              20.0,
+              78.0
+            ],
+            [
+              74,
+              36.0,
+              174.0,
+              48.0,
+              184.0
+            ]
+          ]
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 288,
+        "before": 18308,
+        "after": {
+          "pixels": 205,
+          "peak": 255,
+          "regions": [
+            [
+              53,
+              18.0,
+              74.25,
+              19.75,
+              77.5
+            ],
+            [
+              152,
+              36.25,
+              174.0,
+              47.75,
+              183.75
+            ]
+          ]
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 72,
+        "before": 9102,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 144,
+        "before": 17293,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 288,
+        "before": 34836,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      }
+    ],
+    "ua2-book.pdf": [
+      {
+        "page": 0,
+        "dpi": 72,
+        "before": 4858,
+        "after": {
+          "pixels": 49,
+          "peak": 189,
+          "regions": [
+            [
+              7,
+              18.0,
+              74.0,
+              20.0,
+              78.0
+            ],
+            [
+              42,
+              35.0,
+              174.0,
+              48.0,
+              184.0
+            ]
+          ]
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 144,
+        "before": 8815,
+        "after": {
+          "pixels": 93,
+          "peak": 255,
+          "regions": [
+            [
+              19,
+              18.0,
+              74.5,
+              20.0,
+              78.0
+            ],
+            [
+              74,
+              36.0,
+              174.0,
+              48.0,
+              184.0
+            ]
+          ]
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 288,
+        "before": 18308,
+        "after": {
+          "pixels": 205,
+          "peak": 255,
+          "regions": [
+            [
+              53,
+              18.0,
+              74.25,
+              19.75,
+              77.5
+            ],
+            [
+              152,
+              36.25,
+              174.0,
+              47.75,
+              183.75
+            ]
+          ]
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 72,
+        "before": 9102,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 144,
+        "before": 17293,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 288,
+        "before": 34836,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      }
+    ]
+  },
+  "art": {
+    "html": 2,
+    "fixed": 2,
+    "rectangles": 4
+  }
+}

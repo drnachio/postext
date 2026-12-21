@@ -1,0 +1,130 @@
+{
+  "standard": {
+    "72": {
+      "before": {
+        "pages": 23,
+        "pixels": 33055,
+        "peak": 122
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "144": {
+      "before": {
+        "pages": 23,
+        "pixels": 35140,
+        "peak": 15
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "288": {
+      "before": {
+        "pages": 23,
+        "pixels": 83150,
+        "peak": 17
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    }
+  },
+  "extended": {
+    "72": {
+      "before": {
+        "pages": 16,
+        "pixels": 8073,
+        "peak": 122
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "144": {
+      "before": {
+        "pages": 16,
+        "pixels": 18933,
+        "peak": 15
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "288": {
+      "before": {
+        "pages": 16,
+        "pixels": 38512,
+        "peak": 17
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    }
+  },
+  "print": {
+    "72": {
+      "before": {
+        "pages": 18,
+        "pixels": 15244,
+        "peak": 115
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "144": {
+      "before": {
+        "pages": 18,
+        "pixels": 18258,
+        "peak": 15
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    },
+    "288": {
+      "before": {
+        "pages": 18,
+        "pixels": 39987,
+        "peak": 18
+      },
+      "after": {
+        "pages": 0,
+        "pixels": 0,
+        "peak": 0
+      }
+    }
+  },
+  "vector": {
+    "144": {
+      "before": {
+        "pages": 27,
+        "pixels": 788704,
+        "peak": 215
+      },
+      "after": {
+        "pages": 12,
+        "pixels": 782067,
+        "peak": 215
+      }
+    }
+  }
+}

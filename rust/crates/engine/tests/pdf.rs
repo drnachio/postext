@@ -490,3 +490,71 @@ fn simultaneous_proofs_share_a_revision_and_own_their_buffers() {
         }
     });
 }
+
+#[cfg(feature = "pdf")]
+#[path = "pdf/streams.rs"]
+mod streams;
+
+// The VDT stays in document pixels. A PDF reader can use single
+// precision, so the stream must specify the physical em directly.
+#[cfg(feature = "pdf")]
+#[test]
+fn the_text_matrix_has_one_physical_size_across_layout_densities() {
+    for dpi in [72, 90, 96, 120, 127, 144, 150, 192, 203, 240, 254, 300, 360, 600, 720, 1200] {
+        let v = view(
+            "Riverside",
+            json!({
+                "page":{"dpi":dpi,"width":{"value":320,"unit":"pt"},"height":{"value":700,"unit":"pt"}},
+                "header":{"elements":[]},"footer":{"elements":[]},
+                "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},
+                "lineHeight":{"value":16,"unit":"pt"},"firstLineIndent":{"value":0,"unit":"pt"}}
+            }),
+        );
+        let line = v.page(0).unwrap().lines().next().unwrap().1;
+        let size = line.line.runs[0].size;
+        assert!((size - 11. * f64::from(dpi) / 72.).abs() < 1e-8);
+        let bytes = v.export(Format::Pdf).unwrap().bytes;
+        let _ = inspect(&bytes);
+        let mut pdf = String::new();
+        streams::visit(&bytes, |stream| {
+            if stream.contains("BT /F") {
+                pdf.push_str(stream)
+            }
+        });
+        let fonts: Vec<_> = pdf.lines().filter(|l| l.starts_with("BT /F") && l.ends_with(" Tf")).collect();
+        assert!(!fonts.is_empty());
+        assert!(fonts.iter().all(|l| l.ends_with(" 11 Tf")), "{dpi} {fonts:?}");
+        assert!(pdf.contains("q 1 0 0 -1 0 700 cm"), "{dpi}");
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn the_field_border_and_its_annotation_share_a_physical_origin() {
+    // At 300 dpi this placement is fractional in both systems.
+    // The top edge must go through the same unit conversion as the widget.
+    let pt = |n| json!({"value":n,"unit":"pt"});
+    for dpi in [96, 127, 300, 720] {
+        let v = view(
+            r#":chip[Ana]{style="field" field="entry" tooltip="Your name"}."#,
+            json!({
+                "page":{"dpi":dpi,"width":pt(300),"height":pt(400),
+                    "margins":{"top":pt(24),"bottom":pt(24),"left":pt(24),"right":pt(24)}},
+                "bodyText":{"fontFamily":"EB Garamond","fontSize":pt(8),"lineHeight":pt(12)},
+                "chipStyles":[{"id":"field","backgroundEnabled":false,
+                    "borderColor":{"hex":"#999999","model":"hex"},"borderWidth":{"value":0.5,"unit":"pt"},
+                    "borderRadius":pt(0),"minWidth":pt(60)}]
+            }),
+        );
+        let bytes = v.export(Format::Pdf).unwrap().bytes;
+        let file = inspect(&bytes);
+        let widget = file.split_once("/Subtype /Widget ").unwrap().1;
+        let rect = widget.split_once("/Rect [").unwrap().1.split_once(']').unwrap().0;
+        let coords: Vec<_> = rect.split_ascii_whitespace().collect();
+        assert_eq!(coords.len(), 4);
+        let placement = format!("1 0 0 -1 {} {} cm", coords[0], coords[3]);
+        let mut anchored = 0;
+        streams::visit(&bytes, |stream| anchored += stream.lines().filter(|l| *l == placement).count());
+        assert_eq!(anchored, 1, "{dpi} {placement}");
+    }
+}

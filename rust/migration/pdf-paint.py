@@ -3,7 +3,9 @@
 Install PyMuPDF and numpy for this test only. Run after pdf-diff.py using
 the same two directories. Every nonidentical raster is reported. Pass
 --exact-pixels to fail on it as well as on structural differences.
+Use --dpi to repeat the identical check at a different rendering scale.
 """
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -35,12 +37,12 @@ def inspect(doc):
     return values
 
 
-def rgb(page):
-    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
-    return np.frombuffer(pix.samples, dtype=np.uint8).reshape((pix.height, pix.width, 3)).astype(np.float32)
+def rgb(page, dpi):
+    pix = page.get_pixmap(matrix=fitz.Matrix(dpi / 72, dpi / 72), alpha=False)
+    return np.frombuffer(pix.samples, dtype=np.uint8).reshape((pix.height, pix.width, 3))
 
 
-def compare(left, right, name, differences):
+def compare(left, right, name, differences, dpi):
     def record(field, before, after):
         differences[field] += 1
         print(json.dumps(dict(id=name, field=field, expected=before, native=after), ensure_ascii=False))
@@ -55,12 +57,12 @@ def compare(left, right, name, differences):
         if x != y:
             record("attachment:" + key, len(x) if x is not None else None, len(y) if y is not None else None)
     for i, (p, q) in enumerate(zip(left, right)):
-        x, y = rgb(p), rgb(q)
+        x, y = rgb(p, dpi), rgb(q, dpi)
         if x.shape != y.shape:
             record("size", x.shape, y.shape)
             continue
-        d = np.abs(x - y)
-        if d.any():
+        if not np.array_equal(x, y):
+            d = np.abs(x.astype(np.float32) - y)
             differences["pixels"] += 1
             print(json.dumps(dict(id=name, field="pixels", page=i,
                                   changed=int(np.any(d, axis=2).sum()), area=d.shape[0]*d.shape[1],
@@ -68,7 +70,15 @@ def compare(left, right, name, differences):
 
 
 if __name__ == "__main__":
-    a, b = map(Path, sys.argv[1:3])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("--exact-pixels", action="store_true")
+    parser.add_argument("--dpi", type=int, default=144)
+    args = parser.parse_args()
+    if args.dpi <= 0:
+        parser.error("Rendering density must be positive")
+    a, b = args.reference, args.candidate
     cases = list(map(json.loads, (a / "cases.ndjson").open()))
     if not cases:
         raise SystemExit("Empty control")
@@ -76,8 +86,8 @@ if __name__ == "__main__":
     for c in cases:
         name = c["id"] + ".pdf"
         with fitz.open(a / name) as left, fitz.open(b / name) as right:
-            compare(left, right, name, differences)
+            compare(left, right, name, differences, args.dpi)
     print(json.dumps(dict(cases=len(cases), differences=differences)), file=sys.stderr)
-    if "--exact-pixels" not in sys.argv[3:]:
+    if not args.exact_pixels:
         differences.pop("pixels", None)
     sys.exit(bool(differences))

@@ -1,5 +1,7 @@
 //! A decorative pattern has a real font mapping and an empty reading.
 #![cfg(feature = "pdf")]
+#[path = "pdf/streams.rs"]
+mod streams;
 use postext_engine::{Chapter, Document, Engine, Format};
 use serde_json::json;
 
@@ -30,30 +32,12 @@ fn check(markdown: &str, pattern: &str, expected: &[&str]) {
     // Read content and font maps independently from the VDT.
     let mut maps = String::new();
     let mut empty = 0;
-    let marker = b">>\nstream\n";
-    for (i, s) in bytes.windows(marker.len()).enumerate() {
-        if s != marker {
-            continue;
+    streams::visit(&bytes, |text| {
+        if text.contains("begincmap") {
+            maps.push_str(text);
         }
-        let header = String::from_utf8_lossy(&bytes[i.saturating_sub(90)..i]);
-        let Some((head, length)) = header.rsplit_once("/Length ") else { continue };
-        let count: usize = length.trim().parse().unwrap();
-        let start = i + marker.len();
-        let raw = &bytes[start..start + count];
-        let data;
-        let decoded = if head.ends_with("/FlateDecode ") {
-            data = postext_compress::unzlib(raw, 8 << 20).unwrap();
-            &data[..]
-        } else {
-            raw
-        };
-        if let Ok(text) = std::str::from_utf8(decoded) {
-            if text.contains("begincmap") {
-                maps.push_str(text);
-            }
-            empty += text.matches("/ActualText ()").count();
-        }
-    }
+        empty += text.matches("/ActualText ()").count();
+    });
     assert!(empty > 0);
     for reading in expected {
         assert!(maps.contains(&format!("> <{reading}>")), "{pattern} lacks {reading} in {maps}");

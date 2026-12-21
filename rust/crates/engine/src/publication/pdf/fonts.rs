@@ -101,10 +101,11 @@ impl<'a> Fonts<'a> {
     pub fn editable(&mut self, id: FontId) -> Result<&mut Font<'a>> {
         self.fields.get_mut(&id).ok_or_else(|| Error::Export("unregistered form font".into()))
     }
-    pub fn task(&mut self, data: &mut String, task: crate::TaskMark) -> Result<()> {
+    pub fn task(&mut self, data: &mut String, task: crate::TaskMark, scale: f64) -> Result<()> {
         self.tasks.insert(task.weight);
         let code = if task.checked { "02" } else { "01" };
-        writeln!(data, "BT /Task{} 100 Tf 1 0 0 -1 0 100 Tm <{code}> Tj ET", task.weight)?;
+        let side = super::file::Num(100. * scale);
+        writeln!(data, "BT /Task{} {side} Tf 1 0 0 -1 0 {side} Tm <{code}> Tj ET", task.weight)?;
         Ok(())
     }
     pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {
@@ -377,11 +378,11 @@ fn task_font(file: &mut File, weight: u16, unicode: Ref) -> Result<Ref> {
         // Uncoloured stencil, with a design-space origin on the baseline.
         let mut data = String::from("100 0 0 0 100 100 d1\n1 0 0 -1 0 100 cm\n");
         writeln!(data, "{} w", super::file::Num(task.stroke(100.)))?;
-        super::path::path(&mut data, outline)?;
+        super::path::path(&mut data, outline, 1.)?;
         data.push_str("S\n");
         if let Some(tick) = tick {
             data.push_str("1 J 1 j\n");
-            super::path::path(&mut data, tick)?;
+            super::path::path(&mut data, tick, 1.)?;
             data.push_str("S\n");
         }
         file.stream("", data.as_bytes(), false)

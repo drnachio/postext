@@ -87,7 +87,9 @@ impl<'a> Output<'a> {
             writeln!(p.data, "0 0 {} {} re f Q", Num(width * scale), Num(height * scale))?;
             p.end(self.target.tagged);
         }
-        writeln!(p.data, "q {} 0 0 {} 0 {} cm", Num(scale), Num(-scale), Num(height * scale))?;
+        // Emit physical points. Rounding both a pixel em and the page
+        // matrix can push a size just below the renderer's next step.
+        writeln!(p.data, "q 1 0 0 -1 0 {} cm", Num(height * scale))?;
         view.paint(index, None, |cmd| self.draw(&mut p, cmd))?;
         p.close_text(self.target.tagged);
         if !p.stack.is_empty() {
@@ -149,12 +151,28 @@ impl<'a> Output<'a> {
         if g.blend != crate::paint::Blend::Normal || g.opacity != 1. {
             return Err(Error::Unsupported("PDF isolated group blending".into()));
         }
+        let parent = p.state.map;
         p.stack.push(p.state);
-        p.state.map = g.transform.then(p.state.map);
+        p.state.map = g.transform.then(parent);
         p.data.push_str("q\n");
-        path::transform(&mut p.data, g.transform)?;
+        // Conjugating a group by a uniform unit conversion preserves
+        // its linear part. The translation and clip are physical lengths.
+        let mut matrix = g.transform;
+        matrix.0[4] *= self.scale;
+        matrix.0[5] *= self.scale;
+        if parent == Transform::IDENTITY && matrix.0[5] != 0. {
+            // Anchor local drawings in the same bottom-left point space
+            // as annotations. The page reflection is its own inverse.
+            // Undo it within this group, then write the absolute origin
+            // directly. Deferring the subtraction to a reader can put
+            // a thin field border on the other side of a pixel boundary.
+            let page = Transform([1., 0., 0., -1., 0., p.height * self.scale]);
+            path::transform(&mut p.data, page)?;
+            matrix = matrix.then(page);
+        }
+        path::transform(&mut p.data, matrix)?;
         if let Some(r) = g.clip {
-            path::rect(&mut p.data, r)?;
+            path::rect(&mut p.data, path::points(r, self.scale))?;
             p.data.push_str("W n\n");
         }
         match g.owner {
@@ -208,7 +226,7 @@ impl<'a> Output<'a> {
                     // stroking colour when replaying the stencil's paths.
                     self.inks.set(&mut p.data, line.line.base_color, false, false)?;
                     self.inks.paint(&mut p.data, line.line.base_color, true, false)?;
-                    self.fonts.task(&mut p.data, task)?;
+                    self.fonts.task(&mut p.data, task, self.scale)?;
                     p.end(self.target.tagged);
                 }
             }
@@ -289,7 +307,7 @@ impl<'a> Output<'a> {
                         if winding == Winding::EvenOdd { "f*" } else { "f" }
                     }
                     Brush::Stroke(_, width) if p.state.marks => {
-                        writeln!(p.data, "/Register CS 1 SCN {} w", Num(width.max(0.01 / self.scale)))?;
+                        writeln!(p.data, "/Register CS 1 SCN {} w", Num((width * self.scale).max(0.01)))?;
                         "S"
                     }
                     Brush::Stroke(color, width) | Brush::RoundStroke(color, width) => {
@@ -297,7 +315,7 @@ impl<'a> Output<'a> {
                         if matches!(brush, Brush::RoundStroke(..)) {
                             p.data.push_str("1 J 1 j\n");
                         }
-                        writeln!(p.data, "{} w", Num(width))?;
+                        writeln!(p.data, "{} w", Num(width * self.scale))?;
                         "S"
                     }
                 };
@@ -307,9 +325,9 @@ impl<'a> Output<'a> {
                         .item
                         .is_some_and(|i| matches!(self.book.items[i].read.first.role, crate::vdt::Role::Table))
                 {
-                    path::cell(&mut p.data, r)?
+                    path::cell(&mut p.data, path::points(r, self.scale))?
                 } else {
-                    path::path(&mut p.data, shape)?;
+                    path::path(&mut p.data, shape, self.scale)?;
                 }
                 writeln!(p.data, "{op}\nQ")?;
                 p.end(self.target.tagged);
@@ -319,7 +337,9 @@ impl<'a> Output<'a> {
                 let tag = self.tags.equation(p.state.tag, &ink.equation.formula)?;
                 self.tags.begin(&mut p.data, tag, p.index, p.id)?;
                 p.data.push_str("q\n");
-                path::transform(&mut p.data, ink.transform)?;
+                // Math uses local coordinates for its glyphs and contours.
+                // Convert both through its existing placement exactly once.
+                path::transform(&mut p.data, ink.transform.then(crate::Transform::scale(self.scale, self.scale)))?;
                 let mut last = None;
                 ink.visit(|color, part| -> Result<()> {
                     self.cancel.check()?;

@@ -1,0 +1,254 @@
+{
+  "unchanged": [
+    "ua1-book.html",
+    "ua1-fixed.epub",
+    "ua1-flow.epub",
+    "ua1-flow.html"
+  ],
+  "profiles": {
+    "ua1-book.pdf": [
+      {
+        "page": 0,
+        "dpi": 72,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 144,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 288,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 72,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 144,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 288,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 72,
+        "before": 813,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 144,
+        "before": 1605,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 288,
+        "before": 2998,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 72,
+        "before": 381,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 144,
+        "before": 764,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 288,
+        "before": 1457,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      }
+    ],
+    "ua2-book.pdf": [
+      {
+        "page": 0,
+        "dpi": 72,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 144,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 0,
+        "dpi": 288,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 72,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 144,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 1,
+        "dpi": 288,
+        "before": 0,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 72,
+        "before": 813,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 144,
+        "before": 1605,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 2,
+        "dpi": 288,
+        "before": 2998,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 72,
+        "before": 381,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 144,
+        "before": 764,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      },
+      {
+        "page": 3,
+        "dpi": 288,
+        "before": 1457,
+        "after": {
+          "pixels": 0,
+          "peak": 0,
+          "regions": []
+        }
+      }
+    ]
+  }
+}

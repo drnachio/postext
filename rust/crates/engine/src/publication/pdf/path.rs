@@ -13,11 +13,27 @@ pub(super) fn rect(s: &mut String, r: Rect) -> Result<()> {
     writeln!(s, "{} {} {} {} re", Num(r.x), Num(r.y), Num(r.width), Num(r.height))?;
     Ok(())
 }
-pub(super) fn path(s: &mut String, p: Path<'_>) -> Result<()> {
+pub(super) fn points(r: Rect, scale: f64) -> Rect {
+    Rect::new(r.x * scale, r.y * scale, r.width * scale, r.height * scale)
+}
+
+pub(super) fn path(s: &mut String, p: Path<'_>, scale: f64) -> Result<()> {
+    let point = |p: Point| Point::new(p.x * scale, p.y * scale);
     match p {
-        Path::Rect(r) => rect(s, r)?,
-        Path::Rule(a, b) => writeln!(s, "{} {} m {} {} l", Num(a.x), Num(a.y), Num(b.x), Num(b.y))?,
-        Path::Contours(seq) => contours(s, seq.iter().copied())?,
+        Path::Rect(r) => rect(s, points(r, scale))?,
+        Path::Rule(a, b) => {
+            writeln!(s, "{} {} m {} {} l", Num(a.x * scale), Num(a.y * scale), Num(b.x * scale), Num(b.y * scale))?
+        }
+        Path::Contours(seq) => contours(
+            s,
+            seq.iter().map(|&v| match v {
+                PathElement::Move(p) => PathElement::Move(point(p)),
+                PathElement::Line(p) => PathElement::Line(point(p)),
+                PathElement::Quad(q, p) => PathElement::Quad(point(q), point(p)),
+                PathElement::Cubic(a, b, p) => PathElement::Cubic(point(a), point(b), point(p)),
+                PathElement::Close => PathElement::Close,
+            }),
+        )?,
     }
     Ok(())
 }

@@ -134,9 +134,15 @@ def same_art(root, before):
 
 
 def native_reading(data):
+    native_structure(data)
+    for name in ("ua1-book.pdf", "ua2-book.pdf"):
+        assert data[name]["paint"] == [], data[name]
+
+
+def native_structure(data):
     for name in ("ua1-book.pdf", "ua2-book.pdf"):
         record = data[name]
-        assert record["mupdf"]["complete"] and record["paint"] == [], record
+        assert record["mupdf"]["complete"], record
         assert record["annotations"] == 2
         for word, owner, mcids in record["span"]:
             assert owner == ("/Link" if word == "Riverside" else "/P"), record

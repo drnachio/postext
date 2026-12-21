@@ -1,0 +1,364 @@
+{
+  "sizes": 320,
+  "glyphs": 2880,
+  "wrong": 0,
+  "maxOriginPt": 3.052e-05,
+  "changed": {
+    "72": 0,
+    "144": 0
+  },
+  "results": [
+    {
+      "dpi": 72,
+      "reference": "29a74654eb4b92162a650c29d28d625b623364c99587935e592490eb9964c2e1",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 90,
+      "reference": "92830f87cac6b43e45f2260184753a8445dcba236259b2e3efc794ca6a63e606",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 96,
+      "reference": "b22af4cc3f1c1d5bde4cae40acd19662fe13ebb9c7594a1166cecbf601a01684",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 120,
+      "reference": "0c81f88a48d7358a36e6bff9c24f7f009a27b97774e0aff4897e6b6bd682d92e",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 127,
+      "reference": "2e423e1d32d6db73d3bdca710fc7222f431c74d45e43e662177d6931f756388b",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 144,
+      "reference": "29a74654eb4b92162a650c29d28d625b623364c99587935e592490eb9964c2e1",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 150,
+      "reference": "91e3008b93874be6f0f38738d41aec7043123b7cb81e0b02a79b4725d0244314",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 192,
+      "reference": "b22af4cc3f1c1d5bde4cae40acd19662fe13ebb9c7594a1166cecbf601a01684",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 203,
+      "reference": "77c71ada1dcfdf6d379000f97c4f9fe70033c58821615d55fb5a4c18a27d51de",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 240,
+      "reference": "0c81f88a48d7358a36e6bff9c24f7f009a27b97774e0aff4897e6b6bd682d92e",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 254,
+      "reference": "2e423e1d32d6db73d3bdca710fc7222f431c74d45e43e662177d6931f756388b",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 300,
+      "reference": "91e3008b93874be6f0f38738d41aec7043123b7cb81e0b02a79b4725d0244314",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 360,
+      "reference": "92830f87cac6b43e45f2260184753a8445dcba236259b2e3efc794ca6a63e606",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 600,
+      "reference": "91e3008b93874be6f0f38738d41aec7043123b7cb81e0b02a79b4725d0244314",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 720,
+      "reference": "92830f87cac6b43e45f2260184753a8445dcba236259b2e3efc794ca6a63e606",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    },
+    {
+      "dpi": 1200,
+      "reference": "91e3008b93874be6f0f38738d41aec7043123b7cb81e0b02a79b4725d0244314",
+      "candidate": "beda4501d8b9b23f8614e2d3c611ea29e7d91e034a731b5fc2dd4493d2885c1d",
+      "glyphs": 180,
+      "sizes": 20,
+      "bytes": 12594,
+      "maxOriginPt": 3.052e-05,
+      "emErrors": [],
+      "pixels": {
+        "72": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "144": {
+          "pixels": 0,
+          "maximum": 0,
+          "mean": 0.0
+        }
+      }
+    }
+  ]
+}

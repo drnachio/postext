@@ -5683,3 +5683,80 @@ span indices as the composed lines. Its unnumbered source stays in
 the citation edition. The return link has no authority over the text.
 The Word manuscript, fixed-page, review, import and note suites
 still pass, as do the IDML writing checks.
+
+### Physical PDF text and graphic origins (#2526)
+
+[ADR 143](DECISIONS.md#143--emit-page-text-in-physical-points)
+keeps the VDT in document pixels. The page stream emits the font
+em, text origins, stroke widths, clip paths and image destinations
+in PDF points. The writer projects a translated group's origin
+directly into the same bottom-left point space as its annotation.
+It applies the page reflection twice locally, once to cancel the
+parent reflection and once as part of the computed placement.
+A nested or rotated drawing retains its local coordinate system.
+SVG resources, Type 3 glyphs and equations also keep their own
+design units. No raster correction is applied.
+
+Repeat the [physical specimen](BENCHMARKS.md#physical-type-across-layout-resolutions-before-2526)
+with `--physical --exact-pixels`. Pass `--require --exact-pixels`
+to [fields-check.py](fields-check.py). The [320 sizes](results/type-size/rust.json)
+now have zero em disagreements, down from 84. The 2,880 glyph IDs
+are unchanged. Their largest origin error is .00003052 pt. Both
+specimen densities have zero changed pixels. The [field proof](results/physical-fields)
+matches all 550 glyph IDs and all eight full-page raster comparisons
+(two pages, two PDF generations, two rendering densities).
+
+[Full pages](results/type-size/dpi.json) from the PDF probe at 72,
+144 and 288 dpi are identical to the original 1.x exports for all
+23 standard, 14 extended and 18 print cases. Before this change all
+57 pages differed at each scale. In an intermediate run, rounding
+the translated origin of a widget still changed 14,786 pixels
+across nine PDFs at 144 dpi. The [regression](../crates/engine/tests/pdf.rs)
+now checks the origin against the annotation in the actual stream.
+The 75 PDFs agree on structure, boxes, navigation and attachments.
+The four validator runs pass 29, 16, 10 and 39 checks respectively.
+The visual and conformance checks are independent.
+
+Keep [vector artwork](#vector-art-in-pdf) distinct. At 144 dpi,
+15 of 27 full pages now match. Twelve still differ with 782,067
+changed pixels in total. The [independent art comparison](results/type-size/art.ndjson)
+still has 12/27 exact crops at 288 dpi and a maximum interior sample
+error of three channel levels. The original host drops two drawings.
+The strict comparison continues to fail. The earlier diagnoses
+about opacity, gradients and filters still apply.
+
+Run from `rust/migration` with the directories from the original
+control runs. For each of standard, extended and print, set `host`
+and `candidate` to the corresponding host and Rust folders.
+Keep `old` and `new` for the separate publication examples before
+and after the change. Use `--initials --smoke` for the opening
+example and `--smoke` for the generated contents example.
+
+```sh
+for dpi in 72 144 288
+do
+  python3 -B pdf-paint.py "$host" "$candidate" --dpi "$dpi" --exact-pixels
+done
+python3 -B physical-books.py "$host_toc" "$old_toc" "$new_toc" --exact-pixels
+python3 -B physical-books.py "$host_caps" "$old_caps" "$new_caps" --initials
+```
+
+- [Contents pages](results/type-size/contents.json) match in all
+  24 comparisons. All twelve PDF and twelve EPUB destinations
+  still work. The PDF 2.0 edition has six heading targets.
+- [Paragraph initials](results/type-size/initials.json) retain
+  eight marked opening spans per profile, the four link rectangles,
+  all SVGs and complete text in two independent readers. The
+  second page is identical. The first page still differs in 49,
+  93 and 205 pixels at the three scales, per profile. At 144 dpi
+  the original clips 19 pixels of the opening quotation mark at
+  the body edge. Another 74 lie over the acute on the initial A.
+  The original paints a base and combining mark. Rust paints the
+  single shaped glyph and preserves the two input scalars. The
+  [strict option](physical-books.py) `--exact-pixels` still reports
+  these differences. Neither the reference nor the text is changed.
+- All four reader artifacts in both examples are byte-identical
+  to the preceding Rust build. Both PDF generations and the fixed
+  and flowing EPUB of each of the three proofs, including fields,
+  pass their machine validators. Passing does not establish
+  assistive-technology equivalence.
