@@ -33,3 +33,37 @@ export function collect(add,body,pt){
     }
   }
 }
+
+// Slash candidates in ordinary words and in an overwide remainder (#2561).
+// The DOI and URL cases remain part of the original --joints controls.
+export function slashes(add,body,dictionary,ragged){
+  const words={
+    guide:'PDF/UA',book:'PDF/X',title:'ACC/AHA/AAPA',unit:'km/h',pair:'and/or',
+    place:'c/Mayor',right:'abc/xy',left:'ab/xyz',both:'abc/xyz',date:'2020/2021',
+    value:'101/STD',digit:'CD3/4FE',part:'3DA/4FE',marks:'ab\u0301/xyz',accent:'éto/âge',
+    dotted:'pre.v1/step',double:'abc//xyz',url:'https://abc.xyz/paper',fraction:'10/03/2026',
+    number:'123/456',series:'Biology/Physics',phrase:'entrada/salida',
+  };
+  for(const [name,value] of Object.entries(words)){
+    const enabled={hyphenation:{enabled:true,locale:'en-us',...(ragged?{ragged:true}:{})}};
+    const forms=dictionary||ragged?[
+      ['plain',value,enabled],['bold','**'+value+'**',enabled],
+      ['off','**'+value+'**',{...enabled,breakAfterSlashes:false}],
+    ]:[
+      ['plain',value,{}],['bold','**'+value+'**',{}],
+      ['optimal','**'+value+'**',{optimalLineBreaking:true,optimalRagged:true}],
+      ['off','**'+value+'**',{breakAfterSlashes:false}],
+      ['link','['+value+'](https://example.org/ref)',{}],
+    ];
+    for(const [kind,text,options] of forms){
+      for(const width of [25,40,60,90,160]){
+        const timed=width===40&&['guide','title','date','phrase'].includes(name)&&kind==='bold';
+        const config={bodyText:{...body,optimalLineBreaking:false,...options}};
+        add([name,kind,width].join('-'),'echo '+text+' end.',{width,measure:timed,config});
+        if(kind==='bold'&&width===40)
+          add([name,'frame',width].join('-'),'echo '+text+' end.',{width,frame:true,config,
+            measure:name==='guide'});
+      }
+    }
+  }
+}

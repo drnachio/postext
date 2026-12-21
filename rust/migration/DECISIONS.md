@@ -4616,3 +4616,32 @@ script change can need formatted measurement even if only
 a potential remainder consists entirely of digits. Exercise
 greedy, justified optimal and ragged optimal composition on
 both faces. Test the actual lines from each policy independently.
+
+## 187 · Distinguish a slash opportunity from an emergency cut
+
+In both named copies of guide chapter 10 the last publishing
+list item above the EPUB entry reads `PDF & PDF/X: accessible
+PDF/UA or CMYK press-ready sheets.` Splitting `PDF/UA` at the
+slash reduces the height of three cards (#2561). The ordinary
+rule in [#1164](../../packages/postext/src/measure/breakRules.ts)
+uses a minimum of three letters, marks or decimal digits on
+each side. Adjacent decimal digits rule out the break. Use the
+current UTF-16 boundary convention. Never split a grapheme.
+Retain the separate punctuation rules for URLs and DOIs.
+
+For a formatted word that exceeds an empty line, try an allowed
+slash before dictionary syllables or an emergency hyphen. Leave
+the slash in the head with its original source. Neither slash in
+a doubled pair qualifies. Keep actual numbers together. Keep
+the authored zero-width space independent from a discretionary
+hint inserted by a dictionary. A disabled slash rule must stay
+disabled when the Unicode boundary iterator runs.
+
+Use measured segments to compare with the exchange display list.
+A formatted greedy solver shapes an intact word together and
+must charge the same advance when touching pieces remain on the
+line. The optimal solver exposes its boxes. The plain solver
+has its own Latin-1 pair boundaries. Check the original raw
+run output as well as the segment projection. Preserve these
+differences in the Rust layer so no host has to infer the
+policy from glyph IDs.

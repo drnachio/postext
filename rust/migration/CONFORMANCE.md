@@ -7473,3 +7473,61 @@ input. The 2,885 layout projections and 4,065 inline cases
 are unchanged. Coverage includes short ranges and compounds,
 an exponent, disabled dash breaks and the fallback on a word
 wider than a line. See the [native regression tests](../crates/engine/tests/paragraph/script.rs).
+
+### Slash opportunities and emergency cuts (#2561)
+
+[Inputs](composed/word-joints.mjs) and [ordinary slash rule](DECISIONS.md#187--distinguish-a-slash-opportunity-from-an-emergency-cut).
+Set `addon` to the built module and `dir` to a fresh absolute
+directory. Start at the repository root. `--joints` selects the
+existing paint and link projection. The new flags choose the
+controls. `--dictionary` requests English hyphenation with the
+ragged default. `--ragged-dictionary` also enables hyphenation
+on left-aligned text.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked --no-default-features -p postext-engine --example inline_code
+probe="$PWD/rust/target/release/examples/inline_code"
+export POSTEXT_NATIVE_PATH="$addon" POSTEXT_THREADS=1
+cd rust/migration/composed
+for mode in ordinary dictionary ragged-dictionary
+do
+  set -- --joints --slashes
+  if test "$mode" != ordinary
+  then
+    set -- "$@" "--$mode"
+  fi
+  for host in wasm native
+  do
+    POSTEXT_ENGINE="$host" node inline-code.mjs "$@" --measure > "$dir/$mode-$host"
+  done
+  for view in runs segments
+  do
+    if test "$view" = segments
+    then
+      PATH="" "$probe" --joints --segments --measure < "$dir/$mode-wasm" > "$dir/$mode-$view"
+    else
+      PATH="" "$probe" --joints --measure < "$dir/$mode-wasm" > "$dir/$mode-$view"
+    fi
+    python3 -B inline-code.py "$dir/$mode-wasm" "$dir/$mode-native" "$dir/$mode-$view" "$@" --report "$dir/$mode-$view.json"
+  done
+done
+```
+
+Repeat with `--require` for an exact comparison. The first
+set combines 22 words at five measures in plain, bold, optimal,
+disabled and linked form plus a frame at 40 pt. It includes
+166 link segments. Both additional sets use plain, bold,
+disabled and framed text. The three pairs of pinned 1.x
+captures agree on 1,566, 977 and 984 lines respectively.
+
+At b37eabe11 direct runs match 449/572, 275/352 and
+243/352. The segment projection, which exposes the same
+boundaries as the original display list, matches 428/572,
+271/352 and 233/352. The ordinary set differs on 66 line
+ranges and 102 boxes. For example, with 40 pt of space
+`abc/xyz` in bold measures 38.544 pt on the host. Adding
+the two natural widths separately gives 38.64 pt in Rust.
+At 60 pt `echo PDF/` fits as the first line but that cut
+is ineligible for `PDF/UA`. Use the [named-face comparison](composed/named-faces.json)
+to check the actual guide, whose publishing card uses
+8.3 pt Lora with 11.8 pt leading.

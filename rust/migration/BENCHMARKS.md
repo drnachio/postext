@@ -11088,3 +11088,24 @@ language (+4 and +925 bytes). The edit is `CC` to `ED`, separate
 from the [edits inside the word](CONFORMANCE.md#break-policy-and-per-piece-measurement-2559).
 The WASM build is 1,367,488 bytes before compression and
 566,456 after deflate, increases of 1,641 and 596 bytes.
+
+### Baseline for ordinary and emergency slashes (#2561)
+
+[Commands](CONFORMANCE.md#slash-opportunities-and-emergency-cuts-2561)
+and [complete differences with timing summaries](results/composed/slashes-before.json)
+on the M4 with the b37eabe11 release executable and both 1.x hosts.
+The new controls use EB Garamond at 12 pt in a 40 pt measure.
+Five warmups precede 101 samples. The table gives host document
+build medians, direct native composition and edit p50/p95/p99 in
+ms and the request count and byte volume for an edit of `echo`
+to `print`. The edition opens separately in Rust. These costs
+exclude collecting the comparison fields.
+
+| Case | WASM | Node addon | Native composition | Native edit | Requests and bytes |
+|---|---|---|---|---|---|
+| PDF/UA | .24533 | .23104 | .32162/.39887/.42283 | .00692/.01075/.01842 | 101 and 11,585 |
+| PDF/UA in a frame | .27650 | .29175 | .31896/.36883/.39350 | .00717/.01017/.01267 | 110 and 12,223 |
+| ACC/AHA/AAPA | .19775 | .21108 | .30571/.31317/.33467 | .00758/.00817/.00954 | 129 and 13,592 |
+| 2020/2021 | .15421 | .15613 | .30671/.33967/.35413 | .01092/.01383/.01787 | 197 and 17,486 |
+| entrada/salida | .09683 | .08767 | .30842/.32333/.34429 | .01242/.01300/.01696 | 234 and 20,012 |
+| entrada/salida, ragged hyphenation | .07746 | .08925 | .32600/.33637/.35913 | .01150/.01213/.01354 | 175 and 15,689 |
