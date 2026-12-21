@@ -5450,7 +5450,7 @@ API. No font discovery or subprocess runs inside the engine.
 (cd rust && cargo build --locked --release --no-default-features -p postext-engine --example composed_layout)
 probe="$PWD/rust/target/release/examples/composed_layout"
 python3 -B rust/migration/composed/check-named.py "$ORIGINAL/wasm" "$out/wasm" "$FONTS"
-python3 -B rust/migration/composed/layout.py "$ORIGINAL/wasm" "$probe" --named "$out/wasm" --face-dir "$FONTS" --measure --capture "$out/detail" --report "$out/report.json"
+python3 -B rust/migration/composed/layout.py "$ORIGINAL/wasm" "$probe" --named "$out/wasm" --corrected-columns --face-dir "$FONTS" --measure --capture "$out/detail" --report "$out/report.json"
 ```
 
 The last command returns 1 for an unresolved comparison, including

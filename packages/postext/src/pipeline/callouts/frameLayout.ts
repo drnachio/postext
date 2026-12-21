@@ -319,7 +319,13 @@ export const splitCalloutFragment = (
   /** Room a box keeps under its last item (padding, border, icon growth). */
   const tailOf = (r: CalloutLayoutResult): number => {
     const last = r.units[r.units.length - 1];
-    return last ? r.frame.bbox.y + r.totalHeight - unitBottom(last) : 0;
+    if (!last) return 0;
+    // The last logical unit can end well above the tallest column.
+    // Counting that white space as padding can empty the entire
+    // preceding frame (#2517). A child after the group takes over.
+    const group = r.groups?.at(-1);
+    if (group && group.unitEnd === r.units.length) return r.totalHeight - (group.top + group.height);
+    return r.frame.bbox.y + r.totalHeight - unitBottom(last);
   };
   if (full.units.length === 0) return null;
   // A head that goes on also carries the style's continuation marker.

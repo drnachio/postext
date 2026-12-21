@@ -299,6 +299,10 @@ export interface CalloutGroupLayout {
   columnWidth: number;
   /** The group's top in the box (frame-relative px). */
   top: number;
+  /** Depth of the tallest occupied column, before any trailing space. */
+  height: number;
+  /** End of this group in the box's units, exclusive. */
+  unitEnd: number;
   /** The galley of each stream (one for a snake group), from where this
    *  layout starts it; each galley's `y` from 0 at its first item. */
   streams: GalleyItem[][];

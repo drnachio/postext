@@ -393,6 +393,8 @@ export function createChildGroups(deps: ChildGroupsDeps) {
       columns: cols,
       columnWidth: colW,
       top: groupTop,
+      height: groupHeight,
+      unitEnd: units.length,
       streams,
       ends,
       contentIndex: childStartIdx + k0 - 1,

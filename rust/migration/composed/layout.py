@@ -45,9 +45,9 @@ TIMED = {
     "symbols": ("he-auto", "he-explicit", "mixed-explicit"),
     "threadwrap": ("end-second", "end-three-both", "repeat-marks", "template-border"),
     "splitwrap": ("end-plain", "end-hard", "repeat-three", "template-marks"),
-    "journal": ("en-title", "es-quoted", "de-tail", "es-combined"),
+    "journal": ("en-title", "es-quoted", "es-combined", "de-tail"),
     "storyend": ("single-one", "chain-head", "repeat-last", "template-empty-next"),
-    "snakes": ("3-article", "2-middle", "4-series-19", "3-spacing"),
+    "snakes": ("2-middle", "3-article", "3-spacing", "4-series-19"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -253,6 +253,7 @@ def main():
     parser.add_argument("--declared-fonts", action="store_true", help="limit the Rust candidate to the document's declared font cascade")
     parser.add_argument("--corrected-sinks", action="store_true", help="require the eleven #2506 corrections in --sinks")
     parser.add_argument("--corrected-initials", action="store_true", help="require the two #2505 repairs in --initials")
+    parser.add_argument("--corrected-columns", action="store_true", help="check the short-column correction in #2517")
     parser.add_argument("--corrected-receivers", action="store_true", help="check the overlap correction in #2514")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
@@ -321,6 +322,8 @@ def main():
         parser.error("--corrected-sinks needs --sinks")
     if opt.corrected_initials and not opt.initials:
         parser.error("--corrected-initials needs --initials")
+    if opt.corrected_columns and not (opt.snakes or opt.bound or opt.named):
+        parser.error("--corrected-columns needs --snakes, --bound or --named")
     if opt.corrected_receivers and not (opt.threadwrap or opt.splitwrap or opt.corrected_exclusions):
         parser.error("--corrected-receivers needs --threadwrap, --splitwrap or --corrected-exclusions")
     if opt.corrected_exclusions and not opt.exclusions:
@@ -345,7 +348,13 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_receivers and not opt.exclusions and file == "expected.ndjson":
+            if opt.corrected_columns and file == "expected.ndjson":
+                from short_columns import compare as check_columns
+                check_columns(pinned.removesuffix(".sha256"), target, expected)
+            elif opt.corrected_columns and opt.named and file == "coverage.ndjson":
+                from short_columns import coverage
+                coverage(target, expected)
+            elif opt.corrected_receivers and not opt.exclusions and file == "expected.ndjson":
                 from receivers import compare as check_receivers
                 check_receivers(suite, target, True)
             elif opt.corrected_sinks and file == "expected.ndjson":

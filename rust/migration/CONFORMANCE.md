@@ -3365,7 +3365,7 @@ for k in wasm native; do
 done
 cmp "$bound/wasm/expected.ndjson" "$bound/native/expected.ndjson"
 python3 -B rust/migration/composed/layout.py "$out/wasm" "$probe" \
-  --bound "$bound/wasm" --capture "$bound/rust.ndjson" \
+  --bound "$bound/wasm" --corrected-columns --capture "$bound/rust.ndjson" \
   --report "$bound/differences.json"
 ```
 
@@ -5333,3 +5333,61 @@ All 327 unmasked stories retain their page and diagnostic digests.
 Each of the 180 masked stories matches the #2514 comparison. These
 checks cover the selected projections and the separate chapter
 reports retain all differences.
+
+## Short final columns and continuation space (#2516, #2517)
+
+Before the repair, the box measured the space under the last child
+in reading order. An earlier column could be taller. The unused
+space below the final child came out of the available depth twice.
+Use the actual group depth when the group supplies the final unit.
+A following child still sets the end of the stack.
+
+Seven [host tests](../../packages/postext/src/__tests__/composed/reflow/shortColumn.test.ts)
+failed before the change. Both hosts now place all lines at full
+size in the four-column control, 18 then 11. Nine initial frames
+which previously held nothing now have content. The only removed
+warning was the 92.4 px of false overset. The two whole articles
+that cannot continue retain their overflow. The native
+[public API tests](../crates/engine/tests/fixed_columns.rs)
+also click every line in five uneven articles and cancel and
+repeat edits at the receiving page. The 1.x exchange range still
+uses completed child boundaries for a group split inside a
+paragraph. Native editors have `frame_source` for whole source
+blocks and `line_source` for the exact text of a piece.
+
+The [independent verifier](composed/short_columns.py) reads the
+original archived bytes. All 71 unaffected controls must match
+exactly. Each of the 40 changed ones must preserve the ordered
+line text, ranges, advance, height and hyphens, and meet the listed
+cut. Both backends agree on 2,397 lines over 186 pages. Rust matches
+111/111 projections, up from 71. A separate mutation check changed
+a page height in one affected and one unaffected record in each
+of three sets. All six changes were rejected.
+
+Only `idml-magazine-pages-0` changes among the 61 projections.
+With identical font files, the second frame takes 57 lines and
+leaves two on the fourth page. All 199 lines retain their order
+and metrics. With the original registration and the named profile
+the complete article's 250 lines move from 134 + 56 + 50 + 10 to
+140 + 58 + 52. This removes one generated sheet, one eight-character
+italic run and one request for an unregistered face at that size.
+The article's other frames still differ from the native version in
+these two profiles. The table counts the original fields again
+against the corrected hosts, using exactly the same Rust binary.
+
+| Profile | Full projections before and after | Failing checks before and after |
+|---|---:|---:|
+| Original registration | 25 → 25 of 61 | 2,794 → 2,748 |
+| Same files for each family | 56 → 57 of 61 | 63 → 51 |
+| Named faces | 43 → 43 of 61 | 415 → 369 |
+
+Use `--snakes` in the paired recipe with `bound.mjs`. Run
+`layout.py` with `--snakes --corrected-columns` for a new capture.
+Pass `--corrected-columns` also with `--bound` or `--named` for
+captures made after #2517. Omit it for historic captures. The
+ordinary `verify.py` checks the original trace digest or verifies
+the single reviewed magazine change and reconstructs the original
+digest, including parser and template output. The coverage check
+also requires the original named profile digest after reversing
+the one removed run. All checks are in memory. The original pins
+and unadjusted Rust comparison remain available.

@@ -165,3 +165,62 @@ fn a_long_story_can_be_cancelled_then_edited_again_from_the_same_snapshot() {
         assert_eq!(fresh.pages().map(|p| p.lines().count()).sum::<usize>(), 602);
     }
 }
+
+#[test]
+fn an_uneven_last_column_does_not_spend_the_first_frame_twice() {
+    use postext_engine::{Affinity, CancellationToken, Error, Target};
+    let e = engine();
+    for (columns, lengths, rows, expected) in [
+        (2, vec![9], 4, [7, 2]),
+        (3, vec![14], 4, [12, 2]),
+        (4, vec![17], 4, [15, 2]),
+        (4, vec![3, 5, 2, 6, 2, 4, 7], 5, [18, 11]),
+        (3, vec![2, 6, 5, 8, 6, 5, 8, 6, 5, 8], 20, [57, 2]),
+    ] {
+        let mut words = (1..).map(|k| format!("Lac {k}"));
+        let body = lengths
+            .into_iter()
+            .map(|n| words.by_ref().take(n).collect::<Vec<_>>().join("  \n"))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let text = source(&body);
+        let style = json!({"columns":columns,"height":px(42*rows),"overflow":{"continueIn":"next-page","mark":false}});
+        let mut session = e.session(book(&body, style, true, (2, 2))).unwrap();
+        let original = session.compose().unwrap();
+        assert_eq!(original.page_count(), 2);
+        let mut i = 0;
+        for (page, n) in expected.into_iter().enumerate() {
+            let sheet = original.page(page).unwrap();
+            let frame = sheet.composed.as_ref().unwrap().frame("body").unwrap();
+            assert_eq!(frame.scale, 1.);
+            assert_eq!(frame.overflow, 0.);
+            assert_eq!(sheet.lines().count(), n);
+            let span = original.frame_source(page, "body").unwrap();
+            for (fragment, line) in sheet.lines() {
+                i += 1;
+                let range = original.line_source(fragment, line).unwrap();
+                assert!(span.start <= range.start && range.end <= span.end);
+                assert_eq!(text[range.bytes()].trim(), format!("Lac {i}"));
+                let at = original.caret_at(page, line.ink_bounds().unwrap().center()).unwrap();
+                let hit = original.hit_test(page, line.ink_bounds().unwrap().center()).unwrap();
+                assert!(matches!(hit.target,Target::Text(t) if t.line==at.line));
+                assert_eq!(original.line(at.line).unwrap().text(), line.text());
+                assert_eq!(
+                    original.caret(Position::new(0, at.offset.utf8), Affinity::Downstream).unwrap().line,
+                    at.line
+                );
+            }
+        }
+        let start = text.find(&format!("Lac {}", expected[0] + 1)).unwrap();
+        let token = CancellationToken::new();
+        let edit = Edit::new(&original, 0, start..start + 3, "Été  \nLac");
+        assert!(matches!(session.edit_with(edit.clone(), &token, |_| token.cancel()), Err(Error::Cancelled)));
+        assert_eq!(session.snapshot().unwrap().revision(), original.revision());
+        let next = session.edit(edit).unwrap().snapshot;
+        let fresh = e.compose(next.document()).unwrap();
+        assert!(next.pages().eq(fresh.pages()));
+        assert_eq!(next.diagnostics(), fresh.diagnostics());
+        assert_eq!(next.pages().map(|p| p.lines().count()).sum::<usize>(), i + 1);
+        assert_eq!(original.page(1).unwrap().lines().count(), expected[1]);
+    }
+}
