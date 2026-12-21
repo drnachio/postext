@@ -131,10 +131,11 @@ if(process.argv.includes('--divisions')){
   for(const row of inputs)row.divisions=true;
 }
 
-const contexts=process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
+const neighbours=process.argv.includes('--neighbours');
+const contexts=neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
 if(contexts){
   inputs.length=0;
-  contexts.cases(add,inputs,labels[0]);
+  (neighbours?contexts.neighbours:contexts.cases)(add,inputs,labels[0]);
 }
 
 function inspect(doc,row){

@@ -46,6 +46,12 @@ fn near_edge(r: Rect, p: Point) -> bool {
     inside(p.x, r.x, r.right()) && inside(p.y, r.y, r.bottom())
 }
 
+// A line may overrun a physical sheet. Its original geometry remains
+// addressable through source queries and nearest-caret drag operations.
+fn on_sheet(page: &crate::Page, point: Point) -> bool {
+    if page.facing_page().is_some() { page.bleed.contains(point) } else { near_edge(page.bounds, point) }
+}
+
 fn finite(p: Point) -> bool {
     p.x.is_finite() && p.y.is_finite()
 }
@@ -254,7 +260,7 @@ impl Snapshot {
         }
         let p = self.page(page)?;
         let clip = p.facing_page().map(|_| p.bleed);
-        if inside && clip.is_some_and(|b| !b.contains(point)) {
+        if inside && !on_sheet(p, point) {
             return None;
         }
         let mut best = None;
@@ -331,7 +337,7 @@ impl Snapshot {
     /// Use nearest_caret for nearest-text behavior in a margin or gutter.
     pub fn hit_test(&self, page: usize, point: Point) -> Option<Hit> {
         let p = self.page(page)?;
-        if !finite(point) || (p.facing_page().is_some() && !p.bleed.contains(point)) {
+        if !finite(point) || !on_sheet(p, point) {
             return None;
         }
         for projected in self.projected_fragments(page)?.rev() {

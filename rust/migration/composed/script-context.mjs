@@ -55,3 +55,27 @@ export function locate(line,run){
   }
   throw Error('missing VDT segment');
 }
+
+export function neighbours(add,rows,naskh){
+  // The closest letter may belong to a script outside the five that
+  // select a context. It still stops the search. Include surrogate
+  // pairs, inherited marks, a bidi split and an overwide number.
+  for(const [label,word] of [
+    ['latin','Book'],['greek','Βιβλίο'],['hebrew','ספר'],['cyrillic','Книга'],
+    ['arabic','كتاب'],['arab-math','𞸀'],['arab-ext','ࢠ'],['syriac','ܟܬܒܐ'],
+    ['devanagari','नदी'],['han','河'],['deseret','𐐀'],['emoji','🔖'],
+    ['thai','ก'],['armenian','Գիրք'],['mark','á'],['tatweel','ـ'],
+  ])for(const direction of ['ltr','rtl']){
+    const style={textAlign:'left',kashida:'none'};
+    for(const [caseId,text,width] of [
+      ['left','CC '+word+' 4.0. الآن',410],['right','4.0. '+word+' BY',410],
+      ['colon',word+' 10:30.',410],['single',word+' 4.0',420],
+      ['divide',word+' 4.0. أ–ب',187],['narrow',word+' 12345.6789',92],
+    ]){
+      add([label,direction,caseId].join('-'),text,width,naskh,style);
+      const row=rows.at(-1);
+      row.context=true;
+      row.config.direction=direction;
+    }
+  }
+}

@@ -7168,3 +7168,31 @@ level failures now pass, including the case that still differs
 in width. All 6,198 levels, source owners and 2,988 hits agree.
 The 28 remaining cases differ on width, glyphs, origins, carets
 and highlights. Three also differ on spacing.
+
+#### Neighbouring alphabets and off-sheet hits (#2554, #2557)
+
+Use `--neighbours` instead of `--contexts` in the Node and Python
+commands. Omit timing flags. The two 1.x byte streams have SHA-256
+`0c9c884afb69a4cd386d0710044e37d858cb57dafc64abcb45adebadb837277a`.
+The 192 cases put a Latin, Greek, Hebrew, Cyrillic, Arabic, Syriac,
+Indic, Han, Deseret, Thai or Armenian neighbour before and after a
+number. Include a combining sequence, tatweel, an emoji, a
+supplementary Arabic letter, a closed dash, time punctuation
+and a 92 px column with an indivisible number. Missing glyphs
+are intentional here. The script determination uses the source.
+
+In the first narrow case the ink extends to x = 150.925 on a
+132 px sheet before the script change. The original Rust runner
+aborted because `hit_test` returned a text position while
+`caret_at` and both 1.x backends found no point on this page.
+The direct queries now share an outer sheet boundary and retain
+the existing bleed clip on spreads. Selection by source and
+`nearest_caret` can still address the part that overflows.
+An additional Plex regression probes all offending digit
+boundaries in both directions.
+
+The runner now reaches the end without relaxing the assertion.
+At this stage 145/192 projections pass. Record the first difference
+in each field, including levels on a new line, cluster ownership,
+and the Han and supplementary-script cases. Do not infer shaping
+parity from the matching text of all 226 lines.

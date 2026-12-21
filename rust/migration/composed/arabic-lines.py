@@ -15,6 +15,7 @@ PIN = "57faae87c75fba7ca34e8c6873d18623c30fd4c70b86305f30485c0108c53ef5"
 EDGES = "a1c7182616d529dddf3a292e771787796189cd9216ed31da74632f73eb97e533"
 DIVISIONS = "d42c593b6cd46a5d03cc2db85f1ecacc5acc86a851bde8b16657b338385059f9"
 CONTEXTS = "48967017811cc5f04b6b2a12e6f09816452cac42e5e27dfa7fa3dbbe20918a22"
+NEIGHBOURS = "0c9c884afb69a4cd386d0710044e37d858cb57dafc64abcb45adebadb837277a"
 COLD = "named-first"
 COUNT = 101
 
@@ -144,8 +145,7 @@ def summary(rows):
               samples(q["time"]))
 
 
-def compare(wasm, native, candidate, capture, edges, corrected, divisions=False, contexts=False):
-    pin = CONTEXTS if contexts else DIVISIONS if divisions else EDGES if edges else PIN
+def compare(wasm, native, candidate, capture, pin, corrected, scripts):
     left, right = original(wasm, pin, corrected), original(native, pin, corrected)
     result = [json.loads(row) for row in traces(candidate)]
     errors, timing = [], {}
@@ -155,6 +155,10 @@ def compare(wasm, native, candidate, capture, edges, corrected, divisions=False,
         name = a["key"]
         check(name == b["key"] == r["key"], "mismatched case")
         check(a["observed"].keys() == r["observed"].keys(), "missing checks")
+        if scripts:
+            for row in (a, r):
+                check(len(row["scripts"]) == len(row["observed"]["glyphs"]), "missing glyph context")
+                row["observed"]["scripts"] = row["scripts"]
         issues = []
         for field, expected in a["observed"].items():
             size[field] += len(expected)
@@ -196,6 +200,8 @@ def main():
     parser.add_argument("--program", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--edges", action="store_true")
+    mode.add_argument("--neighbours", action="store_true", help="compare neighbouring scripts and narrow numbers")
+    parser.add_argument("--check-scripts", action="store_true", help="require a script tag or null for each glyph")
     mode.add_argument("--contexts", action="store_true", help="compare punctuation in mixed-script paragraphs")
     mode.add_argument("--divisions", action="store_true", help="compare Arabic lines with closed dashes and hyphens")
     parser.add_argument("--corrected-edges", action="store_true", help="check the 22 roundoff fixes in #2555")
@@ -203,13 +209,18 @@ def main():
     args = parser.parse_args()
     if args.cold and not (args.cache and args.program):
         parser.error("--cold requires --program and --cache")
+    if args.check_scripts and not (args.contexts or args.neighbours):
+        parser.error("--check-scripts needs --contexts or --neighbours")
+    if args.neighbours and (args.samples or args.cold):
+        parser.error("the neighbour controls have no timed samples")
     if args.divisions and args.cold:
         parser.error("--cold requires the original Arabic paragraphs")
     if args.edges and (args.samples or args.cold):
         parser.error('the edge controls have no timed samples')
     if args.corrected_edges and not args.edges:
         parser.error('--corrected-edges requires --edges')
-    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges, args.divisions, args.contexts)
+    pin = NEIGHBOURS if args.neighbours else CONTEXTS if args.contexts else DIVISIONS if args.divisions else EDGES if args.edges else PIN
+    report = compare(args.wasm, args.native, args.rust, args.samples, pin, args.corrected_edges, args.check_scripts)
     timing = report.pop("samples")
     if timing:
         summary(timing)

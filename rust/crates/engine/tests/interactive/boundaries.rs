@@ -127,3 +127,28 @@ fn the_first_selection_region_on_a_mirrored_page_stays_on_the_first_line() -> Re
     }
     Ok(())
 }
+#[test]
+fn overwide_digits_can_be_selected_but_cannot_be_clicked_beyond_the_sheet() -> Result<()> {
+    for direction in ["ltr", "rtl"] {
+        let source = "Book 12345678901234567890";
+        let v = view(source, direction, 92.)?;
+        let p = v.page(0).unwrap();
+        let start = source.find('1').unwrap();
+        let mut outside = 0;
+        for i in start..=source.len() {
+            let at = v.caret(pos(i), Affinity::Downstream).unwrap().center();
+            if p.bounds.contains(at) {
+                continue;
+            }
+            outside += 1;
+            assert!(v.caret_at(0, at).is_none());
+            assert!(v.hit_test(0, at).is_none(), "{direction} at {at:?}");
+            assert!(v.chapter_position_at(0, at).is_none());
+            assert!(v.nearest_caret(0, at).is_some());
+        }
+        assert!(outside > 0);
+        let selected = v.highlights(&[Selection::new(pos(start), pos(source.len()))])?;
+        assert!(selected.iter().any(|h| h.bounds.width > p.bounds.width));
+    }
+    Ok(())
+}
