@@ -3335,3 +3335,24 @@ inline objects and source boundaries. A preview may predict a
 change in flow. Only publish a local replacement if the final
 geometry satisfies the retained plan, including any receiving
 frames. Check cancellation before replacing a live revision.
+
+## 139 · Separate immutable Unicode classes from resolution scratch
+
+**Experiment for #2522, following #2201, #2380 and #2521.** Unicode
+18 bidirectional classes depend only on the table version and the
+code point. Workers should share the table. Preserve private mutable
+buffers for explicit levels, isolates, bracket pairs and working
+sequences. Never share input or output text through this facility.
+An unpaired surrogate is classified on its own. A valid pair keeps
+the supplementary class and the existing tail sentinel.
+
+Compare the current private BMP table with an immutable table built
+once per library instance and a compact table derived at compile
+time from the same ranges. Make no changes to the Unicode data,
+line reset, mirroring or paragraph rules. Compare scalar and batch
+lookups, fresh and reused workers and the distributed binaries. A
+shorter first call does not justify a large loss in repeated
+classification. Check every BMP code unit, every scalar, both
+conformance subsets, concurrent callers and the public binding
+results. Keep a single source for the versioned classes. Rebuild
+the embedded module and check the production addon together.

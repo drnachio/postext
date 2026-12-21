@@ -8204,3 +8204,49 @@ middle observation. The pooled p50 can mask this asymmetry.
 A separate test deliberately changes the number of lines in a
 linked receiver. The engine requests publication reflow there
 and retains later single-line edits again when they fit.
+
+## Per-worker classifier before #2522
+
+The [six Rust controls and both host captures](baseline/composed/bidi-workers/)
+use `ab59752e1` on the M4 with 32 GiB and load 12.50.
+The paragraph worker in #2521 now reuses a directional workspace.
+Each new workspace still builds a private 65,536-byte classification
+table. The single-code-point API separately searches the ranges.
+The following commands assume the host packages are built. The
+Rust executable runs with `PATH` empty. Only the comparison driver
+uses Python and Node.
+
+```sh
+cd rust
+cargo build --locked --release -p postext-engine --no-default-features \
+  --example bidi_cost --example directions
+python3 -B migration/composed/bidi-cost.py before --record
+python3 -B migration/composed/bidi-cost.py before
+```
+
+After five warmups each control records 101 batches, with 256
+repetitions per short case and 16 per long one. The caller retains
+the input and output buffers. Fresh measurements construct and drop
+only the solver workspace each time. Warm measurements use one
+already initialized. The scalar column classifies each code unit
+individually. The batch API interprets valid surrogate pairs
+together. All columns show median **ns per complete input**.
+Raw captures include sizes, allocations, times and full outputs.
+
+| Text | UTF-16 | Scalar | Classify fresh | Classify warm | Resolve fresh | Resolve warm |
+|---|---:|---:|---:|---:|---:|---:|
+| Price | 10 | 51.1 | 2,131.0 | 7.8 | 2,128.7 | 11.2 |
+| Isolate, brackets and emoji | 31 | 156.6 | 2,179.7 | 27.3 | 2,786.3 | 351.1 |
+| Arabic and Hebrew | 528 | 2,440.1 | 2,500.0 | 283.9 | 8,299.5 | 5,317.8 |
+| Vertical manuscript | 600 | 2,976.6 | 2,695.3 | 450.5 | 9,312.5 | 6,218.8 |
+| Long Latin | 2,368 | 10,773.4 | 3,348.9 | 1,231.8 | 3,343.8 | 1,255.2 |
+| Unpaired and paired surrogates | 12 | 70.8 | 2,149.6 | 12.2 | 2,556.3 | 172.9 |
+
+The 33 direction controls match both original 1.x captures and the
+46 shaped words. The public Arabic `resolveParagraph` call takes
+916 / 1,791 / 4,250 ns p50/p95/p99 in WASM and 750 / 1,000 /
+3,916 ns in the addon. Those calls include the host conversion.
+The first host loads its module before timing. The optimized
+kernel WASM is 1,315,401 bytes, or 546,343 raw-deflated. The
+darwin-arm64 native addon is 2,149,968 bytes. The classification
+example is 467,072 bytes. The complete layout probe is 6,989,776.
