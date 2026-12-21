@@ -11456,3 +11456,21 @@ standalone check and cold session use the same Rust build.
 | Code | .004042/.004166/.005000 | .169625/.176833/.178959 | 7,643 and 708,525 | .011709/.012000/.012584 |
 | Mixed | .025250/.030958/.038167 | .210291/.253250/.255750 | 8,627 and 795,286 | .012125/.014958/.017959 |
 | Correct spelling | .001458/.001750/.003083 | .161041/.184833/.192500 | 7,574 and 706,230 | .011667/.014459/.018583 |
+
+### Running headers, footers and glyph coverage before #2534
+
+[Use the same inputs](CONFORMANCE.md#running-text-and-actual-pdf-glyphs-2534).
+The CLI records one layout timing per command. The direct host
+timings use five warmups then 101 builds with fonts already loaded.
+The public hosts call `buildDocument`. Rust composes in a new
+session with shared styles and then edits the final paragraph.
+Every edit is checked against full layout. The [raw observations](results/config/running-before.json)
+also include separate public glyph scans, allocation counts and bytes.
+
+| Input | Public WASM p50/p95/p99 | Public addon p50/p95/p99 | Rust p50/p95/p99 | Rust edit p50/p95/p99 |
+|---|---|---|---|---|
+| Korean | .398375/1.115833/1.353875 | .424583/1.061292/1.786208 | .082333/.091042/.093084 | .006458/.007583/.009625 |
+| Mixed | .318250/.849000/1.367125 | .306584/.431375/1.163250 | .075167/.078916/.079167 | .005833/.006167/.006167 |
+| Latin | .248334/.732625/1.847167 | .280292/.485334/1.738500 | .042917/.043250/.043417 | .004625/.004709/.004750 |
+| Authored header | .151625/.240500/.639708 | .159458/.262583/1.054708 | .049000/.051333/.053292 | .005250/.005375/.006417 |
+| 100 repetitions | 2.258042/7.268458/11.740000 | 2.003125/4.962625/6.209542 | .632417/.775500/.895625 | .007375/.019708/.023833 |

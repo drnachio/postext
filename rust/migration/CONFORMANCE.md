@@ -7935,3 +7935,42 @@ generated vocabulary preserves the public `CODE_TOKEN_KINDS` order.
 The scope of nested key review still excludes independent checks
 for design elements, exercises, production settings, die cuts and
 cover blocks. No value validation is implied by a clean key check.
+
+### Running text and actual PDF glyphs (#2534)
+
+The [initial run](results/config/running-before.json) captures
+the original public check and export with each kernel and the
+in-process native command. It also compares the [public document
+API](config/running.mjs) with the [native probe](../crates/engine/examples/running_faces.rs).
+Use the same M4 setup, Node, Bun and addon as for key review. Set
+`POSTEXT_NATIVE_PATH` to the addon and `kr` to a directory with
+Noto Sans KR static weights 400, 500 and 700 under the usual
+`400-normal.ttf` naming convention. The record pins font hashes.
+The PDF inspection tool is PyMuPDF 1.27.2.3. All fonts are local.
+The command test uses `--offline`, supplies no system font option
+and empties PATH for Rust. The in-memory probe registers only
+the 400 and 700 Korean faces and Open Sans 400, 600 and 700.
+
+```sh
+out=$(mktemp -d)
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline --no-default-features \
+  -p postext-engine --example running_faces
+cargo build --manifest-path packages/postext-rust/Cargo.toml --release --locked --offline \
+  --no-default-features --features cli --bin postext-native --target-dir rust/target
+for mode in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode" node rust/migration/config/running.mjs "$kr" --measure > "$out/$mode" || exit 1
+done
+PATH="" rust/target/release/examples/running_faces "$kr" --measure < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/config/running.py rust/target/release/postext-native "$kr" "$out/cli.json"
+python3 -B rust/migration/config/verify-running.py "$out/wasm" "$out/native" "$out/rust" "$out/cli.json" "$out/run.json"
+```
+
+In the default two-page book each 1.x host passes strict checking
+and paints four glyph IDs of zero on page two in Open Sans 600.
+The same false pass occurs with a Korean title on an English
+publication, a Korean title supplied through metadata, an explicit
+header, an explicit footer and the document without Korean faces.
+The native proof draws the Korean letters with registered fallback
+when available but omits the fallback warning. Without a covering
+face the native export also contains four zero IDs.

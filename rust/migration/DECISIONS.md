@@ -4814,3 +4814,34 @@ Replacing the settings invalidates that cache. Wire print and
 content review through their existing diagnostic paths. Validate
 status codes and messages after the real CLI and in-process
 consumers have run.
+
+## 194 · Inspect the text actually printed in a running slot (#2534)
+
+**Decision for #2534, #2444 and #2451.** A design line can own
+the visible string while its containing block supplies the face.
+When a line has positioned runs, use each run's text and face
+instead of checking the concatenation in the block face. Keep
+the existing page traversal, coverage registry, first-use order
+and reporting threshold. Inspect only placed content. An element
+suppressed by parity, role or an empty slot has no printed glyphs.
+
+Limit automatic face choice to the factory header and footer.
+Use the normal first-level heading and body families and their
+weights already requested by the document. Prefer a distinct
+document family for a non-Latin script. For a Latin document keep
+the established face when it covers the actual string. Try the
+document faces when a mixed-script field needs them. Use known
+coverage for the complete string and retain the established
+choice when no candidate is suitable. Do not fetch a font,
+rasterize a sample, infer intent from an element id or mutate a
+user-authored slot, including an override on a page or section.
+
+An authored face that needs substitution must remain inspectable.
+A registered fallback may preserve the text in a permissive proof.
+A glyph ID of zero is a different result and warrants a missing
+glyph diagnostic. Keep page-level information separate from body
+block offsets and reuse shaped recurring lines. Aggregate repeated
+warnings without losing the first physical page. Verify the actual
+embedded glyphs as well as the preflight status. A weight reported
+as unavailable in an offline catalogue is independent of glyph
+coverage.
