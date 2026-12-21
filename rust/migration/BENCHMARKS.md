@@ -9076,3 +9076,62 @@ Their bytes and allocation counts stay fixed. Comparing the medians
 alone would reward the old PDF and fixed page for dropping every
 pronunciation. These figures do not predict book throughput or the
 time to display a page in a reader.
+
+## Part opening controls before #2533
+
+[Recorded comparison](baseline/composed/part-pages.json) at f320bba85.
+The original pair of 1.x builders produces identical geometric traces.
+Rust matches six of 69 valid documents, the ordinary page and five
+hidden-divider cases. There are 215 sheets, 64 explicit openings,
+65 design elements, 290 lines, 99 markers and 286 block ranges. Chapter 10 of
+the guide in the composed corpus has a separate 156 mm top
+margin and a 66 mm bottom margin on 280 mm paper. Using the book's
+32.6 mm margins changes its available height from 685.039370 to
+2,537.007874 px. The controls include empty and repeated dividers,
+a two-column continuation, both sides of facing sheets, writing
+direction, page cuts, inherited titles, palettes and list markers.
+
+One deliberately preserved invalid input uses `layoutType: "triple"`.
+1.x treats it as double columns. Rust returns a configuration error.
+The supported three-column spelling uses `layoutType: "multiple"` and
+`columnCount: 3`. It has a separate digest, leaving every original
+control intact. The verifier checks the original UTF-8 bytes except
+for timing arrays. The astral-source example has a known missing
+glyph in the test font. Its UTF-8 byte and UTF-16 offsets differ.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 \
+    node rust/migration/composed/part-pages.mjs --measure > "$out/$backend" || exit 1
+done
+(cd rust && cargo build --locked --offline --release --no-default-features \
+  -p postext-engine --example part_pages)
+PATH="" rust/target/release/examples/part_pages --measure \
+  < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/part-pages.py "$out/wasm" "$out/native" \
+  "$out/rust" --report "$out/differences.json"
+```
+
+Omit both `--measure` flags for a geometry replay. JSON is used by
+the test driver only. The report compares each field in full to
+1e-8 px, recording its first differing coordinate per case. The
+native example uses the balanced column's `flow_bounds` and the
+public exchange coordinates. Fonts are the nine CLI faces, loaded
+before timing. The JS timer includes document construction. The
+native capture separates opening, composition, first delivered page
+and an alternating edit from Foundations to New shores and back.
+Each update is checked against an independent full build of that
+revision. Timed runs use five warmups then 101 samples. The native
+report includes allocation requests, requested bytes and which
+pages were redrawn. In the before-odd control the native title edit
+invalidates nothing because the title is absent in both revisions.
+
+On this first run the M4 also encoded video. The one-minute system
+load was 86 near the JS run and 33 for Rust. For before-odd the
+observed p50 / p95 / p99 in ms were 1.6904 / 23.2648 / 47.5611 for
+1.x WASM, 1.7958 / 13.7238 / 25.7596 for 1.x with the Node addon and
+0.2298 / 0.7580 / 2.6099 for native composition. Keep this noisy
+capture as evidence of the original omissions. Use adjacent quiet
+runs of both native binaries for a performance comparison.
