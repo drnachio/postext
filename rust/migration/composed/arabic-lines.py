@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 PIN = "57faae87c75fba7ca34e8c6873d18623c30fd4c70b86305f30485c0108c53ef5"
 EDGES = "a1c7182616d529dddf3a292e771787796189cd9216ed31da74632f73eb97e533"
 DIVISIONS = "d42c593b6cd46a5d03cc2db85f1ecacc5acc86a851bde8b16657b338385059f9"
+CONTEXTS = "48967017811cc5f04b6b2a12e6f09816452cac42e5e27dfa7fa3dbbe20918a22"
 COLD = "named-first"
 COUNT = 101
 
@@ -83,12 +84,13 @@ def face(cache):
     return path
 
 
-def cold(wasm, native, cache, program, path, candidate):
+def cold(wasm, native, cache, program, path, candidate, contexts):
     """One named paragraph per fresh process. Exclude transport and projection."""
-    host = original(wasm)
-    check(original(native)[0]["key"] == host[0]["key"], "host order")
-    row = next(r for r in host if r["key"] == COLD)
-    rust = next(r for r in map(json.loads, traces(candidate)) if r["key"] == COLD)
+    key, pin = ("naskh-context-atlas", CONTEXTS) if contexts else (COLD, PIN)
+    host = original(wasm, pin)
+    check(original(native, pin)[0]["key"] == host[0]["key"], "host order")
+    row = next(r for r in host if r["key"] == key)
+    rust = next(r for r in map(json.loads, traces(candidate)) if r["key"] == key)
     source = json.dumps(row, ensure_ascii=False).encode() + b"\n"
     data = {k: {"setup": [], "first": []} for k in ("wasm", "native", "rust")}
     font = face(cache)
@@ -100,13 +102,17 @@ def cold(wasm, native, cache, program, path, candidate):
                 baseline = rust
             else:
                 cmd = ["node", HERE / "arabic-lines.mjs", cache, "--cold"]
+                if contexts:
+                    cmd.append("--contexts")
                 env = dict(os.environ, POSTEXT_ENGINE=name, POSTEXT_THREADS="1")
                 observed = subprocess.check_output(cmd, env=env)
                 baseline = row
             actual = json.loads(observed)
-            check(actual["key"] == COLD and not difference(baseline["observed"], actual["observed"]),
+            check(actual["key"] == key and not difference(baseline["observed"], actual["observed"]),
                   f"{name} changed its first paragraph at sample {n}")
             if name != "rust":
+                if contexts:
+                    check(actual["scripts"] == row["scripts"], "cold script context")
                 check(actual["config"] == row["config"] and actual["markdown"] == row["markdown"], "cold input")
             setup, first = actual["cold" if name == "rust" else "times"]
             data[name]["setup"].append(setup)
@@ -138,8 +144,8 @@ def summary(rows):
               samples(q["time"]))
 
 
-def compare(wasm, native, candidate, capture, edges, corrected, divisions=False):
-    pin = DIVISIONS if divisions else EDGES if edges else PIN
+def compare(wasm, native, candidate, capture, edges, corrected, divisions=False, contexts=False):
+    pin = CONTEXTS if contexts else DIVISIONS if divisions else EDGES if edges else PIN
     left, right = original(wasm, pin, corrected), original(native, pin, corrected)
     result = [json.loads(row) for row in traces(candidate)]
     errors, timing = [], {}
@@ -190,6 +196,7 @@ def main():
     parser.add_argument("--program", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--edges", action="store_true")
+    mode.add_argument("--contexts", action="store_true", help="compare punctuation in mixed-script paragraphs")
     mode.add_argument("--divisions", action="store_true", help="compare Arabic lines with closed dashes and hyphens")
     parser.add_argument("--corrected-edges", action="store_true", help="check the 22 roundoff fixes in #2555")
     parser.add_argument("--require", action="store_true")
@@ -202,14 +209,14 @@ def main():
         parser.error('the edge controls have no timed samples')
     if args.corrected_edges and not args.edges:
         parser.error('--corrected-edges requires --edges')
-    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges, args.divisions)
+    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges, args.divisions, args.contexts)
     timing = report.pop("samples")
     if timing:
         summary(timing)
     save(args.report, report)
     save(args.samples, timing)
     if args.cold:
-        cold(args.wasm, args.native, args.cache, args.program, args.cold, args.rust)
+        cold(args.wasm, args.native, args.cache, args.program, args.cold, args.rust, args.contexts)
         for key, row in json.loads(args.cold.read_bytes()).items():
             print(key, samples(row["setup"]), samples(row["first"]))
     if args.require and report["failures"]:

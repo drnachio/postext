@@ -4474,3 +4474,35 @@ bounded scale search, overflow tolerance and whole-word preference.
 Restoring an earlier trial must keep its own title, body, scale
 and resolved bounds together. A failed trial must leave the
 previous geometry intact.
+
+## 181 · Carry the script of neutral text from measurement to ink
+
+The full stop in the atlas license illustrates #2557. With the
+same face, size and direction, shaping under `Latn` chooses a
+different glyph and advance than under `Arab`. The 1.x PDF writer
+reads a hint on the segment. Recovering a script later from a
+string like `4.0` alone loses the context.
+
+- Resolve document policy with the existing locale tables. In an
+  RTL publication `Arab` and `Aran` select the Arabic number rule.
+  An inline language change, paragraph direction or a language
+  prefix is insufficient to identify that policy.
+- Keep the `bodyText.scriptContext` opt-out independent from number
+  direction. In the enabled case look for a supported strong script
+  in the surrounding text before using the publication fallback.
+  Keep the existing odd-level rule. Unhandled scripts have no
+  fallback. Preserve the underlying UTF-8 and UTF-16 ranges.
+- Use the existing Rust probe widths and tokenizer. Cache whether
+  the cascade responds to the script on the typesetter, for the
+  actual registered faces, features, size and shaping language.
+  Registration or cache reset must invalidate these decisions.
+  The common case of ordinary words should avoid unnecessary probes.
+- Pass the selected context through the line and glyph runs.
+  Shape the actual text in that script. The marker characters used
+  for measurement own no ink, caret, semantic text or selection.
+  A backend using positioned glyphs need not remeasure a word.
+
+Keep source order, the order in which glyphs appear in the line
+and the order of selection rectangles distinct in the oracle.
+A correct union can conceal a change in the first rectangle used
+for scrolling or a menu. The comparison must retain that failure.

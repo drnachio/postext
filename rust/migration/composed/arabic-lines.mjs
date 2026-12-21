@@ -131,11 +131,18 @@ if(process.argv.includes('--divisions')){
   for(const row of inputs)row.divisions=true;
 }
 
+const contexts=process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
+if(contexts){
+  inputs.length=0;
+  contexts.cases(add,inputs,labels[0]);
+}
+
 function inspect(doc,row){
   const words=[],ranges=[],ink=[],spacing=[],glyphs=[],origins=[],owners=[],stops=[],hits=[],highlights=[];
   const printed=p.documentDisplayList(doc).flatMap(page=>page.items.filter(i=>i.kind==='text'&&i.role==='body').flatMap(i=>i.lines));
   const font=faces.get(row.config.bodyText.fontFamily);
-  const scale=25/font.upem;
+  const scale=row.config.bodyText.fontSize.value/font.upem;
+  const levels=[],scripts=[];
   for(const block of doc.blocks)for(const l of block.lines){
     const index=words.length;
     const paint=printed[index],box=l.bbox;
@@ -153,11 +160,13 @@ function inspect(doc,row){
     assert.equal(paint.text.split('').filter((_,at)=>!added.includes(at)).join(''),l.text,row.key);
     for(const run of [...paint.runs].sort((a,b)=>a.x-b.x)){
       if(run.space||!run.text.trim())continue;
-      const shaped=hb.shape(font,run.text,{direction:run.rtl?'rtl':'ltr'});
+      const sc=contexts?.locate(l,run);
+      const shaped=hb.shape(font,run.text,{direction:run.rtl?'rtl':'ltr',...(sc?.script?{script:sc.script}:{})});
       const ends=[...new Set(shaped.map(g=>g.cluster))].sort((a,b)=>a-b).concat(run.text.length);
       let x=run.x;
       for(const g of shaped){
         const a=run.textStart+g.cluster,b=run.textStart+ends[ends.indexOf(g.cluster)+1];
+        if(sc){levels.push(sc.level);scripts.push(sc.script??null);}
         glyphs.push([index,g.gid]);
         owners.push([original(a),original(b)]);
         origins.push([x+g.xOffset*scale,paint.baseline-g.yOffset*scale]);
@@ -178,6 +187,10 @@ function inspect(doc,row){
     highlights.push(p.rangeRects(doc,{start,end}).map(({rect:r})=>[r.x,r.y,r.width,r.height]));
   }
   const record={words,ranges,ink,spacing,glyphs,owners,origins,stops,hits,highlights};
+  if(row.context){
+    record.levels=levels;
+    row.scripts=scripts;
+  }
   if(row.divisions){
     record.breaks=doc.blocks.flatMap(b=>b.lines.map(l=>[l.hyphenated,l.hardHyphen===true]));
   }
@@ -188,7 +201,7 @@ function inspect(doc,row){
 }
 const cold=process.argv.includes('--cold');
 for(const row of inputs){
-  if(cold&&row.key!=='named-first')continue;
+  if(cold&&row.key!==(contexts?'naskh-context-atlas':'named-first'))continue;
   const build=()=>p.buildDocument({markdown:row.markdown},row.config);
   const before=performance.now(),firstDoc=build(),after=performance.now();
   const observed=inspect(firstDoc,row),times=[];

@@ -7098,3 +7098,37 @@ solver and comparison tolerances. The frame now matches the host.
 The issue with the period in its colophon remains in #2557. The
 substitute-face set still matches 61/61, the named set 43/61,
 and the separate frozen object replay 61/61.
+
+### Contextual punctuation in an Arabic colophon (#2557)
+
+Use the [Arabic replay](#arabic-elongation-and-word-edges-2553-2554)
+with `--contexts` instead of `--divisions` for both hosts and the
+Python verifier. Omit `--require` to inspect the initial failures.
+The Rust program reads its mode from the same input. The original
+traces have SHA-256
+`48967017811cc5f04b6b2a12e6f09816452cac42e5e27dfa7fa3dbbe20918a22`
+after excluding timing data. The [336 inputs](composed/script-context.mjs)
+vary context, adjacent script, base direction, ten language tags,
+three faces, line width and breaker. Include the two-line colophon
+of the Arabic school atlas. The license reads `CC BY 4.0.`.
+
+Take glyph origins and text starts from the original display list.
+Look up `scriptContext` on the containing VDT segment, as used in
+[PDF text emission](../../packages/postext-pdf/src/pdf-backend/blocks/blockRender/segments.ts).
+The display word alone omits this information. Resolve the glyphs
+with that context and the verified face. Record the embedding
+level and the script of each of the 6,198 non-space glyphs.
+The recorded native baseline exposes levels and no script tags.
+Neither file is allowed to supply the other engine's policy.
+
+On 4d68d2638 native Rust matches 203/336 complete cases. All 404
+line texts and source ranges already agree. Of the 133 failures,
+28 include different widths, 18 different levels and one has
+both. The remaining 88 differ exclusively on the order of the
+paint rectangles within a selection. Retain the strict comparison
+for all 1,494 selections. The left-to-right period within
+`4.0` is glyph 170 with 268 units of advance in Noto Naskh Arabic.
+Shaping it as 169 with 206 units changes the first line from
+465.375 to 464.2770833333334 px. The isolated control measures
+464.2770833333334 on both sides. A separate difference in the
+percent sign of `10%` follows the locale, even with context off.

@@ -106,6 +106,20 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let elapsed = before.elapsed().as_secs_f64() * 1000.;
         let mut out = json!({"key":row["key"],"observed":project(&view,source)?,
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if row["context"] == true {
+            let levels = view
+                .pages()
+                .flat_map(|p| p.lines())
+                .flat_map(|(_, l)| {
+                    l.line
+                        .runs
+                        .iter()
+                        .filter(|r| !l.line.run_text(r).unwrap().trim().is_empty())
+                        .flat_map(|r| std::iter::repeat_n(r.level, r.glyphs.len()))
+                })
+                .collect::<Vec<_>>();
+            out["observed"]["levels"] = json!(levels);
+        }
         if row["divisions"] == true {
             out["observed"]["breaks"] = json!(
                 view.pages()
@@ -132,7 +146,8 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             out["observed"]["sides"] = json!(sides);
         }
         if cold {
-            assert_eq!(row["key"], "named-first");
+            let key = if row["context"] == true { "naskh-context-atlas" } else { "named-first" };
+            assert_eq!(row["key"], key);
             out["cold"] = json!([setup, elapsed]);
         }
         if measure && row["measure"] == true {

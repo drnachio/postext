@@ -10831,3 +10831,39 @@ measurements do not cover a continuation onto another sheet.
 | Bottom anchor | .057125/.064458/.069625 | .000791/.000917/.000917 | .001291/.001500/.001500 |
 | Frame below | .064875/.070292/.075625 | .000791/.000917/.000917 | .001333/.001542/.001542 |
 | RTL beside stack | .077250/.081542/.082000 | .000792/.000917/.000958 | .001291/.001500/.001500 |
+
+### Punctuation context before #2557
+
+Use the [colophon inputs](CONFORMANCE.md#contextual-punctuation-in-an-arabic-colophon-2557)
+and the same M4 and sample counts as the preceding Arabic tests.
+The [warm samples](results/composed/arabic/contexts-before.json)
+contain 101 repetitions after five warmups. The hit batch makes
+42 physical queries. Edit replaces the first word and checks the
+retained result against full composition. Times in ms p50/p95/p99.
+
+| Operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Naskh, build | .24433/.77975/.96412 | .23108/.74175/1.17767 | open .00917/.01029/.01158, compose .30771/.31621/.37175 |
+| Naskh, edit | — | — | .02067/.02429/.02671 |
+| Naskh, 42 hits | .07900/.19950/.22083 | .07788/.17437/.22779 | .09638/.10063/.10404 |
+| Naskh, build with context off | .19721/.23258/.24292 | .20062/.23287/.27608 | compose .28292/.29008/.29554 |
+| Plex, build | .20204/.30208/.45617 | .16962/.19662/.33654 | compose .28433/.29958/.33217 |
+| Garamond, build | .09238/.12258/.22883 | .08808/.12171/.19588 | compose .23463/.24125/.24388 |
+
+Native Naskh with context enabled requests a median 949,976 bytes
+in 8,974 requests per composition and 64,674 bytes in 113 requests
+per edit. Both Naskh configurations produce the isolated width
+on the original engine. In 1.x only the disabled case should.
+
+For [first use](results/composed/arabic/contexts-cold-before.json)
+add `--cold "$OUT/cold.json" --cache "$CACHE" --program "$BIN"` to
+the Python command. Each of the 101 processes per backend must
+match its own untimed colophon. Exclude process startup and JSON
+projection. The host setup includes module and input loading and
+font registration. Native setup includes font loading and engine
+creation. First use includes document opening and composition.
+
+| Phase | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Setup | 115.581/120.656/123.191 | 91.200/95.663/103.997 | .51975/.59554/.65296 |
+| First build | 33.636/34.729/35.168 | 26.180/27.032/27.495 | .90129/.96537/1.12275 |

@@ -1,0 +1,57 @@
+// Distinguish the language of a document from the scripts actually
+// around a number. The period in the colophon of the Arabic atlas is
+// the small Latin form in some faces and the Arabic form in others.
+export function cases(add,rows,naskh){
+  const colophon='فارينيا بلد متخيَّل ابتُكر لهذا الأطلس. النص والخرائط: CC BY 4.0. الخرائط لوحات مولّدة بنماذج الانتشار، وPostext يركّب الحدود والرموز والأسماء.';
+  const base={textAlign:'left',kashida:'none'};
+  const families=[['naskh',naskh],['plex','Plex Arabic'],['garamond','EB Garamond']];
+  for(const [id,family] of families){
+    for(const enabled of [true,false]){
+      const policy=enabled?{}:{scriptContext:false};
+      const mode=enabled?'context':'isolated';
+      const style={...base,...policy};
+      add(id+'-'+mode+'-atlas',colophon,501.96850393700794,family,{...style,
+        fontSize:{value:17.708333333333332,unit:'px'},lineHeight:{value:29.166666666666668,unit:'px'}},'ar',true);
+      for(const locale of ['ar','ar-Latn','az-Arab','ks-Aran','en','el','ru','he','zh','hi']){
+        add([id,mode,'alone',locale].join('-'),'4.0. 2026 10%',380,family,style,locale);
+      }
+      for(const direction of ['rtl','ltr']){
+        const inputs=[
+          ['license','CC BY 4.0. الخرائط'],['license-left','النص CC BY 4.0. الخرائط'],
+          ['license-end','الخرائط CC BY 4.0.'],['license-next','النص 4.0. CC BY'],
+          ['prefix','4.0. CC BY'],['book','الخرائط 4.0. جديدة'],['year','كتاب 2026 جديد'],
+          ['greek','Αθήνα 4.0. الخرائط'],['russian','Книга 4.0. الخرائط'],
+          ['punctuation','النص CC ! 4.0.'],['hebrew','ספר 4.0. חדש'],['percent','كتاب 21% off'],
+          ['digits','CC BY ٤.٠. الخرائط'],['brackets','Book (2026) كتاب'],
+          ['price','كتاب 4.50 € السعر'],['date','نهر CC 10:45. جديد'],
+          ['last','CC BY 4.0.'],['chapter','Book 123. Chapter'],
+        ];
+        for(const [key,text] of inputs) {
+          add([id,mode,direction,key].join('-'),text,428,family,style);
+          rows.at(-1).config.direction=direction;
+        }
+      }
+      for(const [key,style2] of [['greedy',{}],['best',{optimalLineBreaking:true}],['justified',{textAlign:'justify'}]]){
+        for(const width of [185,247,340]){
+          add([id,mode,'divided',key,width].join('-'),'كتاب CC BY 4.0. الآن أ–ب في المدينة.',width,family,{...style,...style2});
+        }
+      }
+    }
+  }
+  for(const row of rows)row.context=true;
+}
+
+// The PDF backend takes scriptContext from the VDT segment. A
+// display-list word also supplies the text offset and physical origin.
+export function locate(line,run){
+  let start=0;
+  for(const segment of line.segments){
+    const end=start+segment.text.length;
+    if(start<=run.textStart && run.textStart<end) {
+      if(run.textStart+run.text.length>end)throw Error('shaping crossed segment');
+      return {script:segment.scriptContext,level:segment.level??(segment.rtl?1:0)};
+    }
+    start=end;
+  }
+  throw Error('missing VDT segment');
+}
