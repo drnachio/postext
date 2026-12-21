@@ -6418,3 +6418,45 @@ digest using the two prior coordinates only. Under both these
 explicit input conditions all 80 logical and 196 placement
 controls pass `--require`. Use the original commands without
 these options to inspect the raw differences.
+
+### Seven inline text comparisons in CI (#2451)
+
+The Linux session job also runs the following from the repository
+root. Use the same Node installation and compiled native addon as
+that job. On macOS copy the native library to a file ending in
+`.node` before setting `POSTEXT_NATIVE_PATH`. The 1.x code and
+its pinned WASM must be built and the workspace installed.
+Only the compatibility harness requires Node and Python.
+
+```sh
+pnpm --dir packages/postext build
+(cd rust && cargo build --locked --no-default-features \
+  -p postext-engine --example inline_code)
+out=$(mktemp -d)
+POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" \
+  python3 -B rust/migration/composed/verify-inline.py \
+    rust/target/debug/examples/inline_code --out "$out/observations"
+```
+
+Every host runs in a fresh process for each corpus. Each Rust
+execution receives a copy of the input on standard input and an
+empty `PATH`. The optional output directory must be new. It keeps
+three sets of observations and one report per corpus. No pin is
+written. A missing backend, a changed host digest or an unexplained
+native difference fails the job.
+
+| Comparison | Cases | Conditions |
+| --- | ---: | --- |
+| Code labels | 80 | Declared fonts, initialized formulas |
+| Placement | 196 | Same, with justification and line findings |
+| Direction | 234 | Registered fallback, verified stops and padding |
+| Forced words | 240 | Declared fonts, measured intervals |
+| Numbers | 262 | Declared fonts and original diagnostic positions |
+| Word joints | 369 | Registered fallback, measured intervals and reviewed source and spacing changes |
+| Hanging spaces | 176 | Registered fallback and reviewed optical edges |
+
+The 1,557 comparisons include some of the same inputs measured
+through different projections. Keep the broader registered-font
+and cold-start comparisons, the detached-space sweep and the PDF
+raster proofs separate. A match here cannot establish the absence
+of missing glyphs, identical pixels or full-book equivalence.

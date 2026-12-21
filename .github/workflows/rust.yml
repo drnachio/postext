@@ -11,6 +11,10 @@ on:
       - packages/postext-python/src/postext/session.py
       - packages/postext-python/tests/test_session.py
       - packages/postext/src/session/**
+      - packages/postext/src/geometry/**
+      - packages/postext/src/measure/**
+      - packages/postext/src/pipeline/code/**
+      - packages/postext/src/knuthPlass/wasm/bytes.generated.ts
       - packages/postext/package.json
       - packages/postext-viewer/package.json
       - packages/postext-idml/package.json
@@ -149,6 +153,11 @@ jobs:
           cargo build --locked --release -p postext-native --features session-idml
           cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
           cargo build --locked --release -p postext-session --features idml-import
+      - name: Compare inline text, glyph stops and source intervals in both hosts and standalone Rust
+        run: |
+          (cd rust && cargo build --locked --no-default-features -p postext-engine --example inline_code)
+          POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" \
+            python3 -B rust/migration/composed/verify-inline.py rust/target/debug/examples/inline_code
       - name: Embed the shared library without a command on PATH
         run: |
           cc -std=c11 -pedantic -Wall -Wextra -Werror -Irust/crates/session/include \
