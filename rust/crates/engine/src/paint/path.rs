@@ -103,18 +103,67 @@ pub struct GlyphCache {
     bytes: usize,
     limit: usize,
 }
-pub(crate) fn rounded(box_: crate::Rect, radius: f64, border: f64) -> Arc<[crate::PathElement]> {
+// Store both curves in one allocation when the box uses both.
+// Squared corners and invisible paint need no path storage.
+type Corners = [PathElement; 10];
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) enum FramePaths {
+    #[default]
+    Square,
+    Fill(Arc<Corners>),
+    Stroke(Arc<Corners>),
+    Both(Arc<[Corners; 2]>),
+}
+
+impl FramePaths {
+    pub(crate) fn new(bounds: Rect, radius: f64, border: f64, fill: Color, stroke: Color) -> Self {
+        if radius == 0. {
+            return Self::Square;
+        }
+        let outer = if fill.a != 0 { rounded_elements(bounds, radius, 0.) } else { None };
+        let inner = if stroke.a != 0 && border > 0. { rounded_elements(bounds, radius, border) } else { None };
+        match (outer, inner) {
+            (Some(a), Some(b)) => Self::Both(Arc::new([a, b])),
+            (Some(a), _) => Self::Fill(Arc::new(a)),
+            (_, Some(b)) => Self::Stroke(Arc::new(b)),
+            _ => Self::Square,
+        }
+    }
+
+    pub(crate) fn fill(&self, bounds: Rect) -> Path<'_> {
+        match self {
+            Self::Both(p) => Path::Contours(&p[0]),
+            Self::Fill(p) => Path::Contours(&p[..]),
+            _ => Path::Rect(bounds),
+        }
+    }
+
+    pub(crate) fn stroke(&self, bounds: Rect, width: f64) -> Path<'_> {
+        match self {
+            Self::Both(p) => Path::Contours(&p[1]),
+            Self::Stroke(p) => Path::Contours(&p[..]),
+            _ => Path::Rect(bounds.expand(-width * 0.5)),
+        }
+    }
+}
+
+pub(crate) fn rounded(box_: Rect, radius: f64, border: f64) -> Arc<[PathElement]> {
+    rounded_elements(box_, radius, border).map(Arc::from).unwrap_or_default()
+}
+
+fn rounded_elements(box_: Rect, radius: f64, border: f64) -> Option<Corners> {
     use crate::{PathElement::*, Point};
     let x = border * 0.5;
     let r = (radius - x).max(0.);
     if r == 0. {
-        return Arc::default();
+        return None;
     }
     let w = box_.width - x;
     let h = box_.height - x;
     let a = r * (1. - 0.5522847498307936);
     let p = |x, y| Point::new(x + box_.x, y + box_.y);
-    Arc::from([
+    Some([
         Move(p(x + r, x)),
         Line(p(w - r, x)),
         Cubic(p(w - a, x), p(w, x + a), p(w, x + r)),

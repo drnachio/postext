@@ -9,8 +9,8 @@ pub use data::{PathError, parse_path_data};
 mod stream;
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};
-pub(crate) use path::rounded;
 pub use path::{Brush, GlyphCache, Path, PathElement, Winding, contours};
+pub(crate) use path::{FramePaths, rounded};
 pub use postext_shaping::PaintOutput;
 
 /// Porter-Duff source-over is the default for an ordinary page.

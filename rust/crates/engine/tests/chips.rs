@@ -155,3 +155,30 @@ fn unresolved_swatches_keep_the_box_and_invalid_directives_remain_literal() {
     assert!(text.contains(":swatch{size=2px}"), "{text}");
     assert!(text.contains(r#":swatch{color=""}"#), "{text}");
 }
+
+#[test]
+fn a_styled_swatch_and_label_fill_the_entire_border_box() {
+    use postext_engine::{Brush, Path};
+    let raw = r#":swatch{color=#fafafa} :swatch{color=#fafafa size=10px border=2px} :chip[One]{style=framed}"#;
+    let v = view(raw, json!([{"id":"framed","borderRadius":0,"borderWidth":2,"backgroundEnabled":true}]));
+    let mut box_ = None;
+    let mut fills = 0;
+    v.paint(0, None, |cmd| {
+        match cmd {
+            Command::Push(g) => {
+                if let Owner::Chip(c, _) = g.owner {
+                    box_ = Some((c.bounds(), c.border));
+                }
+            }
+            Command::Path(Path::Rect(r), Brush::Fill(..)) if box_.is_some() => {
+                let (outer, border) = box_.take().unwrap();
+                assert_eq!(r, if fills == 0 { outer.expand(-border / 2.) } else { outer });
+                fills += 1;
+            }
+            _ => (),
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(fills, 3);
+}

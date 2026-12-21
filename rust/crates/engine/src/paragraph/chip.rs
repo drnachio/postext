@@ -26,7 +26,8 @@ pub enum InlineBoxKind {
 pub struct Chip {
     /// Kind of content represented by this box.
     pub kind: InlineBoxKind,
-    pub(crate) outline: Arc<[crate::PathElement]>,
+    pub(crate) paths: crate::paint::FramePaths,
+    pub(crate) plain_swatch: bool,
     /// Resolved style identifier.
     pub style: Arc<str>,
     /// Original object attributes, including field type and constraints.
@@ -144,9 +145,22 @@ impl Composer {
             line.bounds.x = padding + border
         }
         let radius = length("borderRadius", 0.3 * size).min((ascent + descent).min(width) * 0.5);
+        let background = if v.is_null() || v["backgroundEnabled"] == false {
+            Color::CLEAR
+        } else {
+            Color::read(&v["background"], Color::rgb(232, 238, 247))
+        };
+        let stroke = Color::read(&v["borderColor"], Color::rgb(41, 90, 163));
         Ok(Chip {
             kind: InlineBoxKind::Label,
-            outline: crate::paint::rounded(crate::Rect::new(0., 0., width, ascent + descent), radius, border),
+            plain_swatch: false,
+            paths: crate::paint::FramePaths::new(
+                Rect::new(0., 0., width, ascent + descent),
+                radius,
+                border,
+                background,
+                stroke,
+            ),
             style: v["id"].as_str().unwrap_or("").into(),
             field,
             attrs: span.attrs.clone(),
@@ -160,12 +174,8 @@ impl Composer {
             padding,
             border,
             radius,
-            background: if v.is_null() || v["backgroundEnabled"] == false {
-                Color::CLEAR
-            } else {
-                Color::read(&v["background"], Color::rgb(232, 238, 247))
-            },
-            stroke: Color::read(&v["borderColor"], Color::rgb(41, 90, 163)),
+            background,
+            stroke,
             gap: length("gap", 0.25 * size),
         })
     }

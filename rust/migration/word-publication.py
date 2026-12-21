@@ -291,6 +291,37 @@ def linked_rects(item):
             check(owners.setdefault(owner, url) == url, links_)
 
 
+def frame_evidence(args, data):
+    from code_contours import independent_reader, integral_trial, paths
+
+    check(args.sample == "code-labels" and args.require_links, "use code-labels with --require-links")
+    previous = json.loads((ROOT / "results/publication-code-labels.json").read_text())
+    check(digest(args.frames_before) == previous["rust"], "wrong original frames")
+    check(books(args.frames_before, args.sample) == data["rustBooks"], "changed links")
+    for name in ("ua1-flow.html", "ua1-flow.epub"):
+        check(data["rust"][name] == previous["rust"][name], name)
+    for profile, item in data["pdf"].items():
+        name = f"{profile}-book.pdf"
+        host, native = args.wasm / name, args.rust / name
+        a, b, old = [pdf.open(p)[0] for p in (host, native, args.frames_before / name)]
+        check(links(old) == links(b) and old.get_text() == b.get_text(), name)
+        check(trace(old, args.sample) == trace(b, args.sample), name, "changed glyph origins")
+        left, right, prior = map(paths, [a, b, old])
+        check(prior[1::2] == right[1::2], "changed border")
+        check(all(l != r for l, r in zip(prior[::2], right[::2])), "unchanged inset")
+        points = [abs(l - r) for a1, b1 in zip(left, right) for l, r in zip(a1, b1)]
+        check(max(points) < 0.000025 and max(item["frameDelta"]) < 0.000025, max(points))
+        item["paths"] = {"coordinates": len(points), "maxDeltaPt": max(points)}
+        item["poppler"] = independent_reader(host, native)
+        trial = integral_trial(host)
+        check(links(trial) == links(a) and trial.get_text() == a.get_text(), name)
+        ink = compare_ink(trace(trial, args.sample)[0], trace(b, args.sample)[0])
+        check(ink["maxDeltaPt"][0] < 0.000025, ink)
+        item["inMemoryWidthTrial"] = {"ink": ink, "raster": raster(trial, b)}
+        print("Frame coordinates", item["paths"], "Poppler", item["poppler"]["maxDeltaPt"])
+    check(digest(args.wasm) == data["host"], "modified input")
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument("sample", choices=TEXT)
@@ -301,6 +332,7 @@ def main():
     parser.add_argument("--require-links", action="store_true")
     parser.add_argument("--previous-host", type=Path, nargs=2, metavar=("WASM", "ADDON"))
     parser.add_argument("--previous-rust", type=Path)
+    parser.add_argument("--frames-before", type=Path)
     parser.add_argument("--require-pixels", action="store_true")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
@@ -336,6 +368,8 @@ def main():
         print("Different RGB channels by resolution", item["raster"])
         if args.require_pixels or sample == "word-ends":
             check(all(r["channels"] == 0 for r in item["raster"].values()), name, "different pixels")
+    if args.frames_before:
+        frame_evidence(args, data)
     if args.report:
         with args.report.open("x") as f:
             print(json.dumps(data, ensure_ascii=False, indent=2), file=f)

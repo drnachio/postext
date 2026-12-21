@@ -4021,3 +4021,25 @@ A reflowable book keeps the link around its continuous text.
 In tagged PDF, check the text owner and the annotation object
 reference together. Format validation alone failed to detect
 both lost targets in the [original example](code-labels.json).
+
+## 164 · Distinguish the outside fill and the stroke center of a label
+
+A label with an inside border has two outlines. Its background
+reaches the outside edge, even when the ink of the border is
+transparent. The stroke runs half its thickness inside that edge.
+Subtract the same inset from the corner radius, clamping at zero.
+Only a zero thickness permits the two outlines to coincide.
+
+Retain curves with the immutable box. Emit rectangles directly
+for square corners. Keep the unshaped palette square on its
+original single rectangle. The styled swatch and the text
+label follow the outer fill rule in the existing PDF and
+Canvas painters. A wrapped label measures a fresh width before
+constructing its contours. Repeated labels can share the paths
+without sharing text offsets. Screen and publication backends
+must draw the same paths from the display list.
+
+The [linked book](results/publication-code-labels.json) captures
+the original inset of 0.15 pt on all 14 native fills. Compare
+path coordinates and text independently of antialiasing. Keep
+the original glyph placement when changing a background.

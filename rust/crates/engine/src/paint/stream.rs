@@ -170,16 +170,16 @@ impl<'a> Stream<'a, '_> {
         (self.send)(Command::Pop)
     }
     fn frame(&mut self, chip: &'a crate::Chip) -> Result<()> {
-        let path = if chip.outline.is_empty() {
-            Path::Rect(chip.bounds().expand(-chip.border / 2.))
-        } else {
-            Path::Contours(&chip.outline)
-        };
+        let bounds = chip.bounds();
         if chip.background.a != 0 {
-            (self.send)(Command::Path(path, Brush::Fill(chip.background, Winding::NonZero)))?;
+            let fill = if chip.plain_swatch { bounds.expand(-chip.border / 2.) } else { bounds };
+            (self.send)(Command::Path(chip.paths.fill(fill), Brush::Fill(chip.background, Winding::NonZero)))?;
         }
         if chip.stroke.a != 0 && chip.border > 0. {
-            (self.send)(Command::Path(path, Brush::Stroke(chip.stroke, chip.border)))?;
+            (self.send)(Command::Path(
+                chip.paths.stroke(bounds, chip.border),
+                Brush::Stroke(chip.stroke, chip.border),
+            ))?;
         }
         Ok(())
     }

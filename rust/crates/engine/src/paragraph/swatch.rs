@@ -69,7 +69,10 @@ pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
     let background = attr("color").and_then(resolve).unwrap_or(Color::CLEAR);
     Chip {
         kind: InlineBoxKind::Swatch,
-        outline: crate::paint::rounded(Rect::new(0., 0., side, side), radius, border),
+        paths: crate::paint::FramePaths::new(Rect::new(0., 0., side, side), radius, border, background, stroke),
+        // The default palette square uses a single filled and stroked rect.
+        plain_swatch: right == 0.
+            && ["size", "radius", "border", "borderColor", "borderWidth"].iter().all(|k| attr(k).is_none()),
         style: "".into(),
         field: None,
         attrs: span.attrs.clone(),

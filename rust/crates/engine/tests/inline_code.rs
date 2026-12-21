@@ -326,3 +326,43 @@ fn the_link_covers_padding_even_outside_a_short_line() {
     assert!((coords[2] - coords[0] - bounds.width).abs() < 0.0001);
     assert!((coords[3] - coords[1] - bounds.height).abs() < 0.0001);
 }
+
+#[test]
+fn the_background_reaches_the_outer_edge_of_each_code_box() {
+    use postext_engine::{Brush, Path, PathElement};
+    for radius in [0., 0.07, 1.9] {
+        let mut cfg = settings(80.);
+        cfg["codeStyle"]["inline"]["borderRadius"] = json!({"unit":"pt","value":radius});
+        let v = engine().compose(&book("`postext build --watch and render twice`", cfg)).unwrap();
+        let frames: Vec<_> = v.page(0).unwrap().lines().flat_map(|(_, l)| l.line.code_boxes()).collect();
+        assert!(frames.len() > 1);
+        let mut n = 0;
+        v.paint(0, None, |cmd| {
+            if let Command::Path(path, brush) = cmd {
+                let (inset, curve) = match brush {
+                    Brush::Fill(c, _) if c == Color::rgb(236, 234, 228) => (0., radius > 0.),
+                    Brush::Stroke(c, width) if c == Color::rgb(211, 208, 199) => (width / 2., radius > width / 2.),
+                    _ => return Ok(()),
+                };
+                let b = frames[n / 2].frame.bounds();
+                match path {
+                    Path::Rect(r) => {
+                        assert!(!curve);
+                        assert_eq!(r, b.expand(-inset))
+                    }
+                    Path::Contours([PathElement::Move(a), PathElement::Line(z), ..]) => {
+                        assert!(curve);
+                        assert_eq!(a.y, inset);
+                        assert!((a.x - radius).abs() < 1e-10);
+                        assert!((z.x - (b.width - radius)).abs() < 1e-10);
+                    }
+                    _ => panic!("missing code frame"),
+                }
+                n += 1;
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(n, 2 * frames.len());
+    }
+}

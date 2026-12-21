@@ -178,7 +178,8 @@ pub(super) fn label(
         background: c.background,
         stroke: if border > 0. { c.stroke } else { Color::CLEAR },
         gap: 0.,
-        outline: Arc::default(),
+        paths: Default::default(),
+        plain_swatch: false,
     };
     Ok(Label { parts, words: shaped, frame: super::border(frame, width) })
 }

@@ -9919,3 +9919,73 @@ PDF/UA-1 size from 22,743 to 24,017 bytes and allocation requests
 from 721 to 802. Fixed EPUB needs 561 requests, up from 555.
 The original 80 measurement and 196 placement inputs and results
 on each 1.x host remain byte-identical.
+
+#### Inspecting the frame and the text independently (#2535)
+
+Keep `$linked/code-labels` from 2042732c6 and the three current
+output directories from the preceding example. Use PyMuPDF
+1.27.2.3 (MuPDF 1.27.2), NumPy, Pillow and Poppler 26.10.0 with
+`pdftocairo` available on PATH. Only this test process uses the
+additional reader. The Rust writer runs with an empty PATH.
+
+```sh
+python3 -B rust/migration/word-publication.py code-labels \
+  "$out/code-labels-wasm" "$out/code-labels-native" "$out/code-labels" \
+  --require-links --frames-before "$linked/code-labels" \
+  --report "$out/contours.json"
+```
+
+The [frame report](results/contours-code-labels.json) compares
+all 1,344 coordinates of 14 fills and strokes in each profile.
+The largest difference from 1.x is 0.0000191 pt. Compared with
+the linked Rust book, all strokes are identical, every outer
+fill changed and every glyph origin and link owner is unchanged.
+Both reflowable outputs are byte-identical. Both EPUBs pass
+EPUBCheck. The four native veraPDF checks pass.
+
+| Different RGB channels per profile | 72 dpi | 144 dpi | 288 dpi |
+| --- | ---: | ---: | ---: |
+| MuPDF before | 3,708 | 7,850 | 13,752 |
+| MuPDF after | 60 | 284 | 697 |
+| Poppler after | 128 | 38 | 6 |
+| MuPDF after, width experiment in memory only | 3 | 3 | 32 |
+
+The 1.x Open Sans subset carries fractional CID widths in `/W`.
+MuPDF reads [these values](https://github.com/ArtifexSoftware/mupdf/blob/1.27.2/source/pdf/pdf-font.c#L1244-L1260)
+through an [integer conversion](https://github.com/ArtifexSoftware/mupdf/blob/1.27.2/source/pdf/pdf-object.c#L341-L350).
+The Rust writer stores integer widths and uses `TJ` to preserve
+the exact positioned advances. Poppler's SVG output shows the
+same 226 glyph placements within 0.000001 pt. MuPDF reports
+a maximum horizontal difference of 0.008854 pt.
+
+The [reader experiment](code_contours.py) changes only the
+width representation and compensated text commands of this
+one 1.x subset on an in-memory copy. The horizontal difference
+then vanishes. It leaves all original files intact. The literal
+`--require-pixels` check still fails. Interpreter-specific
+differences remain in the raster and in coordinate rounding.
+
+A [paired edition run](results/composed/code-frame-pairs.json)
+alternates the same two Rust versions over the original 80
+inputs. Use `inline_code --measure` five times per version
+and pool the five files per side with
+[paired-edits.py](composed/paired-edits.py). All observations
+remain identical, including the seven original differences
+in that comparison. For 32 identical labels, 505 edits went
+from 0.06217 / 0.06400 / 0.06838 ms p50/95/99 to 0.06275 /
+0.06679 / 0.07625. The median edit requests 185,412 bytes
+instead of 184,852. The two ten-element paths share one
+allocation, keeping the count at 394. Plain prose remains at
+63 requests and 9,615 bytes.
+
+The first post-change timing of 101 PDF/UA-1 writes was
+0.7026 / 1.2910 / 1.5554 ms. To check for noise,
+[five additional runs](results/composed/code-frame-writes.json)
+alternated both release binaries, starting with the older one
+on odd trials. Each had five warmups and 101 writes per target.
+Every output matched its version byte for byte. The medians of
+the five p50/95/99 estimates were 0.4700 / 0.6646 / 0.6950 ms
+before and 0.4808 / 0.6333 / 0.7200 after. Fixed EPUB went from
+1.6150 / 1.8114 / 1.8723 to 1.7376 / 1.9257 / 2.2953 ms. It
+carries 406 more bytes of fixed art and remains slower than
+both 1.x exports.
