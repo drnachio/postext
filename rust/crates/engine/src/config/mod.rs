@@ -41,7 +41,7 @@ impl fmt::Display for UnknownKey {
 /// stay open. This is a key check, independent of value and print checks.
 ///
 /// ```
-/// use postext_engine::config::unknown_keys;
+#[doc = concat!(" use ", module_path!(), "::unknown_keys;")]
 /// let config = serde_json::json!({"bodyText":{"fontSzie":12}});
 /// let issues = unknown_keys(&config);
 /// assert_eq!(issues[0].path, "bodyText.fontSzie");
