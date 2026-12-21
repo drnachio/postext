@@ -472,6 +472,7 @@ dependencies = [
  "postext-linebreak",
  "postext-shaping",
  "postext-wordseg",
+ "unicode-script",
 ]
 
 [[package]]

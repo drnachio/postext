@@ -620,3 +620,5 @@ mod ruby;
 
 #[path = "paragraph/arabic.rs"]
 mod arabic;
+#[path = "paragraph/script.rs"]
+mod script;

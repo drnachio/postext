@@ -4506,3 +4506,27 @@ Keep source order, the order in which glyphs appear in the line
 and the order of selection rectangles distinct in the oracle.
 A correct union can conceal a change in the first rectangle used
 for scrolling or a menu. The comparison must retain that failure.
+
+## 182 · Share Unicode script data across both paragraph routes
+
+In #2557 a letter outside the five scripts that select a
+punctuation context must stop the search. An incomplete list of
+BMP ranges can skip that letter, treat a supplementary letter as
+two neutral code units or apply a Latin fallback to a number after
+a Devanagari word. These are source properties, independent of
+the presence of an outline for that character.
+
+Use the `unicode-script` package already locked for shaping and
+used by the engine's glyph runs as an explicit dependency of
+`postext-measure`. This changes a dependency edge. It adds no new
+package, system library, runtime or global language database.
+Use its Script property, preserve Common and Inherited as neutral
+and treat any unhandled script as a boundary. Consume complete
+UTF-16 scalars in both directions. Keep the compact script codes
+of the existing JS staging record. Recheck kernel size, host
+captures, fallback costs and the Cargo consumer after the change.
+
+Keep the supported marker set identical to the existing probe.
+Testing Hebrew alone would turn absence of a positioning table
+in otherwise ordinary Latin fonts into a false positive. Hebrew
+can still be the selected context when a face is sensitive.

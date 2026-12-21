@@ -1,0 +1,132 @@
+//! Resolve letterless pieces once. Measurement uses script markers,
+//! final shaping receives an ISO 15924 tag and the original source.
+use super::{Context, ink::Piece};
+use crate::Typesetter;
+use postext_measure::rich::tokenize::{
+    SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, is_breaking_space_u16, is_letterless_u16,
+    measure_script_text_width, needs_bidi_u16, resolve_script_context,
+};
+use postext_measure::{FaceSlot, FontSpec};
+
+pub(super) const ARABIC: u32 = u32::from_be_bytes(*b"Arab");
+pub(super) fn tag(code: u8) -> u32 {
+    u32::from_be_bytes(match code {
+        SC_LATN => *b"Latn",
+        SC_GREK => *b"Grek",
+        SC_CYRL => *b"Cyrl",
+        SC_ARAB => *b"Arab",
+        SC_HEBR => *b"Hebr",
+        _ => return 0,
+    })
+}
+
+pub(super) fn fallback(ctx: &Context<'_>) -> u8 {
+    match ctx.style.fallback_script.as_ref() {
+        Some(b"Latn") => SC_LATN,
+        Some(b"Grek") => SC_GREK,
+        Some(b"Cyrl") => SC_CYRL,
+        Some(b"Arab") => SC_ARAB,
+        Some(b"Hebr") => SC_HEBR,
+        _ => SC_NONE,
+    }
+}
+
+// One probe per font setting on the worker. Compare the complete
+// ordered registry stack even when the compact hashes match.
+struct Entry {
+    hash: u64,
+    size: f64,
+    language: u32,
+    faces: Box<[FaceSlot]>,
+    sensitive: bool,
+}
+
+#[derive(Default)]
+pub(super) struct Probes(Vec<Entry>);
+
+fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
+    let probes = &mut worker.cascades.scripts.0;
+    if let Some(hit) = probes.iter().rev().find(|e| {
+        e.hash == spec.key_hash && e.size == spec.px && e.language == spec.lang_id && &*e.faces == spec.stack()
+    }) {
+        return hit.sensitive;
+    }
+    // Same punctuation and tolerance as the original font probe.
+    // Avoid a false positive from a missing Hebrew kerning table.
+    const TEST: &str = ".,:;!?()[]«»“”‘’'\"-–—/…*%&0123456789";
+    let word = TEST.encode_utf16().collect::<Vec<_>>();
+    let mut scratch = Vec::with_capacity(word.len() + 2);
+    let (mut lo, mut hi) = (f64::INFINITY, 0_f64);
+    for code in [SC_LATN, SC_GREK, SC_CYRL, SC_ARAB] {
+        let Some(w) =
+            measure_script_text_width(&mut worker.registry, &mut worker.words, spec, &word, code, false, &mut scratch)
+        else {
+            return false;
+        };
+        lo = lo.min(w);
+        hi = hi.max(w);
+    }
+    let sensitive = lo.is_finite() && lo > 0. && hi - lo > lo * 0.0005;
+    if probes.len() >= 128 {
+        probes.clear();
+    }
+    probes.push(Entry {
+        hash: spec.key_hash,
+        size: spec.px,
+        language: spec.lang_id,
+        faces: spec.stack().into(),
+        sensitive,
+    });
+    sensitive
+}
+
+pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
+    if !ctx.style.script_context || ctx.style.writing.vertical() {
+        return 0;
+    }
+    let mut seen = 0_u8;
+    let mut result = 0;
+    for span in &ctx.input.spans {
+        if result == u8::MAX {
+            break;
+        }
+        let bit = 1 << (span.font_slot & 7);
+        if seen & bit != 0 {
+            continue;
+        }
+        let from = span.start as usize;
+        let text = &ctx.input.units[from..from + span.len as usize];
+        if !ctx.style.rtl
+            && !needs_bidi_u16(text)
+            && ctx.input.breaks.is_empty()
+            && !text.split(|&u| is_breaking_space_u16(u)).any(is_letterless_u16)
+        {
+            continue;
+        }
+        seen |= bit;
+        if sensitive(worker, &ctx.faces.specs[span.font_slot as usize]) {
+            result |= bit;
+        }
+    }
+    result
+}
+
+pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece) {
+    if !ctx.style.script_context
+        || ctx.style.writing.vertical()
+        || piece.space
+        || piece.units.is_empty()
+        || ctx.input.example(piece.units.start).is_some()
+        || !is_letterless_u16(&ctx.input.units[piece.units.clone()])
+        || !sensitive(worker, &ctx.faces.specs[piece.slot])
+    {
+        return;
+    }
+    piece.context_script = tag(resolve_script_context(
+        &ctx.input.units,
+        piece.units.start,
+        piece.units.end,
+        piece.level & 1 != 0,
+        fallback(ctx),
+    ));
+}

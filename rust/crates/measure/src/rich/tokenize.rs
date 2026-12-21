@@ -92,9 +92,15 @@ pub fn is_character_space_run(text: &[u16]) -> bool {
 /// Whether `text` holds any RTL letter or explicit bidi control (`needsBidi` in `bidi/chars.ts`).
 #[inline]
 pub fn needs_bidi_u16(text: &[u16]) -> bool {
-    for &c in text {
+    for (i, &c) in text.iter().enumerate() {
         if c < 0x0590 {
             continue;
+        }
+        if (0xd800..=0xdbff).contains(&c)
+            && let Some(Ok(ch)) = char::decode_utf16(text[i..].iter().copied()).next()
+            && matches!(class_code(u32::from(ch)), R | AL)
+        {
+            return true;
         }
         if (0x0590..=0x08FF).contains(&c)
             || (0xFB1D..=0xFDFF).contains(&c)
@@ -242,103 +248,8 @@ fn is_letter_bmp(c: u16) -> bool {
         || (0x1E00..=0x1EFF).contains(&c)
 }
 
-/// Script of a single BMP code unit matching `scriptOfChar` in `measure/script.ts`.
-/// Returns `SC_NONE` for Zyyy/Zinh, `SC_LATN..=SC_HEBR`, or `u8::MAX` for other.
-#[inline]
-fn script_of_char_bmp(c: u16) -> u8 {
-    if (0x0041..=0x005A).contains(&c)
-        || (0x0061..=0x007A).contains(&c)
-        || matches!(c, 0x00AA | 0x00BA)
-        || (0x00C0..=0x00D6).contains(&c)
-        || (0x00D8..=0x00F6).contains(&c)
-        || (0x00F8..=0x02B8).contains(&c)
-        || (0x1E00..=0x1EFF).contains(&c)
-    {
-        return SC_LATN;
-    }
-    if (0x0600..=0x0604).contains(&c)
-        || (0x0606..=0x060B).contains(&c)
-        || (0x060D..=0x061A).contains(&c)
-        || (0x061C..=0x061E).contains(&c)
-        || (0x0620..=0x063F).contains(&c)
-        || (0x0641..=0x064A).contains(&c)
-        || (0x0656..=0x066F).contains(&c)
-        || (0x0671..=0x06DC).contains(&c)
-        || (0x06DE..=0x06FF).contains(&c)
-        || (0x0750..=0x077F).contains(&c)
-        || (0x0870..=0x08FF).contains(&c)
-        || (0xFB50..=0xFD3D).contains(&c)
-        || (0xFD40..=0xFDCF).contains(&c)
-        || (0xFDF0..=0xFDFF).contains(&c)
-        || (0xFE70..=0xFE74).contains(&c)
-        || (0xFE76..=0xFEFC).contains(&c)
-    {
-        return SC_ARAB;
-    }
-    if (0x0370..=0x03FF).contains(&c) {
-        return SC_GREK;
-    }
-    if (0x0400..=0x052F).contains(&c) {
-        return SC_CYRL;
-    }
-    if (0x0591..=0x05F4).contains(&c) {
-        return SC_HEBR;
-    }
-    SC_NONE
-}
-
-#[inline]
-fn is_letterless_u16(text: &[u16]) -> bool {
-    if text.is_empty() {
-        return false;
-    }
-    for &c in text {
-        if script_of_char_bmp(c) != SC_NONE {
-            return false;
-        }
-    }
-    true
-}
-
-/// Resolves `ScriptContext` for a letterless word at `[start..end)` in `paragraph`
-/// (with no isolates, matching `resolveScriptContext` in `measure/script.ts`).
-fn resolve_script_context(paragraph: &[u16], start: usize, end: usize, odd: bool, fallback: u8) -> u8 {
-    let counts = |c: u16| -> bool {
-        if !odd {
-            return true;
-        }
-        let cls = class_code(u32::from(c));
-        cls == R || cls == AL
-    };
-    let mut near = SC_NONE;
-    let mut at = start;
-    while at > 0 {
-        at -= 1;
-        let c = paragraph[at];
-        let s = script_of_char_bmp(c);
-        if s != SC_NONE && counts(c) {
-            near = s;
-            break;
-        }
-    }
-    if near == SC_NONE {
-        for &c in &paragraph[end..] {
-            let s = script_of_char_bmp(c);
-            if s != SC_NONE && counts(c) {
-                near = s;
-                break;
-            }
-        }
-    }
-    let is_rtl_sc = |s: u8| s == SC_ARAB || s == SC_HEBR;
-    if near != SC_NONE {
-        return if odd && !is_rtl_sc(near) { SC_NONE } else { near };
-    }
-    if fallback == SC_NONE {
-        return SC_NONE;
-    }
-    if odd && !is_rtl_sc(fallback) { SC_NONE } else { fallback }
-}
+mod context;
+pub use context::{is_letterless_u16, resolve_script_context};
 
 /// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
 pub fn measure_script_text_width(
@@ -730,7 +641,7 @@ pub(super) fn tokenize_prepared(
                 } else if !is_letterless_u16(part) {
                     if rtl {
                         word_rtl = true;
-                    } else if part.iter().any(|&c| script_of_char_bmp(c) == SC_NONE) {
+                    } else if context::contains_neutral(part) {
                         has_piece_script = true;
                     }
                 } else {
@@ -1023,4 +934,45 @@ pub(super) fn tokenize_prepared(
     }
 
     true
+}
+
+#[cfg(test)]
+mod context_tests {
+    use super::*;
+    fn context(left: &str, right: &str, odd: bool) -> u8 {
+        let start = left.encode_utf16().count();
+        let text = format!("{left}4.0{right}").encode_utf16().collect::<Vec<_>>();
+        let got = resolve_script_context(&text, start, start + 3, odd, SC_LATN);
+        assert!(is_letterless_u16(&text[start..start + 3]));
+        got
+    }
+
+    #[test]
+    fn an_unhandled_letter_intercepts_the_context_in_both_directions() {
+        for word in ["नदी", "河", "𐐀", "Գիրք", "ก"] {
+            assert_eq!(context(word, "Greek", false), SC_NONE, "{word}");
+            assert_eq!(context("", word, false), SC_NONE, "{word}");
+            assert!(!is_letterless_u16(&word.encode_utf16().collect::<Vec<_>>()));
+        }
+        assert_eq!(context("CC 🔖", " الآن", false), SC_LATN);
+        assert_eq!(context("CC 🔖", " الآن", true), SC_ARAB);
+        assert_eq!(context("كتاب ܟ", "", true), SC_NONE);
+        assert_eq!(context("Γ", "", true), SC_NONE);
+        assert_eq!(context("", "", false), SC_LATN);
+        assert_eq!(context("ـ", "ν", false), SC_GREK);
+        assert_eq!(context("\u{301}", "к", false), SC_CYRL);
+        assert_eq!(context("ع", "ב", false), SC_ARAB);
+        assert_eq!(context("A", "ב", true), SC_HEBR);
+    }
+
+    #[test]
+    fn a_supplementary_rtl_letter_also_starts_bidi_resolution() {
+        let text = "𞸀".encode_utf16().collect::<Vec<_>>();
+        assert!(needs_bidi_u16(&text));
+        assert_eq!(context("CC 𞸀 ", "", false), SC_ARAB);
+        assert_eq!(context("", "𞸀", true), SC_ARAB);
+        assert!(!needs_bidi_u16(&"🔖".encode_utf16().collect::<Vec<_>>()));
+        assert!(!needs_bidi_u16(&[0xd800]));
+        assert!(!needs_bidi_u16(&[0xdc00]));
+    }
 }

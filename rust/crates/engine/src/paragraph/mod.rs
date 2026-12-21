@@ -30,6 +30,7 @@ mod model;
 mod number;
 mod rich;
 mod ruby;
+mod script;
 mod segments;
 mod shorten;
 pub use ruby::{Reading, ReadingRun, RubyPosition};

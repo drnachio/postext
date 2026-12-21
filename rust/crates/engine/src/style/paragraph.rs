@@ -182,6 +182,12 @@ pub struct ParagraphStyle {
     /// Treat the start of an RTL sequence as Arabic for European
     /// digits. Derived from the publication direction and script.
     pub arabic_numbers: bool,
+    /// Use the surrounding script when shaping a neutral word in a
+    /// face that draws punctuation or numbers differently by script.
+    pub script_context: bool,
+    /// ISO 15924 script considered in the absence of a local letter.
+    /// Unsupported scripts leave a neutral word without a fallback.
+    pub fallback_script: Option<[u8; 4]>,
     /// Place note references on the baseline at normal size.
     pub note_inline: bool,
     /// Writing axes.
@@ -357,6 +363,8 @@ impl ParagraphStyle {
 
     pub(super) fn read(v: &Value, page: &PageStyle, locale: &str, base_rtl: bool) -> Result<Self> {
         let text = TextStyle::read(v, page, locale)?;
+        let locale_tag = crate::language::tag::normalized(locale);
+        let script = crate::language::tag::parts(&locale_tag).script;
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
         let align = Alignment::read(&v["textAlign"]);
         let (break_before, force_separator) = PageBreak::read(&v["breakBefore"]);
@@ -373,11 +381,16 @@ impl ParagraphStyle {
             tabs: super::TabSettings::inherit(None, v, page.dpi),
             decimal: super::tabs::decimal(locale),
             note_inline: false,
-            arabic_numbers: base_rtl
-                && matches!(
-                    crate::language::tag::parts(&crate::language::tag::normalized(locale)).script,
-                    "arab" | "aran"
-                ),
+            arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
+            script_context: v["scriptContext"] != false,
+            fallback_script: match script {
+                "arab" | "aran" => Some(*b"Arab"),
+                "latn" => Some(*b"Latn"),
+                "grek" => Some(*b"Grek"),
+                "cyrl" => Some(*b"Cyrl"),
+                "hebr" => Some(*b"Hebr"),
+                _ => None,
+            },
             rtl: match v["direction"].as_str() {
                 Some("rtl") => true,
                 Some("ltr") => false,

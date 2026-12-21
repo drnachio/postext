@@ -10867,3 +10867,55 @@ creation. First use includes document opening and composition.
 |---|---|---|---|
 | Setup | 115.581/120.656/123.191 | 91.200/95.663/103.997 | .51975/.59554/.65296 |
 | First build | 33.636/34.729/35.168 | 26.180/27.032/27.495 | .90129/.96537/1.12275 |
+
+### Punctuation context with the native face probe (#2557)
+
+Repeat the preceding experiment adding `--check-scripts --require`.
+The [warm](results/composed/arabic/contexts-after.json) and
+[first-use](results/composed/arabic/contexts-cold-after.json)
+samples include the change of glyphs and positions. Times in
+ms p50/p95/p99.
+
+| Operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Setup | 116.350/120.854/124.769 | 91.594/94.802/96.322 | .50717/.56792/.58533 |
+| First build | 33.928/35.161/39.228 | 26.219/26.991/29.741 | .96687/1.03733/1.04417 |
+| Naskh, warm build | .24400/.75533/1.18358 | .22700/.73517/1.19262 | open .00921/.00962/.01146, compose .33371/.34279/.34692 |
+| Naskh, edit | — | — | .02108/.02150/.02196 |
+| Naskh, 42 hits | .07746/.17425/.21788 | .07867/.16075/.17829 | .09567/.09942/.10304 |
+| Naskh, context off | .19283/.22546/.32850 | .19375/.24183/.27079 | compose .28525/.29450/.29667 |
+| Plex, warm build | .18025/.21400/.28796 | .17025/.22254/.34337 | compose .33208/.34350/.34550 |
+| Garamond, warm build | .09621/.13092/.28479 | .09446/.15217/.22688 | compose .28983/.29492/.29854 |
+
+At p50 the native Naskh composition requests 970,122 bytes in
+9,056 requests. A retained edit requests 65,346 bytes in 113
+requests. The one-paragraph host builds remain faster at p50.
+The fresh native session also has to test the cascade. An edit
+on the same worker can reuse that result. The distributed 1.x
+kernel grew from 1,364,110 to 1,365,593 bytes and from 564,771
+to 565,676 bytes deflated. The package graph gains one direct
+edge to the same locked Unicode script tables.
+
+### Searching from each neutral word before #2558
+
+Run the release `arabic_lines` probe above with the verified Naskh
+face as the first argument and `--punctuation` as the second.
+Use empty `PATH`. It composes 128, 512 and 2,048 copies of
+`4.0` with `CC` at the front or end of the paragraph, at 642 px
+measure. The controls disable context or use `Book` in place of
+the number. Only the two enabled numeric cases must report one
+`Latn` hint per number. The retained `Composer` repeats each
+paragraph after five warmups. All lines and positioned glyphs
+must be equal on every pass. [101 observations per case](results/composed/arabic/neutral-before.ndjson),
+in ms p50/p95/p99 on the same M4.
+
+| Words | Latin prefix | Latin suffix | Context off | Ordinary words |
+|---|---|---|---|---|
+| 128 | .10000/.11263/.11558 | .10562/.11258/.11596 | .04562/.04879/.05087 | .05183/.05517/.05675 |
+| 512 | .85754/.96025/.97654 | 1.12033/1.25250/1.30217 | .18171/.18708/.18942 | .20717/.21475/.21863 |
+| 2,048 | 10.54792/11.49617/11.91892 | 14.93721/16.23167/16.71912 | .72188/.73513/.73721 | .83175/.84337/.84637 |
+
+Each numeric variant with 2,048 words produces 129 lines and
+requests 2,567,342 bytes in 5,535 requests. The extra cost is
+the repeated scan to a distant letter. These times measure a
+complete paragraph, including shaping and breaking.

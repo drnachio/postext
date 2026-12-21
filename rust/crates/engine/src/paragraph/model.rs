@@ -59,6 +59,10 @@ pub struct GlyphRun {
     pub color: Color,
     /// Unicode bidirectional embedding level.
     pub level: u8,
+    /// ISO 15924 tag supplied by the surrounding text for a neutral
+    /// run. Ordinary letters carry their own script. The positioned
+    /// glyphs already include the effect of this hint.
+    pub script_context: Option<[u8; 4]>,
     /// Rotation in clockwise quarter turns about each glyph origin.
     pub rotation: u8,
     /// Local outline scale used for compressed punctuation and upright digits.

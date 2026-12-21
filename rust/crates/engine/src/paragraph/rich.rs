@@ -24,7 +24,7 @@ pub(super) fn set(
     let (preset, count, length) = p.kashida.unwrap_or_default();
     let mut options = RichParams {
         fonts: &ctx.faces.specs,
-        face_reads_script_mask: 0,
+        face_reads_script_mask: super::script::mask(worker, ctx),
         widths: &widths.sizes,
         indents: &widths.indents,
         uniform_from: Some((widths.sizes.len() - 1) as u32),
@@ -38,10 +38,10 @@ pub(super) fn set(
         ragged,
         base_rtl: p.rtl,
         arabic_numbers: p.arabic_numbers,
-        script_context_enabled: true,
+        script_context_enabled: p.script_context,
         has_measure_lang: !p.text.shaping_language().is_empty(),
         own_pieces: !p.text.shaping_language().is_empty(),
-        fallback_script: 0,
+        fallback_script: super::script::fallback(ctx),
         slash_breaks: input.slash_breaks,
         kashida_enabled: p.kashida.is_some() && !ragged,
         kashida_preset: preset,
@@ -193,6 +193,7 @@ pub(super) fn set(
             let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
+            piece.context_script = super::script::tag(seg.script_context);
             if loose && line.letter_spacing != 0. && !seg.is_space && input.example(at).is_none() {
                 use postext_measure::rich::tokenize::{joining_script_in, simple_grapheme_count};
                 let origin = if seg.text_in_out { measured.text } else { &input.units };

@@ -22,6 +22,7 @@ pub(super) struct Cascade {
 
 #[derive(Default)]
 pub(crate) struct Cache {
+    pub(super) scripts: super::script::Probes,
     families: Option<Families>,
     compact: bool,
     resolved: BTreeMap<Request, Arc<Cascade>>,

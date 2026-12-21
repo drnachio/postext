@@ -1245,6 +1245,23 @@ request for `diagnostics()` after the source length changes can allocate
 and resolve the whole list. Subsequent requests borrow the same slice.
 Retained snapshots keep their own positions.
 
+## Read script-dependent punctuation
+
+A period in a Latin license such as `CC BY 4.0` can have a different
+outline and advance from the same character in an Arabic word. For
+a neutral run, `GlyphRun::script_context` exposes the optional
+four-byte ISO 15924 tag used in shaping. Draw the positioned glyphs
+directly. The UTF-16 glyph source interval and the line text contain
+only the original characters and any separately identified generated
+ink. No measurement markers are present.
+
+`ParagraphStyle::fallback_script` comes from the publication locale.
+`bodyText.scriptContext: false` disables the punctuation probe. The
+number direction rule remains independent. A retained composer caches
+the probe per ordered set of faces, size, features and language.
+After registering a face, compose again to use the new cascade. A
+previous snapshot keeps its original glyphs.
+
 ## Interact with a page
 
 ```rust

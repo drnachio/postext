@@ -111,6 +111,8 @@ def cold(wasm, native, cache, program, path, candidate, contexts):
             actual = json.loads(observed)
             check(actual["key"] == key and not difference(baseline["observed"], actual["observed"]),
                   f"{name} changed its first paragraph at sample {n}")
+            if name == "rust" and "scripts" in rust:
+                check(actual["scripts"] == rust["scripts"], "cold native script context")
             if name != "rust":
                 if contexts:
                     check(actual["scripts"] == row["scripts"], "cold script context")

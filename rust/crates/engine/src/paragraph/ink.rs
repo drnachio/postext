@@ -257,7 +257,7 @@ impl Ink {
                 total += advance(g, piece.direction(ctx.style.writing.vertical())) * scale;
             }
         }
-        if ctx.style.text.tracking != 0.0 && !joining_script_in(raw) {
+        if ctx.style.text.tracking != 0.0 && piece.context_script != super::script::ARABIC && !joining_script_in(raw) {
             total += text.graphemes(true).filter(|s| !s.chars().all(super::direction::control)).count() as f64
                 * ctx.style.text.tracking;
         }
@@ -454,7 +454,10 @@ impl Ink {
                 let shift =
                     p.shift + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
                 let direction = p.direction(vertical);
-                let tracking = if p.combined || joining_script_in(&ctx.input.units[p.units.clone()]) {
+                let tracking = if p.combined
+                    || p.context_script == super::script::ARABIC
+                    || joining_script_in(&ctx.input.units[p.units.clone()])
+                {
                     0.0
                 } else {
                     style.text.tracking + spec.tracking + p.extra_tracking
@@ -583,6 +586,7 @@ impl Ink {
                     size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,
+                    script_context: (part.script == 0 && p.context_script != 0).then(|| p.context_script.to_be_bytes()),
                     rotation: p.rotation,
                     combined: p.combined,
                     scale: Point::new(horizontal, 1.0),

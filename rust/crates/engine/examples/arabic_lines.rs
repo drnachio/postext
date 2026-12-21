@@ -2,6 +2,8 @@
 //! editor queries. Read the output of migration/composed/arabic-lines.mjs.
 #[path = "support/editions.rs"]
 mod editions;
+#[path = "support/punctuation.rs"]
+mod punctuation;
 pub mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -95,6 +97,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     )?;
     fonts.set_fallback(FontFallback::Declared);
     let engine = Engine::with_fonts(fonts);
+    if std::env::args().any(|a| a == "--punctuation") {
+        punctuation::series(&engine, std::env::args().any(|a| a == "--smoke"))?;
+        return Ok(());
+    }
     let measure = std::env::args().any(|a| a == "--measure");
     let setup = start.elapsed().as_secs_f64() * 1000.;
     let cold = std::env::args().any(|a| a == "--cold");
@@ -119,6 +125,17 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 })
                 .collect::<Vec<_>>();
             out["observed"]["levels"] = json!(levels);
+            let mut scripts = Vec::new();
+            for (_, line) in view.pages().flat_map(|p| p.lines()) {
+                for run in line.line.runs.iter() {
+                    if line.line.run_text(run).unwrap().trim().is_empty() {
+                        continue;
+                    }
+                    let hint = run.script_context.as_ref().map(|s| std::str::from_utf8(s).unwrap());
+                    scripts.extend(std::iter::repeat_n(hint, run.glyphs.len()));
+                }
+            }
+            out["scripts"] = json!(scripts);
         }
         if row["divisions"] == true {
             out["observed"]["breaks"] = json!(

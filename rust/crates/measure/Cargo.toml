@@ -13,3 +13,4 @@ postext-kashida = { path = "../kashida" }
 postext-linebreak = { path = "../linebreak" }
 postext-shaping = { path = "../shaping" }
 postext-wordseg = { path = "../wordseg" }
+unicode-script = "0.5.9"

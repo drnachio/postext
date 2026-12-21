@@ -103,6 +103,7 @@ pub(super) fn units(
     }
     super::number::group_words(&mut result, ctx);
     for u in &mut result {
+        super::script::assign(worker, ctx, &mut u.piece);
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
     }

@@ -1,6 +1,12 @@
 # postext's Rust engine
 
-A Cargo workspace beside the pnpm one. Most engine crates have zero third-party dependencies (`shaping` uses `rustybuzz` + `ttf-parser`; `wasm`/`native` add `wuff` for WOFF2 decoding and `native` adds `rayon` for chapter & LUT parallelism).
+A Cargo workspace beside the pnpm one. Most of the low-level crates
+have no third-party dependencies. `shaping` uses `rustybuzz` and
+`ttf-parser`. The measurer and native engine share `unicode-script`
+with the shaper. The WASM and Node packages use `wuff` for WOFF2 and
+the Node package uses `rayon` to process chapters and lookup tables in
+parallel. See the [dependency inventory](migration/AUDIT.md) and
+`cargo tree -p postext-engine` for the full book engine.
 
 | Crate | What it is |
 |---|---|

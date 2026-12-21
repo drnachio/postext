@@ -7196,3 +7196,39 @@ At this stage 145/192 projections pass. Record the first difference
 in each field, including levels on a new line, cluster ownership,
 and the Han and supplementary-script cases. Do not infer shaping
 parity from the matching text of all 226 lines.
+
+#### Carrying the selected script to the glyphs (#2557)
+
+Repeat `--contexts` with `--check-scripts --require` on the Python
+command. The published executable returns a script tag or null
+for each non-space glyph. No hint enters through the Rust input.
+[The integration tests](../crates/engine/tests/paragraph/script.rs)
+use the repository's Naskh subset. The Latin and Arabic forms of
+the period there are 91 and 90. Alternating the setting, replacing
+a substitute with the requested family, clearing the cache and
+switching the publication locale must keep the original snapshot
+unchanged. Test rich and general breaking. Supplementary Arabic
+letters must trigger bidi resolution too.
+
+The original 1.x pins are unchanged on both rebuilt hosts.
+Direct Rust now matches 336/336 including all 6,198 script tags
+and levels, 404 lines, 2,988 positions and hits and 1,494
+selections. The 305 paragraph, 128 edge, 296 division and 4,065
+inline controls still pass. Of 2,885 projections in 49 other sets
+only two have changed from a317cc712. With the named faces both
+Arabic editions now agree in every inspected field. The line in
+the atlas measures 465.375 px and the one in the school book
+804.25 px. Another width differs from the earlier Rust build by
+less than 6e-14 px. The substitute-face replay still matches 61/61
+and the named set improves from 43 to 45 of 61. The other 16
+documents remain under test.
+
+Use `--neighbours --check-scripts` without `--require` to inspect
+the 12 remaining failures out of 192. Two are generated Greek
+hyphens. The original host projection assigns the extra glyph to
+the first character of the next line, outside `sourceEnd`. Seven
+cases have equal visible text and geometry but differ in the levels
+of an all-LTR line or a Han line. The legacy segment can omit the
+level there. Three mixed Han and number cases still differ on
+geometry, one on the mapping of a physical hit. Keep these records
+and determine the cause independently.
