@@ -405,6 +405,31 @@ describe('the settings (#622)', () => {
 });
 
 describe('plain text and source ranges (#622)', () => {
+  for (const [prefix, tab] of [['Été', ' :tab '], ['Tea', '\t'], ['🍐', ' :tab '], ['Red\u200b', ' :tab ']] as const) {
+    it('keeps the first tab of a wrapped line in its source ' + JSON.stringify([prefix, tab]), () => {
+      const field = 'All the hills of the valley and the paths through the woods';
+      const md = prefix + tab + field;
+      const cfg = config(stops({ position: pt(95), align: 'end' }));
+      const [a, b, c] = linesOf(md, cfg);
+      expect(b!.text.startsWith('\t')).toBe(true);
+      const at = md.indexOf(tab === '\t' ? tab : ':tab');
+      expect(b!.sourceStart).toBe(at);
+      expect(b!.plainStart).toBe(prefix.length);
+      expect(a!.sourceEnd).toBeLessThanOrEqual(at);
+      expect(md.slice(b!.sourceStart, b!.sourceEnd)).toBe(md.slice(at, md.indexOf(field)) + b!.text.slice(1));
+      expect(md[c!.sourceStart!]).toBe(c!.text[0]);
+      expect(b!.plainEnd).toBe(b!.plainStart! + b!.text.length);
+    });
+  }
+
+  it('keeps the gap between a start-stop overrun and the previous line (#2519)', () => {
+    const md = 'Pear :tab{at=12pt} 15.00';
+    const [a, b] = linesOf(md, config());
+    expect(a!.text).toBe('Pear');
+    expect(b!.text).toBe('\t15.00');
+    expect([a!.plainEnd, b!.plainStart, b!.sourceStart]).toEqual([4, 4, md.indexOf(':tab')]);
+    expect(b!.sourceEnd).toBe(md.length);
+  });
   it('reads a tab as \\t and no leader, every character of a line mapped to the source', () => {
     const md = 'Soup :tab 8.50';
     const doc = buildDocument({ markdown: md }, config(stops({ position: 'end', align: 'end', leader: '.' })));

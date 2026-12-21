@@ -294,7 +294,9 @@ export function stampSourceRanges(
             while (at < plainLen && (plain.charCodeAt(at) === ZERO_WIDTH_SPACE_CODE || plain.charCodeAt(at) === SOFT_HYPHEN_CODE)) at++;
             if (at < plainLen && isSkipSeparatorCode(plain.charCodeAt(at)) && firstUnitOf(lines[li + 1]!) !== plain[at]) at++;
             skipSeparator = at - i;
-          } else if (!isNoBreakSpaceCode(afterCode) || firstUnitOf(lines[li + 1]!) !== plain[i]) {
+          } else if ((afterCode !== 0x09 && !isNoBreakSpaceCode(afterCode)) || firstUnitOf(lines[li + 1]!) !== plain[i]) {
+            // A stop can move to the next line (#2519). Its tab is
+            // still the first character on that line, even at zero width.
             skipSeparator = 1;
           }
         }

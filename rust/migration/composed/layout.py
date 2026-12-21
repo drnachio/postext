@@ -60,6 +60,46 @@ def lines(frame):
     return [line for block in frame["content"] for line in block["lines"]]
 
 
+def verify_wrapped_tabs(target, expected):
+    """Prove #2519 changed only the seven printed tab ranges and six centre hits."""
+    path = target / "expected.ndjson"
+    data = path.read_bytes()
+    source = {r["key"]: r["markdown"] for r in map(json.loads, traces(target / "inputs.ndjson"))}
+    changes = {"start-narrow": (37, 47, None)}
+    for align in ("decimal", "center", "end"):
+        changes[align + "-first-wide"] = (25, 46, 13) if align == "center" else (25, 50, 14)
+        changes[align + "-justify"] = (25, 73, 26)
+    for raw in traces(path):
+        record = json.loads(raw)
+        key = record["key"]
+        if key not in changes:
+            continue
+        a, b, hit = changes.pop(key)
+        frame = record["layout"]["pages"][0]["frames"][0]
+        text, x, y = lines(frame)[1][:3]
+        assert (x, y) == (a, b) and source[key][a:b] == ":tab " + text[1:] and text.startswith("\t")
+        old_end = b + int(hit is not None)
+        start = json.dumps(text)
+        pair = f'[{start},{a},{b},'.encode()
+        assert raw.count(pair) == 1
+        back = raw.replace(pair, f'[{start},{a+5},{old_end},'.encode())
+        if hit is not None:
+            def hits(i, lo, hi):
+                def span(start, end):
+                    return {"kind": "markdown", "start": start, "end": end}
+                values = [["text", f"cp0:body-c0@{i}", span(26+i, 27+i)],
+                          ["line", "cp0:body-c0:l1", span(lo, hi)]]
+                return json.dumps(values, separators=(",", ":"))[1:-1].encode()
+
+            new = hits(hit, a, b)
+            assert back.count(new) == 1
+            back = back.replace(new, hits(hit+1, a+5, old_end))
+        assert data.count(raw) == 1
+        data = data.replace(raw, back)
+    assert not changes and digest(data) == expected, "changes outside the seven wrapped tab intervals in #2519"
+    print("Verified seven corrected lines and six centre hits against the original aligned-field digest.")
+
+
 def verify_corrected_source(target, expected):
     """Prove #2480 changed only the four displaced ranges and their enclosing end."""
     data = (target / "expected.ndjson").read_bytes()
@@ -258,6 +298,7 @@ def main():
     parser.add_argument("--corrected-receivers", action="store_true", help="check the overlap correction in #2514")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
+    parser.add_argument("--corrected-tabs", action="store_true", help="check the seven #2519 source intervals in --aligned")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--named",type=Path,help="independent host trace with the named font manifest")
@@ -320,6 +361,8 @@ def main():
         parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_tabs and not opt.aligned:
+        parser.error("--corrected-tabs needs --aligned")
     if opt.corrected_sinks and not opt.sinks:
         parser.error("--corrected-sinks needs --sinks")
     if opt.corrected_initials and not opt.initials:
@@ -367,6 +410,8 @@ def main():
                 verify_corrected_exclusions(target, expected, opt.corrected_receivers)
             elif opt.corrected_cut and file == "expected.ndjson":
                 verify_corrected_cut(target, expected)
+            elif opt.corrected_tabs and file == "expected.ndjson":
+                verify_wrapped_tabs(target, expected)
             elif opt.corrected_source and file == "expected.ndjson":
                 verify_corrected_source(target, expected)
             else:

@@ -5391,3 +5391,31 @@ digest, including parser and template output. The coverage check
 also requires the original named profile digest after reversing
 the one removed run. All checks are in memory. The original pins
 and unadjusted Rust comparison remain available.
+
+## Retain a printed tab at a soft line boundary (#2519)
+
+When the next line starts with a tab, the tab can be part of the
+printed text. Both 1.x hosts previously consumed it at the line
+break even if an aligned field actually printed it. In the 223 px
+example the second line opened five source units too late and
+extended a unit past the end of the last word. A hit at the frame
+centre selected the adjacent letter.
+
+Five [regression cases](../../packages/postext/src/__tests__/pipeline/text/tabStops.test.ts)
+failed before the change. They include a literal, a directive, an
+invisible break, a supplementary character and a start stop. Run
+`bound.mjs` with `--aligned` and add `--corrected-tabs` to
+`layout.py --aligned` when using the corrected package. For the
+original capture omit that flag. The verifier checks the seven
+corrected line intervals against their actual source text and
+six associated centre hits. Reversing just those changes in
+memory must reproduce the original SHA-256 digest. The unchanged
+128 controls and every line box, tab, leader and other field of
+the seven controls participate in the same digest. Changing a
+range, a hit or an unrelated width breaks verification.
+
+Both hosts pass the 2,659 geometry, measurement, text and layout
+tests. The 61 complete documents in each of the three font
+registrations produce byte-identical projections before and after
+this correction. The 31 greedy cases still pass the independent
+#2480 check.
