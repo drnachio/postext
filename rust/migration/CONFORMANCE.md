@@ -6828,7 +6828,8 @@ edit's starting point used to leave the shorter legend at 178.5.
 
 Of 1,132 captures across 18 suites, only the two registrations of the
 Arabic atlas change relative to f6e54014d. The alias set matches
-225/225 frame rectangles but two lines are 12.5 px too wide
+225/225 page content areas and 846/846 frame rectangles but two
+lines are 12.5 px too wide
 (60/61 documents). The named set matches 43/61 documents. In its
 atlas three line widths, one hyphen flag and one frame height still
 differ (#2553). Retain the vertical-lr difference in the exclusion
@@ -6882,3 +6883,23 @@ cases only the click differs. The reference has 25,921 non-space
 glyphs, 8,306 word edges and 4,153 selections. Switching only the
 limit from 0.6 to 1 em on the substitute changes the two reduced
 lines from 450 and 480.75 to 462.5 and 493.25 px.
+
+After resolving the default, script and effective face (#2553), the
+release probe matches all 826 lines, all 25,921 glyph IDs, source
+owners and origins, all 8,306 stops and all 4,153 highlights. Only
+the point query remains different for 63 clicks in 60 paragraphs
+(#2554). The substitute deliberately exercises the missing-glyph
+path. The script tests include explicit Latin on Arabic, Punjabi
+in Pakistan and Kashmiri in Nastaliq script. Invalid modes now
+follow the document default as in 1.x. Use `none` to disable
+elongation. The previous native-only spellings `false`, `never` and
+`off` are not valid values in the publication format.
+
+The separate **61/61** alias layout comparison now matches all 225
+page content areas and the geometry and projected lines of all 846
+frames. The named run still has 43/61 fully matching and 338 field
+differences. On the named atlas two widths, one hyphen flag and one
+frame height differ. All other 1,130 projections in the 18-suite
+replay are byte-identical to 9ecc5e5ff. The direction replay matches
+33/33 and all 46 selected Arabic or Hebrew words. None of these
+results establishes equivalence of final PDF outlines or extraction.

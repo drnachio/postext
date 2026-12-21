@@ -309,43 +309,30 @@ struct Breaks {
     justify_tracking: f64,
 }
 impl Breaks {
-    fn resolve(v: &Value, align: Alignment, size: f64, dpi: f64, enabled: bool) -> Self {
+    fn resolve(v: &Value, align: Alignment, text: &TextStyle, dpi: f64, enabled: bool, locale: &str) -> Self {
+        let size = text.size;
         let hyp = &v["hyphenation"];
         let ragged = align != Alignment::Justify;
         let hyphenate = enabled && (!ragged || hyp["ragged"] == true);
-        let kashida = if v["kashida"] == false || v["kashida"] == "never" || v["kashida"] == "off" || ragged {
-            None
-        } else {
-            let preset = match v["kashidaPatterns"].as_str() {
-                Some("simple") => 1,
-                Some("nastaliq") => 2,
-                _ => 0,
-            };
-            Some((
-                preset,
-                number(&v["kashidaPerWord"], 1.0).clamp(0.0, 64.0) as u32,
-                number(&v["kashidaMaxLength"], 1.0) * size,
-            ))
-        };
         Self {
             optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
             hyphenate,
             zone: (ragged && hyphenate).then(|| dim(&hyp["zone"], dpi, size, 0.).max(0.)),
-            kashida,
+            kashida: super::kashida::resolve(v, locale, text, align),
             justify_tracking: number(&v["maxJustifyTracking"], 0.) * size / 1000.,
         }
     }
 }
 
 impl ParagraphStyle {
-    pub(super) fn local_breaks(&mut self, body: &Value, local: &Value) {
+    pub(super) fn local_breaks(&mut self, body: &Value, local: &Value, locale: &str) {
         let override_hyp = &local["hyphenation"];
         let enabled = override_hyp
             .as_bool()
             .or_else(|| override_hyp["enabled"].as_bool())
             .or_else(|| local["bodyText"]["hyphenation"]["enabled"].as_bool())
             .unwrap_or(body["hyphenation"]["enabled"] != false);
-        let b = Breaks::resolve(body, self.align, self.text.size, self.dpi, enabled);
+        let b = Breaks::resolve(body, self.align, &self.text, self.dpi, enabled, locale);
         self.optimal = b.optimal;
         self.hyphenate = b.hyphenate;
         self.zone = b.zone;
@@ -373,7 +360,7 @@ impl ParagraphStyle {
         let indent = px(&v["firstLineIndent"]);
         let hanging = v["hangingIndent"] == true;
         let hyp = &v["hyphenation"];
-        let breaks = Breaks::resolve(v, align, text.size, page.dpi, hyp["enabled"] != false);
+        let breaks = Breaks::resolve(v, align, &text, page.dpi, hyp["enabled"] != false, locale);
         let rule = |key: &str, penalty: &str| match hyp[key].as_str() {
             Some("avoid") => number(&hyp[penalty], 30000.0),
             Some("never" | "forbid") => 1.0e12,
@@ -486,6 +473,9 @@ impl ParagraphStyle {
         if v["fontSize"].is_object() || v["fontSize"].is_number() {
             let size = positive(&v["fontSize"], dpi, t.size)?;
             t.leading *= size / t.size;
+            if let Some((_, _, limit)) = p.kashida.as_mut() {
+                *limit *= size / t.size;
+            }
             t.size = size;
         }
         if v["lineHeight"].is_object() || v["lineHeight"].is_number() {
@@ -531,7 +521,7 @@ impl ParagraphStyle {
         Ok(p)
     }
 
-    pub(super) fn heading(&self, n: u64, full: &Value, page: &PageStyle, config: &Value) -> Result<Self> {
+    pub(super) fn heading(&self, n: u64, full: &Value, page: &PageStyle, config: &Value, locale: &str) -> Result<Self> {
         let base = &full["headings"];
         let level =
             |v: &Value| array(&v["levels"]).iter().find(|item| item["level"] == n).cloned().unwrap_or(Value::Null);
@@ -560,6 +550,7 @@ impl ParagraphStyle {
         p.orphans = 1;
         p.widows = 1;
         p.heading_breaks(&full["bodyText"]);
+        p.kashida = super::kashida::resolve(&full["bodyText"], locale, &p.text, p.align);
         p.runt.0 = 0.0;
         p.text.italic_color = p.text.color;
         p.text.bold_color = p.text.color;
@@ -587,7 +578,7 @@ impl super::Styles {
         if v["textAlign"].is_null() && p.align != Alignment::Justify || v["textAlign"] == "start" {
             p.align = Alignment::Start;
         }
-        p.local_breaks(base, v);
+        p.local_breaks(base, v, &self.locale);
         p.text.bold_color = Color::read(&v["boldColor"], p.text.color);
         p.text.italic_color = Color::read(&v["italicColor"], p.text.color);
         p.box_spacing(&v["paragraphSpacing"], &base["paragraphSpacing"]);

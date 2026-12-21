@@ -3,6 +3,7 @@ mod callouts;
 mod caption;
 mod grid;
 mod inline_code;
+mod kashida;
 pub use inline_code::InlineCodeStyle;
 pub use tabs::TabLength as TextLength;
 pub(crate) mod listing;
@@ -377,7 +378,7 @@ impl Styles {
         }
         let mut headings = Vec::with_capacity(6);
         for n in 1..=6 {
-            headings.push(Arc::new(main.heading(n, &full, &page, config)?));
+            headings.push(Arc::new(main.heading(n, &full, &page, config, locale)?));
         }
         let mut named_headings = BTreeMap::new();
         for v in array(&full["headingStyles"]) {
@@ -412,7 +413,7 @@ impl Styles {
                 if style["bodyText"].is_object() {
                     p = p.overlay(&style["bodyText"], &page)?
                 }
-                p.local_breaks(body, style);
+                p.local_breaks(body, style, locale);
                 let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
                 p.inset = px("indent");
                 p.end_inset = Some(px("endIndent"));

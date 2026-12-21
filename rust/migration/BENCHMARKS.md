@@ -10675,3 +10675,14 @@ The native median full composition is slower than either warm host
 in both rows. The warm query comparison changes direction with the
 face. Do not extrapolate cold setup ratios to steady state or infer
 correctness from speed.
+
+[After the style correction](results/composed/arabic/policy-warm.json)
+the same named first paragraph composes in .24538/.36550/.41067
+ms, edits in .01400/.01904/.02454 and answers all 26 hits in
+.04271/.04354/.05504. Plex first composes in .30788/.48383/.88925.
+The substitute first now has a correct width but a .38746 ms
+median and a 1.70583 ms p99. All three sequential compose medians
+are higher. The warm replay verifies every measured edit against
+fresh composition and every measured click against the untimed
+answer, including known wrong clicks. Keep this timing separate
+from the following correction to physical queries.

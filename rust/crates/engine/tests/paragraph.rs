@@ -617,3 +617,6 @@ mod orientation;
 
 #[path = "paragraph/ruby.rs"]
 mod ruby;
+
+#[path = "paragraph/arabic.rs"]
+mod arabic;
