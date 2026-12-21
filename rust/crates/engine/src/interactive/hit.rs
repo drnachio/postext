@@ -36,6 +36,16 @@ pub struct Hit {
     pub source: SourceRange,
 }
 
+// A sum of advances can put the center of the returned stroke a
+// few floating-point steps outside the exact inset used for layout.
+fn near_edge(r: Rect, p: Point) -> bool {
+    let inside = |at: f64, lo: f64, hi: f64| {
+        let tol = 8. * f64::EPSILON * lo.abs().max(hi.abs()).max(1.);
+        at >= lo - tol && at <= hi + tol
+    };
+    inside(p.x, r.x, r.right()) && inside(p.y, r.y, r.bottom())
+}
+
 fn finite(p: Point) -> bool {
     p.x.is_finite() && p.y.is_finite()
 }
@@ -276,12 +286,14 @@ impl Snapshot {
                 {
                     // A real neighbouring column takes precedence over a
                     // hanging gap or the final tracked edge outside the box.
+                    let roundoff = near_edge(f.bounds, local);
                     if margin.is_none()
                         && let Some(line) = f.lines.iter().position(|l| {
                             l.role.is_text()
-                                && (l.line.hanging_advance > 0.
-                                    || (l.line.alignment > 0. && l.line.letter_spacing + l.line.tracking > 0.))
-                                && l.advance_bounds().expand(1e-8).contains(local)
+                                && ((roundoff && near_edge(l.advance_bounds(), local))
+                                    || (l.line.hanging_advance > 0.
+                                        || (l.line.alignment > 0. && l.line.letter_spacing + l.line.tracking > 0.))
+                                        && l.advance_bounds().expand(1e-8).contains(local))
                         })
                     {
                         margin = Some((LineId { location, line }, point));
@@ -310,7 +322,9 @@ impl Snapshot {
         }
         let (id, point) = best.or(margin)?;
         let row = Row::new(self, id)?;
-        row.clicked(self, row.nearest(row.axis(point)?)?)
+        let axis = row.axis(point)?;
+        let edge = if inside { row.pointed(axis) } else { row.nearest(axis) }?;
+        row.clicked(self, edge)
     }
 
     /// Test the topmost object or line at a point in physical page pixels.
@@ -363,7 +377,7 @@ impl Snapshot {
                 let Some(row) = Row::new(self, LineId { location, line }) else {
                     return Some(hit(Target::Auxiliary(placed.role), bounds));
                 };
-                let edge = row.nearest(row.axis(point)?)?;
+                let edge = row.pointed(row.axis(point)?)?;
                 let caret = row.clicked(self, edge)?;
                 return Some(Hit { block: row.owner, source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
             }

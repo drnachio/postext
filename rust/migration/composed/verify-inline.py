@@ -18,6 +18,7 @@ CASES = (
     ("joints", ["--joints"], ["--segments"], ["--corrected-spaces", "--corrected-hanging", "--fixed-cells"]),
     ("hanging", ["--hanging"], [], ["--corrected-hanging"]),
     ("trimmed", ["--trimmed"], [], []),
+    ("suffix", ["--trimmed", "--suffix"], [], ["--corrected-suffix"]),
     ("terminal", ["--terminal"], ["--trimmed"], ["--corrected-terminal"]),
     ("edges", ["--hanging", "--edges"], [], ["--corrected-edges", "--corrected-terminal"]),
     ("divisions", ["--hanging", "--divisions"], [], ["--corrected-cuts"]),

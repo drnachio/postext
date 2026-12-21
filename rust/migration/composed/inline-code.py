@@ -21,6 +21,7 @@ def check(value, error):
 
 
 TERMINAL = "33a1673d4587c9fe14f78cdb913b7cceb0ee37d1d914dd694a1608cc11262c72"
+SUFFIX = "36defdc9668a931d4af6f54263be32e67a070904d6483d30367a3b8b3e95131d"
 TRIMMED = "9c333c3738f45ec7db18f5fe8ccad5944957baf0f68e7569a1340b00eb8e201f"
 DIRECTIONS = "caeb7b423b84f63b50b76ed4f0230f74c4303721d48dbf51d1133c5feb519694"
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
@@ -80,6 +81,32 @@ def prior_space_ranges(lines):
     return b"".join(result)
 
 
+def prior_suffix(lines):
+    """Check all sixteen shared starts and reconstruct the unmodified host bytes."""
+    expected = {
+        f"{sample}-{kind}-rtl-{loc}": offset
+        for sample, offset in (("strong", 12), ("link", 31), ("code", 10), ("double", 18))
+        for kind in ("em", "nbsp")
+        for loc in ("end", "next")
+    }
+    result = []
+    for line in lines:
+        row = json.loads(line)
+        key = row["key"]
+        if key in expected:
+            offset = expected.pop(key)
+            hits = row["observed"]["hits"]
+            check(hits[1] == [offset, offset, 0], key)
+            new = json.dumps(hits, separators=(",", ":")).encode()
+            hits[1][1] = 0
+            old = json.dumps(hits, separators=(",", ":")).encode()
+            check(line.count(new) == 1, key)
+            line = line.replace(new, old)
+        result.append(line)
+    check(not expected, expected)
+    return b"".join(result)
+
+
 def prior_math(lines, placement):
     """Only the previously unloaded formula may change in a ready host."""
     rows = {json.loads(line)["key"]: line for line in lines}
@@ -116,6 +143,9 @@ def records(path, args, verify=False):
             lines = body.splitlines(keepends=True)
         if args.terminal:
             check(hashlib.sha256(body).hexdigest() == TERMINAL, path)
+        elif args.suffix:
+            original = prior_suffix(lines) if args.corrected_suffix else body
+            check(hashlib.sha256(original).hexdigest() == SUFFIX, path)
         elif args.trimmed:
             check(hashlib.sha256(body).hexdigest() == TRIMMED, path)
         elif args.directions:
@@ -146,7 +176,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -178,7 +208,13 @@ def main():
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
+    parser.add_argument("--suffix", action="store_true", help="probe both sides of visible suffix spaces")
+    parser.add_argument("--corrected-suffix", action="store_true", help="prove the sixteen shared starts against the original pin")
     args = parser.parse_args()
+    if args.suffix and not args.trimmed:
+        parser.error("--suffix requires --trimmed")
+    if args.corrected_suffix and not args.suffix:
+        parser.error("--corrected-suffix requires --suffix")
     if args.math_ready and any((args.terminal, args.trimmed, args.directions, args.hanging, args.joints, args.numbers, args.forced)):
         parser.error("--math-ready only applies to the two inline code modes")
     if args.corrected_labels and not args.directions:
@@ -244,6 +280,8 @@ def main():
         expected = Counter(words=n, ranges=n, stops=1260, hits=1260, highlights=840)
     if args.trimmed:
         expected = Counter(words=720, ranges=720, stops=1440, hits=1440, highlights=960)
+    if args.suffix:
+        expected = Counter(stops=240, hits=240)
     if args.divisions:
         expected = Counter(words=1992, ranges=1992, boxes=1992, paint=2968, spacing=1992,
                            stops=1440, hits=1440, highlights=720)

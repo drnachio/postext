@@ -214,3 +214,29 @@ describe('coincident caret edges on a mirrored page (#2555)', () => {
     });
   }
 });
+
+describe('the visible space after closing Markdown (#2554)', () => {
+  for (const word of ['red', '**red**', '[red](https://example.org)', '`red`']) {
+    it('distinguishes the start of the line from the close of ' + word, () => {
+      for (const gap of ['\u2003', '\u00a0']) {
+        const before = 'echo ' + word;
+        const markdown = before + gap;
+        const doc = buildDocument({ markdown }, {
+          locale: 'en', direction: 'rtl',
+          page: { width: pt(310), height: pt(310), dpi: 72,
+            margins: { top: pt(20), right: pt(20), bottom: pt(20), left: pt(20) } },
+          layout: { layoutType: 'single' },
+          bodyText: { fontSize: pt(10), lineHeight: pt(16), firstLineIndent: pt(0), textAlign: 'left' },
+        }, createMeasurementCache());
+        const start = caretRect(doc, 0, { affinity: 'downstream' })!;
+        const space = caretRect(doc, before.length, { affinity: 'downstream' })!;
+        const y = (space.from.y + space.to.y) / 2;
+        const click = (dx: number) => caretAt(doc, space.pageIndex, space.from.x + dx, y)?.offset;
+        expect(start.from.x).toBeCloseTo(space.from.x);
+        expect(click(-0.00001)).toBe(before.length);
+        expect(click(0.00001)).toBe(0);
+        expect(click(0)).toBe(word === 'red' ? 0 : before.length);
+      }
+    });
+  }
+});

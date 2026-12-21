@@ -66,3 +66,19 @@ export function terminal(add, body, pt) {
     }
   }
 }
+
+// The final visible gap can share the leading caret of an opposite-
+// direction word. Keep the two affinities and probe both sides.
+export function suffix(p,doc,source){
+  const first=source.split('\n')[0],at=first.length-1;
+  const stops=[],hits=[];
+  for(const affinity of ['upstream','downstream']){
+    const c=p.caretRect(doc,at,{affinity});
+    const {x:a,y:b}=c.from,{x:d,y:e}=c.to;
+    const x=(a+d)/2,y=(b+e)/2;
+    const vertical=Math.abs(d-a)>Math.abs(e-b);
+    stops.push([c.pageIndex,x,y]);
+    hits.push([-1e-5,0,1e-5].map(t=>p.caretAt(doc,c.pageIndex,x+(vertical?0:t),y+(vertical?t:0))?.offset??null));
+  }
+  return {stops,hits};
+}

@@ -172,33 +172,85 @@ impl Row<'_> {
     }
 
     pub fn nearest(self, axis: f64) -> Option<Edge> {
+        self.pick(axis, false)
+    }
+
+    pub fn pointed(self, axis: f64) -> Option<Edge> {
+        self.pick(axis, true)
+    }
+
+    fn pick(self, axis: f64, pointer: bool) -> Option<Edge> {
         // Padding belongs to the label. An adjacent space can be nearer
         // in page coordinates but point outside the Markdown delimiters.
         let line = &self.line.line;
-        if let Some(label) = line.code_boxes().iter().find(|c| axis > c.start && axis < c.start + c.frame.width) {
-            let cluster = cells(line);
-            let edges = cluster
+        let cluster = cells(line);
+        let edges = |cell: &Cell| [(cell.first(), cell.text.start), (cell.last(), cell.text.end)];
+        if let Some(label) = line.code_boxes().iter().find(|c| {
+            let end = c.start + c.frame.width;
+            let at_close = pointer && !line.rtl && (axis - end).abs() <= self.roundoff();
+            axis > c.start && (axis < end || at_close)
+        }) {
+            let local = cluster
                 .iter()
                 .filter(|c| c.text.start < label.text.end && label.text.start < c.text.end)
-                .flat_map(Cell::edges);
-            if let Some(edge) = self.nearest_in(axis, edges) {
+                .flat_map(edges);
+            if let Some(edge) = self.closest(axis, local, pointer) {
                 return Some(edge);
             }
         }
-        self.nearest_in(axis, self.edges())
+        if cluster.is_empty() {
+            return self.nearest_in(axis, self.edges());
+        }
+        self.closest(axis, cluster.iter().flat_map(edges), pointer)
     }
 
     pub fn nearest_in(self, axis: f64, edges: impl IntoIterator<Item = Edge>) -> Option<Edge> {
-        edges.into_iter().min_by(|a, b| {
-            (a.at - axis)
-                .abs()
-                .total_cmp(&(b.at - axis).abs())
-                .then_with(|| (a.rtl != self.line.line.rtl).cmp(&(b.rtl != self.line.line.rtl)))
-                .then_with(|| {
-                    let hidden = |e: &Edge| self.line.line.invisible.iter().any(|r| r.start == e.unit);
-                    hidden(b).cmp(&hidden(a))
-                })
-                .then_with(|| (a.side != Affinity::Downstream).cmp(&(b.side != Affinity::Downstream)))
-        })
+        self.closest(axis, edges.into_iter().map(|edge| (edge, 0)), false)
+    }
+
+    fn roundoff(self) -> f64 {
+        8. * f64::EPSILON * self.line.line.advance.abs().max(self.line.line.measure.abs()).max(1.)
+    }
+
+    // At a shared start, retain the cursor after closing markup when
+    // the final visible space follows a jump in the source map.
+    fn final_gap(self, at: usize, edge: &Edge) -> bool {
+        let l = &self.line.line;
+        let s = &l.text[at..];
+        at != 0
+            && s.chars().next().is_some_and(|c| c.is_whitespace() && c.len_utf8() == s.len())
+            && !l.glyphs.iter().any(|g| g.source_end as usize == edge.unit)
+    }
+
+    fn closest(self, axis: f64, edges: impl IntoIterator<Item = (Edge, usize)>, pointer: bool) -> Option<Edge> {
+        let tolerance = self.roundoff();
+        edges
+            .into_iter()
+            .min_by(|(a, from), (b, to)| {
+                // At a shared bidi boundary, both edges remain possible. A
+                // pointer inside a run belongs to it. Right on the seam the
+                // logical first segment owns the hit, even on a mirrored page.
+                if pointer && from != to && (a.at - b.at).abs() <= tolerance {
+                    let delta = axis - a.at;
+                    if delta.abs() <= tolerance {
+                        if a.side == Affinity::Downstream && b.side == Affinity::Downstream {
+                            return self.final_gap(*to, b).cmp(&self.final_gap(*from, a)).then_with(|| from.cmp(to));
+                        }
+                        return from.cmp(to);
+                    }
+                    let faces_pointer = |e: &Edge| ((e.side == Affinity::Downstream) != e.rtl) == (delta > 0.);
+                    return faces_pointer(b).cmp(&faces_pointer(a));
+                }
+                (a.at - axis)
+                    .abs()
+                    .total_cmp(&(b.at - axis).abs())
+                    .then_with(|| (a.rtl != self.line.line.rtl).cmp(&(b.rtl != self.line.line.rtl)))
+                    .then_with(|| {
+                        let hidden = |e: &Edge| self.line.line.invisible.iter().any(|r| r.start == e.unit);
+                        hidden(b).cmp(&hidden(a))
+                    })
+                    .then_with(|| (a.side != Affinity::Downstream).cmp(&(b.side != Affinity::Downstream)))
+            })
+            .map(|(edge, _)| edge)
     }
 }

@@ -320,7 +320,7 @@ function numberLines(doc){
   return {words,ranges,ink,numbers,fields,warnings};
 }
 function project(doc,source){
-  if(trimmed)return trimmed.project(p,doc,source);
+  if(trimmed)return process.argv.includes('--suffix')?trimmed.suffix(p,doc,source):trimmed.project(p,doc,source);
   if(directions)return directions.project(p,doc,source);
   if(hanging){
     const value=forcedLines(doc);
@@ -362,6 +362,7 @@ function project(doc,source){
 const mathReady=process.argv.includes('--math-ready');
 if(mathReady)await p.initMathEngine();
 for(const row of rows){
+  if(process.argv.includes('--suffix')&&!/-(em|nbsp)-/.test(row.key))continue;
   if(!mathReady&&row.key==='math-loaded')await p.initMathEngine();
   const build=()=>p.buildDocument({markdown:row.markdown,...(row.resources?{resources:row.resources}:{})},row.config);
   const observed=project(build(),row.markdown),times=[];

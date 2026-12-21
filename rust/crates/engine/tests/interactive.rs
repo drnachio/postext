@@ -432,3 +432,6 @@ fn revising_a_hidden_suffix_keeps_old_insertion_points_and_matches_a_fresh_book(
     }
     assert_eq!(endpoint(&doc, end).center(), original.center());
 }
+
+#[path = "interactive/boundaries.rs"]
+mod boundaries;

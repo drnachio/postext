@@ -6455,11 +6455,12 @@ native difference fails the job.
 | Word joints | 369 | Registered fallback, measured intervals and reviewed source and spacing changes |
 | Hanging spaces | 176 | Registered fallback and reviewed optical edges |
 | Paragraph ends | 480 | Printed, closing and authored positions, hit and selection |
+| Visible suffixes | 120 | Both affinities and both sides of the caret after closing Markdown |
 | Final stretch | 420 | Ragged, justified, authored breaks, short pages and last-line costs |
 | Detached spaces | 1,008 | Reviewed hits, detached cells, paragraph endings and warning counts |
 | Divided words | 480 | Fallback cells, discretionary breaks and independently measured remainders |
 
-The 3,945 comparisons include some of the same inputs measured
+The 4,065 comparisons include some of the same inputs measured
 through different projections. Keep the broader registered-font
 and cold-start comparisons and the PDF
 raster proofs separate. A match here cannot establish the absence
@@ -6946,3 +6947,32 @@ answers with both neighbours. Undo only those entries in memory to
 verify the complete original byte digest. Independent negative
 checks reject an old answer, a changed side, changed glyph, changed
 origin, an additional hit change and a missing record.
+
+#### Querying the same boundaries from native Rust (#2554)
+
+With the current hosts, direct Rust matches the original 305
+paragraphs and all 128 edge cases. Keep the two batches distinct.
+The first contains 826 line boxes, 25,921 placed non-space glyphs,
+8,306 carets and 4,153 word selections. The second includes the
+1,056 exact and 2,112 adjacent hits above. For each computed
+caret compare `Snapshot::caret_at` with the text target obtained
+from `Snapshot::hit_test`. Compare the paint rectangles obtained
+from `Highlight::regions` with 1.x. In the native tests also check
+the underlying source pieces, separate selections and real gaps.
+A parenthesized word in RTL still has three directions.
+
+The [inline checker](composed/verify-inline.py) includes a separate
+120-case sweep. Use `--trimmed --suffix` on the two 1.x hosts and
+on `inline_code`. Pass the same flags plus `--corrected-suffix
+--require` to [the comparison](composed/inline-code.py). It checks
+an em space and a non-breaking space, ten prefixes, three writing
+directions, a final paragraph and a following paragraph. For each
+of 240 carets, check the exact hit and the hits 0.00001 px on both
+sides along the inline axis. Both 1.x builds before the suffix
+correction reproduce the digest in decision 178. The 16 changed
+hits are downstream at the exact RTL seam after strong text,
+a link, inline code or the second styled word. All other bytes
+must match the original after reversal. Removing or duplicating a
+row, reverting one answer, editing any of the three hits, moving a
+caret or changing unrelated metadata all fail this check on both
+host files. Keep the original 480 paragraph-end controls.

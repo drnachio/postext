@@ -13,7 +13,7 @@ use crate::{
 pub use hit::{Hit, Target};
 pub use motion::{Motion, Navigation, WordStop};
 pub use resource::{ResourceCaret, ResourceHighlight, ResourceRange};
-pub use selection::{Highlight, Selection};
+pub use selection::{Highlight, HighlightRegion, Selection};
 
 // Keep only the newly added rectangles visible on this half of a spread.
 // Preserve the order and logical addresses without a scratch allocation.

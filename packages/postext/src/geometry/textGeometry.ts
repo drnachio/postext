@@ -338,6 +338,17 @@ export function sourceHitAt(
       if (d < best) { best = d; hit = p; }
       if (d <= roundoff) break;
     }
+    // In a bidi paragraph, a final visible gap after closing Markdown
+    // can start on the same stroke as a much earlier word. The closing
+    // edge stays editable even when it follows a hidden link target.
+    const last = placed[placed.length - 1]!;
+    if (last !== hit && hitBlock.sourceMap && last.plainLen === 1 &&
+        /^\s$/u.test(last.seg.text) && Math.abs(clampedX - (hit.reversed ? hit.x + hit.width : hit.x)) <= roundoff &&
+        Math.abs(clampedX - (last.reversed ? last.x + last.width : last.x)) <= roundoff) {
+      const first = hitLine.plainStart + last.plainStart - (hitBlock.plainPrefixLen ?? 0);
+      const current = hitBlock.sourceMap[first], previous = hitBlock.sourceMap[first - 1];
+      if (current !== undefined && previous !== undefined && current > previous + 1) hit = last;
+    }
     // Two scripts set one over the other share their place along the
     // line: the one the point is over (#1816).
     hit = stackedAt(placed, hit, clampedX, yPage);

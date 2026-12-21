@@ -10686,3 +10686,38 @@ are higher. The warm replay verifies every measured edit against
 fresh composition and every measured click against the untimed
 answer, including known wrong clicks. Keep this timing separate
 from the following correction to physical queries.
+
+### Bidirectional editing after #2554
+
+Repeat the preceding experiment with `--require`. Here all 305
+documents pass the full differential before using their timings.
+[Warm samples](results/composed/arabic/after-warm.json) are ms
+p50/p95/p99 on the same M4. For this test `compose` includes VDT
+creation. Query time includes the collection of 26 offsets.
+
+| Warm operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Named first, build | .15992/.18854/.65150 | .15596/.18717/.66850 | open .00779/.00788/.00796, compose .22925/.23592/.23904 |
+| Named first, edit | — | — | .01275/.01325/.01342 |
+| Named first, 26 hits | .06292/.07775/.08229 | .06492/.07775/.08633 | .03700/.03737/.03975 |
+| Plex first, build | .06737/.09729/.25258 | .06679/.09133/.15996 | open .00775/.00788/.00800, compose .27850/.28487/.28687 |
+| Plex first, 26 hits | .01438/.01796/.02054 | .01396/.01525/.01938 | .03404/.03446/.03879 |
+
+Selecting directly among the two edges of each cell avoids a
+second vector per click. For the named batch this reduces median
+allocation requests from 79 to 53 and bytes requested from 167,632
+to 113,872. For Plex the counts go from 79 to 53 and the bytes
+from 146,272 to 97,312. The native time for the named batch drops
+from .04271 to .03700 ms. For Plex the 1.x hosts are still faster.
+Warm full composition costs more in native Rust on both examples.
+This measures one RTL paragraph, without viewer or input latency.
+
+[Cold calls](results/composed/arabic/after-cold.json) alternate
+invocation order for 101 fresh processes per host. Use the same
+setup boundaries as above. The bindings include the cost of
+preparing a host with a different set of supporting styles.
+
+| Named first | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Setup | 115.76171/119.48738/123.31092 | 91.12254/94.38704/96.74471 | .50483/.56429/.58008 |
+| Open and compose | 34.11563/35.00775/40.72592 | 25.93088/26.74879/27.24129 | .83292/.88896/.94646 |

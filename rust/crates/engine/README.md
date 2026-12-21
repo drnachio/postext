@@ -1248,13 +1248,14 @@ Retained snapshots keep their own positions.
 ## Interact with a page
 
 ```rust
-use postext_engine::{Motion, Point, Result, Selection, Snapshot};
+use postext_engine::{Highlight, Motion, Point, Result, Selection, Snapshot};
 
 fn select_next(book: &Snapshot, page: usize, p: Point) -> Result<()> {
     if let Some(first) = book.caret_at(page, p) {
         let next = book.move_caret(first, Motion::Next)?.caret;
         let range = Selection::new(first.position(), next.position());
-        for region in book.visible_highlights(&[range], page..page + 1)? {
+        let pieces = book.visible_highlights(&[range], page..page + 1)?;
+        for region in Highlight::regions(&pieces) {
             println!("{:?}", region.bounds);
         }
     }
@@ -1268,6 +1269,17 @@ Use `nearest_caret` for drag operations that continue through a margin.
 `move_caret` accepts its previous result to retain the desired position on
 short intermediate lines. `highlights` and `visible_highlights` accept
 multiple directional selections across columns, pages or chapters.
+For selection paint, `Highlight::regions` joins touching bands on
+the same line and page. The iterator borrows the result slice and
+allocates no additional list. Use `region.pieces` for the individual
+directions, source intervals and annotation owners. A single visible
+area can cover several logical runs.
+
+Clicking exactly on the common edge of two direction runs selects
+the first segment in logical order. A click inside either run stays
+on its side. A caret returned by the engine can lie a few floating
+point steps outside the exact inset. An actual hit in an adjoining
+block always takes precedence over that edge correction.
 
 ## Paint a viewport
 

@@ -38,8 +38,8 @@ pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontFallback, FontId, FontLibrary, FontMetrics};
 pub use geometry::{Point, Rect, Transform};
 pub use interactive::{
-    Affinity, Caret, Highlight, Hit, LineId, Motion, Navigation, ResourceCaret, ResourceHighlight, ResourceRange,
-    Selection, Target, WordStop,
+    Affinity, Caret, Highlight, HighlightRegion, Hit, LineId, Motion, Navigation, ResourceCaret, ResourceHighlight,
+    ResourceRange, Selection, Target, WordStop,
 };
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};

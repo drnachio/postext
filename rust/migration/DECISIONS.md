@@ -4402,3 +4402,25 @@ fragment and line if the bands coincide and there is no intervening
 ink gap. Do not assign a single direction or logical source to that
 union. Make this projection available to native callers without
 copying or walking the document again.
+
+### Visible spaces after a closing delimiter (#2543, #2554)
+
+An RTL paragraph ending in a left-to-right word followed by a
+visible space has another kind of tie. The downstream point after
+the closing Markdown and the beginning of a preceding run can
+be physically identical. Preserve the editable edge after the
+delimiter when the final space is the only character beginning
+there after a jump in the source map. The gap side still addresses
+the space, the other side the run. Without a closing source gap the
+logical-first rule applies. A padded code label owns its closing
+edge including its padding. In horizontal LTR or vertical text the
+adjacent gap starts just beyond that edge. Keep upstream and
+downstream source queries distinct.
+
+The 120 `--trimmed --suffix` controls from 831c0f127's two host
+builds have digest
+`36defdc9668a931d4af6f54263be32e67a070904d6483d30367a3b8b3e95131d`.
+The previous `--trimmed` test probes only upstream. Do not edit
+its reference. The downstream native test for `echo **red**`
+followed by an em space or an NBSP requires offset 12. Both 1.x
+hosts returned 0 for this point before the correction.

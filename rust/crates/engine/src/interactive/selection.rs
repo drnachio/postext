@@ -52,6 +52,55 @@ pub struct Highlight {
     pub rtl: bool,
 }
 
+/// One continuous area of selection paint on a single page. Its
+/// pieces retain their separate source ranges and writing directions.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HighlightRegion<'a> {
+    /// Ordinal of the supplied selection or annotation.
+    pub selection: usize,
+    /// Physical page on which to draw this area.
+    pub page: usize,
+    /// Union of adjoining bands in page coordinates.
+    pub bounds: Rect,
+    /// Nonempty slice in the original visual order.
+    pub pieces: &'a [Highlight],
+}
+
+impl Highlight {
+    /// Group adjoining text bands for painting without allocating
+    /// another list or querying the document again. Pass the results of
+    /// [Snapshot::highlights] or [Snapshot::visible_highlights] in order.
+    /// Direction changes may join. Different selections, lines, objects,
+    /// pages, unequal bands and gaps stay separate.
+    pub fn regions(items: &[Self]) -> impl Iterator<Item = HighlightRegion<'_>> {
+        items
+            .chunk_by(|a, b| {
+                if a.selection != b.selection
+                    || a.page != b.page
+                    || a.location != b.location
+                    || a.block != b.block
+                    || a.line.is_none()
+                    || a.line != b.line
+                {
+                    return false;
+                }
+                let (a, b) = (a.bounds, b.bounds);
+                let near = |x: f64, y: f64| (x - y).abs() <= 1e-8;
+                (near(a.y, b.y) && near(a.height, b.height) && (near(a.right(), b.x) || near(b.right(), a.x)))
+                    || (near(a.x, b.x) && near(a.width, b.width) && (near(a.bottom(), b.y) || near(b.bottom(), a.y)))
+            })
+            .map(|pieces| {
+                let (first, rest) = pieces.split_first().expect("chunk_by yields nonempty chunks");
+                HighlightRegion {
+                    page: first.page,
+                    selection: first.selection,
+                    bounds: rest.iter().fold(first.bounds, |r, part| r.union(part.bounds)),
+                    pieces,
+                }
+            })
+    }
+}
+
 struct Span {
     start: Position,
     end: Position,

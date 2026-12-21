@@ -44,3 +44,22 @@ pub fn project(doc: &Snapshot, source: &str) -> Value {
     }
     json!({"words":words,"ranges":ranges,"stops":stops,"hits":hits,"highlights":highlights})
 }
+
+pub fn suffix(doc: &Snapshot, source: &str) -> Value {
+    let first = source.lines().next().unwrap();
+    let at = Position::new(0, first.char_indices().next_back().unwrap().0);
+    let mut stops = vec![];
+    let mut hits = vec![];
+    for side in [Affinity::Upstream, Affinity::Downstream] {
+        let c = doc.caret(at, side).unwrap();
+        let p = c.center();
+        let page = c.line.location.page;
+        let vertical = doc.line(c.line).unwrap().line.writing.vertical();
+        stops.push(json!([page, p.x, p.y]));
+        hits.push([-1e-5, 0., 1e-5].map(|by| {
+            let delta = if vertical { postext_engine::Point::new(0., by) } else { postext_engine::Point::new(by, 0.) };
+            doc.caret_at(page, p + delta).map(|h| h.offset.utf16)
+        }));
+    }
+    json!({"stops":stops,"hits":hits})
+}

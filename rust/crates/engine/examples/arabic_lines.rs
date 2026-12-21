@@ -52,16 +52,21 @@ fn project(doc: &Snapshot, source: &str) -> Result<Value> {
         for (at, affinity) in [(start, Affinity::Downstream), (end, Affinity::Upstream)] {
             let caret = doc.caret(at, affinity);
             stops.push(caret.map(|p| [p.center().x, p.center().y]));
-            hits.push(
-                caret
-                    .and_then(|p| doc.caret_at(p.line.location.page, p.center()))
-                    .map(|hit| doc.offset(hit.position()).unwrap().utf16),
-            );
+            let hit = caret.and_then(|c| {
+                let page = c.line.location.page;
+                let physical = doc.hit_test(page, c.center()).and_then(|hit| match hit.target {
+                    postext_engine::Target::Text(t) => Some(t),
+                    _ => None,
+                });
+                let answer = doc.caret_at(page, c.center());
+                assert_eq!(answer, physical, "{at:?} {source}");
+                answer
+            });
+            hits.push(hit.map(|h| h.offset.utf16));
         }
         let boxes = doc.highlights(&[Selection::new(start, end)])?;
         highlights.push(
-            boxes
-                .iter()
+            postext_engine::Highlight::regions(&boxes)
                 .map(|h| {
                     let b = h.bounds;
                     [b.x, b.y, b.width, b.height]
