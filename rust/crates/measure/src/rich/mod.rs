@@ -135,7 +135,7 @@ pub fn justified_space_ratios(
 }
 
 /// Internal segment working record during line reconstruction, BiDi, and kashida.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct SegWork {
     pub is_space: bool,
     pub bold: bool,
@@ -153,7 +153,7 @@ pub struct SegWork {
 }
 
 /// Internal line working record.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct LineWork {
     pub seg_start: usize,
     pub seg_count: usize,
@@ -178,6 +178,7 @@ struct ItemMeta {
     sub_start: u32,
     sub_end: u32,
     bare: bool,
+    closed_dash: bool,
     has_post_shift: bool,
 }
 
@@ -964,6 +965,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: 0,
                     bare: true,
+                    closed_dash: false,
                     has_post_shift: false,
                 });
             }
@@ -985,6 +987,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: t.len,
                     bare: false,
+                    closed_dash: false,
                     has_post_shift: false,
                 });
                 continue;
@@ -1015,19 +1018,30 @@ impl RichParagraphMeasurer {
                         sub_start: prev_ci,
                         sub_end: ci,
                         bare: false,
+                        closed_dash: false,
                         has_post_shift: false,
                     });
 
                     let pen_w = if bp.bare { 0.0 } else { t.hyphen_width };
                     let pen_chars = if bp.bare { 0.0 } else { 1.0 };
-                    let pen_flags = KP_FLAG_FLAGGED | if bp.bare { 0 } else { KP_FLAG_ZONED };
+                    // A supplied break after a closed dash is free. It
+                    // divides the word in the VDT but does not count
+                    // towards consecutive syllable penalties in the DP.
+                    let closed_dash = bp.bare && matches!(word[..ci as usize].last(), Some(0x2013 | 0x2014));
+                    let pen_flags = if closed_dash {
+                        0
+                    } else if bp.bare {
+                        KP_FLAG_FLAGGED
+                    } else {
+                        KP_FLAG_FLAGGED | KP_FLAG_ZONED
+                    };
                     let post_w = if bp.has_rest_shift { bp.rest_shift } else { 0.0 };
                     self.kp_items.push(
                         ItemKind::Penalty,
                         pen_w,
                         0.0,
                         0.0,
-                        HYPHEN_PENALTY,
+                        if closed_dash { 0. } else { HYPHEN_PENALTY },
                         pen_flags,
                         pen_chars,
                         post_w,
@@ -1038,6 +1052,7 @@ impl RichParagraphMeasurer {
                         sub_start: 0,
                         sub_end: 0,
                         bare: bp.bare,
+                        closed_dash,
                         has_post_shift: bp.has_rest_shift,
                     });
 
@@ -1059,6 +1074,7 @@ impl RichParagraphMeasurer {
                     sub_start: prev_ci,
                     sub_end: t.len,
                     bare: false,
+                    closed_dash: false,
                     has_post_shift: false,
                 });
             } else {
@@ -1078,6 +1094,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: t.len,
                     bare: false,
+                    closed_dash: false,
                     has_post_shift: false,
                 });
             }
@@ -1085,9 +1102,23 @@ impl RichParagraphMeasurer {
 
         // Closing glue + forced break penalty.
         self.kp_items.push(ItemKind::Glue, 0.0, MAX_STRETCH, 0.0, 0.0, 0, 0.0, 0.0, 0.0);
-        self.kp_meta.push(ItemMeta { token_idx: -1, sub_start: 0, sub_end: 0, bare: false, has_post_shift: false });
+        self.kp_meta.push(ItemMeta {
+            token_idx: -1,
+            sub_start: 0,
+            sub_end: 0,
+            bare: false,
+            closed_dash: false,
+            has_post_shift: false,
+        });
         self.kp_items.push(ItemKind::Penalty, 0.0, 0.0, 0.0, -KP_INFINITY, 0, 0.0, 0.0, 0.0);
-        self.kp_meta.push(ItemMeta { token_idx: -1, sub_start: 0, sub_end: 0, bare: false, has_post_shift: false });
+        self.kp_meta.push(ItemMeta {
+            token_idx: -1,
+            sub_start: 0,
+            sub_end: 0,
+            bare: false,
+            closed_dash: false,
+            has_post_shift: false,
+        });
 
         true
     }
@@ -1137,7 +1168,8 @@ impl RichParagraphMeasurer {
             let break_kind = self.kp_items.kind[break_at];
             let break_flags = self.kp_items.flags[break_at];
             let break_meta = self.kp_meta[break_at];
-            let hyphenated = break_kind == ItemKind::Penalty && (break_flags & KP_FLAG_FLAGGED) != 0;
+            let hyphenated =
+                break_kind == ItemKind::Penalty && ((break_flags & KP_FLAG_FLAGGED) != 0 || break_meta.closed_dash);
 
             // `ownPieces` rest-piece measurement when the previous line broke inside a word (#770).
             self.rest_boxes.clear();
@@ -1316,7 +1348,7 @@ impl RichParagraphMeasurer {
                 indent: line_indent,
                 content_width,
                 hyphenated,
-                hard_hyphen: hyphenated && break_meta.bare,
+                hard_hyphen: hyphenated && break_meta.bare && !break_meta.closed_dash,
                 is_last_line,
                 space_ratio,
                 limit_ratio,
@@ -1912,6 +1944,49 @@ mod tests {
         // Last line must be flagged is_last_line
         let last_flags = rp.out_lines_u32[(n_lines as usize - 1) * 6 + 4];
         assert_ne!(last_flags & LINE_FLAG_IS_LAST, 0);
+    }
+
+    #[test]
+    fn justification_of_a_broken_line_is_transactional_and_reuses_the_paragraph_worker() {
+        use kashida::{LineOptions, LinePiece};
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(
+            &mut reg,
+            "packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf",
+            25.,
+        )];
+        let mut words = WordMeasureCache::new();
+        let mut worker = RichParagraphMeasurer::new();
+        let text = "تنبع الأنهار".encode_utf16().collect::<Vec<_>>();
+        let mut advance = |a, b| words.measure(&mut reg, &fonts[0], &text[a..b], true, false).unwrap().advance;
+        let (a, space, b) = (advance(0, 4), advance(4, 5), advance(5, text.len()));
+        let mut justify = |slot, end, extra: f64| {
+            let pieces = [
+                LinePiece { units: 0..4, font: 0, width: a, space: false, hyphen: false },
+                LinePiece { units: 4..5, font: 0, width: space, space: true, hyphen: false },
+                LinePiece { units: 5..end, font: slot, width: b, space: false, hyphen: false },
+            ];
+            let options = LineOptions {
+                fonts: &fonts,
+                has_language: true,
+                measure: a + space + b + extra,
+                space,
+                preset: 0,
+                per_word: 1,
+                max_length: 15.,
+            };
+            worker
+                .justify_line(&mut reg, &mut words, &text, pieces, options)
+                .map(|r| r.pieces().map(|(width, positions)| (width, positions.to_vec())).collect::<Vec<_>>())
+        };
+        let good = justify(0, text.len(), 14.).unwrap();
+        assert_eq!(good.len(), 3);
+        assert!(good.iter().any(|r| !r.1.is_empty()));
+        assert!(justify(0, text.len() + 1, 14.).is_none());
+        assert!(justify(1, text.len(), 14.).is_none());
+        assert!(justify(0, text.len(), f64::INFINITY).is_none());
+        assert_eq!(justify(0, text.len(), 0.).unwrap(), [(a, vec![]), (space, vec![]), (b, vec![])]);
+        assert_eq!(justify(0, text.len(), 14.).unwrap(), good);
     }
 
     #[test]

@@ -7001,3 +7001,34 @@ per field, including on optimal lines. In the complete Naskh case
 lines. Rust gives 434.875, 452.550 and 474.850. With elongation off
 both give the latter widths, but Rust still misses the flag for
 the break after `أ–` on the fourth line.
+
+The native line adapter now uses the same bounded point cache,
+scratch buffers, word measurer and placement function as the full
+paragraph. Only the successful offsets and advances transfer to
+each reconstructed word. Repeating an earlier job after a bad
+range, invalid slot or nonfinite request gives the original answer.
+Letter-to-letter greedy divisions stay available with
+`breakAfterDashes: false`. The optimal breaker can use the enabled
+closed-dash opportunity with zero cost. A range such as `١–٢`
+stays together, including runs where a digit needs two UTF-16
+units. The flags distinguish hard hyphens from closed dashes.
+
+The number of complete matches goes from 176 to 212 with shared
+elongation, 283 with first-fit joints and **296/296** with the
+optimal cost. Four standalone Plex regressions failed before their
+respective fixes. The 305 original and 128 additional Arabic controls
+continue to match. The 4,065 inline comparisons retain their pins.
+
+Of 1,132 captures across 18 suites, 17 suites are byte-identical.
+In the named trace the relief page now agrees on all three advances
+and the division flag. Three Spanish magazine line widths also
+change by at most 1.14e-13 px, below the existing numeric tolerance,
+with unchanged text, position and break decisions. Keep both
+appearances of each line in the captured pages and frames. The
+number of first differences in the named projections falls from
+338 to 336 across 18 documents. The Arabic atlas still differs in
+an automatic key height (#2556) and one colophon width (#2557).
+A separate comparison of 31 older suites against the pre-change
+release has identical native captures on 1,753 controls, including
+the original 61 object records. This last test checks stability
+even on older suites with outstanding differences against 1.x.

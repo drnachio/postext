@@ -10743,3 +10743,30 @@ hits against the untimed result even for failing controls.
 
 The original direct setting omits work on the justified lines.
 Use this trace to quantify its cost, never as a correctness target.
+
+### Closed dashes with the shared justification routine (#2553)
+
+Repeat the preceding run with `--require`. [All 101 samples per
+operation](results/composed/arabic/divisions-after.json) use the
+same text, output checks, hardware and measurement boundaries.
+Times are ms p50/p95/p99.
+
+| Operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Naskh, build | .30392/1.19183/1.31504 | .30437/1.04375/1.47233 | open .00838/.00983/.01042, compose .45983/.48067/.48425 |
+| Naskh, edit | — | — | .07358/.07504/.07654 |
+| Naskh, 86 hits | .13971/.17450/.21350 | .14092/.24700/.37325 | .14763/.15142/.15325 |
+| Naskh, build without elongation | .23167/.29592/.79942 | .22638/.26225/.57192 | compose .37900/.38583/.39433 |
+| Plex, build | .24288/.41346/.84829 | .22300/.28821/.34617 | compose .44679/.46346/.47096 |
+| Plex, edit | — | — | .07075/.07629/.07858 |
+
+Full native Naskh composition increases from .37383 to .45983 ms
+at the median. Median allocation requests go from 9,523 to 9,774
+and bytes from 1,075,166 to 1,189,123. The corresponding retained
+edit increases from 513 to 596 requests and from 154,976 to
+157,208 bytes. With elongation disabled these counts stay at 9,524
+and 1,075,160 for composition, 513 and 154,976 for the edit. The
+higher cost with elongation includes choosing, measuring and
+shaping the inserted characters that were missing before. Both
+warm reference builds remain faster at the median. The experiment
+covers one paragraph on one page.

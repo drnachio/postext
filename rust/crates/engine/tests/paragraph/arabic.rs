@@ -69,3 +69,79 @@ fn whole_insertions_extend_the_ink_but_not_the_source() -> Result<()> {
     }
     Ok(())
 }
+
+// Columns and opening indent of the Arabic relief sheet, in CSS px.
+const RIVERS: &str = "تنبع الأنهار من الجبال وتنحدر إلى البحر. يجري نهر سيلا نحو الغرب ويصبّ عند كالفيرا، وينحدر نهر دونا القصير السريع نحو الجنوب، أمّا نهر ميريل، وهو أطولها، فيعبر بحيرة أورمو ويصبّ في خليج سورا. ويدلّ الخط أ–ب على المقطع المرسوم في اللوحة ٣.";
+const JOINT: &str = "فيعبر بحيرة أورمو ويصبّ في خليج سورا. ويدلّ الخط أ–ب على المقطع المرسوم في اللوحة ٣.";
+const COLUMN: f64 = 502.14566929133866;
+
+fn plex() -> Result<Composer> {
+    let mut fonts = FontLibrary::new();
+    fonts.register(
+        "Atlas",
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf")
+            .as_slice(),
+    )?;
+    Ok(Composer::new(fonts))
+}
+
+#[test]
+fn the_dash_on_line_four_keeps_the_elongation_on_line_one() -> Result<()> {
+    let mut composer = plex()?;
+    for (mode, first, second) in [("auto", 464.525, 488.), ("none", 435.1, 454.55), ("auto", 464.525, 488.)] {
+        let s = settings("ar", json!({"kashida":mode,"firstLineIndent":{"value":25,"unit":"px"}}))?;
+        let p = composer.plain(RIVERS, &s.body, COLUMN)?;
+        assert_eq!(p.lines.len(), 5);
+        for (l, width) in p.lines.iter().zip([first, second, 491.15, 487.45, 338.425]) {
+            assert!((l.natural - width).abs() < 1e-8, "{mode}: {} vs {width}", l.natural);
+            assert!(!l.text.contains('ـ'));
+            assert!(l.glyphs.iter().all(|g| g.source().end <= l.source.end));
+        }
+        let inserted = p.lines[0].glyphs.iter().filter(|g| g.source().is_empty()).count();
+        assert_eq!(inserted > 0, mode == "auto");
+        assert!(p.lines.last().unwrap().glyphs.iter().all(|g| !g.source().is_empty()));
+    }
+    Ok(())
+}
+
+#[test]
+fn a_closed_dash_and_an_authored_hyphen_keep_distinct_flags() -> Result<()> {
+    let mut composer = plex()?;
+    let s = settings("ar", json!({}))?;
+    for (word, hard) in [("أ–ب", false), ("أ-ب", true)] {
+        let source = JOINT.replace("أ–ب", word);
+        let p = composer.plain(&source, &s.body, 497.)?;
+        let first = &p.lines[0];
+        let head = source.split_once("ب على").unwrap().0;
+        assert_eq!(&*first.text, head);
+        assert_eq!(first.source, 0..head.encode_utf16().count());
+        assert_eq!((first.hyphenated, first.hard_hyphen), (true, hard));
+        assert_eq!((p.lines[1].hyphenated, p.lines[1].hard_hyphen), (false, false));
+    }
+    Ok(())
+}
+
+#[test]
+fn a_range_of_arabic_digits_stays_together() -> Result<()> {
+    let mut composer = plex()?;
+    let s = settings("ar", json!({}))?;
+    let p = composer.plain(&JOINT.replace("أ–ب", "١–٢"), &s.body, 497.)?;
+    assert!(p.lines[0].text.ends_with("الخط"));
+    assert!(p.lines[1].text.starts_with("١–٢"));
+    assert!(!p.lines[0].hyphenated);
+    Ok(())
+}
+
+#[test]
+fn the_optimal_break_at_a_dash_does_not_pay_a_syllable_penalty() -> Result<()> {
+    let mut composer = plex()?;
+    let s = settings("ar", json!({"optimalLineBreaking":true}))?;
+    for (width, word, suffix) in [(COLUMN, "أ–ب", "الخط أ–"), (255., "ب–ت", "الخط ب–")] {
+        let p = composer.plain(&JOINT.replace("أ–ب", word), &s.body, width)?;
+        let line = p.lines.iter().find(|line| line.text.contains("الخط")).unwrap();
+        assert!(line.text.ends_with(suffix), "{}", line.text);
+        assert!(line.hyphenated && !line.hard_hyphen);
+        assert!(p.lines.iter().all(|l| !l.text.ends_with('-')));
+    }
+    Ok(())
+}

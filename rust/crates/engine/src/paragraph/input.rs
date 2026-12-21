@@ -84,6 +84,7 @@ impl Input {
 
         // A local projection for soft hyphens, slash joints and inline
         // substitutions. No spelling in the editable source is changed.
+        let mut before_previous = None;
         let mut previous = None;
         let mut remaining = raw;
         while !remaining.is_empty() {
@@ -137,9 +138,7 @@ impl Input {
                             && next.is_some_and(char::is_alphabetic)
                             || style.dashes
                                 && matches!(c, '—' | '–')
-                                && !(c == '–'
-                                    && previous.is_some_and(super::number::digit)
-                                    && next.is_some_and(super::number::digit))
+                                && super::dash::allowed(c, before_previous, previous, next)
                             || self.slash_breaks
                                 && c == '/'
                                 && previous.is_some_and(char::is_alphanumeric)
@@ -147,6 +146,7 @@ impl Input {
                     {
                         self.add_break(true)
                     }
+                    before_previous = previous;
                     previous = Some(c);
                 }
                 if present {

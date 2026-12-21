@@ -170,7 +170,14 @@ pub(super) fn set(
         let mut removed = 0.;
         let segments = &measured.segments[line.seg_start..line.seg_start + line.seg_count];
         for (j, seg) in segments.iter().enumerate() {
-            let hyphen = seg.text_in_out && j + 1 == segments.len() && line.hyphenated && !line.hard_hyphen;
+            // A word ending at a closed dash can have a replacement
+            // string for kashida without a generated hyphen.
+            let hyphen = seg.text_in_out
+                && j + 1 == segments.len()
+                && line.hyphenated
+                && !line.hard_hyphen
+                && seg.text_len != 0
+                && measured.text.get(seg.text_start as usize + (seg.text_len - 1) as usize) == Some(&u16::from(b'-'));
             let k = seg.kashida_start as usize;
             let additions = &measured.kashida[k..k + seg.kashida_count as usize];
             if !seg.text_in_out {

@@ -11,6 +11,7 @@ use unicode_segmentation::UnicodeSegmentation;
 /// The Unicode and tab solvers share segmentation and hyphenation
 /// scratch across lines and paragraphs owned by this composer.
 pub(super) struct Segmentation<'a> {
+    pub rich: &'a mut postext_measure::RichParagraphMeasurer,
     pub lang: &'a mut Languages,
     pub direction: &'a mut super::direction::Cache,
 }
@@ -54,6 +55,7 @@ pub(super) fn units(
         } else if input.character_space(b) || (input.hang_spaces && input.units.get(b) == Some(&0x3000)) {
             None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
+            && !super::dash::protected(&input.units, b)
             && (space || !input.inside_address(b))
             && (input.units[b - 1] != u16::from(b'/') || input.slash_breaks)
         {
@@ -267,6 +269,45 @@ pub(super) fn emergency(
     Ok(Some((first, rest)))
 }
 
+// The fast rich solver declines some overflows before a closed
+// dash, a mixed-style word or a grapheme. Keep its justification
+// policy even on earlier lines now reconstructed by this breaker.
+fn justify(
+    worker: &mut Typesetter,
+    rich: &mut postext_measure::RichParagraphMeasurer,
+    ctx: &Context<'_>,
+    pieces: &mut [Piece],
+    measure: f64,
+) {
+    use postext_measure::rich::kashida::{LineOptions, LinePiece};
+    let Some((preset, per_word, max_length)) = ctx.style.kashida else { return };
+    let options = LineOptions {
+        fonts: &ctx.faces.specs,
+        has_language: !ctx.style.text.shaping_language().is_empty(),
+        measure,
+        space: ctx.faces.space,
+        preset,
+        per_word,
+        max_length,
+    };
+    let input = pieces.iter().map(|p| LinePiece {
+        units: p.units.clone(),
+        font: p.slot,
+        width: p.width,
+        space: p.space,
+        hyphen: p.hyphen,
+    });
+    if let Some(changes) = rich.justify_line(&mut worker.registry, &mut worker.words, &ctx.input.units, input, options)
+    {
+        for (piece, (width, additions)) in pieces.iter_mut().zip(changes.pieces()) {
+            if !additions.is_empty() {
+                piece.kashida.extend_from_slice(additions);
+                piece.width = width;
+            }
+        }
+    }
+}
+
 pub(super) fn set(
     worker: &mut Typesetter,
     mut segmentation: Segmentation<'_>,
@@ -437,6 +478,10 @@ pub(super) fn set(
         }
         super::ideographic::join(ctx, &mut pieces);
         ink.split_hyphen(worker, ctx, &mut pieces)?;
+        let is_last = start == tokens.len();
+        if !is_last && ctx.style.align == Alignment::Justify && ctx.style.kashida.is_some() {
+            justify(worker, segmentation.rich, ctx, &mut pieces, width);
+        }
         let mut natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
         // The fit can borrow the last gap, but only on the line where
         // it was needed. Never stretch an ordinary internal gap here.
@@ -447,13 +492,18 @@ pub(super) fn set(
         }
         let width = width + hanging_advance;
         let spaces = pieces.iter().filter(|p| p.space).count();
-        let is_last = start == tokens.len();
         let ratio = if !is_last && ctx.style.align == Alignment::Justify && spaces != 0 {
             let ink_width = pieces.iter().filter(|p| !p.space).map(|p| p.width).sum::<f64>();
             Some((width - ink_width) / spaces as f64 / ctx.faces.space)
         } else {
             None
         };
+        let joint =
+            if !plain && !hyphen && !is_last && pieces.last().unwrap().units.end == tokens[start].piece.units.start {
+                super::dash::division(ctx.input, tokens[start].piece.units.start)
+            } else {
+                None
+            };
         let spec = LineSpec {
             pieces: &pieces,
             width,
@@ -461,8 +511,8 @@ pub(super) fn set(
             natural,
             ratio,
             tracking: 0.0,
-            hyphenated: hyphen,
-            hard: false,
+            hyphenated: hyphen || joint.is_some(),
+            hard: joint == Some(true),
             last: is_last,
         };
         let mut output = ink.line(worker, ctx, spec)?;

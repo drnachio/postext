@@ -11,6 +11,7 @@ mod swatch;
 mod vertical;
 pub use chip::{Chip, InlineBoxKind};
 mod cjk;
+mod dash;
 mod direction;
 mod equation;
 pub use equation::{Equation, EquationGlyph};
@@ -410,7 +411,11 @@ impl Composer {
                     let set = if fields { tabs::set } else { general::set };
                     let emergency = set(
                         &mut self.worker,
-                        general::Segmentation { lang: &mut self.languages, direction: &mut self.direction },
+                        general::Segmentation {
+                            rich: &mut self.rich,
+                            lang: &mut self.languages,
+                            direction: &mut self.direction,
+                        },
                         &mut self.ink,
                         &ctx,
                         &widths,

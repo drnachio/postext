@@ -2,6 +2,9 @@
 //!
 //! Matches `packages/postext/src/measure/rtl/kashida.ts` bit-for-bit.
 
+mod broken;
+pub use broken::{JustifiedLine, LineOptions, LinePiece};
+
 use postext_kashida::{JT_T, KashidaPoint, WorkBuf as KashidaWorkBuf, find_kashida_points, joining_type_of};
 use postext_shaping::ShaperRegistry;
 

@@ -1,0 +1,114 @@
+//! Closed dashes and the letter-to-letter divisions retained by the
+//! formatted first-fit breaker. Keep the two sides of a range together.
+use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+
+fn letter(c: char) -> bool {
+    c.general_category_group() == GeneralCategoryGroup::Letter
+}
+
+fn number(c: char) -> bool {
+    c.general_category_group() == GeneralCategoryGroup::Number
+}
+
+fn word(c: char) -> bool {
+    letter(c) || number(c)
+}
+
+fn closes(c: char) -> bool {
+    word(c) || ".,;:!?)]}…".contains(c)
+}
+
+/// A closing quote can precede a dash. Do not isolate an opening
+/// quote or the initial dash of a reply.
+pub(super) fn allowed(mark: char, before: Option<char>, previous: Option<char>, next: Option<char>) -> bool {
+    let (Some(left), Some(right)) = (previous, next) else { return false };
+    if !word(right) || (mark == '–' && number(left) && number(right)) {
+        return false;
+    }
+    match left {
+        '“' | '«' => before.is_some_and(|c| word(c) || ".!?…".contains(c)),
+        '»' if matches!(before, Some('\u{a0}' | '\u{202f}')) => true,
+        '"' | '\'' | '»' | '”' | '’' => before.is_some_and(closes),
+        _ => closes(left),
+    }
+}
+
+fn last(text: &[u16]) -> Option<char> {
+    let n = if matches!(text.last(), Some(0xdc00..=0xdfff)) { 2 } else { 1 };
+    char::decode_utf16(text.get(text.len().checked_sub(n)?..)?.iter().copied()).next()?.ok()
+}
+
+fn sides(text: &[u16], at: usize) -> Option<(char, char)> {
+    let left = last(text.get(..at.checked_sub(1)?)?)?;
+    let right = char::decode_utf16(text.get(at..)?.iter().copied()).next()?.ok()?;
+    Some((left, right))
+}
+
+/// The Unicode line breaker can suggest either side of an em dash
+/// and the right side of an en dash in a range. A closed dash stays
+/// with its prefix and a numeric range stays together.
+pub(super) fn protected(text: &[u16], at: usize) -> bool {
+    (matches!(text.get(at), Some(0x2013 | 0x2014))
+        && sides(text, at + 1).is_some_and(|(a, b)| !a.is_whitespace() && word(b)))
+        || (text[at - 1] == 0x2013 && sides(text, at).is_some_and(|(a, b)| number(a) && number(b)))
+}
+
+/// Some divisions add no glyph. A typed hyphen is the only one
+/// carrying the hard-hyphen flag. A legacy greedy dash between
+/// letters is still legal when the optimal dash option is off.
+pub(super) fn division(input: &super::Input, at: usize) -> Option<bool> {
+    let &mark = input.units.get(at.checked_sub(1)?)?;
+    if !matches!(mark, 0x2d | 0x2013 | 0x2014) || input.inside_address(at) {
+        return None;
+    }
+    let typed = mark == 0x2d;
+    if input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
+        || sides(&input.units, at).is_some_and(|(a, b)| letter(a) && letter(b))
+    {
+        Some(typed)
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closing_quotes_and_opening_quotes_do_not_offer_the_same_break() {
+        for (prefix, yes) in [
+            ("words", true),
+            ("a.", true),
+            ("a.”", true),
+            ("a»", true),
+            ("« non\u{a0}»", true),
+            ("„Nein!“", true),
+            ("n,", true),
+            (" «", false),
+            (",“", false),
+            ("—", false),
+            ("", false),
+        ] {
+            let mut s = prefix.chars().rev();
+            let previous = s.next();
+            assert_eq!(allowed('—', s.next(), previous, Some('n')), yes, "{prefix}");
+        }
+        assert!(!allowed('—', None, Some('o'), Some('¿')));
+        assert!(!allowed('–', None, Some('7'), Some('６')));
+        assert!(allowed('—', None, Some('7'), Some('６')));
+    }
+
+    #[test]
+    fn both_sides_of_a_range_survive_surrogate_pairs() {
+        for (left, right) in [("١", "٢"), ("𝟡", "𝟘"), ("4", "７")] {
+            let units = format!("{left}–{right}").encode_utf16().collect::<Vec<_>>();
+            let at = left.encode_utf16().count();
+            assert!(protected(&units, at));
+            assert!(protected(&units, at + 1));
+        }
+        let units = "𐐀—𐐂".encode_utf16().collect::<Vec<_>>();
+        assert!(protected(&units, 2));
+        assert!(!protected(&units, 3));
+    }
+}
