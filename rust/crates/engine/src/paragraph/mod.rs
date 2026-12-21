@@ -24,6 +24,7 @@ mod links;
 pub(crate) mod listing;
 mod mark;
 mod model;
+mod number;
 mod rich;
 mod ruby;
 pub use ruby::{Reading, ReadingRun, RubyPosition};

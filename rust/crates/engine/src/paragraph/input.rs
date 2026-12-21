@@ -117,7 +117,11 @@ impl Input {
                             && c == '-'
                             && previous.is_some_and(char::is_alphabetic)
                             && next.is_some_and(char::is_alphabetic)
-                            || style.dashes && matches!(c, '—' | '–')
+                            || style.dashes
+                                && matches!(c, '—' | '–')
+                                && !(c == '–'
+                                    && previous.is_some_and(super::number::digit)
+                                    && next.is_some_and(super::number::digit))
                             || c == '/'
                                 && previous.is_some_and(char::is_alphanumeric)
                                 && next.is_some_and(char::is_alphanumeric)

@@ -196,6 +196,7 @@ impl Line {
             hard_hyphen: false,
             last: true,
             overfull: false,
+            number_overflow: false,
             plain_fallback: false,
             resumed_wrap: false,
         }
@@ -266,6 +267,8 @@ pub struct Line {
     pub last: bool,
     /// The line remains wider than the measure.
     pub overfull: bool,
+    /// A complete number was kept intact even though it exceeds this measure.
+    pub number_overflow: bool,
     /// A plain greedy fallback consumed separators in the exchange text.
     /// Native glyphs and source ranges exclude those separators.
     pub plain_fallback: bool,

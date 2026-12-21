@@ -6190,3 +6190,31 @@ runs at discretionary boundaries. As a cross-check, the 72 obstructed,
 pass. The corrected receiver reference leaves only `vertical-lr`
 different on the 76 exclusion documents. Earlier host output for
 `right-tail` predates the receiver correction.
+
+## Numerical overflow (#2538)
+
+An editor can call `diagnostic_line(i)` for a placement finding,
+then `line`, `resource_target` and `resource_range` with that address
+to recover the geometry, resource and original field. The line
+retains a `number_overflow` flag. Keep the chapter address of the
+reference separate from the field range. Tests cover a price edit,
+a table with and without hyphenation, clearing the finding, retained
+old snapshots, source units and fixed and reflowable HTML. The
+grouped figure `300 000 000` fits two groups at 41 pt and only one
+at 40 pt. The first seven characters occupy 40.896 pt.
+
+The [declared face run](results/composed/numbers-declared.json)
+matches the 82 ordered-by-key warning records, including the
+resource IDs, fields and original cell coordinates. The 72 cells
+all agree. In all, 251 of 262 documents agree in every field.
+The remaining 11 involve thin spaces or DOI breaks. This face set
+has missing glyphs in the eight Arabic-digit fixtures.
+
+With [registered fallback](results/composed/numbers.json), 243
+documents agree in full. Plex Arabic supplies actual glyphs
+for `١٢٬٥` at 18.672 pt. The host reports EB Garamond at 24 pt
+or 24.624 pt in bold. The latter triggers a warning at 24 pt
+that the covered native line does not need. There are 81
+native numerical warnings on this run. Both results preserve
+the number and the source. Neither case warrants silently
+substituting a missing glyph for an available one.

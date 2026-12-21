@@ -9572,3 +9572,20 @@ WASM and addon composition medians are 0.2597 and 0.2355 ms. On
 the 160 pt table without hyphenation, composition costs 0.3029 /
 0.3173 / 0.3395 ms. The timed edit changes the paragraph above
 the table. All 1,111 edits compare with independent compositions.
+
+### Placed numerical overflow (#2538)
+
+Repeat the [figure comparison](#overwide-figures-before-2538) with
+the new native executable. For the [declared face run](results/composed/numbers-declared.json)
+append `--declared` only to the engine executable invocation. Keep
+the [default policy run](results/composed/numbers.json) separate.
+Both use exactly the same host files. Each verifies 1,111 edits.
+
+At 36 pt the plain 19-digit figure now fits one intact overflowing
+run. The default median edit cost falls to 95 requests for 11,469
+bytes and 0.0088 ms. The high percentiles rise to 0.0643 / 0.1405
+ms. Median independent composition takes 0.2160 ms but the p95 and
+p99 are 0.6738 and 0.8575 ms. On the 160 pt nonhyphenating table
+the median composition stays close at 0.3041 ms. The evidence
+supports a reduction in allocated bytes on the plain case. It does
+not establish an across-the-board latency improvement.

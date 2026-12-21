@@ -373,7 +373,7 @@ fn compose_reusing(
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| {
-        let count = page.ragged_lines().count();
+        let count = page.finding_lines().count();
         (page, count)
     }));
     let diagnostics = diagnostics.for_revision(false, pages.extent());

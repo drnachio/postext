@@ -132,14 +132,44 @@ fn forced_lines(doc: &Snapshot) -> Value {
 }
 fn number_lines(doc: &Snapshot) -> Value {
     let (mut words, mut ranges, mut ink, mut fields) = (vec![], vec![], vec![], vec![]);
-    let numbers = Vec::<Value>::new();
-    let warnings = Vec::<Value>::new();
+    use postext_engine::ResourceField;
+    let mut numbers = vec![];
+    let mut warnings = vec![];
+    for (i, d) in doc.diagnostics().iter().enumerate() {
+        if d.code != "numberOverflow" {
+            continue;
+        }
+        let id = doc.diagnostic_line(i).unwrap();
+        let l = doc.line(id).unwrap();
+        assert!(l.line.number_overflow);
+        let source = d.source.unwrap().utf16();
+        let target = doc.resource_target(id);
+        let (part, row, col) = match target.as_ref().map(|t| t.field) {
+            Some(ResourceField::Cell { row, column }) => (Some("cell"), Some(row), Some(column)),
+            Some(ResourceField::Caption) => (Some("caption"), None, None),
+            Some(ResourceField::Note) => (Some("note"), None, None),
+            _ => (None, None, None),
+        };
+        warnings.push(json!([
+            d.page,
+            l.text(),
+            source.start,
+            source.end,
+            target.as_ref().map(|t| t.id.as_ref()),
+            part,
+            row,
+            col
+        ]));
+    }
+    warnings.sort_by_cached_key(Value::to_string);
     for page in doc.pages() {
         for f in page.fragments.iter() {
             if let Some(postext_engine::vdt::Object::Table(table)) = f.object.as_deref() {
                 for cell in table.cells.iter() {
-                    let lines =
-                        f.lines[cell.lines.clone()].iter().map(|l| json!([l.text(), false])).collect::<Vec<_>>();
+                    let lines = f.lines[cell.lines.clone()]
+                        .iter()
+                        .map(|l| json!([l.text(), l.line.number_overflow]))
+                        .collect::<Vec<_>>();
                     fields.push(json!([page.index, cell.row, cell.column, lines]));
                 }
                 continue;
@@ -148,6 +178,9 @@ fn number_lines(doc: &Snapshot) -> Value {
                 let s = doc.line_source(f, l).unwrap().utf16();
                 words.push(json!([page.index, doc.exchange_line_text(f, l)]));
                 ranges.push([s.start, s.end]);
+                if l.line.number_overflow {
+                    numbers.push(json!([page.index, l.text()]));
+                }
                 ink.push(l.bounds.width);
             }
         }
@@ -168,6 +201,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 fonts.register(FontDescriptor::new(name).style(weight, italic), data.clone())?;
             }
         }
+    }
+    if std::env::args().any(|a| a == "--declared") {
+        fonts.set_fallback(postext_engine::FontFallback::Declared);
     }
     let engine = Engine::with_fonts(fonts);
     let numbers = std::env::args().any(|a| a == "--numbers");

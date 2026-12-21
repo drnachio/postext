@@ -595,6 +595,7 @@ impl Ink {
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,
+            number_overflow: pen > spec.width + 1e-8 && super::number::protected(&word),
             text: word.into(),
             plain,
             source,

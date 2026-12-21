@@ -11,7 +11,7 @@ const PREFIX_MIN: f64 = 80.;
 const PREFIX_MAX: usize = 96;
 pub(super) const EPSILON: f64 = 0.005;
 
-fn numeric(c: char) -> bool {
+pub(super) fn numeric(c: char) -> bool {
     matches!(c, ':' | '-' | '/' | '×' | ',' | '.' | '+' | '–' | '—')
         || c.general_category() == GeneralCategory::DecimalNumber
 }

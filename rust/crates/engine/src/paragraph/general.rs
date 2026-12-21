@@ -18,6 +18,8 @@ pub(super) struct Segmentation<'a> {
 pub(super) struct Unit {
     pub piece: Piece,
     pub end: Option<bool>,
+    pub number: bool,
+    pub composite: bool,
 }
 pub(super) fn units(
     worker: &mut Typesetter,
@@ -61,7 +63,7 @@ pub(super) fn units(
         if let Some(ex) = input.example(a) {
             if a == ex.units.start {
                 let piece = Piece::new(ex.units.clone(), font, level, false, 0.);
-                result.push(Unit { piece, end: None });
+                result.push(Unit { piece, end: None, number: false, composite: false });
             }
             if b == ex.units.end
                 && let Some(last) = result.last_mut()
@@ -86,10 +88,11 @@ pub(super) fn units(
         } else {
             let mut piece = Piece::new(a..b, font, level, space, 0.0);
             piece.rotation = rotation;
-            result.push(Unit { piece, end });
+            result.push(Unit { piece, end, number: false, composite: false });
         }
         a = b;
     }
+    super::number::group_words(&mut result, ctx);
     for u in &mut result {
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
@@ -103,22 +106,47 @@ pub(super) fn emergency(
     lang: &mut Languages,
     ink: &mut Ink,
     ctx: &Context<'_>,
-    piece: &Piece,
+    token: &Unit,
     width: f64,
     plain: bool,
 ) -> Result<Option<(Piece, Piece)>> {
+    let piece = &token.piece;
     let raw = &ctx.input.units[piece.units.clone()];
-    if ctx.input.example(piece.units.start).is_some()
-        || joining_script_in(raw)
-        || raw.contains(&0xa0)
-        || raw.contains(&0x2060)
-    {
+    if ctx.input.example(piece.units.start).is_some() {
+        return Ok(None);
+    }
+    if raw.iter().copied().any(super::number::group) {
+        // Only a group wider than a whole line may part at this space.
+        // Consume its single source unit without inserting a hyphen.
+        let mut best = None;
+        for i in 1..raw.len().saturating_sub(1) {
+            if super::number::group(raw[i]) && !super::number::group(raw[i - 1]) {
+                let mut head = piece.clone();
+                head.units.end = piece.units.start + i;
+                head.width = ink.measure(worker, ctx, &head)?;
+                if head.width > width {
+                    break;
+                }
+                best = Some(head);
+            }
+        }
+        if let Some(head) = best {
+            let mut rest = piece.clone();
+            rest.units.start = head.units.end + 1;
+            rest.width = ink.measure(worker, ctx, &rest)?;
+            return Ok(Some((head, rest)));
+        }
+    }
+    if token.number || joining_script_in(raw) || raw.contains(&0x2060) {
         return Ok(None);
     }
     let mut end = piece.units.start;
     let mut sum = 0.0;
     let mut fitted = 0;
     let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+    if token.composite && super::number::protected(&text) {
+        return Ok(None);
+    }
     // A formatted word asks for a real syllable even on a ragged line.
     // The plain emergency walker splits at graphemes without inserting
     // ink. A dictionary exception supplied by the author still applies.
@@ -171,18 +199,22 @@ pub(super) fn emergency(
     }
     let first = if let Some(head) = first {
         head
-    } else if !plain && text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic)) {
+    } else if !plain
+        && (token.composite || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || g == "." || g == ","))
+    {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
         let mut trial = piece.clone();
         let mut at = end;
-        trial.hyphen = true;
         for g in text[..fitted].graphemes(true).rev() {
-            trial.units.end = at;
-            trial.width = ink.measure(worker, ctx, &trial)?;
-            if trial.width <= width {
-                first = Some(trial);
-                break;
+            if ctx.input.units[at] != b'-' as u16 {
+                trial.units.end = at;
+                trial.hyphen = ctx.input.units[at - 1] != b'-' as u16;
+                trial.width = ink.measure(worker, ctx, &trial)?;
+                if trial.width <= width {
+                    first = Some(trial);
+                    break;
+                }
             }
             at -= g.encode_utf16().count();
         }
@@ -211,7 +243,13 @@ pub(super) fn set(
     split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
-    let plain = super::plain_words(ctx.text, ctx.style);
+    let plain = super::plain_words(ctx.text, ctx.style)
+        && !tokens.iter().any(|t| {
+            t.piece.width > widths.at(0).0
+                && (t.number
+                    || t.composite
+                    || ctx.input.units[t.piece.units.clone()].iter().copied().any(super::number::group))
+        });
     let first_line = lines.len();
     let mut start = 0;
     let mut n = 0;
@@ -226,10 +264,12 @@ pub(super) fn set(
         }
         let (width, indent) = widths.at(n);
         let mut adjustment = 0.;
+        let number = tokens[start].number;
         let item = &mut tokens[start].piece;
         if fitting.is_none()
             && split_words
             && plain
+            && !number
             && !ctx.style.rules.has_overrides()
             && item.width > width + tolerance
         {
@@ -293,10 +333,9 @@ pub(super) fn set(
         let mut hyphen = false;
         if z == start
             && split_words
-            && let Some((head, rest)) =
-                emergency(worker, segmentation.lang, ink, ctx, &tokens[start].piece, width, plain)?
+            && let Some((head, rest)) = emergency(worker, segmentation.lang, ink, ctx, &tokens[start], width, plain)?
         {
-            forced = true;
+            forced |= !number;
             hyphen = head.hyphen;
             pieces.push(head);
             tokens[start].piece = rest;
@@ -306,8 +345,8 @@ pub(super) fn set(
                     z = end;
                     hyphen = h
                 } else {
+                    forced |= z != start || !number;
                     z = z.max(start + 1);
-                    forced = true
                 }
             }
             for token in &tokens[start..z] {

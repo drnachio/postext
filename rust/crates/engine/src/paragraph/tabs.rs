@@ -249,7 +249,7 @@ pub(super) fn set(
                     forced = true;
                     if split_words
                         && let Some((first, rest)) =
-                            general::emergency(worker, segmentation.lang, ink, ctx, &item.piece, width, false)?
+                            general::emergency(worker, segmentation.lang, ink, ctx, item, width, false)?
                     {
                         hyphen = first.hyphen;
                         head = Some(first);

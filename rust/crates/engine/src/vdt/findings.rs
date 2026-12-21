@@ -120,16 +120,22 @@ impl super::VisualDocument {
         d
     }
 
-    fn line_finding(
-        &self,
-        page: usize,
-        (fragment, line, ratio): (&super::Fragment, &super::PlacedLine, f64),
-    ) -> Diagnostic {
-        let mut d = Diagnostic::warning(
-            "raggedLine",
-            format!("Justification would require {ratio} times the normal word space in '{}'", line.text()),
-        );
-        d.page = Some(page);
+    fn line_finding(&self, (id, fragment, line): (crate::LineId, &super::Fragment, &super::PlacedLine)) -> Diagnostic {
+        let mut d = if let Some(ratio) = line.line.ragged_space_ratio {
+            Diagnostic::warning(
+                "raggedLine",
+                format!("Justification would require {ratio} times the normal word space in '{}'", line.text()),
+            )
+        } else {
+            debug_assert!(line.line.number_overflow);
+            let mut message = format!("The number '{}' is wider than its line", line.text());
+            if let Some(target) = self.resource_target(id) {
+                use std::fmt::Write;
+                let _ = write!(message, " in {} of '{}'", target.field, target.id);
+            }
+            Diagnostic::warning("numberOverflow", message)
+        };
+        d.page = Some(id.location.page);
         d.source = self.line_source(fragment, line);
         d
     }
@@ -150,12 +156,23 @@ impl super::VisualDocument {
         if let Some(d) = f.index.original.get(index) {
             return Some(self.resolve_finding(index, d.clone()));
         }
-        let offset = index - f.index.original.len();
-        let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
-        Some(self.line_finding(page.index, page.ragged_lines().nth(offset - start)?))
+        Some(self.line_finding(self.placed_finding(index)?))
     }
 
-    /// Parser and composition findings followed by loose lines in page
+    fn placed_finding(&self, index: usize) -> Option<(crate::LineId, &super::Fragment, &super::PlacedLine)> {
+        let offset = index.checked_sub(self.diagnostics.index.original.len())?;
+        let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
+        page.finding_lines().nth(offset - start)
+    }
+
+    /// Line that produced this placement warning, if any. The address
+    /// belongs to this snapshot. [Self::resource_target] resolves a table
+    /// cell, caption or note without interpreting the message text.
+    pub fn diagnostic_line(&self, index: usize) -> Option<crate::LineId> {
+        Some(self.placed_finding(index)?.0)
+    }
+
+    /// Parser and composition findings followed by line warnings in page
     /// and reading order. The first lookup resolves and caches all current
     /// positions. For a virtualized list see [Self::diagnostic].
     pub fn diagnostics(&self) -> &[Diagnostic] {
@@ -166,7 +183,7 @@ impl super::VisualDocument {
             out.extend(f.index.original.iter().cloned().enumerate().map(|(i, d)| self.resolve_finding(i, d)));
             if self.pages.extent() != 0 {
                 for page in self.pages() {
-                    out.extend(page.ragged_lines().map(|line| self.line_finding(page.index, line)));
+                    out.extend(page.finding_lines().map(|line| self.line_finding(line)));
                 }
             }
             out
