@@ -2,6 +2,7 @@
 // Markdown in a new session. Revision numbers belong to a single handle.
 import {strict as assert} from 'node:assert';
 import {cases as source} from './links.mjs';
+import {cases as splits} from './splitwrap.mjs';
 
 const px=value=>({value,unit:'px'});
 const strip=value=>{
@@ -13,6 +14,7 @@ const rows=n=>'::::page{template=p}\n:::frame{slot=slot0}\n'+
   Array.from({length:4*n},(_,i)=>'Row '+i).join('\n\n')+'\n:::\n::::';
 
 export function linkedEdits(cases,data,checks){
+  receiverEdits(cases,data,checks);
   const copy=key=>structuredClone(source().find(v=>v.key===key+'-repeat').config);
   for(const kind of ['same','wide','narrow','triple','middle','turn','rtl',
     'vertical-rl','vertical-lr','vertical-frame','capped','mark','other-width','wrap','missing']){
@@ -73,6 +75,63 @@ export function linkedEdits(cases,data,checks){
         assert.equal(edit.damage[0].page,changed[1].page,name);
         assert.deepEqual(edit.damage[0].block,preview.block,name);
       }
+    });
+  }
+}
+
+// A retained edit inside a cut paragraph must see the receiving mask
+// even when the previous and next slots have the same width (#2514).
+function receiverEdits(cases,data,checks){
+  const keys=['end-plain','end-hard','end-first','end-rich','end-greedy','end-mirrored',
+    'repeat-three','repeat-marks','template-wide','template-narrow'];
+  for(const {config,key,markdown} of splits().filter(row=>keys.includes(row.key))){
+    const name='receiver-'+key, fresh=name+'-fresh';
+    const start=markdown.indexOf('water');
+    assert.ok(start>0);
+    data[name]=markdown;
+    data[name+'-insert']='café';
+    data[fresh]=markdown.slice(0,start)+'café'+markdown.slice(start+5);
+    const open=key=>[[{op:'font',family:'EB Garamond'},'face'],[{op:'open',locale:'en',config},key],[{op:'compose'}]];
+    const request={chapter:0,start,end:start+5,unit:'utf16',revision:0};
+    const mirrored=key==='end-mirrored';
+    const read=[[{op:'hit',page:0,x:mirrored?774:770,y:70}],
+      [{op:'caret',chapter:0,utf8:Buffer.byteLength(markdown.slice(0,start))}],
+      [{op:'diagnostics'}],[{op:'page',page:0,glyphs:true}]];
+    const pages=key.startsWith('end-')?1:2;
+    if(pages>1)read.push([{op:'page',page:1,glyphs:true}]);
+    cases[name]=[...open(name),[{op:'page',page:0,glyphs:true}],[{op:'preview',...request},name+'-insert'],
+      [{op:'edit',...request},name+'-insert'],...read];
+    cases[fresh]=[...open(fresh),...read];
+    checks.push(reference=>{
+      const [,,old,before,preview,edit,hit,caret,...changed]=reference[name];
+      const [,,target,newHit,newCaret,...opened]=reference[fresh];
+      for(const row of [...reference[name],...reference[fresh]])assert.ok(!row?.failure,name+' '+row?.message);
+      assert.equal(old.pages,pages,name);
+      assert.equal(edit.pages,target.pages,name);
+      assert.equal(edit.pages,pages,name);
+      // Markup and authored hard breaks currently decline speculation.
+      if(key==='end-rich'||key==='end-hard')assert.equal(preview,null,name);
+      else assert.equal(preview.preservesFlow,false,name);
+      assert.equal(edit.reflow,'publication',name);
+      assert.deepEqual(changed.map(strip),opened.map(strip),name);
+      assert.deepEqual(strip(caret),strip(newCaret),name);
+      assert.equal(caret.offset.utf16,start,name);
+      assert.equal(hit.target.kind,'text',name);
+      assert.deepEqual(strip(hit.target.caret),strip(newHit.target.caret),name);
+      assert.deepEqual(hit.source,newHit.source,name);
+      for(const sheet of [before,changed[1]]){
+        const receiver=sheet.composed.frames.find(f=>f.name==='b');
+        const f=sheet.fragments[receiver.fragments[0]];
+        assert.ok(f.firstLine>0,name);
+        assert.equal(f.lines[0].bounds[0],mirrored?768:764,name);
+        for(const line of f.lines.slice(0,4)){
+          const [x,,width]=line.bounds;
+          if(mirrored)assert.ok(x+width<=1066.01,name);
+          else assert.ok(x>=763.99,name);
+        }
+      }
+      assert.equal(hit.fragment,changed[1].composed.frames.find(f=>f.name==='b').fragments[0],name);
+      assert.equal(hit.target.caret.line,0,name);
     });
   }
 }

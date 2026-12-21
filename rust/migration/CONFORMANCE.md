@@ -5268,3 +5268,26 @@ tests including the editing and print paths. The #2495, #2504 and
 #2502 obstacle controls reproduce the same bytes. The independent
 327-story unmasked proof has no different pages or diagnostics.
 The 61-chapter results stay unchanged.
+
+## Retained edits at a receiver mask (#2514, #2450)
+
+The [linked session tests](composed/session-linked.mjs) change a
+word in ten of the split stories, including rich text, a hard
+break, an initial, mirrored coordinates and a third slot. They
+check the visible first four lines in the receiving frame against
+the original mask and compare each committed page, glyph, hit,
+caret and diagnostic response with reopening the modified Markdown.
+An edit replaces `water` with `café` after a quotation and checks
+both UTF-16 and UTF-8 positions. These cases take the publication
+reflow path. Speculative composition declines rich text and hard
+breaks in this set. The other eight previews report that flow can
+change.
+
+The Node addon, standalone WebAssembly, Python, Chromium and Web
+Worker agree over 1,310 sessions, 11,578 replies and 3,615,772
+binary bytes per host with IDML enabled. The native C11 consumer
+also read the two-page Lantern archive with an empty PATH. This
+replay checks engine binding consistency separately from the
+[existing document builder](#resuming-inside-a-paragraph-beside-an-obstacle-2514).
+Both current 1.x hosts regenerate the same original SHA-256 for
+the 61 matched-family chapter projections.
