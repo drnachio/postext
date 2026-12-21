@@ -86,3 +86,42 @@ fn the_sideways_label_uses_the_body_baseline_in_both_column_directions() {
         }
     }
 }
+
+#[test]
+fn latin_code_keeps_its_neighbours_in_logical_order_in_an_ltr_paragraph() {
+    let mut e = engine();
+    e.register_font(
+        "Plex Arabic",
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf")
+            .as_slice(),
+    )
+    .unwrap();
+    e.register_font(
+        "Plex Hebrew",
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansHebrew-Regular.ttf")
+            .as_slice(),
+    )
+    .unwrap();
+    for (font, before, after, advance) in
+        [("Plex Arabic", "مرحبا", "هنا", 26.544), ("Plex Hebrew", "שלום", "כאן", 28.428)]
+    {
+        for label in ["echo", "echo now"] {
+            let md = format!("{before} `{label}` {after}.");
+            for rtl in [false, true] {
+                let mut cfg = settings(324.);
+                cfg["direction"] = json!(if rtl { "rtl" } else { "ltr" });
+                cfg["bodyText"]["fontFamily"] = json!(font);
+                let doc = e.compose(&book(&md, cfg)).unwrap();
+                let l = doc.page(0).unwrap().lines().next().unwrap().1;
+                let b = l.code_bounds(0).unwrap();
+                let edge = if rtl { 342. - b.x - b.width } else { b.x - 18. };
+                assert!((edge - advance).abs() < 1e-6, "{md} {rtl} {edge}");
+                assert_eq!(l.text(), md.replace('`', ""));
+                assert_eq!(l.line.code_boxes().len(), 1);
+                let pos = Position::new(0, md.find("echo").unwrap() + 1);
+                let c = doc.caret(pos, Affinity::Downstream).unwrap();
+                assert_eq!(doc.caret_at(0, c.center()).unwrap().position(), pos);
+            }
+        }
+    }
+}

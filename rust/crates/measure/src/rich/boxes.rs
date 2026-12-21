@@ -40,29 +40,50 @@ fn boundary(text: &[u16], at: usize) -> bool {
     text.get(at).is_none_or(|u| !(0xdc00..=0xdfff).contains(u))
 }
 
-impl Boxes<'_> {
-    pub fn isolate(&self, text: &[u16], projected: &mut [u16]) -> bool {
-        for (i, w) in self.0.iter().enumerate() {
-            let Some(end) = w.start.checked_add(w.len) else { return false };
-            let a = w.start as usize;
-            let b = end as usize;
-            if a >= b || b > text.len() || !boundary(text, a) || !boundary(text, b) {
-                return false;
-            }
-            let until = if w.join.is_some() {
-                let Some(next) = self.0.get(i + 1) else { return false };
-                next.start as usize
-            } else {
-                b
-            };
-            if until < b || until > text.len() {
-                return false;
-            }
-            projected[a..until].fill(0xfffc);
+/// Project measured labels onto a UTF-16 scratch copy for paragraph BiDi.
+///
+/// Use one directional class per label, including its joins. The first
+/// strong letter orders adjacent words. Formatting controls, brackets
+/// and kashida opportunities are private to the shaped label. Keep the
+/// original buffer for glyphs, source ranges and the visible text.
+///
+/// Returns false for malformed intervals. Discard the scratch copy on
+/// failure. Requires increasing, non-overlapping words as in `NativeLayout`.
+pub fn project_inline_direction(text: &mut [u16], words: &[InlineWord]) -> bool {
+    use postext_bidi::{AL, L, R, class_code};
+    let mut start = None;
+    let mut previous = 0;
+    for word in words {
+        let Some(end) = word.start.checked_add(word.len) else { return false };
+        let a = word.start as usize;
+        let b = end as usize;
+        if a < previous || a >= b || b > text.len() || !boundary(text, a) || !boundary(text, b) {
+            return false;
         }
-        true
+        previous = b;
+        let from = *start.get_or_insert(a);
+        if word.join.is_some() {
+            continue;
+        }
+        let label = &mut text[from..b];
+        let marker = char::decode_utf16(label.iter().copied())
+            .flatten()
+            .find_map(|c| match c {
+                '\u{061c}' | '\u{200e}' | '\u{200f}' => None,
+                _ => match class_code(c as u32) {
+                    L => Some(0x200e),
+                    R | AL => Some(0x200f),
+                    _ => None,
+                },
+            })
+            .unwrap_or(0xfffc);
+        label.fill(marker);
+        start = None;
     }
+    start.is_none()
+}
 
+impl Boxes<'_> {
     /// Consume exactly one span, leaving the following one untouched.
     pub fn take(&mut self, text: &[u16], span: &SpanIn, out: &mut Vec<Token>) -> bool {
         let start = span.start;
@@ -141,5 +162,51 @@ impl Boxes<'_> {
             }
         }
         segments.truncate(write);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn word(start: u32, len: u32, join: bool) -> InlineWord {
+        InlineWord { start, len, width: 4., join: join.then_some(0.) }
+    }
+
+    #[test]
+    fn only_a_labels_first_strong_letter_orders_its_neighbours() {
+        for (src, marker) in [
+            ("12 (שלום) echo", 0x200f),
+            ("١٢ (في) echo", 0x200f),
+            ("\u{200f}\u{202e}[a] ش", 0x200e),
+            ("\u{061c}\u{2067}𐐀 \u{2069}ش", 0x200e),
+            ("\u{200e}𞤀 ?", 0x200f),
+            ("{}+ \u{202c}\u{2069}", 0xfffc),
+        ] {
+            let mut s: Vec<_> = format!("א {src} ب").encode_utf16().collect();
+            let len = src.encode_utf16().count();
+            let split = src.split_once(' ').unwrap().0.encode_utf16().count();
+            let words = [word(2, split as u32, true), word(3 + split as u32, (len - 1 - split) as u32, false)];
+            assert!(project_inline_direction(&mut s, &words));
+            assert_eq!(&s[..2], &['א' as u16, 32]);
+            assert_eq!(&s[len + 2..], &[32, 'ب' as u16]);
+            assert_eq!(&s[2..len + 2], vec![marker; len], "{src}");
+        }
+    }
+
+    #[test]
+    fn projection_rejects_malformed_chains_and_split_surrogates() {
+        let s: Vec<_> = "x𐐀ab".encode_utf16().collect();
+        for words in [
+            vec![word(0, 0, false)],
+            vec![word(0, 2, false)],
+            vec![word(2, 2, false)],
+            vec![word(0, 6, false)],
+            vec![word(u32::MAX, 1, false)],
+            vec![word(1, 2, true)],
+            vec![word(3, 1, false), word(1, 2, false)],
+            vec![word(1, 3, true), word(3, 2, false)],
+        ] {
+            assert!(!project_inline_direction(&mut s.clone(), &words));
+        }
     }
 }

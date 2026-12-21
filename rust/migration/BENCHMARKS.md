@@ -10044,3 +10044,16 @@ The separate 196-document placement check improves by one to
 191 matches. The 18 book and frame suites retain their prior
 counts, including 60/61 with bound fonts and 43/61 with named
 fallbacks.
+
+A single directional class per label, shared by rich measurement
+and the native fallback, brings both label and border matches to
+234/234. In “مرحبا `echo` هنا.” the left edge now stands at
+44.544 pt on the LTR sheet, up from 35.304 pt. With Hebrew it
+stands at 46.428 pt, up from 37.86 pt. The count across all fields
+stays at 60/234 until editing agrees. In another release run the
+RTL edit takes 0.00667 / 0.00683 / 0.00808 ms and 95 allocation
+requests for 14,752 bytes at the median. The vertical edit takes
+0.00625 / 0.00642 / 0.00658 ms with 93 requests for 14,339 bytes.
+These are short lines. Keep their timings separate from long
+paragraphs and book edits. The regenerated kernel weighs
+1,360,480 bytes (562,890 compressed).

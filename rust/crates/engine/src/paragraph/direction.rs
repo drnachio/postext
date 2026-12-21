@@ -16,6 +16,7 @@ pub(super) struct Cache(Option<Box<Levels>>);
 pub(super) struct Levels {
     base: u8,
     work: WorkBuf,
+    projected: Vec<u16>,
     classes: Vec<u8>,
     paragraph: Vec<u8>,
     line: Vec<u8>,
@@ -42,8 +43,15 @@ impl Cache {
 
     fn resolve(&mut self, ctx: &Context<'_>) -> &mut Levels {
         let levels = self.0.get_or_insert_with(Default::default);
+        let mut text = &ctx.input.units;
+        if !ctx.input.inline.is_empty() {
+            levels.projected.clone_from(text);
+            if postext_measure::rich::project_inline_direction(&mut levels.projected, &ctx.input.inline) {
+                text = &levels.projected;
+            }
+        }
         levels.base = resolve_paragraph(
-            &ctx.input.units,
+            text,
             i8::from(ctx.style.rtl),
             &[],
             ctx.style.text.language.starts_with("ar"),

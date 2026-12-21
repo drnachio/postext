@@ -8,7 +8,7 @@
 pub mod bidi;
 mod boxes;
 use boxes::Boxes;
-pub use boxes::{InlineWord, NativeLayout};
+pub use boxes::{InlineWord, NativeLayout, project_inline_direction};
 pub mod kashida;
 pub mod tokenize;
 
@@ -406,11 +406,11 @@ impl RichParagraphMeasurer {
         // 1. Resolve paragraph BiDi levels if RTL base or any RTL/bidi char present.
         let has_bidi = params.base_rtl || needs_bidi_u16(plain_text);
         // The label owns its internal BiDi ordering and kashida. Give
-        // the surrounding paragraph one neutral run of the same length.
+        // the surrounding paragraph one class per complete label.
         let mut projected;
         let plain_text = if has_bidi && !boxes.0.is_empty() {
             projected = plain_text.to_vec();
-            if !boxes.isolate(plain_text, &mut projected) {
+            if !project_inline_direction(&mut projected, boxes.0) {
                 return 0;
             }
             projected.as_slice()
