@@ -6321,3 +6321,64 @@ editing session against an independent composition. An aligned
 heading checks both signs of tracking with left, centre and right
 alignment. These tests keep the measured run slice, the original
 glyphs and the source of the preceding revision available.
+
+### Shaped inline code and paragraph direction (#2545)
+
+Use the [direction probe](composed/line-directions.mjs) with the
+same fonts as [code in prose](#code-in-prose-and-named-frames-2535).
+Rebuild `packages/postext` first. The original 1.x output is
+reproducible at 1f9140f9a with `--directions` alone. Run the
+following after the editor correction.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 \
+    node rust/migration/composed/inline-code.mjs --directions \
+      --corrected-labels > "$out/$backend" || exit 1
+done
+(cd rust && cargo build --locked --offline --release --no-default-features \
+  -p postext-engine --example inline_code)
+PATH="" rust/target/release/examples/inline_code --directions \
+  --corrected-labels < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/inline-code.py "$out/wasm" "$out/native" \
+  "$out/rust" --directions --corrected-labels --require --report "$out/report.json"
+```
+
+The [verifier](composed/label-geometry.py) derives five boundary
+positions from the actual Open Sans advances of `echo` in regular,
+italic and bold. It uses the border and padding at the declared
+font size. The source position after the last letter must stay
+inside any closing backtick, emphasis or link. It checks both
+selections and both ends of each label at 0.5 and 1.8 pt inside
+the border. Each click is followed by a fresh lookup at the
+returned source position and affinity.
+
+A [compact record](baseline/composed/label-stops.ndjson) preserves
+only the five old editing fields of the 174 boxed examples, grouped
+by identical observations. The verifier restores these observations
+and removes the extra padding queries before checking the original
+digest. All 60 other controls and all 258 text and source intervals
+remain in that digest. The comparison still runs on the actual
+unmodified records. A one-unit mutation in any of the ten measured
+fields fails.
+
+All 234 controls now agree. The 1.x editor initially counted the
+padding in the selection and shared the entire width uniformly.
+For a regular label, the four glyphs occupy 17.1408203125 pt out
+of 21.5408203125 pt. A click inside either side must select an
+edge of that text even if a space outside its delimiters is
+closer. This accounts for 336/696 clicks in the previous native
+build and 312/696 in an intermediate 1.x build with correct
+offsets but ambiguous affinity. There are no such differences in
+the corrected run. The two editions of the linked PDF and both
+EPUBs stay byte-identical to their respective pre-editing versions.
+Four veraPDF profile checks and two EPUBCheck runs pass again.
+The [known raster differences](BENCHMARKS.md#end-spaces-and-linked-examples-in-actual-books-2541-2535-2544)
+between the two PDF writers remain observable.
+
+This probe uses a Latin code label, including between Arabic and
+Hebrew words. It cannot certify mixed-direction labels, font
+fallback, glyph substitution in vertical scripts or an unstyled
+backtick span's preferred boundary when two caret positions coincide.

@@ -3,6 +3,7 @@
 // (#1276: split out of geometry.ts).
 import { type VDTDocument, lineTextAlign, pageIsMirrored } from '../vdt.js';
 import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, plainSpans } from './segmentText.js';
+import { chipStopFor, codeStops, type ChipStops } from './chipText.js';
 import { lineTrailingTracking } from '../paint/lineInk.js';
 import { alongPlaced, segmentLetters, type SegmentLetters } from './segmentLetters.js';
 import { placeStacks, scriptBox, type CaretBox } from './scriptCaret.js';
@@ -101,6 +102,8 @@ export interface PlacedSegment {
    *  painted in and the language it is measured in. {@link xInPlaced} then
    *  stands a plain offset at the edge of its letter. */
   letters?: SegmentLetters;
+  /** Shaped inline code stops, with offsets in the segment's plain text. */
+  code?: ChipStops;
   /** Set on a segment whose plain characters hold some the line does not
    *  print (`VDTLine.unprinted`, #1815): for each plain offset into it, up
    *  to `plainLen`, how many of the characters before it the segment
@@ -240,6 +243,13 @@ function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['se
       const placed: PlacedSegment = { seg, x: xs[i]!, width: widths[i]!, plainStart: cum, plainLen, reversed: (seg.rtl === true) !== mirrored };
       const letters = segmentLetters(block, seg, count, repeated, lang);
       if (letters) placed.letters = letters;
+      if (seg.kind === 'chip' && seg.chip) {
+        const code = codeStops(seg.chip, plainLen, mirrored, lang);
+        if (code) {
+          placed.code = code;
+          placed.reversed = code.xs.at(-1)! < code.xs[0]!;
+        }
+      }
       if (printed) placed.printed = printed;
       const box = seg.script ? scriptBox(block, line, seg) : undefined;
       if (box) placed.box = box;
@@ -255,6 +265,7 @@ function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['se
 /** The x (flow frame) of plain offset `within` of a placed segment: at
  *  the edge of its letter where the segment's letters are measured. */
 export function xInPlaced(p: PlacedSegment, within: number): number {
+  if (p.code) return p.x + p.code.xs[chipStopFor(p.code, within)]!;
   const dx = alongPlaced(p, within);
   return p.reversed ? p.x + p.width - dx : p.x + dx;
 }

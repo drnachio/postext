@@ -10057,3 +10057,20 @@ requests for 14,752 bytes at the median. The vertical edit takes
 These are short lines. Keep their timings separate from long
 paragraphs and book edits. The regenerated kernel weighs
 1,360,480 bytes (562,890 compressed).
+
+The [corrected run](results/composed/line-directions.json) adds
+696 round trips from the padding. All 234 records match, up from
+52 in the [original](baseline/composed/line-directions.json).
+Use the [strict replay](CONFORMANCE.md#shaped-inline-code-and-paragraph-direction-2545)
+with `--measure` on each producer for the same 24 timing samples.
+The other 210 cases only check geometry and text.
+
+| Left-aligned example | 1.x WASM / addon build p50 ms | Direct build p50 / p95 / p99 ms | Direct edit p50 / p95 / p99 ms | Edit requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| LTR | 0.20733 / 0.20938 | 0.17708 / 0.18258 / 0.18979 | 0.00608 / 0.00625 / 0.00633 | 93 / 14,339 |
+| RTL | 0.15733 / 0.15713 | 0.18092 / 0.18754 / 0.19542 | 0.00671 / 0.00688 / 0.00692 | 95 / 14,752 |
+| Vertical | 0.09321 / 0.09804 | 0.18338 / 0.19146 / 0.21917 | 0.00638 / 0.00663 / 0.00725 | 93 / 14,339 |
+
+In these short samples 1.x still builds the RTL and vertical
+examples faster. The retained operation measures one paragraph
+and composes one page. It excludes querying the result.

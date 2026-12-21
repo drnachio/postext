@@ -61,6 +61,9 @@ def records(path, args, verify=False):
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
         if args.directions:
+            if args.corrected_labels:
+                prior = runpy.run_path(str(Path(__file__).with_name("label-geometry.py")))["prior_labels"]
+                body = prior(lines, compare)
             check(hashlib.sha256(body).hexdigest() == DIRECTIONS, path)
         elif args.hanging:
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
@@ -87,6 +90,7 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--corrected-labels", action="store_true", help="require shaped code stops and padding hits")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
@@ -98,6 +102,8 @@ def main():
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
+    if args.corrected_labels and not args.directions:
+        parser.error("--corrected-labels requires --directions")
     if args.edges and (not args.hanging or args.corrected_hanging):
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
@@ -139,6 +145,8 @@ def main():
     if args.directions:
         expected = Counter(words=258, ranges=258, labels=234, boxes=174, stops=468,
                            inner=702, hits=1170, highlights=234, slices=234)
+        if args.corrected_labels:
+            expected["padding"] = 696
     if args.edges:
         expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5424, spacing=2890,
                            stops=4200, hits=4200, highlights=2100)

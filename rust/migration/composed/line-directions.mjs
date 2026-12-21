@@ -76,5 +76,19 @@ export function project(p,doc,source){
   for(const [start,end,out] of [[pos,pos+4,highlights],[pos+1,pos+3,slices]]){
     for(const {pageIndex,rect:r} of p.rangeRects(doc,{start,end}))out.push([pageIndex,r.x,r.y,r.width,r.height]);
   }
-  return {words,ranges,labels,boxes,stops,inner,hits,highlights,slices};
+  const result={words,ranges,labels,boxes,stops,inner,hits,highlights,slices};
+  if(process.argv.includes('--corrected-labels')){
+    result.padding=[];
+    if(boxes.length){
+      const [x,y,w,h]=boxes[0], vertical=h>w;
+      for(const inset of [0.5,1.8])for(const end of [false,true]){
+        const a=vertical?x+w/2:x+(end?w-inset:inset);
+        const b=vertical?y+(end?h-inset:inset):y+h/2;
+        const hit=p.caretAt(doc,labels[0][0],a,b);
+        const c=hit&&p.caretRect(doc,hit.offset,{affinity:hit.affinity});
+        result.padding.push(c?[hit.offset,(c.from.x+c.to.x)/2,(c.from.y+c.to.y)/2]:null);
+      }
+    }
+  }
+  return result;
 }

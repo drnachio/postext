@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildDocument } from '../../pipeline/index.js';
 import { createMeasurementCache } from '../../measure/index.js';
-import { caretAt, caretRect } from '../../geometry/index.js';
+import { caretAt, caretRect, rangeRects } from '../../geometry/index.js';
 import { letterEdges } from '../../geometry/chipLetters.js';
 import type { PostextConfig, VDTChip, VDTDocument } from '../../index.js';
 
@@ -107,4 +107,39 @@ describe('the caret at the letters of a chip (#1825)', () => {
   it('a run with no room over its letters is set as measured', () => {
     expect(Array.from(letterEdges(undefined, 'illwm', '400 10px Stub', advance('illwm'))!)).toEqual([0, 3, 6, 9, 20, 32]);
   });
+});
+
+describe('the visible letters of inline code (#2545)', () => {
+  const box = { paddingX: pt(4), borderWidth: pt(1) };
+  const make = (markdown: string, editing: boolean) => buildDocument(
+    { markdown, editing }, { ...config, codeStyle: { inline: box } }, createMeasurementCache(),
+  );
+  for (const editing of [false, true]) {
+    for (const markdown of ['Use `illwm` today.', 'Use [`illwm`](doc) today.', 'Use **`illwm`**.', 'Use `i`']) {
+      it(`tracks the type inside ${markdown} in ${editing ? 'edit' : 'print'} layout`, () => {
+        const doc = make(markdown, editing);
+        const { textX, y, chip } = chipOf(doc);
+        const first = markdown.indexOf('`') + 1;
+        const word = markdown.split('`')[1]!;
+        expect(chip.paddingX).toBe(4);
+        for (let k = 0; k <= word.length; k++) {
+          const affinity = k === word.length ? 'upstream' : 'downstream';
+          const edge = textX + advance(word.slice(0, k));
+          const c = caretRect(doc, first + k, { affinity })!;
+          expect(c.from.x).toBeCloseTo(edge);
+          expect(caretAt(doc, 0, edge, y)?.offset).toBe(first + k);
+        }
+        const rects = rangeRects(doc, { start: first, end: first + word.length });
+        expect(rects).toHaveLength(1);
+        expect(rects[0]!.rect.x).toBeCloseTo(textX);
+        expect(rects[0]!.rect.width).toBeCloseTo(advance(word));
+        for (const k of [0, word.length]) {
+          const edge = textX + advance(word.slice(0, k));
+          const hit = caretAt(doc, 0, edge + (k === 0 ? -3 : 3), y)!;
+          expect(hit.offset).toBe(first + k);
+          expect(caretRect(doc, hit.offset, { affinity: hit.affinity })!.from.x).toBeCloseTo(edge);
+        }
+      });
+    }
+  }
 });

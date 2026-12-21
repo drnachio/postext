@@ -125,3 +125,39 @@ fn latin_code_keeps_its_neighbours_in_logical_order_in_an_ltr_paragraph() {
         }
     }
 }
+
+#[test]
+fn label_padding_maps_inside_the_delimiters_and_round_trips() {
+    let e = engine();
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr", "rtl"] {
+        let vertical = mode.starts_with("vertical");
+        let mut cfg = settings(324.);
+        if mode == "rtl" {
+            cfg["direction"] = json!("rtl");
+        } else {
+            cfg["layout"]["writingMode"] = json!(mode);
+        }
+        let md = "Before [`echo`](https://example.org) and **`i`** after.";
+        let doc = e.compose(&book(md, cfg)).unwrap();
+        let l = doc.page(0).unwrap().lines().next().unwrap().1;
+        for (i, s) in ["echo", "i"].into_iter().enumerate() {
+            let b = l.code_bounds(i).unwrap();
+            let start = md.find(s).unwrap();
+            for inset in [0.5, 1.8] {
+                for end in [false, true] {
+                    let mut p = postext_engine::Point::new(b.x + b.width / 2., b.y + b.height / 2.);
+                    if vertical {
+                        p.y = b.y + if end { b.height - inset } else { inset };
+                    } else {
+                        p.x = b.x + if end { b.width - inset } else { inset };
+                    }
+                    let caret = doc.caret_at(0, p).unwrap();
+                    let expected = Position::new(0, if end { start + s.len() } else { start });
+                    assert_eq!(caret.position(), expected, "{mode} {s} {end} {inset}");
+                    assert_eq!(caret.affinity, if end { Affinity::Upstream } else { Affinity::Downstream });
+                    assert_eq!(doc.caret(expected, caret.affinity).unwrap().center(), caret.center());
+                }
+            }
+        }
+    }
+}

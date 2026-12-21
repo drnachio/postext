@@ -172,6 +172,7 @@ export function everyUnit(n: number): number[] {
 /** Where the caret stops inside a placed segment, as offsets into its
  *  plain characters. */
 export function segmentStops(p: PlacedSegment): number[] {
+  if (p.code) return p.code.offsets;
   const seg = p.seg;
   if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
   // The segment's text as the plain text holds it: without the tatweels a

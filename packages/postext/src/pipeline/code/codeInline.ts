@@ -16,8 +16,9 @@ import { computeSourceMap } from '../../parse/sourceMapping.js';
 import { setsObject } from '../../measure/rich.js';
 import { dimensionToPx } from '../../units.js';
 
-/** Style id of an inline code chip: no chip style can name it. */
-export const INLINE_CODE_CHIP_STYLE = '__postext-code';
+import { INLINE_CODE_CHIP_STYLE } from '../../vdt/segments.js';
+
+export { INLINE_CODE_CHIP_STYLE };
 
 /** The chip box of inline code in text of `fontSizePx`. */
 function inlineCodeBox(inline: ResolvedInlineCodeStyleConfig, dpi: number, fontSizePx: number): ChipBox {

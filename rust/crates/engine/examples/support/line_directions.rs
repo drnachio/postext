@@ -1,8 +1,8 @@
 //! Compare the actual upright and rotated boxes in page coordinates.
-use postext_engine::{Affinity, Position, Selection, Snapshot};
+use postext_engine::{Affinity, Point, Position, Selection, Snapshot};
 use serde_json::{Value, json};
 
-pub fn project(doc: &Snapshot, source: &str) -> Value {
+pub fn project(doc: &Snapshot, source: &str, corrected: bool) -> Value {
     let (mut words, mut ranges, mut labels, mut boxes) = (vec![], vec![], vec![], vec![]);
     for page in doc.pages() {
         for f in page.fragments.iter() {
@@ -62,5 +62,26 @@ pub fn project(doc: &Snapshot, source: &str) -> Value {
             })
             .collect::<Vec<_>>()
     };
-    json!({"words":words,"ranges":ranges,"labels":labels,"boxes":boxes,"stops":stops,"inner":inner,"hits":hits,"highlights":marks(0,4),"slices":marks(1,3)})
+    let mut result = json!({"words":words,"ranges":ranges,"labels":labels,"boxes":boxes,"stops":stops,"inner":inner,"hits":hits,"highlights":marks(0,4),"slices":marks(1,3)});
+    if corrected {
+        let mut clicks = vec![];
+        if let Some(&[x, y, w, h]) = boxes.first() {
+            let page = labels[0][0].as_u64().unwrap() as usize;
+            for inset in [0.5, 1.8] {
+                for end in [false, true] {
+                    let p = if h > w {
+                        Point::new(x + w / 2., y + if end { h - inset } else { inset })
+                    } else {
+                        Point::new(x + if end { w - inset } else { inset }, y + h / 2.)
+                    };
+                    clicks.push(doc.caret_at(page, p).and_then(|hit| {
+                        let c = doc.caret(hit.position(), hit.affinity)?;
+                        Some(json!([doc.offset(hit.position()).unwrap().utf16, c.center().x, c.center().y]))
+                    }));
+                }
+            }
+        }
+        result["padding"] = json!(clicks);
+    }
+    result
 }

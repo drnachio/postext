@@ -75,6 +75,9 @@ export interface VDTSwatch {
   radius?: number;
 }
 
+/** Reserved chip style for source text enclosed by inline code marks. */
+export const INLINE_CODE_CHIP_STYLE = '__postext-code';
+
 /** A laid-out inline chip (`:chip[…]`): a box drawn from
  *  `x + marginLeft` (the segment's left edge `x`), `boxWidth` wide, from
  *  `ascent` above the baseline to `descent` below it, with the text runs

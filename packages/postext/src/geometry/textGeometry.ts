@@ -7,7 +7,7 @@ import { warichuOffset } from './segmentText.js';
 import { offsetInPlaced } from './segmentLetters.js';
 import { stackedAt } from './scriptCaret.js';
 import { hangingSpacesAt, overHangingSpaces, overHungMark } from './hangingSpaces.js';
-import { chipStopNear, chipStops } from './chipText.js';
+import { chipStopNear, chipStops, nearestLetter } from './chipText.js';
 import { stretchEnd } from './caretPieces.js';
 
 
@@ -336,6 +336,15 @@ export function sourceHitAt(
     const dx = Math.max(0, Math.min(hit.width, clampedX - hit.x));
     const stop = stops && chipAt !== undefined ? chipStopNear(stops, dx, hit.width) : null;
     if (stop !== null) return hitOf(chipAt! + stops!.offsets[stop]!, hitBlock);
+    if (hit.code && hitBlock.sourceMap) {
+      const within = hit.code.offsets[nearestLetter(hit.code, dx)]!;
+      const first = hitLine.plainStart + hit.plainStart - (hitBlock.plainPrefixLen ?? 0);
+      // The next segment can follow a closing backtick and a link target.
+      // Keep clicks on the last letter inside the Markdown delimiters.
+      const last = within === hit.plainLen;
+      const at = hitBlock.sourceMap[first + within - (last ? 1 : 0)];
+      if (at !== undefined) return hitOf(last ? at + 1 : at, hitBlock);
+    }
     const along = hit.reversed ? hit.width - dx : dx;
     inLineOffset = hit.plainStart + (hit.seg.warichu
       ? Math.min(hit.plainLen, warichuOffset(hit.seg, along, yPage - hitLine.baseline))

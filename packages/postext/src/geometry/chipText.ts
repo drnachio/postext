@@ -8,6 +8,7 @@
  * and the next: the two are the places before and after the box.
  */
 import type { VDTBlock, VDTChip, VDTLine } from '../vdt.js';
+import { INLINE_CODE_CHIP_STYLE } from '../vdt/segments.js';
 import { letterEdges } from './chipLetters.js';
 import { addsHyphen, opensWithRepeatedHyphen, plainSpans, segmentPlainLength } from './segmentText.js';
 
@@ -91,7 +92,23 @@ export function isEmptyChip(stops: ChipOffsets): boolean {
   return stops.offsets.length === 1;
 }
 
-function stopsOf(chip: VDTChip, written: { text: string; source: number[] }, mirrored: boolean, lang: string | undefined): ChipStops {
+const CODE = new WeakMap<VDTChip, { mirrored: boolean; lang: string | undefined; stops: ChipStops }>();
+
+/** Inline code keeps the letters of the label in the plain paragraph.
+ * Its offsets count UTF-16 units from the segment's start. The paragraph
+ * source map already knows the delimiters, links and emphasis around it. */
+export function codeStops(chip: VDTChip, length: number, mirrored: boolean, lang?: string): ChipStops | undefined {
+  if (chip.styleId !== INLINE_CODE_CHIP_STYLE || chip.blank || length === 0) return undefined;
+  const held = CODE.get(chip);
+  if (held && held.mirrored === mirrored && held.lang === lang && held.stops.offsets.at(-1) === length) return held.stops;
+  const text = chip.runs.map((r) => r.text).join('');
+  if (text.length !== length) return undefined;
+  const stops = stopsOf(chip, { text }, mirrored, lang);
+  CODE.set(chip, { mirrored, lang, stops });
+  return stops;
+}
+
+function stopsOf(chip: VDTChip, written: { text: string; source?: number[] }, mirrored: boolean, lang: string | undefined): ChipStops {
   const { text, source } = written;
   // An empty chip: one stop, where its words begin (the middle of its box).
   if (text.length === 0) return { offsets: [0], xs: [chip.marginLeft + chip.borderWidth + chip.paddingX] };
@@ -123,7 +140,7 @@ function stopsOf(chip: VDTChip, written: { text: string; source: number[] }, mir
   };
   const starts = letterStarts(text);
   return {
-    offsets: [...starts.map((i) => source[i]!), source[source.length - 1]! + 1],
+    offsets: source ? [...starts.map((i) => source[i]!), source[source.length - 1]! + 1] : [...starts, text.length],
     xs: [...starts.map((i) => edge(i, false)), edge(text.length - 1, true)],
   };
 }
@@ -174,7 +191,7 @@ function lineChips(line: VDTLine, into: BlockChips): void {
     const seg = segs[i]!;
     const len = spans ? spans[i]!.len : segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
     if (spans) plain = line.plainStart + spans[i]!.start;
-    if (seg.kind === 'chip' && seg.chip && len === 1) {
+    if (seg.kind === 'chip' && seg.chip && len === 1 && seg.chip.styleId !== INLINE_CODE_CHIP_STYLE) {
       const stops = chipOffsets(seg.chip);
       if (stops) {
         into.stops.set(plain, stops);
@@ -212,7 +229,13 @@ export function chipStopFor(stops: ChipOffsets, rel: number): number {
  *  `width` wide: null when a side of the box is nearer than any of its
  *  letters (the point names the place before the box, or after it). */
 export function chipStopNear(stops: ChipStops, dx: number, width: number): number | null {
+  const best = nearestLetter(stops, dx);
+  return Math.min(dx, width - dx) < Math.abs(stops.xs[best]! - dx) ? null : best;
+}
+
+/** A click in the padding of inline code names the nearest glyph boundary. */
+export function nearestLetter(stops: ChipStops, dx: number): number {
   let best = 0;
   for (let k = 1; k < stops.xs.length; k++) if (Math.abs(stops.xs[k]! - dx) < Math.abs(stops.xs[best]! - dx)) best = k;
-  return Math.min(dx, width - dx) < Math.abs(stops.xs[best]! - dx) ? null : best;
+  return best;
 }

@@ -256,6 +256,12 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
       }
       const run = runOf(from, from + p.plainLen, p.reversed, segmentStops(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from))));
       // A script's caret takes the script's own box (#1816).
+      // A click in the padding belongs to the code even when a neighbouring
+      // run ends closer. The caret itself still stands at the glyph edge.
+      if (p.code) {
+        run.left = p.x;
+        run.right = p.x + p.width;
+      }
       all.push(p.box ? { ...run, ...p.box } : run);
     }
   } else if (end > start) {

@@ -172,6 +172,19 @@ impl Row<'_> {
     }
 
     pub fn nearest(self, axis: f64) -> Option<Edge> {
+        // Padding belongs to the label. An adjacent space can be nearer
+        // in page coordinates but point outside the Markdown delimiters.
+        let line = &self.line.line;
+        if let Some(label) = line.code_boxes().iter().find(|c| axis > c.start && axis < c.start + c.frame.width) {
+            let cluster = cells(line);
+            let edges = cluster
+                .iter()
+                .filter(|c| c.text.start < label.text.end && label.text.start < c.text.end)
+                .flat_map(Cell::edges);
+            if let Some(edge) = self.nearest_in(axis, edges) {
+                return Some(edge);
+            }
+        }
         self.nearest_in(axis, self.edges())
     }
 
