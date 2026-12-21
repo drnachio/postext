@@ -102,6 +102,28 @@ fn placed(doc: &Snapshot) -> Value {
     }
     json!({"labels":labels,"spacing":spacing,"paint":paint,"warnings":warnings})
 }
+fn forced_lines(doc: &Snapshot) -> Value {
+    let (mut words, mut ranges, mut boxes, mut paint, mut spacing) = (vec![], vec![], vec![], vec![], vec![]);
+    for page in doc.pages() {
+        let axes = doc.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            for l in f.lines.iter() {
+                let i = words.len();
+                let b = l.exchange_bounds(axes);
+                let baseline = b.y + l.exchange_baseline(doc.fonts());
+                let s = doc.line_source(f, l).unwrap().utf16();
+                words.push(json!([page.index, doc.exchange_line_text(f, l)]));
+                ranges.push([s.start, s.end]);
+                boxes.push([b.x, b.y, b.width, b.height, baseline]);
+                spacing.push(json!([l.line.space_ratio, l.line.ragged_space_ratio, l.line.tracking]));
+                for run in l.line.runs.iter() {
+                    paint.push(json!([i, l.line.run_text(run), l.origin().x + run.start, run.advance]));
+                }
+            }
+        }
+    }
+    json!({"words":words,"ranges":ranges,"boxes":boxes,"paint":paint,"spacing":spacing})
+}
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut fonts = support::fonts()?;
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../packages/postext-pdf/src/__tests__/fixtures");
@@ -118,12 +140,13 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         }
     }
     let engine = Engine::with_fonts(fonts);
+    let forced = std::env::args().any(|a| a == "--forced");
     let placement = std::env::args().any(|a| a == "--placement");
     let measure = std::env::args().any(|a| a == "--measure");
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if forced{forced_lines(&view)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

@@ -3847,3 +3847,30 @@ Check adding, changing and removing a finding against independent
 compositions including its page and both source units. Retain the
 [cost without these findings](baseline/composed/line-findings.json)
 as an explicit baseline.
+
+## 155 · Keep word fitting separate from shaped glyph advances
+
+**Decision for #2537, #2444 and #2474.** A plain emergency
+break has two measurements. For the first nine characters of
+`countryside` in EB Garamond at 12 pt, `measure/plain/prepare.ts`
+assigns 43.332 pt to the box. The display list shapes the prefix
+as a run and paints 43.092 pt. At a 43.33 pt measure the 0.005 px
+fitting tolerance even changes the selected prefix.
+
+Retain a fit cursor across continuations of a forced plain word.
+For a short word, accumulate independent graphemes. For numeric
+sequences admitting division, use the preceding pair. At 80 px
+or more compare the isolated sum with the shaped word, test pairs
+next, and allow prefix reshaping only up to the 1.x bound of 96
+graphemes. Retain the adjustment for the first grapheme after a
+cut. Never remeasure the entire unplaced suffix on every line.
+The cursor determines which text fits and its logical width.
+Shape the actual run to determine the ink. Keep this distinction
+when a short suffix shares its line with another word.
+
+A number that `measure/rich/numbers.ts` protects keeps its value
+even if overset (#1549). Joining words, nonbreaking groups,
+dictionary exceptions, combining marks, styled runs and long
+identifiers have separate [controls](baseline/composed/forced-words.json).
+Changes to these routes require inspecting the original painted
+text as well as the box, separators, source intervals and breaks.

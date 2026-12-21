@@ -176,7 +176,59 @@ function placed(doc){
   const warnings=(doc.contentWarnings??[]).filter(v=>v.kind==='raggedLine').map(w=>w.ratio);
   return {labels,spacing,paint,warnings};
 }
+// The box, individual shaped advances and caret inputs can disagree
+// even when all backends divide a word at exactly the same grapheme.
+const forced=process.argv.includes('--forced');
+if(forced){
+  rows.length=0;
+  const words={
+    short:'countryside',kern:'AVATAR',pair:'Toffee',tail:'coastAV',ligature:'office',
+    ffi:'affliction',accent:'étiquette',combining:'e\u0301tiquette',collapse:'classical',
+    repeated:'AVATAR'.repeat(4),sentence:'ToffeeOfficeAVATARfictionalxyz',novel:'internationalization',
+    dense:'officetoast'.repeat(4),caps:'THEQUICKBROWNFOX',serial:'1234567890123456789',
+    numeric:'17.25×003:19,57.200',path:'1234567890123456789/890.10',
+    long:'ToffeeOffice'.repeat(8),longer:'ToffeeOffice'.repeat(8)+'s',many:'AV'.repeat(100),
+  };
+  for (const [label,word] of Object.entries(words)){
+    for(const width of [22,31,43.32,43.33,45,54,76,88,103]){
+      const key=label+'-'+width;
+      const measure=['short','ligature','novel','dense','long','longer','numeric','many'].includes(label)&&width===31;
+      add(key,'echo '+word+' now.',{width,measure,config:{bodyText:{...body,textAlign:'justify'}}});
+      rows.at(-1).config.page.height=pt(4096);
+    }
+  }
+  for(const [name,word,extra] of [
+    ['plain',words.short,{}],['greedy',words.short,{optimalLineBreaking:false}],
+    ['bold','**'+words.short+'**',{}],['exception',words.short,{hyphenation:{enabled:true,exceptions:['coun-try-side']}}],
+    ['protected','country\u00a0side',{}],['joined','country\u2060side',{}],
+    ['arabic','المنشورات',{otherScripts:'Plex Arabic'}],
+    ['soft','coun\u00adtry\u00adside',{}],['repeated',words.repeated,{}],['novel',words.novel,{}],
+  ]){
+    for(const width of [31,45,59]){
+      for (const frame of [false,true]){
+        add((frame?'frame':'story')+'-'+name+'-'+width,'echo '+word+' now.',{
+          width,frame,measure:frame&&width===31&&['plain','bold','novel'].includes(name),
+          config:{bodyText:{...body,textAlign:'justify',...extra}}});
+      }
+    }
+  }
+}
+function forcedLines(doc){
+  const words=[],ranges=[],boxes=[],paint=[],spacing=[];
+  const printed=p.documentDisplayList(doc).flatMap(q=>q.items.filter(i=>i.kind==='text').flatMap(i=>i.lines));
+  for (const block of doc.blocks)for(const l of block.lines){
+    const i=words.length;
+    words.push([block.pageIndex,l.text]);
+    ranges.push([l.sourceStart,l.sourceEnd]);
+    boxes.push([l.bbox.x,l.bbox.y,l.bbox.width,l.bbox.height,l.baseline]);
+    spacing.push([l.justifiedSpaceRatio??null,l.raggedSpaceRatio??null,l.letterSpacing??0]);
+    for(const run of printed[i].runs)paint.push([i,run.text,run.x,run.width]);
+  }
+  assert.equal(printed.length,words.length);
+  return {words,ranges,boxes,paint,spacing};
+}
 function project(doc){
+  if(forced)return forcedLines(doc);
   if(placement)return placed(doc);
   const words=[],ranges=[],ink=[],chips=[],faces=[];
   for(const block of doc.blocks){

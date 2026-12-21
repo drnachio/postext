@@ -9481,3 +9481,36 @@ and a 0.0186 ms median edit. The corresponding 1.x compositions
 took 0.1791 ms with WASM and 0.1680 ms with the addon. This is a
 cost for this case on a warm font library. It does not include
 rendering, bindings to the new engine or publication.
+
+### Overwide words before #2537
+
+The [capture at 5b8651898](baseline/composed/forced-words.json) uses
+the same toolchain and fonts as [inline code](#inline-code-before-2535).
+From the repository root, with the original TypeScript package and
+addon built, write to fresh files in `$d`.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node \
+    rust/migration/composed/inline-code.mjs --forced --measure > "$d/$be"
+done
+(cd rust && cargo build --offline --locked --release --no-default-features \
+   -p postext-engine --example inline_code)
+PATH="" rust/target/release/examples/inline_code --forced --measure \
+   < "$d/wasm" > "$d/engine"
+python3 -B rust/migration/composed/inline-code.py \
+   "$d/wasm" "$d/native" "$d/engine" --forced --report "$d/report.json"
+```
+
+Both hosts agree on 240 documents, 1,367 lines and 1,633 printed
+runs. Their timing-free capture is pinned independently of the
+other two corpora. Direct Rust matches all five fields in 118
+documents. 167 agree on the words, 167 on source ranges, 130 on
+line boxes, 149 on display runs and 205 on justification.
+Each of 11 timed cases checks 101 edits against fresh results.
+With a 200-letter sequence of alternating A and V in 31 pt, the
+host medians are 0.6166 ms (WASM) and 0.5840 ms (addon). Native
+composition takes 1.9056 / 1.9510 / 2.0266 ms and an edit takes
+1.0695 / 1.1075 / 1.1500 ms with 1,983 allocation requests for
+233,433 bytes at p50. This case also has different breakpoints.

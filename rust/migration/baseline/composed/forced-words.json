@@ -1,0 +1,3843 @@
+{
+  "controls": {
+    "words": 1367,
+    "ranges": 1367,
+    "boxes": 1367,
+    "paint": 1633,
+    "spacing": 1367
+  },
+  "matching": {
+    "words": 167,
+    "ranges": 167,
+    "paint": 149,
+    "spacing": 205,
+    "boxes": 130
+  },
+  "complete": [
+    "short-54",
+    "short-76",
+    "short-88",
+    "short-103",
+    "kern-45",
+    "kern-54",
+    "kern-76",
+    "kern-88",
+    "kern-103",
+    "pair-31",
+    "pair-43.32",
+    "pair-43.33",
+    "pair-45",
+    "pair-54",
+    "pair-76",
+    "pair-88",
+    "pair-103",
+    "tail-43.32",
+    "tail-43.33",
+    "tail-45",
+    "tail-54",
+    "tail-76",
+    "tail-88",
+    "tail-103",
+    "ligature-31",
+    "ligature-43.32",
+    "ligature-43.33",
+    "ligature-45",
+    "ligature-54",
+    "ligature-76",
+    "ligature-88",
+    "ligature-103",
+    "ffi-43.32",
+    "ffi-43.33",
+    "ffi-45",
+    "ffi-54",
+    "ffi-76",
+    "ffi-88",
+    "ffi-103",
+    "accent-31",
+    "accent-43.32",
+    "accent-43.33",
+    "accent-45",
+    "accent-54",
+    "accent-76",
+    "accent-88",
+    "accent-103",
+    "combining-31",
+    "combining-43.32",
+    "combining-43.33",
+    "combining-45",
+    "combining-54",
+    "combining-76",
+    "combining-88",
+    "combining-103",
+    "collapse-31",
+    "collapse-43.32",
+    "collapse-43.33",
+    "collapse-45",
+    "collapse-54",
+    "collapse-76",
+    "collapse-88",
+    "collapse-103",
+    "repeated-43.32",
+    "repeated-43.33",
+    "novel-31",
+    "novel-43.32",
+    "novel-43.33",
+    "novel-45",
+    "novel-54",
+    "novel-76",
+    "novel-88",
+    "novel-103",
+    "dense-45",
+    "caps-31",
+    "caps-43.32",
+    "caps-43.33",
+    "caps-45",
+    "caps-54",
+    "caps-76",
+    "caps-88",
+    "caps-103",
+    "numeric-31",
+    "numeric-43.32",
+    "numeric-43.33",
+    "numeric-45",
+    "numeric-54",
+    "numeric-76",
+    "numeric-88",
+    "numeric-103",
+    "path-31",
+    "path-54",
+    "path-76",
+    "path-88",
+    "path-103",
+    "long-31",
+    "story-plain-59",
+    "frame-plain-59",
+    "story-greedy-59",
+    "frame-greedy-59",
+    "story-bold-31",
+    "frame-bold-31",
+    "story-bold-45",
+    "frame-bold-45",
+    "story-bold-59",
+    "frame-bold-59",
+    "story-protected-59",
+    "frame-protected-59",
+    "story-joined-59",
+    "frame-joined-59",
+    "story-repeated-59",
+    "frame-repeated-59",
+    "story-novel-31",
+    "frame-novel-31",
+    "story-novel-45",
+    "frame-novel-45",
+    "story-novel-59",
+    "frame-novel-59"
+  ],
+  "firstByField": [
+    [
+      "short-22",
+      "boxes/1/2",
+      17.148000000000003,
+      16.908
+    ],
+    [
+      "short-31",
+      "boxes/1/2",
+      27.252000000000002,
+      27.012
+    ],
+    [
+      "short-43.32",
+      "boxes/1/2",
+      40.392,
+      40.151999999999994
+    ],
+    [
+      "short-43.33",
+      "words/1/1",
+      "countrysi",
+      "countrys"
+    ],
+    [
+      "short-43.33",
+      "ranges/1/1",
+      14,
+      13
+    ],
+    [
+      "short-43.33",
+      "boxes/1/2",
+      43.332,
+      40.151999999999994
+    ],
+    [
+      "short-43.33",
+      "paint/1/1",
+      "countrysi",
+      "countrys"
+    ],
+    [
+      "short-45",
+      "boxes/1/2",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "kern-22",
+      "boxes/1/2",
+      16.368000000000002,
+      14.688
+    ],
+    [
+      "kern-31",
+      "boxes/1/2",
+      24.672000000000004,
+      21.432000000000002
+    ],
+    [
+      "kern-43.32",
+      "boxes/1/2",
+      41.016000000000005,
+      35.616
+    ],
+    [
+      "kern-43.33",
+      "boxes/1/2",
+      41.016000000000005,
+      35.616
+    ],
+    [
+      "pair-22",
+      "boxes/1/2",
+      21.612,
+      19.62
+    ],
+    [
+      "tail-22",
+      "boxes/1/2",
+      19.488000000000003,
+      19.008000000000003
+    ],
+    [
+      "tail-31",
+      "boxes/1/2",
+      23.256000000000004,
+      22.776000000000003
+    ],
+    [
+      "ligature-22",
+      "boxes/1/2",
+      21.396,
+      20.136
+    ],
+    [
+      "ffi-22",
+      "boxes/1/2",
+      18.24,
+      16.86
+    ],
+    [
+      "ffi-31",
+      "boxes/1/2",
+      29.832,
+      28.452
+    ],
+    [
+      "accent-22",
+      "boxes/4/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "combining-22",
+      "boxes/4/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "collapse-22",
+      "boxes/2/2",
+      15.491999999999999,
+      15.312000000000001
+    ],
+    [
+      "repeated-22",
+      "words/length",
+      13,
+      15
+    ],
+    [
+      "repeated-22",
+      "ranges/length",
+      13,
+      15
+    ],
+    [
+      "repeated-22",
+      "boxes/length",
+      13,
+      15
+    ],
+    [
+      "repeated-22",
+      "paint/length",
+      13,
+      15
+    ],
+    [
+      "repeated-22",
+      "spacing/length",
+      13,
+      15
+    ],
+    [
+      "repeated-31",
+      "words/length",
+      9,
+      10
+    ],
+    [
+      "repeated-31",
+      "ranges/length",
+      9,
+      10
+    ],
+    [
+      "repeated-31",
+      "boxes/length",
+      9,
+      10
+    ],
+    [
+      "repeated-31",
+      "paint/length",
+      9,
+      10
+    ],
+    [
+      "repeated-31",
+      "spacing/length",
+      9,
+      10
+    ],
+    [
+      "repeated-45",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "repeated-45",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "repeated-45",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "repeated-45",
+      "paint/length",
+      6,
+      7
+    ],
+    [
+      "repeated-45",
+      "spacing/length",
+      6,
+      7
+    ],
+    [
+      "repeated-54",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "repeated-54",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "repeated-54",
+      "boxes/length",
+      5,
+      6
+    ],
+    [
+      "repeated-54",
+      "paint/length",
+      7,
+      6
+    ],
+    [
+      "repeated-54",
+      "spacing/length",
+      5,
+      6
+    ],
+    [
+      "repeated-76",
+      "words/1/1",
+      "AVATARAVAT",
+      "AVATARAVA"
+    ],
+    [
+      "repeated-76",
+      "ranges/1/1",
+      15,
+      14
+    ],
+    [
+      "repeated-76",
+      "boxes/1/2",
+      72.98400000000001,
+      66.084
+    ],
+    [
+      "repeated-76",
+      "paint/1/1",
+      "AVATARAVAT",
+      "AVATARAVA"
+    ],
+    [
+      "repeated-88",
+      "words/1/1",
+      "AVATARAVATA",
+      "AVATARAVAT"
+    ],
+    [
+      "repeated-88",
+      "ranges/1/1",
+      16,
+      15
+    ],
+    [
+      "repeated-88",
+      "boxes/1/2",
+      80.26800000000001,
+      72.98400000000001
+    ],
+    [
+      "repeated-88",
+      "paint/1/1",
+      "AVATARAVATA",
+      "AVATARAVAT"
+    ],
+    [
+      "repeated-103",
+      "words/1/1",
+      "AVATARAVATARA",
+      "AVATARAVATAR"
+    ],
+    [
+      "repeated-103",
+      "ranges/1/1",
+      18,
+      17
+    ],
+    [
+      "repeated-103",
+      "boxes/1/2",
+      97.60800000000002,
+      88.824
+    ],
+    [
+      "repeated-103",
+      "paint/1/1",
+      "AVATARAVATARA",
+      "AVATARAVATAR"
+    ],
+    [
+      "sentence-22",
+      "words/4/1",
+      "AVA",
+      "AV"
+    ],
+    [
+      "sentence-22",
+      "ranges/4/1",
+      20,
+      19
+    ],
+    [
+      "sentence-22",
+      "boxes/4/2",
+      21.432000000000002,
+      14.688
+    ],
+    [
+      "sentence-22",
+      "paint/4/1",
+      "AVA",
+      "AV"
+    ],
+    [
+      "sentence-31",
+      "words/3/1",
+      "AVAT",
+      "AVA"
+    ],
+    [
+      "sentence-31",
+      "ranges/3/1",
+      21,
+      20
+    ],
+    [
+      "sentence-31",
+      "boxes/3/2",
+      28.331999999999994,
+      21.432000000000002
+    ],
+    [
+      "sentence-31",
+      "paint/3/1",
+      "AVAT",
+      "AVA"
+    ],
+    [
+      "sentence-43.32",
+      "words/1/1",
+      "ToffeeOf",
+      "ToffeeO"
+    ],
+    [
+      "sentence-43.32",
+      "ranges/1/1",
+      13,
+      12
+    ],
+    [
+      "sentence-43.32",
+      "boxes/1/2",
+      41.532,
+      37.716
+    ],
+    [
+      "sentence-43.32",
+      "paint/length",
+      6,
+      8
+    ],
+    [
+      "sentence-43.33",
+      "words/1/1",
+      "ToffeeOf",
+      "ToffeeO"
+    ],
+    [
+      "sentence-43.33",
+      "ranges/1/1",
+      13,
+      12
+    ],
+    [
+      "sentence-43.33",
+      "boxes/1/2",
+      41.532,
+      37.716
+    ],
+    [
+      "sentence-43.33",
+      "paint/length",
+      6,
+      8
+    ],
+    [
+      "sentence-45",
+      "words/1/1",
+      "ToffeeOff",
+      "ToffeeOf"
+    ],
+    [
+      "sentence-45",
+      "ranges/1/1",
+      14,
+      13
+    ],
+    [
+      "sentence-45",
+      "boxes/1/2",
+      44.616,
+      41.532000000000004
+    ],
+    [
+      "sentence-45",
+      "paint/1/1",
+      "ToffeeOff",
+      "ToffeeOf"
+    ],
+    [
+      "sentence-54",
+      "words/1/1",
+      "ToffeeOffic",
+      "ToffeeOffi"
+    ],
+    [
+      "sentence-54",
+      "ranges/1/1",
+      16,
+      15
+    ],
+    [
+      "sentence-54",
+      "boxes/1/2",
+      51.912,
+      47.028
+    ],
+    [
+      "sentence-54",
+      "paint/length",
+      5,
+      7
+    ],
+    [
+      "sentence-76",
+      "words/1/1",
+      "ToffeeOfficeAV",
+      "ToffeeOfficeA"
+    ],
+    [
+      "sentence-76",
+      "ranges/1/1",
+      19,
+      18
+    ],
+    [
+      "sentence-76",
+      "boxes/1/2",
+      71.04,
+      64.65599999999999
+    ],
+    [
+      "sentence-76",
+      "paint/1/1",
+      "ToffeeOfficeAV",
+      "ToffeeOfficeA"
+    ],
+    [
+      "sentence-88",
+      "words/1/1",
+      "ToffeeOfficeAVAT",
+      "ToffeeOfficeAVA"
+    ],
+    [
+      "sentence-88",
+      "ranges/1/1",
+      21,
+      20
+    ],
+    [
+      "sentence-88",
+      "boxes/1/2",
+      84.684,
+      77.784
+    ],
+    [
+      "sentence-88",
+      "paint/1/1",
+      "ToffeeOfficeAVAT",
+      "ToffeeOfficeAVA"
+    ],
+    [
+      "sentence-103",
+      "words/1/1",
+      "ToffeeOfficeAVATAR",
+      "ToffeeOfficeAVATA"
+    ],
+    [
+      "sentence-103",
+      "ranges/1/1",
+      23,
+      22
+    ],
+    [
+      "sentence-103",
+      "boxes/1/2",
+      100.524,
+      91.968
+    ],
+    [
+      "sentence-103",
+      "paint/1/1",
+      "ToffeeOfficeAVATAR",
+      "ToffeeOfficeAVATA"
+    ],
+    [
+      "novel-22",
+      "boxes/6/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "dense-22",
+      "words/4/1",
+      "iceto",
+      "icet"
+    ],
+    [
+      "dense-22",
+      "ranges/4/1",
+      24,
+      23
+    ],
+    [
+      "dense-22",
+      "boxes/4/2",
+      21.972,
+      16.032
+    ],
+    [
+      "dense-22",
+      "paint/4/1",
+      "iceto",
+      "icet"
+    ],
+    [
+      "dense-31",
+      "words/2/1",
+      "oastoff",
+      "oastof"
+    ],
+    [
+      "dense-31",
+      "ranges/2/1",
+      19,
+      18
+    ],
+    [
+      "dense-31",
+      "boxes/2/2",
+      30.972000000000005,
+      27.887999999999998
+    ],
+    [
+      "dense-31",
+      "paint/2/1",
+      "oastoff",
+      "oastof"
+    ],
+    [
+      "dense-43.32",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.32",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.32",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.32",
+      "paint/length",
+      8,
+      7
+    ],
+    [
+      "dense-43.32",
+      "spacing/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.33",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.33",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.33",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "dense-43.33",
+      "paint/length",
+      8,
+      7
+    ],
+    [
+      "dense-43.33",
+      "spacing/length",
+      6,
+      7
+    ],
+    [
+      "dense-54",
+      "words/1/1",
+      "officetoasto",
+      "officetoast"
+    ],
+    [
+      "dense-54",
+      "ranges/1/1",
+      17,
+      16
+    ],
+    [
+      "dense-54",
+      "boxes/1/2",
+      52.416,
+      46.476000000000006
+    ],
+    [
+      "dense-54",
+      "paint/1/1",
+      "officetoasto",
+      "officetoast"
+    ],
+    [
+      "dense-76",
+      "words/1/1",
+      "officetoastofficet",
+      "officetoastoffice"
+    ],
+    [
+      "dense-76",
+      "ranges/1/1",
+      23,
+      22
+    ],
+    [
+      "dense-76",
+      "boxes/1/2",
+      74.82,
+      71.05199999999999
+    ],
+    [
+      "dense-76",
+      "paint/1/1",
+      "officetoastofficet",
+      "officetoastoffice"
+    ],
+    [
+      "dense-88",
+      "words/1/1",
+      "officetoastofficetoa",
+      "officetoastofficeto"
+    ],
+    [
+      "dense-88",
+      "ranges/1/1",
+      25,
+      24
+    ],
+    [
+      "dense-88",
+      "boxes/1/2",
+      85.308,
+      80.75999999999999
+    ],
+    [
+      "dense-88",
+      "paint/1/1",
+      "officetoastofficetoa",
+      "officetoastofficeto"
+    ],
+    [
+      "dense-103",
+      "words/1/1",
+      "officetoastofficetoastof",
+      "officetoastofficetoasto"
+    ],
+    [
+      "dense-103",
+      "ranges/1/1",
+      29,
+      28
+    ],
+    [
+      "dense-103",
+      "boxes/1/2",
+      102.708,
+      98.892
+    ],
+    [
+      "dense-103",
+      "paint/1/1",
+      "officetoastofficetoastof",
+      "officetoastofficetoasto"
+    ],
+    [
+      "caps-22",
+      "boxes/9/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "serial-22",
+      "words/length",
+      4,
+      10
+    ],
+    [
+      "serial-22",
+      "ranges/length",
+      4,
+      10
+    ],
+    [
+      "serial-22",
+      "boxes/length",
+      4,
+      10
+    ],
+    [
+      "serial-22",
+      "paint/length",
+      4,
+      10
+    ],
+    [
+      "serial-22",
+      "spacing/length",
+      4,
+      10
+    ],
+    [
+      "serial-31",
+      "words/length",
+      3,
+      6
+    ],
+    [
+      "serial-31",
+      "ranges/length",
+      3,
+      6
+    ],
+    [
+      "serial-31",
+      "boxes/length",
+      3,
+      6
+    ],
+    [
+      "serial-31",
+      "paint/length",
+      3,
+      6
+    ],
+    [
+      "serial-31",
+      "spacing/length",
+      3,
+      6
+    ],
+    [
+      "serial-43.32",
+      "words/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.32",
+      "ranges/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.32",
+      "boxes/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.32",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.32",
+      "spacing/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.33",
+      "words/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.33",
+      "ranges/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.33",
+      "boxes/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.33",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "serial-43.33",
+      "spacing/length",
+      3,
+      5
+    ],
+    [
+      "serial-45",
+      "words/length",
+      3,
+      5
+    ],
+    [
+      "serial-45",
+      "ranges/length",
+      3,
+      5
+    ],
+    [
+      "serial-45",
+      "boxes/length",
+      3,
+      5
+    ],
+    [
+      "serial-45",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "serial-45",
+      "spacing/length",
+      3,
+      5
+    ],
+    [
+      "serial-54",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "serial-54",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "serial-54",
+      "boxes/length",
+      3,
+      4
+    ],
+    [
+      "serial-54",
+      "paint/length",
+      3,
+      6
+    ],
+    [
+      "serial-54",
+      "spacing/length",
+      3,
+      4
+    ],
+    [
+      "serial-76",
+      "words/0/1",
+      "echo",
+      "echo "
+    ],
+    [
+      "serial-76",
+      "ranges/1/1",
+      24,
+      18
+    ],
+    [
+      "serial-76",
+      "boxes/1/2",
+      109.44,
+      74.88
+    ],
+    [
+      "serial-76",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "serial-88",
+      "words/0/1",
+      "echo",
+      "echo "
+    ],
+    [
+      "serial-88",
+      "ranges/1/1",
+      24,
+      20
+    ],
+    [
+      "serial-88",
+      "boxes/1/2",
+      109.44,
+      86.4
+    ],
+    [
+      "serial-88",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "serial-103",
+      "words/0/1",
+      "echo",
+      "echo "
+    ],
+    [
+      "serial-103",
+      "ranges/1/1",
+      24,
+      22
+    ],
+    [
+      "serial-103",
+      "boxes/1/2",
+      109.44,
+      97.92000000000002
+    ],
+    [
+      "serial-103",
+      "paint/length",
+      3,
+      5
+    ],
+    [
+      "numeric-22",
+      "boxes/6/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "path-22",
+      "words/7/1",
+      "9/8",
+      "9/"
+    ],
+    [
+      "path-22",
+      "ranges/7/1",
+      26,
+      25
+    ],
+    [
+      "path-22",
+      "boxes/7/2",
+      16.308,
+      10.548
+    ],
+    [
+      "path-22",
+      "paint/7/1",
+      "9/8",
+      "9/"
+    ],
+    [
+      "path-43.32",
+      "words/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "path-43.32",
+      "ranges/3/1",
+      26,
+      25
+    ],
+    [
+      "path-43.32",
+      "boxes/3/2",
+      39.34799999999999,
+      33.587999999999994
+    ],
+    [
+      "path-43.32",
+      "paint/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "path-43.33",
+      "words/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "path-43.33",
+      "ranges/3/1",
+      26,
+      25
+    ],
+    [
+      "path-43.33",
+      "boxes/3/2",
+      39.34799999999999,
+      33.587999999999994
+    ],
+    [
+      "path-43.33",
+      "paint/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "path-45",
+      "words/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "path-45",
+      "ranges/3/1",
+      26,
+      25
+    ],
+    [
+      "path-45",
+      "boxes/3/2",
+      39.34799999999999,
+      33.587999999999994
+    ],
+    [
+      "path-45",
+      "paint/3/1",
+      "56789/8",
+      "56789/"
+    ],
+    [
+      "long-22",
+      "boxes/25/2",
+      20.496000000000002,
+      20.316000000000003
+    ],
+    [
+      "long-43.32",
+      "words/length",
+      13,
+      14
+    ],
+    [
+      "long-43.32",
+      "ranges/length",
+      13,
+      14
+    ],
+    [
+      "long-43.32",
+      "boxes/length",
+      13,
+      14
+    ],
+    [
+      "long-43.32",
+      "paint/length",
+      15,
+      14
+    ],
+    [
+      "long-43.32",
+      "spacing/length",
+      13,
+      14
+    ],
+    [
+      "long-43.33",
+      "words/length",
+      13,
+      14
+    ],
+    [
+      "long-43.33",
+      "ranges/length",
+      13,
+      14
+    ],
+    [
+      "long-43.33",
+      "boxes/length",
+      13,
+      14
+    ],
+    [
+      "long-43.33",
+      "paint/length",
+      15,
+      14
+    ],
+    [
+      "long-43.33",
+      "spacing/length",
+      13,
+      14
+    ],
+    [
+      "long-45",
+      "words/1/1",
+      "ToffeeOff",
+      "ToffeeOf"
+    ],
+    [
+      "long-45",
+      "ranges/1/1",
+      14,
+      13
+    ],
+    [
+      "long-45",
+      "boxes/1/2",
+      44.616,
+      41.532000000000004
+    ],
+    [
+      "long-45",
+      "paint/length",
+      13,
+      15
+    ],
+    [
+      "long-54",
+      "words/1/1",
+      "ToffeeOffic",
+      "ToffeeOffi"
+    ],
+    [
+      "long-54",
+      "ranges/1/1",
+      16,
+      15
+    ],
+    [
+      "long-54",
+      "boxes/1/2",
+      51.912,
+      47.028
+    ],
+    [
+      "long-54",
+      "paint/length",
+      11,
+      13
+    ],
+    [
+      "long-76",
+      "words/1/1",
+      "ToffeeOfficeToff",
+      "ToffeeOfficeTo"
+    ],
+    [
+      "long-76",
+      "ranges/1/1",
+      21,
+      19
+    ],
+    [
+      "long-76",
+      "boxes/1/2",
+      75.972,
+      69.072
+    ],
+    [
+      "long-76",
+      "paint/length",
+      8,
+      10
+    ],
+    [
+      "long-88",
+      "words/1/1",
+      "ToffeeOfficeToffee",
+      "ToffeeOfficeToffe"
+    ],
+    [
+      "long-88",
+      "ranges/1/1",
+      23,
+      22
+    ],
+    [
+      "long-88",
+      "boxes/1/2",
+      84.912,
+      80.352
+    ],
+    [
+      "long-88",
+      "paint/1/1",
+      "ToffeeOfficeToffee",
+      "ToffeeOfficeToffe"
+    ],
+    [
+      "long-103",
+      "words/1/1",
+      "ToffeeOfficeToffeeOff",
+      "ToffeeOfficeToffeeO"
+    ],
+    [
+      "long-103",
+      "ranges/1/1",
+      26,
+      24
+    ],
+    [
+      "long-103",
+      "boxes/1/2",
+      100.968,
+      94.06800000000001
+    ],
+    [
+      "long-103",
+      "paint/1/1",
+      "ToffeeOfficeToffeeOff",
+      "ToffeeOfficeToffeeO"
+    ],
+    [
+      "longer-22",
+      "boxes/3/2",
+      18.624000000000002,
+      18.636
+    ],
+    [
+      "longer-31",
+      "boxes/2/2",
+      27.78,
+      27.792
+    ],
+    [
+      "longer-43.32",
+      "words/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.32",
+      "ranges/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.32",
+      "boxes/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.32",
+      "paint/length",
+      15,
+      14
+    ],
+    [
+      "longer-43.32",
+      "spacing/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.33",
+      "words/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.33",
+      "ranges/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.33",
+      "boxes/length",
+      13,
+      14
+    ],
+    [
+      "longer-43.33",
+      "paint/length",
+      15,
+      14
+    ],
+    [
+      "longer-43.33",
+      "spacing/length",
+      13,
+      14
+    ],
+    [
+      "longer-45",
+      "words/1/1",
+      "ToffeeOff",
+      "ToffeeOf"
+    ],
+    [
+      "longer-45",
+      "ranges/1/1",
+      14,
+      13
+    ],
+    [
+      "longer-45",
+      "boxes/1/2",
+      44.616,
+      41.532000000000004
+    ],
+    [
+      "longer-45",
+      "paint/length",
+      13,
+      15
+    ],
+    [
+      "longer-54",
+      "words/length",
+      11,
+      12
+    ],
+    [
+      "longer-54",
+      "ranges/length",
+      11,
+      12
+    ],
+    [
+      "longer-54",
+      "boxes/length",
+      11,
+      12
+    ],
+    [
+      "longer-54",
+      "paint/length",
+      11,
+      12
+    ],
+    [
+      "longer-54",
+      "spacing/length",
+      11,
+      12
+    ],
+    [
+      "longer-76",
+      "words/1/1",
+      "ToffeeOfficeToff",
+      "ToffeeOfficeTo"
+    ],
+    [
+      "longer-76",
+      "ranges/1/1",
+      21,
+      19
+    ],
+    [
+      "longer-76",
+      "boxes/1/2",
+      75.96000000000001,
+      69.072
+    ],
+    [
+      "longer-76",
+      "paint/1/1",
+      "ToffeeOfficeToff",
+      "ToffeeOfficeTo"
+    ],
+    [
+      "longer-88",
+      "words/1/1",
+      "ToffeeOfficeToffee",
+      "ToffeeOfficeToffe"
+    ],
+    [
+      "longer-88",
+      "ranges/1/1",
+      23,
+      22
+    ],
+    [
+      "longer-88",
+      "boxes/1/2",
+      84.9,
+      80.352
+    ],
+    [
+      "longer-88",
+      "paint/1/1",
+      "ToffeeOfficeToffee",
+      "ToffeeOfficeToffe"
+    ],
+    [
+      "longer-103",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "longer-103",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "longer-103",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "longer-103",
+      "paint/length",
+      8,
+      7
+    ],
+    [
+      "longer-103",
+      "spacing/length",
+      6,
+      7
+    ],
+    [
+      "many-22",
+      "words/length",
+      70,
+      103
+    ],
+    [
+      "many-22",
+      "ranges/length",
+      70,
+      103
+    ],
+    [
+      "many-22",
+      "boxes/length",
+      70,
+      103
+    ],
+    [
+      "many-22",
+      "paint/length",
+      70,
+      103
+    ],
+    [
+      "many-22",
+      "spacing/length",
+      70,
+      103
+    ],
+    [
+      "many-31",
+      "words/length",
+      52,
+      69
+    ],
+    [
+      "many-31",
+      "ranges/length",
+      52,
+      69
+    ],
+    [
+      "many-31",
+      "boxes/length",
+      52,
+      69
+    ],
+    [
+      "many-31",
+      "paint/length",
+      52,
+      69
+    ],
+    [
+      "many-31",
+      "spacing/length",
+      52,
+      69
+    ],
+    [
+      "many-43.32",
+      "words/length",
+      35,
+      42
+    ],
+    [
+      "many-43.32",
+      "ranges/length",
+      35,
+      42
+    ],
+    [
+      "many-43.32",
+      "boxes/length",
+      35,
+      42
+    ],
+    [
+      "many-43.32",
+      "paint/length",
+      37,
+      42
+    ],
+    [
+      "many-43.32",
+      "spacing/length",
+      35,
+      42
+    ],
+    [
+      "many-43.33",
+      "words/length",
+      35,
+      42
+    ],
+    [
+      "many-43.33",
+      "ranges/length",
+      35,
+      42
+    ],
+    [
+      "many-43.33",
+      "boxes/length",
+      35,
+      42
+    ],
+    [
+      "many-43.33",
+      "paint/length",
+      37,
+      42
+    ],
+    [
+      "many-43.33",
+      "spacing/length",
+      35,
+      42
+    ],
+    [
+      "many-45",
+      "words/length",
+      35,
+      42
+    ],
+    [
+      "many-45",
+      "ranges/length",
+      35,
+      42
+    ],
+    [
+      "many-45",
+      "boxes/length",
+      35,
+      42
+    ],
+    [
+      "many-45",
+      "paint/length",
+      37,
+      42
+    ],
+    [
+      "many-45",
+      "spacing/length",
+      35,
+      42
+    ],
+    [
+      "many-54",
+      "words/length",
+      30,
+      35
+    ],
+    [
+      "many-54",
+      "ranges/length",
+      30,
+      35
+    ],
+    [
+      "many-54",
+      "boxes/length",
+      30,
+      35
+    ],
+    [
+      "many-54",
+      "paint/length",
+      32,
+      37
+    ],
+    [
+      "many-54",
+      "spacing/length",
+      30,
+      35
+    ],
+    [
+      "many-76",
+      "words/length",
+      20,
+      24
+    ],
+    [
+      "many-76",
+      "ranges/length",
+      20,
+      24
+    ],
+    [
+      "many-76",
+      "boxes/length",
+      20,
+      24
+    ],
+    [
+      "many-76",
+      "paint/length",
+      22,
+      24
+    ],
+    [
+      "many-76",
+      "spacing/length",
+      20,
+      24
+    ],
+    [
+      "many-88",
+      "words/length",
+      17,
+      22
+    ],
+    [
+      "many-88",
+      "ranges/length",
+      17,
+      22
+    ],
+    [
+      "many-88",
+      "boxes/length",
+      17,
+      22
+    ],
+    [
+      "many-88",
+      "paint/length",
+      19,
+      22
+    ],
+    [
+      "many-88",
+      "spacing/length",
+      17,
+      22
+    ],
+    [
+      "many-103",
+      "words/length",
+      15,
+      18
+    ],
+    [
+      "many-103",
+      "ranges/length",
+      15,
+      18
+    ],
+    [
+      "many-103",
+      "boxes/length",
+      15,
+      18
+    ],
+    [
+      "many-103",
+      "paint/length",
+      17,
+      20
+    ],
+    [
+      "many-103",
+      "spacing/length",
+      15,
+      18
+    ],
+    [
+      "story-plain-31",
+      "boxes/1/2",
+      27.252000000000002,
+      27.012
+    ],
+    [
+      "frame-plain-31",
+      "boxes/1/2",
+      27.252000000000002,
+      27.012
+    ],
+    [
+      "story-plain-45",
+      "boxes/1/2",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "frame-plain-45",
+      "boxes/1/2",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-greedy-31",
+      "boxes/1/2",
+      27.252000000000002,
+      27.012
+    ],
+    [
+      "frame-greedy-31",
+      "boxes/1/2",
+      27.252000000000002,
+      27.012
+    ],
+    [
+      "story-greedy-45",
+      "boxes/1/2",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "frame-greedy-45",
+      "boxes/1/2",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-exception-31",
+      "paint/length",
+      5,
+      4
+    ],
+    [
+      "frame-exception-31",
+      "paint/length",
+      5,
+      4
+    ],
+    [
+      "story-exception-45",
+      "paint/length",
+      6,
+      5
+    ],
+    [
+      "frame-exception-45",
+      "paint/length",
+      6,
+      5
+    ],
+    [
+      "story-exception-59",
+      "paint/length",
+      7,
+      6
+    ],
+    [
+      "frame-exception-59",
+      "paint/length",
+      7,
+      6
+    ],
+    [
+      "story-protected-31",
+      "words/length",
+      5,
+      3
+    ],
+    [
+      "story-protected-31",
+      "ranges/length",
+      5,
+      3
+    ],
+    [
+      "story-protected-31",
+      "boxes/length",
+      5,
+      3
+    ],
+    [
+      "story-protected-31",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "story-protected-31",
+      "spacing/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-31",
+      "words/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-31",
+      "ranges/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-31",
+      "boxes/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-31",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-31",
+      "spacing/length",
+      5,
+      3
+    ],
+    [
+      "story-protected-45",
+      "words/0/1",
+      "echo",
+      "echo "
+    ],
+    [
+      "story-protected-45",
+      "ranges/1/1",
+      12,
+      17
+    ],
+    [
+      "story-protected-45",
+      "boxes/1/2",
+      36.276,
+      56.24399999999999
+    ],
+    [
+      "story-protected-45",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "frame-protected-45",
+      "words/0/1",
+      "echo",
+      "echo "
+    ],
+    [
+      "frame-protected-45",
+      "ranges/1/1",
+      34,
+      39
+    ],
+    [
+      "frame-protected-45",
+      "boxes/1/2",
+      36.276,
+      56.24399999999999
+    ],
+    [
+      "frame-protected-45",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "story-joined-31",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "story-joined-31",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "story-joined-31",
+      "boxes/length",
+      4,
+      3
+    ],
+    [
+      "story-joined-31",
+      "paint/length",
+      4,
+      3
+    ],
+    [
+      "story-joined-31",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "frame-joined-31",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "frame-joined-31",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "frame-joined-31",
+      "boxes/length",
+      4,
+      3
+    ],
+    [
+      "frame-joined-31",
+      "paint/length",
+      4,
+      3
+    ],
+    [
+      "frame-joined-31",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "story-joined-45",
+      "words/1/1",
+      "country⁠si",
+      "country⁠side "
+    ],
+    [
+      "story-joined-45",
+      "ranges/1/1",
+      15,
+      17
+    ],
+    [
+      "story-joined-45",
+      "boxes/1/2",
+      43.332,
+      53.843999999999994
+    ],
+    [
+      "story-joined-45",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "frame-joined-45",
+      "words/1/1",
+      "country⁠si",
+      "country⁠side "
+    ],
+    [
+      "frame-joined-45",
+      "ranges/1/1",
+      37,
+      39
+    ],
+    [
+      "frame-joined-45",
+      "boxes/1/2",
+      43.332,
+      53.843999999999994
+    ],
+    [
+      "frame-joined-45",
+      "paint/length",
+      5,
+      3
+    ],
+    [
+      "story-arabic-31",
+      "boxes/1/2",
+      54,
+      47.184000000000005
+    ],
+    [
+      "story-arabic-31",
+      "paint/1/3",
+      54,
+      47.184000000000005
+    ],
+    [
+      "frame-arabic-31",
+      "boxes/1/2",
+      54,
+      47.184000000000005
+    ],
+    [
+      "frame-arabic-31",
+      "paint/1/3",
+      54,
+      47.184000000000005
+    ],
+    [
+      "story-arabic-45",
+      "boxes/1/2",
+      54,
+      47.184000000000005
+    ],
+    [
+      "story-arabic-45",
+      "paint/1/3",
+      54,
+      47.184000000000005
+    ],
+    [
+      "frame-arabic-45",
+      "boxes/1/2",
+      54,
+      47.184000000000005
+    ],
+    [
+      "frame-arabic-45",
+      "paint/1/3",
+      54,
+      47.184000000000005
+    ],
+    [
+      "story-arabic-59",
+      "boxes/1/2",
+      54,
+      47.184
+    ],
+    [
+      "story-arabic-59",
+      "paint/1/3",
+      54,
+      47.184
+    ],
+    [
+      "frame-arabic-59",
+      "boxes/1/2",
+      54,
+      47.184
+    ],
+    [
+      "frame-arabic-59",
+      "paint/1/3",
+      54,
+      47.184
+    ],
+    [
+      "story-soft-31",
+      "paint/length",
+      5,
+      4
+    ],
+    [
+      "frame-soft-31",
+      "paint/length",
+      5,
+      4
+    ],
+    [
+      "story-soft-45",
+      "paint/length",
+      6,
+      5
+    ],
+    [
+      "frame-soft-45",
+      "paint/length",
+      6,
+      5
+    ],
+    [
+      "story-soft-59",
+      "paint/length",
+      7,
+      6
+    ],
+    [
+      "frame-soft-59",
+      "paint/length",
+      7,
+      6
+    ],
+    [
+      "story-repeated-31",
+      "words/length",
+      9,
+      10
+    ],
+    [
+      "story-repeated-31",
+      "ranges/length",
+      9,
+      10
+    ],
+    [
+      "story-repeated-31",
+      "boxes/length",
+      9,
+      10
+    ],
+    [
+      "story-repeated-31",
+      "paint/length",
+      9,
+      10
+    ],
+    [
+      "story-repeated-31",
+      "spacing/length",
+      9,
+      10
+    ],
+    [
+      "frame-repeated-31",
+      "words/length",
+      9,
+      10
+    ],
+    [
+      "frame-repeated-31",
+      "ranges/length",
+      9,
+      10
+    ],
+    [
+      "frame-repeated-31",
+      "boxes/length",
+      9,
+      10
+    ],
+    [
+      "frame-repeated-31",
+      "paint/length",
+      9,
+      10
+    ],
+    [
+      "frame-repeated-31",
+      "spacing/length",
+      9,
+      10
+    ],
+    [
+      "story-repeated-45",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "story-repeated-45",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "story-repeated-45",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "story-repeated-45",
+      "paint/length",
+      6,
+      7
+    ],
+    [
+      "story-repeated-45",
+      "spacing/length",
+      6,
+      7
+    ],
+    [
+      "frame-repeated-45",
+      "words/length",
+      6,
+      7
+    ],
+    [
+      "frame-repeated-45",
+      "ranges/length",
+      6,
+      7
+    ],
+    [
+      "frame-repeated-45",
+      "boxes/length",
+      6,
+      7
+    ],
+    [
+      "frame-repeated-45",
+      "paint/length",
+      6,
+      7
+    ],
+    [
+      "frame-repeated-45",
+      "spacing/length",
+      6,
+      7
+    ]
+  ],
+  "nativeDiagnostics": {
+    "short-22": [
+      "emergency-break"
+    ],
+    "short-31": [
+      "emergency-break"
+    ],
+    "short-43.32": [
+      "emergency-break"
+    ],
+    "short-43.33": [
+      "emergency-break"
+    ],
+    "short-45": [
+      "emergency-break"
+    ],
+    "short-88": [
+      "raggedLine"
+    ],
+    "kern-22": [
+      "emergency-break"
+    ],
+    "kern-31": [
+      "emergency-break"
+    ],
+    "kern-43.32": [
+      "emergency-break"
+    ],
+    "kern-43.33": [
+      "emergency-break"
+    ],
+    "kern-76": [
+      "raggedLine"
+    ],
+    "kern-88": [
+      "raggedLine"
+    ],
+    "pair-22": [
+      "emergency-break"
+    ],
+    "tail-22": [
+      "emergency-break"
+    ],
+    "tail-31": [
+      "emergency-break"
+    ],
+    "tail-76": [
+      "raggedLine"
+    ],
+    "ligature-22": [
+      "emergency-break"
+    ],
+    "ligature-54": [
+      "raggedLine"
+    ],
+    "ffi-22": [
+      "emergency-break"
+    ],
+    "ffi-31": [
+      "emergency-break"
+    ],
+    "ffi-76": [
+      "raggedLine"
+    ],
+    "accent-22": [
+      "emergency-break"
+    ],
+    "accent-31": [
+      "emergency-break"
+    ],
+    "accent-76": [
+      "raggedLine"
+    ],
+    "combining-22": [
+      "emergency-break"
+    ],
+    "combining-31": [
+      "emergency-break"
+    ],
+    "combining-76": [
+      "raggedLine"
+    ],
+    "collapse-22": [
+      "emergency-break"
+    ],
+    "collapse-31": [
+      "emergency-break"
+    ],
+    "collapse-76": [
+      "raggedLine"
+    ],
+    "repeated-22": [
+      "emergency-break"
+    ],
+    "repeated-31": [
+      "emergency-break"
+    ],
+    "repeated-43.32": [
+      "emergency-break"
+    ],
+    "repeated-43.33": [
+      "emergency-break"
+    ],
+    "repeated-45": [
+      "emergency-break"
+    ],
+    "repeated-54": [
+      "emergency-break"
+    ],
+    "repeated-76": [
+      "emergency-break"
+    ],
+    "repeated-88": [
+      "emergency-break"
+    ],
+    "repeated-103": [
+      "emergency-break"
+    ],
+    "sentence-22": [
+      "emergency-break"
+    ],
+    "sentence-31": [
+      "emergency-break"
+    ],
+    "sentence-43.32": [
+      "emergency-break"
+    ],
+    "sentence-43.33": [
+      "emergency-break"
+    ],
+    "sentence-45": [
+      "emergency-break"
+    ],
+    "sentence-54": [
+      "emergency-break"
+    ],
+    "sentence-76": [
+      "emergency-break"
+    ],
+    "sentence-88": [
+      "emergency-break"
+    ],
+    "sentence-103": [
+      "emergency-break"
+    ],
+    "novel-22": [
+      "emergency-break"
+    ],
+    "novel-31": [
+      "emergency-break"
+    ],
+    "novel-43.32": [
+      "emergency-break"
+    ],
+    "novel-43.33": [
+      "emergency-break"
+    ],
+    "novel-45": [
+      "emergency-break"
+    ],
+    "novel-54": [
+      "emergency-break"
+    ],
+    "novel-76": [
+      "emergency-break"
+    ],
+    "novel-88": [
+      "emergency-break"
+    ],
+    "dense-22": [
+      "emergency-break"
+    ],
+    "dense-31": [
+      "emergency-break"
+    ],
+    "dense-43.32": [
+      "emergency-break"
+    ],
+    "dense-43.33": [
+      "emergency-break"
+    ],
+    "dense-45": [
+      "emergency-break"
+    ],
+    "dense-54": [
+      "emergency-break"
+    ],
+    "dense-76": [
+      "emergency-break"
+    ],
+    "dense-88": [
+      "emergency-break"
+    ],
+    "dense-103": [
+      "emergency-break"
+    ],
+    "caps-22": [
+      "emergency-break"
+    ],
+    "caps-31": [
+      "emergency-break"
+    ],
+    "caps-43.32": [
+      "emergency-break"
+    ],
+    "caps-43.33": [
+      "emergency-break"
+    ],
+    "caps-45": [
+      "emergency-break"
+    ],
+    "caps-54": [
+      "emergency-break"
+    ],
+    "caps-76": [
+      "emergency-break"
+    ],
+    "caps-88": [
+      "emergency-break"
+    ],
+    "caps-103": [
+      "emergency-break"
+    ],
+    "serial-22": [
+      "emergency-break"
+    ],
+    "serial-31": [
+      "emergency-break"
+    ],
+    "serial-43.32": [
+      "emergency-break"
+    ],
+    "serial-43.33": [
+      "emergency-break"
+    ],
+    "serial-45": [
+      "emergency-break"
+    ],
+    "serial-54": [
+      "emergency-break"
+    ],
+    "serial-76": [
+      "emergency-break"
+    ],
+    "serial-88": [
+      "emergency-break"
+    ],
+    "serial-103": [
+      "emergency-break"
+    ],
+    "numeric-22": [
+      "emergency-break"
+    ],
+    "numeric-31": [
+      "emergency-break"
+    ],
+    "numeric-43.32": [
+      "emergency-break"
+    ],
+    "numeric-43.33": [
+      "emergency-break"
+    ],
+    "numeric-45": [
+      "emergency-break"
+    ],
+    "numeric-54": [
+      "emergency-break"
+    ],
+    "numeric-76": [
+      "emergency-break"
+    ],
+    "numeric-88": [
+      "emergency-break"
+    ],
+    "path-22": [
+      "emergency-break"
+    ],
+    "path-31": [
+      "emergency-break"
+    ],
+    "path-43.32": [
+      "emergency-break"
+    ],
+    "path-43.33": [
+      "emergency-break"
+    ],
+    "path-45": [
+      "emergency-break"
+    ],
+    "path-54": [
+      "emergency-break"
+    ],
+    "path-76": [
+      "emergency-break"
+    ],
+    "path-88": [
+      "emergency-break"
+    ],
+    "path-103": [
+      "emergency-break"
+    ],
+    "long-22": [
+      "emergency-break"
+    ],
+    "long-31": [
+      "emergency-break"
+    ],
+    "long-43.32": [
+      "emergency-break"
+    ],
+    "long-43.33": [
+      "emergency-break"
+    ],
+    "long-45": [
+      "emergency-break"
+    ],
+    "long-54": [
+      "emergency-break"
+    ],
+    "long-76": [
+      "emergency-break"
+    ],
+    "long-88": [
+      "emergency-break"
+    ],
+    "long-103": [
+      "emergency-break"
+    ],
+    "longer-22": [
+      "emergency-break"
+    ],
+    "longer-31": [
+      "emergency-break"
+    ],
+    "longer-43.32": [
+      "emergency-break"
+    ],
+    "longer-43.33": [
+      "emergency-break"
+    ],
+    "longer-45": [
+      "emergency-break"
+    ],
+    "longer-54": [
+      "emergency-break"
+    ],
+    "longer-76": [
+      "emergency-break"
+    ],
+    "longer-88": [
+      "emergency-break"
+    ],
+    "longer-103": [
+      "emergency-break"
+    ],
+    "many-22": [
+      "emergency-break"
+    ],
+    "many-31": [
+      "emergency-break"
+    ],
+    "many-43.32": [
+      "emergency-break"
+    ],
+    "many-43.33": [
+      "emergency-break"
+    ],
+    "many-45": [
+      "emergency-break"
+    ],
+    "many-54": [
+      "emergency-break"
+    ],
+    "many-76": [
+      "emergency-break"
+    ],
+    "many-88": [
+      "emergency-break"
+    ],
+    "many-103": [
+      "emergency-break"
+    ],
+    "story-plain-31": [
+      "emergency-break"
+    ],
+    "frame-plain-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-plain-45": [
+      "emergency-break"
+    ],
+    "frame-plain-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-plain-59": [
+      "slotEmpty"
+    ],
+    "story-greedy-31": [
+      "emergency-break"
+    ],
+    "frame-greedy-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-greedy-45": [
+      "emergency-break"
+    ],
+    "frame-greedy-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-greedy-59": [
+      "slotEmpty"
+    ],
+    "story-bold-31": [
+      "emergency-break"
+    ],
+    "frame-bold-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-bold-45": [
+      "emergency-break"
+    ],
+    "frame-bold-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-bold-59": [
+      "slotEmpty"
+    ],
+    "frame-exception-31": [
+      "slotEmpty"
+    ],
+    "frame-exception-45": [
+      "slotEmpty"
+    ],
+    "story-exception-59": [
+      "raggedLine"
+    ],
+    "frame-exception-59": [
+      "slotEmpty",
+      "raggedLine"
+    ],
+    "story-protected-31": [
+      "emergency-break"
+    ],
+    "frame-protected-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-protected-45": [
+      "emergency-break"
+    ],
+    "frame-protected-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-protected-59": [
+      "slotEmpty"
+    ],
+    "story-joined-31": [
+      "emergency-break"
+    ],
+    "frame-joined-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-joined-45": [
+      "emergency-break"
+    ],
+    "frame-joined-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-joined-59": [
+      "slotEmpty"
+    ],
+    "story-arabic-31": [
+      "emergency-break"
+    ],
+    "frame-arabic-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-arabic-45": [
+      "emergency-break"
+    ],
+    "frame-arabic-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "frame-arabic-59": [
+      "slotEmpty"
+    ],
+    "frame-soft-31": [
+      "slotEmpty"
+    ],
+    "frame-soft-45": [
+      "slotEmpty"
+    ],
+    "story-soft-59": [
+      "raggedLine"
+    ],
+    "frame-soft-59": [
+      "slotEmpty",
+      "raggedLine"
+    ],
+    "story-repeated-31": [
+      "emergency-break"
+    ],
+    "frame-repeated-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-repeated-45": [
+      "emergency-break"
+    ],
+    "frame-repeated-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-repeated-59": [
+      "emergency-break"
+    ],
+    "frame-repeated-59": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-novel-31": [
+      "emergency-break"
+    ],
+    "frame-novel-31": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-novel-45": [
+      "emergency-break"
+    ],
+    "frame-novel-45": [
+      "slotEmpty",
+      "emergency-break"
+    ],
+    "story-novel-59": [
+      "emergency-break"
+    ],
+    "frame-novel-59": [
+      "slotEmpty",
+      "emergency-break"
+    ]
+  },
+  "costs": {
+    "short-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.241584,
+          0.729917,
+          1.179875
+        ],
+        "addon": [
+          0.208625,
+          0.362584,
+          0.79525
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.262041,
+          0.418209,
+          0.422625
+        ],
+        "edit": [
+          0.01425,
+          0.023125,
+          0.025667
+        ],
+        "first": [
+          0.259666,
+          0.414375,
+          0.418666
+        ],
+        "open": [
+          0.017,
+          0.02725,
+          0.03
+        ]
+      },
+      "requests": {
+        "compose": [
+          8091,
+          8091,
+          8091
+        ],
+        "edit": [
+          191,
+          191,
+          191
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          825374,
+          825374,
+          825374
+        ],
+        "edit": [
+          16829,
+          16945,
+          16945
+        ],
+        "open": [
+          52945,
+          52945,
+          52945
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "ligature-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.213625,
+          0.387166,
+          2.671667
+        ],
+        "addon": [
+          0.184542,
+          0.220542,
+          0.745042
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.200667,
+          0.216417,
+          0.22225
+        ],
+        "edit": [
+          0.015,
+          0.016208,
+          0.01875
+        ],
+        "first": [
+          0.198917,
+          0.214583,
+          0.220542
+        ],
+        "open": [
+          0.012334,
+          0.013208,
+          0.014709
+        ]
+      },
+      "requests": {
+        "compose": [
+          8244,
+          8244,
+          8244
+        ],
+        "edit": [
+          242,
+          242,
+          242
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          836273,
+          836273,
+          836273
+        ],
+        "edit": [
+          23200,
+          23709,
+          23709
+        ],
+        "open": [
+          52937,
+          52937,
+          52937
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "novel-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.17775,
+          0.273292,
+          0.369417
+        ],
+        "addon": [
+          0.164667,
+          0.205541,
+          0.260458
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.201042,
+          0.207542,
+          0.209542
+        ],
+        "edit": [
+          0.013875,
+          0.014166,
+          0.014417
+        ],
+        "first": [
+          0.199208,
+          0.205708,
+          0.207791
+        ],
+        "open": [
+          0.011917,
+          0.01225,
+          0.012458
+        ]
+      },
+      "requests": {
+        "compose": [
+          8184,
+          8184,
+          8184
+        ],
+        "edit": [
+          250,
+          250,
+          250
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          833452,
+          833452,
+          833452
+        ],
+        "edit": [
+          20892,
+          21008,
+          21008
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "dense-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.1685,
+          0.215416,
+          0.686834
+        ],
+        "addon": [
+          0.1615,
+          0.264792,
+          1.001875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.250792,
+          0.264459,
+          0.27975
+        ],
+        "edit": [
+          0.024291,
+          0.025042,
+          0.0325
+        ],
+        "first": [
+          0.248834,
+          0.262334,
+          0.276875
+        ],
+        "open": [
+          0.011958,
+          0.012875,
+          0.020167
+        ]
+      },
+      "requests": {
+        "compose": [
+          8421,
+          8421,
+          8421
+        ],
+        "edit": [
+          381,
+          381,
+          381
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          851740,
+          851740,
+          851740
+        ],
+        "edit": [
+          29741,
+          29857,
+          29857
+        ],
+        "open": [
+          52977,
+          52977,
+          52977
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "numeric-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.097584,
+          0.17775,
+          0.254333
+        ],
+        "addon": [
+          0.094917,
+          0.11775,
+          0.119792
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.202584,
+          0.221416,
+          0.227542
+        ],
+        "edit": [
+          0.014417,
+          0.015708,
+          0.01925
+        ],
+        "first": [
+          0.20075,
+          0.21925,
+          0.224542
+        ],
+        "open": [
+          0.011958,
+          0.01325,
+          0.015375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8219,
+          8219,
+          8219
+        ],
+        "edit": [
+          263,
+          263,
+          263
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          814083,
+          814083,
+          814083
+        ],
+        "edit": [
+          21437,
+          21555,
+          21555
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "long-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.192042,
+          0.278083,
+          0.664792
+        ],
+        "addon": [
+          0.179375,
+          0.222666,
+          0.524792
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.399709,
+          0.414834,
+          0.429166
+        ],
+        "edit": [
+          0.05425,
+          0.054667,
+          0.058125
+        ],
+        "first": [
+          0.397708,
+          0.412667,
+          0.427
+        ],
+        "open": [
+          0.011959,
+          0.012291,
+          0.013958
+        ]
+      },
+      "requests": {
+        "compose": [
+          8738,
+          8738,
+          8738
+        ],
+        "edit": [
+          711,
+          711,
+          711
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          893207,
+          893207,
+          893207
+        ],
+        "edit": [
+          52966,
+          53082,
+          53082
+        ],
+        "open": [
+          53033,
+          53033,
+          53033
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "longer-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.178167,
+          0.248292,
+          0.891916
+        ],
+        "addon": [
+          0.172041,
+          0.25475,
+          0.376084
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.409333,
+          0.42325,
+          0.444959
+        ],
+        "edit": [
+          0.056,
+          0.058916,
+          0.063042
+        ],
+        "first": [
+          0.407292,
+          0.421375,
+          0.443
+        ],
+        "open": [
+          0.012,
+          0.012209,
+          0.012334
+        ]
+      },
+      "requests": {
+        "compose": [
+          8769,
+          8769,
+          8769
+        ],
+        "edit": [
+          732,
+          732,
+          732
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          895161,
+          895161,
+          895161
+        ],
+        "edit": [
+          54288,
+          54404,
+          54404
+        ],
+        "open": [
+          53033,
+          53033,
+          53033
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "many-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.616583,
+          0.728833,
+          1.276958
+        ],
+        "addon": [
+          0.584042,
+          0.6615,
+          2.384375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          1.905583,
+          1.950959,
+          2.026584
+        ],
+        "edit": [
+          1.069541,
+          1.1075,
+          1.15
+        ],
+        "first": [
+          1.90325,
+          1.948667,
+          2.022625
+        ],
+        "open": [
+          0.012,
+          0.012833,
+          0.014875
+        ]
+      },
+      "requests": {
+        "compose": [
+          10088,
+          10088,
+          10088
+        ],
+        "edit": [
+          1983,
+          1983,
+          1983
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1146298,
+          1146298,
+          1146298
+        ],
+        "edit": [
+          233433,
+          233549,
+          233549
+        ],
+        "open": [
+          53137,
+          53137,
+          53137
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "frame-plain-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.203583,
+          0.317542,
+          1.070583
+        ],
+        "addon": [
+          0.193334,
+          0.343,
+          0.497625
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.193584,
+          0.206292,
+          0.2415
+        ],
+        "edit": [
+          0.014584,
+          0.015375,
+          0.01875
+        ],
+        "first": [
+          0.191416,
+          0.203875,
+          0.238625
+        ],
+        "open": [
+          0.012959,
+          0.013417,
+          0.018333
+        ]
+      },
+      "requests": {
+        "compose": [
+          8361,
+          8361,
+          8361
+        ],
+        "edit": [
+          276,
+          276,
+          276
+        ],
+        "open": [
+          707,
+          707,
+          707
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          858649,
+          858649,
+          858649
+        ],
+        "edit": [
+          29471,
+          29586,
+          29586
+        ],
+        "open": [
+          56674,
+          56674,
+          56674
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "frame-bold-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.222417,
+          0.288083,
+          0.860459
+        ],
+        "addon": [
+          0.202125,
+          0.25325,
+          0.405417
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.20875,
+          0.21475,
+          0.229416
+        ],
+        "edit": [
+          0.018709,
+          0.019166,
+          0.023583
+        ],
+        "first": [
+          0.206042,
+          0.211917,
+          0.226791
+        ],
+        "open": [
+          0.012917,
+          0.013084,
+          0.01625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8493,
+          8493,
+          8493
+        ],
+        "edit": [
+          353,
+          353,
+          353
+        ],
+        "open": [
+          707,
+          707,
+          707
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          919777,
+          919777,
+          919777
+        ],
+        "edit": [
+          32781,
+          32897,
+          32897
+        ],
+        "open": [
+          56674,
+          56674,
+          56674
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "frame-novel-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.170792,
+          0.235167,
+          0.334209
+        ],
+        "addon": [
+          0.174084,
+          0.235125,
+          0.408666
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.214917,
+          0.224584,
+          0.24475
+        ],
+        "edit": [
+          0.018542,
+          0.019125,
+          0.021416
+        ],
+        "first": [
+          0.212334,
+          0.221958,
+          0.242209
+        ],
+        "open": [
+          0.012917,
+          0.013167,
+          0.015417
+        ]
+      },
+      "requests": {
+        "compose": [
+          8454,
+          8454,
+          8454
+        ],
+        "edit": [
+          335,
+          335,
+          335
+        ],
+        "open": [
+          707,
+          707,
+          707
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          866727,
+          866727,
+          866727
+        ],
+        "edit": [
+          33525,
+          33640,
+          33640
+        ],
+        "open": [
+          56682,
+          56682,
+          56682
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  }
+}
