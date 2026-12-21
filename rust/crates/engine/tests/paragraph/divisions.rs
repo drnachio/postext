@@ -109,3 +109,68 @@ fn a_joining_word_is_kept_intact_and_has_its_own_code() {
     assert_eq!(l.line.word_divided, None);
     assert_eq!(l.text(), text);
 }
+
+#[test]
+fn a_free_slash_creates_no_review_item() {
+    let v = engine().compose(&book("echo **PDF/UA** end.", 40)).unwrap();
+    let slash = v.page(0).unwrap().lines().map(|(_, l)| l).find(|l| l.text() == "PDF/").unwrap();
+    assert!(slash.line.hyphenated && !slash.line.hard_hyphen);
+    assert!(words(&v).is_empty());
+    assert!(!v.diagnostics().iter().any(|d| d.code == "emergency-break"));
+}
+
+#[test]
+fn a_word_cut_replaces_the_page_index_without_losing_a_later_finding() {
+    use postext_engine::Reflow::{Paragraph, Publication, Region};
+    let e = engine();
+    let text = "echo **PDF/UA** end.\n\n:::pagebreak\n\necho **PDF/X** end.";
+    let mut s = e.session(book(text, 25)).unwrap();
+    let first = s.compose().unwrap();
+    assert_eq!(words(&first).len(), 2);
+    let initial = first.diagnostics().to_vec();
+    let mut view = first.clone();
+    let mut old = "PDF/UA";
+    let spill = "internationalization".repeat(12);
+    for (new, reflow) in [
+        ("CLIMATE", Paragraph),
+        ("PDF/UA", Paragraph),
+        ("PDF/X", Region),
+        ("PDF/UA", Region),
+        (spill.as_str(), Publication),
+    ] {
+        let edit = || Edit::new(&view, 0, 7..7 + old.len(), new);
+        let prediction = s.preview(edit()).unwrap().unwrap();
+        assert_eq!(prediction.preserves_flow, reflow == Paragraph);
+        let update = s.edit(edit()).unwrap();
+        assert_eq!(update.reflow, reflow);
+        if reflow != Publication {
+            assert_eq!(update.damage.len(), 1);
+            assert_eq!(update.damage[0].page, 0);
+        }
+        view = update.snapshot;
+        let reference = e.compose(view.document()).unwrap();
+        assert!(view.pages().eq(reference.pages()));
+        assert_eq!(view.diagnostics(), reference.diagnostics());
+        assert!(!view.diagnostics().iter().any(|d| d.code == "emergency-break"));
+        for i in words(&reference) {
+            let at = view.diagnostic_line(i).unwrap();
+            assert_eq!(view.diagnostic(i), reference.diagnostic(i));
+            assert_eq!(view.line_range(at), reference.diagnostics()[i].source);
+        }
+        assert_eq!(first.diagnostics(), initial);
+        old = new;
+    }
+    assert!(view.page_count() > first.page_count());
+}
+
+#[test]
+fn an_oversize_colour_sample_keeps_its_physical_overflow_without_a_word_warning() {
+    let v = engine().compose(&book(":swatch{color=#c13 size=70px} a", 55)).unwrap();
+    let line = v.page(0).unwrap().lines().next().unwrap().1;
+    assert_eq!(line.line.advance, 70.);
+    assert!(line.line.overfull);
+    assert!(!line.line.word_overflow);
+    assert!(line.line.word_divided.is_none());
+    assert!(words(&v).is_empty());
+    assert!(!v.diagnostics().iter().any(|d| d.code == "emergency-break"));
+}

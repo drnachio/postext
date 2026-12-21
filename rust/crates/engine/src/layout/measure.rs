@@ -83,10 +83,8 @@ pub(super) fn check(
         }
         diagnostics.push(Diagnostic::warning("missing-glyphs", format!("{missing} glyphs are missing")).at(source));
     }
-    if p.emergency {
-        diagnostics
-            .push(Diagnostic::warning("emergency-break", "an overwide word required emergency wrapping").at(source))
-    }
+    // The placed lines own division and overflow findings. An emergency
+    // path can also finish at a free joint without any word to report.
     Ok(())
 }
 

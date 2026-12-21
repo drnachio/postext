@@ -3113,3 +3113,13 @@ UTF-16 positions. Reacquire these IDs after each edit. A
 `book.preflight()?`, which applies the independent print policy.
 The [revision tests](tests/paragraph/divisions.rs) also show how
 to find a warning after adding a physical page.
+
+A paragraph that needed emergency wrapping may still support a
+local edit. Check `preview.preserves_flow` and the committed
+`reflow`. The engine can also reflow one isolated page when a
+changed paragraph loses a line. Each new snapshot resolves the
+finding index against its current pages. Keep the revision with
+a cached index or line address. A non-text object may set
+`line.overfull` without a word division. Use the typed findings
+above for word review. The previous `emergency-break` code has
+been retired.

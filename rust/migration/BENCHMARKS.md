@@ -11243,3 +11243,36 @@ damage record and all other pages reused. No prediction promised
 a stable edit. The longest book required 108,642,304 bytes of
 peak resident memory including the references. The page counts
 alone miss the cost of rebuilding the publication indices.
+
+#### Reusing the line and page indices
+
+[The same 808 commits](results/composed/word-edits-after.ndjson)
+now use the paragraph proof on all 404 five-line changes. All
+404 changes in line count take the separate isolated page route.
+Predictions promise paragraph reuse only in the first case.
+The work counters and the comparisons against fresh composition
+remain identical. Each row gives p50/p95/p99 in ms, followed
+by median requests and bytes for the five-line change.
+
+| Pages | Five lines | Four or five lines | Requests | Bytes |
+|---:|---|---|---:|---:|
+| 100 | .02354/.02467/.02558 | .01717/.01858/.01871 | 227 | 23,875 |
+| 500 | .01304/.01408/.01575 | .01087/.01158/.01554 | 259 | 24,955 |
+| 1,000 | .01188/.01429/.01754 | .01071/.01342/.02187 | 274 | 25,120 |
+| 5,000 | .01162/.01663/.02237 | .01162/.01638/.01967 | 304 | 30,301 |
+
+For the longest book, the prediction alone took
+.01358/.02521/.05050 ms for five lines and .01283/.02058/.03592
+ms when the number changed. The single-page reflow requested
+31,569 bytes in 312 calls. Peak RSS was 98,353,152 bytes for
+the process, including both references. The 100-page trial
+ran first in a separate process and was slower per operation.
+These are warm, isolated edits to short paragraphs. No general
+latency claim follows for a change that propagates across pages
+or alters font resolution or a cross-reference.
+
+[The small controls](results/composed/word-cuts-indexed.json)
+also retain the per-stage costs. The median edit for the styled
+`PDF/UA` at 25 pt went from .01225 to .00942 ms and from
+227 requests for 18,961 bytes to 159 for 13,308. The number
+control still needs 99 requests for 11,810 bytes.

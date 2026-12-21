@@ -193,7 +193,6 @@ fn stable_row(old: &Paragraph, new: &Paragraph) -> bool {
 
 fn admissible(p: &Paragraph) -> bool {
     !p.substituted
-        && !p.emergency
         && p.missing_glyphs() == 0
         && p.opening
             .as_ref()
@@ -297,7 +296,9 @@ impl Change {
         let mut next = 0;
         for &place in entry.locations.iter() {
             if let Some(sheet) = view.page(place.page).and_then(|p| p.composed.as_ref())
-                && (match view.sheets.get(&sheet.first) {
+                // Fixed-frame fitting can choose a different trial on a cut
+                // even if the natural paragraph has the same row heights.
+                && (p.emergency || record.paragraph.emergency || match view.sheets.get(&sheet.first) {
                     None => true,
                     Some(SheetPlan::Linked(_)) => !self.linked,
                     Some(SheetPlan::Isolated(_)) => false,

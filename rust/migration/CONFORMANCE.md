@@ -7693,3 +7693,25 @@ gain one finding each. In the retained mixed-script checks,
 findings. No other field changes in those captures. These
 tests exercise flowing text and placed frames. A repeated design
 label without a fragment address needs independent treatment.
+
+### Diagnostic ownership during edits (#2564)
+
+[The indexed run](results/composed/word-cuts-indexed.json)
+still matches all 2,790 line projections, including 521
+word findings. The [probe](../crates/engine/examples/support/word_cuts.rs)
+now also rejects any remaining `emergency-break`, including the
+498 cases with that extra paragraph warning in the previous run.
+All 9,365 controls and the 5,300 three-revision comparisons pass.
+
+In 2,885 layout projections only `caps/long-word` and
+`swatch/overfull` lose the generic paragraph warning. The
+first retains a syllable finding. The second retains its
+70 px object on a 55 px line. It has a physical overrun and
+no split word. The [native tests](../crates/engine/tests/paragraph/divisions.rs)
+check the line flag directly and include a free slash, a second
+page that moves in source coordinates, stale-slice prevention
+after a local replacement, a page reflow and a change that
+escapes the page. A stored earlier revision remains readable.
+The retained mixed-script projections lose the generic warning
+on 69 of 256 rule cases and 52 of 256 ordinary cases. Removing
+only that code from the earlier captures yields exact equality.

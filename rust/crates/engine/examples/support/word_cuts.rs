@@ -31,6 +31,7 @@ pub(super) fn project(doc: &Snapshot) -> Value {
     }
     let mut findings = vec![];
     for (i, d) in doc.diagnostics().iter().enumerate() {
+        assert_ne!(d.code, "emergency-break", "duplicate or unanchored word finding");
         if !matches!(
             d.code,
             "wordDividedByCharacter" | "wordDividedBySyllable" | "numberOverflow" | "unbreakableWordOverflow"
