@@ -8494,3 +8494,56 @@ contents case grows from 1,590 to 1,608 requests (+2,124 bytes)
 and .2007 to .2055 ms. All 135 aligned and 67 contents projections
 match before and after. Neither the file timings nor these small
 layout deltas establish a general speedup.
+
+## Physical type across layout resolutions before #2526
+
+The [specimen](type-size.json) prints the same nine-character sample
+at twenty sizes between 5 and 48 pt, with a matching Lora face.
+The sixteen layout densities range from 72 to 1,200 dpi. The
+verification density is independent. A test-only Python reader
+checks the 320 × 700 pt paper, live text, glyph IDs, all origins,
+effective sizes and full-page pixels at 72 and 144 dpi.
+
+Run from `rust/`, with the original 1.x packages built and their
+native addon available. The [native example](../crates/engine/examples/type_size.rs)
+also runs by itself, with no executable search path.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/type-size.mjs "$out/$host"
+done
+diff -r "$out/wasm" "$out/native"
+cargo build --locked --release -p postext-engine --no-default-features \
+  --features pdf --example type_size
+PATH='' target/release/examples/type_size "$out/rust"
+python3 -B migration/type-size.py "$out/wasm" "$out/native" --physical --exact-pixels
+python3 -B migration/type-size.py "$out/wasm" "$out/rust"
+```
+
+[The retained reports](baseline/type-size) record the original
+two hosts and direct Rust. WASM and the addon agree on all bytes.
+Rust has all 2,880 glyphs in order with the same IDs. The largest
+origin difference is .00004578 pt. In 84 of 320 combinations
+MuPDF reads a different physical em. The maximum absolute error is
+.00000382 pt. Sixteen pages together differ in 12,791 pixels at
+72 dpi and 23,291 at 144 dpi. Use `--physical` and `--exact-pixels`
+to make those independent failures fatal.
+
+The [field timings](results/leader-fonts) and
+[large-book benchmark](pdf-streams.py) measure the writer
+separately. The specimen isolates precision. Host startup, the disk
+writes, font registration and the verifier are outside export timing.
+
+The [PDF drawing comparison](pdf-paint.py) also records the 144 dpi
+differences by page. Before the change the 23 standard, 14 extended
+and 18 production documents have 35,140, 18,933 and 18,258 changed
+pixels respectively. These 55 documents cover 57 pages. No channel
+differs by more than 15 levels. The vector suite adds 20 documents
+and 27 pages, with 788,704 changed pixels and a maximum difference
+of 215 levels. Its largest discrepancy is the SVG filter control.
+Keep those illustrations separate when assessing font precision.
+The navigation and structural differences are zero across all four
+sets. The [reading comparison](CONFORMANCE.md#reading-formats) also preserves
+the independent reader discrepancies.

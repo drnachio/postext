@@ -3444,3 +3444,37 @@ as in #2119. Reflow may approximate a terminal centred or decimal
 stop by end alignment as in #622. Represent decorative guides by
 hidden, non-textual borders. Include field CSS only in editions
 which use it. The fixed edition remains the exact position reference.
+
+## 143 · Emit page text in physical points
+
+**Decision for #2526 and #2454.** Use PDF points for page text
+operands, group translations and clips. Keep the downward page axis
+conversion at the root. Preserve the engine's resolution-independent
+geometry API, its document pixels, font units, nominal advances and
+relative text adjustments. Apply the same convention to shaped form
+appearances. There is no font-specific or density-specific correction.
+
+The old writer multiplies a rounded document-to-point scale by a
+rounded em in document pixels in the PDF reader. At 300 dpi the pair
+`0.24` and `45.83333333` can resolve to 10.9999990463 pt in place of
+11 pt. In the two-page field control this changes thousands of edge
+pixels. A reader can also round the resulting size upward. This is
+a boundary error between two coordinate systems. Arbitrarily
+enlarging fonts, adjusting expected raster tolerances or changing
+the compositor would also change cases that are already exact.
+
+For a uniform conversion `S`, a placement `M` becomes `S M S⁻¹`
+acting on converted points. Only the translation changes. Convert
+lengths, path coordinates, stroke widths, image destinations and
+font sizes once at serialization. Keep glyph design matrices and
+kerning adjustments dimensionless. Type 3 task glyphs, mathematical
+drawings and SVG forms retain their own local spaces. Scale each at
+its placement. Destination, link, form, print and accessibility
+rectangles already use physical units independently of the stream.
+
+Reject the change on geometric, semantic or conformance regressions.
+Use complete-page comparisons, including fixed fields, retained
+examples, transformed artwork, trim and bleed, forms and negative
+proofs. Keep both versions of the observations. The byte stream and
+its compressed length can change. Determinism requires identical
+repeats of one edition with the same version and inputs.

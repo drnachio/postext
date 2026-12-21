@@ -1,0 +1,126 @@
+{
+  "dpi": [
+    72,
+    90,
+    96,
+    120,
+    127,
+    144,
+    150,
+    192,
+    203,
+    240,
+    254,
+    300,
+    360,
+    600,
+    720,
+    1200
+  ],
+  "sizes": [
+    5,
+    6.5,
+    7,
+    8,
+    9,
+    9.25,
+    9.5,
+    10,
+    10.5,
+    11,
+    11.75,
+    12,
+    13,
+    14,
+    16,
+    18,
+    22,
+    24,
+    32,
+    48
+  ],
+  "sample": "Atlas 24H",
+  "language": "en",
+  "identifier": "urn:uuid:bb306d2d-c95e-48f4-a374-ef4ed50ab701",
+  "date": "2026-01-01T00:00:00Z",
+  "title": "Physical type specimen",
+  "markdown": ":::paragraphs{style=size0}\nAtlas 24H\n:::\n\n:::paragraphs{style=size1}\nAtlas 24H\n:::\n\n:::paragraphs{style=size2}\nAtlas 24H\n:::\n\n:::paragraphs{style=size3}\nAtlas 24H\n:::\n\n:::paragraphs{style=size4}\nAtlas 24H\n:::\n\n:::paragraphs{style=size5}\nAtlas 24H\n:::\n\n:::paragraphs{style=size6}\nAtlas 24H\n:::\n\n:::paragraphs{style=size7}\nAtlas 24H\n:::\n\n:::paragraphs{style=size8}\nAtlas 24H\n:::\n\n:::paragraphs{style=size9}\nAtlas 24H\n:::\n\n:::paragraphs{style=size10}\nAtlas 24H\n:::\n\n:::paragraphs{style=size11}\nAtlas 24H\n:::\n\n:::paragraphs{style=size12}\nAtlas 24H\n:::\n\n:::paragraphs{style=size13}\nAtlas 24H\n:::\n\n:::paragraphs{style=size14}\nAtlas 24H\n:::\n\n:::paragraphs{style=size15}\nAtlas 24H\n:::\n\n:::paragraphs{style=size16}\nAtlas 24H\n:::\n\n:::paragraphs{style=size17}\nAtlas 24H\n:::\n\n:::paragraphs{style=size18}\nAtlas 24H\n:::\n\n:::paragraphs{style=size19}\nAtlas 24H\n:::",
+  "config": {
+    "page": {
+      "width": {
+        "value": 320,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 700,
+        "unit": "pt"
+      },
+      "margins": {
+        "left": {
+          "value": 24,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 24,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 24,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 24,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "textAlign": "left",
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "snapToGrid": false,
+      "paragraphSpacing": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "spaceBefore": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "spaceAfter": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      }
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  }
+}

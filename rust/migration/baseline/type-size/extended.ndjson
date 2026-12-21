@@ -1,0 +1,16 @@
+{"id": "31-ua1.pdf", "field": "pixels", "page": 0, "changed": 1074, "area": 480000, "max": 12, "rmse": 0.0010837066407297171}
+{"id": "32-4-ua2.pdf", "field": "pixels", "page": 0, "changed": 1607, "area": 480000, "max": 12, "rmse": 0.0014004097265355726}
+{"id": "33-2u-ua1.pdf", "field": "pixels", "page": 0, "changed": 1730, "area": 480000, "max": 12, "rmse": 0.0015106242077023374}
+{"id": "34-default.pdf", "field": "pixels", "page": 0, "changed": 1731, "area": 480000, "max": 12, "rmse": 0.0015104192144730511}
+{"id": "35-ua1.pdf", "field": "pixels", "page": 0, "changed": 2307, "area": 480000, "max": 15, "rmse": 0.0015567977054446352}
+{"id": "36-default.pdf", "field": "pixels", "page": 0, "changed": 2307, "area": 480000, "max": 15, "rmse": 0.0015567977054446352}
+{"id": "37-2u.pdf", "field": "pixels", "page": 0, "changed": 1607, "area": 480000, "max": 12, "rmse": 0.0014004097265355726}
+{"id": "38-ua2.pdf", "field": "pixels", "page": 0, "changed": 301, "area": 480000, "max": 12, "rmse": 0.00019624176270821516}
+{"id": "38-ua2.pdf", "field": "pixels", "page": 1, "changed": 121, "area": 480000, "max": 9, "rmse": 0.00011904578582913268}
+{"id": "38-ua2.pdf", "field": "pixels", "page": 2, "changed": 319, "area": 480000, "max": 12, "rmse": 0.00019964084905736587}
+{"id": "39-ua1.pdf", "field": "pixels", "page": 0, "changed": 1394, "area": 480000, "max": 15, "rmse": 0.000550010741925707}
+{"id": "40-3a.pdf", "field": "pixels", "page": 0, "changed": 1462, "area": 480000, "max": 15, "rmse": 0.0005426411535225663}
+{"id": "41-2u.pdf", "field": "pixels", "page": 0, "changed": 1227, "area": 480000, "max": 15, "rmse": 0.0011740398173238718}
+{"id": "42-ua1.pdf", "field": "pixels", "page": 0, "changed": 661, "area": 480000, "max": 12, "rmse": 0.0007729155175826128}
+{"id": "43-4-ua2.pdf", "field": "pixels", "page": 0, "changed": 540, "area": 480000, "max": 13, "rmse": 0.0003538326889860864}
+{"id": "44-2u-ua1.pdf", "field": "pixels", "page": 0, "changed": 545, "area": 480000, "max": 15, "rmse": 0.0003255859893911025}
