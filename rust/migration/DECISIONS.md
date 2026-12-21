@@ -3709,3 +3709,33 @@ distinguishable from an inherited mark, so a reader can expose the
 heading once and skip repeated furniture. Compare the body, artwork,
 folio, provenance, hit regions and actual publication independently.
 An exact content rectangle alone cannot close #2533.
+## 150 · Give the divider one semantic location
+
+**Decision for #2533, #2494 and #2448.** An opening is a source
+heading even on a sheet with no body fragments. A page decoration
+alone has no `Location`. It cannot be the target of an index link,
+participate in source selection or appear in the accessible reading
+order. Create a heading fragment for the paired opening fence. Put
+it at the front of the physical fragment list, outside the body
+column's fragment indices. Its source block is the fence itself.
+One ordinary block location now serves the native interaction API,
+the contents entry, links and navigation.
+
+Group the positioned elements into an opening band on the page.
+Each text element points into the heading's line array. The logical
+heading carries the authored part number and title once, even when
+a design repeats the title or substitutes another number format.
+Only glyphs derived from the title have editable source clusters.
+Decoration text and clipped ellipses have no editable characters.
+Retain panel fills in the existing furniture and paint path. Share
+the line shaper, glyph positions, clipping, page axes and fonts with
+the rest of the publication. Exclude the opening from body-flow
+projections in the 1.x comparison and compare the band separately.
+A running mark has no band, creates no heading and cannot add a
+duplicate navigation target.
+
+Track separate checks for semantic and physical output. Passing
+the measured rectangles does not establish reading order, link
+ownership, caret positions, tagged PDF or print fidelity. New design
+kinds need their own controls and unsupported artwork must remain
+visible in diagnostics.
