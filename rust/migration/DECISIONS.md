@@ -3672,3 +3672,40 @@ the glyphs and raster with the original artwork. The Rust writer
 continues to use the same ordering for native reading ink under
 [decision 146](#146--encode-the-actual-writing-mode-of-each-pdf-run). This compatibility fix can disappear
 with the 1.x writer once the replacement gates pass.
+
+## 149 · Open a part on a scoped first sheet
+
+**Decision for #2533, #2494 and #2474.** The part fence already
+contributes a level-zero contents target to the outline. Keep its
+authored block as the identity of the divider. Retain the trimmed
+number and title, the local title range and the palette. Resolve
+the range through the same attribute scanner that maps frame titles.
+Store it relative to the block so preceding edits do not stale an
+absolute address on a shared page. Preserve hidden marks without
+manufacturing an editable visible title.
+
+Emit a flow boundary for a visible opening and an independent
+deferred boundary at the end of its body. The former counts as
+occupied even without paragraphs. The latter is consumed by following
+content, so a last divider needs no trailing leaf. Use the existing
+physical parity and blank reasons. Resolve numbering and destinations
+on the real page, including empty dividers. Propagate the part to
+the preceding parity leaves and through later body pages until a
+new mark takes its place. Header and footer text for such a page
+depends on the mark even when the page contains none of its blocks.
+
+Measure body paragraphs and list markers with scoped style overrides.
+Use a single unbalanced first frame at the part margins. Subsequent
+pages use the ordinary page geometry. A first frame can be taller
+or shorter than the book frames. A height cap cannot enlarge the
+ordinary frame. Use a first-page configuration in the existing flow
+solver, including its line splitting, heading lookahead and retry
+rules. Preserve the existing uniform entry point for ordinary flow
+and WASM callers. A continuation must not skip or duplicate a line.
+
+Keep layout, drawing and source mapping separate. Use the native
+page furniture for positioned part artwork. Keep a visible opener
+distinguishable from an inherited mark, so a reader can expose the
+heading once and skip repeated furniture. Compare the body, artwork,
+folio, provenance, hit regions and actual publication independently.
+An exact content rectangle alone cannot close #2533.
