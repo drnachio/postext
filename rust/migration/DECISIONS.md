@@ -4731,3 +4731,24 @@ dependency that can alter the surrounding layout. In particular,
 a preview may only promise a stable paragraph when the commit
 will preserve the same rows. Fall back to the full pipeline
 when neither proof applies.
+
+## 191 · Ask for the count, one finding or a full report (#2563, #2564)
+
+A consumer displaying a status bar needs a count. A consumer
+displaying the focused row needs one finding and its current
+line address. A consumer preparing a full report can afford to
+read the entire list. Each of these operations already exists
+on a native snapshot. Give the same choices to a retained
+consumer. Map the summary through `diagnostic_count()`, and a
+single revision-guarded lookup through the native index. Keep
+the old `diagnostics` array and the default press report intact.
+
+Advertise the additions in protocol 1 as `wordDivisions`. The
+line and its unplaced preview use the same projection. Omit
+absent flags. Add `diagnostic` for one item or null past the
+end, with a nullable line address for non-placement findings.
+An optional `includeContent` on `preflight` adds the complete
+content list in a separate field. It has no effect on the
+press-only critical threshold. Older peers can still request
+`diagnostics` and `preflight` separately. No adapter classifies
+a word or chooses a severity.

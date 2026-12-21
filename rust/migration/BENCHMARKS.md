@@ -11276,3 +11276,42 @@ also retain the per-stage costs. The median edit for the styled
 `PDF/UA` at 25 pt went from .01225 to .00942 ms and from
 227 requests for 18,961 bytes to 159 for 13,308. The number
 control still needs 99 requests for 11,810 bytes.
+
+### The cost of returning a count from a session (#2564)
+
+[Before changing the summary](results/composed/session-divisions-before.ndjson),
+the retained protocol in `92efd8371` called `diagnostics().len()`
+after each edit. This experiment puts a finding on **every**
+page of the previous control and alternates the same five-line
+paragraph. It includes the consumer, protocol, revision change,
+response decoding and release of the older result inside the
+session. It excludes opening and the explicit full-list checks.
+Both builds use the release profile with IDML import, without
+a WASM postprocessor. Run the existing session client build
+first. Use Node 24.22.1 and change the library suffix on other
+systems.
+
+```sh
+(cd rust && cargo build --locked --offline --release -p postext-session --features idml-import \
+  --target wasm32-unknown-unknown && cargo build --locked --offline --release -p postext-native --features session-idml)
+cp rust/target/release/libpostext_native.dylib /tmp/word-session.node
+node rust/migration/composed/session-divisions.mjs \
+  rust/target/wasm32-unknown-unknown/release/postext_session.wasm \
+  /tmp/word-session.node /tmp/word-session-before.ndjson --baseline
+```
+
+After five warmups each row records 101 commits in milliseconds.
+The sizes are UTF-8 bytes after JavaScript serialization of the
+last decoded result. The control checks the total, affected page,
+kind of finding and current position of the final warning.
+
+| Pages | WASM p50/p95/p99 | Addon p50/p95/p99 | Edit bytes | All findings |
+|---:|---|---|---:|---:|
+| 100 | .16562/.41325/.53262 | .03463/.04308/.05687 | 495 | 21,759 |
+| 500 | .48383/1.65713/2.05375 | .08946/.10050/.11704 | 498 | 110,615 |
+| 1,000 | .50912/.55033/.59804 | .16971/.19271/.20696 | 511 | 222,615 |
+| 5,000 | 2.90717/3.83671/4.12667 | .94913/1.01200/1.22967 | 514 | 1,131,187 |
+
+The edit response contains only the count. The time grows
+because the Rust side resolves all the source positions to
+produce that count, even when the caller never requests them.
