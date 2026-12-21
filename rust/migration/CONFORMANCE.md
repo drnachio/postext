@@ -6285,3 +6285,39 @@ full advance and hit its outer end even beyond the box. Recheck
 the placement when line and segment tracking change on a reused
 line. All 3,811 tests across 216 suites passed with each of the
 WASM and Node backends, including editing, HTML and paint.
+
+### Native line ends, optical width and fallback (#2539, #2541, #2542)
+
+Use the [hanging controls](BENCHMARKS.md#hanging-spaces-before-2541).
+On the corrected hosts add `--corrected-hanging --require` to
+the Python command. The direct Rust program runs with an empty
+`PATH`. It agrees on 176/176 documents, including 1,033 measured
+intervals on 543 lines, 772 stops and coordinate lookups and 386
+selections. Comparing against the unmodified host controls still
+gives 16/176 complete documents. The 543 texts, ranges and logical
+boxes all agree there too. The 33 paint, 11 spacing, 160 stop,
+160 selection and 37 hit differences are exactly the corrections
+above. The initial Rust probe incorrectly looked up the eight
+second-page frames on page zero. The new probe uses the page
+returned by each caret. This accounts for eight former misses
+independently of any engine change. The old report stays intact.
+
+For the 369 word-joint cases request `--joints --segments` on
+the Rust probe and `--joints --corrected-spaces --corrected-hanging
+--require` on the verifier. All 369 pass, including the 95 link
+intervals. Against the initial capture, all 369 texts, boxes and
+link sets match. The three source and five paint and spacing
+differences remain visible. The 262 declared-face number controls
+still match. No earlier exception disappeared by relaxing the
+comparator. The forced breaks still match 234/240 documents with
+240/240 texts and source ranges, the original code positions
+190/196 and the logical code projection 73/80. The named and
+same-face book suites retain their previous 43/61 and 60/61.
+
+`word_joints` checks the original UTF-8 bytes and UTF-16 line range,
+two distinct faces within one measured word, the final ordinary
+or hanging advance and the result of replacing a space in an
+editing session against an independent composition. An aligned
+heading checks both signs of tracking with left, centre and right
+alignment. These tests keep the measured run slice, the original
+glyphs and the source of the preceding revision available.

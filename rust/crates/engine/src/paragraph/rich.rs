@@ -15,6 +15,9 @@ pub(super) fn set(
 ) -> Result<Option<bool>> {
     let p = ctx.style;
     let input = ctx.input;
+    if input.hang_spaces && !p.optimal {
+        return Ok(None);
+    }
     let space = ctx.faces.space;
     let ragged = p.align != Alignment::Justify;
     let (preset, count, length) = p.kashida.unwrap_or_default();
@@ -76,7 +79,24 @@ pub(super) fn set(
             }),
     };
     let cells = super::vertical::Cells::new(ctx);
-    let supplied = if cells.is_empty() { vec![] } else { exceptional_words(worker, ink, ctx, &options, &cells)? };
+    // A word with a fallback U+3000 often needs a shaped advance.
+    // Supply it once, before the first optimal trial. An indivisible
+    // word wider than every available measure already rules out that
+    // trial. Its internal space can hang only on the plain path.
+    let prepared = !cells.is_empty() || input.hang_spaces;
+    let supplied = if prepared { exceptional_words(worker, ink, ctx, &options, &cells)? } else { vec![] };
+    if input.hang_spaces && !supplied.is_empty() && options.tracking_per_char == 0. {
+        let widest = widths.sizes.iter().copied().fold(0., f64::max);
+        if supplied.iter().any(|w| {
+            let at = w.start as usize;
+            let word = &input.units[at..at + w.len as usize];
+            w.width > widest + 0.5
+                && word.contains(&0x3000)
+                && word.iter().all(|&u| u == 0x3000 || (u < 128 && (u as u8).is_ascii_alphanumeric()))
+        }) {
+            return Ok(None);
+        }
+    }
     let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain };
     let mut fallback = false;
     let measured = match rich.measure_layout(
@@ -88,7 +108,7 @@ pub(super) fn set(
         NativeLayout { paragraph: native, boundaries: &input.boundaries, inline: &input.inline },
     ) {
         Some(m) => m,
-        None if !cells.is_empty() => return Ok(None),
+        None if prepared && !retain => return Ok(None),
         None if retain && !options.greedy => {
             // Plain optimal text groups character spaces with their neighbours.
             // A word wider than an empty line retries in the greedy walker,
@@ -178,13 +198,18 @@ pub(super) fn set(
             piece.rotation = u8::from(p.writing.vertical());
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
-            if input.example(at).is_some() || !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
+            if input.hang_spaces && input.units[at..end].contains(&0x3000) {
+                super::ideographic::split(worker, ink, ctx, &mut pieces, piece)?;
+            } else if input.example(at).is_some() || !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
                 Piece::append(&mut pieces, piece, input);
             }
             at = end;
         }
         if pieces.is_empty() {
             continue;
+        }
+        if options.greedy {
+            super::ideographic::join(ctx, &mut pieces);
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
         let width = widths.at(i).0;

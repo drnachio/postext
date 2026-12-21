@@ -160,9 +160,13 @@ fn hanging_lines(doc: &Snapshot, source: &str) -> Value {
         let start = Position::new(0, i);
         let end = Position::new(0, i + s.len());
         for (at, affinity) in [(start, Affinity::Downstream), (end, Affinity::Upstream)] {
-            let point = doc.caret(at, affinity).map(|p| p.center());
-            stops.push(point.map(|p| [p.x, p.y]));
-            hits.push(point.and_then(|p| doc.caret_at(0, p)).map(|hit| doc.offset(hit.position()).unwrap().utf16));
+            let caret = doc.caret(at, affinity);
+            stops.push(caret.map(|p| [p.center().x, p.center().y]));
+            hits.push(
+                caret
+                    .and_then(|p| doc.caret_at(p.line.location.page, p.center()))
+                    .map(|hit| doc.offset(hit.position()).unwrap().utf16),
+            );
         }
         let boxes = doc.highlights(&[Selection::new(start, end)]).unwrap();
         highlights.push(

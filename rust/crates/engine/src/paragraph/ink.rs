@@ -25,6 +25,7 @@ pub(super) struct Piece {
     pub kashida: Vec<u32>,
     pub rotation: u8,
     pub combined: bool,
+    pub continuation: bool,
     pub shift: f64,
     pub ink: f64,
     pub scale: f64,
@@ -44,6 +45,7 @@ impl Piece {
             kashida: vec![],
             rotation: 0,
             combined: false,
+            continuation: false,
             shift: 0.0,
             ink: 0.0,
             scale: 1.0,
@@ -556,6 +558,14 @@ impl Ink {
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
                     leader: false,
+                    continuation: !vertical
+                        && p.level.is_multiple_of(2)
+                        && !p.combined
+                        && if j == 0 {
+                            p.continuation
+                        } else {
+                            logical_part.starts_with('\u{3000}') || logical[..part.text.start].ends_with('\u{3000}')
+                        },
                     link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
                     advance: pen - run_pen,
@@ -597,7 +607,20 @@ impl Ink {
         let rtl = style.rtl && !vertical;
         let align = if spec.ratio.is_some() { Alignment::Start } else { style.align };
         let offset = if rtl { style.end_inset.unwrap_or(style.inset) } else { style.inset + spec.indent };
-        let alignment = align.offset(rtl, spec.width - pen);
+        // Tracking after the last text glyph contributes to the final
+        // caret but lies outside the ink used to align the line (EF-153).
+        let trailing = style.text.tracking + spec.tracking;
+        let slack = if trailing != 0.
+            && !vertical
+            && !rtl
+            && matches!(align, Alignment::Center | Alignment::Right | Alignment::End)
+            && !last_is_object(ctx, spec.pieces.last().unwrap())
+        {
+            (spec.width - (pen - trailing)).max(0.)
+        } else {
+            spec.width - pen
+        };
+        let alignment = align.offset(rtl, slack);
         // Visual order can differ from the byte order of the string.
         cuts.sort_unstable_by_key(|cut| cut.byte);
         Ok(Arc::new(Line {
@@ -624,6 +647,7 @@ impl Ink {
             offset,
             alignment,
             measure: spec.width,
+            hanging_advance: 0.,
             natural: spec.natural,
             advance: pen,
             height,
@@ -638,6 +662,14 @@ impl Ink {
             overfull: pen > spec.width + 0.5,
         }))
     }
+}
+
+fn last_is_object(ctx: &Context<'_>, p: &Piece) -> bool {
+    p.space
+        || p.combined
+        || ctx.input.example(p.units.start).is_some()
+        || ctx.input.chip(p.units.start).is_some()
+        || ctx.input.equation(p.units.start).is_some()
 }
 
 fn advance(g: &ShapedGlyph, direction: RunDirection) -> f64 {

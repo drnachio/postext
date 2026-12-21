@@ -49,7 +49,9 @@ pub(super) fn units(
         );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
-        } else if input.character_space(b) {
+        } else if input.hang_spaces && input.units[b - 1] == 0x3000 {
+            Some(false)
+        } else if input.character_space(b) || (input.hang_spaces && input.units.get(b) == Some(&0x3000)) {
             None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
             && (space || !input.inside_address(b))
@@ -272,6 +274,19 @@ pub(super) fn set(
                     || t.composite
                     || ctx.input.units[t.piece.units.clone()].iter().copied().any(super::number::group))
         });
+    // The plain path has one style. Measure its fallback space once
+    // and avoid storing an extra advance on every ordinary word.
+    let gap = if plain
+        && ctx.input.hang_spaces
+        && let Some(at) = ctx.input.units.iter().position(|&c| c == 0x3000)
+    {
+        ink.measure(worker, ctx, &Piece::new(at..at + 1, 0, 0, false, 0.))?
+    } else {
+        0.
+    };
+    let trim = |p: &Piece| {
+        if gap > 0. && !p.hyphen && ctx.input.units[p.units.end - 1] == 0x3000 { gap } else { 0. }
+    };
     let first_line = lines.len();
     let mut start = 0;
     let mut n = 0;
@@ -293,7 +308,7 @@ pub(super) fn set(
             && plain
             && !number
             && !ctx.style.rules.has_overrides()
-            && item.width > width + tolerance
+            && item.width > width + tolerance + trim(item)
         {
             fitting = super::fit::Word::prepare(worker, ink, ctx, item)?;
         }
@@ -334,7 +349,7 @@ pub(super) fn set(
         let mut last = None;
         while z < tokens.len() {
             let item = &tokens[z];
-            if !item.piece.space && sum + item.piece.width > width + tolerance {
+            if !item.piece.space && sum + item.piece.width > width + tolerance + trim(&item.piece) {
                 break;
             }
             sum += item.piece.width;
@@ -400,14 +415,23 @@ pub(super) fn set(
         if pieces.is_empty() {
             continue;
         }
+        super::ideographic::join(ctx, &mut pieces);
         ink.split_hyphen(worker, ctx, &mut pieces)?;
-        let natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
+        let mut natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
+        // The fit can borrow the last gap, but only on the line where
+        // it was needed. Never stretch an ordinary internal gap here.
+        let mut hanging_advance = 0.;
+        if gap > 0. && natural > width + tolerance && natural - gap <= width + tolerance {
+            hanging_advance = trim(pieces.last().unwrap());
+            natural -= hanging_advance;
+        }
         // A detached character space can start a line after a forced
         // fit. Alone it keeps its width. Before another word the plain
         // exchange treats this segment as a separator.
         if pieces.len() > 1 && ctx.input.character_space(pieces[0].units.start) {
             pieces[0].space = true;
         }
+        let width = width + hanging_advance;
         let spaces = pieces.iter().filter(|p| p.space).count();
         let is_last = start == tokens.len();
         let ratio = if !is_last && ctx.style.align == Alignment::Justify && spaces != 0 {
@@ -427,7 +451,11 @@ pub(super) fn set(
             hard: false,
             last: is_last,
         };
-        lines.push(ink.line(worker, ctx, spec)?);
+        let mut output = ink.line(worker, ctx, spec)?;
+        if hanging_advance > 0. {
+            Arc::make_mut(&mut output).hanging_advance = hanging_advance;
+        }
+        lines.push(output);
         n += 1;
     }
     if !plain && super::plain_greedy(ctx.text, ctx.style) {
@@ -435,7 +463,7 @@ pub(super) fn set(
             Arc::make_mut(line).formatted_fallback = true;
         }
     }
-    if forced && plain && ctx.style.optimal {
+    if (forced || ctx.input.hang_spaces) && plain && ctx.style.optimal {
         for line in &mut lines[first_line..] {
             Arc::make_mut(line).plain_fallback = true;
         }

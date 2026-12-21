@@ -18,6 +18,7 @@ pub(crate) mod faces;
 mod fit;
 mod forced;
 mod general;
+mod ideographic;
 mod ink;
 mod input;
 mod leader;
@@ -344,7 +345,16 @@ impl Composer {
                 let annotated =
                     readings.get(a).is_some_and(|s| s.base.start < *self.input.map.last().unwrap() as usize);
                 let route = if annotated { cjk::Route::Cells } else { cjk::route(raw, style, plain) };
-                if route == cjk::Route::Quoted && examples.is_empty() {
+                let wide_spaces = raw.contains('\u{3000}');
+                self.input.hang_spaces = route == cjk::Route::Words
+                    && wide_spaces
+                    && plain
+                    && !style.writing.vertical()
+                    && plain_words(text, style);
+                if (route == cjk::Route::Quoted
+                    || (wide_spaces && style.text.tracking != 0. && route == cjk::Route::Words))
+                    && examples.is_empty()
+                {
                     cjk::quote_breaks(&mut self.input, style);
                 }
                 self.input.set_chips(&chips, faces.space);

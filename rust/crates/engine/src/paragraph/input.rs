@@ -16,6 +16,8 @@ pub(super) struct Input {
     pub addresses: Vec<Range<usize>>,
     pub slash_breaks: bool,
     pub character_spaces: Vec<u32>,
+    /// A horizontal plain paragraph with isolated U+3000 opportunities.
+    pub hang_spaces: bool,
     pub boundaries: Vec<u32>,
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
@@ -61,6 +63,7 @@ impl Input {
         self.link_edges.clear();
         // Marks, previews and ordinary text reuse this storage. No inline
         // advance or object from the previous call belongs to the new text.
+        self.hang_spaces = false;
         self.chips.clear();
         self.advances.clear();
         self.code.clear();

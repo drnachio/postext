@@ -9715,3 +9715,61 @@ an edit (128 allocation requests for 14,851 bytes at p50).
 Warmed 1.x host composition medians are 0.2371 ms and 0.3260
 ms. The hosts were sampled under concurrent load. Use these as
 a record of this trial. Do not rank implementations from it.
+
+### Native line ends with fallback fonts (#2541 and #2542)
+
+Follow the [original procedure](#hanging-spaces-before-2541) on
+both hosts, including `--measure`. Keep the 176 original documents
+for input to both Rust programs. Use `--corrected-hanging --require`
+in the independent Python comparison on the current hosts.
+[All 176 pass](results/composed/hanging.json) including both
+positions of each U+3000. That projection verifies lines, runs,
+spacing and editing geometry. The Noto Serif JP fixture still
+reports missing glyphs on eight Japanese controls. The diagnostic
+codes are recorded separately. Matching metrics do not establish
+full font coverage.
+
+The first version of the native change reduced the median number
+of allocation requests from 128 to 124 but took 0.0116 ms at p50
+to edit `plain-48-justify-best` compared with 0.0108 previously.
+Measure the hanging advance once on the single-style path. Supply
+shaped exceptions on the first optimal trial and avoid a known
+impossible fit of a whole word. The [paired result](results/composed/hanging-pairs.json)
+uses two optimized binaries on the same Apple M4, five runs
+per version in alternating order and 101 measured operations
+per run. The old program is from 594d58713. Set `before` and
+`after` to the two binary paths and `input` to the WASM capture.
+
+```sh
+out=$(mktemp -d)
+for i in 1 2 3 4 5
+do
+  order="before after"
+  if [ $((i % 2)) -eq 0 ]; then order="after before"; fi
+  for version in $order
+  do
+    program=$before
+    if [ "$version" = after ]; then program=$after; fi
+    PATH="" "$program" --hanging --measure < "$input" > "$out/$version-$i" || exit 1
+  done
+done
+python3 -B rust/migration/composed/paired-edits.py --before "$out"/before-* --after "$out"/after-*
+```
+
+Nearest-rank p50, p95 and p99 in milliseconds for the 48 pt
+plain line, pooled within each binary. Check the individual
+edit medians as well as the pooled figures.
+
+| Operation | Earlier | Current |
+| --- | --- | --- |
+| Optimal composition | 0.18754 / 0.20221 / 0.21208 | 0.18296 / 0.20246 / 0.24179 |
+| Optimal edit | 0.01046 / 0.01104 / 0.01396 | 0.01029 / 0.01217 / 0.01542 |
+| Greedy edit | 0.01025 / 0.01050 / 0.01288 | 0.00913 / 0.01017 / 0.01771 |
+
+Median edit allocation requests fell from 128 to 121 with the
+optimal breaker and to 114 with greedy breaking. Requested bytes
+changed from 14,851 to 15,343 and 14,791 respectively. Composition
+on the two current 1.x hosts took 0.2408 and 0.2396 ms at p50
+for the optimal sample. These short probes show higher tail
+latency on several operations and small changes in the median.
+They give no general speed guarantee for books or other machines.

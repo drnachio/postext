@@ -74,6 +74,8 @@ pub struct GlyphRun {
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
     pub(crate) leader: bool,
+    /// This face continues the preceding measured word interval.
+    pub(super) continuation: bool,
     pub(crate) link_span: Option<std::num::NonZeroU32>,
     /// Bounds of the visible glyph ink relative to the line's aligned
     /// origin. Whitespace can have advance without ink.
@@ -185,6 +187,7 @@ impl Line {
             offset: 0.,
             alignment: 0.,
             measure: width,
+            hanging_advance: 0.,
             natural: width,
             advance: width,
             height,
@@ -242,8 +245,11 @@ pub struct Line {
     pub offset: f64,
     /// Additional physical offset from alignment, applied to all glyphs.
     pub alignment: f64,
-    /// Available inline measure after the paragraph indents, before alignment.
+    /// Available inline measure after indents, including any hanging space.
     pub measure: f64,
+    /// Extra advance allowed past the column for the final ideographic
+    /// space. Included in [Self::advance], excluded from [Self::natural].
+    pub hanging_advance: f64,
     /// Measured advance before distributing extra word space.
     pub natural: f64,
     /// Final occupied inline extent.

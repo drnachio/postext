@@ -166,6 +166,7 @@ impl Snapshot {
             return None;
         }
         let mut best = None;
+        let mut margin = None;
         let mut distance = f64::INFINITY;
         for projected in self.projected_fragments(page)?.rev() {
             let location = projected.location;
@@ -191,6 +192,18 @@ impl Snapshot {
                                 .any(|l| l.role.is_text() && l.advance_bounds().contains(local))
                     })
                 {
+                    // A real neighbouring column takes precedence over a
+                    // hanging gap or the final tracked edge outside the box.
+                    if margin.is_none()
+                        && let Some(line) = f.lines.iter().position(|l| {
+                            l.role.is_text()
+                                && (l.line.hanging_advance > 0.
+                                    || (l.line.alignment > 0. && l.line.letter_spacing + l.line.tracking > 0.))
+                                && l.advance_bounds().expand(1e-8).contains(local)
+                        })
+                    {
+                        margin = Some((LineId { location, line }, point));
+                    }
                     continue;
                 }
             }
@@ -213,7 +226,7 @@ impl Snapshot {
                 }
             }
         }
-        let (id, point) = best?;
+        let (id, point) = best.or(margin)?;
         let row = Row::new(self, id)?;
         row.caret(self, row.nearest(row.axis(point)?)?)
     }

@@ -190,3 +190,108 @@ fn an_em_space_can_start_or_fill_a_line_and_own_its_source() {
         assert!(seen);
     }
 }
+
+fn with_ideographic_space() -> Engine {
+    let mut engine = engine();
+    engine
+        .register_font(
+            "Noto Serif JP",
+            include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf")
+                .as_slice(),
+        )
+        .unwrap();
+    engine
+}
+
+#[test]
+fn the_ideographic_gap_keeps_its_face_advance_and_editable_edges() {
+    use postext_engine::{Affinity, Edit, Position, Selection};
+    let text = "echo red\u{3000}blue\u{3000}ink now.";
+    let engine = with_ideographic_space();
+    for optimal in [true, false] {
+        let mut c = cfg(48);
+        c["bodyText"]["optimalLineBreaking"] = json!(optimal);
+        let mut session = engine.session(book(text, c.clone())).unwrap();
+        let v = session.compose().unwrap();
+        let (f, first) = v.page(0).unwrap().lines().next().unwrap();
+        assert_eq!(v.line_source(f, first).unwrap().utf16(), 0..9);
+        let l = &first.line;
+        assert_eq!(&*l.text, "echo red\u{3000}");
+        assert!((l.natural - 38.604).abs() < 1e-8);
+        assert!((l.advance - 50.604).abs() < 1e-8);
+        assert_eq!((l.hanging_advance, l.measure), (12., 60.));
+        assert!(l.space_ratio.is_none() && !l.overfull);
+        assert!((l.ragged_space_ratio.unwrap() - 4.915).abs() < 1e-8);
+        let last = l.segments().last().unwrap();
+        assert_eq!(last.text, "red\u{3000}");
+        assert_eq!(last.runs.len(), 2);
+        assert_ne!(last.run.font, last.runs[1].font);
+        assert!((last.advance - 26.64).abs() < 1e-8);
+        assert_eq!(l.run_text(&last.runs[1]), Some("\u{3000}"));
+        let start = Position::new(0, 8);
+        let end = Position::new(0, 11);
+        let range = &v.highlights(&[Selection::new(start, end)]).unwrap()[0];
+        assert!((range.bounds.width - 12.).abs() < 1e-8);
+        assert_eq!(range.source.bytes(), 8..11);
+        for (pos, affinity) in [(start, Affinity::Downstream), (end, Affinity::Upstream)] {
+            let at = v.caret(pos, affinity).unwrap().center();
+            assert_eq!(v.caret_at(0, at).unwrap().position(), pos);
+            assert!(v.hit_test(0, at).is_some());
+        }
+        let mut outside = v.caret(end, Affinity::Upstream).unwrap().center();
+        outside.x += 1.;
+        assert!(v.caret_at(0, outside).is_none());
+        let next = session.edit(Edit::new(&v, 0, 8..11, " ")).unwrap();
+        let fresh = engine.compose(&book(&text.replacen('\u{3000}', " ", 1), c)).unwrap();
+        assert!(next.snapshot.pages().eq(fresh.pages()));
+        assert_eq!(next.snapshot.diagnostics(), fresh.diagnostics());
+        assert_eq!(l.hanging_advance, 12.);
+    }
+}
+
+#[test]
+fn a_full_advance_that_fits_does_not_inflate_the_measure() {
+    let e = with_ideographic_space();
+    let raw = "echo red\u{3000}blue\u{3000}ink now.";
+    let v = e.compose(&book(raw, cfg(58))).unwrap();
+    let (_, line) = v.page(0).unwrap().lines().next().unwrap();
+    assert_eq!(line.text(), "echo red\u{3000}");
+    assert_eq!((line.line.measure, line.line.hanging_advance), (58., 0.));
+    assert!((line.line.natural - 50.604).abs() < 1e-8);
+    let rich = e.compose(&book("echo **red\u{3000}blue\u{3000}ink** now.", cfg(48))).unwrap();
+    assert!(rich.page(0).unwrap().lines().all(|(_, line)| line.line.hanging_advance == 0.));
+    let full = e.compose(&book("echo 300\u{3000}000\u{3000}000 now.", cfg(75))).unwrap();
+    let (_, line) = full.page(0).unwrap().lines().next().unwrap();
+    assert!((line.line.advance - 87.).abs() < 1e-8);
+    assert!((line.line.space_ratio.unwrap() - 2.865).abs() < 1e-8);
+}
+
+#[test]
+fn right_and_centre_alignment_leave_trailing_tracking_for_the_caret() {
+    use postext_engine::{Affinity, Position};
+    let engine = with_ideographic_space();
+    for align in ["left", "center", "right"] {
+        for t in [-0.06, 3.] {
+            let mut c = cfg(150);
+            c["headings"] = json!({"textAlign":align, "levels":[{"level":1,"letterSpacing":{"unit":"pt","value":t},
+                "fontSize":{"unit":"pt","value":12},"breakBefore":{"enabled":false}}]});
+            let v = engine.compose(&book("# Title", c)).unwrap();
+            let (_, line) = v.page(0).unwrap().lines().next().unwrap();
+            let l = &line.line;
+            assert!((l.letter_spacing - t).abs() < 1e-8);
+            let factor = match align {
+                "right" => 1.,
+                "center" => 0.5,
+                _ => 0.,
+            };
+            let x = 18. + (150. - l.advance + t) * factor;
+            assert!((line.origin().x - x).abs() < 1e-8);
+            for (at, want) in [(2, x), (7, x + l.advance)] {
+                let pos = Position::new(0, at);
+                let pt = v.caret(pos, Affinity::Downstream).unwrap().center();
+                assert!((pt.x - want).abs() < 1e-8);
+                assert_eq!(v.caret_at(0, pt).unwrap().position(), pos);
+            }
+        }
+    }
+}

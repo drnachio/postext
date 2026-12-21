@@ -3985,3 +3985,22 @@ tightening. Include the resulting allowance in placement reuse.
 When the final caret lies beyond the box, hit it in the existing
 second pass for overhanging glyphs. An actual adjacent block
 still takes priority. The logical source boundary does not move.
+
+## 162 · Preserve measured words across a fallback space
+
+A proportional word ending in U+3000 can have its letters in
+one face and its space in another. Substituting a missing glyph
+or dropping the space would lose the actual font coverage and
+source mapping. Keep every glyph run. Mark a continuation only
+when the composer groups the space with a neighbouring word
+interval. Preserve the actual style, link and direction boundaries.
+The fitted width of a hanging space follows ADR 160.
+
+Expose the complete borrowed run slice on a measured segment.
+The existing singular `run` identifies its first face. Always
+draw the original runs once. A measured boundary can still fall
+inside a ligature (ADR 158). The geometry API uses the original
+source clusters and advances in either case. Keep this metadata
+in the native layout without an exchange round trip. A solver
+may reuse the same shaping when its line choice leaves different
+word intervals on an otherwise identical line.
