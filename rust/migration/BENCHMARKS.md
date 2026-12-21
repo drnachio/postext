@@ -8829,3 +8829,42 @@ These observations compare the complete Unicode string after removing
 whitespace. A structural tag count, successful validation or a matching
 raster cannot replace them. The [verifier](reading-proof.py) reports
 mismatches without editing the input files.
+
+## Shaping repeated readings (#2528)
+
+[Two adjacent native runs](results/composed/ruby-before-cache-rust.ndjson)
+of the [same five cases](results/composed/ruby-composition-rust.ndjson)
+measure two development builds leading to 31ce7b059. Both shape the
+readings. The first builds each fragment as needed. The second keeps
+short shaped lines by style, form and text. The cache in
+[labels.rs](../crates/engine/src/paragraph/ruby/labels.rs) holds one
+style at a time, skips strings longer than 128 bytes and limits the
+total key charge to 1,024 bytes with an eight-byte minimum. This is a
+limit on keys. It does not measure the retained glyph buffers.
+Source associations, offsets, available neighbour space and line
+breaks are recomputed. The two captures agree exactly on all 115
+layouts, face coverage and the 157 placed readings, including all
+510 glyphs.
+
+Use the [original experiment](#ruby-and-explicit-orientation-before-2528)
+for a current repeat with the cache and add `--corrected-readings`
+to `layout.py` for a 1.x build with e7b6e8f28. The first binary was
+an intermediate build. Its observations are historical. The comparison
+is distinct from the original pre-migration run, which omitted all
+reading ink. Same Apple M4 with 32 GiB, release build, five warmups
+then 101 samples per case. Times are p50 / p95 / p99 in ms. Allocation
+requests and requested bytes are medians, excluding registration.
+
+| Case | Before cache | With cache | Requests | Requested bytes |
+|---|---|---|---:|---:|
+| Plain | .04879 / .09242 / .14008 | .04637 / .08100 / .14733 | 620 → 621 | 688,173 → 688,453 |
+| Group | .06233 / .08750 / .13525 | .06100 / .08433 / .12283 | 833 → 819 | 739,117 → 738,468 |
+| Long justified | .18467 / .39804 / .49725 | .12062 / .17121 / .20700 | 2,516 → 1,421 | 996,292 → 900,986 |
+| Per-character vertical | .06621 / .09871 / .16050 | .06279 / .06592 / .07121 | 844 → 826 | 790,103 → 789,465 |
+| Explicit vertical group | .05442 / .09758 / .23246 | .05171 / .05854 / .08762 | 649 → 650 | 939,220 → 939,500 |
+
+The large change is in the repeated reading case, with 1,095 fewer
+requests and 95,306 fewer requested bytes. Plain text and the explicit
+vertical group each cost an extra allocation. Plain p99 rose by
+0.00725 ms. Differences this small in two process runs do not establish
+a speedup or a general tail bound.
