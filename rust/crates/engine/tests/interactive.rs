@@ -435,3 +435,46 @@ fn revising_a_hidden_suffix_keeps_old_insertion_points_and_matches_a_fresh_book(
 
 #[path = "interactive/boundaries.rs"]
 mod boundaries;
+
+#[test]
+fn the_two_sides_of_a_mirrored_han_boundary_keep_distinct_source_positions() {
+    let mut engine = Engine::new();
+    engine
+        .register_font(
+            "Han",
+            include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf")
+                .as_slice(),
+        )
+        .unwrap();
+    let config = json!({"direction":"rtl","bodyText":{
+        "fontFamily":"Han","fontSize":{"unit":"px","value":25},"lineHeight":{"unit":"px","value":42},
+        "firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false},
+        "optimalLineBreaking":false,"textAlign":"left"
+    }});
+    let view = |s: &str| {
+        engine
+            .compose(&Document::book("Test", "ar", vec![Chapter::new("one.md", "", s)], config.clone()).unwrap())
+            .unwrap()
+    };
+    let s = "4.0. 本 GP";
+    let p = view(s);
+    // The logical end and the space before the Han letter share a
+    // boundary. A click inside either side must follow its owner.
+    let point = p.caret(pos(s.len()), Affinity::Upstream).unwrap().center();
+    let gap = p.caret(pos(5), Affinity::Upstream).unwrap().center();
+    assert!((gap.x - point.x).abs() < 1e-8);
+    for (dx, at) in [(-1e-5, s.len()), (0., 5), (1e-5, 5)] {
+        let here = Point::new(point.x + dx, point.y);
+        let hit = p.caret_at(0, here).unwrap();
+        assert_eq!(hit.position(), pos(at));
+        assert_eq!(p.hit_test(0, here).unwrap().target, Target::Text(hit));
+    }
+    let s = "本 10:30.";
+    let p = view(s);
+    let highlighted = p.highlights(&[Selection::new(pos("本 ".len()), pos(s.len()))]).unwrap();
+    let boxes = p.flow_regions(&highlighted).map(|r| r.bounds).collect::<Vec<_>>();
+    assert_eq!(boxes.len(), 2);
+    assert!((boxes[0].width - 61.725).abs() < 1e-8);
+    assert!((boxes[1].width - 8.175).abs() < 1e-8);
+    assert!(boxes[1].x < boxes[0].x);
+}

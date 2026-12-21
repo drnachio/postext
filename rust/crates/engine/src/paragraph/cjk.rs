@@ -80,7 +80,9 @@ pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
     if pending && !last_cjk {
         spaces += 1;
     }
-    if letters > spaces && (!style.rtl || style.writing.vertical()) {
+    // Cell advances and kinsoku depend on the script mix. The line
+    // direction is resolved after the composer chooses those breaks.
+    if letters > spaces {
         Route::Cells
     } else if sequence || !plain || style.writing.vertical() || style.rtl {
         Route::Quoted

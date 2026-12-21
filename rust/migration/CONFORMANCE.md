@@ -7330,3 +7330,36 @@ produced the same 6,660,035 bytes from all three dependencies
 with an empty executable search path, absent home, cache and
 temporary directories and an unavailable CLI. This comparison
 uses a local Cargo archive. Publication to a registry is separate.
+
+### Cell spacing on mirrored pages (#2485)
+
+Repeat the [two comparisons](#cell-spacing-and-broken-words-2485-2559).
+The cell composer now handles horizontal paragraphs with more
+CJK letters than word spaces on either page direction. The 47
+differing boxes and one differing break now agree. All 128
+line ranges, boxes and spacing records agree. The 716 glyphs
+also agree on their scripts. The separate direction check passes
+on 112/112 cell paragraphs and 192/192 neighbours. All 33 original
+mixed-direction tests still pass. The 336 context, 729 other
+Arabic, 4,065 inline and 2,885 layout projections are unchanged.
+
+Strict VDT equality stays at 58/112 for cells. The 44 cases which
+differ only on level have omitted levels in 1.x. In eight other
+cases the 1.x display list also leaves a period on the other side
+of the line. The final two records differ only on a trailing
+exchange space (#2559). The neighbour series stays at 180/192.
+All of its boxes now agree. Two of its Han records have the same
+period difference. A click differs on one of those two records
+and on four of the cell records.
+
+Specifically, in `4.0. 本 GP` with an RTL base the 1.x paragraph
+API places units 5,6,7,8,4,3,0,1,2 in that visual order. Its CJK
+display list instead paints in logical order. With the resolved
+levels the end of `GP` and the end of the space before `本`
+coincide. A click exactly there selects position 5. A click
+0.00001 px inside `GP` selects its end. For `本 10:30.` the
+time and its trailing period have separate visual regions. The
+[interaction test](../crates/engine/tests/interactive.rs) checks
+both sides of that boundary and the two selection widths. These
+are tracked differences against the 1.x display list. The raw
+comparison still fails on them.

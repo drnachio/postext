@@ -11007,3 +11007,22 @@ placement queries and native request counts and sizes.
 | Naskh price, RTL | .05192/.06717/.07742 | .05233/.06396/.07096 | .22617/.23550/.27300 | .00646/.00713/.00983 |
 | Naskh compound, LTR | .16821/.21250/.28192 | .16413/.19479/1.14937 | .21358/.21887/.22371 | .00404/.00417/.00450 |
 | Naskh mixed word, LTR | .18808/.24017/.30838 | .18437/.23562/.28192 | .24896/.25517/.25729 | .01217/.01238/.01413 |
+
+### Cell spacing with a right-to-left base (#2485)
+
+The [new run](results/composed/arabic/cells-spacing.json) uses the
+[same settings](#baseline-for-cjk-cell-spacing-and-word-fragments-2485-2559).
+The three rows are native p50/p95/p99 in ms, with 101 samples.
+
+| Operation | Han price | Repeated Han price | Naskh price |
+|---|---|---|---|
+| Compose | .18271/.18817/.19050 | .18975/.19362/.19517 | .18033/.18704/.19004 |
+| Edit | .00413/.00429/.00438 | .00667/.00683/.00688 | .00679/.00708/.00713 |
+| Hit batch | .00075/.00079/.00079 | .00733/.00746/.00754 | .00075/.00096/.00096 |
+
+On the Han price the median allocation count drops from 8,721
+to 8,647 in a fresh composition and 61 to 58 on an edit. Requested
+bytes fall from 811,229 to 790,935 and from 6,217 to 5,999. Both
+single-price edits took slightly longer at p50. At 12 hits the
+median also rose from .00704 to .00733 ms. The two 1.x hosts are
+still faster at building these small documents.

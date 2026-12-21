@@ -622,3 +622,49 @@ mod ruby;
 mod arabic;
 #[path = "paragraph/script.rs"]
 mod script;
+
+#[test]
+fn the_page_direction_preserves_cell_spacing_and_chooses_the_visual_period() {
+    const HAN: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf");
+    let mut fonts = FontLibrary::new();
+    fonts.register("Han", HAN).unwrap();
+    let mut c = Composer::new(fonts);
+    for rtl in [false, true] {
+        let config = json!({"direction":if rtl {"rtl"} else {"ltr"},"bodyText":{
+            "fontFamily":"Han","fontSize":{"unit":"px","value":25},"lineHeight":{"unit":"px","value":42},
+            "firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false},
+            "optimalLineBreaking":false,"textAlign":"left"
+        }});
+        let p = Styles::resolve(&config, "ar").unwrap();
+        for (text, advance) in [("本 4.0", 67.225), ("GP本4.0", 107.9), ("年月 10 日", 113.2), ("本 10:30.", 101.15)]
+        {
+            let paragraph = c.plain(text, &p.body, 410.).unwrap();
+            let line = &paragraph.lines[0];
+            assert_eq!(line.missing_glyphs(), 0);
+            assert_eq!(line.rtl, rtl);
+            assert_eq!(line.text.as_ref(), text);
+            assert!((line.natural - advance).abs() < 1e-8, "{text} rtl={rtl} {}", line.natural);
+            assert!((line.advance - advance).abs() < 1e-8);
+            let period = rtl && text.ends_with('.');
+            assert_eq!(line.glyphs[0].source_start, if period { 7 } else { 0 });
+            assert_eq!(
+                line.runs[0].level,
+                if period {
+                    1
+                } else if rtl {
+                    2
+                } else {
+                    0
+                }
+            );
+            if period {
+                assert_eq!(line.glyphs[1].source_start, 0);
+                assert_eq!(line.runs[1].level, 2);
+            }
+        }
+        let split = c.plain("日本, 123 年", &p.body, 114.).unwrap();
+        assert_eq!(split.lines[0].source, 0..3);
+        assert_eq!(split.lines[0].text.as_ref(), "日本,");
+    }
+}
