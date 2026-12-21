@@ -177,7 +177,7 @@ pub(super) fn loosen(
                     || item.style.span
                     || !item.style.optimal
                     || !matches!(item.style.align, crate::Alignment::Justify)
-                        && !(ragged && matches!(item.style.align, crate::Alignment::Left | crate::Alignment::Right))
+                        && !(ragged && item.style.align != crate::Alignment::Center)
                     || matches!(&item.content,Content::Text{paragraph,..} if paragraph.opening.is_some())
                     || modified.contains(&s.item)
                 {

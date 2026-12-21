@@ -22,12 +22,12 @@ pub enum Alignment {
 }
 impl Alignment {
     fn read(value: &Value) -> Self {
+        // In edition data the two legacy names refer to flow edges.
+        // A block can override the direction after its style was resolved.
         match value.as_str() {
-            Some("left") => Self::Left,
-            Some("right") => Self::Right,
+            Some("left" | "start") => Self::Start,
+            Some("right" | "end") => Self::End,
             Some("center") => Self::Center,
-            Some("start") => Self::Start,
-            Some("end") => Self::End,
             _ => Self::Justify,
         }
     }
@@ -585,7 +585,7 @@ impl super::Styles {
             p.first_indent,
         );
         if v["textAlign"].is_null() && p.align != Alignment::Justify || v["textAlign"] == "start" {
-            p.align = Alignment::Left;
+            p.align = Alignment::Start;
         }
         p.local_breaks(base, v);
         p.text.bold_color = Color::read(&v["boldColor"], p.text.color);

@@ -10032,3 +10032,15 @@ builds on the 1.x WASM and addon hosts take 0.1623 and 0.1598 ms.
 The vertical edition takes 0.00633 / 0.00658 / 0.00904 ms per
 native edit. See the report for the other 22 timed controls
 and allocation and invalidation counts.
+
+With logical edges and the surrounding font's baseline, all
+60 unboxed controls pass every check. The label positions and
+border projections each agree in 222/234 documents, up from
+192 and 158. All 42 turned borders now match, including
+centered and wrapped lines. Twelve cases still reverse the
+strong neighbours of a Latin code label. All 174 boxed examples
+still differ in at least one internal caret, hit or selection.
+The separate 196-document placement check improves by one to
+191 matches. The 18 book and frame suites retain their prior
+counts, including 60/61 with bound fonts and 43/61 with named
+fallbacks.

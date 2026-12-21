@@ -1,0 +1,88 @@
+use super::{book, engine, settings};
+use postext_engine::{Affinity, Alignment, Composer, FontLibrary, Position, Selection, Styles};
+use serde_json::json;
+
+#[test]
+fn the_edition_uses_logical_edges_after_a_paragraph_override() {
+    let e = engine();
+    for page in ["ltr", "rtl"] {
+        for block in ["", "ltr", "rtl"] {
+            let rtl = if block.is_empty() { page } else { block } == "rtl";
+            let content = "Write [`echo`](https://example.org/) here.";
+            let md = if block.is_empty() {
+                content.to_owned()
+            } else {
+                format!(":::paragraphs{{dir={block}}}\n{content}\n:::")
+            };
+            for align in ["left", "right", "start", "end", "justify", "center"] {
+                let mut cfg = settings(324.);
+                cfg["direction"] = json!(page);
+                cfg["bodyText"]["textAlign"] = json!(align);
+                let doc = e.compose(&book(&md, cfg)).unwrap();
+                let l = doc.page(0).unwrap().lines().next().unwrap().1;
+                let slack = 324. - l.line.advance;
+                let end = matches!(align, "right" | "end");
+                let offset = if align == "center" {
+                    slack / 2.
+                } else if rtl != end {
+                    slack
+                } else {
+                    0.
+                };
+                assert!((l.origin().x - 18. - offset).abs() < 0.00001, "{page} {block} {align}");
+                let b = l.code_bounds(0).unwrap();
+                let start = md.find("echo").unwrap();
+                for i in 1..4 {
+                    let pos = Position::new(0, start + i);
+                    let c = doc.caret(pos, Affinity::Downstream).unwrap();
+                    assert!(b.x < c.center().x && c.center().x < b.x + b.width);
+                    assert_eq!(doc.caret_at(0, c.center()).unwrap().position(), pos);
+                }
+                let marks =
+                    doc.highlights(&[Selection::new(Position::new(0, start), Position::new(0, start + 4))]).unwrap();
+                let [h] = marks.as_slice() else { panic!() };
+                assert!((h.bounds.x - b.x - 2.2).abs() < 0.00001);
+                assert!((h.bounds.width - b.width + 4.4).abs() < 0.00001);
+                assert_eq!(h.source.bytes(), start..start + 4);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_rust_style_can_still_choose_a_physical_edge() {
+    let mut fonts = FontLibrary::new();
+    fonts.register("EB Garamond", super::BODY).unwrap();
+    let mut c = Composer::new(fonts);
+    let mut style = (*Styles::resolve(&settings(324.), "en").unwrap().body).clone();
+    style.rtl = true;
+    for (align, right) in
+        [(Alignment::Left, false), (Alignment::Start, true), (Alignment::Right, true), (Alignment::End, false)]
+    {
+        style.align = align;
+        let p = c.plain("Write here.", &style, 324.).unwrap();
+        let line = &p.lines[0];
+        let offset = if right { 324. - line.advance } else { 0. };
+        assert!((line.alignment - offset).abs() < 0.00001)
+    }
+}
+
+#[test]
+fn the_sideways_label_uses_the_body_baseline_in_both_column_directions() {
+    for mode in ["vertical-rl", "vertical-lr"] {
+        for (size, height) in [(12., 16.), (8., 22.), (15., 25.)] {
+            let mut cfg = settings(324.);
+            cfg["layout"]["writingMode"] = json!(mode);
+            cfg["bodyText"]["fontSize"]["value"] = json!(size);
+            cfg["bodyText"]["lineHeight"]["value"] = json!(height);
+            let doc = engine().compose(&book("Write `echo` here.", cfg)).unwrap();
+            let l = doc.page(0).unwrap().lines().next().unwrap().1;
+            let c = &l.line.code_boxes()[0];
+            let b = l.code_bounds(0).unwrap();
+            let expected = l.baseline() - size * 0.38;
+            assert!((b.x + c.frame.descent - expected).abs() < 0.00001, "{mode} {size} {height}");
+            let g = &l.line.runs[c.runs.clone()][0];
+            assert!((l.glyph_origin(g.glyphs.start).unwrap().x - expected).abs() < 0.00001);
+        }
+    }
+}

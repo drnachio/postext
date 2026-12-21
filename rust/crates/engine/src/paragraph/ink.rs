@@ -359,13 +359,25 @@ impl Ink {
             if !p.units.is_empty()
                 && let Some(example) = ctx.input.example(p.units.start)
             {
+                // The center of a vertical line is its ideographic axis.
+                // Turn the horizontal label around the body's alphabetic
+                // baseline, including the frame, glyphs and link rectangle.
+                let label_baseline = if vertical {
+                    let center = worker
+                        .fonts
+                        .get(ctx.faces.ids[0][0])
+                        .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
+                    baseline - center * style.text.size
+                } else {
+                    baseline
+                };
                 code.push(example.place(
                     ctx,
                     super::code::Placement {
                         interval: p.units.clone(),
                         bytes: bytes.clone(),
                         unit: *unit,
-                        baseline,
+                        baseline: label_baseline,
                         start: pen,
                         width: p.width,
                         runs: &mut runs,
