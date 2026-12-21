@@ -851,10 +851,10 @@ pub(super) fn tokenize_prepared(
                 };
                 w
             } else {
-                let Some(m) = cache.measure(reg, font, part, word_rtl, false) else {
+                let Some(w) = cache.piece_advance(reg, font, part, word_rtl) else {
                     return false;
                 };
-                m.advance
+                w
             };
             let track_w = if word_spacing == 0.0 || prepared.is_some() {
                 0.0
@@ -893,10 +893,10 @@ pub(super) fn tokenize_prepared(
                         };
                         w
                     } else {
-                        let Some(m) = cache.measure(reg, font, head, word_rtl, false) else {
+                        let Some(w) = cache.piece_advance(reg, font, head, word_rtl) else {
                             return false;
                         };
-                        m.advance
+                        w
                     };
                     let head_tr = if word_spacing == 0.0 {
                         0.0
@@ -928,10 +928,10 @@ pub(super) fn tokenize_prepared(
                             };
                             w
                         } else {
-                            let Some(m) = cache.measure(reg, font, tail, word_rtl, false) else {
+                            let Some(w) = cache.piece_advance(reg, font, tail, word_rtl) else {
                                 return false;
                             };
-                            m.advance
+                            w
                         };
                         let tail_tr = if word_spacing == 0.0 {
                             0.0
@@ -949,10 +949,10 @@ pub(super) fn tokenize_prepared(
                 }
                 if separate {
                     let tail = &part[piece_start..];
-                    let Some(m) = cache.measure(reg, font, tail, word_rtl, false) else {
+                    let Some(w) = cache.piece_advance(reg, font, tail, word_rtl) else {
                         return false;
                     };
-                    whole_w = piece_total + m.advance;
+                    whole_w = piece_total + w;
                     if word_spacing != 0.0 {
                         let Some(gc) = simple_grapheme_count(tail) else {
                             return false;

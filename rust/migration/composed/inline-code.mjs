@@ -322,7 +322,14 @@ function numberLines(doc){
 function project(doc,source){
   if(trimmed)return trimmed.project(p,doc,source);
   if(directions)return directions.project(p,doc,source);
-  if(hanging)return {...forcedLines(doc),...hanging.geometry(p,doc,source)};
+  if(hanging){
+    const value=forcedLines(doc);
+    if(process.argv.includes('--edges')||process.argv.includes('--divisions')){
+      const warnings=(doc.contentWarnings??[]).filter(w=>w.kind==='raggedLine');
+      assert.deepEqual(warnings.map(w=>w.ratio),value.spacing.map(s=>s[1]).filter(x=>x!=null));
+    }
+    return {...value,...hanging.geometry(p,doc,source)};
+  }
   if(numbers)return numberLines(doc);
   if(forced||joints)return forcedLines(doc);
   if(placement)return placed(doc);

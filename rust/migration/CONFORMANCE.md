@@ -6456,10 +6456,11 @@ native difference fails the job.
 | Hanging spaces | 176 | Registered fallback and reviewed optical edges |
 | Paragraph ends | 480 | Printed, closing and authored positions, hit and selection |
 | Final stretch | 420 | Ragged, justified, authored breaks, short pages and last-line costs |
+| Detached spaces | 1,008 | Reviewed hits, detached cells, paragraph endings and warning counts |
 
-The 2,457 comparisons include some of the same inputs measured
+The 3,465 comparisons include some of the same inputs measured
 through different projections. Keep the broader registered-font
-and cold-start comparisons, the detached-space sweep and the PDF
+and cold-start comparisons, the mixed-word sweep and the PDF
 raster proofs separate. A match here cannot establish the absence
 of missing glyphs, identical pixels or full-book equivalence.
 
@@ -6605,3 +6606,30 @@ one wrong page or moving one stroke back to the empty line fails.
 The separate 1,008-case sweep loses exactly eight empty lines.
 The result at this step is 961 complete matches. Four forced
 words and 43 soft-hyphen cases remain different.
+
+### Discretionaries in a word with an ideographic space (#2543)
+
+The [extended sweep](#the-last-representable-step-at-a-block-edge-2543)
+now agrees on 1,008/1,008 cases. Its 2,882 lines, 5,488 measured
+segments, 4,200 caret edges and hits, and 2,100 selections retain
+the original source and the reviewed corrections. The 1.x probe
+checks all 114 loose-line warnings against actual reported ratios.
+The strict comparison checks native counts and ratios per case.
+The justified `shy` setting at 115 pt now fits on one line and
+loses its previous warning.
+
+Use `--hanging --divisions` on all three producers and the checker
+for the [additional 480 cases](baseline/composed/space-divisions.json).
+After ADR 171, all 1,992 line texts and ranges, all 1,440 clicks
+and 77 warnings match. A break at U+200B leaves its source
+between the lines. A selected soft hyphen belongs to the preceding
+line. Unused soft hyphens carry no extra tracking. At 115 pt,
+`coun` and `try　` share the Latin glyph run. Only the latter
+borrows the second face. Its tracked space selects 11.88 pt.
+
+At this step 468/480 records agree in full, up from 238. The 12
+remaining 1.x records in #2548 retain kerning between characters
+on different lines. A tighter `twice` and `strong` setting loses a
+loose-line warning at 49 and 64 pt respectively. `hidden` gains
+one at each of those widths. Both hosts confirm the changed
+findings. All other diagnostic sequences are unchanged.

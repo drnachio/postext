@@ -210,6 +210,9 @@ def main():
                 matches[k] += 1
         if initial == len(mismatches):
             complete.append(key)
+        if (args.edges or args.divisions) and args.require:
+            warnings = native[key]["issues"].count("raggedLine")
+            check(warnings == sum(v[1] is not None for v in old["spacing"]), (key, "raggedLine"))
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
     expected = Counter(words=144, ranges=144, ink=144, chips=150, faces=150)

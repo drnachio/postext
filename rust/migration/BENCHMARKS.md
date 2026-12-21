@@ -10263,3 +10263,29 @@ median edit issued 122 requests for 13,712 bytes. The two 1.x
 build medians were 0.17450 ms in WASM and 0.19613 ms with the addon.
 This particular baseline can skip optimal breaking. Account for
 the resulting line choices before comparing times.
+
+### Restoring the optimal search beside an ideographic space (#2543)
+
+Two interleaved release runs on the same M4 compare five pairs
+of 101 edits on each side. Use `composed/paired-edits.py` on
+the timed inputs with each build of `inline_code`. The
+[extended sweep](results/composed/space-sweep-pairs.json) repeats
+the earlier ten selected rows. The
+[discretionary inputs](results/composed/space-discretionary-pairs.json)
+use the ten `measure` rows of `--hanging --divisions` with
+`--measure`. A full composition independently checks each edit.
+
+| Setting at 64 pt | Earlier edit ms, p50 / p95 / p99 | Corrected edit ms | Earlier requests / bytes | Corrected requests / bytes |
+| --- | --- | --- | --- | --- |
+| `shy` | .00875 / .00946 / .01413 | .02429 / .02671 / .04467 | 115 / 13,408 | 275 / 37,986 |
+| `near` | .00888 / .01013 / .01529 | .02329 / .02525 / .03121 | 109 / 13,870 | 233 / 34,959 |
+| `twice` | .00929 / .01013 / .01871 | .02654 / .02779 / .02992 | 122 / 13,712 | 297 / 39,481 |
+| `wide` | .02475 / .02558 / .02983 | .02075 / .02229 / .02696 | 272 / 32,964 | 248 / 31,876 |
+
+The corrected word solver can now measure a discretionary in the
+same word as a fallback face. The earlier solver could silently
+take the greedy path. Full composition of `twice` rose from
+.18717 / .19646 / .24579 ms to .22479 / .23246 / .27433 ms.
+Track the cost of unsuccessful attempts to save a line in #2549.
+The generated WASM artifact is 1,362,229 bytes, 563,821 compressed
+(+690). The 25 frozen books retain every VDT hash and decision.

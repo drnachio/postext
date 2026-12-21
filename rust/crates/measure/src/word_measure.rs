@@ -374,6 +374,35 @@ impl WordMeasureCache {
         Some(res)
     }
 
+    /// Measure a rich word or a piece on either side of a discretionary.
+    /// A native word can carry one or more full-em spaces on a fallback
+    /// face. Keep each script run in the ordinary cache under its own key.
+    pub(crate) fn piece_advance(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        font: &FontSpec,
+        text: &[u16],
+        rtl: bool,
+    ) -> Option<f64> {
+        if let Some(m) = self.measure(reg, font, text, rtl, false) {
+            return Some(m.advance);
+        }
+        if !font.clusters || rtl || !text.contains(&0x3000) {
+            return None;
+        }
+        let gap = self.measure_single_bmp(reg, font, 0x3000)?;
+        let mut words = text.split(|&u| u == 0x3000);
+        let mut advance = self.measure(reg, font, words.next()?, false, false)?.advance;
+        for word in words {
+            // Never project a boundary inside a marked grapheme.
+            if word.first().is_some_and(|&c| is_mark_bmp(c) || matches!(c, 0x200d | 0xfe00..=0xfe0f)) {
+                return None;
+            }
+            advance += gap + self.measure(reg, font, word, false, false)?.advance;
+        }
+        Some(advance)
+    }
+
     fn measure_uncached(
         &mut self,
         reg: &mut ShaperRegistry,

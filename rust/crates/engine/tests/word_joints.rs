@@ -320,3 +320,88 @@ fn a_fixed_cell_detached_by_a_tight_measure_has_no_word_space_ratio() {
         assert_eq!(marks[0].source.bytes(), byte..byte + 3);
     }
 }
+
+#[test]
+fn the_selected_soft_hyphen_does_not_consume_the_following_ideographic_cell() {
+    use postext_engine::{Edit, Position, Selection};
+    let text = "echo coun\u{ad}try\u{3000}blue now.";
+    let engine = with_ideographic_space();
+    let mut session = engine.session(book(text, cfg(64))).unwrap();
+    let v = session.compose().unwrap();
+    assert_eq!(words(&v), ["echo coun-", "try\u{3000}", "blue now."]);
+    let (f, line) = v.page(0).unwrap().lines().nth(1).unwrap();
+    assert_eq!(v.line_source(f, line).unwrap().utf16(), 10..14);
+    let cell = line.line.segments().next().unwrap();
+    assert_eq!(cell.text, "try\u{3000}");
+    assert_eq!(cell.runs.len(), 2);
+    assert!((line.line.advance - 25.032).abs() < 1e-8);
+    let at = text.find('\u{3000}').unwrap();
+    let range = Selection::new(Position::new(0, at), Position::new(0, at + 3));
+    let marks = v.highlights(&[range]).unwrap();
+    assert!((marks[0].bounds.width - 12.).abs() < 1e-8);
+    let removed = session.edit(Edit::new(&v, 0, at..at + 3, " ")).unwrap();
+    let fresh = engine.compose(&book(&text.replace('\u{3000}', " "), cfg(64))).unwrap();
+    assert!(removed.snapshot.pages().eq(fresh.pages()));
+    let restored = session.edit(Edit::new(&removed.snapshot, 0, at..at + 1, "\u{3000}")).unwrap();
+    assert!(restored.snapshot.pages().eq(v.pages()));
+    assert_eq!(restored.snapshot.diagnostics(), v.diagnostics());
+}
+
+#[test]
+fn division_marks_inside_a_word_never_appear_against_a_wide_space() {
+    let engine = with_ideographic_space();
+    for optimal in [true, false] {
+        let mut c = cfg(18);
+        c["bodyText"]["optimalLineBreaking"] = json!(optimal);
+        let v = engine.compose(&book("a great\u{3000}\u{3000}word.", c)).unwrap();
+        assert_eq!(words(&v), ["a", "gre-", "at", "\u{3000}", "\u{3000}", "wo-", "rd."]);
+        let ranges = v.page(0).unwrap().lines().map(|(f, l)| v.line_source(f, l).unwrap().utf16()).collect::<Vec<_>>();
+        assert_eq!(ranges, [0..1, 2..5, 5..7, 7..8, 8..9, 9..11, 11..14]);
+    }
+}
+
+#[test]
+fn an_unused_soft_hyphen_can_share_a_run_with_the_next_measured_interval() {
+    use postext_engine::{Position, Selection};
+    let text = "echo coun\u{ad}try\u{3000}blue now.";
+    let engine = with_ideographic_space();
+    let mut c = cfg(115);
+    c["bodyText"]["textAlign"] = json!("right");
+    let v = engine.compose(&book(text, c)).unwrap();
+    let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+    assert_eq!(l.text(), "echo country\u{3000}blue now.");
+    let segments = l.line.segments().collect::<Vec<_>>();
+    let (a, b) = (&segments[2], &segments[3]);
+    assert_eq!((a.text, b.text), ("coun", "try\u{3000}"));
+    assert_eq!((a.runs.len(), b.runs.len()), (1, 2));
+    assert!(std::ptr::eq(a.run, b.run));
+    assert_eq!(l.line.run_text(&b.runs[1]), Some("\u{3000}"));
+    assert!((a.start + a.advance - b.start).abs() < 1e-8);
+    assert!((b.advance - 24.552).abs() < 1e-8);
+    let at = text.find('\u{3000}').unwrap();
+    let range = Selection::new(Position::new(0, at), Position::new(0, at + 3));
+    let marks = v.highlights(&[range]).unwrap();
+    assert_eq!(marks.len(), 1);
+    assert!((marks[0].bounds.width - 11.88).abs() < 1e-8);
+}
+
+#[test]
+fn unprinted_bare_breaks_stay_between_the_adjacent_source_ranges() {
+    let v = with_ideographic_space().compose(&book("one re\u{200b}turn\u{3000}red now.", cfg(49))).unwrap();
+    assert_eq!(words(&v), ["one re", "turn\u{3000}red", "now."]);
+    let ranges = v.page(0).unwrap().lines().map(|(f, l)| v.line_source(f, l).unwrap().utf16()).collect::<Vec<_>>();
+    assert_eq!(ranges, [0..6, 7..15, 16..20]);
+}
+
+#[test]
+fn emergency_fitting_keeps_a_full_em_cell_that_fits_by_kerning() {
+    let e = with_ideographic_space();
+    for optimal in [true, false] {
+        let mut c = cfg(49);
+        c["bodyText"]["optimalLineBreaking"] = json!(optimal);
+        let v = e.compose(&book("one **ground\u{3000}\u{3000}red** now.", c)).unwrap();
+        assert_eq!(words(&v), ["one", "ground\u{3000}", "\u{3000}red", "now."]);
+        let (_, l) = v.page(0).unwrap().lines().nth(1).unwrap();
+        assert!((l.line.advance - 48.9).abs() < 1e-8);
+    }
+}

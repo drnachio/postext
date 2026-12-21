@@ -89,9 +89,16 @@ impl Line {
                 .chain(std::iter::once(final_edge))
                 .filter_map(move |cut| {
                     let bytes = start..cut.byte;
+                    let shared = if runs.len() == 1 || bytes.is_empty() {
+                        runs
+                    } else {
+                        let lo = runs.partition_point(|r| r.text.end <= bytes.start);
+                        let hi = runs.partition_point(|r| r.text.start < bytes.end);
+                        runs.get(lo..hi)?
+                    };
                     let segment = MeasuredSegment {
-                        run,
-                        runs,
+                        run: shared.first()?,
+                        runs: shared,
                         text: self.text.get(bytes.clone())?,
                         bytes,
                         start: run.start + before,

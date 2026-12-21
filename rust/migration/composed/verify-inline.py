@@ -19,6 +19,7 @@ CASES = (
     ("hanging", ["--hanging"], [], ["--corrected-hanging"]),
     ("trimmed", ["--trimmed"], [], []),
     ("terminal", ["--terminal"], ["--trimmed"], ["--corrected-terminal"]),
+    ("edges", ["--hanging", "--edges"], [], ["--corrected-edges", "--corrected-terminal"]),
 )
 
 

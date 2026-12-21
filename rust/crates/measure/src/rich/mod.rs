@@ -1479,10 +1479,10 @@ fn measure_rest_pieces(
             };
             w
         } else {
-            let Some(m) = cache.measure(reg, font, slice, tok.script_rtl, false) else {
+            let Some(w) = cache.piece_advance(reg, font, slice, tok.script_rtl) else {
                 return false;
             };
-            m.advance
+            w
         };
         let tr = if tok.own_spacing == 0.0 {
             0.0
@@ -1579,6 +1579,31 @@ mod tests {
         assert_ne!(nominal, all);
         assert_eq!(width(&native, &marked), all);
         assert_eq!(width(&staged, &marked), nominal);
+    }
+
+    #[test]
+    fn native_pieces_charge_each_ideographic_cell_on_its_own_face() {
+        let mut reg = ShaperRegistry::new();
+        let latin = load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 12.);
+        let jp = load_font(&mut reg, "packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf", 12.);
+        let stack = [latin.faces[0], jp.faces[0]];
+        let native = FontSpec::new(&stack, 12., 0);
+        let staged = FontSpec::staged(&stack, 12., 0);
+        let mut words = WordMeasureCache::new();
+        let mut width = |font: &FontSpec, text: &str, rtl: bool| {
+            words.piece_advance(&mut reg, font, &text.encode_utf16().collect::<Vec<_>>(), rtl)
+        };
+        let s = "try\u{3000}blue";
+        assert!(width(&staged, s, false).is_none());
+        for (text, expected) in
+            [(s, 44.916), ("try\u{3000}\u{3000}", 37.032), ("\u{3000}blue", 31.884), ("try", 13.032)]
+        {
+            assert!((width(&native, text, false).unwrap() - expected).abs() < 1e-8);
+        }
+        assert!(width(&staged, s, false).is_none());
+        assert!(width(&native, s, true).is_none());
+        assert!(width(&native, "try\u{3000}\u{301}", false).is_none());
+        assert!(width(&native, "try\u{3000}\u{1f30f}", false).is_none());
     }
 
     fn base_params<'a>(

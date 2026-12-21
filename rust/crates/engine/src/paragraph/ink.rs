@@ -138,6 +138,14 @@ struct Part {
     script: u32,
 }
 
+impl Part {
+    // One measured interval may include the runs before, in and after
+    // a full-em space. Keep the cut coordinates relative to that group.
+    fn continues_space(&self, word: &str) -> bool {
+        word[self.text.clone()].starts_with('\u{3000}') || word[..self.text.start].ends_with('\u{3000}')
+    }
+}
+
 pub(super) fn script(s: &str) -> u32 {
     if s.is_ascii() {
         return if s.bytes().any(|b| b.is_ascii_alphabetic()) { u32::from_be_bytes(*b"Latn") } else { 0 };
@@ -296,7 +304,9 @@ impl Ink {
         let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
         let end = spec.pieces.last().unwrap().units.end;
         let mut plain = ctx.input.plain(first.units.start..end);
-        if spec.hyphenated && ctx.input.map[end] as usize > plain.end {
+        // A visible discretionary mark belongs to the preceding line.
+        // A bare U+200B stays between the two printed source ranges.
+        if spec.hyphenated && !spec.hard && ctx.input.map[end] as usize > plain.end {
             plain.end = ctx.input.map[end] as usize;
         }
         let mut source = ctx.text.original_range(plain.clone()).ok_or(Error::InvalidPosition)?;
@@ -411,8 +421,9 @@ impl Ink {
             }
             let count = pieces.len();
             if !p.cuts.is_empty()
-                && count == 1
+                && !p.continuation
                 && p.level.is_multiple_of(2)
+                && pieces.iter().skip(1).all(|part| part.continues_space(logical))
                 && !vertical
                 && p.kashida.is_empty()
                 && !p.combined
@@ -583,11 +594,7 @@ impl Ink {
                     continuation: !vertical
                         && p.level.is_multiple_of(2)
                         && !p.combined
-                        && if j == 0 {
-                            p.continuation
-                        } else {
-                            logical_part.starts_with('\u{3000}') || logical[..part.text.start].ends_with('\u{3000}')
-                        },
+                        && if j == 0 { p.continuation } else { part.continues_space(logical) },
                     link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
                     advance: pen - run_pen,

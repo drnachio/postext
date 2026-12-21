@@ -171,7 +171,13 @@ impl Input {
             let mut at = offset;
             for g in raw.graphemes(true) {
                 at += g.encode_utf16().count();
-                self.clusters.push(self.map.partition_point(|&v| (v as usize) < at) as u32);
+                // A hidden discretionary has a source position but no
+                // glyph. Do not charge a second tracking advance at the
+                // same displayed cluster boundary.
+                let end = self.map.partition_point(|&v| (v as usize) < at) as u32;
+                if end > 0 && self.clusters.last() != Some(&end) {
+                    self.clusters.push(end);
+                }
             }
             self.breaks.retain(|p| self.clusters.binary_search(&p.at).is_ok());
         }

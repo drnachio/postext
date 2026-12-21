@@ -184,6 +184,13 @@ pub(super) fn emergency(
         let mut part = piece.clone();
         part.units = start..to;
         sum += ink.measure(worker, ctx, &part)?;
+        // A detached full-em space fits after a kerned stem whenever
+        // the complete prefix fits. Isolated letter advances may put
+        // the same prefix just beyond the measure.
+        if sum > width && !plain && g == "\u{3000}" {
+            part.units.start = piece.units.start;
+            sum = ink.measure(worker, ctx, &part)?;
+        }
         if sum > width && end > piece.units.start {
             break;
         }
@@ -223,7 +230,7 @@ pub(super) fn emergency(
     } else if !plain
         && (token.composite
             || ctx.input.inside_address(piece.units.start)
-            || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || g == "." || g == ","))
+            || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "\u{3000}")))
     {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
@@ -232,7 +239,11 @@ pub(super) fn emergency(
         for g in text[..fitted].graphemes(true).rev() {
             if ctx.input.units[at] != b'-' as u16 {
                 trial.units.end = at;
-                trial.hyphen = ctx.input.units[at - 1] != b'-' as u16;
+                // A word can end in one or more full-em spaces.
+                // Keep the mark between letters, never beside the cell.
+                trial.hyphen = ctx.input.units[at - 1] != b'-' as u16
+                    && ctx.input.units[at - 1] != 0x3000
+                    && ctx.input.units[at] != 0x3000;
                 trial.width = ink.measure(worker, ctx, &trial)?;
                 if trial.width <= width {
                     first = Some(trial);
@@ -394,6 +405,15 @@ pub(super) fn set(
                     Piece::append(&mut pieces, piece, ctx.input);
                 } else {
                     pieces.push(piece);
+                }
+            }
+            // Unused opportunities inside a greedy formatted word are
+            // not separate measured boxes. Keep the shaping continuous.
+            if !ctx.input.boundaries.is_empty() {
+                for part in &mut pieces {
+                    if !ctx.input.inside_address(part.units.start) {
+                        part.cuts.clear();
+                    }
                 }
             }
             // The general solver paints a single chunk of the address.

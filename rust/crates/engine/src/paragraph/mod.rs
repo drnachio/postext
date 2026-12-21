@@ -352,7 +352,7 @@ impl Composer {
                     && !style.writing.vertical()
                     && plain_words(text, style);
                 if (route == cjk::Route::Quoted
-                    || (wide_spaces && style.text.tracking != 0. && route == cjk::Route::Words))
+                    || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
                     && examples.is_empty()
                 {
                     cjk::quote_breaks(&mut self.input, style);
