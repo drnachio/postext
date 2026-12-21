@@ -6976,3 +6976,28 @@ must match the original after reversal. Removing or duplicating a
 row, reverting one answer, editing any of the three hits, moving a
 caret or changing unrelated metadata all fail this check on both
 host files. Keep the original 480 paragraph-end controls.
+
+#### Elongation and breaks in the rivers paragraph (#2553)
+
+Repeat the Arabic replay above with `--divisions` in both Node
+invocations and on the Python verifier. Use fresh output paths
+and omit `--require` to inspect the initial failures. The same
+Rust executable reads the mode from the records. The two 1.x
+traces, after removing timings, each have SHA-256
+`d42c593b6cd46a5d03cc2db85f1ecacc5acc86a851bde8b16657b338385059f9`
+on e4eb5d655. The 296 paragraphs include the complete second
+paragraph of the relief page in the Arabic school atlas. Its
+column measures 502.14566929133866 px, with a 25 px opening indent.
+Also isolate its last two sentences and vary five widths, two
+faces, the breaking strategy, the elongation setting and the
+punctuation. Check the two line flags separately from the text.
+
+Direct Rust originally passes 176/296. Of 812 lines and 27,151
+non-space glyphs, 25 **paragraphs** differ on line text and ranges,
+81 on widths, spacing, glyphs, ownership, origins, carets and
+highlights, 72 on flags and three on hits. Preserve the failures
+per field, including on optimal lines. In the complete Naskh case
+1.x gives 461.125, 489.300 and 490.600 px for the first three
+lines. Rust gives 434.875, 452.550 and 474.850. With elongation off
+both give the latter widths, but Rust still misses the flag for
+the break after `أ–` on the fourth line.

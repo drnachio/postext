@@ -10721,3 +10721,25 @@ preparing a host with a different set of supporting styles.
 |---|---|---|---|
 | Setup | 115.76171/119.48738/123.31092 | 91.12254/94.38704/96.74471 | .50483/.56429/.58008 |
 | Open and compose | 34.11563/35.00775/40.72592 | 25.93088/26.74879/27.24129 | .83292/.88896/.94646 |
+
+### Closed dashes and Arabic justification before #2553's fallback correction
+
+[Replay and controls](CONFORMANCE.md#elongation-and-breaks-in-the-rivers-paragraph-2553)
+and [raw samples](results/composed/arabic/divisions-before.json)
+on e4eb5d655. Use the same M4, five warm loads and 101 repetitions
+as the preceding query test. Values are ms p50/p95/p99. The first
+paragraph under test has five lines and 43 words. Verify each
+retained edit against complete composition and each batch of 86
+hits against the untimed result even for failing controls.
+
+| Operation | 1.x WASM | 1.x addon | Native Rust |
+|---|---|---|---|
+| Naskh, build | .32454/1.20158/1.68971 | .33546/1.23263/1.68179 | open .00896/.01017/.01154, compose .37383/.38867/.49946 |
+| Naskh, edit | — | — | .06875/.07125/.08208 |
+| Naskh, 86 hits | .14067/.24471/.30288 | .14887/.39562/.49737 | .15008/.15221/.15367 |
+| Naskh, build without elongation | .23117/.32467/.85454 | .23638/.35754/.82683 | compose .35717/.37238/.40329 |
+| Plex, build | .23942/.35792/.50800 | .23429/.38458/.76333 | compose .35113/.35733/.36029 |
+| Plex, edit | — | — | .06533/.06617/.06838 |
+
+The original direct setting omits work on the justified lines.
+Use this trace to quantify its cost, never as a correctness target.

@@ -4424,3 +4424,33 @@ The previous `--trimmed` test probes only upstream. Do not edit
 its reference. The downstream native test for `echo **red**`
 followed by an em space or an NBSP requires offset 12. Both 1.x
 hosts returned 0 for this point before the correction.
+
+## 179 · Justify after the fallback breaker chooses a line
+
+On the second sheet of the Arabic atlas, a closed en dash late in
+the paragraph sends the whole paragraph to the general Unicode
+breaker. The fast measurer declines overflow at a dash. The 1.x
+coordinator still calls `justifyLinesWithKashida` on the reconstructed
+lines. Native Rust only calls the equivalent routine inside the
+fast measurer, so the first line can lose five letters' worth of
+advance when a later line changes. An inserted tatweel has an
+empty source interval. A typed tatweel keeps its own source.
+
+For #2553, reuse the existing Rust justification routine and its
+word measurements when the general breaker supplies the pieces.
+Keep the effective preset, limits, direction, font slots, and
+language. Justify a non-final eligible line once, after choosing
+its original breaks and removing line-end glue, before recording
+the advance and shaping the final ink. The original source remains
+the authority for editing. Avoid allocating this work on unrelated
+lines. Keep visual elongation separate from editing and reading
+text, including on an incremental edit.
+
+The original 1.x VDT separates three decisions. A word can break
+at a closed dash without appending a character. This sets the
+division flag but leaves `hardHyphen` false. An authored hyphen
+retains both flags and a generated hyphen retains the first.
+Do not infer either flag from a painted dash alone. Do not divide
+a numeric range at its en dash or begin a continuation with the
+dash in a closed word. Preserve the existing plain paragraph and
+CJK break policies, including their different exchange flags.

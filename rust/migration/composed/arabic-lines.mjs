@@ -101,6 +101,36 @@ if(process.argv.includes('--edges')){
   }
 }
 
+// The last sentence is from the second paragraph on the Arabic
+// relief sheet. Preserve its opening indent and its real line width.
+// A break in an entirely different sentence used to change the ink
+// of the first words in this paragraph.
+if(process.argv.includes('--divisions')){
+  inputs.length=0;
+  const rivers='تنبع الأنهار من الجبال وتنحدر إلى البحر. يجري نهر سيلا نحو الغرب ويصبّ عند كالفيرا، وينحدر نهر دونا القصير السريع نحو الجنوب، أمّا نهر ميريل، وهو أطولها، فيعبر بحيرة أورمو ويصبّ في خليج سورا. ويدلّ الخط أ–ب على المقطع المرسوم في اللوحة ٣.';
+  const joint='فيعبر بحيرة أورمو ويصبّ في خليج سورا. ويدلّ الخط أ–ب على المقطع المرسوم في اللوحة ٣.';
+  const measure=502.14566929133866;
+  for(const [id,family] of [['named',labels[0]],['plex','Plex Arabic']]){
+    for(const [name,style] of [
+      ['rivers',{}],['off',{kashida:'none'}],['no-dashes',{breakAfterDashes:false}],
+      ['ragged',{textAlign:'right'}],['best',{optimalLineBreaking:true}],
+      ['em',{kashidaMaxLength:1}],['two',{kashidaPerWord:2}],['simple',{kashidaPatterns:'simple'}],
+    ]){
+      add(id+'-'+name,rivers,measure,family,{firstLineIndent:px(25),...style},'ar',name==='rivers'||name==='off');
+    }
+    for(const [key,mark] of [['en','أ–ب'],['em','أ—ب'],['hyphen','أ-ب'],['number','١–٢'],
+        ['between','أ ب'],['join','ب–ت'],['word','المسافر–العودة']]){
+      for(const [option,style] of [['normal',{}],['off',{kashida:'none'}],
+          ['blocked',{breakAfterDashes:false}],['best',{optimalLineBreaking:true}]]){
+        for(const [i,w] of [255,338,497,measure,520].entries()){
+          add([id,key,option,i].join('-'),joint.replace('أ–ب',mark),w,family,style);
+        }
+      }
+    }
+  }
+  for(const row of inputs)row.divisions=true;
+}
+
 function inspect(doc,row){
   const words=[],ranges=[],ink=[],spacing=[],glyphs=[],origins=[],owners=[],stops=[],hits=[],highlights=[];
   const printed=p.documentDisplayList(doc).flatMap(page=>page.items.filter(i=>i.kind==='text'&&i.role==='body').flatMap(i=>i.lines));
@@ -148,6 +178,9 @@ function inspect(doc,row){
     highlights.push(p.rangeRects(doc,{start,end}).map(({rect:r})=>[r.x,r.y,r.width,r.height]));
   }
   const record={words,ranges,ink,spacing,glyphs,owners,origins,stops,hits,highlights};
+  if(row.divisions){
+    record.breaks=doc.blocks.flatMap(b=>b.lines.map(l=>[l.hyphenated,l.hardHyphen===true]));
+  }
   if(row.edges){
     record.sides=stops.map(([x,y])=>[-1e-5,1e-5].map(dx=>p.caretAt(doc,0,x+dx,y)?.offset??null));
   }

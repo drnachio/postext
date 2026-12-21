@@ -13,6 +13,7 @@ from verify import digest, traces
 HERE = Path(__file__).resolve().parent
 PIN = "57faae87c75fba7ca34e8c6873d18623c30fd4c70b86305f30485c0108c53ef5"
 EDGES = "a1c7182616d529dddf3a292e771787796189cd9216ed31da74632f73eb97e533"
+DIVISIONS = "d42c593b6cd46a5d03cc2db85f1ecacc5acc86a851bde8b16657b338385059f9"
 COLD = "named-first"
 COUNT = 101
 
@@ -137,8 +138,8 @@ def summary(rows):
               samples(q["time"]))
 
 
-def compare(wasm, native, candidate, capture, edges, corrected):
-    pin = EDGES if edges else PIN
+def compare(wasm, native, candidate, capture, edges, corrected, divisions=False):
+    pin = DIVISIONS if divisions else EDGES if edges else PIN
     left, right = original(wasm, pin, corrected), original(native, pin, corrected)
     result = [json.loads(row) for row in traces(candidate)]
     errors, timing = [], {}
@@ -187,17 +188,21 @@ def main():
     parser.add_argument("--cold", type=Path)
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--program", type=Path)
-    parser.add_argument("--edges", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--edges", action="store_true")
+    mode.add_argument("--divisions", action="store_true", help="compare Arabic lines with closed dashes and hyphens")
     parser.add_argument("--corrected-edges", action="store_true", help="check the 22 roundoff fixes in #2555")
     parser.add_argument("--require", action="store_true")
     args = parser.parse_args()
     if args.cold and not (args.cache and args.program):
         parser.error("--cold requires --program and --cache")
+    if args.divisions and args.cold:
+        parser.error("--cold requires the original Arabic paragraphs")
     if args.edges and (args.samples or args.cold):
         parser.error('the edge controls have no timed samples')
     if args.corrected_edges and not args.edges:
         parser.error('--corrected-edges requires --edges')
-    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges)
+    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges, args.corrected_edges, args.divisions)
     timing = report.pop("samples")
     if timing:
         summary(timing)

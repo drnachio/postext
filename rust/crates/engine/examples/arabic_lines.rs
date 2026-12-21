@@ -106,6 +106,15 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let elapsed = before.elapsed().as_secs_f64() * 1000.;
         let mut out = json!({"key":row["key"],"observed":project(&view,source)?,
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if row["divisions"] == true {
+            out["observed"]["breaks"] = json!(
+                view.pages()
+                    .flat_map(|p| p.fragments.iter())
+                    .flat_map(|f| f.lines.iter())
+                    .map(|l| [l.line.hyphenated, l.line.hard_hyphen])
+                    .collect::<Vec<_>>()
+            );
+        }
         if row["edges"] == true {
             let sides = out["observed"]["stops"]
                 .as_array()
