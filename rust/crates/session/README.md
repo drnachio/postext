@@ -691,6 +691,16 @@ the placement after the edit.
   paragraph. `source` addresses the authored span in both encodings.
   Several stops can share a span. Treat null as unavailable.
 
+### Choosing a static weight
+
+If `capabilities().fontMatching` is set, pass `fontMatching: 'css'`
+with the open request for the publication CLI's static face order.
+The default is `'nearest'`. For equally distant 500 and 700 in that
+registration order, a request for 600 picks 500 under the default
+and 700 under CSS. The selected policy applies to document faces,
+added fonts, fallback and later edits until the next open. An
+unrecognized policy fails the request.
+
 ### Reading or editing a paragraph initial
 
 Check `capabilities().paragraphOpenings`. At open time, choose

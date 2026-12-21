@@ -1,7 +1,7 @@
 //! Match a matrix of static cuts through direct and shaped native lookups.
 #[path = "support/timings.rs"]
 mod timings;
-use postext_engine::{Composer, Document, FontDescriptor, FontId, FontLibrary, Result, Styles};
+use postext_engine::{Composer, Document, FontDescriptor, FontId, FontLibrary, FontMatching, Result, Styles};
 use serde_json::json;
 use std::io;
 use timings::Recorder;
@@ -20,8 +20,9 @@ struct Family {
     ids: Vec<FontId>,
 }
 impl Family {
-    fn new(cuts: &[i16], late: bool) -> Result<Self> {
+    fn new(cuts: &[i16], late: bool, matching: FontMatching) -> Result<Self> {
         let mut fonts = FontLibrary::new();
+        fonts.set_matching(matching);
         if late {
             for i in 0..18 {
                 fonts.register(format!("Western {i}"), LATIN)?;
@@ -63,12 +64,13 @@ fn main() -> Result<()> {
         queries: serde_json::from_value(data["queries"].take()).unwrap(),
         indices: serde_json::from_value(data["indices"].take()).unwrap(),
     };
-    let families = matrix.sets.iter().map(|cuts| Family::new(cuts, false)).collect::<Result<Vec<_>>>()?;
+    let matching = if std::env::args().any(|a| a == "--css") { FontMatching::Css } else { FontMatching::Nearest };
+    let families = matrix.sets.iter().map(|cuts| Family::new(cuts, false, matching)).collect::<Result<Vec<_>>>()?;
     let mut placed = Vec::new();
     let mut extended = Vec::new();
     for (f, cuts) in families.iter().zip(&matrix.sets) {
         f.shaped(false, &matrix.queries, &mut placed)?;
-        Family::new(cuts, true)?.shaped(true, &matrix.queries, &mut extended)?;
+        Family::new(cuts, true, matching)?.shaped(true, &matrix.queries, &mut extended)?;
     }
     let mut ids = Vec::with_capacity(families.len() * 2000);
     let mut recorder = Recorder::default();

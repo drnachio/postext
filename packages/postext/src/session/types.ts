@@ -34,6 +34,8 @@ export interface CompactInfo {
   blocks: number;
 }
 export interface Capabilities {
+  /** Select CSS weight order or the nearest static cut when opening a document. */
+  fontMatching?: boolean;
   /** Supports independent, retained PVDT queries when present. */
   compactVdt?: 1;
   /** True if this build can open IDML without a host converter. */
@@ -79,6 +81,8 @@ export interface OpenOptions {
   locale?: string;
   config?: object;
   strictFonts?: boolean;
+  /** Prefer the requested slant, then use the nearest weight (default) or CSS weight order. */
+  fontMatching?: 'nearest' | 'css';
   /** Registered faces are eligible by default. Declared limits fallback to the style's families. */
   fontFallback?: 'declared' | 'registered';
   projectFonts?: boolean;

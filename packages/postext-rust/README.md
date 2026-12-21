@@ -103,6 +103,16 @@ local directories. The command refuses symlinks inside unpacked projects,
 and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
+The executable uses the CSS weight order for registered static faces.
+Set `engine.set_font_matching(postext::engine::FontMatching::Css)`
+to use that order through Cargo. The library default remains nearest
+weight. Supply `--cache-dir <root>` or `POSTEXT_CACHE_DIR` to consult an
+offline catalogue at `<root>/fonts/<family-slug>/meta.json` for fallback
+diagnostics. An available but unloaded variant gives `faceNotLoaded`
+and a strict font warning. A missing listing or an explicitly absent
+cut gives `faceSubstituted`. Metadata cannot add a face or change
+geometry. Without an explicit root the executable skips this check.
+
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
 `images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`,
 `import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG

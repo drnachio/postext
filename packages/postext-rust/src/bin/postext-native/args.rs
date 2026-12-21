@@ -22,7 +22,7 @@ postext-native COMMAND INPUT... [OPTIONS]
 Read a .postext file, a project directory, Markdown files or '-' for stdin.
 Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
---resources DIR  --fonts DIR  --font-dir DIR  --offline  --strict
+--resources DIR  --fonts DIR  --font-dir DIR  --cache-dir DIR  --offline  --strict
 --fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
 --color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
@@ -85,6 +85,9 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     }
     if command == "unpack" {
         return (key == "force").then_some(Flag);
+    }
+    if key == "cache-dir" && command != "pack" {
+        return Some(Value);
     }
     if matches!(key, "config" | "locale" | "name" | "identifier" | "resources" | "fonts" | "font-dir") {
         return Some(Value);

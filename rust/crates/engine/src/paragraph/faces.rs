@@ -68,7 +68,7 @@ impl Families {
 
     fn choices(&self, fonts: &FontLibrary, request: &Request) -> (Vec<FontId>, bool) {
         let mut best = self.first.clone();
-        let rank = |id| fonts.get(id).unwrap().descriptor().rank(request.weight, request.italic);
+        let rank = |id| fonts.matching().rank(fonts.get(id).unwrap().descriptor(), request.weight, request.italic);
         for &(pos, id) in &self.variants {
             if rank(id) < rank(best[pos]) {
                 best[pos] = id;

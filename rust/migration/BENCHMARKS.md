@@ -11518,3 +11518,22 @@ are from the same M4 reference machine.
 | Rust nearest | .368583 | .396583 | .398042 |
 
 The native timed lookup loops issued zero allocator requests.
+
+### Static family selection with publication matching (#2567)
+
+Same machine, sweep, sample count and timing boundaries as the
+[initial measurement](#static-family-selection-before-2567).
+[Samples and chosen faces](results/config/weights-after.json)
+include both Rust policies. Each native sweep still made zero
+allocator requests.
+
+| API | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|
+| Public helper, WASM host | 5.487459 | 6.413542 | 6.914250 |
+| Public helper, addon host | 5.305208 | 5.583375 | 6.043958 |
+| Rust nearest | .381833 | .418291 | .425458 |
+| Rust publication | .409542 | .432417 | .446292 |
+
+The publication median is 27.709 µs higher per 24,000 lookups
+than nearest in this run. The two host loops are JavaScript. These
+numbers do not estimate shaping or end-to-end binding latency.

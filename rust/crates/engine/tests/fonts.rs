@@ -187,6 +187,85 @@ fn the_vertical_axis_uses_the_cjk_ink_in_the_resolved_face() {
 }
 
 #[test]
+fn publication_weights_cover_css_boundaries_slant_and_stable_duplicates() {
+    use postext_engine::FontMatching;
+    let mut fonts = FontLibrary::new();
+    fonts.set_matching(FontMatching::Css);
+    let add = |fonts: &mut FontLibrary, cut, italic, bytes: &'static [u8]| {
+        fonts.register(FontDescriptor::new("Test").style(cut, italic), bytes).unwrap()
+    };
+    let normal = add(&mut fonts, 400, false, LATIN);
+    let medium = add(&mut fonts, 500, false, LATIN);
+    let bold = add(&mut fonts, 700, false, HEAVY);
+    let light = add(&mut fonts, 200, false, LATIN);
+    let slanted = add(&mut fonts, 900, true, HEAVY);
+    let duplicate = add(&mut fonts, 700, false, LATIN);
+    assert_ne!(bold, duplicate);
+    for (weight, want) in [
+        (0, light),
+        (399, light),
+        (400, normal),
+        (401, medium),
+        (450, medium),
+        (500, medium),
+        (501, bold),
+        (600, bold),
+        (700, bold),
+        (u16::MAX, bold),
+    ] {
+        assert_eq!(fonts.select("Test", weight, false), Some(want), "{weight}");
+        assert_eq!(fonts.select("Test", weight, true), Some(slanted), "{weight}");
+    }
+    let mut subset = FontLibrary::new();
+    subset.set_matching(FontMatching::Css);
+    let below = add(&mut subset, 300, true, LATIN);
+    add(&mut subset, 510, true, HEAVY);
+    assert_eq!(subset.select("Test", 500, false), Some(below));
+    assert_eq!(subset.select("Test", 400, false), Some(below));
+    assert_eq!(subset.select("Unknown", 400, false), None);
+}
+
+#[test]
+fn publication_policy_survives_private_faces_and_an_edit_without_changing_previous_sessions() {
+    use postext_engine::{Edit, Engine, FontMatching, OpenOptions, Snapshot};
+    use std::collections::BTreeMap;
+    let preset = json!({"name":"Private book","version":1,"id":"edition","locale":"en","markdown":"a.md",
+        "config":{"header":{"elements":[]},"footer":{"elements":[]},
+            "bodyText":{"fontFamily":"Book","fontWeight":600}},
+        "fonts":[{"name":"Book","variants":[{"weight":500,"file":"medium.ttf"},{"weight":700,"file":"bold.ttf"}]}]});
+    let provider = BTreeMap::from([
+        ("preset.json".to_owned(), Arc::<[u8]>::from(preset.to_string().into_bytes())),
+        ("a.md".to_owned(), Arc::from("Body text.".as_bytes())),
+        ("medium.ttf".to_owned(), Arc::from(LATIN)),
+        ("bold.ttf".to_owned(), Arc::from(HEAVY)),
+    ]);
+    let doc = OpenOptions::default().from_provider(Arc::new(provider)).unwrap();
+    let mut engine = Engine::new();
+    engine.register_font(FontDescriptor::new("Book").style(600, false), LATIN).unwrap();
+    let mut old = engine.session(doc.clone()).unwrap();
+    engine.set_font_matching(FontMatching::Css);
+    let mut publication = engine.session(doc.clone()).unwrap();
+    engine.set_font_matching(FontMatching::Nearest);
+    let first = old.compose().unwrap();
+    let print = publication.compose().unwrap();
+    let selected = |view: &Snapshot| {
+        let sub = view.face_substitutions().into_iter().next().unwrap();
+        assert_eq!(sub.weight, 600);
+        view.fonts().get(sub.resolved).unwrap().descriptor().weight
+    };
+    assert_eq!(selected(&first), 500);
+    assert_eq!(selected(&print), 700);
+    let edited = publication.edit(Edit::new(&print, 0, 0..1, "S")).unwrap();
+    assert_eq!(selected(&edited.snapshot), 700);
+    assert_eq!(selected(&first), 500);
+    assert_eq!(selected(&engine.compose(&doc).unwrap()), 500);
+    engine.set_font_matching(FontMatching::Css);
+    let clean = engine.compose(&doc.replace(0, 0..1, "S").unwrap()).unwrap();
+    assert!(edited.snapshot.pages().eq(clean.pages()));
+    assert_eq!(edited.snapshot.diagnostics(), clean.diagnostics());
+}
+
+#[test]
 fn matching_keeps_registration_order_slant_and_weight_precedence() {
     let mut fonts = FontLibrary::new();
     let data: Arc<[u8]> = LATIN.into();

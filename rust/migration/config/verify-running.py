@@ -69,7 +69,7 @@ def require_commands(hosts):
                 for op in ("check", "pdf"):
                     assert normalized(result[op]) == normalized(hosts["wasm"][name][op]), (label, op)
             gap = name == "weight-gap"
-            failed = name in AUTHORED | {"unavailable"} or (gap and not native)
+            failed = name in AUTHORED | {"unavailable"} or gap
             assert check["passed"] == (not failed) and check["exit"] == (3 if failed else 0), label
             assert pdf["exit"] == 0 and check["pages"] == pdf["pages"] == len(pdf["bands"]), label
             runs = [r for page in pdf["bands"] for area in page.values() for r in area]
@@ -79,11 +79,12 @@ def require_commands(hosts):
             assert not (missing and check["passed"]), label
             if gap:
                 [face] = check["fallbacks"]
-                assert face["kind"] == ("faceSubstituted" if native else "faceNotLoaded"), label
-                assert face["expected"] == native and face["page"] == "1"
-                assert face["requested"]["weight"] == 600
-                assert face["resolved"]["weight"] == (500 if native else 700)
-                assert [w[0] for w in check["warnings"]] == ([] if native else ["fontFallback"])
+                assert face == hosts["wasm"][name]["check"]["fallbacks"][0], label
+                assert face["kind"] == "faceNotLoaded" and not face["expected"] and face["page"] == "1"
+                assert face["requested"]["weight"] == 600 and face["resolved"]["weight"] == 700
+                assert [w[0] for w in check["warnings"]] == ["fontFallback"]
+                assert all(r["font"] == "NotoSansKR-Bold" for r in runs)
+                assert "".join(r["text"] for r in pdf["bands"][0]["header"]) == TITLE
                 continue
             if failed:
                 [face] = check["fallbacks"]

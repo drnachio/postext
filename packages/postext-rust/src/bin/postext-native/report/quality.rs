@@ -174,7 +174,7 @@ impl Report {
 }
 
 impl Report {
-    pub(super) fn fonts_and_content(&mut self, view: &Snapshot, book: &Book) -> Result<()> {
+    pub(super) fn fonts_and_content(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
         use postext::engine::quality::ContentChange;
         let mut places = Sources::new(view, book);
         let style = |italic: bool| if italic { "italic" } else { "normal" };
@@ -191,6 +191,8 @@ impl Report {
             };
             json!({"family":d.family.as_ref(),"weight":d.weight,"style":style(d.italic),"source":source})
         };
+        use super::fonts::Variant;
+        let mut variants = Vec::new();
         for sub in view.face_substitutions() {
             let Some(face) = view.fonts().get(sub.resolved) else { continue };
             let detail = json!({
@@ -199,7 +201,13 @@ impl Report {
                 "resolved":resolved(face),
                 "at":places.at(sub.source)?,"page":label(sub.page)
             });
-            self.data["fonts"]["fallbacks"].as_array_mut().unwrap().push(detail);
+            variants.push(Variant {
+                page: sub.page,
+                family: sub.family,
+                weight: sub.weight,
+                italic: sub.italic,
+                record: detail,
+            });
         }
         for (page, sub) in view.running_font_issues() {
             use postext::engine::quality::RunningFontProblem as Problem;
@@ -223,12 +231,19 @@ impl Report {
                 record["characters"] = json!(&*sub.characters);
                 record["count"] = sub.characters.len().into();
             }
-            let fonts = &mut self.data["fonts"];
-            fonts["fallbacks"].as_array_mut().unwrap().push(record);
-            if !expected {
-                fonts["unexpected"] = (fonts["unexpected"].as_u64().unwrap_or_default() + 1).into();
+            if expected {
+                variants.push(Variant {
+                    page,
+                    family: sub.family.clone(),
+                    weight: sub.weight,
+                    italic: sub.italic,
+                    record,
+                });
+            } else {
+                self.fallback(record);
             }
         }
+        self.variants(args, variants);
         for item in view.content_notices() {
             let id = item.resource.as_ref();
             let page = label(item.page).unwrap_or_default();

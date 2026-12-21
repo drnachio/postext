@@ -382,6 +382,28 @@ def test_frame_lettering_returns_authored_text_and_design_defaults(library):
         assert s.page(0)["composed"]["frames"][0]["panel"]["label"]["text"] == "Lake"
 
 
+@pytest.mark.parametrize(("mode", "face"), [("nearest", 0), ("css", 1)])
+def test_requested_weight_and_physical_face_survive_edits(library, mode, face):
+    config = {
+        "bodyText": {"fontFamily": "Text", "fontWeight": 600},
+        "header": {"elements": []}, "footer": {"elements": []},
+    }
+    with library.session() as s:
+        assert s.capabilities()["fontMatching"]
+        s.register_font(FONT.read_bytes(), family="Text", weight=500)
+        s.register_font((FONT.parent / "EBGaramond-700.ttf").read_bytes(), family="Text", weight=700)
+        with pytest.raises(SessionError) as error:
+            s.open("Body.", config=config, fontMatching="invalid")
+        assert error.value.code == "configuration"
+        s.open("Body.", config=config, fontMatching=mode)
+        s.compose()
+        for revision in range(2):
+            if revision:
+                s.edit(0, 0, 1, "S", revision=0)
+            runs = s.page(0, glyphs=True)["fragments"][0]["lines"][0]["runs"]
+            assert runs and all(r["weight"] == 600 and r["font"] == face for r in runs)
+
+
 def test_letter_and_hanging_punctuation_keep_their_own_source(library):
     source = ":::paragraphs{style=first}\n“Été enfin. The light came through the window.\n:::\n\nPlain."
     settings = {

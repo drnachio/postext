@@ -1,5 +1,6 @@
 //! The --json envelope is shared by Rust and Python command clients.
 //! Preserve the first field and the indentation of the trailer after -o -.
+mod fonts;
 mod quality;
 use crate::{Args, Result, input::Book, selection};
 use postext::engine::{CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot, quality::ReviewOptions};
@@ -142,7 +143,7 @@ impl Report {
                 .map(|d| d.message.as_str())
                 .collect();
             self.data["fonts"] = json!({"fallbacks":fallbacks,"unexpected":fallbacks.len()});
-            self.fonts_and_content(view, book)?;
+            self.fonts_and_content(view, book, args)?;
         }
         Ok(())
     }

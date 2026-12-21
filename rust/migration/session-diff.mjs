@@ -209,6 +209,16 @@ for (const {key,markdown,config:settings,pages} of folios){
     ...pages.map((_,page)=>[{op:'page',page}]),[{op:'diagnostics'}]];
 }
 const checkCounters=counterCases(cases,data,fixture);
+data.weightText='Body text.';
+data.weightEdit='S';
+data.heavy=fixture('packages/postext-cli/fonts/EBGaramond-700.ttf');
+for (const mode of ['default','nearest','css']) {
+  const match=mode==='default'?{}:{fontMatching:mode};
+  const design={...config,bodyText:{fontFamily:'Print',fontWeight:600},header:{elements:[]},footer:{elements:[]}};
+  cases['weights-'+mode]=[[{op:'font',family:'Print',weight:500},'face'],[{op:'font',family:'Print',weight:700},'heavy'],
+    [{op:'open',config:design,...match},'weightText'],compose,first,
+    [{...edit,end:1},'weightEdit'],first,[{op:'export',format:'pdf',pdf:proof}]];
+}
 const checkKeys=keyCases(cases,data,fixture);
 const checkFrames=frameCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
@@ -255,6 +265,15 @@ for (const {key,levels,words,text} of directions){
   for(const {start,word,glyphs} of words){
     const actual=shapes.filter(([,at])=>at>=start && at<start+word.length);
     assert.deepEqual(actual,glyphs,key+' '+word+' at '+start);
+  }
+}
+for (const mode of ['default','nearest','css']) {
+  const rows=reference['weights-'+mode];
+  for (const [at,initial] of [[4,'Body text.'],[6,'Sody text.']]) {
+    const lines=rows[at].fragments.flatMap(f=>f.lines);
+    assert.equal(lines.map(l=>l.text).join(''),initial);
+    const runs=lines.flatMap(l=>l.runs);
+    assert.ok(runs.length>0&&runs.every(r=>r.weight===600&&r.font===(mode==='css'?1:0)));
   }
 }
 const cascade=reference.cascade;
@@ -453,6 +472,23 @@ for(const library of [web,addon]){
   checkReadingApi(library,fixture);
   checkDivisionApi(library,fixture);
   checkKeyApi(library,face);
+  for(const [mode,expected] of [['nearest',0],['css',1]]) {
+    const s=library.session();
+    try {
+      assert.equal(s.capabilities().fontMatching,true);
+      s.registerFont(face,{family:'Print',weight:500});
+      s.registerFont(data.heavy,{family:'Print',weight:700});
+      const config={bodyText:{fontFamily:'Print',fontWeight:600},header:{elements:[]},footer:{elements:[]}};
+      assert.throws(()=>s.open('Body.',{config,fontMatching:'invalid'}),e=>e.code==='configuration');
+      s.open('Body.',{config,fontMatching:mode});
+      s.compose();
+      for(const revision of [0,1]){
+        if(revision)s.edit({chapter:0,start:0,end:1,text:'S'});
+        const runs=s.page(0,true).fragments[0].lines[0].runs;
+        assert.ok(runs.length>0&&runs.every(r=>r.weight===600&&r.font===expected));
+      }
+    }finally{s.close();}
+  }
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

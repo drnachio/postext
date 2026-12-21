@@ -46,10 +46,6 @@ pub struct FontDescriptor {
 }
 
 impl FontDescriptor {
-    pub(crate) fn rank(&self, weight: u16, italic: bool) -> (bool, u16) {
-        (self.italic != italic, self.weight.abs_diff(weight))
-    }
-
     /// Read family, weight and slant from an OpenType, TrueType or WOFF2
     /// face. The caller still controls registration and redistribution.
     /// Prefer the typographic family to legacy style-linked family names.
@@ -314,12 +310,43 @@ pub enum FontFallback {
     Declared,
 }
 
+/// How static faces within one family are ordered after matching slant.
+/// Both policies keep the earliest registration for equal candidates.
+/// The available fallback families are configured by [FontFallback].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FontMatching {
+    /// Minimize absolute weight distance. This is the original SDK contract.
+    #[default]
+    Nearest,
+    /// Use the static weight order of CSS Fonts 4 and Postext publication hosts.
+    /// A registered variation instance has the weight of its descriptor.
+    Css,
+}
+
+impl FontMatching {
+    // Smaller tuples are better. Group zero always contains an exact hit.
+    // The distance stays unsigned even at the edges of the descriptor range.
+    #[inline]
+    pub(crate) fn rank(self, face: &FontDescriptor, weight: u16, italic: bool) -> (bool, u8, u16) {
+        let w = face.weight;
+        let group = match self {
+            Self::Nearest => 0,
+            Self::Css if weight < 400 => u8::from(w > weight),
+            Self::Css if weight > 500 => u8::from(w < weight),
+            Self::Css if w > 500 => 2,
+            Self::Css => u8::from(w < weight),
+        };
+        (face.italic != italic, group, w.abs_diff(weight))
+    }
+}
+
 /// Immutable shared backing, copied on a change to the set of fonts.
 /// Registrations are ordered, independent of OS font configuration.
 #[derive(Clone, Default, Debug)]
 pub struct FontLibrary {
     faces: Arc<Vec<FontFace>>,
     policy: FontFallback,
+    matching: FontMatching,
     pub(crate) symbols: Option<Arc<str>>,
 }
 
@@ -335,6 +362,14 @@ impl FontLibrary {
     /// Configure future workers. Existing sessions retain their own choice.
     pub fn set_fallback(&mut self, policy: FontFallback) {
         self.policy = policy;
+    }
+    /// Weight matching used for direct lookups and paragraph shaping.
+    pub fn matching(&self) -> FontMatching {
+        self.matching
+    }
+    /// Change the policy for new workers without changing face identities.
+    pub fn set_matching(&mut self, policy: FontMatching) {
+        self.matching = policy;
     }
     /// Additional family requested by the current publication.
     pub fn symbol_family(&self) -> Option<&str> {
@@ -386,8 +421,8 @@ impl FontLibrary {
     pub fn is_empty(&self) -> bool {
         self.faces.is_empty()
     }
-    /// Match a named family. Prefer the requested slant, then the closest
-    /// weight. A tie is resolved by registration order.
+    /// Match a named family. Prefer the requested slant and then apply
+    /// [Self::matching]. A tie is resolved by registration order.
     pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
         let name = family.trim().trim_matches(['\'', '"']);
         let mut best = None;
@@ -396,8 +431,8 @@ impl FontLibrary {
             if !d.family.eq_ignore_ascii_case(name) {
                 continue;
             }
-            let rank = d.rank(weight, italic);
-            if rank == (false, 0) {
+            let rank = self.matching.rank(d, weight, italic);
+            if rank == (false, 0, 0) {
                 return Some(id);
             }
             if best.is_none_or(|(key, _)| rank < key) {

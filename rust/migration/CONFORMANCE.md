@@ -8050,3 +8050,44 @@ in 468 cases. The validator independently computes the nearest
 cut including its original ordinal. An exact tie keeps the first
 registered face. The [running text test](#placed-design-lines-and-first-use-after-2534)
 separately verifies actual static fonts embedded in PDFs.
+
+### Static publication weights after #2567
+
+Keep both unmodified host responses and the nearest response from
+[the original recipe](#static-publication-weights-before-2567).
+Use a new output name for the combined comparison. Use the same
+offline CLI, Noto Sans KR cuts and tool versions as the running
+text suite, with fontTools available to compare embedded outlines.
+
+```sh
+PATH="" rust/target/release/examples/face_matching --css < "$out/wasm" > "$out/css"
+python3 -B rust/migration/config/verify-weights.py "$out/wasm" "$out/native" \
+  "$out/rust" "$out/new.json" --publication "$out/css"
+python3 -B rust/migration/config/weights-cli.py "$native" "$fonts" \
+  "$out/catalogue.json" --capture-legacy
+```
+
+- The CSS policy agrees on all 24,000 direct queries and all 576
+  placements in **each** stack. The nearest policy retains its
+  original face index for every query and placement. Compare the
+  [combined evidence](results/config/weights-after.json) to the
+  [frozen inputs](results/config/weights-before.json).
+- Five [offline cases](results/config/weights-catalogue.json)
+  exercise both original CLIs and native Rust. A request for 600
+  resolves to Noto Sans KR Bold 700 with identical letter contours
+  and extracted text across 15 PDFs. Only an advertised, unavailable
+  600 normal causes a strict failure on page one. No catalogue,
+  an absent variant, another style and another weight all pass.
+  Changing the listing preserves geometry within each host. The
+  separate 36 running cases now check 700 and strict status 3 for
+  the missing listed cut across the three paths.
+- The capture switch requires the known 0.848 pt position difference
+  in this revision (#2568). The two JS hosts embed 280-unit spaces
+  between Hangul words. Rust embeds 227-unit spaces. The normal
+  assertion requires equal advances and origins within 0.0001 pt.
+  Each glyph index addresses its own embedded subset. The probe
+  compares contour endpoints, coordinates and flags across subsets.
+- The transport replay includes edits under both policies and
+  rejection of an unknown value. Across 1,528 sessions, 13,974
+  replies and 3,644,983 binary bytes per host agree on the addon,
+  WASM, Python, Chromium and Web Worker.

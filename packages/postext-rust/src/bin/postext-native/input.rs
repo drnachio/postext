@@ -116,6 +116,7 @@ pub fn fonts(dir: &str, mut add: impl FnMut(&str, FontDescriptor, Arc<[u8]>) -> 
 
 pub fn engine(args: &Args) -> Result<Engine> {
     let mut library = postext::engine::FontLibrary::new();
+    library.set_matching(postext::engine::FontMatching::Css);
     for dir in args.list("font-dir") {
         fonts(dir, |_, desc, data| {
             library.register(desc, data)?;

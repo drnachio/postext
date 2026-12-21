@@ -61,6 +61,10 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+When `session.capabilities().get("fontMatching")` is true, use
+`session.open(book_bytes, fontMatching="css")` to match static cuts
+as in the publication CLI. Omit the option for nearest weight.
+
 When `session.capabilities().get("wordDivisions")` is true, read
 a single finding with `session.diagnostic(index, revision=revision)`.
 Use `session.preflight(include_content=True)` to include content

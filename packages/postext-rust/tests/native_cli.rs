@@ -46,6 +46,65 @@ fn client(dir: &Path) -> Postext {
 }
 
 #[test]
+fn offline_variant_evidence_is_separate_from_css_matching() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let cache = dir.join("cache/fonts/eb-garamond");
+    fs::create_dir_all(&cache).unwrap();
+    let args =
+        ["check", "-", "--json", "--strict", "--offline", "--cache-dir", "cache", "--set", "bodyText.fontWeight=550"];
+    for (meta, shipped) in [
+        ("{}", false),
+        (r#"{"available":true,"weights":[400,700]}"#, false),
+        (r#"{"available":true,"weights":[550],"styles":["italic"]}"#, false),
+        (r#"{"available":true,"weights":[550],"absent":["550-normal"]}"#, false),
+        (r#"{"available":true,"weights":[550],"styles":[]}"#, true),
+        (r#"{"available":true,"weights":[550],"styles":["normal","italic"]}"#, true),
+        (r#"{"available":false,"weights":[550]}"#, false),
+        ("broken", false),
+    ] {
+        fs::write(cache.join("meta.json"), meta).unwrap();
+        let reply = json(run(dir, &args, b"Plain text."), if shipped { 3 } else { 0 });
+        let font = &reply["fonts"]["fallbacks"][0];
+        assert_eq!(font["requested"]["weight"], 550);
+        assert_eq!(font["resolved"]["weight"], 700);
+        assert_eq!(font["at"], "-:1");
+        assert_eq!(font["page"], "1");
+        assert_eq!(font["expected"], !shipped);
+        assert_eq!(font["kind"], if shipped { "faceNotLoaded" } else { "faceSubstituted" });
+        assert_eq!(reply["fonts"]["unexpected"], usize::from(shipped));
+        if shipped {
+            assert_eq!(reply["warnings"][0]["kind"], "fontFallback");
+            assert_eq!(reply["warnings"][0]["data"]["resolved"], font["resolved"]);
+        } else {
+            assert!(reply["warnings"].as_array().unwrap().is_empty());
+        }
+    }
+}
+
+#[test]
+fn first_running_use_precedes_a_later_paragraph_request() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let cache = dir.join("cache/fonts/eb-garamond");
+    fs::create_dir_all(&cache).unwrap();
+    fs::write(cache.join("meta.json"), r#"{"available":true,"weights":[550]}"#).unwrap();
+    let cfg = serde_json::json!({"bodyText":{"fontFamily":"EB Garamond","fontWeight":550},
+        "header":{"elements":[{"kind":"text","id":"h","content":"Head","fontFamily":"EB Garamond","fontWeight":550}]},
+        "headings":{"fontFamily":"Open Sans","fontWeight":700}});
+    fs::write(dir.join("style.json"), cfg.to_string()).unwrap();
+    let args = ["check", "-", "--json", "--strict", "--cache-dir", "cache", "--config", "style.json"];
+    let result = json(run(dir, &args, b"# Opening\n\n:::pagebreak\n\nParagraph."), 3);
+    let list = result["fonts"]["fallbacks"].as_array().unwrap();
+    let hits = list.iter().filter(|f| f["requested"]["weight"] == 550).collect::<Vec<_>>();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0]["page"], "1");
+    assert!(hits[0].get("at").is_none());
+    assert_eq!(result["fonts"]["unexpected"], 1);
+    assert_eq!(result["warnings"].as_array().unwrap().iter().filter(|w| w["kind"] == "fontFallback").count(), 1);
+}
+
+#[test]
 fn command_clients_read_the_binary_payload_and_json_trailer() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();

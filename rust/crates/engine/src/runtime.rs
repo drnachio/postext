@@ -177,6 +177,11 @@ impl Engine {
     pub fn fonts(&self) -> &FontLibrary {
         &self.fonts
     }
+    /// Choose the static face matching policy for future sessions.
+    /// Existing sessions retain their policy and cached shaping results.
+    pub fn set_font_matching(&mut self, policy: crate::FontMatching) {
+        self.fonts.set_matching(policy);
+    }
     /// Choose the set of eligible families for future sessions.
     pub fn set_font_fallback(&mut self, policy: crate::FontFallback) {
         self.fonts.set_fallback(policy);
@@ -260,6 +265,7 @@ impl Engine {
             project
         };
         fonts.set_fallback(self.fonts.fallback());
+        fonts.set_matching(self.fonts.matching());
         fonts.symbols = styles.settings["symbolFont"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(Into::into);
         Ok(Session {
             document,

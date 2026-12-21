@@ -258,6 +258,23 @@ Inspect `view.fonts().symbol_family()` and each `GlyphRun::font` in
 the returned snapshot for choices made by that session. An engine
 never carries a document's symbol family into the next document.
 
+### Selecting a static weight
+
+Set `engine.set_font_matching(FontMatching::Css)` before opening a
+publication session for the same static weight order as the native
+executable and 1.x publication tools. For example, when a family has
+500 and 700, a request for 600 chooses 700. For a request between
+400 and 500, look up to 500 first, then below the request, then
+above 500. Below 400 prefer lighter cuts and above 500 prefer heavier
+ones. An exact match wins in every range. Both policies prefer the
+requested slant and keep registration order on ties.
+
+The default `FontMatching::Nearest` minimizes the weight difference in
+the preferred slant. Set the same policy with `FontLibrary::set_matching`
+for standalone lookups. A registered variation instance has its declared
+weight. Family fallback, missing glyph reporting and the weight policy
+are independent. Existing sessions retain their original selection.
+
 ### Running text and missing characters
 
 A factory header or footer may use the first heading or the body
