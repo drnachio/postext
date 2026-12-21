@@ -56,9 +56,47 @@ pub(crate) fn running_text(
     out
 }
 
+fn covers(worker: &mut Composer, family: &str, weight: u16, italic: bool, text: &str) -> Result<bool> {
+    let Some(font) = worker.fonts().select(family, weight, italic) else { return Ok(false) };
+    let mut visible = false;
+    for c in text.chars().filter(|&c| crate::quality::running::printable(c)) {
+        if !worker.typesetter().has_glyph(font, c)? {
+            return Ok(false);
+        }
+        visible = true;
+    }
+    Ok(visible)
+}
+
+fn inherit(worker: &mut Composer, styles: &crate::Styles, face: &mut crate::TextStyle, text: &str) -> Result<()> {
+    let tag = crate::language::tag::normalized(&styles.locale);
+    if matches!(crate::language::tag::parts(&tag).script, "" | "latn")
+        && covers(worker, &face.family, face.weight, face.italic, text)?
+    {
+        return Ok(());
+    }
+    for candidate in styles.headings.first().into_iter().chain(std::iter::once(&styles.body)) {
+        let candidate = &candidate.text;
+        if !candidate.family.eq_ignore_ascii_case(&face.family)
+            && covers(worker, &candidate.family, candidate.weight, face.italic, text)?
+        {
+            face.family = candidate.family.clone();
+            face.weight = candidate.weight;
+            break;
+        }
+    }
+    Ok(())
+}
+
+#[derive(Clone)]
+struct RunningLine {
+    line: Arc<Line>,
+    issues: Arc<[crate::quality::RunningFontIssue]>,
+}
+
 #[derive(Default)]
 pub(super) struct Cache {
-    lines: BTreeMap<(bool, usize, String), Arc<Line>>,
+    lines: BTreeMap<(bool, usize, String), RunningLine>,
     total: Option<(usize, String)>,
 }
 pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
@@ -96,7 +134,11 @@ impl Slot<'_> {
         anchor(self.container, edge, width, height, self.x, self.y)
     }
 }
-pub(crate) fn slots<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> impl Iterator<Item = Slot<'a>> {
+pub(crate) fn slots<'a>(
+    styles: &'a crate::Styles,
+    page: &Page,
+    header: bool,
+) -> impl Iterator<Item = Slot<'a>> + use<'a> {
     let area = page.content;
     let section = &styles.settings[if header { "header" } else { "footer" }];
     let odd = page.index.is_multiple_of(2);
@@ -134,11 +176,12 @@ impl Cache {
         &mut self,
         plan: &Plan<'_>,
         worker: &mut Composer,
-        page: &Page,
+        page: &mut Page,
         heading: &RunningChapter,
         total: usize,
     ) -> Result<Vec<(Decoration, DecorationSource)>> {
         let mut out = vec![];
+        let mut extra = Vec::new();
         let styles = plan.styles;
         let dpi = styles.page.dpi;
         let area = page.content;
@@ -198,10 +241,14 @@ impl Cache {
                     continue;
                 }
                 let key = (header, i, content);
-                let line = if let Some(line) = self.lines.get(&key) {
+                let entry = if let Some(line) = self.lines.get(&key) {
                     line.clone()
                 } else {
                     let mut style = styles.body.overlay(v, &styles.page)?;
+                    let authored = !plan.doc.config()[if header { "header" } else { "footer" }].is_null();
+                    if !authored {
+                        inherit(worker, styles, &mut style.text, &key.2)?;
+                    }
                     style.align = Alignment::Left;
                     style.first_indent = 0.0;
                     style.indent = 0.0;
@@ -212,14 +259,44 @@ impl Cache {
                     style.hyphenate = false;
                     style.runt.0 = 0.0;
                     let Some(line) = worker.mark(&key.2, &style, slot.container.width)? else { continue };
+                    let issues =
+                        crate::quality::running::inspect(&line, &style.text, &slot.source, worker.fonts(), authored);
+                    if plan.strict
+                        && issues.iter().any(|issue| {
+                            matches!(
+                                issue.problem,
+                                crate::quality::RunningFontProblem::Family
+                                    | crate::quality::RunningFontProblem::Missing
+                            )
+                        })
+                    {
+                        return Err(crate::Error::MissingFont(style.text.family.to_string()));
+                    }
+                    let line = RunningLine { line, issues };
                     if self.lines.len() < 2048 {
                         self.lines.insert(key, line.clone());
                     }
                     line
                 };
+                if !entry.issues.is_empty() {
+                    // A long book can repeat a single header on every leaf.
+                    // Share its record unless the same leaf has more issues.
+                    if page.running_font_issues.is_empty() {
+                        page.running_font_issues = entry.issues;
+                    } else {
+                        if extra.is_empty() {
+                            extra.extend_from_slice(&page.running_font_issues);
+                        }
+                        extra.extend_from_slice(&entry.issues);
+                    }
+                }
+                let line = entry.line;
                 let bounds = slot.bounds(line.natural, line.height);
                 out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), slot.source));
             }
+        }
+        if !extra.is_empty() {
+            page.running_font_issues = extra.into();
         }
         Ok(out)
     }

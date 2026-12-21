@@ -564,6 +564,7 @@ function placeDocumentPass(
   const {
     citingPageProposals, citingPageRefused, finalize
   } = createPassFinish({
+    editionLocale: options?.editionLocale,
     config, givenResources, dpi, doc, continuation, bodyOffset, chapterEndNotes, codeBoxes,
     contentBlocks, footnoteDefs, carried, resourceById, paragraphContainers, calloutFloats, pendingFloats,
     pinnedFloats: new Set(floatPlan.filter((f) => f.pin).map((f) => f.resourceId)),

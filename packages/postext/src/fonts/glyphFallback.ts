@@ -264,7 +264,17 @@ function walkTexts(node: unknown, add: Add, depth = 0): void {
   if (typeof rec.fontString === 'string' && typeof rec.text === 'string') add(rec.fontString, rec.text);
   for (const key in rec) {
     const value = rec[key];
-    if (value && typeof value === 'object' && !SKIP_KEYS.has(key)) walkTexts(value, add, depth + 1);
+    if (!value || typeof value !== 'object' || SKIP_KEYS.has(key)) continue;
+    if (key === 'lines' && rec.kind === 'text' && typeof rec.fontString === 'string' && Array.isArray(value)) {
+      // A plain design line inherits the containing block's face. A line
+      // with positioned runs paints those runs in their own faces (#2534).
+      for (const line of value) {
+        if (typeof line?.text === 'string' && !line.runs?.length) add(rec.fontString, line.text);
+        walkTexts(line, add, depth + 2);
+      }
+    } else {
+      walkTexts(value, add, depth + 1);
+    }
   }
 }
 

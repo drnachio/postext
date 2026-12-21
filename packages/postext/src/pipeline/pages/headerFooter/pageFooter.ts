@@ -97,7 +97,7 @@ export function createPageFooter(deps: PageFooterDeps) {
         tintPaper: doc.config.page.backgroundColor?.hex,
       };
       pageTurn.page.footer = asFurniture(withMeasureWritingMode('horizontal-tb', () => layoutSlotToVdt(
-        footerSlot,
+        pageTurn.runningSlot(footerSlot, placeholders),
         footerContainerBbox(sheetArea, pageMetrics.physical.trimBox),
         pageTurn.page.index + pageIndexOffset,
         placeholders,

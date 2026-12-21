@@ -11,7 +11,7 @@
 // nothing: a weight or slant the family does not ship set in the face that
 // answers for it (#688), a family the book names a `fallback` for (#978).
 
-import { documentFontFacePlaces, documentFontFaces, type FontFacePlace, type VDTDocument } from 'postext';
+import { documentFontFacePlaces, documentFontFaces, documentFontTexts, parseFontString, type FontFacePlace, type VDTDocument } from 'postext';
 import { variationAxisRanges } from 'postext/shaping';
 import type { Warning } from '../log';
 import type { Face, FaceSource, FontSet } from '../fonts';
@@ -155,8 +155,8 @@ export function blockPlaces(doc: VDTDocument): Map<string, FontFacePlace> {
   return out;
 }
 
-/** The first paragraph each face's missing characters are set in, by face
- *  key, from the chapters' `glyphFallbackAt` warnings. */
+/** First use of a face's missing characters. Running elements can have a
+ *  page without a corresponding paragraph in the chapter source. */
 export function glyphFirstPlaces(docs: readonly VDTDocument[], placeOf: PlaceOf): Map<string, { at?: string; page?: string }> {
   const out = new Map<string, { at?: string; page?: string }>();
   docs.forEach((doc, i) => {
@@ -168,6 +168,24 @@ export function glyphFirstPlaces(docs: readonly VDTDocument[], placeOf: PlaceOf)
       blocks ??= blockPlaces(doc);
       const place = blocks.get(w.blockId);
       if (place) out.set(key, placeOf(i, place));
+    }
+    const unplaced = new Map<string, string[]>();
+    for (const w of doc.contentWarnings ?? []) {
+      if (w.kind !== 'glyphFallback') continue;
+      const key = faceKey(w);
+      if (!out.has(key)) unplaced.set(key, w.characters);
+    }
+    for (const page of doc.pages) {
+      if (!unplaced.size) break;
+      const texts = documentFontTexts({ ...doc, pages: [page], blocks: [] });
+      for (const [font, chars] of texts) {
+        const face = parseFontString(font);
+        if (!face) continue;
+        const key = faceKey(face);
+        if (!unplaced.get(key)?.some(ch => chars.has(ch))) continue;
+        out.set(key, placeOf(i, { pageIndex: page.index + (doc.pageIndexOffset ?? 0) }));
+        unplaced.delete(key);
+      }
     }
   });
   return out;

@@ -144,6 +144,8 @@ export interface ChapterLayoutJob {
   /** The chapter's place in the book. */
   index: number;
   markdown: string;
+  /** Edition for factory running text, including worker layouts. */
+  editionLocale?: string;
   /** The book's metadata. */
   metadata: DocumentMetadata;
   continuation?: LayoutContinuation;
@@ -173,7 +175,7 @@ export function layOutChapter(job: ChapterLayoutJob, context: ChapterLayoutConte
     { markdown, metadata, resources, ...(continuation ? { continuation } : {}), ...(outline ? { outline } : {}), ...(citations ? { citations } : {}), ...(laterPageIds ? { laterPageIds } : {}) },
     config,
     context.cache,
-    context.options,
+    job.editionLocale ? { ...context.options, editionLocale: job.editionLocale } : context.options,
   );
   // Release chapter-local kept block measures before the next chapter runs (#2342).
   clearKeptMeasures(context.cache);
@@ -190,7 +192,7 @@ export function layOutChapter(job: ChapterLayoutJob, context: ChapterLayoutConte
   };
 }
 
-type BundleInput = { chapters: readonly Pick<BundleChapter, 'markdown'>[]; config: PostextConfig; resources?: readonly Resource[]; start?: BundleStart };
+type BundleInput = { locale?: string; chapters: readonly Pick<BundleChapter, 'markdown'>[]; config: PostextConfig; resources?: readonly Resource[]; start?: BundleStart };
 
 /** Lay out every chapter of `bundle`, in order; returns one `VDTDocument`
  *  per chapter. Hand the array to `renderToPdf` for the whole book, or
@@ -349,7 +351,8 @@ function bundleLayout(bundle: BundleInput, options: BuildBundleOptions, speculat
   const sources = chapters.map((c, index) => (index === 0 ? c.markdown : blankFrontmatter(c.markdown)));
   // Without a cache of its own, the build still keeps the chapters a round
   // of the contents leaves as they were for the next round.
-  const build = beginLayoutBuild(layoutCache ?? createBundleLayoutCache(), jsonKey([config, resources.map(layoutFields), metadata]));
+  const editionLocale = options.editionLocale ?? bundle.locale;
+  const build = beginLayoutBuild(layoutCache ?? createBundleLayoutCache(), jsonKey([config, resources.map(layoutFields), metadata, editionLocale]));
   // A chapter printing the contents (`:::toc`) or the index (`:::index`)
   // reads the whole book's outline; so does one whose references name
   // anchors, which may lie in another chapter (#262).
@@ -458,6 +461,7 @@ function bundleLayout(bundle: BundleInput, options: BuildBundleOptions, speculat
         const key = printsOutline && outlineText === undefined ? undefined : chapterKey(markdown, continuation, printsOutline ? outlineText! : '', citations?.[index], laterOf);
         const job: ChapterLayoutJob = {
           index, markdown, metadata,
+          ...(editionLocale ? { editionLocale } : {}),
           ...(continuation ? { continuation } : {}),
           ...(printsOutline ? { outline: roundOutline } : {}),
           ...(citations ? { citations: citations[index]! } : {}),

@@ -370,6 +370,7 @@ fn compose_reusing(
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
     opening::findings(doc, &result, &chapters, &mut diagnostics);
+    crate::quality::running::findings(&result, &mut diagnostics);
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| {

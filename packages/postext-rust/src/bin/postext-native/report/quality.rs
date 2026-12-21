@@ -180,8 +180,7 @@ impl Report {
         let style = |italic: bool| if italic { "italic" } else { "normal" };
         let label = |n: usize| view.page(n).map(|p| p.label.as_ref());
         let bundled = postext::engine::FontLibrary::bundled()?;
-        for sub in view.face_substitutions() {
-            let Some(face) = view.fonts().get(sub.resolved) else { continue };
+        let resolved = |face: &postext::engine::FontFace| {
             let d = face.descriptor();
             let source = if bundled.iter().any(|(_, f)| std::sync::Arc::ptr_eq(f.bytes(), face.bytes())) {
                 "embedded"
@@ -190,13 +189,45 @@ impl Report {
             } else {
                 "font-dir"
             };
+            json!({"family":d.family.as_ref(),"weight":d.weight,"style":style(d.italic),"source":source})
+        };
+        for sub in view.face_substitutions() {
+            let Some(face) = view.fonts().get(sub.resolved) else { continue };
             let detail = json!({
                 "kind":"faceSubstituted","expected":true,
                 "requested":{"family":sub.family.as_ref(),"weight":sub.weight,"style":style(sub.italic)},
-                "resolved":{"family":d.family.as_ref(),"weight":d.weight,"style":style(d.italic),"source":source},
+                "resolved":resolved(face),
                 "at":places.at(sub.source)?,"page":label(sub.page)
             });
             self.data["fonts"]["fallbacks"].as_array_mut().unwrap().push(detail);
+        }
+        for (page, sub) in view.running_font_issues() {
+            use postext::engine::quality::RunningFontProblem as Problem;
+            let Some(face) = view.fonts().get(sub.resolved) else { continue };
+            let kind = match sub.problem {
+                Problem::Face => "faceSubstituted",
+                Problem::Family => "faceNotLoaded",
+                Problem::Fallback | Problem::Missing => "glyph",
+                _ => continue,
+            };
+            let expected = sub.problem == Problem::Face;
+            let mut record = json!({
+                "kind":kind,"expected":expected,
+                "requested":{"family":sub.family.as_ref(),"weight":sub.weight,"style":style(sub.italic)},
+                "page":label(page)
+            });
+            if sub.problem != Problem::Missing {
+                record["resolved"] = resolved(face);
+            }
+            if kind == "glyph" {
+                record["characters"] = json!(&*sub.characters);
+                record["count"] = sub.characters.len().into();
+            }
+            let fonts = &mut self.data["fonts"];
+            fonts["fallbacks"].as_array_mut().unwrap().push(record);
+            if !expected {
+                fonts["unexpected"] = (fonts["unexpected"].as_u64().unwrap_or_default() + 1).into();
+            }
         }
         for item in view.content_notices() {
             let id = item.resource.as_ref();

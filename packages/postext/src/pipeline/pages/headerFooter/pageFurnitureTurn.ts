@@ -14,6 +14,7 @@ export type StepJump = 'continue' | 'break' | undefined;
 
 /** One page's turn of layoutHeadersAndFooters: the bindings its steps share. */
 export interface PageFurnitureTurn {
+  runningSlot: import('./runningFonts.js').RunningSlot;
   /** The loop's own variable. */
   page: VDTPage;
   pageMetrics: PageMetrics;

@@ -79,7 +79,7 @@ def inspect(path):
 
 
 def run(host, cmd, work, fonts, op):
-    env = {**os.environ, "POSTEXT_ENGINE":host, "POSTEXT_THREADS":"1"}
+    env = {**os.environ, "POSTEXT_ENGINE":host, "POSTEXT_THREADS":"1", "POSTEXT_CACHE_DIR":str(work / "cache")}
     if host == "rust":
         env["PATH"] = ""
     args = [*cmd, op, "book", "--json", "--offline"]
@@ -126,6 +126,13 @@ def main():
     with tempfile.TemporaryDirectory() as root:
         work = Path(root)
         (work / "book").mkdir()
+        # A known static variant can be unavailable offline. Never depend
+        # on a contributor's font catalogue for this distinction.
+        catalogue = work / "cache/fonts/noto-sans-kr"
+        catalogue.mkdir(parents=True)
+        meta = dict(available=True, weights=list(range(100, 1000, 100)), styles=["normal"],
+                    variable=True, defSubset="latin", v=3, checkedAt=0)
+        (catalogue / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
         for host in args.hosts:
             cmd = [args.program.resolve()] if host == "rust" else [args.bun.resolve(), CLI / "src/main.ts"]
             rows = {}

@@ -7974,3 +7974,46 @@ header, an explicit footer and the document without Korean faces.
 The native proof draws the Korean letters with registered fallback
 when available but omits the fallback warning. Without a covering
 face the native export also contains four zero IDs.
+
+### Placed design lines and first use after #2534
+
+Run the [same commands](#running-text-and-actual-pdf-glyphs-2534) with
+`--require` on `verify-running.py`. The harness constructs its own
+offline catalogue with the known static weights of Noto Sans KR.
+Both the local catalogue used in the original measurement and the
+isolated copy produce identical results after timing fields are
+removed. The [observations](results/config/running-after.json) keep
+all per-command warnings, page counts, font names and zero glyph
+counts. The two 1.x hosts agree on all twelve results. The native
+program ran with an empty executable search path.
+
+- Korean, mixed-language and front matter titles now use a loaded
+  heading or body face that covers the complete expanded string.
+  All three hosts have zero missing glyphs. In the English edition
+  a Latin folio still uses Open Sans. A book-level text language
+  takes precedence over the edition. Worker jobs carry the language
+  and a reused chapter cache distinguishes editions.
+- Explicit Open Sans running heads and footers fail strict checking
+  on the first affected page. The 1.x permissive proofs show four
+  zero glyphs. The registered Rust fallback paints all four letters
+  in Noto Sans KR, retains the request and identifies the provider.
+  Without a covering face each proof has four actual missing glyphs.
+  A parity-suppressed element and an empty slot produce no warning.
+- Of eleven direct cases the three with authored, unsupported
+  characters and a usable fallback account for 102 changed advances,
+  including the title on 100 successive pages. Every other occupied
+  line matches in text, page, requested and resolved family and
+  weight, and advance within 0.000001 document pixels. The one truly
+  unavailable character is reported on the affected page. An edit
+  is checked against full layout after each measured operation.
+- Weight 600 with only the static 400, 500 and 700 faces loaded
+  selects 500 in the original native publication policy and 700 in
+  the two CSS hosts. The catalogue classifies this as an available
+  cut that was not loaded. This difference is tracked in [#2567](https://github.com/drnachio/postext/issues/2567).
+- Against the previous 2,885 composed projections, 2,877 were
+  unchanged. Five bound controls gain 18 missing-glyph findings,
+  including ten in the Arabic textbook and five in the Arabic
+  atlas. One named control gains a glyph fallback. Two other
+  controls gain one configuration warning each from #2566.
+  The change is confined to diagnostic codes and their counts.
+  The 61 object controls and the 9,365 inline controls still agree.

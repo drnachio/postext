@@ -30,6 +30,7 @@ import { mathWarnings } from '../../../contentWarnings/mathWarnings.js';
 import type { PostextConfig, Resource, ResolvedCalloutStyleConfig } from '../../../../types.js';
 import type { VDTDocument } from '../../../../vdt/document.js';
 import type { LayoutContinuation } from '../../../../types/content.js';
+import { presentTag } from '../../../../hyphenation/locale.js';
 import { type ContentBlock, spaceDirectiveLines, CHIP_PLACEHOLDER } from '../../../../parse/index.js';
 import { MATH_PLACEHOLDER } from '../../../../parse/inlineMath.js';
 import type { ImportedJumps } from '../../../../composed/carry.js';
@@ -89,6 +90,7 @@ function clearPreHiddenOpeners(doc: VDTDocument): void {
 
 /** What createPassFinish takes from the pass. */
 export interface PassFinishDeps {
+  editionLocale: string | undefined;
   config: PostextConfig | undefined;
   givenResources: Resource[] | undefined;
   dpi: number;
@@ -319,6 +321,10 @@ export function createPassFinish(deps: PassFinishDeps) {
   addPrintColors(d, resourceTintColors(resources, setup.resolved.colorPalette, tintPaperOf(setup.resolved.page)));
 
   buildHeadersAndFooters(d, resourceById, {
+    ...(deps.editionLocale && !presentTag(config?.locale) && !presentTag(config?.bodyText?.hyphenation?.locale)
+      ? { editionLocale: deps.editionLocale } : {}),
+    defaultHeader: config?.header === undefined,
+    defaultFooter: config?.footer === undefined,
     // Where two palette entries share a base value, each kind of flow
     // colour follows its own settings under a part or section palette.
     // (The default resource types set no caption style of their own.)

@@ -109,7 +109,7 @@ export function pageHintsOf(book: Book, chapters: readonly BookChapter[], source
  *  started, opens another book or fails on a chapter: the caller lays the
  *  book out on its own thread instead. */
 export async function layOutOnWorkers(
-  bundle: { chapters: BookChapter[]; config: PostextConfig; resources: Resource[]; start?: Book['start'] },
+  bundle: { chapters: BookChapter[]; config: PostextConfig; locale?: string; resources: Resource[]; start?: Book['start'] },
   source: LayoutSource,
   opts: Options,
   size: number,
@@ -171,7 +171,7 @@ export async function layOutOnWorkers(
       workers[owner[job.index] ?? 0]!.postMessage({ kind: 'lay', id, job } satisfies PoolRequest);
     }))));
     const docs = await buildBundleParallel(
-      { chapters: bundle.chapters, config: bundle.config, resources: bundle.resources, ...(bundle.start ? { start: bundle.start } : {}) },
+      { chapters: bundle.chapters, config: bundle.config, ...(bundle.locale ? { locale: bundle.locale } : {}), resources: bundle.resources, ...(bundle.start ? { start: bundle.start } : {}) },
       { layOutChapters, ...(layoutCache ? { layoutCache } : {}), ...(pageHints ? { pageHints } : {}) },
     );
     return { docs, rounds, layouts: nextId };

@@ -5,7 +5,7 @@ import { rangesHave, sfntCodePointRanges, type CodePointRanges } from '../../fon
 import { minimalFont } from '../../fonts/minimalFont.js';
 import { forgetFontCoverage, glyphFallbacks, readDocumentTexts, registerFontCoverage, skippedChar, GLYPH_FALLBACK_LISTED, SKIPPED } from '../../fonts/glyphFallback.js';
 import { glyphFallbackPlaces } from '../../fonts/glyphPlaces.js';
-import { fontStringFamilies } from '../../measure/fontString.js';
+import { fontStringFamilies, parseFontString } from '../../measure/fontString.js';
 import type { ContentWarning, VDTDocument } from '../../vdt.js';
 
 // #1105: a character the text sets in a face that has no glyph for it was
@@ -248,5 +248,96 @@ describe('#1105: glyphFallback warnings', () => {
     );
     expect(glyphWarnings(fixedDoc.contentWarnings)).toEqual([]);
     expect((fixedDoc.contentWarnings ?? []).filter((w) => w.kind === 'glyphFallbackAt')).toEqual([]);
+  });
+});
+
+describe('#2534 running text coverage', () => {
+  const title = '첫 번째 장';
+  const face = 'Narrow Header';
+  const other = 'Wide Heading';
+  const weight = 600;
+  const pt = (value: number) => ({ value, unit: 'pt' as const });
+  const slot = (parity: 'all' | 'even' = 'all') => ({ elements: [{
+    id: 'mark', kind: 'text' as const, parity, content: title, fontFamily: face,
+    fontSize: pt(8), fontWeight: weight, placement: { anchor: { to: 'container' as const, edge: 'top-left' as const } },
+  }] });
+  function registerBook() {
+    registerFontCoverage('Open Sans', 600, 'normal', LATIN);
+    registerFontCoverage(other, 700, 'normal', [[0x20, 0x7e], [0xac00, 0xd7a3]]);
+    registerFontCoverage('Wide Body', 400, 'normal', [[0x20, 0x7e], [0xac00, 0xd7a3]]);
+  }
+  const book = { headings: { fontFamily: other }, bodyText: { fontFamily: 'Wide Body' } };
+  const manuscript = { markdown: '# ' + title + '\n\nOne.\n\n:::pagebreak\n\nTwo.' };
+  const font = (doc: VDTDocument, kind: 'header' | 'footer', page = 1) =>
+    doc.pages[page]![kind]?.blocks.find(b => b.kind === 'text')?.fontString;
+  it('chooses a covering family before measuring, using the actual expanded string', () => {
+    registerBook();
+    const mixed = buildDocument(manuscript, { ...book, locale: 'en' });
+    expect(font(mixed, 'header')).toMatch(/^700 .*Wide Heading/);
+    expect(font(mixed, 'footer')).toMatch(/^600 .*Open Sans/);
+    expect(glyphFallbacks(mixed)).toEqual([]);
+    const korean = buildDocument(manuscript, { ...book, locale: 'ko' });
+    expect(font(korean, 'footer')).toMatch(/^700 .*Wide Heading/);
+    const body = buildDocument({ markdown: '---\ntitle: ' + title + '\n---\n\nText.' },
+      { ...book, locale: 'en', headings: { fontFamily: 'Open Sans' } });
+    expect(parseFontString(font(body, 'header', 0)!)).toMatchObject({ weight: 400, family: 'Wide Body' });
+    expect(glyphFallbacks(body)).toEqual([]);
+  });
+  it('preserves explicit designs and leaves a warning if no family covers the whole string', () => {
+    registerBook();
+    registerFontCoverage(face, weight, 'normal', LATIN);
+    const doc = buildDocument(manuscript, { ...book, locale: 'ko', header: slot() });
+    expect(font(doc, 'header')).toMatch(/^600 .*Narrow Header/);
+    expect(glyphFallbacks(doc)).toMatchObject([{ family: face, count: 4 }]);
+    const partial = buildDocument({ markdown: manuscript.markdown.replace(title, title + 'अ') },
+      { ...book, locale: 'ko' });
+    expect(font(partial, 'header')).toMatch(/^600 .*Open Sans/);
+    expect(glyphFallbacks(partial).some(w => w.family === 'Open Sans' && w.characters.includes('अ'))).toBe(true);
+  });
+  it('threads the edition into workers and invalidates layouts when the edition changes', async () => {
+    registerBook();
+    const { buildBundle, buildBundleParallel, layOutChapter } = await import('../../bundle/book.js');
+    const { createBundleLayoutCache } = await import('../../bundle/layoutCache.js');
+    const { createMeasurementCache } = await import('../../measure/index.js');
+    const layoutCache = createBundleLayoutCache();
+    const bundle = { chapters: [manuscript], config: book, locale: 'en' };
+    const [english] = buildBundle(bundle, { layoutCache });
+    expect(font(english!, 'footer')).toContain('Open Sans');
+    const [korean] = buildBundle({ ...bundle, locale: 'ko' }, { layoutCache });
+    expect(font(korean!, 'footer')).toContain(other);
+    const [override] = buildBundle({ ...bundle, locale: 'ko', config: { ...book, locale: 'en' } });
+    expect(font(override!, 'footer')).toContain('Open Sans');
+    const [worker] = await buildBundleParallel({ ...bundle, locale: 'ko' }, {
+      layOutChapters: async jobs => jobs.map(job => layOutChapter(job, { config: book, resources: [], cache: createMeasurementCache() })),
+    });
+    expect(font(worker!, 'footer')).toBe(font(korean!, 'footer'));
+  });
+  it('reports the printed characters once in a repeated header or footer', () => {
+    registerFontCoverage(face, weight, 'normal', LATIN);
+    for (const kind of ['header', 'footer'] as const) {
+      const doc = buildDocument({ markdown: 'One.\n\n:::pagebreak\n\nTwo.' }, { [kind]: slot() });
+      const missing = (doc.contentWarnings ?? []).filter(w => w.kind === 'glyphFallback');
+      expect(missing).toMatchObject([{ family: face, weight, characters: ['첫', '번', '째', '장'], count: 4 }]);
+      expect(glyphFallbacks(doc)).toMatchObject(missing.map(({ family, characters }) => ({ family, characters })));
+    }
+  });
+  it('skips elements that are not painted', () => {
+    registerFontCoverage(face, weight, 'normal', LATIN);
+    const doc = buildDocument({ markdown: 'One.' }, { header: slot('even') });
+    expect(glyphFallbacks(doc)).toEqual([]);
+  });
+  it('checks run faces instead of attributing the concatenation to the block', () => {
+    registerFontCoverage(face, weight, 'normal', LATIN);
+    registerFontCoverage(other, 400, 'normal', [[0xac00, 0xd7a3]]);
+    const line = { text: 'A장', runs: [
+      { fontString: '600 12px Narrow Header', text: 'A' },
+      { fontString: '400 12px Wide Heading', text: '장' },
+    ] };
+    const block = { kind: 'text', fontString: '600 12px Narrow Header', lines: [line, { text: 'B' }] };
+    const doc = { blocks: [], pages: [{ columns: [], header: { blocks: [block] } }] } as unknown as VDTDocument;
+    expect(glyphFallbacks(doc)).toEqual([]);
+    const { chars } = readDocumentTexts(doc);
+    expect([...chars.get(block.fontString)!]).toEqual(['A', 'B']);
+    expect([...chars.get(line.runs[1]!.fontString)!]).toEqual(['장']);
   });
 });

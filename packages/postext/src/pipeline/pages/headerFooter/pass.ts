@@ -34,6 +34,11 @@ export function pagesWithPartMarks(doc: VDTDocument): PartPageInfo[] {
 /** What the header/footer pass needs from the content beyond the laid-out
  *  document. */
 export interface HeaderFooterInputs {
+  /** Content edition when the design leaves the text locale open. */
+  editionLocale?: string;
+  /** Only the publication defaults can inherit a document face. */
+  defaultHeader?: boolean;
+  defaultFooter?: boolean;
   /** For a paragraph content block inside a `:::paragraphs{style=…}`
    *  container: the style id and the paragraph's leading bold text, which
    *  `{firstMark.<style>}` / `{lastMark.<style>}` print. */

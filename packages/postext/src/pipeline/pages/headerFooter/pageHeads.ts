@@ -67,7 +67,7 @@ export function createPageHeads(deps: PageHeadsDeps) {
         tintPaper: doc.config.page.backgroundColor?.hex,
       };
       pageTurn.page.header = asFurniture(withMeasureWritingMode('horizontal-tb', () => layoutSlotToVdt(
-        headerSlot,
+        pageTurn.runningSlot(headerSlot, placeholders),
         headerContainerBbox(sheetArea, pageMetrics.physical.trimBox),
         pageTurn.page.index + pageIndexOffset,
         placeholders,

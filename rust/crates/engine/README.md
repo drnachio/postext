@@ -258,6 +258,20 @@ Inspect `view.fonts().symbol_family()` and each `GlyphRun::font` in
 the returned snapshot for choices made by that session. An engine
 never carries a document's symbol family into the next document.
 
+### Running text and missing characters
+
+A factory header or footer may use the first heading or the body
+face when the locale or the expanded text needs it. Explicit designs
+keep their request. Inspect `page.running_font_issues` for each placed
+element and `view.running_font_issues()` for the first page of each
+distinct finding. Each record identifies the slot, requested family,
+weight and slant, selected font, affected characters and actual count
+of glyphs painted as .notdef. `RunningFontProblem::Face` is a change
+of weight or slant. `Fallback` means the supplied font covered the
+text. `Missing` means the proof really lost glyphs. Use
+`EngineOptions::strict_fonts` to stop on a missing family or glyph.
+Running page numbers and titles can have no source paragraph.
+
 ### Opening letters in the visual tree
 
 A heading level or a `:::paragraphs` group can give the paragraph

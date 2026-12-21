@@ -28,7 +28,7 @@ impl Report {
     pub fn diagnostics(&mut self, list: &[Diagnostic]) {
         for d in list {
             let code = match d.code {
-                "font-resource" | "font-substitution" => "missingFont",
+                "font-resource" | "font-substitution" | "running-font" => "missingFont",
                 "missing-resource" => "unknownResourceId",
                 "missing-glyphs" => "missingGlyph",
                 "gfm-image-unresolved" => "gfmImageUnresolved",

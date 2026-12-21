@@ -7,6 +7,8 @@ pub use contrast::{
     AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,
     ContrastReport, Reversal, screen_contrast,
 };
+pub(crate) mod running;
+pub use running::{RunningFontIssue, RunningFontProblem};
 mod reading;
 mod refs;
 mod review;

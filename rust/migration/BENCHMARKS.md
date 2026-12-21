@@ -11474,3 +11474,26 @@ also include separate public glyph scans, allocation counts and bytes.
 | Latin | .248334/.732625/1.847167 | .280292/.485334/1.738500 | .042917/.043250/.043417 | .004625/.004709/.004750 |
 | Authored header | .151625/.240500/.639708 | .159458/.262583/1.054708 | .049000/.051333/.053292 | .005250/.005375/.006417 |
 | 100 repetitions | 2.258042/7.268458/11.740000 | 2.003125/4.962625/6.209542 | .632417/.775500/.895625 | .007375/.019708/.023833 |
+
+### Running text coverage after #2534
+
+The [same protocol](#running-headers-footers-and-glyph-coverage-before-2534)
+and [raw samples](results/config/running-after.json) give these
+times in milliseconds on the same M4. The 1.x columns include the
+TypeScript publication pipeline. Rust uses the native public API.
+
+| Input | Public WASM p50/p95/p99 | Public addon p50/p95/p99 | Rust p50/p95/p99 | Rust edit p50/p95/p99 |
+|---|---|---|---|---|
+| Korean | .419666/.959084/1.410292 | .406875/1.037250/1.515875 | .091834/.103166/.108459 | .007500/.008625/.009167 |
+| Mixed | .321875/.500709/1.667667 | .310250/.443834/1.240833 | .082500/.088166/.088834 | .006416/.006875/.006916 |
+| Latin | .248000/.313416/2.072916 | .252791/.307583/.337208 | .047708/.048292/.048375 | .005125/.005291/.005334 |
+| Authored header | .169041/.297625/.425416 | .158291/.208583/.262625 | .054750/.056250/.056458 | .005500/.005750/.005792 |
+| 100 repetitions | 2.109083/4.195583/6.640792 | 1.968875/4.139291/5.744333 | .673916/.743666/.842667 | .006750/.011625/.015500 |
+
+Complete native composition gained work. The two-page Korean median
+rose by 9.5 microseconds and the 100-page median by 41.5 microseconds.
+Median allocation requests for the latter rose from 9,823 to 9,850
+and requested bytes from 2,525,082 to 2,534,334. The 100 instances
+share the shaped title and the font issue, with a single publication
+warning. An edit to the final plain paragraph needed no running text
+change. The latency figures exclude PDF generation and transport.

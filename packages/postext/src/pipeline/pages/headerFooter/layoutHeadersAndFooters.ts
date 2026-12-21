@@ -21,6 +21,7 @@ import type { DesignLeader } from '../../../design/placeholders.js';
 import { type HeaderFooterInputs, withComposedHeadings, pageFurnitureByDoc, decorationOverlapsByDoc, pagesWithPartMarks, stampPageBackgrounds } from './pass.js';
 import { type SlotLayoutExtras } from './slotLayout.js';
 import type { PageFurnitureTurn } from './pageFurnitureTurn.js';
+import { runningSlots } from './runningFonts.js';
 import { createPageHeads } from './pageHeads.js';
 import { createPageOpener } from './pageOpener.js';
 import { createPageFooter } from './pageFooter.js';
@@ -132,6 +133,7 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   const { partTitleByPageIndex, partNumberByPageIndex } = partValues;
   const headingLevels = createHeadingLevelResolver(resolved);
   const locale = resolvedLocale(resolved);
+  const runningSlot = runningSlots(resolved, locale, inputs);
   // Styled sections (`{style="…"}` headings): their running heads replace
   // the document's on their pages, and their palette overrides stack on the
   // part's.
@@ -211,7 +213,7 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   for (const page of doc.pages) {
     // A page kept from the build before has its heads and feet (#1639).
     if (standsAsMade(page)) continue;
-    const pageTurn = { page } as PageFurnitureTurn;
+    const pageTurn = { page, runningSlot } as PageFurnitureTurn;
     // Text in the flow (openers, part pages, in-column designs) reads as the
     // page's flow does; running heads and folios are horizontal on the
     // sheet, whatever the flow (see below).

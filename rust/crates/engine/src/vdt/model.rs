@@ -792,6 +792,8 @@ pub struct Page {
     pub decorations: Arc<[Decoration]>,
     /// One source for every decoration, in the same order.
     pub decoration_sources: Arc<[DecorationSource]>,
+    /// Font changes or missing glyphs in the running heads and folios.
+    pub running_font_issues: Arc<[crate::quality::RunningFontIssue]>,
 }
 
 impl Page {

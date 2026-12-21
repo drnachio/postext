@@ -140,7 +140,7 @@ export async function layOut(
     // chapter does: a selection that leaves that chapter out (--chapters) is
     // laid out from page 1, as it always was.
     const start = chapters[0] === book.chapters[0] ? book.start : undefined;
-    const bundle = { chapters, config, resources: book.resources, ...(start ? { start } : {}) };
+    const bundle = { chapters, config, locale: book.locale, resources: book.resources, ...(start ? { start } : {}) };
     const onThisThread = (): VDTDocument[] => buildBundle(bundle, {
       cache: cache ?? createMeasurementCache(),
       ...(layoutCache ? { layoutCache } : {}),

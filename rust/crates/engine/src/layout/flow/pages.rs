@@ -125,6 +125,7 @@ impl Pages {
             note_areas: Arc::default(),
             decorations: Arc::default(),
             decoration_sources: Arc::default(),
+            running_font_issues: Arc::default(),
         }
     }
 
@@ -157,7 +158,7 @@ impl Pages {
             self.heading = chapter.clone();
         }
         // A parity blank has no body but still belongs to the master.
-        let mut pieces = self.cache.compose(plan, worker, &page, &self.heading, total.unwrap_or_default())?;
+        let mut pieces = self.cache.compose(plan, worker, &mut page, &self.heading, total.unwrap_or_default())?;
         if let Some(band) = &page.part_band {
             use crate::vdt::{Decoration, DecorationSource, PartContent};
             let axes = page.fragments[band.fragment].transform;
