@@ -8319,3 +8319,34 @@ Raw-deflate size falls 2,663 bytes to 543,680. The darwin-arm64
 addon grows by 80 bytes to 2,150,048. The full layout probe grows
 by 80 bytes to 6,989,856. These sizes use the repository build
 scripts with the pinned compiler and source path remapping.
+
+## Retained field evidence before the session projection (#2518)
+
+At ddc821f9b, both release session modules pass **7 of 135** field
+controls. Those seven have no aligned fields. All other failures
+are missing field counts. The [pinned projections](baseline/composed/session-aligned.ndjson)
+retain 227 alignments, 90 text leaders, ten rules and four warnings.
+Extraction requires both 1.x captures and the exact recovery of the
+unchanged original digest across the seven corrected ranges in #2519.
+The imported example carries just the frame and configuration it uses.
+The Japanese control checks field suppression and the warning only.
+
+```sh
+# From the repository root. ALIGNED holds the corrected 1.x replay.
+python3 -B rust/migration/composed/session-records.py --aligned "$ALIGNED" "$tmp/fields.ndjson"
+cmp "$tmp/fields.ndjson" rust/migration/baseline/composed/session-aligned.ndjson
+node rust/migration/composed/check-openings.mjs "$wasm" "$addon" --aligned
+node rust/migration/composed/field-timing.mjs "$wasm" "$addon" "$tmp/timing.ndjson" --baseline
+```
+
+The [timing control](baseline/composed/field-timing.ndjson) measures
+101 separate requests after five warmups, including conversion to
+host objects. Both hosts must return identical values. On the M4
+at load 4.87 the 40-item price list took 0.5688/0.6374/0.6799 ms in
+WASM and 0.4245/0.4635/0.4945 ms through Node for the 28,042-byte
+page. With glyphs the 128,021-byte page took 2.4175/2.6095/2.7346
+and 1.6816/1.9140/2.1122 ms. The compact line in the middle took
+0.0068 and 0.0052 ms at p50. None disclosed its two stop positions.
+Use the baseline file path as the last argument for the new modules.
+The script checks every old response digest after removing only the
+new `tabs` arrays and compares the new values across hosts.

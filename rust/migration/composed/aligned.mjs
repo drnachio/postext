@@ -38,6 +38,18 @@ function menu(key,text,stops=[],o={}){
 }
 
 export function cases(src){
+  const old=src.toString().trim().split('\n').map(s=>JSON.parse(s)).find(v=>v.key==='idml-reference-1');
+  const imports=structuredClone(old);
+  imports.key='idml-stops';
+  const page=imports.config.pageTemplates.find(t=>t.id==='page-4');
+  page.frames=page.frames.filter(f=>f.name==='t7');
+  imports.config.pageTemplates=[page];
+  imports.markdown='::::page{template="page-4" id="p4"}\n'+imports.markdown.slice(imports.markdown.indexOf(':::frame{slot="t7"}'));
+  return casesWithPrice(imports);
+}
+
+// The session corpus carries only the imported excerpt from the pinned input.
+export function casesWithPrice(imported){
   const all=[];
   for(const a of ['start','decimal','center','end']){
     const make=(key,text=café,at=px(361),style={},o={})=>
@@ -101,14 +113,7 @@ export function cases(src){
   add('rule-interval','Tea :tab 4.50',[stop('end','end',{leader:'rule',leaderGap:pt(1)})]);
   add('initial','Name :tab Price :tab 12.50',[stop(pt(120),'end',{leader:'.'}),stop(pt(200),'decimal')],
     {locale:'es',group:{fontSize:pt(12),lineHeight:pt(14.4),dropCap:{lines:2}},own:true,interval:150,width:910});
-  const old=src.toString().trim().split('\n').map(s=>JSON.parse(s)).find(v=>v.key==='idml-reference-1');
-  const imports=structuredClone(old);
-  imports.key='idml-stops';
-  const page=imports.config.pageTemplates.find(t=>t.id==='page-4');
-  page.frames=page.frames.filter(f=>f.name==='t7');
-  imports.config.pageTemplates=[page];
-  imports.markdown='::::page{template="page-4" id="p4"}\n'+imports.markdown.slice(imports.markdown.indexOf(':::frame{slot="t7"}'));
-  all.push(imports);
+  all.push(imported);
   const items=Array.from({length:40},(_,i)=>(i+1)+' bags :tab EUR :tab '+(i+1)+'.50').join('\n\n');
   add('table-40',items,price);
   return all;

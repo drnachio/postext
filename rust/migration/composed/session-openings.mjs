@@ -45,7 +45,7 @@ function check(cap,f,ref,markdown,config,page,name){
   }
 }
 
-function requests(data,fixture){
+export function fontRequests(data,fixture){
   const list=[];
   for(const [family,file] of [['EB Garamond','EBGaramond'],['Open Sans','OpenSans']]){
     for(const style of ['400','400i','700','700i',...(file==='OpenSans'?['600']:[])]){
@@ -61,7 +61,7 @@ export function openingCases(cases,data,fixture,checks){
   const refs=fixture('rust/migration/baseline/composed/session-openings.ndjson')
     .toString('utf8').trim().split('\n').map(l=>JSON.parse(l));
   const inputs={initials:initials(),sinks:sinks(),symbols:symbols()};
-  const fonts=requests(data,fixture);
+  const fonts=fontRequests(data,fixture);
   assert.equal(refs.length,226);
   for(const {suite,key,notes,pages} of refs){
     const {config,markdown}=inputs[suite].find(c=>c.key===key);
@@ -97,9 +97,9 @@ export function openingCases(cases,data,fixture,checks){
   }
 }
 
-export function compareOpenings(library,fixture,replay){
+export function compareOpenings(library,fixture,replay,addCases=openingCases){
   const cases={},data={},checks=[];
-  openingCases(cases,data,fixture,checks);
+  addCases(cases,data,fixture,checks);
   const inputs=Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]));
   const transcript=replay(library,{cases,inputs}),errors=[];
   for(const check of checks){

@@ -3375,3 +3375,24 @@ that data compact and improves both the repeated Arabic and long
 Latin batches. It gives up several nanoseconds on some short inputs
 and still needs a second scan on long text with supplementary
 characters. Keep those controls in the performance report.
+
+## 140 · Preserve aligned fields as line details in sessions
+
+**Decision for #2518 and #2450.** The 1.x interchange records a
+field's logical pen position, alignment and decorative leader.
+The native engine can additionally identify the tab after visual
+reordering. Publish both coordinates. Resolve the authored span
+against the current snapshot on demand. Several literal stops may
+share one display character and one source span. Do not assign
+source to decorative glyphs, invent source for generated material,
+or interpret a pending edit against a committed document.
+
+Expose the complete list for one line as an indexed, revision-checked
+operation in protocol 1. Include the same optional array with glyph
+detail, and in unplaced paragraph previews with null absolute source.
+Keep compact page and line queries unchanged. Consumers determine
+support through `capabilities.tabStops`. One Rust projection supplies
+the data for all hosts. Host libraries may validate protocol types,
+but must not recover stops from text, infer alignment from glyphs or
+measure leaders. A missing line is an error. A line with no aligned
+fields returns an empty list.
