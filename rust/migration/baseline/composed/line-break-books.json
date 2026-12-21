@@ -1,0 +1,257 @@
+{
+  "engine": "a68bfe80d",
+  "recorder": "kpCorpus.ts with glue costs (#2547)",
+  "system": "Apple M4, arm64, Bun 1.4.5, 1.x WASM, single thread",
+  "books": [
+    {
+      "id": "annotated-classic-glosses",
+      "source": "apps/web/public/cookbook/annotated-classic-glosses/en/annotated-classic-glosses.postext",
+      "sha256": "85ffa3a9e8b1387372b4de4ba64ac3ba35a6c4e7c3f401f067a8da88390f7096",
+      "pages": 3,
+      "chapters": 1,
+      "vdt": "85a1779b55cfb24b",
+      "calls": 60,
+      "trace": "76f6d29f270c24b12b419342ac3928eb3f2a55110c33d29c47f95da74f1534b1"
+    },
+    {
+      "id": "annual-report-flush-columns",
+      "source": "apps/web/public/cookbook/annual-report-flush-columns/en/annual-report-flush-columns.postext",
+      "sha256": "c2355121f94ac4e30190b431040ab549a2f653eda075a80ade88e08946e6317f",
+      "pages": 5,
+      "chapters": 1,
+      "vdt": "c9d675767222c0be",
+      "calls": 42,
+      "trace": "727cd7c681393bc0db922d22aa464602d03248b1867b264f1e072b87a811a62f"
+    },
+    {
+      "id": "arabic-newspaper-two-columns",
+      "source": "apps/web/public/cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
+      "sha256": "2ca6fec0f5a151edd7cc26c0de360cfdc9bc9986cd962401cb848ac7c15e9988",
+      "pages": 2,
+      "chapters": 1,
+      "vdt": "1f2e965f0fbe21a2",
+      "calls": 38,
+      "trace": "934660674f1776f7f545d660c5d0d78be976a3bb43fe22093a860b13433d871e"
+    },
+    {
+      "id": "arabic-novel-right-bound",
+      "source": "apps/web/public/cookbook/arabic-novel-right-bound/en/arabic-novel-right-bound.postext",
+      "sha256": "67e8a6ade15aaeb3f73cc5a770b51d33b5c1e9621e790eea8105eb5923deba13",
+      "pages": 7,
+      "chapters": 1,
+      "vdt": "31330186852c1c9b",
+      "calls": 28,
+      "trace": "39457cd7a0b7a22f86082dbdbe6da6fbfa86dce090fd852b22042310af65ccdc"
+    },
+    {
+      "id": "bilingual-metascience-essay",
+      "source": "apps/web/public/cookbook/bilingual-metascience-essay/en/bilingual-metascience-essay.postext",
+      "sha256": "95ea76be3be14a8f526f3d187475abf27f0d2e742b9c3b5ea37b0a694e116a15",
+      "pages": 7,
+      "chapters": 1,
+      "vdt": "fe1b0392cf558dea",
+      "calls": 121,
+      "trace": "55ce8849547621305a9069edd5bbede7be593e323506b9d9c9b0e299082a8710"
+    },
+    {
+      "id": "broadsheet-six-columns",
+      "source": "apps/web/public/cookbook/broadsheet-six-columns/en/broadsheet-six-columns.postext",
+      "sha256": "c9f9907b9a96c2f9f791ad2c5c1f3c957c6f2e0a1e1a914de71824af09af0847",
+      "pages": 4,
+      "chapters": 1,
+      "vdt": "a08ba825f2a71bc4",
+      "calls": 172,
+      "trace": "862bb46d1773bfeb8c0f46b8e7c33741d98071ee59785a2e847ec25f5455b6e3"
+    },
+    {
+      "id": "bunko-novel-furigana",
+      "source": "apps/web/public/cookbook/bunko-novel-furigana/en/bunko-novel-furigana.postext",
+      "sha256": "5d8ad13f748f58f9bcf661fcb97c2a76cba8e180fb8595145b6836c9f3a55257",
+      "pages": 9,
+      "chapters": 1,
+      "vdt": "b1217f250fd18572",
+      "calls": 0,
+      "trace": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "id": "catalan-pocket-novella",
+      "source": "apps/web/public/cookbook/catalan-pocket-novella/en/catalan-pocket-novella.postext",
+      "sha256": "49dd09b7364fd8ce3fdfa80c221e81cc9575947e2b144cb738294e682495505f",
+      "pages": 32,
+      "chapters": 1,
+      "vdt": "802d1b586d423be8",
+      "calls": 211,
+      "trace": "f6058f241846f1b7af82e21f109125b0039f2165c9ea1e107dac926cd8b0ac67"
+    },
+    {
+      "id": "chinese-novel-horizontal",
+      "source": "apps/web/public/cookbook/chinese-novel-horizontal/en/chinese-novel-horizontal.postext",
+      "sha256": "39b46b6b7eb4e403e300cf3c64382166b476498a9d4924bc790077472e60236f",
+      "pages": 7,
+      "chapters": 1,
+      "vdt": "4bd90d909777431e",
+      "calls": 1,
+      "trace": "8d760aef83b340d22764a8aec316aa69e1a7ee90d529d750389c8c08fb69fccf"
+    },
+    {
+      "id": "clinical-paper-line-edges",
+      "source": "apps/web/public/cookbook/clinical-paper-line-edges/en/clinical-paper-line-edges.postext",
+      "sha256": "3062252c471c07175a7a0d13c453690c0d439ef1df5bdae00711d9fbc5645d99",
+      "pages": 3,
+      "chapters": 1,
+      "vdt": "7b28d677a586925b",
+      "calls": 37,
+      "trace": "e60d95aa931c59a02c44aa52db74a229ce9bb220947dfedd9a4abf24915afb64"
+    },
+    {
+      "id": "filling-short-columns",
+      "source": "apps/web/public/cookbook/filling-short-columns/en/filling-short-columns.postext",
+      "sha256": "e1e55ef4407fa244734ca7468e4a308013c1bd07b61dfde6344cc9dfe594f898",
+      "pages": 3,
+      "chapters": 1,
+      "vdt": "f47a5aa32d61c460",
+      "calls": 41,
+      "trace": "d193ffb2142465ed6a51fd2e60d2547627fe58d3c78bbbff5d90d62e02575867"
+    },
+    {
+      "id": "guide",
+      "source": "packages/postext-sandbox/assets/postext-guide.postext",
+      "sha256": "d3fdf6476e869e29f0a4e956c1e4f7b8dc279c2d81c979d4b3ef82f969c9a633",
+      "pages": 114,
+      "chapters": 21,
+      "vdt": "4ce251f1aa14a6e2",
+      "calls": 1195,
+      "trace": "77f3ccb7955542ef462d308ea627a493e7f7fb18bec16e72edb4dc95b7be519e"
+    },
+    {
+      "id": "history-essay-chicago-notes",
+      "source": "apps/web/public/cookbook/history-essay-chicago-notes/en/history-essay-chicago-notes.postext",
+      "sha256": "e35776aa8ebb6bca6b37e198060c62def101668379fedb4bba07c7d35014d949",
+      "pages": 4,
+      "chapters": 1,
+      "vdt": "df903cafdf56e16a",
+      "calls": 35,
+      "trace": "c8963a0cb45f90972c4f710f6b657c425330cbf7ea35b61a024d64e34e966140"
+    },
+    {
+      "id": "korean-essay-word-breaks",
+      "source": "apps/web/public/cookbook/korean-essay-word-breaks/en/korean-essay-word-breaks.postext",
+      "sha256": "8399621dfaab73d2469121f67eff94c54304604e1a38e824574a26d6beb12b7e",
+      "pages": 3,
+      "chapters": 1,
+      "vdt": "ae6af4abdda001cb",
+      "calls": 15,
+      "trace": "9b620613496e597cb0fa702b50f9f6c7db688f251f4b352ec1f8e9bbec620bf6"
+    },
+    {
+      "id": "lantern",
+      "source": "docs/examples/open-bundle/lantern.postext",
+      "sha256": "9a10b84801d441f7ff6a42cdf14f9fcf3f165e068c21a79b62f65af200e1ef7a",
+      "pages": 2,
+      "chapters": 2,
+      "vdt": "f95a351c7b4571d6",
+      "calls": 9,
+      "trace": "f2c4c5d56a62e14a284bf20260ff46172c67ae8d3d81894d0724538975ba4a3c"
+    },
+    {
+      "id": "magazine-threaded-frames",
+      "source": "apps/web/public/cookbook/magazine-threaded-frames/en/magazine-threaded-frames.postext",
+      "sha256": "2fbafe9861b1280790b90a85e86b37d9a99059de8124e0bfb75e7916211029c2",
+      "pages": 4,
+      "chapters": 1,
+      "vdt": "c8c02d0d53ca32c1",
+      "calls": 76,
+      "trace": "74b07aabba1bf031656aef63cd0bf1e6b28afef36974b9fd6fae9d640e0aae27"
+    },
+    {
+      "id": "newspaper-front-page",
+      "source": "apps/web/public/cookbook/newspaper-front-page/en/newspaper-front-page.postext",
+      "sha256": "29897103169a20947d5a9bc3ebdaa36d4d2e58bee948e0f6f25fa5489b756b3d",
+      "pages": 2,
+      "chapters": 1,
+      "vdt": "d352919c40d249b8",
+      "calls": 39,
+      "trace": "c81e33ce4135ce5cee2a40b707f2ca98b178ee789e910d1f25c0e3eed7639ef3"
+    },
+    {
+      "id": "novel-footnotes-column-foot",
+      "source": "apps/web/public/cookbook/novel-footnotes-column-foot/en/novel-footnotes-column-foot.postext",
+      "sha256": "73c4a7fe830d84bc9f450e56374153c4c0bdd708d32eb59e0134005adb89033c",
+      "pages": 3,
+      "chapters": 1,
+      "vdt": "51fa18c130849c7b",
+      "calls": 27,
+      "trace": "5060c296bda64d33313adb69e8ffb09ed4fcc2e6e323ac8c8f54768d8c22c573"
+    },
+    {
+      "id": "physics-letter-two-columns",
+      "source": "apps/web/public/cookbook/physics-letter-two-columns/en/physics-letter-two-columns.postext",
+      "sha256": "11ebe253f98cff2b0b7152e69a16aa81b6cb4825eee90f3afa916929b0326658",
+      "pages": 5,
+      "chapters": 1,
+      "vdt": "57477f03baea47e8",
+      "calls": 94,
+      "trace": "0c0623a86fa5fd9e26c789587e3e48618fcc1c37859805b9db3ca4be7751e051"
+    },
+    {
+      "id": "poetry-collection",
+      "source": "apps/web/public/cookbook/poetry-collection/en/poetry-collection.postext",
+      "sha256": "c47c8646517dfa63655e4a5ae3d66345e6afaf3495b904238a07ece8d1d56645",
+      "pages": 8,
+      "chapters": 1,
+      "vdt": "fc12ad52d4959e0f",
+      "calls": 7,
+      "trace": "36d3d1bbb19ed417e7e319902876182bf2e01a8c9396b0357ff1c48a65bfeb65"
+    },
+    {
+      "id": "polish-novel-chapter",
+      "source": "apps/web/public/cookbook/polish-novel-chapter/en/polish-novel-chapter.postext",
+      "sha256": "1d7cb7608aad082e21cac2b805901aaab7adac1727cedaf60da4c932effb86db",
+      "pages": 9,
+      "chapters": 1,
+      "vdt": "713892dc7f794c0f",
+      "calls": 38,
+      "trace": "eb338b38805de31ad60197a404b0c5668707d044eb77c40ff508d77146debb6e"
+    },
+    {
+      "id": "prose-without-stacks",
+      "source": "apps/web/public/cookbook/prose-without-stacks/en/prose-without-stacks.postext",
+      "sha256": "2c66aa1a3e32d4809e19d29119e3eada0b4714bbbf96bc00f3cebbd87c2b7712",
+      "pages": 4,
+      "chapters": 1,
+      "vdt": "c2952221f694cfa9",
+      "calls": 17,
+      "trace": "01b7806290df47e79a4e528257ddca38dfb3f699962a3339ba1cc41b28e4b6b3"
+    },
+    {
+      "id": "russian-novel-notes-by-page",
+      "source": "apps/web/public/cookbook/russian-novel-notes-by-page/en/russian-novel-notes-by-page.postext",
+      "sha256": "8917de5289a9116df6c9ffa3510b1f902b8e61d26c26e8bc0684b4e6eb708be7",
+      "pages": 10,
+      "chapters": 1,
+      "vdt": "e4a47598611c2156",
+      "calls": 184,
+      "trace": "21a28d9d698adf396dc214667314b019a52b069b67892fec8f72426b8f8f949c"
+    },
+    {
+      "id": "short-chapters-run-on",
+      "source": "apps/web/public/cookbook/short-chapters-run-on/en/short-chapters-run-on.postext",
+      "sha256": "4536ece2268f1a8fa90802344f61b00a48ef5708ec95b9ad178cd48e77f5e38d",
+      "pages": 7,
+      "chapters": 1,
+      "vdt": "938632b26940daea",
+      "calls": 23,
+      "trace": "968172bc00c21ce56e0d505d841c69019e635ae242437cba5fdffca1bd4fabe1"
+    },
+    {
+      "id": "trade-paperback-novel",
+      "source": "apps/web/public/cookbook/trade-paperback-novel/en/trade-paperback-novel.postext",
+      "sha256": "07d5fc9e09eaeccdc5a42914562aaf8758d25600a90f73776af039d99478e010",
+      "pages": 8,
+      "chapters": 1,
+      "vdt": "4a893389c6e68f0f",
+      "calls": 30,
+      "trace": "7e2fbb1b8ef877c61ebcd0395b3e1aca3ac16a3832d1e8a19cea6b8ef6f016f2"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 //! Replays Knuth–Plass corpora against the Rust line breaker: checks that
-//! it chooses the breaks the TypeScript engine chose, and times it.
+//! it chooses the recorded breaks, and times it. Pass --require to
+//! fail on a mismatch in the production two-pass mode.
 //!
 //!   cargo run --release -p postext-bench -- <corpus.jsonl> [<corpus.jsonl> …]
 //!
@@ -13,18 +14,32 @@ mod corpus;
 use postext_linebreak::{Breaker, LoosenessMode};
 use std::time::Instant;
 
-fn main() {
+fn main() -> Result<(), String> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let strict = args.iter().any(|a| a == "--require");
+    args.retain(|a| a != "--require");
+    if args.is_empty() {
+        return Err("Pass at least one recorded corpus".into());
+    }
     if let Some(at) = args.iter().position(|a| a == "--rounds") {
-        let rounds: usize = args.get(at + 1).and_then(|n| n.parse().ok()).expect("--rounds N");
+        let rounds: usize = args.get(at + 1).and_then(|n| n.parse().ok()).ok_or("Expected --rounds N")?;
         args.drain(at..at + 2);
-        for path in &args {
-            repeat(path, rounds);
+        if args.is_empty() || strict && rounds == 0 {
+            return Err("Pass a corpus and at least one round for --require".into());
         }
-        return;
+        for path in &args {
+            let differ = repeat(path, rounds)?;
+            if strict && differ > 0 {
+                return Err(format!("{path}: two-pass replay mismatch"));
+            }
+        }
+        return Ok(());
     }
     for path in args {
-        let calls = corpus::load(&path);
+        let calls = corpus::load(&path)?;
+        if strict && calls.is_empty() {
+            return Err(format!("{path}: no calls"));
+        }
         let mut breaker = Breaker::new();
         for mode in [LoosenessMode::Single, LoosenessMode::TwoPass] {
             let (mut differ, mut differ_loose) = (0, 0);
@@ -44,24 +59,31 @@ fn main() {
                     }
                 }
             }
+            let total = started.elapsed().as_secs_f64() * 1000.0;
             if mode == LoosenessMode::TwoPass {
                 classify(&calls, &mut breaker);
             }
-            let total = started.elapsed().as_secs_f64() * 1000.0;
             println!(
-                "{path} {mode:?}: {} calls, {total:.1} ms (natural {:.1}, +1 {:.1}, -1 {:.1}); breaks differ from TS in {differ} ({differ_loose} with a looseness target)",
+                "{path} {mode:?}: {} calls, {total:.1} ms (natural {:.1}, +1 {:.1}, -1 {:.1}); breaks differ from recording in {differ} ({differ_loose} with a looseness target)",
                 calls.len(),
                 ms_by_looseness[1],
                 ms_by_looseness[2],
                 ms_by_looseness[0],
             );
+            if strict && mode == LoosenessMode::TwoPass && differ != 0 {
+                return Err(format!("{path}: two-pass replay mismatch"));
+            }
         }
     }
+    Ok(())
 }
 
 /// Breaks the corpus `rounds` times as the engine asks.
-fn repeat(path: &str, rounds: usize) {
-    let mut calls = corpus::load(path);
+fn repeat(path: &str, rounds: usize) -> Result<usize, String> {
+    let mut calls = corpus::load(path)?;
+    if calls.is_empty() {
+        return Err(format!("{path}: no calls"));
+    }
     for call in &mut calls {
         call.options.looseness_mode = LoosenessMode::TwoPass;
     }
@@ -79,9 +101,10 @@ fn repeat(path: &str, rounds: usize) {
     }
     let (taken, given_up) = breaker.short_cuts();
     println!(
-        "{path}: {} calls × {rounds}, quickest round {best:.1} ms; breaks differ from TS in {differ}; short cut taken {taken}, given up {given_up}",
+        "{path}: {} calls × {rounds}, quickest round {best:.1} ms; breaks differ from recording in {differ}; short cut taken {taken}, given up {given_up}",
         calls.len()
     );
+    Ok(differ)
 }
 
 /// Where the two-pass looseness and the single search disagree: did the
@@ -96,19 +119,22 @@ fn classify(calls: &[corpus::Call], breaker: &mut Breaker) {
         let mut two = call.options.clone();
         two.looseness_mode = LoosenessMode::TwoPass;
         let t = breaker.breakpoints(&call.items, &two).to_vec();
-        if t == call.breaks {
+        let mut single = call.options.clone();
+        single.looseness_mode = LoosenessMode::Single;
+        let old = breaker.breakpoints(&call.items, &single);
+        if t == old {
             continue;
         }
         let target = n + call.options.looseness as usize;
-        if call.breaks.len() == n && t.len() == target {
+        if old.len() == n && t.len() == target {
             found_lost += 1;
-        } else if call.breaks.len() == target && t.len() == target {
+        } else if old.len() == target && t.len() == target {
             other_alt += 1;
         } else {
             gave_up += 1;
         }
     }
     println!(
-        "  two-pass differs: {found_lost} alternatives the single search lost, {other_alt} different alternatives, {gave_up} other"
+        "  positive looseness, two-pass vs single: {found_lost} alternatives the single search lost, {other_alt} different alternatives, {gave_up} other"
     );
 }

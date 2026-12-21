@@ -24,6 +24,7 @@
 // and this is how their speeds are compared. --kp-dump writes every
 // Knuth–Plass call of the first run (items, options with the line widths it
 // reads, breaks) to FILE as JSON lines, the corpus rust/bench replays.
+// Calls with stacks enabled also include the box text used at line edges.
 //
 // --threads N lays the chapters out on N worker threads (#1611), as the
 // command line does for a long book (`auto`: its own rule); every run
@@ -41,6 +42,7 @@ import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 import { vdtHash } from './vdtHash';
+import { kpLine } from './kpCorpus';
 
 const argv = process.argv.slice(2);
 let runs = 3;
@@ -68,26 +70,6 @@ process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
 await import('../src/env');
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-
-/** One Knuth–Plass call as a JSON line: items as compact rows
- *  `[kind, width, stretch, shrink, penalty, flags, chars, postWidth,
- *  postChars, postShift]` (kind 0 box, 1 glue, 2 penalty; flags 1 flagged,
- *  2 zoned, 4 noTracking, 8 a word space — `sourceIndex >= 0`, 16 a box
- *  with its own stretch), the options with `lineWidth` read for every line
- *  until it is uniform, and the breaks. */
-interface KpItemLike { type: string; width: number; stretch?: number; shrink?: number; penalty?: number; flagged?: boolean; zoned?: boolean; noTracking?: boolean; sourceIndex: number; chars?: number; postWidth?: number; postChars?: number; postShift?: number }
-function kpLine(items: KpItemLike[], options: Record<string, unknown> & { lineWidth: (l: number) => number; lineWidthUniformFrom?: number }, breaks: number[]): string {
-  const rows = items.map((it) => {
-    const kind = it.type === 'box' ? 0 : it.type === 'glue' ? 1 : 2;
-    const flags = (it.flagged ? 1 : 0) | (it.zoned ? 2 : 0) | (it.noTracking ? 4 : 0) | (it.sourceIndex >= 0 ? 8 : 0) | (kind === 0 && it.stretch !== undefined ? 16 : 0);
-    return [kind, it.width, it.stretch ?? 0, it.shrink ?? 0, it.penalty ?? 0, flags, it.chars ?? 0, it.postWidth ?? 0, it.postChars ?? 0, it.postShift ?? 0];
-  });
-  const { lineWidth, ...rest } = options;
-  const lines = options.lineWidthUniformFrom ?? items.length;
-  const widths: number[] = [];
-  for (let l = 0; l <= lines; l++) widths.push(lineWidth(l));
-  return JSON.stringify({ items: rows, options: { ...rest, widths }, breaks });
-}
 
 /** The stages of a run, nested ones taken out of their parents, in
  *  milliseconds with the number of times each ran. */
@@ -190,7 +172,7 @@ async function forBook(path: string): Promise<void> {
   for (let i = 0; i < runs; i++) {
     if (!warm || !cache) cache = createMeasurementCache();
     const g = globalThis as { __postextKpTap?: unknown };
-    if (kpDump && i === 0) g.__postextKpTap = (items: KpItemLike[], options: never, breaks: number[]) => dump.push(kpLine(items, options, breaks));
+    if (kpDump && i === 0) g.__postextKpTap = (...args: Parameters<typeof kpLine>) => dump.push(kpLine(...args));
     else delete g.__postextKpTap;
     const perf = globalThis as { __postextPerfTap?: (stage: string, ms: number) => void };
     if (stages && i === runs - 1) {

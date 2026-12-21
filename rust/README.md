@@ -68,10 +68,46 @@ Then replay it:
 ```sh
 cargo run --release -p postext-bench -- kp.jsonl                       # native Rust
 cargo run --release -p postext-bench -- --rounds 20 kp.jsonl           # the engine's search alone, repeated
-node rust/bench/replay.mjs [--proto other-breakpoints.js] kp.jsonl     # TS vs WASM, same process
+bun rust/bench/replay.mjs [--proto other-breakpoints.js] kp.jsonl      # TS vs WASM, same process
 ```
 
 `--rounds` is the one to put under a profiler or an instruction counter (`/usr/bin/time -l` on macOS, `perf stat` on Linux): instructions do not move with the machine's load, where times do. The count with `--rounds 0` is what loading the corpus takes.
+
+### Strict paragraph replay
+
+Run the following from the repository root after installing the
+workspace. `--embedded` loads the exact WASM shipped in the TypeScript
+package. Without that flag the benchmark reads the optimized file built
+above. `--addon` additionally requires the native module. Supply its
+location through `POSTEXT_NATIVE_PATH` when it is outside the package.
+
+```sh
+out=$(mktemp -d)
+bun=packages/postext-cli/node_modules/.bin/bun
+"$bun" rust/bench/controls.mjs > "$out/controls.jsonl"
+"$bun" rust/bench/replay.mjs --require --embedded "$out/controls.jsonl"
+(cd rust && cargo build --locked --release -p postext-bench)
+PATH="" rust/target/release/postext-bench --require "$out/controls.jsonl"
+```
+
+For Node, first compile the unbundled reference. The regular package
+build bundles internal modules. The benchmark loads the TypeScript
+reference and production WASM adapter separately from the same tree.
+
+```sh
+pnpm --dir packages/postext exec tsc --project tsconfig.build.json \
+  --outDir "$PWD/rust/target/replay" --declaration false --declarationMap false
+node rust/bench/replay.mjs --embedded --require "$out/controls.jsonl"
+```
+
+Both runners fail `--require` when a production path differs from
+the recording. They report the older single search independently.
+A recorded space carries its break cost in the penalty slot. Old
+ordinary records remain readable. Record older runs again if they
+omitted space costs or required rules. When stacks are active the
+dump includes original box text as well as the edge ids used by
+Rust. Keep recordings of unpublished material local.
+See the [25-book checks](migration/CONFORMANCE.md#replaying-actual-paragraph-rules-2547).
 
 ## The search's short cut for loose lines
 

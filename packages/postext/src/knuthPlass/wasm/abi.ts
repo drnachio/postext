@@ -59,7 +59,7 @@ export type Breaker = (items: KPItem[], options: KPOptions) => number[];
  *  by `k + 1` (0: the paragraph's first line), the start word, start
  *  characters and their reaches; and where item `k` starts in the
  *  paragraph's text (`LineEdges.lineLength`). */
-function writeEdges(
+export function writeEdges(
   rows: Uint32Array,
   base: number,
   n: number,
@@ -147,8 +147,9 @@ function writeEdges(
   }
 }
 
-/** A line breaker over an instance of the module. */
-export function wasmBreaker(instance: WebAssembly.Instance): Breaker {
+/** A line breaker over an instance of the module. The single-pass
+ *  variant is only used for the line-break research corpus. */
+export function wasmBreaker(instance: WebAssembly.Instance, single = false): Breaker {
   const x = instance.exports as unknown as LineBreakExports;
   const ctx = x.lb_new();
   // Cached whole-memory views, refreshed only when linear memory grows
@@ -245,7 +246,7 @@ export function wasmBreaker(instance: WebAssembly.Instance): Breaker {
       options.trackingPerChar ?? 0,
       options.raggedStretch ?? 0,
       options.hyphenationZone ?? -1,
-      options.runtGraded ? 1 : 0,
+      (options.runtGraded ? 1 : 0) | (single ? 2 : 0),
     );
     // A stack that costs nothing is not looked for (`lineEdgesFor`).
     const stacks = options.stacks && options.stacks.demerits > 0 ? options.stacks : undefined;

@@ -14,7 +14,9 @@ on:
       - packages/postext/src/geometry/**
       - packages/postext/src/measure/**
       - packages/postext/src/pipeline/code/**
-      - packages/postext/src/knuthPlass/wasm/bytes.generated.ts
+      - packages/postext/src/knuthPlass/**
+      - packages/postext-cli/scripts/kpCorpus.ts
+      - packages/postext-cli/scripts/bench-layout.ts
       - packages/postext/package.json
       - packages/postext-viewer/package.json
       - packages/postext-idml/package.json
@@ -153,6 +155,14 @@ jobs:
           cargo build --locked --release -p postext-native --features session-idml
           cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
           cargo build --locked --release -p postext-session --features idml-import
+      - name: Replay line-break costs and repeated edge rules
+        run: |
+          cases="$RUNNER_TEMP/line-breaks.jsonl"
+          packages/postext-cli/node_modules/.bin/bun rust/bench/controls.mjs > "$cases"
+          POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" \
+            packages/postext-cli/node_modules/.bin/bun rust/bench/replay.mjs --embedded --addon --require "$cases"
+          (cd rust && cargo test --locked -p postext-bench && cargo build --locked -p postext-bench)
+          PATH="" rust/target/debug/postext-bench --require "$cases"
       - name: Compare inline text, glyph stops and source intervals in both hosts and standalone Rust
         run: |
           (cd rust && cargo build --locked --no-default-features -p postext-engine --example inline_code)

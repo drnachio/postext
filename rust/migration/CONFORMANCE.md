@@ -6529,3 +6529,48 @@ limit, stroke or selection fails validation.
   checks the earlier source correction and the original pin.
   The previous native build agrees in 367/369 and the current
   one in 369/369, with no change in paint or link ownership.
+
+### Replaying actual paragraph rules (#2547)
+
+The [book list](baseline/composed/line-break-books.json) names the
+source archives and records their hashes, VDT hashes, chapter and
+page counts and digests of the exact paragraph calls. The set covers
+25 books, 46 chapters, 265 pages and 2,540 calls. A book without
+any calls to this breaker still has a VDT witness. Use a matching
+checkout with the regular package build, Bun 1.4.5 and a single
+layout thread. From the repository root, after the
+[standalone build](../README.md#strict-paragraph-replay), run
+
+```sh
+out=$(mktemp -d)
+python3 -B rust/migration/composed/line-break-books.py "$out/books"
+PATH="" rust/target/release/postext-bench --require "$out/books/calls.ndjson"
+packages/postext-cli/node_modules/.bin/bun rust/bench/replay.mjs \
+  --embedded --require "$out/books/calls.ndjson"
+```
+
+The recorder takes a new output directory, copies each input and
+runs the existing CLI benchmark there. Use `--inspect` on an old
+directory to check its captures again. No command writes a pin.
+Any input, page count, VDT or call stream change fails the check.
+The pinned 1.x hashes cover the reference books and break search.
+This is not a test of every native page decoration or export.
+
+At a68bfe80d an earlier 23-book capture had 61 replay differences
+in 2,486 calls. The recorder omitted 206 space costs in
+`polish-novel-chapter` and 923 in `russian-novel-notes-by-page`.
+The six and 55 divergent calls respectively disappeared when the
+costs were carried through, with identical inputs and breaks
+elsewhere and all 23 VDT hashes unchanged. The two additional
+archives are `prose-without-stacks` and `clinical-paper-line-edges`.
+
+The first of those ships with warnings. On a private copy we
+changed `config.bodyText.stacks` to `avoid` and set `enabled`,
+`ladders`, `lastWord` and `fewerHyphens` under its `hyphenation`
+to `true`, `avoid`, `avoid` and `35`. The 16 captured calls included
+both repeated edges and hyphen costs. All 16 matched in standalone
+Rust, the TypeScript reference, the WASM adapter and the addon.
+CI uses six short records whose expected breaks differ with and
+without each rule. Removing the glue cost, dropping an edge table
+or stripping the normalized hyphen inputs from those controls made
+both strict runners fail.

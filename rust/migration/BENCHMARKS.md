@@ -10170,3 +10170,29 @@ and `--after` with the five later files. Each edit alternates
 `echo` and `print`. The probe checks every changed page and
 diagnostic against independent full composition. Keep the
 unmodified streams for digest verification.
+
+### Paragraph replay before changing the final stretch (#2546, #2547)
+
+The [25-book recordings](CONFORMANCE.md#replaying-actual-paragraph-rules-2547)
+pin the choices before #2546. A second full recording reproduced
+all 25 input and VDT hashes and all 2,540 calls. The corpus contains
+no selected break on the paragraph's final filler. It complements
+the shorter adversarial inputs.
+
+On the M4 with Rust 1.99.0 release, native `postext-bench --require
+--rounds 20` ran 50,800 searches with no drift. Its **fastest**
+round was 185 ms. Across all rounds 8,940 searches tried the
+short cut and 1,600 fell back to the full pass. In a separate
+two-round run on Node 24.22.1, the warm TypeScript reference took
+601 ms, embedded WASM 323 ms and the native addon 190 ms per
+2,540 calls. These values include binding work for the latter two
+paths. They are individual observations, not percentiles or a
+controlled estimate of crossing overhead.
+
+The older single-pass search differed on seven positive looseness
+requests, identically in Rust and WASM. In each, the production
+two-pass search found a valid additional line that the older
+algorithm missed. None of the production searches failed the
+comparison. Earlier runs labeled `ts` could select the loaded
+kernel. Use the explicit reference introduced with #2547 when
+comparing TypeScript speed.

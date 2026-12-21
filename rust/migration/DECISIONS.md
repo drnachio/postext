@@ -4146,3 +4146,30 @@ Keep both original findings recoverable under the old digest
 and check their removal independently of the source changes
 in ADR 159. The measured intervals must still distinguish the
 cell from the letters that follow it.
+
+## 169 · Reuse the production line-break ABI in corpus replay
+
+For #2547, a record describes the exact paragraph passed to
+the search. Extend the existing ten-number item format. The
+penalty slot on glue holds its break cost. Keep the final forced
+penalty and the elastic filler distinct. The declaration of a
+box's own stretch remains separate from an ordinary word space.
+Older records without a cost still read as zero. Historical
+mismatches are evidence and must stay reproducible.
+
+The reference replay must call the TypeScript implementation
+explicitly. Run each WASM search through the production adapter
+with only the looseness mode varied. For ladders and other hyphen
+rules, record the normalized costs passed to the kernel. For
+repeated line edges (stacks), keep the exact edge ids and reaches
+from that adapter for Rust. Keep the minimal box text and
+separator flags needed to reconstruct the TypeScript edge test
+only when stacks are on. These local debug dumps can contain
+source text. Do not publish a dump of a private document.
+
+A record with active rules and missing inputs must report the
+omission. Use the normal two-pass algorithm for a strict replay
+gate. Report the single-pass research variant separately, since
+its response to a requested line count can legitimately differ.
+Neither the corpus reader nor the benchmark chooses the breaks
+on behalf of an implementation.
