@@ -747,10 +747,16 @@ impl SheetBuilder<'_> {
             .unwrap_or(usize::MAX);
             order.push((key, frames.len()));
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
-            if facing.is_none()
-                && let Some(span) = self.limits(content)
-            {
-                limits.insert(frames.len(), span);
+            if facing.is_none() {
+                if let Some(span) = self.limits(content) {
+                    limits.insert(frames.len(), span);
+                } else if self.continuation == 0
+                    && let Some(s) = content.story
+                    && story.is_some_and(|v| v.head == name.as_ref())
+                    && let Some(&span) = input.blank_text.get(&s)
+                {
+                    limits.insert(frames.len(), span);
+                }
             }
             if facing.is_none()
                 && content.overflow > 0.5

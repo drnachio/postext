@@ -50,7 +50,7 @@ pub use paint::{
 };
 pub use paragraph::{
     Chip, Composer, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line, ListingLine, Measures,
-    Opening, Paragraph, TaskMark,
+    Opening, Paragraph, TabLeader, TabLeaderKind, TabPlacement, TaskMark,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
@@ -64,7 +64,8 @@ pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
 pub use style::{
-    Alignment, CharacterGrid, Color, CropMark, CutLines, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode,
+    Alignment, CharacterGrid, Color, CropMark, CutLines, PageStyle, ParagraphStyle, Styles, TabAlign, TabLength,
+    TabPosition, TabSettings, TabStop, TextStyle, WritingMode,
 };
 pub use vdt::{
     Column, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Fragment, FrameText, Location, Page,

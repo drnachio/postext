@@ -81,4 +81,53 @@ impl Composer {
         };
         self.ink.line(&mut self.worker, &ctx, spec).map(Some)
     }
+
+    // Reuse the same shaped leader for contents rows and body tabs.
+    // A leader cannot itself open another field or paragraph.
+    pub(crate) fn fit_leader(
+        &mut self,
+        pattern: &str,
+        style: &ParagraphStyle,
+        room: f64,
+        trim: bool,
+    ) -> Result<Option<Arc<Line>>> {
+        if pattern.is_empty() || pattern.contains(['\t', '\n', '\r', '\u{2028}', '\u{2029}']) || room <= 0. {
+            return Ok(None);
+        }
+        let size = (room * 2.).clamp(1., 1e8);
+        let Some(one) = self.mark(pattern, style, size)? else { return Ok(None) };
+        if one.natural <= 0. {
+            return Ok(None);
+        }
+        let n = (room / one.natural).floor() as usize;
+        if n < 3 {
+            return Ok(None);
+        }
+        if n.saturating_mul(pattern.len()) > 65536 {
+            return Err(crate::Error::Limit("leader length"));
+        }
+        // A font may kern the unit against itself. Check the shaped run
+        // and narrow the count if its advance exceeds the available space.
+        let mut lo = 3;
+        let mut hi = n;
+        let mut best = None;
+        let mut count = n;
+        while lo <= hi {
+            let Some(line) = self.mark(&pattern.repeat(count), style, size)? else { break };
+            if line.natural <= room + 0.01 {
+                best = Some(line);
+                lo = count + 1;
+            } else {
+                hi = count - 1;
+            }
+            count = (lo + hi).div_ceil(2);
+        }
+        if trim && let Some(line) = best.as_ref() {
+            let text = line.text.trim_end();
+            if text.len() != line.text.len() {
+                return self.mark(text, style, size);
+            }
+        }
+        Ok(best)
+    }
 }

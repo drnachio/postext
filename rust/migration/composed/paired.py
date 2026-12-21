@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from layout import TIMED, verify_corrected_cut, verify_corrected_initials, verify_corrected_sinks
+from layout import TIMED, verify_corrected_cut, verify_corrected_initials, verify_corrected_sinks, verify_wrapped_tabs
 from receivers import compare as check_receivers
 from short_columns import compare as check_columns
 from verify import BASE, digest, traces
@@ -21,6 +21,7 @@ SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "ref
           "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
           "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
+    "aligned": ("--corrected-tabs", verify_wrapped_tabs),
     "snakes": ("--corrected-columns", lambda target, expected: check_columns("snakes", target, expected)),
     "threadwrap": ("--corrected-receivers", lambda target, _: check_receivers("threadwrap", target, True)),
     "splitwrap": ("--corrected-receivers", lambda target, _: check_receivers("splitwrap", target, True)),

@@ -356,6 +356,63 @@ block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
 A missing primary family sets `substituted`. Check `Line::missing_glyphs`
 when supplying fonts for many scripts.
 
+### Read aligned fields and leaders
+
+A literal tab in prose uses a configured stop or a repeated interval.
+Without a policy it occupies one word space. An inline `:tab` may
+choose its own stop, for example `:tab{at=70% align=decimal leader="."}`.
+A paragraph with active tabs uses greedy lines. Vertical text sets
+tabs as spaces and reports `tabInVerticalText` at explicit directives.
+A run of adjacent literal tabs has one logical character and can
+take several stops. A line break can push the tab to the next line.
+
+`Line::tabs()` borrows the final placements. `at` includes indentation.
+`start` and `end` exclude it and follow the logical reading direction.
+The displayed offset is measured in UTF-16 units from the beginning
+of the paragraph. Use the line's glyphs and `Snapshot::line_source` to
+reach the original Markdown, which can include a longer directive.
+The optional leader has a physical `x` measured from the line origin.
+Apply the enclosing fragment transform to obtain a page coordinate.
+
+```rust
+use postext_engine::{Composer, FontLibrary, Styles, TabAlign, TabLeaderKind};
+use serde_json::json;
+
+fn price(font: &[u8]) -> postext_engine::Result<()> {
+    let mut fonts = FontLibrary::new();
+    fonts.register("Menu", font)?;
+    let styles = Styles::resolve(&json!({
+        "bodyText": {
+            "fontFamily": "Menu",
+            "firstLineIndent": {"unit":"px","value":0},
+            "tabStops": [{"position":"75%", "align":"decimal", "leader":"."}]
+        }
+    }), "es-ES")?;
+    let mut composer = Composer::new(fonts);
+    let p = composer.plain("Café\t12,50", &styles.body, 800.)?;
+    for field in p.lines.iter().flat_map(|line| line.tabs()) {
+        assert_eq!(field.at, 600.);
+        assert_eq!(field.align, TabAlign::Decimal);
+        if let Some(leader) = &field.leader {
+            match &leader.kind {
+                TabLeaderKind::Text(pattern) => println!("{pattern}"),
+                TabLeaderKind::Rule => println!("rule {} px", leader.width),
+            }
+        }
+    }
+    Ok(())
+}
+```
+
+`ParagraphStyle::tabs` accepts a shared `TabSettings` directly.
+Font-relative distances track the final text size. Decimal alignment
+uses the first separator of the field and aligns an integer by its
+end. The publication locale chooses the Western-digit separator unless
+the stop specifies `decimalChar`. A leader never changes `Line::text`.
+Text leaders carry empty source intervals and `GlyphRun::is_leader()`
+identifies them. Use `Owner::Decoration` when replaying the display
+list to keep both rules and dots out of the accessibility tree.
+
 ## Inspect a composed page design
 
 A named design can be queried without a renderer or a font service.

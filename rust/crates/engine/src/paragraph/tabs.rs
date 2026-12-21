@@ -1,0 +1,322 @@
+//! Tabs are dynamic advances. Keep the same paragraph projection, bidi
+//! levels, faces and line builder as other text. Never put leader text in
+//! the logical string or its mapping back to Markdown.
+mod field;
+mod leaders;
+
+use super::{
+    Context, Ink, Line, Widths,
+    general::{self, Unit},
+    ink::{LineSpec, Piece},
+};
+use crate::{Alignment, Inline, Languages, ParagraphStyle, Result, TabAlign, Typesetter, markup::Text};
+use field::{Field, Outcome, Stops};
+use std::sync::Arc;
+
+/// Visible material in a tab gap. These glyphs have no logical text.
+#[derive(Clone, Debug, PartialEq)]
+pub enum TabLeaderKind {
+    /// Shaped repetitions with any final whitespace removed.
+    Text(Arc<str>),
+    /// A solid horizontal rule.
+    Rule,
+}
+
+/// Decoration inside a tab, in logical line coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TabLeader {
+    /// Repeated pattern or rule.
+    pub kind: TabLeaderKind,
+    /// Distance from the logical start of the line, excluding indentation.
+    pub start: f64,
+    /// Physical left edge within the shaped line, including bidi reordering.
+    pub x: f64,
+    /// Final width after shaping.
+    pub width: f64,
+}
+
+/// A field placed on a composed line. All distances are in document pixels.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TabPlacement {
+    /// UTF-16 offset in the displayed paragraph before this tab.
+    pub offset: usize,
+    /// Position of the stop relative to the paragraph measure, including indent.
+    pub at: f64,
+    /// How the next field was aligned.
+    pub align: TabAlign,
+    /// Logical tab start relative to this line, excluding indent.
+    pub start: f64,
+    /// Logical start of the following field, excluding indent.
+    pub end: f64,
+    /// Final leader geometry, if there was room for one.
+    pub leader: Option<TabLeader>,
+}
+
+impl Line {
+    /// Aligned fields in reading order. A literal space or a tab after
+    /// the last available stop does not create an entry.
+    pub fn tabs(&self) -> &[TabPlacement] {
+        self.tab_stops.as_deref().unwrap_or_default()
+    }
+}
+
+// Code, list markers and the separator of a verse pair have their own
+// contracts. Only collapse authored prose tabs. This changes neither
+// the number of bytes nor the number of UTF-16 code units.
+pub(super) fn project(text: &Text, style: &ParagraphStyle) -> Option<Text> {
+    if !text.value.contains('\t') || (!style.writing.vertical() && style.tabs.is_some()) {
+        return None;
+    }
+    let mut value = None;
+    let mut byte = 0;
+    for (span, part) in text.runs() {
+        let directive = matches!(&span.role, Inline::Mark(name) if &**name == "tab");
+        if part.contains('\t')
+            && (matches!(span.role, Inline::Text | Inline::Link(_) | Inline::Tabs(_))
+                || directive && style.writing.vertical())
+        {
+            let buffer = value.get_or_insert_with(|| text.value.to_string());
+            for (at, _) in part.match_indices('\t') {
+                buffer.replace_range(byte + at..byte + at + 1, " ");
+            }
+        }
+        byte += part.len();
+    }
+    value.map(|s| {
+        let mut out = text.clone();
+        out.value = s.into();
+        out
+    })
+}
+
+fn is_tab(ctx: &Context<'_>, u: &Unit) -> bool {
+    ctx.input.units[u.piece.units.start] == 9
+}
+
+fn blank(ctx: &Context<'_>, u: &Unit) -> bool {
+    u.piece.space && !is_tab(ctx, u)
+}
+
+fn carry(ctx: &Context<'_>, tokens: &[Unit], from: usize, end: usize) -> usize {
+    if let Some(at) = tokens[from..end].iter().rposition(|u| blank(ctx, u))
+        && tokens[from..from + at].iter().any(|u| !u.piece.space)
+    {
+        from + at
+    } else {
+        end
+    }
+}
+
+// A dangling start stop can end a line. Non-start stops can instead
+// carry one preceding word, but never cross an earlier aligned field.
+pub(super) fn set(
+    worker: &mut Typesetter,
+    lang: &mut Languages,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    widths: &Widths<'_>,
+    lines: &mut Vec<Arc<Line>>,
+    split_words: bool,
+) -> Result<bool> {
+    if ctx.input.units.iter().all(|&u| matches!(u, 9..=13 | 32 | 0xfeff | 0x2028 | 0x2029)) {
+        return Ok(false);
+    }
+    let mut tokens = general::units(worker, lang, ink, ctx)?;
+    let mut pieces = vec![];
+    let mut start = 0;
+    let mut n = 0;
+    let mut forced = false;
+    while start < tokens.len() {
+        if blank(ctx, &tokens[start]) {
+            start += 1;
+            continue;
+        }
+        let (width, indent) = widths.at(n);
+        let mut stops = None;
+        let mut placements = vec![];
+        let mut z = start;
+        let mut x = 0.;
+        let mut word = false;
+        let mut since = start;
+        let mut last = None;
+        let mut hyphen = false;
+        let mut head = None;
+        'fill: while z < tokens.len() {
+            if is_tab(ctx, &tokens[z]) {
+                let active = stops.get_or_insert_with(|| Stops::new(ctx, width, indent));
+                let field = Field::new(ctx, &tokens, z);
+                let count = field.repeats(ctx);
+                let before = placements.len();
+                let initial_x = x;
+                let empty = field.empty();
+                for i in 1..=count {
+                    // Consecutive literal tabs take multiple stops but
+                    // retain just one character in the display string.
+                    let following = if i < count { &empty } else { &field };
+                    let place = match active.place(ctx, following, x, worker, ink)? {
+                        Outcome::Placed(place) => {
+                            active.used = place.at;
+                            place
+                        }
+                        Outcome::Overrun(_) if !word => TabPlacement {
+                            offset: field.offset,
+                            at: indent + x,
+                            align: TabAlign::Start,
+                            start: x,
+                            end: x,
+                            leader: None,
+                        },
+                        Outcome::Overrun(align) => {
+                            placements.truncate(before);
+                            if align != TabAlign::Start {
+                                z = carry(ctx, &tokens, since, z);
+                            }
+                            break 'fill;
+                        }
+                        Outcome::Space => {
+                            if word {
+                                let space = ctx.faces.space + ctx.style.text.tracking + ctx.style.text.word_spacing;
+                                x += space.max(0.5);
+                            }
+                            continue;
+                        }
+                    };
+                    x = place.end;
+                    placements.push(place);
+                }
+                tokens[z].piece.width = x - initial_x;
+                if placements.len() > before {
+                    z += 1;
+                    since = z;
+                    last = Some((z, false));
+                    continue;
+                }
+                if !word {
+                    z += 1;
+                    if placements.is_empty() {
+                        start = z;
+                        since = z;
+                    }
+                    continue;
+                }
+                x = initial_x;
+            }
+            let item = &tokens[z];
+            let room = width + if placements.is_empty() { 1e-8 } else { 0.01 };
+            if x + item.piece.width > room {
+                if z == start {
+                    forced = true;
+                    if split_words
+                        && let Some((first, rest)) =
+                            general::emergency(worker, lang, ink, ctx, &item.piece, width, false)?
+                    {
+                        hyphen = first.hyphen;
+                        head = Some(first);
+                        tokens[z].piece = rest;
+                    } else {
+                        z += 1;
+                    }
+                } else if let Some((end, mark)) = last.filter(|_| !item.piece.space) {
+                    z = end;
+                    hyphen = mark;
+                }
+                break;
+            }
+            word |= !item.piece.space;
+            x += item.piece.width;
+            z += 1;
+            if let Some(mark) = item.end {
+                if mark {
+                    let mut trial = item.piece.clone();
+                    trial.hyphen = true;
+                    if x + ink.measure(worker, ctx, &trial)? - item.piece.width > room {
+                        continue;
+                    }
+                }
+                last = Some((z, mark));
+            }
+        }
+        pieces.clear();
+        if let Some(head) = head {
+            pieces.push(head);
+        } else {
+            let mut end = z;
+            while end > start && blank(ctx, &tokens[end - 1]) {
+                end -= 1
+            }
+            for token in &tokens[start..end] {
+                let piece = token.piece.clone();
+                if ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok() {
+                    Piece::append(&mut pieces, piece, ctx.input);
+                } else {
+                    pieces.push(piece);
+                }
+            }
+            if hyphen && let Some(p) = pieces.last_mut() {
+                p.hyphen = true;
+                p.width = ink.measure(worker, ctx, p)?;
+            }
+            start = z;
+        }
+        if pieces.is_empty() {
+            continue;
+        }
+        ink.split_hyphen(worker, ctx, &mut pieces)?;
+        let last = tokens[start..].iter().all(|u| blank(ctx, u));
+        let natural = pieces.iter().map(|p| p.width).sum::<f64>();
+        let aligned = !placements.is_empty();
+        let mut ratio = None;
+        if !last && ctx.style.align == Alignment::Justify {
+            let after = placements.last().map(|v| v.offset);
+            let spaces = |p: &Piece| {
+                p.space
+                    && ctx.input.units[p.units.start] != 9
+                    && after.is_none_or(|a| ctx.input.map[p.units.start] as usize > a)
+            };
+            let count = pieces.iter().filter(|p| spaces(p)).count();
+            if count > 0 {
+                let delta = (width - natural) / count as f64;
+                if aligned {
+                    if width > natural + 0.01 {
+                        for p in &mut pieces {
+                            if spaces(p) {
+                                p.width += delta
+                            }
+                        }
+                    }
+                } else if ctx.faces.space > 0. {
+                    ratio = Some((ctx.faces.space + delta) / ctx.faces.space);
+                }
+            }
+        }
+        let spec = LineSpec {
+            pieces: &pieces,
+            width,
+            indent,
+            natural,
+            ratio,
+            tracking: 0.,
+            hyphenated: hyphen,
+            hard: false,
+            last,
+        };
+        let mut row = ink.line(worker, ctx, spec)?;
+        if aligned {
+            let line = Arc::make_mut(&mut row);
+            line.tab_stops = Some(placements.into());
+            if matches!(ctx.style.align, Alignment::Center | Alignment::Right | Alignment::End) {
+                if line.rtl {
+                    line.alignment = (width - line.advance).max(0.);
+                } else {
+                    line.alignment = 0.;
+                }
+                line.natural = line.advance.max(width);
+            } else {
+                line.natural = line.advance;
+            }
+        }
+        lines.push(row);
+        n += 1;
+    }
+    Ok(forced)
+}

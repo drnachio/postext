@@ -263,8 +263,19 @@ impl Reader<'_, '_> {
                         }
                     }
                     '\t' => {
-                        let n = tail.len() - tail.trim_start_matches('\t').len();
-                        self.object("\t", at..at + n, Inline::Mark("tab".into()), f, Attributes::new());
+                        let mut n = 1;
+                        let mut count = 1;
+                        for (i, c) in tail.bytes().enumerate().skip(1) {
+                            match c {
+                                b'\t' => {
+                                    n = i + 1;
+                                    count += 1;
+                                }
+                                b' ' => (),
+                                _ => break,
+                            }
+                        }
+                        self.object("\t", at..at + n, Inline::Tabs(count), f, Attributes::new());
                         size = Some(n);
                     }
                     '\x60' => {

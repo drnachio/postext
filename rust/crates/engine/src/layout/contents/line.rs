@@ -1,7 +1,7 @@
 //! Combine independently shaped title, leader and folio. The tail has
 //! a fixed physical order even when the title has embedded bidi runs.
 use super::format::Format;
-use crate::{Composer, Error, Glyph, GlyphRun, Line, Point, Result, style::dim};
+use crate::{Composer, Glyph, GlyphRun, Line, Point, Result, style::dim};
 use std::sync::Arc;
 
 pub(super) fn reserve(format: &Format<'_>, em: f64) -> (f64, f64) {
@@ -16,35 +16,7 @@ fn leader(worker: &mut Composer, format: &Format<'_>, room: f64) -> Result<Optio
     if room <= 0. || setting["enabled"] == false || pattern.is_empty() {
         return Ok(None);
     }
-    let size = (room * 2.).clamp(1., 1e8);
-    let Some(one) = worker.mark(pattern, &format.leader, size)? else { return Ok(None) };
-    if one.natural <= 0. {
-        return Ok(None);
-    }
-    let n = (room / one.natural).floor() as usize;
-    if n < 3 {
-        return Ok(None);
-    }
-    if n.saturating_mul(pattern.len()) > 65536 {
-        return Err(Error::Limit("contents leader"));
-    }
-    // A font may kern the unit against itself. Check the shaped run
-    // and narrow the count if its advance exceeds the available space.
-    let mut lo = 3;
-    let mut hi = n;
-    let mut best = None;
-    let mut count = n;
-    while lo <= hi {
-        let Some(line) = worker.mark(&pattern.repeat(count), &format.leader, size)? else { break };
-        if line.natural <= room + 0.01 {
-            best = Some(line);
-            lo = count + 1;
-        } else {
-            hi = count - 1;
-        }
-        count = (lo + hi).div_ceil(2);
-    }
-    Ok(best)
+    worker.fit_leader(pattern, &format.leader, room, false)
 }
 
 #[derive(Clone, Copy)]

@@ -103,6 +103,9 @@ pub enum Inline {
     Ruby(Arc<str>, bool),
     /// A styled object, with its original label or alternative text.
     Object(Arc<str>, Arc<str>),
+    /// One display character for a series of literal tabs. Each one
+    /// advances to another stop when the paragraph has a tab policy.
+    Tabs(u32),
     /// A named mark such as a script, direction, emphasis or book title.
     Mark(Arc<str>),
 }

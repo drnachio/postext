@@ -21,6 +21,8 @@ pub(crate) mod listing;
 mod mark;
 mod model;
 mod rich;
+mod tabs;
+pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
 use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typesetter, markup::Text};
 use faces::Faces;
@@ -45,7 +47,7 @@ fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
         && style.zone.is_none()
         && text.spans.iter().all(|s| {
             s.marks == Default::default()
-                && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
+                && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_) | crate::Inline::Tabs(_))
                     || matches!(&s.role,crate::Inline::Mark(n)if &**n=="tab"))
         })
         && !text.value.chars().any(|c| {
@@ -273,6 +275,9 @@ impl Composer {
         } else {
             text
         };
+        let projected = tabs::project(text, style);
+        let text = projected.as_ref().unwrap_or(text);
+        let mut aligned = false;
         let chips = self.chips(text, style)?;
         let mut stacks = faces::Stacks::default();
         let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
@@ -289,7 +294,7 @@ impl Composer {
         let first =
             label.and_then(|(_, align)| align).map(|align| ParagraphStyle { align, hyphenate: false, ..style.clone() });
         let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
-        let forced::Outcome { lines, runt, emergency } =
+        let forced::Outcome { mut lines, runt, emergency } =
             forced::set(&text.value, measures.looseness, |segment, lines| {
                 let forced::Segment { raw, offset, last, start, looseness } = segment;
                 let own = first.as_ref().filter(|_| offset == 0);
@@ -326,6 +331,19 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
+                if !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none() {
+                    aligned = true;
+                    let forced = tabs::set(
+                        &mut self.worker,
+                        &mut self.languages,
+                        &mut self.ink,
+                        &ctx,
+                        &widths,
+                        lines,
+                        split_words,
+                    )?;
+                    return Ok((false, forced));
+                }
                 let result = if route == cjk::Route::Cells {
                     if self.input.equations.is_empty() {
                         cjk::set(
@@ -358,6 +376,9 @@ impl Composer {
                     Ok((false, emergency))
                 }
             })?;
+        if aligned {
+            self.leaders(&mut lines, style)?;
+        }
         let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();
         Ok(Paragraph {
             opening: None,

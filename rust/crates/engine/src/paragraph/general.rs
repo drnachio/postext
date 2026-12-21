@@ -8,11 +8,16 @@ use postext_measure::rich::tokenize::{is_breaking_space_u16, joining_script_in};
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
-struct Unit {
-    piece: Piece,
-    end: Option<bool>,
+pub(super) struct Unit {
+    pub piece: Piece,
+    pub end: Option<bool>,
 }
-fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Context<'_>) -> Result<Vec<Unit>> {
+pub(super) fn units(
+    worker: &mut Typesetter,
+    lang: &mut Languages,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+) -> Result<Vec<Unit>> {
     let input = ctx.input;
     let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
     let mut breaks = lang.line_breaks(&text)?.into_iter().peekable();
@@ -57,6 +62,8 @@ fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Con
         }
         if let Some(last) = result.last_mut()
             && last.end.is_none()
+            && input.units[a] != 9
+            && input.units[last.piece.units.start] != 9
             && last.piece.slot == font
             && last.piece.level == level
             && last.piece.space == space
@@ -73,13 +80,14 @@ fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Con
         a = b;
     }
     for u in &mut result {
-        u.piece.width = ink.measure(worker, ctx, &u.piece)?;
+        u.piece.width =
+            if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
     }
     Ok(result)
 }
 
 /// Split a single overwide word at an extended grapheme boundary.
-fn emergency(
+pub(super) fn emergency(
     worker: &mut Typesetter,
     lang: &mut Languages,
     ink: &mut Ink,

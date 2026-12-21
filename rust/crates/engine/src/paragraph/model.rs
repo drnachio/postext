@@ -157,6 +157,7 @@ impl TaskMark {
 impl Line {
     pub(crate) fn spacer(style: &crate::ParagraphStyle, width: f64, height: f64, baseline: f64) -> Self {
         Self {
+            tab_stops: None,
             listing: None,
             task: None,
             base_color: style.text.color,
@@ -193,6 +194,7 @@ impl Line {
 /// another frame without reshaping or rewriting its source coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
+    pub(crate) tab_stops: Option<Arc<[super::TabPlacement]>>,
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
     /// A task label drawn as geometry. Its text is still available for copying.

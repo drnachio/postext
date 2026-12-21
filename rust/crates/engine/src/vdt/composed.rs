@@ -660,8 +660,12 @@ impl ComposedPage {
                 None => Some(r),
             }
         });
-        let Some(mut span) = spans.next() else { return source(frame.fence?) };
-        if let Some([first, last]) = self.limits.get(&ordinal) {
+        let limits = self.limits.get(&ordinal);
+        let mut span = match spans.next() {
+            Some(s) => s,
+            None => source(limits.map(|pair| pair[0]).or(frame.fence)?)?,
+        };
+        if let Some([first, last]) = limits {
             span.start = span.start.min(source(*first)?.start);
             span.end = span.end.max(source(*last)?.end);
         }

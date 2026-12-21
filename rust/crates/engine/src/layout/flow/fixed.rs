@@ -80,6 +80,7 @@ pub(in crate::layout) struct Prepared {
     owners: Vec<Option<usize>>,
     obstacles: Vec<exclusions::Obstacle>,
     pictures: Vec<usize>,
+    blank_text: BTreeMap<usize, [BlockId; 2]>,
     received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
 }
@@ -237,6 +238,7 @@ impl Prepared {
             owners,
             obstacles: vec![],
             pictures: vec![],
+            blank_text: BTreeMap::new(),
             received: BTreeMap::new(),
             start: 0,
         })
@@ -278,6 +280,29 @@ impl Prepared {
         }
         trials.receive(start, &mut self, &mut stories, job)?;
         for (s, story) in stories.iter().enumerate() {
+            if story.is_empty() {
+                // A whitespace-only manuscript paragraph owns a range
+                // even without a line. A query (e.g. empty contents)
+                // that generated no matching rows has no such range.
+                let mut authored = self.plan.stories[s]
+                    .indices
+                    .iter()
+                    .copied()
+                    .filter(|&i| {
+                        plan.chapters[self.chapter].block(i).is_some_and(|b| {
+                            b.kind == crate::BlockKind::Paragraph
+                                && !b.text.value.is_empty()
+                                && b.text
+                                    .value
+                                    .chars()
+                                    .all(|c| matches!(c, ' ' | '\t'..='\r' | '\u{feff}' | '\u{2028}' | '\u{2029}'))
+                        })
+                    })
+                    .map(|index| BlockId { chapter: self.chapter, index });
+                if let Some(first) = authored.next() {
+                    self.blank_text.insert(s, [first, authored.next_back().unwrap_or(first)]);
+                }
+            }
             if story.iter().any(|it|matches!(&it.content,Content::Display(d) if matches!(d.object.as_deref(),Some(crate::vdt::Object::Image(_))))) {
                 self.pictures.push(s);
             }

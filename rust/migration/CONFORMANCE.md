@@ -5419,3 +5419,69 @@ tests. The 61 complete documents in each of the three font
 registrations produce byte-identical projections before and after
 this correction. The 31 greedy cases still pass the independent
 #2480 check.
+
+## Native aligned fields and tab stops (#2518)
+
+The [135 controls](composed/aligned.mjs) compare line text, ranges,
+rectangles, baselines, hyphens, stop positions, logical offsets,
+alignment, exact leader patterns, rule extents and vertical warnings.
+[Placement](../crates/engine/src/paragraph/tabs/field.rs) measures
+the following field in the current paragraph. The resolver handles
+one-use stops, style inheritance, positions in physical units, em,
+percentages, intervals and the current line end. It keeps equal
+positions in author order. Threading into another measure recalculates
+both the positions and the field anchor. The VDT keeps a borrowed
+slice of placements. Selection uses the authored tab once. A repeated
+pattern is shaped independently using the contents-row fitter. A rule
+emits a line segment in a decoration group.
+
+The unmodified reference matches 128/135 documents, up from 1/135.
+The seven remaining differences are the reviewed ranges in #2519.
+With `--corrected-tabs`, both hosts and Rust agree on 135/135,
+139 frame checks per field, 217 lines, 227 placements, 90 text
+leaders, ten rules and four vertical warnings. The IDML price row
+now measures 713.4615 px including the initial inset calculation.
+An authored paragraph containing only a tab has a source interval
+on its owning frame and no ink. An empty generated contents query
+has no such interval. A first attempt left that distinction out
+and failed the `frame-empty` contents case. Both suites pass now.
+
+The [Rust tests](../crates/engine/tests/tabs.rs) check the actual
+separator glyph, rule and leader placement, logical and visual RTL
+positions, source ranges including Unicode, both caret affinities,
+selections, repeated literal tabs and a linked price list. Replacing
+digits before the separator can move the field. Replacing the fraction
+leaves its start intact. All four cancelled and retried edits agree
+with an independent composition, including the previous snapshot.
+The standalone API check varies the width by a pixel over 218
+measures. These checks cover native geometry. The projection omits
+individual glyphs. Publication structure, combined annotation
+processing, vertical alternatives, binding exposure and retained
+edits have separate checks.
+
+### Decimal catalog
+
+The reference calls `Intl.NumberFormat` with `latn` digits. Rust
+uses a [packed catalog](../crates/engine/data/decimals.txt) of
+language, script and region exceptions. Unicode's [number symbol
+definitions](https://unicode.org/reports/tr35/tr35-numbers.html#Number_Symbols)
+describe the locale data. The [CLDR locale list](https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-core/availableLocales.json)
+and the aliases from the script catalog supply test keys. Node 24
+with CLDR 48.0 verifies 1,845 cases and 353 twelve-byte exceptions.
+The [Unicode license](../crates/engine/data/CLDR_LICENSE.txt)
+applies. Cargo embeds 4,236 bytes. No ICU or JavaScript runtime
+is required for lookup. Reproduce in a temporary directory with
+the repository root as the working directory.
+
+```sh
+out=$(mktemp -d)
+base=https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-core
+curl -fsSL "$base/availableLocales.json" -o "$out/availableLocales.json"
+curl -fsSL "$base/supplemental/aliases.json" -o "$out/aliases.json"
+(cd "$out" && shasum -a 256 -c - <<'HASHES'
+2961ccc06b437a732c689ad59e891b563e6618546b4c4cda7216549d8a0b4528  availableLocales.json
+b7011c866f27502ed6f160ca83f2a83fa42bce9fdc2176e60e2c6630961d877c  aliases.json
+HASHES
+)
+node rust/migration/decimal-data.mjs "$out"
+```

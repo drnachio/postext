@@ -222,6 +222,24 @@ fn compose_reusing(
             Arc::new(chapter)
         };
         initial.extend_from_slice(&chapter.diagnostics);
+        if session.styles.page.writing.vertical() {
+            for (index, block) in chapter.blocks().enumerate() {
+                if !block.text.value.contains('\t') {
+                    continue;
+                }
+                for span in block.text.spans.iter() {
+                    if matches!(&span.role, crate::Inline::Mark(n) if &**n == "tab")
+                        && let Some(local) = &span.replacement
+                        && let Some(range) = chapter.range(index).and_then(|b| b.units(doc, local.clone()))
+                    {
+                        initial.push(
+                            Diagnostic::warning("tabInVerticalText", "Vertical text sets a tab as a word space.")
+                                .at(range),
+                        );
+                    }
+                }
+            }
+        }
         chapters.push(chapter);
     }
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;

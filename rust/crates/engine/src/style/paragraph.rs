@@ -201,6 +201,10 @@ pub struct ParagraphStyle {
     pub strike: bool,
     /// Line alignment.
     pub align: Alignment,
+    /// Active tab stops and repeated interval.
+    pub tabs: Option<Arc<super::TabSettings>>,
+    /// Western-digit decimal separator of the publication.
+    pub decimal: char,
     /// First line displacement.
     pub first_indent: f64,
     /// Following line displacement.
@@ -372,6 +376,8 @@ impl ParagraphStyle {
             _ => 0.0,
         };
         Ok(Self {
+            tabs: super::TabSettings::inherit(None, v, page.dpi),
+            decimal: super::tabs::decimal(locale),
             note_inline: false,
             rtl: match v["direction"].as_str() {
                 Some("rtl") => true,
@@ -495,6 +501,7 @@ impl ParagraphStyle {
         if v["textAlign"].is_string() {
             p.align = Alignment::read(&v["textAlign"])
         }
+        p.tabs = super::TabSettings::inherit(self.tabs.as_ref(), v, dpi);
         p.first_indent = dim(&v["firstLineIndent"], dpi, t.size, p.first_indent);
         p.collapse_containers = match v["containerSpacing"].as_str() {
             Some("add") => false,

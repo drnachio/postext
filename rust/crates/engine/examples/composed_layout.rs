@@ -31,6 +31,7 @@ fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 fn view(doc: &Snapshot) -> Value {
+    let aligned = std::env::args().any(|a| a == "--aligned");
     let panels = std::env::args().any(|a| a == "--ribbons");
     let mut pages = doc
         .pages()
@@ -89,6 +90,7 @@ fn view(doc: &Snapshot) -> Value {
                 let (outer,rotate)=frame.exchange_on(&doc.styles().page,p.trim);
                 let axes=frame.exchange_content_on(&doc.styles().page,p.trim);
                 let mut lines=vec![];
+                let mut fields=vec![];
                 for i in frame.fragments.clone(){
                     let f=&p.fragments[i];
                     // Preserve native lines at page level. Inner resource
@@ -99,6 +101,19 @@ fn view(doc: &Snapshot) -> Value {
                     }
                     for l in f.lines.iter().filter(|l|!matches!(l.role,postext_engine::vdt::LineRole::Marker|postext_engine::vdt::LineRole::Initial|postext_engine::vdt::LineRole::Hanging)){
                         let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();
+                        if aligned {
+                            for tab in l.line.tabs() {
+                                let mut field=json!({"row":lines.len(),"at":tab.at,"align":tab.align.as_str(),"x":tab.start,"end":tab.end});
+                                if let Some(leader)=&tab.leader {
+                                    let (kind,pattern)=match &leader.kind{
+                                        postext_engine::TabLeaderKind::Rule=>("rule",""),
+                                        postext_engine::TabLeaderKind::Text(s)=>("text",s.as_ref()),
+                                    };
+                                    field["leader"]=json!([kind,pattern,leader.start,leader.width]);
+                                }
+                                fields.push(field);
+                            }
+                        }
                         let b=l.exchange_bounds(axes);
                         lines.push(json!([doc.exchange_line_text(f,l),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
                     }
@@ -108,6 +123,7 @@ fn view(doc: &Snapshot) -> Value {
                     "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
                     "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines});
+                if aligned { value["fields"]=Value::Array(fields); }
                 if panels && let Some(panel)=&frame.panel {
                     let one=|l:&postext_engine::PlacedLine| {
                         let b=axes.bounds(l.advance_bounds());
@@ -156,6 +172,15 @@ fn view(doc: &Snapshot) -> Value {
     }
     let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
     let mut result = json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged});
+    if aligned {
+        result["tabNotes"] = Value::Array(
+            doc.diagnostics()
+                .iter()
+                .filter(|d| d.code == "tabInVerticalText")
+                .filter_map(|d| d.source.map(|s| json!([s.start.utf16, s.end.utf16])))
+                .collect(),
+        );
+    }
     if std::env::args().any(|a| a == "--initials") {
         opening::attach(doc, &mut result);
     }
