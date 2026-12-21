@@ -1037,3 +1037,6 @@ fn pronunciations_have_separate_source_and_glyph_coordinates() {
         assert_eq!(after[0]["source"], a["source"]);
     }
 }
+
+#[path = "protocol/divisions.rs"]
+mod divisions;

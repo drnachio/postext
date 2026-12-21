@@ -50,6 +50,10 @@ export interface Capabilities {
   tabStops?: boolean;
   /** Ruby bases, shaped pronunciations and speculative reading geometry. */
   rubyReadings?: boolean;
+  /** Typed word cuts, indexed findings and opt-in content review. */
+  wordDivisions?: boolean;
+  /** Insertion point inside an editable block. */
+  caretAt?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -228,7 +232,14 @@ export interface RubyReading {
   ink: Rect | null;
   parts: ReadingPart[];
 }
-export interface PreviewLine {
+/** Only present flags are transmitted. A free joint may be hyphenated without a division. */
+export interface WordBreakInfo {
+  wordDivided?: 'syllable' | 'character';
+  wordOverflow?: boolean;
+  numberOverflow?: boolean;
+  hardHyphen?: boolean;
+}
+export interface PreviewLine extends WordBreakInfo {
   /** Local to the proposed paragraph. Source is null until committed. */
   readings?: RubyReading[];
   text: string;
@@ -349,7 +360,7 @@ export interface TaskBox {
   outline: Rect;
   tick: readonly [Point, Point, Point] | null;
 }
-export interface Line {
+export interface Line extends WordBreakInfo {
   role: string;
   /** Present on a drawn task label even if glyphs were not requested. */
   taskBox?: TaskBox;
@@ -630,6 +641,10 @@ export interface Diagnostic {
   message: string;
   source: SourceRange | null;
   page: number | null;
+}
+export interface IndexedDiagnostic extends Diagnostic {
+  /** A placed line in the queried revision. Document findings have no line. */
+  line: {page: number; fragment: number; line: number} | null;
 }
 export interface ExportOptions {
   /** IDML requires composed pages. Request standalone font companions with embedFonts. */

@@ -7764,3 +7764,27 @@ runs in upright frame coordinates. Additional checks exercise
 rotations of −23° and 29°, the exact boundary of two adjacent
 lines, both vertical directions and a point off the text. Run
 `cargo test --manifest-path rust/Cargo.toml --locked --no-default-features -p postext-engine --test interactive`.
+
+### Retained word review and cursor queries (#2563, #2564, #2565)
+
+The [retained cases](composed/session-word-cuts.mjs) cover an
+authored dash, a short word, a number, a joining word and two
+different kinds of emergency cut. Compare the summary, an
+indexed result, the full list and both forms of the press
+report. An uncommitted prediction keeps the previous item
+readable. A committed change makes that request stale. The
+[receiver tests](composed/session-linked.mjs) retain the old
+(774, 70) click and compare an ink hit at (821, 70), both with
+the freshly opened document. At the old coordinate the fragment
+is the physical object, position 171 is the insertion point
+and 193 remains the closest point for a drag. These queries are
+documented in the [session API](../crates/session/README.md#word-divisions-and-interactive-review).
+
+Run the session differential with `--browser --idml-import`.
+The addon, WASM, Python shared library, Chromium and the browser
+module worker agree across 1,496 sessions, 13,631 responses and
+3,615,693 bytes of binary replies. The shared-library Python
+suite passes all 54 tests. The packaged TypeScript wrapper
+passes the six focused tests under each kernel selection.
+The native protocol adds cases for malformed input and a
+document-level warning without a line.

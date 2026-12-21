@@ -1,5 +1,7 @@
 //! Small, opt-in projections. A compose response never traverses the VDT.
 mod composed;
+mod findings;
+pub(crate) use findings::diagnostics;
 mod objects;
 pub(crate) mod opening;
 mod readings;
@@ -7,8 +9,8 @@ mod tabs;
 use super::commands::{flag, index, text};
 use objects::{image, object};
 use postext_engine::{
-    BlockId, Color, Diagnostic, Error, Fragment, LineId, Location, Offset, PlacedLine, Point, Rect, Result, Severity,
-    Snapshot, SourceRange, Transform, WritingMode,
+    BlockId, Color, Error, Fragment, LineId, Location, Offset, PlacedLine, Point, Rect, Result, Snapshot, SourceRange,
+    Transform, WritingMode,
     quality::{ContrastMedia, ContrastProblem, Interruption, ReadingOrderIssue, ReferenceProblem},
     vdt::{Decoration, LineRole, Role},
 };
@@ -52,22 +54,10 @@ pub fn line_id(v: &Value) -> Result<LineId> {
 pub fn summary(view: &Snapshot) -> Value {
     let s = view.statistics();
     json!({"revision":view.revision(),"pages":view.page_count(),"spreads":view.spread_count(),
-        "diagnostics":view.diagnostics().len(),"statistics":{
+        "diagnostics":view.diagnostic_count(),"statistics":{
         "parsedChapters":s.parsed_chapters,"parsedBlocks":s.parsed_blocks,"measured":s.measured,
         "reusedParagraphs":s.reused_paragraphs,"passes":s.passes,"composedPages":s.composed_pages,
         "reusedPages":s.reused_pages,"converged":s.converged}})
-}
-pub(crate) fn diagnostics(items: &[Diagnostic]) -> Value {
-    Value::Array(
-        items
-            .iter()
-            .map(|d| {
-                json!({"code":d.code,
-        "severity":match d.severity{Severity::Info=>"info",Severity::Warning=>"warning",Severity::Error=>"error"},
-        "message":d.message,"source":d.source.map(source),"page":d.page})
-            })
-            .collect(),
-    )
 }
 pub fn line_role(role: LineRole) -> &'static str {
     match role {
@@ -113,6 +103,7 @@ fn projected_line(
         "baseline":baseline,"writing":mode(l.writing),"rtl":l.rtl,
         "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking*scale,
         "letterSpacing":l.letter_spacing*scale,"glyphCount":l.glyphs.len()});
+    findings::word_fields(&mut value, l);
     if let Some(task) = placed.task_box() {
         value["taskBox"] = json!({
             "checked":task.checked,"color":color(task.color),"bounds":rect(task.bounds),
@@ -319,11 +310,8 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "summary"=>Ok(summary(view)),
         "diagnostics"=>Ok(diagnostics(view.diagnostics())),
         "review"=>review(view),
-        "preflight"=>{
-            let r=view.preflight()?;
-            Ok(json!({"critical":r.has_critical(),"issues":r.issues.iter().map(|i|i.to_value()).collect::<Vec<_>>(),
-                "images":r.images.iter().map(|i|i.to_value()).collect::<Vec<_>>(),"diagnostics":diagnostics(&r.diagnostics)}))
-        }
+        "diagnostic"=>Ok(findings::indexed(view,index(v,"index")?)),
+        "preflight"=>findings::preflight(view,flag(v,"includeContent",false)?),
         "page"=>page(view,index(v,"page")?,glyphs),
         "module"=>{
             let page=index(v,"page")?;

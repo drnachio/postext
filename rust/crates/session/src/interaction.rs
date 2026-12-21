@@ -93,10 +93,13 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
                 "source":view.frame_attribute(page,frame,field.attribute()).map(source)
             }))
         }
-        "nearest" | "hit" => {
+        "nearest" | "hit" | "caretAt" => {
             let page = index(v, "page")?;
             view.page(page).ok_or(Error::InvalidPosition)?;
             let p = Point::new(number(v, "x")?, number(v, "y")?);
+            if op == "caretAt" {
+                return Ok(view.caret_at(page, p).map_or(Value::Null, caret));
+            }
             if op == "nearest" {
                 return Ok(view.nearest_caret(page, p).map_or(Value::Null, caret));
             }

@@ -212,6 +212,8 @@ source geometry, including visual reordering.
 | `select`, `annotation` | Supply up to 4,096 `selections` with `anchor` and `focus`, or `chapter`, `block` and `annotation`. Use `fromPage` and `toPage` to restrict visible geometry |
 | `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. An edit returns a new summary, affected rectangles, removed pages and source changes |
 | `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
+| `diagnostic` | Read one finding by zero-based `index`, optionally checking `revision`. Requires `wordDivisions` |
+| `caretAt` | Read a text insertion point at `page`, `x`, `y`, optionally checking `revision`. Requires `caretAt` |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
@@ -274,6 +276,38 @@ protocol accepts a revision guard on other document queries as well.
 The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
+
+### Word divisions and interactive review
+
+When `capabilities.wordDivisions` is true, the lines returned by
+`page`, `fragment`, `line` and `preview` can carry `wordDivided`
+(`syllable` or `character`), `hardHyphen`, `wordOverflow` and
+`numberOverflow`. Absent flags are omitted. These are available
+without glyph data. A hyphenated line can finish at a free slash
+with no division warning. Only an emergency division reports the
+kind. A number can exceed the measure without a division.
+
+A summary reports the current count without resolving all the
+findings. For a virtualized review use `diagnostic` with `index`
+and `revision`. The item has the same code, severity, message,
+source and page as the corresponding entry in `diagnostics`.
+The extra `line` is either `{page, fragment, line}` or null for a
+finding that has no associated line. The result is null past the
+end of the list. An edit may replace the item at the same index.
+Repeat delayed queries against the new revision. For a full
+report request `preflight` with `includeContent: true`. The extra
+`content` array is exactly the current `diagnostics` response.
+Print diagnostics, issues and the critical flag retain their
+usual meaning. A consumer of an older engine can still request
+`preflight` and `diagnostics` separately.
+
+Use `caretAt` when its capability is present to choose the
+insertion point inside a text block. It returns null outside
+editable blocks. The physical page coordinates include frame
+rotation. In the space beside a short line, `hit` may return the
+fragment, `caretAt` selects the edge on that row and `nearest`
+can return a different line. Use the latter to drag a selection
+beyond the bounds of the text.
 
 ### Folios and page ids
 

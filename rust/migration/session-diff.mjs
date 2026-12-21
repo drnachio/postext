@@ -11,6 +11,7 @@ import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
 import {checkReadingApi} from './composed/session-readings.mjs';
+import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 
 const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
@@ -446,6 +447,7 @@ for(const library of [web,addon]){
   admission?.checkImportApi(library,data);
   checkFrameApi(library,face);
   checkReadingApi(library,fixture);
+  checkDivisionApi(library,fixture);
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

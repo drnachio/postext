@@ -491,3 +491,42 @@ def test_query_positions_of_a_reading_and_change_its_pronunciation(library, writ
         with pytest.raises(SessionError) as error:
             s.readings(0, 0, 999)
         assert error.value.code == "invalid-position"
+
+
+def test_a_word_finding_belongs_to_a_revision_and_is_separate_from_press_checks(library):
+    case = json.loads((ROOT / "rust/migration/composed/word-cost.json").read_text())
+    with library.session() as s:
+        assert s.capabilities()["wordDivisions"]
+        for weight in [400, 700]:
+            s.register_font(FONT.with_name(f"EBGaramond-{weight}.ttf").read_bytes(),
+                            family="EB Garamond", weight=weight)
+        s.open(case["markdown"], config=case["config"], locale="en")
+        assert s.compose()["diagnostics"] == 1
+        first = s.diagnostic(0)
+        assert first["line"] == {"page": 0, "fragment": 0, "line": 1}
+        assert s.line(**first["line"])["wordDivided"] == "character"
+        assert first["source"]["start"]["utf16"] == 7
+        assert s.diagnostic(1) is None
+        assert s.capabilities()["caretAt"]
+        x, y = s.line(**first["line"])["origin"]
+        assert s.caret_at(0, x + 1, y + 1)["offset"]["utf16"] == 7
+        assert s.caret_at(0, 0, 0) is None
+        trial = s.preview(0, 7, 13, "CLIMATE")
+        assert trial["preservesFlow"]
+        assert trial["lines"][1]["wordDivided"] == "syllable"
+        assert s.diagnostic(0) == first
+        change = s.edit(0, 7, 13, "CLIMATE")
+        assert change["reflow"] == "paragraph"
+        assert change["diagnostics"] == 2
+        with pytest.raises(SessionError) as error:
+            s.diagnostic(0, revision=0)
+        assert error.value.code == "stale-revision"
+        with pytest.raises(SessionError) as error:
+            s.caret_at(0, x + 1, y + 1, revision=0)
+        assert error.value.code == "stale-revision"
+        assert s.diagnostic(0)["severity"] == "info"
+        assert s.diagnostic(1)["severity"] == "warning"
+        assert s.diagnostic(2) is None
+        report = s.preflight(include_content=True)
+        assert report.pop("content") == s.diagnostics()
+        assert report == s.preflight()

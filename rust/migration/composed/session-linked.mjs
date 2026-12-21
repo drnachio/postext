@@ -97,6 +97,11 @@ function receiverEdits(cases,data,checks){
     const read=[[{op:'hit',page:0,x:mirrored?774:770,y:70}],
       [{op:'caret',chapter:0,utf8:Buffer.byteLength(markdown.slice(0,start))}],
       [{op:'diagnostics'}],[{op:'page',page:0,glyphs:true}]];
+    // Keep the original point in the blank part of the receiver. Also
+    // test the actual first run after resolving the flow edge (#2565).
+    if(mirrored)read.push([{op:'caretAt',page:0,x:774,y:70}],
+      [{op:'nearest',page:0,x:774,y:70}],[{op:'caretAt',page:0,x:821,y:70}],
+      [{op:'hit',page:0,x:821,y:70}]);
     const pages=key.startsWith('end-')?1:2;
     if(pages>1)read.push([{op:'page',page:1,glyphs:true}]);
     cases[name]=[...open(name),[{op:'page',page:0,glyphs:true}],[{op:'preview',...request},name+'-insert'],
@@ -113,12 +118,29 @@ function receiverEdits(cases,data,checks){
       if(key==='end-rich'||key==='end-hard')assert.equal(preview,null,name);
       else assert.equal(preview.preservesFlow,false,name);
       assert.equal(edit.reflow,'publication',name);
+      const ink=mirrored?changed.pop():hit;
+      const freshInk=mirrored?opened.pop():newHit;
       assert.deepEqual(changed.map(strip),opened.map(strip),name);
       assert.deepEqual(strip(caret),strip(newCaret),name);
       assert.equal(caret.offset.utf16,start,name);
-      assert.equal(hit.target.kind,'text',name);
-      assert.deepEqual(strip(hit.target.caret),strip(newHit.target.caret),name);
+      assert.equal(ink.target.kind,'text',name);
+      assert.deepEqual(strip(ink.target.caret),strip(freshInk.target.caret),name);
+      assert.deepEqual(ink.source,freshInk.source,name);
       assert.deepEqual(hit.source,newHit.source,name);
+      if(mirrored){
+        assert.equal(hit.target.kind,'fragment',name);
+        assert.equal(newHit.target.kind,'fragment',name);
+        const [,,inside,drag,printed]=changed;
+        assert.equal(inside.offset.utf16,171,name);
+        assert.equal(inside.line,0,name);
+        assert.equal(drag.offset.utf16,193,name);
+        assert.equal(drag.line,1,name);
+        assert.equal(printed.offset.utf16,172,name);
+        assert.deepEqual(ink.target.caret,printed,name);
+        assert.equal(ink.fragment,hit.fragment,name);
+        assert.ok(Math.abs(ink.bounds[0]-815.17)<1e-8,name);
+        assert.ok(Math.abs(ink.bounds[0]+ink.bounds[2]-1066)<1e-8,name);
+      }
       for(const sheet of [before,changed[1]]){
         const receiver=sheet.composed.frames.find(f=>f.name==='b');
         const f=sheet.fragments[receiver.fragments[0]];
@@ -131,7 +153,7 @@ function receiverEdits(cases,data,checks){
         }
       }
       assert.equal(hit.fragment,changed[1].composed.frames.find(f=>f.name==='b').fragments[0],name);
-      assert.equal(hit.target.caret.line,0,name);
+      assert.equal(ink.target.caret.line,0,name);
     });
   }
 }

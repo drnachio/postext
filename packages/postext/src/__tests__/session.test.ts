@@ -69,6 +69,20 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('readings', { page: 1, fragment: 0, line: 3, revision: 5 });
     } finally { session.close(); }
   });
+  it('guards a single finding by revision and requests content separately from press checks', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      const send = vi.spyOn(session, 'request').mockReturnValue(null);
+      expect(session.diagnostic(8)).toBeNull();
+      expect(send).toHaveBeenLastCalledWith('diagnostic', { index: 8, revision: 0 });
+      session.diagnostic(2, 4);
+      expect(send).toHaveBeenLastCalledWith('diagnostic', { index: 2, revision: 4 });
+      session.preflight();
+      expect(send).toHaveBeenLastCalledWith('preflight', {});
+      session.preflight({ includeContent: true });
+      expect(send).toHaveBeenLastCalledWith('preflight', { includeContent: true });
+    } finally { session.close(); }
+  });
   it('rejects surrogate truncation and reentrant calls before they touch native memory', () => {
     const session = new SessionLibrary(echo()).session();
     try {

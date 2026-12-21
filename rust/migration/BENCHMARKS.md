@@ -11343,3 +11343,34 @@ Both runs use 101 samples after five warmups. The unchanged hit
 and drag queries were also faster on the second run. Host speed
 varies at this scale. The reliable observations are the change
 of line and the reduction in requested memory for this point.
+
+#### Indexed session counts and lookups (#2563, #2564)
+
+[The indexed run](results/composed/session-divisions-after.ndjson)
+uses the same command without `--baseline` and a fresh output path.
+After each edit it also reads the last finding separately, using
+the current revision, before checking the whole list on selected
+iterations. The extra lookup is outside edit timing. The table
+gives p50/p95/p99 in ms on the same host.
+
+| Pages | WASM edit | Addon edit | WASM last item | Addon last item |
+|---:|---|---|---|---|
+| 100 | .05154/.07271/.21683 | .01983/.02254/.02650 | .01233/.01625/.03171 | .00542/.00717/.01167 |
+| 500 | .05175/.06404/.16463 | .02125/.05683/.08996 | .01192/.01462/.02200 | .00571/.01533/.02267 |
+| 1,000 | .05283/.10658/.25642 | .01950/.02304/.03067 | .01117/.01779/.04179 | .00458/.00492/.00583 |
+| 5,000 | .03021/.03946/.15300 | .02200/.03012/.15871 | .00629/.00762/.01196 | .00500/.00658/.01358 |
+
+The largest edit response still occupies 514 bytes, the last
+item now takes 271 bytes and its full list occupies 1,131,187.
+An explicitly requested full list still resolves and serializes
+all items. These numbers include the library call, binding and
+decoding on Node 24.22.1. They exclude UI, worker messaging and
+rasterization. The inputs intentionally have very short paragraphs.
+
+The timing build with the diagnostic queries increased the raw
+WASM from 12,831,323 to 12,842,930 bytes and the arm64 addon from
+12,352,000 to 12,370,512. With the additional `caretAt` query
+and corrected insertion semantics for #2565, the transport check
+used 12,843,565 and 12,370,624 bytes respectively. These are
+local release libraries built with IDML support. The separately
+distributed 1.x kernel has a different feature set.

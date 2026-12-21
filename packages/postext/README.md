@@ -43,6 +43,13 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().wordDivisions` is true, use
+`session.diagnostic(index, revision)` to read one finding or
+`session.preflight({includeContent: true})` for the whole content
+review alongside the press checks. For an insertion point within
+a text block, check `session.capabilities().caretAt` and call
+`session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
+
 When `session.capabilities().rubyReadings` is true,
 `session.readings(page, fragment, line, revision)` returns the
 [line’s ruby annotations](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-a-pronunciation)

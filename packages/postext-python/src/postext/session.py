@@ -218,6 +218,10 @@ class Session:
         """Test the topmost object or line at a physical page point."""
         return self.request("hit", page=page, x=x, y=y)
 
+    def caret_at(self, page: int, x: float, y: float, *, revision: Optional[int] = None) -> Optional[Record]:
+        """Place the cursor on the clicked line, or return None outside editable blocks."""
+        return self.request("caretAt", page=page, x=x, y=y, revision=self.revision if revision is None else revision)
+
     def caret(self, chapter: int, offset: int, *, unit: str = "utf8", affinity: str = "downstream") -> Optional[Record]:
         """Find the caret associated with a source offset in the original chapter."""
         if unit not in ("utf8", "utf16"):
@@ -273,8 +277,14 @@ class Session:
         """Return source-addressed editorial findings."""
         return self.request("diagnostics")
 
-    def preflight(self) -> Record:
-        """Run the native press checks on the latest composition."""
+    def diagnostic(self, index: int, *, revision: Optional[int] = None) -> Optional[Record]:
+        """Read one zero-based finding with its line, or None past the end."""
+        return self.request("diagnostic", index=index, revision=self.revision if revision is None else revision)
+
+    def preflight(self, *, include_content: bool = False) -> Record:
+        """Run press checks and optionally return editorial findings under content."""
+        if include_content:
+            return self.request("preflight", includeContent=True)
         return self.request("preflight")
 
     def review(self) -> Record:

@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
-  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
+  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
 
@@ -204,6 +204,10 @@ export class NativeSession {
     return this.request<Highlight[]>('annotation', { chapter, block, annotation, fromPage, toPage });
   }
   hit(page: number, x: number, y: number) { return this.request<Hit | null>('hit', { page, x, y }); }
+  /** Click within a text block. Use nearest for free dragging beyond its edge. */
+  caretAt(page: number, x: number, y: number, revision = this.revision) {
+    return this.request<Caret | null>('caretAt', { page, x, y, revision });
+  }
   nearest(page: number, x: number, y: number) { return this.request<Caret | null>('nearest', { page, x, y }); }
   offset(position: Position) { return this.request<Offset>('offset', position); }
   caret(position: Position, affinity: Affinity = 'downstream') {
@@ -230,8 +234,15 @@ export class NativeSession {
   }
   bundle() { return this.request<Uint8Array>('bundle'); }
   diagnostics() { return this.request<Diagnostic[]>('diagnostics'); }
-  preflight() {
-    return this.request<{critical:boolean; issues:object[]; images:object[]; diagnostics:Diagnostic[]}>('preflight');
+  /** One zero-based finding or null past the end. Check capabilities().wordDivisions. */
+  diagnostic(index: number, revision = this.revision) {
+    return this.request<IndexedDiagnostic | null>('diagnostic', { index, revision });
+  }
+  /** Content review is optional. Only print checks affect the critical flag. */
+  preflight(options: {includeContent?: boolean} = {}) {
+    return this.request<{
+      critical: boolean; issues: object[]; images: object[]; diagnostics: Diagnostic[]; content?: Diagnostic[];
+    }>('preflight', options);
   }
   review() {
     return this.request<{revision:number; contrast:{enabled:boolean; unknown:number; issues:object[]};

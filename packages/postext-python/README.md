@@ -61,6 +61,14 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+When `session.capabilities().get("wordDivisions")` is true, read
+a single finding with `session.diagnostic(index, revision=revision)`.
+Use `session.preflight(include_content=True)` to include content
+findings alongside print checks. For a text insertion point, check
+`session.capabilities().get("caretAt")` and use
+`session.caret_at(page, x, y, revision=revision)`. See
+[interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
+
 When `session.capabilities().get("rubyReadings")` is true, use
 `session.readings(page, fragment, line, revision=revision)` for a
 [line’s ruby annotations](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-a-pronunciation).
