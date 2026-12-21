@@ -9532,3 +9532,22 @@ median is 0.2780 and 0.0490 ms. Both host comparisons reuse warm
 measurement caches. Native independent compositions start with
 a new worker and repeat the measurements. The edit test reuses
 the same worker.
+
+### Reuse existing scalar word measurements (#2537)
+
+The [next capture](results/composed/forced-cached.json) uses the same
+inputs and worker lifetime. On the 96-grapheme case, edit p50 / p95 /
+p99 is 0.0366 / 0.0389 / 0.0421 ms. The median now costs 460
+requests for 49,929 bytes versus 1,034 and 64,055 bytes. Cold
+composition still performs all prefix shapes at 1.2487 ms p50.
+The 200-letter edit takes 0.0935 / 0.0960 / 0.1068 ms with 912
+requests for 99,339 bytes. On the short control the request count
+falls from 202 to 180 but median edit time increases from 0.0109
+to 0.0162 ms.
+
+All 240 text, source, spacing and printed-run projections and the
+native finding codes agree exactly between Rust builds. In 163
+box coordinates, scaling the summed design units instead of scaling
+each glyph before summing changes rounding by at most 1.14e-13 px.
+The cache applies only to covered horizontal ASCII letters with
+level zero. Other words keep the general grapheme measurement path.

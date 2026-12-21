@@ -48,14 +48,32 @@ impl Word {
             return Ok(None);
         }
         let text = String::from_utf16(units).map_err(|_| Error::InvalidPosition)?;
+        // For covered horizontal Latin words the shared cache already
+        // has exactly this script, direction, size, language and feature
+        // set. Reuse its scalar advances. Final ink is still shaped as
+        // a complete run in the output line.
+        let spec = &ctx.faces.specs[piece.slot];
+        let cached = piece.level == 0
+            && !ctx.style.writing.vertical()
+            && text.bytes().all(|c| c.is_ascii_alphabetic())
+            && (spec.face_count == 1
+                || units.iter().all(|u| worker.registry.has_glyph(spec.faces[0].font_id, (*u).into())));
         let mut part = piece.clone();
+        let mut measure = |a: usize, b: usize| -> Result<f64> {
+            if cached
+                && let Some(m) = worker.words.measure(&mut worker.registry, spec, &ctx.input.units[a..b], false, false)
+            {
+                return Ok(m.advance);
+            }
+            part.units = a..b;
+            ink.measure(worker, ctx, &part)
+        };
         let start = piece.units.start;
         let mut at = start;
         let mut steps = Vec::with_capacity(text.len().min(units.len()));
         for g in text.graphemes(true) {
             let end = at + g.encode_utf16().count();
-            part.units = at..end;
-            let alone = ink.measure(worker, ctx, &part)?;
+            let alone = measure(at, end)?;
             steps.push(Step { end, alone, advance: alone });
             at = end;
         }
@@ -67,14 +85,12 @@ impl Word {
         if pairs || restart {
             for i in 1..steps.len() {
                 let from = if i < 2 { start } else { steps[i - 2].end };
-                part.units = from..steps[i].end;
-                steps[i].advance = ink.measure(worker, ctx, &part)? - steps[i - 1].alone;
+                steps[i].advance = measure(from, steps[i].end)? - steps[i - 1].alone;
             }
             if restart && steps.len() <= PREFIX_MAX && !matches_word(&steps, piece.width) {
                 let mut previous = 0.;
                 for step in &mut steps {
-                    part.units = start..step.end;
-                    let prefix = ink.measure(worker, ctx, &part)?;
+                    let prefix = measure(start, step.end)?;
                     step.advance = prefix - previous;
                     previous = prefix;
                 }
