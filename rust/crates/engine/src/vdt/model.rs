@@ -169,16 +169,35 @@ impl PlacedLine {
         let origin = self.origin();
         Some(Rect::new(origin.x + tab.x, origin.y, tab.end - tab.start, self.line.height))
     }
+    /// Actual ink of a solid tab rule in upright fragment coordinates.
+    /// Text leaders are regular positioned runs. Apply [Fragment::transform]
+    /// to place the result on the page, as for [Self::tab_bounds].
+    pub fn tab_rule_bounds(&self, index: usize) -> Option<Rect> {
+        let leader = self.line.tabs().get(index)?.leader.as_ref()?;
+        if leader.kind != crate::TabLeaderKind::Rule {
+            return None;
+        }
+        let em = self.line.tab_em()?;
+        let thickness = (0.05 * em).max(0.5);
+        let y = self.baseline() + 0.1 * em - thickness / 2.;
+        Some(Rect::new(self.origin().x + leader.x, y, leader.width, thickness))
+    }
     /// Bounds of the inline advance after alignment and justification.
     pub fn advance_bounds(&self) -> Rect {
         self.line.bounds().translate(self.origin())
     }
-    /// Union of all visible glyph extents, independent of the advance.
+    /// Union of visible glyphs and tab rules, independent of the advance.
     pub fn ink_bounds(&self) -> Option<Rect> {
         if self.line.task.is_some() {
             return Some(self.advance_bounds());
         }
-        self.line.runs.iter().filter_map(|run| run.ink).reduce(Rect::union).map(|r| r.translate(self.origin()))
+        let glyphs =
+            self.line.runs.iter().filter_map(|run| run.ink).reduce(Rect::union).map(|r| r.translate(self.origin()));
+        if self.line.tabs().is_empty() {
+            return glyphs;
+        }
+        let rules = (0..self.line.tabs().len()).filter_map(|i| self.tab_rule_bounds(i));
+        glyphs.into_iter().chain(rules).reduce(Rect::union)
     }
     /// Advance and ink together, including overhanging glyphs.
     pub fn paint_bounds(&self) -> Rect {

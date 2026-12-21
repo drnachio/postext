@@ -1,0 +1,102 @@
+{
+  "fixed": [
+    {
+      "epub": false,
+      "width": 320,
+      "matched": 15,
+      "linked": 2,
+      "maxPt": 0.02108,
+      "off": []
+    },
+    {
+      "epub": false,
+      "width": 850,
+      "matched": 15,
+      "linked": 2,
+      "maxPt": 0.02661,
+      "off": []
+    },
+    {
+      "epub": true,
+      "width": 450,
+      "matched": 15,
+      "linked": 2,
+      "maxPt": 0.02661,
+      "off": []
+    }
+  ],
+  "flow": [
+    {
+      "epub": false,
+      "width": 200,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    },
+    {
+      "epub": false,
+      "width": 320,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    },
+    {
+      "epub": false,
+      "width": 720,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 200,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 320,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    },
+    {
+      "epub": true,
+      "width": 720,
+      "rows": 12,
+      "parts": 26,
+      "outside": 0,
+      "overflow": [],
+      "columns": true,
+      "leaders": 10,
+      "forced": true,
+      "links": 2
+    }
+  ]
+}

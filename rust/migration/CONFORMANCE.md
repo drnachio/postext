@@ -5618,3 +5618,47 @@ for that CID. Literal tab positions remain in the VDT. The 49
 targeted layout and PDF tests and all-feature Clippy pass.
 This result leaves rule geometry and reading editions to #2523.
 It does not settle the separate assistive-technology work in #2417.
+
+### Read aligned text in a publication (#2523, #2518)
+
+Use [the physical proof](fields-book.json) and the commands in
+[the benchmark log](BENCHMARKS.md#aligned-fields-in-reading-editions-before-2523).
+Run both `fields-check.py` and `fields-browser.mjs` with `--require`.
+These checks compare independent properties of the same book.
+
+- The display list and `PlacedLine::tab_rule_bounds` use the em
+  retained at composition. A rule is centred 0.1 em below the
+  baseline, with thickness 0.05 em and a floor of half a document
+  pixel. Leading and the next run's emphasis are independent of
+  both numbers. The clip test includes the rule's ink.
+- PDF has 550/550 matching glyph IDs, including the 26 glyphs
+  checked in #2524. Both rules match the 1.x drawing within .001 pt.
+  Both link regions and their structure tags remain reachable. Two
+  extractors recover the same 48 words. The four veraPDF checks pass.
+  At this stage the effective em still differs slightly in some
+  renderers. [#2526](https://github.com/drnachio/postext/issues/2526)
+  measures this difference independently.
+- Fixed HTML and fixed EPUB position the reading layer by the
+  physical left and right edges of each shaped field. The tab
+  remains one selectable character. At widths of 320, 850 and
+  450 CSS pixels all 15 field starts are within .027 pt of the VDT
+  and both links respond at the text. Formerly 0/15 and 1/2 passed.
+- Reflowable HTML and EPUB preserve the authored hard breaks and
+  allow the other lines to wrap again. At each of 200, 320 and
+  720 CSS pixels all 26 cells fit inside 12 rows, both dialogue
+  columns align and both links survive. The ten decorative guides
+  are visible borders with no text. Both EPUBs pass EPUBCheck.
+- [Reader regressions](../crates/engine/tests/reader/fields.rs)
+  include supplementary characters, repeated tabs, a note, a linked
+  initial, an inline rule and one row crossing pages. The VDT
+  [offset regressions](../crates/engine/tests/field_offsets.rs)
+  found two different origin errors. A detached initial had shifted
+  the first tab onto the final letter of the label. A receiver of a
+  rebroken suffix returned offset 10 on a line starting at 20.
+  Both now return original paragraph offsets and the right run
+  ordinal. Source, hyperlink and appearance are checked separately.
+
+The evidence covers the fixture, independent XML and navigation
+checks and a Chromium reading environment. Fixed copying on arbitrary
+rotated frames and testing with actual assistive technology remain
+separate. No released host default changes.

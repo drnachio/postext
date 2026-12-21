@@ -9,6 +9,7 @@ use std::sync::Arc;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Fields {
     pub(super) stops: Box<[TabPlacement]>,
+    pub(super) em: f64,
     pub(super) ink: LeaderCodes,
 }
 

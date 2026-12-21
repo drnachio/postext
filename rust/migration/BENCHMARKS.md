@@ -8547,3 +8547,29 @@ Keep those illustrations separate when assessing font precision.
 The navigation and structural differences are zero across all four
 sets. The [reading comparison](CONFORMANCE.md#reading-formats) also preserves
 the independent reader discrepancies.
+
+### Native editions with aligned reading layers (#2523)
+
+Run the [same two-page proof](#aligned-fields-in-reading-editions-before-2523)
+with `--require` on the geometry and publication checks. The
+[retained pair](results/aligned-readers) uses the engine after
+#2524 as its input to this step. Both executables ran with an
+empty search path, no JS and 101 writes following five warmups.
+
+| Edition | Before requests / bytes | After requests / bytes | Output bytes before → after |
+|---|---|---|---|
+| Fixed HTML | 312 / 901,234 | 323 / 901,952 | 88,183 → 92,333 |
+| Reflowable HTML | 87 / 13,892 | 112 / 29,576 | 2,705 → 5,529 |
+| Reflowable EPUB | 340 / 500,210 | 366 / 513,282 | 3,478 → 3,818 |
+| Fixed EPUB | 769 / 1,440,247 | 781 / 1,452,583 | 26,694 → 27,375 |
+| UA-1 and A-2u | 700 / 735,307 | 700 / 735,307 | 18,299 → 18,308 |
+| UA-2 and A-4 | 705 / 731,782 | 705 / 731,782 | 17,610 → 17,619 |
+
+The extra markup keeps text in its correct field. Both debug and
+release builds produce identical bytes. The two PDF changes are for
+rule geometry. The original p50, p95 and p99 in `before.json` and
+`rust.json` are **under contention** on the M4. Other workloads were
+encoding video. The fixed EPUB p99 varies from 20.89 to 46.28 ms.
+Use those records for byte and allocation accounting only. See
+[the reading checks](CONFORMANCE.md#read-aligned-text-in-a-publication-2523-2518)
+for the browser and validator results.

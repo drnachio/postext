@@ -61,13 +61,11 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Push(group))?;
         let origin = line.origin();
-        for stop in line.line.tabs() {
-            if let Some(leader) = &stop.leader
-                && leader.kind == crate::TabLeaderKind::Rule
-            {
-                let left = Point::new(origin.x + leader.x, line.baseline());
-                let right = Point::new(left.x + leader.width, left.y);
-                let width = (line.line.height / 32.).max(0.1);
+        for i in 0..line.line.tabs().len() {
+            if let Some(rule) = line.tab_rule_bounds(i) {
+                let left = Point::new(rule.x, rule.center().y);
+                let right = Point::new(rule.right(), left.y);
+                let width = rule.height;
                 (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
                 (self.send)(Command::Path(Path::Rule(left, right), Brush::Stroke(line.line.base_color, width)))?;
                 (self.send)(Command::Pop)?;

@@ -212,6 +212,7 @@ pub(super) fn set(
                 body.source.start = text.original(parts.removed.end).ok_or(Error::InvalidPosition)?;
             }
             body.plain = original(body.plain.start)..original(body.plain.end);
+            body.map_tab_offsets(original);
             if remap {
                 for run in Arc::make_mut(&mut body.runs) {
                     if let Some(n) = &mut run.span {

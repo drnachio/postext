@@ -1,7 +1,7 @@
 //! Public APIs only. Neither ranges nor placed ink come from an exchange file.
 use postext_engine::{
-    Affinity, CancellationToken, Chapter, Command, Composer, Document, Edit, Engine, Error, FontLibrary, Owner, Path,
-    Point, Position, Selection, Snapshot, Styles, TabAlign, TabLeaderKind, TabLength, TabPosition, TabSettings,
+    Affinity, Brush, CancellationToken, Chapter, Command, Composer, Document, Edit, Engine, Error, FontLibrary, Owner,
+    Path, Point, Position, Selection, Snapshot, Styles, TabAlign, TabLeaderKind, TabLength, TabPosition, TabSettings,
     TabStop,
 };
 use serde_json::{Value, json};
@@ -122,8 +122,49 @@ fn a_form_rule_is_positioned_without_inserting_visible_characters() {
     close(rule.x, tab.start + 2.);
     close(rule.x + rule.width, 510.);
     let display = v.display_list(0).unwrap();
-    assert!(display.commands.iter().any(|c| matches!(c,Command::Path(Path::Rule(a,b),_)
-        if (a.x-rule.x).abs()<1e-6 && (b.x-510.).abs()<1e-6 && a.y==b.y)));
+    let (a, b, width) = display
+        .commands
+        .iter()
+        .find_map(|c| match c {
+            Command::Path(Path::Rule(a, b), Brush::Stroke(_, w)) => Some((*a, *b, *w)),
+            _ => None,
+        })
+        .unwrap();
+    close(a.x, rule.x);
+    close(b.x, 510.);
+    close(a.y, b.y);
+    close(a.y, l.baseline() + 3.2);
+    close(width, 1.6);
+}
+
+#[test]
+fn the_rule_uses_the_body_size_even_with_extra_leading_and_small_type() {
+    for (size, height, dy, stroke) in [(8, 24, 0.8, 0.5), (21, 60, 2.1, 1.05)] {
+        let mut c = settings();
+        c["bodyText"]["fontSize"] = px(size);
+        c["bodyText"]["lineHeight"] = px(height);
+        let v = engine().compose(&book("Firma :tab{at=end leader=rule}", c)).unwrap();
+        let l = line(&v);
+        let display = v.display_list(0).unwrap();
+        let (y, width) = display
+            .commands
+            .iter()
+            .find_map(|c| match c {
+                Command::Path(Path::Rule(a, _), Brush::Stroke(_, w)) => Some((a.y, *w)),
+                _ => None,
+            })
+            .unwrap();
+        close(y - l.baseline(), dy);
+        close(width, stroke);
+        assert_eq!(l.line.tab_em(), Some(size as f64));
+        let rule = l.tab_rule_bounds(0).unwrap();
+        close(rule.center().y, y);
+        close(rule.height, width);
+        assert_eq!(l.tab_rule_bounds(1), None);
+        let region = v.display_region(0, rule).unwrap();
+        assert!(region.commands.iter().any(|c| matches!(c, Command::Path(Path::Rule(_, _), _))));
+        assert!(l.ink_bounds().unwrap().right() >= 510. - 1e-6);
+    }
 }
 
 #[test]

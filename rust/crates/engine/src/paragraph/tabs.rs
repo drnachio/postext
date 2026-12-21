@@ -73,6 +73,24 @@ impl Line {
     pub fn tabs(&self) -> &[TabPlacement] {
         self.fields.as_ref().map_or(&[], |f| &f.stops)
     }
+    // The breaker can work on a suffix or on text stripped of an initial.
+    // Once that projection is placed, expose offsets in the original text.
+    // The source range is already block-relative, as are glyph sources.
+    pub(crate) fn map_tab_offsets(&mut self, original: impl Fn(usize) -> usize) {
+        if let Some(fields) = &mut self.fields
+            && !fields.stops.is_empty()
+        {
+            for tab in &mut Arc::make_mut(fields).stops {
+                tab.offset = original(tab.offset);
+            }
+        }
+    }
+
+    /// Size in document pixels used to resolve the stops and their rules.
+    /// Independent of the line height and of emphasis in adjacent fields.
+    pub fn tab_em(&self) -> Option<f64> {
+        self.fields.as_ref().filter(|f| !f.stops.is_empty()).map(|f| f.em)
+    }
 }
 
 // Code, list markers and the separator of a verse pair have their own
@@ -313,7 +331,11 @@ pub(super) fn set(
         let mut row = ink.line(worker, ctx, spec)?;
         if aligned {
             let line = Arc::make_mut(&mut row);
-            line.fields = Some(Arc::new(super::leader::Fields { stops: placements.into(), ..Default::default() }));
+            line.fields = Some(Arc::new(super::leader::Fields {
+                stops: placements.into(),
+                em: ctx.style.text.size,
+                ..Default::default()
+            }));
             if matches!(ctx.style.align, Alignment::Center | Alignment::Right | Alignment::End) {
                 if line.rtl {
                     line.alignment = (width - line.advance).max(0.);

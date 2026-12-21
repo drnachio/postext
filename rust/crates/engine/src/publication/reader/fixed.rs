@@ -1,12 +1,32 @@
 use super::super::{ExportOptions, svg};
 use super::{N, Reader, Xml, inline::marked, opening::Piece};
 use crate::{
-    Page, Result, WritingMode,
+    GlyphRun, Page, Result, WritingMode,
     runtime::Job,
     vdt::{LineRole, Object, Role},
 };
 use std::collections::BTreeSet;
 use std::fmt::Write;
+
+// An aligned field has a physical origin even when the previous field
+// uses another font. Preserve DOM order for selection and let the SVG
+// supply the visible ink. Clip a detached opening to its own slice.
+fn field(out: &mut String, piece: &Piece<'_>, runs: &[&GlyphRun], separator: bool) -> Result<()> {
+    let b = piece.bounds;
+    let x = piece.line.origin().x;
+    let left = runs.iter().map(|r| x + r.start).fold(b.right(), f64::min).max(b.x);
+    let right = runs.iter().map(|r| x + r.start + r.advance).fold(b.x, f64::max).min(b.right());
+    let percent = |n: f64| N(n * 100. / b.width);
+    // Keep the literal tab in the text, with no browser-defined advance.
+    let tab = if separator { "tab-size:0;" } else { "" };
+    write!(
+        out,
+        r#"<span class="pt-field" style="position:absolute;left:{}%;width:{}%;top:0;{tab}">"#,
+        percent(left - b.x),
+        percent((right - left).max(0.))
+    )?;
+    Ok(())
+}
 
 impl Reader<'_> {
     pub(super) fn viewport(&self, p: &Page) -> (f64, f64) {
@@ -23,7 +43,7 @@ impl Reader<'_> {
         piece: Piece<'_>,
         seen: &mut BTreeSet<(usize, usize)>,
     ) -> Result<()> {
-        let Piece { line, range, bounds: r, after } = piece;
+        let Piece { line, ref range, bounds: r, after } = piece;
         let l = &line.line;
         let item = &self.book.items[i];
         let x = |n: f64| N(100. * n / p.bounds.width);
@@ -49,20 +69,28 @@ impl Reader<'_> {
             _ => (),
         }
         out.push_str("\">");
-        let text = item.read.line_text(line.role);
-        if let Some(t) = text
-            && line.role != LineRole::Marker
-            && !matches!(item.read.first.role, Role::Note(_))
-        {
-            let mut runs: Vec<_> = l.runs.iter().collect();
+        let text = item
+            .read
+            .line_text(line.role)
+            .filter(|_| line.role != LineRole::Marker && !matches!(item.read.first.role, Role::Note(_)));
+        let fields = !l.tabs().is_empty() && r.width > 0.;
+        if text.is_some() || fields {
+            let mut runs: Vec<_> = l.runs.iter().filter(|r| !r.is_leader()).collect();
             runs.sort_by_key(|r| r.text.start);
             let mut start = range.start;
             let mut k = 0;
             while k < runs.len() {
+                let first = k;
                 let a = runs[k];
+                let separator = fields && &l.text[a.text.clone()] == "\t";
                 k += 1;
                 let mut end = a.text.end;
-                while k < runs.len() && runs[k].span == a.span && end == runs[k].text.start {
+                while k < runs.len()
+                    && runs[k].span == a.span
+                    && end == runs[k].text.start
+                    && !separator
+                    && (!fields || &l.text[runs[k].text.clone()] != "\t")
+                {
                     end = runs[k].text.end;
                     k += 1
                 }
@@ -77,8 +105,11 @@ impl Reader<'_> {
                     write!(out, "{}", Xml(&l.text[start..a.text.start]))?
                 }
                 let value = &l.text[start.max(a.text.start)..end];
+                if fields {
+                    field(out, &piece, &runs[first..k], separator)?;
+                }
                 if let Some(j) = a.span.map(|x| x as usize)
-                    && let Some(span) = t.spans.get(j)
+                    && let Some(span) = text.and_then(|t| t.spans.get(j))
                 {
                     let link = self.open_link(
                         out,
@@ -96,11 +127,14 @@ impl Reader<'_> {
                 } else {
                     write!(out, "{}", Xml(value))?
                 }
+                if fields {
+                    out.push_str("</span>");
+                }
                 start = end;
             }
             write!(out, "{}", Xml(&l.text[start..range.end]))?
         } else {
-            write!(out, "{}", Xml(&line.text()[range]))?
+            write!(out, "{}", Xml(&line.text()[range.clone()]))?
         }
         out.push_str("</span>");
         if line.role == LineRole::Initial {

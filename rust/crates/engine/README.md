@@ -376,6 +376,12 @@ and UTF-16. It returns `None` for a missing placement or when there
 is no exact mapping. Field and leader `x` are physical distances from
 the line origin. Use `line.tab_bounds(index)` for the gap and apply the
 enclosing fragment transform to obtain its rectangle on the page.
+For a solid rule use `line.tab_rule_bounds(index)`. The returned
+rectangle includes the thickness and vertical displacement. The
+line's `tab_em()` is the size used to resolve the stops and guides.
+Text patterns have positioned glyphs. To map them in a subset font
+use `Line::leader_units(face, glyph)` when the glyph has no ordinary
+reading. These units belong to the decorative pattern only.
 
 ```rust
 use postext_engine::{Composer, FontLibrary, Styles, TabAlign, TabLeaderKind};
@@ -416,6 +422,13 @@ the stop specifies `decimalChar`. A leader never changes `Line::text`.
 Text leaders carry empty source intervals and `GlyphRun::is_leader()`
 identifies them. Use `Owner::Decoration` when replaying the display
 list to keep both rules and dots out of the accessibility tree.
+
+The fixed HTML and EPUB writers place the copy layer at shaped
+field origins. Reflowable editions turn a logical row into flexible
+cells. A manual break always starts another row. Ordinary print
+wraps can change with the width of the reading device. A terminal
+decimal or centred field moves to the trailing edge in reflow.
+Supply a fixed edition when precise alignment on a separator matters.
 
 For an edit inside a price, `Session::preview` returns the
 paragraph with the **new** field positions. Literal tabs can take

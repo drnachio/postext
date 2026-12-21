@@ -540,8 +540,12 @@ pub(super) fn tail(
         }
         line.resumed_wrap = resumed_wrap;
         line.plain = line.plain.start + start..line.plain.end + start;
-        if drop_spans != 0 && line.runs.iter().any(|r| r.link_span.is_some()) {
+        line.map_tab_offsets(|n| n + start);
+        if drop_spans != 0 && line.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
             for run in Arc::make_mut(&mut line.runs) {
+                if let Some(span) = &mut run.span {
+                    *span = span.checked_add(drop_spans as u32).ok_or(Error::InvalidPosition)?;
+                }
                 if let Some(span) = run.link_span {
                     run.link_span = span.get().checked_add(drop_spans as u32).and_then(NonZeroU32::new);
                 }

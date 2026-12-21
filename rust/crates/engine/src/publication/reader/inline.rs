@@ -109,6 +109,12 @@ impl Reader<'_> {
     ) -> Result<()> {
         let mut marks = breaks.iter().peekable();
         let read = self.book.items[i].read;
+        let mut fields = if self.assets.has_fields && hard && t.value.contains('\t') {
+            super::fields::Fields::new(&self.book, i, t)
+        } else {
+            super::fields::Fields::default()
+        };
+        fields.open(out)?;
         let mut written = 0;
         let mut continued = false;
         if let Some(cap) = read.initial()
@@ -135,40 +141,64 @@ impl Reader<'_> {
             if self.unit.is_some() && self.exercise_span(out, i, k, t, text)? {
                 continue;
             }
-            let link = (continued && k == 0) || self.open_link(out, i, k, span, true)?;
-            let note = link && matches!(span.role, Inline::Footnote(_));
-            if note {
-                out.push_str("<sup>")
-            }
             let mut unit = span.range.start.max(written);
             let mut start =
                 if unit == span.range.start { 0 } else { super::opening::byte(text, unit - span.range.start)? };
-            while let Some(&&(at, page)) = marks.peek()
-                && at < span.range.end
-            {
-                let mut end = start;
-                for c in text[start..].chars() {
-                    if unit >= at {
-                        break;
+            // Split a styled run only at a real field or hard break. Keep
+            // page markers inside the link when they fall within its text.
+            loop {
+                let limit = fields.next().unwrap_or(span.range.end).min(span.range.end);
+                if limit < unit {
+                    return Err(crate::Error::InvalidPosition);
+                }
+                if limit > unit || span.range.is_empty() {
+                    let link = (continued && k == 0) || self.open_link(out, i, k, span, true)?;
+                    continued = false;
+                    let note = link && matches!(span.role, Inline::Footnote(_));
+                    if note {
+                        out.push_str("<sup>")
                     }
-                    unit += c.len_utf16();
-                    end += c.len_utf8()
+                    while let Some(&&(at, page)) = marks.peek()
+                        && at < limit
+                    {
+                        let len = super::opening::byte(&text[start..], at.saturating_sub(unit))?;
+                        if len > 0 {
+                            marked(out, span, &text[start..start + len], hard)?
+                        }
+                        self.page_mark(out, page)?;
+                        marks.next();
+                        start += len;
+                        unit = unit.max(at);
+                    }
+                    let end = if limit == span.range.end {
+                        text.len()
+                    } else {
+                        start + super::opening::byte(&text[start..], limit - unit)?
+                    };
+                    marked(out, span, &text[start..end], hard)?;
+                    if note {
+                        out.push_str("</sup>")
+                    }
+                    if link {
+                        out.push_str("</a>")
+                    }
+                    start = end;
                 }
-                if end > start {
-                    marked(out, span, &text[start..end], hard)?
+                if limit == span.range.end {
+                    break;
                 }
-                self.page_mark(out, page)?;
-                marks.next();
-                start = end
-            }
-            marked(out, span, &text[start..], hard)?;
-            if note {
-                out.push_str("</sup>")
-            }
-            if link {
-                out.push_str("</a>")
+                while let Some(&&(at, page)) = marks.peek()
+                    && at <= limit
+                {
+                    self.page_mark(out, page)?;
+                    marks.next();
+                }
+                fields.advance(out)?;
+                unit = limit + 1;
+                start += super::opening::byte(&text[start..], 1)?;
             }
         }
+        fields.close(out);
         for &(_, page) in marks {
             self.page_mark(out, page)?
         }

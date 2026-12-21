@@ -368,3 +368,6 @@ fn an_unavailable_initial_never_changes_the_reader_stylesheet() {
     let bytes = v.export(Format::HtmlReflowable).unwrap().bytes;
     assert!(!String::from_utf8(bytes).unwrap().contains("pt-dropcap"));
 }
+
+#[path = "reader/fields.rs"]
+mod fields;

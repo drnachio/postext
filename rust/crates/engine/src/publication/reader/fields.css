@@ -1,0 +1,10 @@
+.pt-tab-row{display:flex;align-items:baseline;align-items:last baseline;text-indent:0}
+.pt-tab-row.pt-tab-cols{align-items:baseline}
+.pt-tab-part{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.pt-tab-fill+.pt-tab-part,.pt-tab-end{flex-shrink:0;max-width:60%}
+.pt-tab-end{text-align:end}
+.pt-tab-rest{flex:1 1 0}
+.pt-tab-fill{flex:1 1 auto;min-width:1em;margin:0 .5em}
+.pt-tab-gap{flex:0 0 .5em}
+.pt-leader-dots{border-bottom:.12em dotted currentColor}
+.pt-leader-rule{border-bottom:.06em solid currentColor}

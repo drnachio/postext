@@ -18,6 +18,7 @@ pub(super) struct Assets {
     pub images: BTreeMap<Picture, usize>,
     pub has_pictures: bool,
     pub has_alt: bool,
+    pub has_fields: bool,
 }
 pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
@@ -66,11 +67,13 @@ impl Assets {
         let mut shared = BTreeMap::new();
         let mut has_pictures = false;
         let mut has_alt = true;
+        let mut has_fields = false;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
             if included.is_some_and(|set| !set.contains(&i)) {
                 continue;
             }
+            has_fields |= !fixed && !has_fields && super::fields::any(book, i);
             let Some(obj) = item.read.first.object.as_deref() else { continue };
             let mut add = |slot: Picture, picture: Option<&crate::vdt::Image>| -> Result<()> {
                 cancel.check()?;
@@ -185,6 +188,9 @@ impl Assets {
                 }
             }
             css.push_str(include_str!("flow.css"));
+            if has_fields {
+                css.push_str(include_str!("fields.css"));
+            }
             if book.items.iter().any(|item| item.read.initial().is_some()) {
                 css.push_str(include_str!("opening.css"));
                 // A span can hold several letters, a quote and an anchor.
@@ -233,6 +239,6 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, has_pictures, has_alt })
+        Ok(Self { css, files, images, has_pictures, has_alt, has_fields })
     }
 }

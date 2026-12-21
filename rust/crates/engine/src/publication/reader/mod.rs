@@ -4,6 +4,7 @@ mod assets;
 #[cfg(feature = "course")]
 pub(super) mod course;
 mod epub;
+mod fields;
 mod fixed;
 mod flow;
 mod inline;
