@@ -3597,3 +3597,40 @@ vertical alternates for the brackets. Keep this delta visible, and
 test against the source font's substitution table. Relevant references
 are the [OpenType vertical feature definitions](https://learn.microsoft.com/en-us/typography/opentype/spec/features_uz)
 and [Unicode vertical text layout](https://unicode.org/reports/tr50/).
+
+## 147 · Admit a reading edit through the original source map
+
+**Decision for #2531.** On isolated Japanese sheets, the current
+fallback already retains all neighbouring pages. It still plans the
+whole book after an edit to a reading. The narrow paragraph path
+declines before measurement because a pipe may delimit table cells
+and brackets can introduce a link. The [5,000-page control](BENCHMARKS.md#editing-an-annotated-paragraph-before-2531)
+shows why retaining page objects is insufficient.
+
+Keep the hard block boundaries and independent paragraph tests.
+Use the normal parser on the prospective paragraph. On both revisions,
+require each newly admitted delimiter to belong to a compact reading
+or a ruby directive whose simple base is covered exactly by the
+parser's ruby spans in the original UTF-16 map. Validate attributes
+against the inline typography settings. Decline nested syntax,
+unrelated brackets, link destinations, block objects, declarations
+and markup with ambiguous ownership. The gate grants permission to
+reuse context. Only the parser resolves syntax. Use its result for
+all source text, styling, measurement and placement.
+
+Reuse the native checks for diagnostics, row height, baseline, break
+sensitivity and available measures. Run the normal wider pass when
+those checks fail. Compute damage from both revisions, including
+reading ink outside the base. The speculative paragraph has no
+committed chapter range. Its local geometric association is useful
+even when the final page boundary might change.
+
+For a session client, add an optional `rubyReadings` capability, a
+revision-checked `readings` operation and the same projection in
+detailed lines. Report the logical paragraph base separately from
+the source span. The displayed reading may differ from authored
+text because of kana substitution. Use local glyph clusters for
+its shaped parts. Reuse the same glyph schema, line-space ink and
+physical offsets at every binding. A detailed base run can name its
+reading by index. The page summary and plain line request remain
+small. The Rust API continues to borrow the VDT directly.
