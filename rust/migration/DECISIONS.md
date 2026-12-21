@@ -4876,3 +4876,28 @@ Use no cache or system font lookup in the library. Unknown variants
 and explicitly absent cuts retain the existing expected-substitution
 diagnostic. Compare the output font, the actual paint and the
 availability report separately.
+
+## 196 — Use the measured running line to validate PDF space forms
+
+**Decision for #2568.** Keep Rust's positioned glyphs authoritative.
+Both original layouts and the Rust display list agree on 27 running
+lines. Seven original PDFs exceed that advance. A static face can
+reach the same wide space through either a contextual substitution
+between Hangul characters or a language substitution on a Latin run.
+A change to the publication language alone cannot repair both paths.
+
+For an affected horizontal design line in the original writer, use
+the VDT advance as the constraint. Retain the current operators when
+they fit. Where they do not, try shaping the words with their spaces
+isolated and neutral. Allow a replacement only if it reproduces the
+measured advance. Preserve the word's own kerning, substitutions,
+font files and ligatures, including in host mode. Keep the primary
+complex-script, vertical and silent paths. Preserve the authored text
+of a no-break space when a subset shares a glyph with an ordinary
+space. Never change the text in the source or layout to do this.
+
+A subset index is meaningful only in the file that contains it.
+Check embedded advances and outlines, extracted text, glyph origins
+and raster samples. Track PDF language metadata separately in #2569.
+Changing a catalogue tag must never be needed to obtain a particular
+glyph advance.

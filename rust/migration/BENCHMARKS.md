@@ -11537,3 +11537,28 @@ allocator requests.
 The publication median is 27.709 µs higher per 24,000 lookups
 than nearest in this run. The two host loops are JavaScript. These
 numbers do not estimate shaping or end-to-end binding latency.
+
+### Header PDF export before #2568
+
+Same M4 reference host and offline fonts as #2534. [Samples](results/config/spaces-before.json)
+cover a one-page Korean document, one running title and one brief
+paragraph, using the [display-list controls](CONFORMANCE.md#running-text-from-vdt-to-pdf-before-2568).
+Measure only in-memory PDF export after composition. The original
+hosts request a fresh copy of the face from their in-memory PDF
+provider. The native view already owns shared font bytes. Each series
+uses five warmups then 101 measured writes. The output must match
+the first PDF byte for byte within a series. These are elapsed times
+for the two publication APIs, with different font acquisition costs.
+
+| Configuration | Host | p50 ms | p95 ms | p99 ms | PDF bytes |
+|---|---|---:|---:|---:|---:|
+| Legacy | WASM | 24.313042 | 28.240084 | 32.182375 | 4,731 |
+| Legacy | Addon | 24.184792 | 27.388625 | 31.761625 | 4,731 |
+| Legacy | Native Rust | .144959 | .173666 | .221625 | 7,349 |
+| Document | WASM | 23.705917 | 26.209375 | 28.858541 | 4,729 |
+| Document | Addon | 24.316084 | 31.765291 | 36.053167 | 4,729 |
+| Document | Native Rust | .118042 | .130292 | .203792 | 7,349 |
+
+Each native export requested 571,648 bytes across 474 allocations.
+The smaller original files include the measured differences. Compare
+correctness and profile features independently of byte counts.

@@ -8091,3 +8091,53 @@ python3 -B rust/migration/config/weights-cli.py "$native" "$fonts" \
   rejection of an unknown value. Across 1,528 sessions, 13,974
   replies and 3,644,983 binary bytes per host agree on the addon,
   WASM, Python, Chromium and Web Worker.
+
+### Running text from VDT to PDF before #2568
+
+Use the same Noto Sans KR static 400 and 700 files as the running
+font controls. The input generator records both file hashes.
+Build the TypeScript packages including postext-pdf first. Use
+the 1.x native addon in `POSTEXT_NATIVE_PATH` and the locked Rust
+toolchain. The verifier uses Python, PyMuPDF, NumPy and fontTools.
+
+```sh
+out=$(mktemp -d)
+fonts="$HOME/.cache/postext/fonts/noto-sans-kr"
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline \
+  -p postext-engine --no-default-features --features pdf --example running_spaces
+for mode in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode" node rust/migration/config/spaces.mjs \
+    "$fonts" "$out/test-$mode" --measure > "$out/test-$mode.jsonl" || exit 1
+done
+PATH="" rust/target/release/examples/running_spaces "$fonts" "$out/test-rust" \
+  --measure < "$out/test-wasm.jsonl" > "$out/test-rust.jsonl"
+python3 -B rust/migration/config/verify-spaces.py "$out/test" "$out/before.json" \
+  --capture-before --legacy-metadata
+```
+
+The [before record](results/config/spaces-before.json) is a positive
+test for each known difference. The generator opens each preset and
+chapter in memory. All 27 widths, baselines and starting positions
+agree within 0.000001 pt. Rust checks the transforms and placed glyphs
+on the display list against the actual PDF, within 0.0001 pt. The
+original hosts emit identical outlines, positions, widths, readings
+and pixels to each other. Relative to Rust they show these differences.
+
+- Seven headers exceed their line's measured advance. A 280-unit
+  space replaces the 227-unit space in a 1,000-unit em. At 8 pt
+  this moves each subsequent letter by 0.424 pt per substitution,
+  up to 2.120 pt on the five-space control. The legacy title
+  `첫 번째 장` measures 33.072 pt and ends at 33.920 pt. The same
+  difference occurs in `AV To office` under Korean document shaping.
+  The controls include the `ffi` ligature and three kerning pairs.
+- The seven cases differ at each of 72, 144 and 288 dpi. All other
+  strips are identical. The strip spans x = 30–135 and y = 26–47 pt.
+  Raw hmtx entries, positioned ink and actual raster samples test
+  different stages of the pipeline.
+- Two original headings read U+0020 for U+00A0. The native PDF
+  preserves both non-breaking spaces in each heading. In document
+  mode the legitimate 280-unit no-break spaces already fit.
+- Three catalogues say `en-US` when the manifest alone selects `ko`
+  or `en`. Native output uses the served locale. Explicit `ko`, `en`
+  and `ja` overrides agree. This is the independent #2569 control.
