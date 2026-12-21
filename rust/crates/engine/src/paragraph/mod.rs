@@ -22,6 +22,8 @@ pub(crate) mod listing;
 mod mark;
 mod model;
 mod rich;
+mod ruby;
+pub use ruby::{Reading, ReadingRun, RubyPosition};
 mod tabs;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
@@ -123,6 +125,7 @@ pub struct Composer {
     direction: direction::Cache,
     ink: Ink,
     input: Input,
+    labels: Option<Box<ruby::Labels>>,
 }
 impl Composer {
     /// Create a worker using the supplied font library.
@@ -139,10 +142,12 @@ impl Composer {
             direction: Default::default(),
             ink: Ink::default(),
             input: Input::default(),
+            labels: None,
         }
     }
     /// Access direct shaping and font registration on this worker.
     pub fn typesetter(&mut self) -> &mut Typesetter {
+        self.labels = None;
         &mut self.worker
     }
     /// Fonts used in returned paragraphs.
@@ -151,11 +156,13 @@ impl Composer {
     }
     /// Mutable access for attaching or preloading dictionaries.
     pub fn languages(&mut self) -> &mut Languages {
+        self.labels = None;
         &mut self.languages
     }
     /// Drop measurement and layout caches while retaining resources.
     pub fn clear_cache(&mut self) {
         self.worker.clear_cache();
+        self.labels = None;
         self.ink = Ink::default();
         self.input = Input::default();
         self.rich = RichParagraphMeasurer::new();
@@ -279,6 +286,7 @@ impl Composer {
         let projected = tabs::project(text, style);
         let text = projected.as_ref().unwrap_or(text);
         let mut aligned = false;
+        let readings = ruby::prepare(self, text, style)?;
         let chips = self.chips(text, style)?;
         let mut stacks = faces::Stacks::default();
         let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
@@ -322,7 +330,10 @@ impl Composer {
                 let plain = text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
                     && matches!(text.spans[0].role, crate::Inline::Text);
-                let route = cjk::route(raw, style, plain);
+                let a = readings.partition_point(|s| s.base.end <= offset);
+                let annotated =
+                    readings.get(a).is_some_and(|s| s.base.start < *self.input.map.last().unwrap() as usize);
+                let route = if annotated { cjk::Route::Cells } else { cjk::route(raw, style, plain) };
                 if route == cjk::Route::Quoted {
                     cjk::quote_breaks(&mut self.input, style);
                 }
@@ -332,19 +343,25 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
-                let fields = !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
+                let fields =
+                    !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
                 let result = if fields {
                     aligned = true;
                     None
                 } else if route == cjk::Route::Cells {
-                    if self.input.equations.is_empty() {
+                    // A reading must stay attached when an inline equation
+                    // shares the same line. Its measured object advance
+                    // already participates in the CJK input.
+                    if annotated || self.input.equations.is_empty() {
                         cjk::set(
                             &mut self.worker,
                             &mut self.cjk,
                             &mut self.direction,
+                            &mut self.languages,
                             &mut self.ink,
                             &ctx,
                             &widths,
+                            &readings,
                             lines,
                         )?
                     } else {

@@ -186,13 +186,24 @@ impl PlacedLine {
     pub fn advance_bounds(&self) -> Rect {
         self.line.bounds().translate(self.origin())
     }
-    /// Union of visible glyphs and tab rules, independent of the advance.
+    /// Bounds of one pronunciation in upright fragment coordinates.
+    /// Apply [Fragment::transform] to obtain a rectangle on the page.
+    pub fn reading_bounds(&self, index: usize) -> Option<Rect> {
+        self.line.readings().get(index)?.ink_bounds().map(|b| b.translate(self.origin()))
+    }
+    /// Union of visible glyphs, pronunciation ink and tab rules, independent of the advance.
     pub fn ink_bounds(&self) -> Option<Rect> {
         if self.line.task.is_some() {
             return Some(self.advance_bounds());
         }
-        let glyphs =
-            self.line.runs.iter().filter_map(|run| run.ink).reduce(Rect::union).map(|r| r.translate(self.origin()));
+        let glyphs = self
+            .line
+            .runs
+            .iter()
+            .filter_map(|run| run.ink)
+            .chain(self.line.readings().iter().filter_map(crate::Reading::ink_bounds))
+            .reduce(Rect::union)
+            .map(|r| r.translate(self.origin()));
         if self.line.tabs().is_empty() {
             return glyphs;
         }

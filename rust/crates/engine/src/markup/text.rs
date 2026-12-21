@@ -40,7 +40,7 @@ impl Builder {
         if self.units == 0 {
             self.first = at;
         } else if at != self.next {
-            self.jumps.push(Jump { display: self.units as u32, original: at as u32, escaped: false });
+            self.jumps.push(Jump { display: self.units as u32, original: at as u32, escaped: false, reading: false });
         }
         self.value.push_str(text);
         if replacement.is_none()
@@ -96,7 +96,7 @@ impl Text {
             if display == 0 {
                 self.first = original;
             } else if original != next {
-                jumps.push(Jump { display: display as u32, original: original as u32, escaped: false });
+                jumps.push(Jump { display: display as u32, original: original as u32, escaped: false, reading: false });
             }
             next = original + 1;
         }
@@ -128,14 +128,17 @@ impl Text {
         }
     }
 
-    fn carry_escapes(&mut self, from: &Self) {
-        if !from.jumps.iter().any(|j| j.escaped) {
+    pub(super) fn carry_boundaries(&mut self, from: &Self) {
+        if !from.jumps.iter().any(|j| j.escaped || j.reading) {
             return;
         }
-        let mut escapes = from.jumps.iter().filter(|j| j.escaped).map(|j| j.original).peekable();
+        let mut mapped = from.jumps.iter().filter(|j| j.escaped || j.reading).peekable();
         for jump in std::sync::Arc::make_mut(&mut self.jumps) {
-            while escapes.next_if(|&n| n < jump.original).is_some() {}
-            jump.escaped = escapes.next_if_eq(&jump.original).is_some();
+            while mapped.next_if(|j| j.original < jump.original).is_some() {}
+            if let Some(old) = mapped.next_if(|j| j.original == jump.original) {
+                jump.escaped = old.escaped;
+                jump.reading = old.reading;
+            }
         }
     }
 }
@@ -187,7 +190,7 @@ impl Text {
         }
         let mut text = b.finish();
         text.set_map(map.into_iter());
-        text.carry_escapes(self);
+        text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text
     }
@@ -316,7 +319,7 @@ impl Text {
         }
         let mut text = b.finish();
         text.set_map(projection.into_iter());
-        text.carry_escapes(self);
+        text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
         text
     }
@@ -475,7 +478,7 @@ impl Text {
             first = next;
         } else {
             jumps.extend(self.jumps.iter().copied().take_while(|j| (j.display as usize) < removed.start));
-            jumps.push(Jump { display: removed.start as u32, original: next as u32, escaped: false });
+            jumps.push(Jump { display: removed.start as u32, original: next as u32, escaped: false, reading: false });
         }
         jumps.extend(
             self.jumps

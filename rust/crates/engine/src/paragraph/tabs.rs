@@ -76,7 +76,12 @@ impl Line {
     // The breaker can work on a suffix or on text stripped of an initial.
     // Once that projection is placed, expose offsets in the original text.
     // The source range is already block-relative, as are glyph sources.
-    pub(crate) fn map_tab_offsets(&mut self, original: impl Fn(usize) -> usize) {
+    pub(crate) fn map_inline_offsets(&mut self, original: impl Fn(usize) -> usize) {
+        if let Some(readings) = &mut self.readings {
+            for reading in Arc::make_mut(readings) {
+                reading.base = original(reading.base.start)..original(reading.base.end);
+            }
+        }
         if let Some(fields) = &mut self.fields
             && !fields.stops.is_empty()
         {
@@ -97,7 +102,15 @@ impl Line {
 // contracts. Only collapse authored prose tabs. This changes neither
 // the number of bytes nor the number of UTF-16 code units.
 pub(super) fn project(text: &Text, style: &ParagraphStyle) -> Option<Text> {
-    if !text.value.contains('\t') || (!style.writing.vertical() && style.tabs.is_some()) {
+    if !text.value.contains('\t') {
+        return None;
+    }
+    if text.spans.iter().any(|s| matches!(s.role, Inline::Ruby(..))) {
+        let mut out = text.clone();
+        out.value = text.value.replace('\t', " ").into();
+        return Some(out);
+    }
+    if !style.writing.vertical() && style.tabs.is_some() {
         return None;
     }
     let mut value = None;

@@ -83,6 +83,11 @@ impl Projection<'_> {
             }
             let text = block.text.clone();
             block.text.set_map((0..text.units()).map(|i| original(text.original(i).unwrap())));
+            if text.jumps.iter().any(|j| j.reading) {
+                for jump in Arc::make_mut(&mut block.text.jumps) {
+                    jump.reading = text.reading_across(jump.display as usize);
+                }
+            }
             if text.spans.iter().any(|s| s.replacement.is_some()) {
                 for span in Arc::make_mut(&mut block.text.spans) {
                     if let Some(r) = &mut span.replacement {

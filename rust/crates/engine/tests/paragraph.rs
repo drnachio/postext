@@ -614,3 +614,6 @@ fn directional_scratch_can_alternate_tabs_cells_and_unicode_without_leaking_leve
 
 #[path = "paragraph/orientation.rs"]
 mod orientation;
+
+#[path = "paragraph/ruby.rs"]
+mod ruby;

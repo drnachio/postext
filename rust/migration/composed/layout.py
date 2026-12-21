@@ -299,6 +299,7 @@ def main():
     parser.add_argument("--corrected-receivers", action="store_true", help="check the overlap correction in #2514")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
+    parser.add_argument("--corrected-readings", action="store_true", help="check the upright #2529 tone in --ruby")
     parser.add_argument("--corrected-tabs", action="store_true", help="check the seven #2519 source intervals in --aligned")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
@@ -364,6 +365,8 @@ def main():
         parser.error("--face-dir needs --named or --ruby")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_readings and not opt.ruby:
+        parser.error("--corrected-readings needs --ruby")
     if opt.corrected_tabs and not opt.aligned:
         parser.error("--corrected-tabs needs --aligned")
     if opt.corrected_sinks and not opt.sinks:
@@ -413,6 +416,9 @@ def main():
                 verify_corrected_exclusions(target, expected, opt.corrected_receivers)
             elif opt.corrected_cut and file == "expected.ndjson":
                 verify_corrected_cut(target, expected)
+            elif opt.corrected_readings and file == "annotations.ndjson":
+                from ruby_tone import verify_tone
+                verify_tone(target, expected)
             elif opt.corrected_tabs and file == "expected.ndjson":
                 verify_wrapped_tabs(target, expected)
             elif opt.corrected_source and file == "expected.ndjson":
@@ -424,6 +430,8 @@ def main():
             import named
             profile = named.manifest(target)
             command.append("--named")
+            if opt.ruby:
+                command.append("--readings")
         else:
             command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
         if opt.initials or opt.sinks or opt.symbols:
@@ -634,14 +642,21 @@ def main():
     print("Fully matched projections", len(matched), "/", len(reference))
     report = {"counts": counts, "matched": matched, "differences": failed}
     if named_faces:
-        report["coverage"] = named.inventory(profile, [json.loads(row) for row in data.split(b"\n") if row])
+        rows = [json.loads(row) for row in data.split(b"\n") if row]
+        report["coverage"] = named.inventory(profile, rows)
+        if opt.ruby:
+            import reading_ink
+            report["readings"] = reading_ink.audit(target, rows)
     if opt.report:
         with opt.report.open("x") as file:
             json.dump(report, file, ensure_ascii=False)
     problems = failed if not opt.require else [x for x in failed if x[0] in opt.require]
     for key, check, path, a, b in problems[:12]:
         print(key[-49:], check, path, str(a)[:55], "/", str(b)[:55])
-    if problems:
+    if opt.ruby:
+        for error in report["readings"]["differences"][:12]:
+            print("Reading", error)
+    if problems or opt.ruby and report["readings"]["differences"]:
         raise SystemExit(1)
 
 

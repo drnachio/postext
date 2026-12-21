@@ -5,8 +5,11 @@
 //! emitting flat TypedArray output buffers over the WASM C ABI.
 
 pub mod classes;
+mod division;
+pub use division::Overflow;
 pub mod layout;
 pub mod punct;
+pub mod ruby;
 pub mod units;
 
 use crate::word_measure::{FontSpec, WordMeasureCache};
@@ -14,8 +17,8 @@ use postext_shaping::ShaperRegistry;
 
 use self::classes::{CjkLineBreakLevel, CjkRegion};
 use self::layout::{
-    CJK_LINE_FLAG_LOOSE, EmitBuffers, LineRange, break_opportunities, break_units, compose_all_lines, keep_all_breaks,
-    paragraph_start_indent, title_breaks,
+    CJK_LINE_FLAG_LOOSE, EmitBuffers, LineRange, break_opportunities, break_units, compose_with_readings,
+    keep_all_breaks, paragraph_start_indent, title_breaks,
 };
 use self::punct::CjkCompositionCfg;
 use self::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_with_objects, prepare_units};
@@ -56,11 +59,16 @@ pub struct Prepared<'a> {
     pub words: &'a [crate::rich::WordAdvance],
     /// Extended grapheme ends. May be empty for simple BMP text.
     pub clusters: &'a [u32],
+    /// Independent base and pronunciation measurements, one entry per annotated span.
+    pub readings: &'a [ruby::Base],
+    /// Contiguous premeasured portions of a requested overwide run.
+    pub divisions: &'a [crate::rich::WordAdvance],
 }
 
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
 pub struct CjkComposer {
     units: Vec<CjkUnit>,
+    overflow: Option<Overflow>,
     scratch_units: Vec<CjkUnit>,
     level_breaks: Vec<u8>,
     titled_breaks: Vec<u8>,
@@ -83,6 +91,7 @@ impl CjkComposer {
     pub fn new() -> Self {
         Self {
             units: Vec::new(),
+            overflow: None,
             scratch_units: Vec::new(),
             level_breaks: Vec::new(),
             titled_breaks: Vec::new(),
@@ -137,6 +146,7 @@ impl CjkComposer {
         params: &CjkParams<'_>,
         prepared: Prepared<'_>,
     ) -> u32 {
+        self.overflow = None;
         let c = &params.composition;
         let ok = build_with_objects(
             reg,
@@ -168,6 +178,12 @@ impl CjkComposer {
             params.label_length,
         );
 
+        if !self.apply_divisions(prepared.divisions, text, c.enclosed_as_cjk) {
+            return 0;
+        }
+        let Some(readings) = ruby::Plan::new(prepared.readings, &mut self.units, text) else {
+            return 0;
+        };
         let has_non_space = self.units.iter().any(|u| u.kind != UnitKind::Space);
         if !has_non_space {
             return CJK_EMPTY_SENTINEL;
@@ -201,6 +217,13 @@ impl CjkComposer {
             self.measures_work[0] -= delta_indent;
         }
 
+        division::force(&self.units, &mut self.level_breaks, prepared.divisions);
+        if has_titled {
+            division::force(&self.units, &mut self.titled_breaks, prepared.divisions);
+        }
+        if c.keep_all {
+            division::force(&self.units, &mut self.keep_all_breaks_buf, prepared.divisions);
+        }
         let active_breaks: &[u8] = if c.keep_all {
             &self.keep_all_breaks_buf
         } else if has_titled {
@@ -223,10 +246,11 @@ impl CjkComposer {
             None,
             &mut self.ranges,
         ) {
+            self.overflow = self.overrun();
             return 0;
         }
 
-        let Some(mut summary) = compose_all_lines(
+        let Some(mut summary) = compose_with_readings(
             reg,
             word_cache,
             &self.units,
@@ -243,6 +267,7 @@ impl CjkComposer {
             params.em,
             params.tracking_cap,
             params.normal_space,
+            &readings,
             &mut self.out,
         ) else {
             return 0;
@@ -270,7 +295,7 @@ impl CjkComposer {
                 return 0;
             }
             if self.try_ranges.len() == self.ranges.len() - 1 {
-                let Some(try_sum) = compose_all_lines(
+                let Some(try_sum) = compose_with_readings(
                     reg,
                     word_cache,
                     &self.units,
@@ -287,6 +312,7 @@ impl CjkComposer {
                     params.em,
                     params.tracking_cap,
                     params.normal_space,
+                    &readings,
                     &mut self.try_out,
                 ) else {
                     return 0;
@@ -328,7 +354,7 @@ impl CjkComposer {
                     return 0;
                 }
                 if self.try_ranges.len() == self.ranges.len() {
-                    let Some(try_sum) = compose_all_lines(
+                    let Some(try_sum) = compose_with_readings(
                         reg,
                         word_cache,
                         &self.units,
@@ -345,6 +371,7 @@ impl CjkComposer {
                         params.em,
                         params.tracking_cap,
                         params.normal_space,
+                        &readings,
                         &mut self.try_out,
                     ) else {
                         return 0;
@@ -383,7 +410,7 @@ impl CjkComposer {
                 if self.try_ranges.len() > target {
                     break;
                 }
-                let Some(try_sum) = compose_all_lines(
+                let Some(try_sum) = compose_with_readings(
                     reg,
                     word_cache,
                     &self.units,
@@ -400,6 +427,7 @@ impl CjkComposer {
                     params.em,
                     params.tracking_cap,
                     params.normal_space,
+                    &readings,
                     &mut self.try_out,
                 ) else {
                     return 0;

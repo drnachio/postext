@@ -1,5 +1,6 @@
 //! CJK punctuation, kinsoku, grid and vertical runs. The shared solver
 //! already computes the final inline advance including automatic gaps.
+mod division;
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, ParagraphStyle, Result, Typesetter};
@@ -210,13 +211,16 @@ fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkD
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn set(
     worker: &mut Typesetter,
     cjk: &mut CjkComposer,
     direction: &mut super::direction::Cache,
+    lang: &mut crate::Languages,
     ink: &mut Ink,
     ctx: &Context<'_>,
     widths: &Widths<'_>,
+    seeds: &[super::ruby::Seed],
     lines: &mut Vec<Arc<Line>>,
 ) -> Result<Option<bool>> {
     let p = ctx.style;
@@ -329,17 +333,73 @@ pub(super) fn set(
             });
         }
     }
-    let count = cjk.compose_prepared(
-        &mut worker.registry,
-        &mut worker.words,
-        &input.units,
-        &spans,
-        &params,
-        postext_measure::cjk::Prepared { objects: &input.advances, words: &words, clusters: &input.clusters },
-    );
-    if count == 0 {
-        return Ok(None);
+    if input.units.len() > input.clusters.len() && !input.clusters.is_empty() {
+        use postext_measure::cjk::classes::{cjk_class_of, is_cjk_grapheme, is_vertical_cell, vertical_cell_ems};
+        let enclosed = composition.enclosed_as_cjk;
+        let mut start = 0;
+        for &until in &input.clusters {
+            let at = start;
+            start = until as usize;
+            if start <= at + 1 {
+                continue;
+            }
+            let Some(Ok(cp)) = char::decode_utf16(input.units[at..start].iter().copied()).next() else {
+                continue;
+            };
+            let cp = cp as u32;
+            if !is_cjk_grapheme(cp, enclosed) {
+                continue;
+            }
+            let Some(s) = spans.get(spans.partition_point(|s| s.start + s.len <= at as u32)) else {
+                continue;
+            };
+            if s.orient != ORIENT_NONE || s.start + s.len < until {
+                continue;
+            }
+            let slot = s.font_slot as usize;
+            let width = if vertical && is_vertical_cell(cp) {
+                ctx.faces.specs[slot].px * vertical_cell_ems(region, cjk_class_of(cp, enclosed)) + p.text.tracking
+            } else {
+                let mut piece = Piece::new(at..start, slot, 0, false, 0.);
+                piece.rotation = 1;
+                ink.measure(worker, ctx, &piece)?
+            };
+            words.push(postext_measure::rich::WordAdvance {
+                start: at as u32,
+                len: until - at as u32,
+                width,
+                graphemes: 1,
+            });
+        }
+        words.sort_unstable_by_key(|w| w.start);
     }
+    let readings = super::ruby::measures(worker, ink, ctx, seeds)?;
+    let mut divisions = division::Divisions::default();
+    let count = loop {
+        let n = cjk.compose_prepared(
+            &mut worker.registry,
+            &mut worker.words,
+            &input.units,
+            &spans,
+            &params,
+            postext_measure::cjk::Prepared {
+                objects: &input.advances,
+                words: &words,
+                clusters: &input.clusters,
+                readings: &readings,
+                divisions: &divisions.parts,
+            },
+        );
+        if n != 0 {
+            break n;
+        }
+        let Some(overrun) = cjk.overflow() else {
+            return Ok(None);
+        };
+        if !divisions.divide(worker, lang, ink, ctx, widths, overrun)? {
+            return Ok(None);
+        }
+    };
     if count == CJK_EMPTY_SENTINEL {
         return Ok(Some(false));
     }
@@ -384,12 +444,27 @@ pub(super) fn set(
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 {
                 piece.scale = f[3]
             }
+            if !out.readings.is_empty()
+                && let Ok(i) = out.readings.binary_search_by_key(&(at as u32), |p| p.start)
+            {
+                let p = out.readings[i];
+                piece.ink = p.inset;
+                if p.tracking > 0. {
+                    piece.extra_tracking = p.tracking;
+                }
+            }
             piece.shift = f[4];
             pieces.push(piece);
             at = end;
         }
         if pieces.is_empty() {
             continue;
+        }
+        let cut = divisions.at(at);
+        if cut == Some(false)
+            && let Some(last) = pieces.last_mut()
+        {
+            last.hyphen = true;
         }
         if let Some(directions) = &mut levels {
             directions.apply(worker, ink, ctx, &mut pieces)?;
@@ -404,11 +479,12 @@ pub(super) fn set(
                 natural: dim[1],
                 ratio: None,
                 tracking: 0.0,
-                hyphenated: false,
-                hard: false,
+                hyphenated: cut.is_some(),
+                hard: cut == Some(true),
                 last: loc[2] & CJK_LINE_FLAG_IS_LAST != 0,
             },
         )?;
+        super::ruby::attach(&mut line, ctx, seeds, &readings, &out.readings);
         if loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 {
             Arc::make_mut(&mut line).space_ratio = Some(dim[2])
         }

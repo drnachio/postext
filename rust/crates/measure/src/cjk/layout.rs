@@ -12,7 +12,7 @@ use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide
 use super::units::{
     CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI, UFLAG_ATOMIC,
     UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_LAST_CJK,
-    UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
+    UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
 };
 
 pub const FIT_EPS: f64 = 1e-6;
@@ -467,7 +467,14 @@ pub fn break_units(
             break;
         }
         let max = line_measure_at(measures, li) - reserve;
-        let mut w = 0.0_f64;
+        let mut w = if units[i].flag(UFLAG_RUBY) { units[i].place[0] } else { 0. };
+        let end_growth = |k: usize| {
+            if units[k].flag(UFLAG_RUBY) && (k + 1 >= n || breaks[k + 1] != 0 || units[k + 1].kind == UnitKind::Space) {
+                units[k].place[1]
+            } else {
+                0.
+            }
+        };
         let mut last_break: isize = -1;
         let mut end: isize = -1;
         let mut hang = false;
@@ -482,12 +489,16 @@ pub fn break_units(
                 break;
             }
             let u = &units[k];
+            if k > i && breaks[k] == 2 {
+                end = k as isize;
+                break;
+            }
             if k > i && breaks[k] != 0 {
                 last_break = k as isize;
             }
             let lead = if has_fit && k == i { fit_lead(u, c) } else { 0.0 };
             let tail = if has_fit { fit_tail(u, c) } else { 0.0 };
-            if w + u.width - lead - tail <= max + FIT_EPS {
+            if w + u.width - lead - tail + end_growth(k) <= max + FIT_EPS {
                 w += u.width - lead;
                 if has_fit {
                     give += fit_give(u, k == i, false, c, dash_metrics);
@@ -515,7 +526,7 @@ pub fn break_units(
                     let mut width = w;
                     let mut room = give;
                     for (q, uq) in units.iter().enumerate().take(m_usize + 1).skip(k) {
-                        let t = if q == m_usize { fit_tail(uq, c) } else { 0.0 };
+                        let t = if q == m_usize { fit_tail(uq, c) - end_growth(q) } else { 0.0 };
                         width += uq.width - t;
                         room += fit_give(uq, false, q == m_usize, c, dash_metrics);
                     }
@@ -553,7 +564,7 @@ pub fn break_units(
                 break;
             }
             if k == i {
-                if u.flag(UFLAG_RUN) {
+                if u.flag(UFLAG_RUN) && !u.flag(UFLAG_ATOMIC) {
                     // Single Western run wider than the line: fall back to JS `divideRun`.
                     return false;
                 }
@@ -780,6 +791,9 @@ pub struct EmitBuffers {
     pub out_text: Vec<u16>,
     pub line_units: Vec<CjkUnit>,
     pub stretches: Vec<u8>,
+    /// Final annotation placements in logical order for native consumers.
+    /// The five legacy segment arrays retain their original format.
+    pub readings: Vec<super::ruby::Placement>,
 }
 
 impl Default for EmitBuffers {
@@ -798,6 +812,7 @@ impl EmitBuffers {
             out_text: Vec::new(),
             line_units: Vec::new(),
             stretches: Vec::new(),
+            readings: Vec::new(),
         }
     }
 
@@ -807,6 +822,7 @@ impl EmitBuffers {
         self.segs_u32.clear();
         self.segs_f64.clear();
         self.out_text.clear();
+        self.readings.clear();
     }
 }
 
@@ -902,6 +918,49 @@ pub fn compose_all_lines(
     normal_space: f64,
     bufs: &mut EmitBuffers,
 ) -> Option<ComposeSummary> {
+    compose_with_readings(
+        reg,
+        word_cache,
+        units,
+        ranges,
+        spans,
+        text,
+        fonts,
+        dash_metrics,
+        measures,
+        indents,
+        c,
+        justify_align,
+        letter_spacing_px,
+        em,
+        cap,
+        normal_space,
+        &super::ruby::Plan::default(),
+        bufs,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn compose_with_readings(
+    reg: &mut ShaperRegistry,
+    word_cache: &mut WordMeasureCache,
+    units: &[CjkUnit],
+    ranges: &[LineRange],
+    spans: &[CjkSpanIn],
+    text: &[u16],
+    fonts: &[FontSpec],
+    dash_metrics: &[CjkDashMetrics],
+    measures: &[f64],
+    indents: &[f64],
+    c: &CjkCompositionCfg,
+    justify_align: bool,
+    letter_spacing_px: f64,
+    em: f64,
+    cap: f64,
+    normal_space: f64,
+    plan: &super::ruby::Plan<'_>,
+    bufs: &mut EmitBuffers,
+) -> Option<ComposeSummary> {
     bufs.clear_outputs();
     let num_lines = ranges.len();
     bufs.lines_u32.reserve(num_lines * 3);
@@ -919,6 +978,7 @@ pub fn compose_all_lines(
         }
         bufs.line_units.clear();
         bufs.line_units.extend_from_slice(&units[start..end]);
+        plan.line(&mut bufs.line_units, &mut bufs.readings)?;
         let last_k = end.saturating_sub(1);
         let measure = line_measure_at(measures, li);
         let hang = if has_fit {
@@ -962,7 +1022,9 @@ pub fn compose_all_lines(
                         widest = u.width;
                     }
                 }
-                let s = j + 1 < u_len && gap_stretches(u, &bufs.line_units[j + 1], jlreq);
+                let s = j + 1 < u_len
+                    && gap_stretches(u, &bufs.line_units[j + 1], jlreq)
+                    && !plan.joined(u, &bufs.line_units[j + 1]);
                 bufs.stretches[j] = u8::from(s);
                 if s {
                     gaps += 1;
@@ -1138,7 +1200,7 @@ pub fn compose_all_lines(
             width: f64,
             t_opt: Option<f64>,
         ) {
-            let mergeable = !u.flag(UFLAG_RUN | UFLAG_ATOMIC)
+            let mergeable = !u.flag(UFLAG_RUN | UFLAG_ATOMIC | UFLAG_RUBY)
                 && u.graphemes == 1
                 && !(u.punct.valid && u.punct.cut() > 0.0)
                 && !u.flag(UFLAG_HAS_PLACE)
@@ -1235,7 +1297,37 @@ pub fn compose_all_lines(
             }
 
             let gap = if tracking > 0.0 && bufs.stretches[j] != 0 && !u.flag(UFLAG_ATOMIC) { tracking } else { 0.0 };
-            if u.flag(UFLAG_HAS_PLACE) && u.graphemes == 2 {
+            if u.flag(UFLAG_RUBY) && gap > 0. {
+                // A justified gap follows the whole multi-character
+                // base. It must not stretch the last character's ink.
+                let single = u.graphemes == 1;
+                add_text(
+                    bufs,
+                    spans,
+                    text,
+                    &mut ms,
+                    &u,
+                    u.text_start,
+                    u.text_len,
+                    if single { u.width + gap } else { u.width },
+                    single.then_some(gap),
+                );
+                if !single {
+                    push_raw_seg(
+                        &mut bufs.segs_u32,
+                        &mut bufs.segs_f64,
+                        u.text_start + u.text_len,
+                        0,
+                        CJK_SEG_FLAG_IS_SPACE | CJK_SEG_FLAG_AUTOSPACE,
+                        gap,
+                        0.,
+                        0.,
+                        0.,
+                        0.,
+                    );
+                }
+                ms.last_seg_idx = None;
+            } else if u.flag(UFLAG_HAS_PLACE) && u.graphemes == 2 {
                 let cell = u.width / 2.0;
                 let (f0, t0, i0, sc0, sh0) = make_text_seg_flags_and_vals(spans, &u, None, 0, false);
                 push_raw_seg(&mut bufs.segs_u32, &mut bufs.segs_f64, u.text_start, 1, f0, cell, t0, i0, sc0, sh0);

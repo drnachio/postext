@@ -53,6 +53,11 @@ impl Builder {
         // Keep only the reading for this cell on each paired span. Copying
         // a whole word of N readings to N spans would be quadratic.
         attrs.remove("rt");
+        // No additional storage per span. Only a source jump inside a
+        // paired base needs to distinguish markup from a new word.
+        for j in self.jumps.iter_mut().rev().take_while(|j| j.display as usize > start.unit) {
+            j.reading = true;
+        }
         let styles = self.spans.split_off(start.span);
         let mut style = 0;
         let mut at = start.unit;

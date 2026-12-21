@@ -559,6 +559,7 @@ impl Ink {
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
             fields: None,
+            readings: None,
             listing: None,
             plain_fallback: false,
             resumed_wrap: false,

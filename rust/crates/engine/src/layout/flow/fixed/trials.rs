@@ -540,7 +540,7 @@ pub(super) fn tail(
         }
         line.resumed_wrap = resumed_wrap;
         line.plain = line.plain.start + start..line.plain.end + start;
-        line.map_tab_offsets(|n| n + start);
+        line.map_inline_offsets(|n| n + start);
         if drop_spans != 0 && line.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
             for run in Arc::make_mut(&mut line.runs) {
                 if let Some(span) = &mut run.span {

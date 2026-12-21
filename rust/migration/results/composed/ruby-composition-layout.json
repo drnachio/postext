@@ -1,0 +1,35 @@
+{
+  "cases": 115,
+  "lines": 301,
+  "hosts": {
+    "annotated": 166,
+    "warnings": 5
+  },
+  "native": {
+    "matched": 115,
+    "differences": 0,
+    "misses": {},
+    "missingGlyphs": 0
+  },
+  "differences": [],
+  "readings": {
+    "counts": {
+      "expected": 157,
+      "placed": 157,
+      "runs": 165,
+      "glyphs": 510,
+      "missing": 0,
+      "ink": 157,
+      "equal": 157
+    },
+    "differences": [],
+    "hostChanges": [
+      [
+        "vertical-zhi",
+        "/1/upright",
+        true,
+        "<omitted>"
+      ]
+    ]
+  }
+}

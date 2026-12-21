@@ -158,6 +158,7 @@ impl Line {
     pub(crate) fn spacer(style: &crate::ParagraphStyle, width: f64, height: f64, baseline: f64) -> Self {
         Self {
             fields: None,
+            readings: None,
             listing: None,
             task: None,
             base_color: style.text.color,
@@ -195,6 +196,7 @@ impl Line {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     pub(crate) fields: Option<Arc<super::leader::Fields>>,
+    pub(crate) readings: Option<Arc<Vec<super::Reading>>>,
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
     /// A task label drawn as geometry. Its text is still available for copying.
@@ -291,7 +293,8 @@ impl Line {
                     self.glyphs[r.glyphs.clone()].iter().filter(|g| g.id == 0).count()
                 }
             })
-            .sum()
+            .sum::<usize>()
+            + self.readings().iter().flat_map(|r| r.runs.iter()).map(|r| r.line.missing_glyphs()).sum::<usize>()
     }
 }
 

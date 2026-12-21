@@ -162,6 +162,8 @@ pub(super) struct Jump {
     // At a line boundary this punctuation owns a preceding backslash.
     // The per-character source map still points at the printed character.
     pub escaped: bool,
+    // Both sides of this markup gap belong to one paired ruby.
+    pub reading: bool,
 }
 
 /// Text and its relationship to the original source.
@@ -178,6 +180,9 @@ pub struct Text {
 }
 
 impl Text {
+    pub(crate) fn reading_across(&self, at: usize) -> bool {
+        self.jumps.binary_search_by_key(&(at as u32), |j| j.display).is_ok_and(|i| self.jumps[i].reading)
+    }
     /// UTF-16 length in the display text.
     pub fn units(&self) -> usize {
         self.units

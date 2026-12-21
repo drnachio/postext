@@ -92,6 +92,9 @@ pub const UFLAG_HAS_SHIFT: u16 = 1 << 12;
 pub const UFLAG_URL: u16 = 1 << 13;
 /// An inline box owns its full advance, even on a justified line.
 pub(super) const UFLAG_ATOMIC: u16 = 1 << 14;
+/// A base with separately shaped reading ink. The two spare placement
+/// slots hold the additional advance required at the line edges.
+pub(super) const UFLAG_RUBY: u16 = 1 << 15;
 
 pub const ORIENT_NONE: u8 = 0;
 pub const ORIENT_TCY: u8 = 1;
@@ -304,6 +307,25 @@ pub(super) fn build_with_objects(
         }
         let slot = usize::from(span.font_slot);
         let vert_em = dash_metrics.get(slot).map_or(16.0, |d| d.em);
+
+        if !prepared.readings.is_empty()
+            && let Ok(i) = prepared.readings.binary_search_by_key(&span.start, |b| b.start)
+        {
+            let mut flags = 0;
+            if zwsp {
+                flags |= UFLAG_ZWSP_BEFORE;
+            }
+            if wj {
+                flags |= UFLAG_GLUE_BEFORE;
+            }
+            let Some(unit) = prepared.readings[i].unit(span, si, enclosed_as_cjk, flags) else {
+                return false;
+            };
+            units.push(unit);
+            zwsp = false;
+            wj = false;
+            continue;
+        }
 
         // Match buildUnits.ts. A sample or label is one ideographic
         // unit even if the current font maps its replacement character.
@@ -615,9 +637,74 @@ pub(super) fn build_with_objects(
             true
         };
 
+        let mut skip = 0;
         for local_i in 0..s_len {
+            if local_i < skip {
+                continue;
+            }
             let abs_i = s_start + local_i;
             let c = text[abs_i];
+            // Native grapheme shaping can describe a supplementary
+            // ideograph or a base with a variation selector. Keep all
+            // its UTF-16 units together at one cell and one break class.
+            if !prepared.words.is_empty()
+                && let Ok(i) = prepared.words.binary_search_by_key(&(abs_i as u32), |w| w.start)
+            {
+                let w = prepared.words[i];
+                let end = local_i + w.len as usize;
+                if w.len < 2 || end > s_len || !w.width.is_finite() || w.width < 0. || w.graphemes != 1 {
+                    return false;
+                }
+                let Some(Ok(scalar)) = char::decode_utf16(text[abs_i..s_start + end].iter().copied()).next() else {
+                    return false;
+                };
+                if !flush_space(units, reg, word_cache, &mut space_start, &mut space_len, &mut pair_open)
+                    || !flush_run(
+                        units,
+                        reg,
+                        word_cache,
+                        &mut run_start,
+                        &mut run_len,
+                        &mut zwsp,
+                        &mut wj,
+                        &mut pair_open,
+                    )
+                {
+                    return false;
+                }
+                let cls = cjk_class_of(scalar as u32, enclosed_as_cjk);
+                let mut flags = UFLAG_FIRST_CJK | UFLAG_LAST_CJK;
+                if zwsp {
+                    flags |= UFLAG_ZWSP_BEFORE;
+                    zwsp = false;
+                }
+                if wj {
+                    flags |= UFLAG_GLUE_BEFORE;
+                    wj = false;
+                }
+                units.push(CjkUnit {
+                    kind: UnitKind::Text,
+                    text_start: w.start,
+                    text_len: w.len,
+                    width: w.width,
+                    full_width: 0.,
+                    graphemes: 1,
+                    first: cls,
+                    last: cls,
+                    font_slot: span.font_slot,
+                    orient: ORIENT_NONE,
+                    span_idx: si as u32,
+                    style_key: span.style_key,
+                    flags,
+                    place: [0.; 2],
+                    scale: 0.,
+                    shift: 0.,
+                    punct: PunctBox::default(),
+                });
+                pair_open = -1;
+                skip = end;
+                continue;
+            }
             // Hot path: CJK Unified Ideographs & Extension A.
             if (0x4E00..=0x9FFF).contains(&c) || (0x3400..=0x4DBF).contains(&c) {
                 if space_len > 0
@@ -892,7 +979,7 @@ pub(super) fn build_with_objects(
 
 #[inline]
 fn is_plain_text_unit(u: &CjkUnit) -> bool {
-    u.kind == UnitKind::Text && u.orient == ORIENT_NONE && !u.flag(UFLAG_HAS_PLACE)
+    u.kind == UnitKind::Text && u.orient == ORIENT_NONE && !u.flag(UFLAG_HAS_PLACE | UFLAG_RUBY)
 }
 
 /// Exact match to `combineMarkPairs` in `prepareUnits.ts`.
@@ -988,7 +1075,7 @@ fn combine_mark_pairs(
 
 #[inline]
 fn is_shared_mark_unit(u: &CjkUnit, text: &[u16]) -> bool {
-    if u.kind != UnitKind::Text || u.flag(UFLAG_RUN) {
+    if u.kind != UnitKind::Text || u.flag(UFLAG_RUN | UFLAG_RUBY) {
         return false;
     }
     let s = u.slice(text);
@@ -1287,6 +1374,7 @@ pub fn prepare_units(
             || u.text_len != 1
             || !u.flag(UFLAG_FIRST_CJK)
             || u.orient != ORIENT_NONE
+            || u.flag(UFLAG_RUBY)
         {
             continue;
         }

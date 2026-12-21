@@ -13,6 +13,8 @@ mod notes;
 mod objects;
 #[path = "support/opening.rs"]
 mod opening;
+#[path = "support/readings.rs"]
+mod readings;
 mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -458,6 +460,9 @@ fn projection_case(engine: &Engine, req: &Value, rounds: usize, jumps: bool, nam
             json!({"key":key,"layout":view(&doc),"times":time.samples,"bytes":time.bytes,"allocations":time.requests});
         if named_faces {
             row["coverage"] = named::coverage(&doc);
+            if std::env::args().any(|a| a == "--readings") {
+                row["readings"] = readings::observe(&doc);
+            }
         }
         return Ok(row);
     }
@@ -556,7 +561,11 @@ fn main() -> Result<()> {
         }
         let v = match result {
             Ok(doc) if named_faces => {
-                println!("{}", json!({"key":req["key"],"layout":view(&doc),"coverage":named::coverage(&doc)}));
+                let mut row = json!({"key":req["key"],"layout":view(&doc),"coverage":named::coverage(&doc)});
+                if std::env::args().any(|a| a == "--readings") {
+                    row["readings"] = readings::observe(&doc);
+                }
+                println!("{row}");
                 continue;
             }
             Ok(doc) => view(&doc),

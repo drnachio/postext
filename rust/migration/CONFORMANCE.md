@@ -5810,3 +5810,61 @@ over all 115 records. Every other byte is pinned. The original
 hash in [ruby.sha256](baseline/composed/ruby.sha256) is unchanged.
 This gate covers the transport of the author's instruction. Each
 writer needs its own rendering test.
+
+## Reading geometry and glyph coverage (#2528)
+
+A Rust caller can now iterate `line.readings()` without a parser, a
+JSON copy or a display backend. `Reading.base` is in paragraph UTF-16
+units, `Reading.source` in the owning block. The reading's own local
+glyphs are in `ReadingRun.line`, placed from the aligned base-line
+origin by `ReadingRun.origin`. The base keeps its own logical text,
+selection ranges and source map. `Reading.ink_bounds()` returns the
+physical ink in local axes. `PlacedLine::reading_bounds` adds line
+placement. Apply the enclosing fragment transform for page coordinates.
+The VDT reports both the measured base advance and the one exported
+by the 1.x interchange at a line edge.
+
+Use the [original procedure](BENCHMARKS.md#ruby-and-explicit-orientation-before-2528)
+for probes built from b2e5ac7c9. With the current Rust example add
+`--corrected-readings` for traces generated at or after e7b6e8f28.
+Omit that flag for original traces. The [reading check](composed/reading_ink.py)
+is independent of the frame projection. It uses the original base
+and display strings, the UTF-16 positions within each line, group
+membership, available word identifiers, allocation, insets, spacing,
+reading widths, side, fonts, colour and displacements of each run.
+It also requires actual ink, non-empty glyph output and no missing
+glyphs. Whole-page image similarity is outside this check.
+
+| Verified registration profile | Before | With readings |
+|---|---:|---:|
+| Complete projections, 115 controls | 80 | 115 |
+| Projections with matching breaks | 89 | 115 |
+| Differences in measured frame and line fields | 102 | 0 |
+| Attached readings | 0 | 157 |
+| Shaped reading fragments | 0 | 165 |
+| Reading glyphs | 0 | 510 |
+
+The [report](results/composed/ruby-composition-layout.json) retains
+the discrepancy in the old display list from #2529. The corrected two
+hosts also agree, including the upright tone. None of the 510 glyphs
+is missing. In the full 61-chapter replay, binding all requests to the
+same verified font bytes restores the fourth line, discretionary mark
+and original ranges in frame t1 of `idml-reference-1`. The total moves
+from 57 to 58 full projections and from 50 to 45 differences. With
+the default and name-based profiles the legacy host reports unmeasured
+Minion Pro in this frame and produces three lines. Rust uses registered
+fallback glyphs. Both profiles now have a length mismatch in all five
+line comparisons there, including baselines. Their totals move from
+2,748 to 2,749 and 369 to 370 respectively. No previously matching
+document was lost. All three profiles retain the original imported
+spelling. Font substitution remains a separate problem under #2482.
+
+Tests also cover a paired word with a bold second base next to another
+reading, horizontal and both vertical directions, a group wider than
+its measure, full-sized kana, literal tabs, a forced break, supplementary
+characters, missing glyphs, mixed RTL runs, inline equations, linked
+bases, new font registration, reusing a worker and clearing the cache.
+The shared plan checks the growth of every prefix and suffix against
+a fresh fit for all tested alignments. These results cover VDT ink.
+Pixel placement, editing, export, emphasis dots and other annotations
+need independent checks.

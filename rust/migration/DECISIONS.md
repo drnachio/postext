@@ -3537,3 +3537,17 @@ reading ink can have the correct line breaks. The one imported
 Latin example remains verbatim, alongside clean Japanese, Chinese
 and mixed prose. A family registration is verified byte for byte
 before comparing results. No font discovery is needed by the engine.
+
+### Reading cache and ownership
+
+The composer retains shaped, local labels for a single resolved
+annotation style. The budget counts at least eight bytes per entry,
+up to 1,024 bytes of label text in total, and rejects individual keys
+longer than 128 bytes. These limits apply to input keys, not total
+resident memory. The style, size variant, orientation and exact text
+participate in lookup. Asking for mutable access to the typesetter
+or dictionaries discards the cache, as does `clear_cache`. Never
+cache a base position, source span, neighbour allowance or break in
+the label. Prior snapshots retain their own glyphs. Two labels can
+share one shaped line even when their base intervals and positions
+differ.
