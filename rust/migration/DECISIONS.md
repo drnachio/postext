@@ -3259,3 +3259,30 @@ independently of whether a next slot exists. Include trailing
 container delimiters in the enclosing frame span of the final piece.
 Keep the paragraph, word and glyph ranges unchanged. Never add a
 delimiter to a piece with unread content in a later frame.
+
+## 136 · Reserve the real space under a balanced group
+
+**Accepted for #2516 and #2517.** A frame's last logical line
+can sit far above the bottom of its tallest column. The difference
+is white space inside the group. Subtracting it again as padding
+can produce a blank sheet followed by genuine overset. The
+four-column 29-line control has 92.4 px of excess after shrinking
+to 90% on the second sheet. It fits at 100% in two frames.
+
+Use the physical group depth to locate the bottom of the content
+when the last unit belongs to the group. Keep padding, marker
+space, icon growth and the actual last item of an ordinary stack.
+Continue to fill the columns up to legal cuts and balance the
+prefix again after cutting. Reserve only the tallest occupied
+column in the native composer. This retains the bounded prefix in
+#2498. Basing a cut on an arbitrarily distant column's white space
+would reintroduce a dependency on the entire unread story.
+
+Correct the 1.x split probe at its source. Preserve the old and
+new results independently. Require a demonstration that the
+previous reserve was spurious, check the exact changed stories,
+ordered text, page geometry and diagnostics, and compare the two
+1.x hosts before checking Rust. Retain the original SHA-256 files
+and replay path. Report changes to previously matched manuscripts,
+including the article in the IDML import. A change to a column
+break is visible to an editor even when no words were lost.

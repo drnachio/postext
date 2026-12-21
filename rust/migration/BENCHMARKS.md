@@ -7980,3 +7980,31 @@ document. p50/p95/p99 in ms, followed by median requests and bytes.
 | chain-head | .3767/1.6200/2.4983 | .3748/1.1138/1.8692 | .0373/.0394/.0534 | 571 | 124175 |
 | repeat-last | .4841/1.5414/2.2539 | .4280/.9487/1.9131 | .0654/.1848/.2259 | 935 | 182499 |
 | template-empty-next | 1.0386/3.5277/3.9898 | .8697/2.9220/3.7530 | .1264/.3440/1.0082 | 807 | 169200 |
+
+## Space below a short column before #2517
+
+[Controls](composed/snakes.mjs) from #2516 include two to four
+columns, 1–21 numbered lines, paragraph mixtures, a 59-line article,
+a three-page route by attribute, a change of width, padding, markers
+and minimums. A chain on a single page keeps its one-column measure.
+Both 1.x backends give identical bytes for 111 documents, 186 pages,
+189 frames and 2,397 lines. Rust matches 71 documents, 107/189 line
+break comparisons and all continuation links. There are 462 individual
+differences. The 59-line control reproduces the IDML magazine's
+48 + 11 versus 57 + 2. In `4-repeat` all 29 lines are on the second
+sheet and the first one is empty in 1.x. Rust places 18 then 11.
+
+Run the paired recipe with `--snakes`. Apple M4 with Node 24, five
+warmups and 101 samples. These are **contention measurements**
+with other encoders running (load averages around 78–97). Keep the
+observations to reproduce the failures. Use a separate quiet pair
+for latency conclusions. Times p50/p95/p99 in ms, followed by median
+native allocations and requested bytes. The 1.x hosts include
+document construction and Rust composes an open document.
+
+| Story | [1.x WASM](baseline/composed/snakes-wasm.ndjson) | [1.x addon](baseline/composed/snakes-native.ndjson) | [Rust](baseline/composed/snakes-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| 2-middle | 37.1417/104.5009/108.2721 | 43.8164/90.2917/110.0525 | .7245/10.6499/20.0772 | 3308 | 527031 |
+| 3-article | 16.0458/72.8051/89.8699 | 24.2339/76.8339/89.1130 | .4822/6.4539/8.9632 | 2451 | 422124 |
+| 3-spacing | 10.3003/62.2450/72.6789 | 13.3582/52.5412/84.5711 | .1161/6.3717/17.7666 | 1545 | 267508 |
+| 4-series-19 | 3.8442/66.0388/74.1030 | 7.8642/53.7519/71.5891 | .0769/.3420/12.8080 | 1109 | 204139 |

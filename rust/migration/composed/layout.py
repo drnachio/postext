@@ -47,6 +47,7 @@ TIMED = {
     "splitwrap": ("end-plain", "end-hard", "repeat-three", "template-marks"),
     "journal": ("en-title", "es-quoted", "de-tail", "es-combined"),
     "storyend": ("single-one", "chain-head", "repeat-last", "template-empty-next"),
+    "snakes": ("3-article", "2-middle", "4-series-19", "3-spacing"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -299,6 +300,7 @@ def main():
     group.add_argument("--splitwrap", action="store_true", help="split paragraphs at a receiver exclusion")
     group.add_argument("--journal", action="store_true", help="titles and local paragraph measures in three languages")
     group.add_argument("--storyend", action="store_true", help="source cuts before empty receivers")
+    group.add_argument("--snakes", action="store_true", help="intermediate pages in a threaded multi-column article")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
