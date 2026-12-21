@@ -7,29 +7,41 @@ use std::sync::Arc;
 impl Composer {
     pub(in crate::paragraph) fn leaders(&mut self, rows: &mut [Arc<Line>], style: &ParagraphStyle) -> Result<()> {
         for row in rows {
-            if !row.tabs().iter().any(|t| t.leader.is_some()) {
+            if row.tabs().is_empty() {
                 continue;
             }
             let row = Arc::make_mut(row);
             let Some(stops) = row.tab_stops.as_mut() else { continue };
             let stops = Arc::make_mut(stops);
-            let mut glyphs = Vec::with_capacity(row.glyphs.len());
-            let mut runs = Vec::with_capacity(row.runs.len());
+            // A plain field or a rule can use the original shaped line.
+            // Only a text leader needs to insert additional glyphs.
+            let mut decorated = stops
+                .iter()
+                .any(|t| matches!(t.leader.as_ref().map(|l| &l.kind), Some(TabLeaderKind::Text(_))))
+                .then(|| (Vec::with_capacity(row.glyphs.len()), Vec::with_capacity(row.runs.len())));
             for r in row.runs.iter() {
-                let mut run = r.clone();
-                let base = glyphs.len();
-                glyphs.extend_from_slice(&row.glyphs[r.glyphs.clone()]);
-                run.glyphs = base..glyphs.len();
-                runs.push(run);
+                if let Some((glyphs, runs)) = &mut decorated {
+                    let mut run = r.clone();
+                    let base = glyphs.len();
+                    glyphs.extend_from_slice(&row.glyphs[r.glyphs.clone()]);
+                    run.glyphs = base..glyphs.len();
+                    runs.push(run);
+                }
                 if &row.text[r.text.clone()] != "\t" {
                     continue;
                 }
-                let Some(&tab) = glyphs.get(base) else { continue };
+                let Some(&tab) = row.glyphs[r.glyphs.clone()].first() else { continue };
                 let offset = row.plain.start + tab.cluster as usize;
                 let i = stops.partition_point(|v| v.offset < offset);
                 let Some(first) = stops.get(i).filter(|s| s.offset == offset) else { continue };
                 let start = first.start;
+                let left = |pen: f64, width: f64| {
+                    let inset = pen - start;
+                    r.start + if r.rtl() { r.advance - inset - width } else { inset }
+                };
                 for stop in stops[i..].iter_mut().take_while(|v| v.offset == offset) {
+                    stop.x = left(stop.start, stop.end - stop.start);
+                    stop.source = tab.source_start..tab.source_end;
                     let Some(leader) = &mut stop.leader else { continue };
                     let fitted = match &leader.kind {
                         TabLeaderKind::Rule => None,
@@ -44,10 +56,9 @@ impl Composer {
                             Some(value)
                         }
                     };
-                    let inset = leader.start - start;
-                    let x = r.start + if r.rtl() { r.advance - inset - leader.width } else { inset };
+                    let x = left(leader.start, leader.width);
                     leader.x = x;
-                    let Some(value) = fitted else { continue };
+                    let (Some(value), Some((glyphs, runs))) = (fitted, &mut decorated) else { continue };
                     let delta = Point::new(x, row.baseline - value.baseline);
                     let base = glyphs.len();
                     let (cluster, source) = (tab.cluster, tab.source_start);
@@ -75,8 +86,10 @@ impl Composer {
                     }
                 }
             }
-            row.glyphs = glyphs.into();
-            row.runs = runs.into();
+            if let Some((glyphs, runs)) = decorated {
+                row.glyphs = glyphs.into();
+                row.runs = runs.into();
+            }
         }
         Ok(())
     }

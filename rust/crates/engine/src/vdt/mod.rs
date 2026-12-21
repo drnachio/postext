@@ -286,6 +286,26 @@ impl VisualDocument {
         out
     }
 
+    /// Exact Markdown span of the indexed field in [crate::Line::tabs].
+    /// Returns no span for generated text, local fields without a verbatim
+    /// source mapping, or an out-of-range index.
+    pub fn tab_source(&self, fragment: &Fragment, line: &PlacedLine, index: usize) -> Option<SourceRange> {
+        let local = line.line.tabs().get(index)?.source();
+        if local.is_empty() || fragment.generated.is_some() {
+            return None;
+        }
+        match line.role {
+            LineRole::Body => self.source_units(fragment.block, local),
+            role @ (LineRole::Caption | LineRole::ResourceNote) => {
+                let (id, word) = self.figure_line(fragment, role)?;
+                if !word.verbatim || local.end > word.source.len() {
+                    return None;
+                }
+                self.source_units(id, word.source.start + local.start..word.source.start + local.end)
+            }
+            _ => None,
+        }
+    }
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
         if fragment.contents_entry().is_some() && line.role == LineRole::Generated {

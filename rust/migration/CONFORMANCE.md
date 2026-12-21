@@ -5547,3 +5547,31 @@ The timing comparator initially treated request counts as output.
 It now reports cold and retained costs independently of content.
 Four deliberate mutations still fail. The captured reference records
 and content digests remain unchanged.
+
+## Reading aligned fields through a session (#2518, #2450)
+
+After [ADR 140](DECISIONS.md#140--preserve-aligned-fields-as-line-details-in-sessions),
+the [original test](BENCHMARKS.md#retained-field-evidence-before-the-session-projection-2518)
+passes 135/135 on both release modules, from 7/135. Fields must
+resolve to the directive or literal run at both UTF-8 and UTF-16
+boundaries inside the placed line. The protocol checks the advance,
+alignment, fitted repetitions or rule, warning ranges and ownership
+of the leader. Rust compares plain and ruled RTL boxes with actual
+selections. Repeated literal stops have distinct bounds and the same
+source. A forced break changes the origin of the next row.
+
+The [session suite](session-diff.mjs) covers 1,445 sessions, 13,341
+replies and 3,615,772 binary bytes on the native addon, standalone
+WASM, Python, Chromium and a module worker. The four replays agree
+with the native transcript. The 327 older full-page digests also
+agree, across 1,429 pages and 11,562 lines. A C11 build opened the
+two-page Lantern project with an empty executable search path.
+The workspace passed 830 tests, the engine passed 682 with all
+features and the SDK passed 58 documentation examples. The native
+protocol passed 24 cases, Python passed 50 and TypeScript passed
+42 focused tests plus type and lint checks.
+
+Use [one line's stops](../crates/session/README.md#reading-aligned-fields)
+when a toolbar needs only that information. This verifies the
+retained projection. #2523 checks the physical drawing and the
+reading editions independently.

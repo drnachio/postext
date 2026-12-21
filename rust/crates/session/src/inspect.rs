@@ -2,6 +2,7 @@
 mod composed;
 mod objects;
 pub(crate) mod opening;
+mod tabs;
 use super::commands::{flag, index, text};
 use objects::{image, object};
 use postext_engine::{
@@ -121,6 +122,9 @@ fn projected_line(
         value["cell"] = json!([row, column]);
     }
     if glyphs {
+        if !l.tabs().is_empty() {
+            value["tabs"] = tabs::project(l, owner.map(|f| (view, f, placed)), scale);
+        }
         value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
             "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
             "size":run.size*scale,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
@@ -320,6 +324,12 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
         "opening"=>Ok(opening::placed(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?)),
         "equation"=>objects::semantic(view,v),
+        "tabs"=>{
+            let id=line_id(v)?;
+            let f=view.fragment(id.location).ok_or(Error::InvalidPosition)?;
+            let row=f.lines.get(id.line).ok_or(Error::InvalidPosition)?;
+            Ok(tabs::project(&row.line,Some((view,f,row)),1.))
+        }
         "line"=>{
             let id=line_id(v)?;
             Ok(line(view,view.fragment(id.location),view.line(id).ok_or(Error::InvalidPosition)?,glyphs))

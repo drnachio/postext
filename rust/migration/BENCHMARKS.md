@@ -8350,3 +8350,28 @@ and 1.6816/1.9140/2.1122 ms. The compact line in the middle took
 Use the baseline file path as the last argument for the new modules.
 The script checks every old response digest after removing only the
 new `tabs` arrays and compares the new values across hosts.
+
+## One retained field query (#2518, #2450)
+
+[Release replay](results/composed/field-timing.ndjson) of the
+[original work](#retained-field-evidence-before-the-session-projection-2518)
+on the same M4 at load 10.36. The middle item of forty has two stops.
+Numbers are p50/p95/p99 in ms, including host conversion.
+
+| Query | Encoded bytes | WASM | Node addon |
+|---|---:|---|---|
+| Page | 28,042 | .6081/.6865/.7149 | .4327/.4687/.5261 |
+| With glyphs | 142,443 | 2.9702/3.2319/3.3407 | 2.0491/2.2766/2.4239 |
+| Compact line | 348 | .0067/.0085/.0143 | .0052/.0054/.0055 |
+| Preview | 328 | .0191/.0222/.0253 | .0117/.0134/.0308 |
+| Just the two stops | 352 | .0085/.0099/.0106 | .0065/.0067/.0083 |
+
+Compact page and line byte counts are unchanged. The field array
+adds 14,422 bytes to the full glyph page. The opt-in detailed page
+and the preview both cost more. The [paired Rust compositions](results/composed/field-projection/aligned/)
+retain all 135 prior projections under the field comparator. The
+40-item test keeps 4,578 requests and adds 3,840 cumulative bytes
+for placement data, with p50/p95/p99 rising from .3351/.3399/.3439
+to .3400/.3895/.4733 ms at load 9.69. Avoid turning this sample into
+a slowdown ratio across machines. The WASM session module grew by
+5,892 bytes, the Node addon by 160 and the arm64 dylib by 16,688.

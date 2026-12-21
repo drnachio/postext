@@ -200,6 +200,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `tabs` | With `tabStops`, supply `page`, `fragment`, `line` and optional `revision` to read [one line’s aligned fields](#reading-aligned-fields) |
 | `opening` | With `paragraphOpenings`, supply `page`, `fragment` and optional `revision` to read [an initial or a notice](#reading-or-editing-a-paragraph-initial) |
 | `frameTextAt` | With `frameText`, supply `page`, frame `name`, `x`, `y` and optional `revision` to read the fitted lettering under a point |
 | `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
@@ -557,6 +558,42 @@ network or system font search is performed. A failed selection leaves
 staged files available for a retry. Close the handle to discard all
 staged data. Maximum declared expansion per archive is 512 MiB with
 256 MiB per file. Use a smaller input budget in constrained hosts.
+
+### Reading aligned fields
+
+Use the zero-based address of a placed text line. For example, a
+toolbar can offer to change the first tab without loading the complete
+page. Pass the revision of the displayed line so an obsolete choice
+cannot refer to a different paragraph.
+
+```js
+function firstField(session, page, fragment, line, revision) {
+  if (!session.capabilities().tabStops) return;
+  const [field] = session.tabs(page, fragment, line, revision);
+  if (!field?.source) return;
+  const { chapter, start, end } = field.source;
+  return { chapter, start: start.utf16, end: end.utf16, unit: 'utf16', revision };
+}
+```
+
+An empty array means no aligned fields. A stale revision and an absent
+line return `stale-revision` and `invalid-position` respectively.
+Detailed lines requested with `glyphs: true` include the same `tabs`
+array when nonempty. Compact lines omit it. In a paragraph preview,
+the predicted lines can include `tabs` with `source: null`. Re-read
+the placement after the edit.
+
+- `at` includes indentation. `align` is `start`, `end`, `center` or
+  `decimal`. The gap runs from `start` to `end` in logical order.
+- `x` is the gap’s physical left edge relative to the line origin.
+  The width is `end - start`. Add the origin and apply the fragment
+  transform to reach the page. All distances are document pixels.
+- `leader` is null, a `rule` with empty text, or `text` with the fitted
+  repetitions. Both forms carry `kind`, `text`, `start`, `x` and
+  `width`. Decorative ink has no extra reading-order characters.
+- `offset` counts UTF-16 units from the start of the displayed
+  paragraph. `source` addresses the authored span in both encodings.
+  Several stops can share a span. Treat null as unavailable.
 
 ### Reading or editing a paragraph initial
 

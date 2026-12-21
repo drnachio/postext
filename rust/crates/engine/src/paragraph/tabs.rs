@@ -48,8 +48,23 @@ pub struct TabPlacement {
     pub start: f64,
     /// Logical start of the following field, excluding indent.
     pub end: f64,
+    /// Physical left edge within the shaped line after bidi reordering.
+    pub x: f64,
+    source: std::ops::Range<u32>,
     /// Final leader geometry, if there was room for one.
     pub leader: Option<TabLeader>,
+}
+
+impl TabPlacement {
+    fn new(offset: usize, at: f64, align: TabAlign, start: f64, end: f64, leader: Option<TabLeader>) -> Self {
+        Self { offset, at, align, start, end, leader, x: start, source: 0..0 }
+    }
+
+    /// UTF-16 interval in the owning block or local text field. Consecutive
+    /// literal tabs may share a single source interval and display offset.
+    pub fn source(&self) -> std::ops::Range<usize> {
+        self.source.start as usize..self.source.end as usize
+    }
 }
 
 impl Line {
@@ -158,14 +173,9 @@ pub(super) fn set(
                             active.used = place.at;
                             place
                         }
-                        Outcome::Overrun(_) if !word => TabPlacement {
-                            offset: field.offset,
-                            at: indent + x,
-                            align: TabAlign::Start,
-                            start: x,
-                            end: x,
-                            leader: None,
-                        },
+                        Outcome::Overrun(_) if !word => {
+                            TabPlacement::new(field.offset, indent + x, TabAlign::Start, x, x, None)
+                        }
                         Outcome::Overrun(align) => {
                             placements.truncate(before);
                             if align != TabAlign::Start {

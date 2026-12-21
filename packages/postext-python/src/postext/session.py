@@ -303,6 +303,13 @@ class Session:
         """Read one placed line and optionally its runs and glyph positions."""
         return self.request("line", page=page, fragment=fragment, line=line, glyphs=glyphs)
 
+    def tabs(self, page: int, fragment: int, line: int, *, revision: Optional[int] = None) -> list[Record]:
+        """Get the aligned fields of one line in reading order. Requires the tabStops capability."""
+        return self.request(
+            "tabs", page=page, fragment=fragment, line=line,
+            revision=self.revision if revision is None else revision,
+        )
+
     def equation(
         self, page: int, fragment: int, line: int, run: int, *, revision: Optional[int] = None
     ) -> Record:

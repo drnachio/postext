@@ -369,10 +369,13 @@ take several stops. A line break can push the tab to the next line.
 `Line::tabs()` borrows the final placements. `at` includes indentation.
 `start` and `end` exclude it and follow the logical reading direction.
 The displayed offset is measured in UTF-16 units from the beginning
-of the paragraph. Use the line's glyphs and `Snapshot::line_source` to
-reach the original Markdown, which can include a longer directive.
-The optional leader has a physical `x` measured from the line origin.
-Apply the enclosing fragment transform to obtain a page coordinate.
+of the paragraph. `field.source()` gives the block-local UTF-16 interval.
+In a placed paragraph, `Snapshot::tab_source(fragment, line, index)`
+resolves the whole directive or literal run to Markdown in both UTF-8
+and UTF-16. It returns `None` for a missing placement or when there
+is no exact mapping. Field and leader `x` are physical distances from
+the line origin. Use `line.tab_bounds(index)` for the gap and apply the
+enclosing fragment transform to obtain its rectangle on the page.
 
 ```rust
 use postext_engine::{Composer, FontLibrary, Styles, TabAlign, TabLeaderKind};
@@ -391,6 +394,7 @@ fn price(font: &[u8]) -> postext_engine::Result<()> {
     let mut composer = Composer::new(fonts);
     let p = composer.plain("Café\t12,50", &styles.body, 800.)?;
     for field in p.lines.iter().flat_map(|line| line.tabs()) {
+        assert_eq!(field.source(), 4..5);
         assert_eq!(field.at, 600.);
         assert_eq!(field.align, TabAlign::Decimal);
         if let Some(leader) = &field.leader {

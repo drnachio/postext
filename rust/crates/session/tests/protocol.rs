@@ -935,3 +935,46 @@ fn open_selects_fallback_without_losing_font_registrations() {
         }
     }
 }
+
+#[test]
+fn field_details_are_opt_in_and_follow_the_committed_revision() {
+    let mut h = Host::default();
+    let source = "Café :tab{at=12em leader=.} 5\n\nPlain.";
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["tabStops"], true);
+    let config = json!({"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":16,"unit":"px"}},
+        "header":{"elements":[]},"footer":{"elements":[]}});
+    json(&mut h, json!({"op":"open","config":config}), source.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+    let mut req = json!({"op":"tabs","page":0,"fragment":0,"line":0,"revision":0});
+    let original = json(&mut h, req.clone(), &[]);
+    assert_eq!(original.as_array().unwrap().len(), 1);
+    assert_eq!(original[0]["leader"]["kind"], "text");
+    assert_eq!(original[0]["source"]["start"], json!({"utf8":6,"utf16":5}));
+    let mut line = req.clone();
+    line["op"] = json!("line");
+    assert!(json(&mut h, line.clone(), &[]).get("tabs").is_none());
+    line["glyphs"] = true.into();
+    assert_eq!(json(&mut h, line, &[])["tabs"], original);
+    req["line"] = 1.into();
+    err(call(&mut h, req.clone(), &[]), "invalid-position");
+    req["line"] = 0.into();
+    req["fragment"] = 1.into();
+    assert_eq!(json(&mut h, req.clone(), &[]), json!([]));
+    req["fragment"] = 0.into();
+    let start = source.find("12em").unwrap();
+    let mut edit = json!({"op":"preview","chapter":0,"start":start,"end":start+4,"unit":"utf8","revision":0});
+    let preview = json(&mut h, edit.clone(), b"160px");
+    let tab = &preview["lines"][0]["tabs"][0];
+    assert_eq!(tab["at"], 160.);
+    assert_eq!(tab.get("source"), Some(&Value::Null));
+    assert_eq!(json(&mut h, req.clone(), &[]), original);
+    edit["op"] = json!("edit");
+    json(&mut h, edit, b"160px");
+    err(call(&mut h, req.clone(), &[]), "stale-revision");
+    req["revision"] = 1.into();
+    let after = json(&mut h, req, &[]);
+    assert_eq!(after[0]["at"], tab["at"]);
+    assert_eq!(after[0]["leader"], tab["leader"]);
+    assert_eq!(after[0]["source"]["end"]["utf8"], source.find('}').unwrap() + 2);
+}

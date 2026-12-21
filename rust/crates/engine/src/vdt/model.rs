@@ -161,6 +161,14 @@ impl PlacedLine {
             Point::new(p.x + self.line.alignment, p.y)
         }
     }
+    /// Advance box for one aligned field gap in the upright fragment.
+    /// Apply [Fragment::transform] to obtain a rectangle on the page.
+    /// The index refers to [Line::tabs], including repeated literal stops.
+    pub fn tab_bounds(&self, index: usize) -> Option<Rect> {
+        let tab = self.line.tabs().get(index)?;
+        let origin = self.origin();
+        Some(Rect::new(origin.x + tab.x, origin.y, tab.end - tab.start, self.line.height))
+    }
     /// Bounds of the inline advance after alignment and justification.
     pub fn advance_bounds(&self) -> Rect {
         self.line.bounds().translate(self.origin())

@@ -1,6 +1,6 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
-  SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
+  SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
@@ -184,6 +184,10 @@ export class NativeSession {
   }
   line(page: number, fragment: number, line: number, glyphs = false) {
     return this.request<Line>('line', { page, fragment, line, glyphs });
+  }
+  /** Read aligned fields in logical order. Check capabilities().tabStops. */
+  tabs(page: number, fragment: number, line: number, revision = this.revision) {
+    return this.request<TabPlacement[]>('tabs', { page, fragment, line, revision });
   }
   /** Read the MathML for one retained equation. Pass the page revision to reject a stale address. */
   equation(page: number, fragment: number, line: number, run: number, revision = this.revision) {

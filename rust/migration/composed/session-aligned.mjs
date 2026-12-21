@@ -70,3 +70,37 @@ export function alignedCases(cases,data,fixture,checks){
     });
   }
 }
+
+export function checkAlignedApi(library,face){
+  const session=library.session();
+  try{
+    assert.equal(session.capabilities().tabStops,true);
+    const {config,markdown}=casesWithPrice({}).find(c=>c.key==='start-dots');
+    session.registerFont(face,{family:'EB Garamond'});
+    session.open(markdown,{config});
+    session.compose();
+    const before=session.tabs(0,0,0,0);
+    assert.equal(before.length,1);
+    assert.deepEqual(session.line(0,0,0,true).tabs,before);
+    assert.deepEqual(session.fragment(0,0,true).lines[0].tabs,before);
+    assert.deepEqual(session.page(0,true).fragments[0].lines[0].tabs,before);
+    assert.equal(session.line(0,0,0).tabs,undefined);
+    assert.equal(before[0].leader.kind,'text');
+    const {start,end}=before[0].source;
+    assert.equal(markdown.slice(start.utf16,end.utf16),':tab');
+    const edit={chapter:0,start:start.utf16,end:end.utf16,text:':tab{at=325px leader=rule}'};
+    const predicted=session.preview(edit).lines[0].tabs[0];
+    assert.equal(predicted.leader.kind,'rule');
+    assert.equal(predicted.source,null);
+    assert.deepEqual(session.tabs(0,0,0),before);
+    session.edit(edit);
+    assert.throws(()=>session.tabs(0,0,0,0),e=>e.code==='stale-revision');
+    const [current]=session.tabs(0,0,0,1);
+    assert.equal(current.at,325);
+    assert.equal(current.source.end.utf16,start.utf16+edit.text.length);
+    assert.deepEqual({...current,source:null},predicted);
+    assert.throws(()=>session.tabs(0,0,100),e=>e.code==='invalid-position');
+    session.edit({...edit,end:current.source.end.utf16,text:''});
+    assert.deepEqual(session.tabs(0,0,0),[]);
+  }finally{session.close();}
+}

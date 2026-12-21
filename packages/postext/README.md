@@ -43,6 +43,11 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().tabStops` is true,
+`session.tabs(page, fragment, line, revision)` returns the
+[line’s aligned fields](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-aligned-fields)
+with source spans, leader geometry and visual positions.
+
 For a detached initial check `session.capabilities().paragraphOpenings`.
 Read `session.opening(page, index, revision)` for the first word,
 the letter and hanging line indices and any fallback notice.

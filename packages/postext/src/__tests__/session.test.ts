@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SessionError, SessionLibrary, SESSION_PROTOCOL } from '../session/index.js';
 import type { SessionABI } from '../session/index.js';
 
@@ -48,6 +48,16 @@ describe('postext/session', () => {
     session.close();
     expect(captured).toEqual(new Uint8Array([0, 1, 128, 254, 255]));
     expect(() => session.compose()).toThrow(/closed/);
+  });
+  it('addresses one line and sends the requested revision for aligned fields', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      const send = vi.spyOn(session, 'request').mockReturnValue([]);
+      expect(session.tabs(1, 5, 3)).toEqual([]);
+      expect(send).toHaveBeenLastCalledWith('tabs', { page: 1, fragment: 5, line: 3, revision: 0 });
+      session.tabs(0, 7, 2, 9);
+      expect(send).toHaveBeenLastCalledWith('tabs', { page: 0, fragment: 7, line: 2, revision: 9 });
+    } finally { session.close(); }
   });
   it('rejects surrogate truncation and reentrant calls before they touch native memory', () => {
     const session = new SessionLibrary(echo()).session();

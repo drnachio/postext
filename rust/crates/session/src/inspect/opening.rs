@@ -5,8 +5,12 @@ use postext_engine::{InitialNotice, Line, Opening};
 use serde_json::{Value, json};
 
 pub(crate) fn preview_line(line: &Line) -> Value {
-    json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
-        "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated})
+    let mut value = json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
+        "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated});
+    if !line.tabs().is_empty() {
+        value["tabs"] = super::tabs::project(line, None, 1.);
+    }
+    value
 }
 
 fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>) -> Value {

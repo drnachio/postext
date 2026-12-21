@@ -78,7 +78,7 @@ impl Stops {
                     if &**pattern == "rule" { TabLeaderKind::Rule } else { TabLeaderKind::Text(Arc::clone(pattern)) };
                 (width > 0.).then_some(TabLeader { kind, start, width, x: start })
             });
-            Ok(Some(TabPlacement { offset: field.offset, at, align: s.align, start: pen, end, leader }))
+            Ok(Some(TabPlacement::new(field.offset, at, s.align, pen, end, leader)))
         };
         let idx = ctx.text.spans.partition_point(|s| s.range.end <= field.offset);
         if let Some(span) = ctx.text.spans.get(idx)
@@ -104,14 +104,14 @@ impl Stops {
             let from = x.max(self.last).max(self.used);
             let at = (((from + EPS) / step).floor() + 1.) * step;
             if at <= self.end + EPS {
-                return Ok(Outcome::Placed(TabPlacement {
-                    offset: field.offset,
+                return Ok(Outcome::Placed(TabPlacement::new(
+                    field.offset,
                     at,
-                    align: TabAlign::Start,
-                    start: pen,
-                    end: pen + at - x,
-                    leader: None,
-                }));
+                    TabAlign::Start,
+                    pen,
+                    pen + at - x,
+                    None,
+                )));
             }
             return Ok(Outcome::Overrun(last.unwrap_or_default()));
         }

@@ -46,6 +46,8 @@ export interface Capabilities {
   frameText?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
   paragraphOpenings?: boolean;
+  /** Targeted tab queries, glyph detail and unplaced field previews. */
+  tabStops?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -158,8 +160,28 @@ export interface Update extends Summary {
   damage: Array<{ page: number; bounds: Rect; block: Block | null }>;
   removedPages: readonly [number, number];
 }
+/** Positions in document pixels within a line. Add the line origin to x,
+ * then apply the fragment transform to get a position on the page. */
+export interface TabPlacement {
+  /** UTF-16 offset in displayed paragraph text. Literal repeats may share an offset. */
+  offset: number;
+  /** Stop position including the paragraph indent. */
+  at: number;
+  align: 'start' | 'end' | 'center' | 'decimal';
+  /** Logical start and end of the gap, excluding indentation. */
+  start: number;
+  end: number;
+  /** Physical left edge after bidi reordering. */
+  x: number;
+  /** Null for previews or when there is no exact Markdown span. */
+  source: SourceRange | null;
+  /** Decorative ink. Rules carry empty text. The logical start and visual x can differ. */
+  leader: { kind: 'text' | 'rule'; text: string; start: number; x: number; width: number } | null;
+}
 export interface PreviewLine {
   text: string;
+  /** Predicted fields have no committed source span. */
+  tabs?: TabPlacement[];
   offset: number;
   advance: number;
   height: number;
@@ -294,6 +316,8 @@ export interface Line {
   tracking: number;
   glyphCount: number;
   glyphs?: Glyph[];
+  /** Present with glyph detail on lines containing aligned fields. */
+  tabs?: TabPlacement[];
   runs?: Run[];
 }
 export interface Image {

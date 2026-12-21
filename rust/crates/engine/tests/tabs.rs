@@ -416,3 +416,59 @@ fn a_linked_price_can_move_to_the_following_line_and_back_after_local_edits() {
     }
     assert_eq!(line(&original).text(), "Thé\t3,00");
 }
+
+#[test]
+fn tab_boxes_and_source_survive_breaks_and_shared_offsets() {
+    let e = engine();
+    let mut c = settings();
+    c["bodyText"]["tabStops"] = json!([{"position":"4em","align":"start"},{"position":"13em","align":"end"}]);
+    let raw = "Thé\t\t12  \nEau :tab{at=12em align=decimal} 3,50";
+    let view = e.compose(&book(raw, c)).unwrap();
+    let f = &view.page(0).unwrap().frame_content("prices").unwrap()[0];
+    assert_eq!(f.lines.len(), 2);
+    let [a, b] = f.lines.as_ref() else { panic!() };
+    let first = view.tab_source(f, a, 0).unwrap();
+    assert_eq!(view.selected_source(first.into(), "").unwrap(), "\t\t");
+    assert_eq!(view.tab_source(f, a, 1), Some(first));
+    assert_eq!(a.line.tabs()[0].source(), 3..5);
+    assert_eq!(a.line.tabs()[1].source(), 3..5);
+    let (left, right) = (a.tab_bounds(0).unwrap(), a.tab_bounds(1).unwrap());
+    close(left.x + left.width, right.x);
+    let marks = view.highlights(&[first.into()]).unwrap();
+    assert_eq!(marks.len(), 1);
+    close(left.x, marks[0].bounds.x);
+    close(left.width + right.width, marks[0].bounds.width);
+    let last = view.tab_source(f, b, 0).unwrap();
+    assert_eq!(view.selected_source(last.into(), "").unwrap(), ":tab{at=12em align=decimal}");
+    close(b.tab_bounds(0).unwrap().y, b.origin().y);
+    assert_eq!(view.tab_source(f, b, 1), None);
+    assert_eq!(a.tab_bounds(2), None);
+    assert!(a.line.tabs().iter().all(|t| t.leader.is_none()));
+}
+
+#[test]
+fn plain_and_ruled_rtl_fields_contribute_physical_selection_boxes() {
+    let mut c = settings();
+    c["direction"] = json!("rtl");
+    c["bodyText"]["fontFamily"] = json!("Open Sans");
+    c["bodyText"]["tabStops"] = json!([{"position":px(320),"align":"end"}]);
+    let view = engine().compose(&book("عسل :tab 32.10\n\nعسل :tab{at=320px align=end leader=rule} 32.10", c)).unwrap();
+    let mut fields = 0;
+    for (f, l) in view.page(0).unwrap().lines() {
+        let [tab] = l.line.tabs() else { panic!() };
+        let span = view.tab_source(f, l, 0).unwrap();
+        let selection = view.highlights(&[span.into()]).unwrap();
+        assert_eq!(selection.len(), 1);
+        let b = f.transform.bounds(l.tab_bounds(0).unwrap());
+        close(b.x, selection[0].bounds.x);
+        close(b.width, selection[0].bounds.width);
+        assert_ne!(tab.start, tab.x);
+        assert_eq!(tab.leader.is_some(), fields == 1);
+        if let Some(rule) = &tab.leader {
+            close(rule.x, tab.x + 16.);
+            close(rule.x + rule.width, tab.x + b.width - 16.);
+        }
+        fields += 1;
+    }
+    assert_eq!(fields, 2);
+}

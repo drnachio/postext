@@ -416,3 +416,39 @@ def test_letter_and_hanging_punctuation_keep_their_own_source(library):
         with pytest.raises(SessionError) as error:
             s.opening(0, i, revision=0)
         assert error.value.code == "stale-revision"
+
+
+def test_retained_tab_stops_share_the_detail_and_edit_contract(library):
+    source = "Café :tab{at=12em leader=.} 5\n\nPlain."
+    settings = {
+        "bodyText": {"fontFamily": "EB Garamond", "fontSize": {"value": 16, "unit": "px"}},
+        "header": {"elements": []}, "footer": {"elements": []},
+    }
+    with library.session() as s:
+        assert s.capabilities()["tabStops"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config=settings)
+        s.compose()
+        before = s.tabs(0, 0, 0, revision=0)
+        assert before == s.line(0, 0, 0, glyphs=True)["tabs"]
+        assert "tabs" not in s.line(0, 0, 0)
+        assert s.tabs(0, 1, 0) == []
+        assert before[0]["leader"]["kind"] == "text"
+        span = before[0]["source"]
+        a, b = span["start"]["utf8"], span["end"]["utf8"]
+        assert source.encode()[a:b].decode() == ":tab{at=12em leader=.}"
+        assert span["start"]["utf16"] == a - 1
+        new = ":tab{at=165px align=end leader=rule}"
+        preview = s.preview(0, a, b, new)["lines"][0]["tabs"][0]
+        assert preview["source"] is None and preview["leader"]["kind"] == "rule"
+        assert s.tabs(0, 0, 0) == before
+        s.edit(0, a, b, new)
+        after = s.tabs(0, 0, 0)[0]
+        assert after["at"] == 165 and after["source"]["end"]["utf8"] == a + len(new)
+        assert {**after, "source": None} == preview
+        with pytest.raises(SessionError) as error:
+            s.tabs(0, 0, 0, revision=0)
+        assert error.value.code == "stale-revision"
+        with pytest.raises(SessionError) as error:
+            s.tabs(0, 0, 999)
+        assert error.value.code == "invalid-position"

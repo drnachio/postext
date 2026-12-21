@@ -61,6 +61,11 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+Check `session.capabilities().get("tabStops")` before calling
+`session.tabs(page, fragment, line, revision=revision)`. It returns
+[aligned fields](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-aligned-fields)
+in reading order, including visual positions and Markdown spans.
+
 If `session.capabilities().get("paragraphOpenings")` is true, use
 `session.opening(page, index, revision=revision)` to read a first
 word and any notice. The letter and hanging mark refer to the lines of
