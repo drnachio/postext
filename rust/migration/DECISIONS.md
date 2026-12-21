@@ -4779,3 +4779,38 @@ Retain the original point in regression tests for all three
 queries, including the old object hit as a recorded difference.
 Check a point inside the actual ink independently and compare
 before and after edits against fresh documents.
+
+## 193 · Review authored settings before default removal (#2560, #2566)
+
+The CLI opens loose Markdown by building an intermediate project.
+Writing that project intentionally strips redundant settings.
+Some sections lose unknown properties in that step. A typo then
+escapes strict checking even though the same option written with
+`--set` gets a suggestion. The native command also passed the
+`--set` case. Agreement on a silently discarded setting is not a
+successful parity check.
+
+Keep the archival normalization and the order of overlays intact.
+When a caller supplies a configuration, review its original keys
+with the same checker the editor uses. Reuse the reporter's
+per-run deduplication for keys that survive opening. Preserve
+the spelling, path convention and existence of a suggestion.
+The display text for a page template uses JSON pointers. Other
+sections use dotted paths and bracketed indices.
+
+Own the ordered key vocabulary and hints in Rust. Derive the
+compatibility tables and continue to check them against the
+public TypeScript definitions. Their order matters for equally
+close suggestions. Reuse the existing UTF-16 spelling comparison
+and template field checks. Do not infer the accepted vocabulary
+from a default object, which omits optional settings. Preserve
+open dictionaries such as author variables. Restrict each
+comparison to sections with an established public rule.
+
+Offer a typed native check on settings alone, separately from
+font loading or composition. For a document cache the findings
+with its configuration. A text-only revision can share them.
+Replacing the settings invalidates that cache. Wire print and
+content review through their existing diagnostic paths. Validate
+status codes and messages after the real CLI and in-process
+consumers have run.

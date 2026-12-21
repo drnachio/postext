@@ -7788,3 +7788,45 @@ suite passes all 54 tests. The packaged TypeScript wrapper
 passes the six focused tests under each kernel selection.
 The native protocol adds cases for malformed input and a
 document-level warning without a line.
+
+### Original configuration keys and strict checking (#2560, #2566)
+
+[The 15 command cases](config/commands.py) use isolated working
+directories. The Bun command runs with each 1.x kernel, the Rust
+command with an empty executable path. The current CLI and local
+package report version 1.149.1. Use `--offline`, no network fonts
+and `SOURCE_DATE_EPOCH=1700000000`. The [before run](results/config/commands-before.json)
+on `393d81ff0` confirms that a loose `--config` with
+`bodyText.fontSzie` or `layout.guterWidth` succeeds under
+`--strict`. A misspelt `rotate` survives in a frame. Combining all
+three only reports the frame. The project, project overlay and
+`--set` controls catch the original spelling. The standalone
+command misses all of these findings.
+
+[Public checker inputs](baseline/config/keys.ndjson) separately
+preserve 157 expected findings across 18 configurations. The
+projections include the message, property name, suggested spelling
+or null, dotted or pointer path, override order, case, accented
+letters, a supplementary character, author-defined dictionary
+entries, diagram classes, types and theme layers. The original
+Rust engine agrees on just the four clean controls. Every layout
+also receives a text change compared with fresh composition.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$backend" node rust/migration/config/keys.mjs --measure > "$out/$backend" || exit 1
+done
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline --no-default-features \
+  -p postext-engine --example config_keys
+PATH="" rust/target/release/examples/config_keys < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/config/verify-keys.py "$out/wasm" "$out/native" "$out/rust" --out "$out/report.ndjson"
+cargo build --manifest-path packages/postext-rust/Cargo.toml --release --locked --offline \
+  --no-default-features --features cli --bin postext-native --target-dir rust/target
+python3 -B rust/migration/config/commands.py rust/target/release/postext-native "$out/commands.json"
+```
+
+Run from the root of a built workspace. Point `POSTEXT_NATIVE_PATH`
+at the local addon if needed. The JavaScript fixture uses Node
+24.22.1 and the command fixture uses Bun 1.4.5.

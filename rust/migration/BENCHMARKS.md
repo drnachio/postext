@@ -11374,3 +11374,28 @@ and corrected insertion semantics for #2565, the transport check
 used 12,843,565 and 12,370,624 bytes respectively. These are
 local release libraries built with IDML support. The separately
 distributed 1.x kernel has a different feature set.
+
+### Configuration admission and key review (#2566)
+
+Use the [same authored configurations and commands](CONFORMANCE.md#original-configuration-keys-and-strict-checking-2560-2566)
+on the M4 host. [Initial observations](results/config/keys-before.ndjson)
+use `--warm-only`. A previously resolved document shares styles.
+[The separate fresh run](results/config/keys-fresh-before.ndjson)
+also creates a new document and session for every sample. Five
+warmups precede 101 measurements in ms. The command-line captures
+time single invocations and carry no percentile claims.
+
+The host measurements invoke all configuration checks, then
+select unknown keys. The native cold session resolves styles
+and resources and currently misses every expected unknown key.
+Its separate edit measurement uses a warm document. Never
+interpret a missing check as a speed advantage.
+
+| Input | Host check p50 WASM / addon | Fresh session p50/p95/p99 | Median requests and bytes | Edit p50/p95/p99 |
+|---|---|---|---|---|
+| Defaults | .012000 / .014291 | .163375/.168541/.192959 | 7,488 and 695,879 | .011792/.012542/.014958 |
+| Correct spelling | .013375 / .013042 | .160083/.166250/.169083 | 7,502 and 696,646 | .011709/.012167/.015125 |
+| Two typos | .053667 / .054084 | .163500/.201209/.204125 | 7,502 and 696,645 | .012041/.015583/.022000 |
+| Plus a frame | .070625 / .071834 | .162125/.173917/.203125 | 7,515 and 697,534 | .011708/.012791/.015458 |
+| Diagram layers | .084667 / .081541 | .157916/.176000/.180042 | 7,595 and 707,139 | .011459/.012250/.013125 |
+| Layers and viewer | .138041 / .135167 | .147834/.150917/.157500 | 7,628 and 709,736 | .011666/.011833/.014084 |
