@@ -5987,3 +5987,41 @@ PDF exports, a PDF companion, its containing archive and two HTML
 exports. Differences in the companion size, tab offsets after
 initials, imported line fit and missing-glyph diagnostics also
 precede the new session operation. No archived digest was replaced.
+
+### Copying the base once in the 1.x writer (#2530)
+
+The [earlier report](results/reading-book.json) preserves the MuPDF
+duplication. The [direct comparison](results/reading-order.json)
+adds the corrected 1.x files and the original file hashes. For a
+repeat, run the [two orientations](BENCHMARKS.md#reading-paint-and-vertical-extraction-before-2530)
+on the current build. Add `--require --require-host` to
+`reading-proof.py`. To compare the original artwork too, use the
+same 1.x build commands with the PDF package from 77dd8732a in a
+separate directory. Pass the original output prefix, without `-h`
+or `-v`, to `--previous-host`.
+
+```sh
+python3 -B rust/migration/reading-proof.py "$out/wasm" "$out/native" \
+  "$out/rust" "$out/checked.json" --require --previous-host "$earlier/wasm"
+```
+
+The two 1.x backends still agree byte for byte. The new and old 1.x
+outputs agree on HTML and both EPUBs. In each of four PDFs, the four
+base replacements end before the corresponding reading glyphs. Each
+line with a pronunciation has an additional empty plain replacement.
+The test walks the structure tree, resolves the MCIDs back to the
+page and checks the pronunciations on `RT` in logical order. The
+first three pairs use ids 1/6, 2/7 and 4/8. The link still owns
+pair 13/15. All six pairs remain searchable in the structure.
+
+The first attempted ordering recovered the base text but shortened
+the first Poppler word box from 180 to 108 pt and indented three
+lines. See [decision 148](DECISIONS.md#148--paint-a-pronunciation-after-the-complete-base-line).
+The final output agrees exactly with the original on Poppler default,
+raw, layout and bounding-box output, including whitespace. MuPDF now
+extracts the base once. The URI and rectangle, all 46 glyph characters,
+sizes, colours and origins, and all 12 raster comparisons at 72, 144
+and 288 dpi are unchanged from the 1.x artwork. Both profiles passed
+both relevant veraPDF checks in each orientation. This comparison
+leaves the recorded differences between native and 1.x vertical forms
+intact. It does not measure screen reader output.

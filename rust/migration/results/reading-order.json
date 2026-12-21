@@ -1,0 +1,608 @@
+{
+  "h": {
+    "host": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      }
+    },
+    "rust": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "page.svg": {
+        "tags": 0,
+        "colours": 6,
+        "links": 0
+      }
+    },
+    "ua1": {
+      "host": "91cfe95da312b3125dccde61250b7a82ea58f03360e426dfe20dbac8f65e0f92",
+      "rust": "bdf223c038b7a32a0deb238f9d6a00db20fae695adcddada7f3e57b4c82de801",
+      "pairs": 6,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": []
+      },
+      "label": {
+        "expected": 16,
+        "placed": 16,
+        "displacements": []
+      },
+      "extraction": {
+        "host": {},
+        "rust": {}
+      },
+      "hostLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "rustLink": [
+        28.0,
+        96.0,
+        64.0,
+        133.568
+      ],
+      "hostOrder": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "verified": {
+        "font": "f0e4a070e112a28cf76967c85408e2c2a842a94f7fb651a609e329237bb0d873",
+        "outlines": {
+          "same": 46
+        },
+        "verticalOrigins": [],
+        "changedGlyphs": 0
+      },
+      "raster": {
+        "72": [
+          0,
+          0
+        ],
+        "144": [
+          0,
+          0
+        ],
+        "288": [
+          0,
+          0
+        ]
+      },
+      "previousHost": {
+        "sha256": "7f99f1db51e94b11e5307e7a2dac037565f277b167b57b83f9f560818458b89d",
+        "previousText": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "raster": {
+          "72": [
+            0,
+            0
+          ],
+          "144": [
+            0,
+            0
+          ],
+          "288": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "ua2": {
+      "host": "1d1ab76b553e648ccbabbeafeef59eceff60048f55ade454b9653f0d822c8962",
+      "rust": "d5cd210dad8deab39185379e97162a46a0f7b219da7fefe3df9683d4185ed527",
+      "pairs": 6,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": []
+      },
+      "label": {
+        "expected": 16,
+        "placed": 16,
+        "displacements": []
+      },
+      "extraction": {
+        "host": {},
+        "rust": {}
+      },
+      "hostLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "rustLink": [
+        28.0,
+        96.0,
+        64.0,
+        133.568
+      ],
+      "hostOrder": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "verified": {
+        "font": "f0e4a070e112a28cf76967c85408e2c2a842a94f7fb651a609e329237bb0d873",
+        "outlines": {
+          "same": 46
+        },
+        "verticalOrigins": [],
+        "changedGlyphs": 0
+      },
+      "raster": {
+        "72": [
+          0,
+          0
+        ],
+        "144": [
+          0,
+          0
+        ],
+        "288": [
+          0,
+          0
+        ]
+      },
+      "previousHost": {
+        "sha256": "4fee84e6d2aaa00beb94438b6fbdabec3dbef7f2844cfc301c77a504432ab2bd",
+        "previousText": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "raster": {
+          "72": [
+            0,
+            0
+          ],
+          "144": [
+            0,
+            0
+          ],
+          "288": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "v": {
+    "host": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      }
+    },
+    "rust": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "page.svg": {
+        "tags": 0,
+        "colours": 6,
+        "links": 0
+      }
+    },
+    "ua1": {
+      "host": "72485bf8cc12cade7eb9a48a5cc6e478035f53eb8de1e1cf8547d2252871ba90",
+      "rust": "f470f2bb207cba1b065493711a0d07ac59a17f0366d9a9294b827e7dc506e57e",
+      "pairs": 6,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": [
+          [
+            6,
+            "を",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            8,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            16,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            28,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ]
+        ]
+      },
+      "label": {
+        "expected": 16,
+        "placed": 16,
+        "displacements": []
+      },
+      "extraction": {
+        "host": {},
+        "rust": {}
+      },
+      "hostLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "rustLink": [
+        169.594,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "hostOrder": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "verified": {
+        "font": "f0e4a070e112a28cf76967c85408e2c2a842a94f7fb651a609e329237bb0d873",
+        "outlines": {
+          "same": 19,
+          "alternate": 27
+        },
+        "verticalOrigins": [
+          [
+            18,
+            6,
+            "を",
+            881,
+            0.018
+          ],
+          [
+            18,
+            8,
+            "た",
+            881,
+            0.018
+          ],
+          [
+            18,
+            16,
+            "た",
+            881,
+            0.018
+          ],
+          [
+            18,
+            28,
+            "た",
+            881,
+            0.018
+          ]
+        ],
+        "changedGlyphs": 27
+      },
+      "raster": {
+        "72": [
+          1684,
+          121
+        ],
+        "144": [
+          4281,
+          223
+        ],
+        "288": [
+          10363,
+          255
+        ]
+      },
+      "previousHost": {
+        "sha256": "4cf7e2e06b79041aeefe060c5fc088dbeb082162382bba238948eb6a29d255a7",
+        "previousText": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "raster": {
+          "72": [
+            0,
+            0
+          ],
+          "144": [
+            0,
+            0
+          ],
+          "288": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "ua2": {
+      "host": "a05918aec538d40c603772a9c412f0aa4d8b12e9b2b1ba0d46737c9a65bdcaf5",
+      "rust": "64afa7075eff800a93052d782a6b7c8c85ebc641c5420831d0ee3e67c0ae1d2d",
+      "pairs": 6,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": [
+          [
+            6,
+            "を",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            8,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            16,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            28,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ]
+        ]
+      },
+      "label": {
+        "expected": 16,
+        "placed": 16,
+        "displacements": []
+      },
+      "extraction": {
+        "host": {},
+        "rust": {}
+      },
+      "hostLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "rustLink": [
+        169.594,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "hostOrder": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          16,
+          18
+        ]
+      ],
+      "verified": {
+        "font": "f0e4a070e112a28cf76967c85408e2c2a842a94f7fb651a609e329237bb0d873",
+        "outlines": {
+          "same": 19,
+          "alternate": 27
+        },
+        "verticalOrigins": [
+          [
+            18,
+            6,
+            "を",
+            881,
+            0.018
+          ],
+          [
+            18,
+            8,
+            "た",
+            881,
+            0.018
+          ],
+          [
+            18,
+            16,
+            "た",
+            881,
+            0.018
+          ],
+          [
+            18,
+            28,
+            "た",
+            881,
+            0.018
+          ]
+        ],
+        "changedGlyphs": 27
+      },
+      "raster": {
+        "72": [
+          1684,
+          121
+        ],
+        "144": [
+          4281,
+          223
+        ],
+        "288": [
+          10363,
+          255
+        ]
+      },
+      "previousHost": {
+        "sha256": "e4d27ba5056071feca3a58fa07df9fed4298b8c9016c8d4dfd60221520742244",
+        "previousText": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "raster": {
+          "72": [
+            0,
+            0
+          ],
+          "144": [
+            0,
+            0
+          ],
+          "288": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

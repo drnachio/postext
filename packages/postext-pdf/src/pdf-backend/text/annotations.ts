@@ -30,9 +30,10 @@ import {
 } from 'pdf-lib';
 import { bandOutline, dashedPieces } from 'postext';
 import type { VDTAnnotationRun, VDTKunten, VDTLine, VDTLineHighlight, VDTLineMark, VDTLineSegment, VDTRuby, VDTWarichu } from 'postext';
+import { withSegmentLanguage } from '../../shapingLanguage.js';
 import { parseFontString } from '../../fontString.js';
 import type { FontCache } from '../../fontCache.js';
-import { type PageCtx, alphaOf, alphaStateOp, colorFromHex, drawTextPx, fillOutlinePx } from '../primitives.js';
+import { type LineTextState, type PageCtx, alphaOf, alphaStateOp, beginActualTextSpan, colorFromHex, drawTextPx, endActualTextSpan, fillOutlinePx, setTrackingPx } from '../primitives.js';
 import { tagArtifact, tagContent, type StructElem } from '../structure/tagging.js';
 
 /** A sesame dot (﹅): a lens `size` long and 0.3 of it wide,
@@ -273,23 +274,41 @@ export function paintChipReadings(
   paintRuns(ctx, runs, x, baseline, textColor, fontCache, fallback);
 }
 
-/**
- * Paint a ruby base's reading from the base's `x`. In a tagged render,
- * `ruby` is the base's `Ruby` element: the reading goes in its `RT`.
- */
-export function paintRuby(
+/** A base owns its Ruby in logical order even when a link ends before
+ *  the pronunciation is painted. Keep the resolved position and colour
+ *  for this line only. */
+export interface LineReading {
+  ruby: VDTRuby;
+  x: number;
+  color: TextColor;
+  lang: string | undefined;
+  owner: StructElem | undefined;
+}
+
+/** The base replacement must end on a base glyph. A reading inside it
+ *  can shorten the line in Poppler or repeat its suffix in MuPDF (#2530).
+ *  The following span adds no plain text. Each RT keeps its pronunciation
+ *  for a consumer walking the structure tree. */
+export function paintLineReadings(
   ctx: PageCtx,
-  ruby: VDTRuby,
-  x: number,
-  baseline: number,
-  textColor: TextColor,
+  readings: readonly LineReading[],
+  state: LineTextState,
   fontCache: FontCache,
   fallback: PDFFont,
-  elem: StructElem | undefined,
+  tracking: number,
+  languageMode: 'body' | 'resource',
 ): void {
-  if (elem) tagContent(ctx, elem.child('RT'));
-  else tagArtifact(ctx, { type: 'Layout' });
-  paintRuns(ctx, ruby.runs, x, baseline, ruby.color ?? textColor, fontCache, fallback);
+  beginActualTextSpan(ctx, '', state);
+  if (tracking !== 0) setTrackingPx(ctx, 0);
+  for (const { ruby, x, color, lang, owner } of readings) {
+    if (owner) tagContent(ctx, owner.child('RT', { actualText: ruby.text }));
+    else tagArtifact(ctx, { type: 'Layout' });
+    withSegmentLanguage(lang, () => {
+      paintRuns(ctx, ruby.runs, x, state.baselinePx, ruby.color ?? color, fontCache, fallback);
+    }, languageMode === 'body');
+  }
+  if (tracking !== 0) setTrackingPx(ctx, tracking);
+  endActualTextSpan(ctx, state);
 }
 
 /**

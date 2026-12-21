@@ -137,7 +137,64 @@ def page_pixels(before, after, dpi, changed):
     return [int(mismatch.sum()), int(delta.max())]
 
 
-def pdf(a, b, direction, require):
+def host_order(doc):
+    """Check physical order and resolve the MCIDs back to logical Ruby pairs."""
+    page = doc[0].read_contents()
+    lines = re.split(rb"/ActualText\s*<FEFF", page)[1:]
+    words = [bytes.fromhex(line.split(b">")[0].decode("ascii")).decode("utf-16be") for line in lines]
+    assert words == [t for s in BASE.split("。")[:-1] for t in (s + "。", "")]
+    physical = []
+    for line, readings, count in zip(lines[::2], lines[1::2], [3, 1, 1, 1], strict=True):
+        pattern = rb"/(\w+)\s*<<\s*/MCID\s+(\d+)"
+        body = re.findall(pattern, line)
+        marks = re.findall(pattern, readings)
+        assert not any(tag == b"RT" for tag, _ in body)
+        assert [tag for tag, _ in marks] == [b"RT"] * count
+        base = [int(i) for tag, i in body if tag == b"RB"]
+        label = [int(i) for _, i in marks]
+        assert len(base) == len(label) == count
+        physical.extend(zip(base, label, strict=True))
+    logical = []
+
+    def walk(i, parent):
+        role = doc.xref_get_key(i, "S")[1]
+        children = doc.xref_get_key(i, "K")[1]
+        refs = [int(j) for j in re.findall(r"(\d+) 0 R", children)]
+        if role == "/Ruby":
+            assert len(refs) == 2  # structure() checks roles and back references
+            ids = [int(re.search(r"/MCID\s*(\d+)", doc.xref_object(j))[1]) for j in refs]
+            assert doc.xref_get_key(refs[1], "ActualText") == ("string", LABELS[len(logical)])
+            logical.append((tuple(ids), parent))
+        else:
+            for j in refs:
+                if doc.xref_get_key(j, "Type")[1] == "/StructElem":
+                    walk(j, role)
+
+    top = doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")[1]
+    walk(int(top.split()[0]), None)
+    assert logical == [(pair, "/Link" if i == 4 else "/P") for i, pair in enumerate(physical)], logical
+    return physical
+
+
+def compare_hosts(before, after):
+    with fitz.open(before) as a, fitz.open(after) as b:
+        assert len(a) == len(b) == 1
+        assert structure(a) == structure(b) == len(LABELS)
+        assert trace(a[0]) == trace(b[0])
+        assert [(link["uri"], link["from"]) for link in a[0].get_links()] == [
+            (link["uri"], link["from"]) for link in b[0].get_links()
+        ]
+        for option in ([], ["-raw"], ["-layout"], ["-bbox"]):
+            def extract(path):
+                return subprocess.check_output(["pdftotext", *option, str(path), "-"])
+            assert extract(before) == extract(after), (before, option)
+        pixels = {dpi: page_pixels(a[0], b[0], dpi, []) for dpi in [72, 144, 288]}
+        old = plain(before, a[0])
+        return {"sha256": sha(before), "previousText": {k: v for k, v in old.items() if v != BASE},
+                "raster": pixels}
+
+
+def pdf(a, b, direction, require, require_host):
     with fitz.open(a) as old, fitz.open(b) as new:
         assert len(old) == len(new) == 1
         left, right = old[0], new[0]
@@ -155,6 +212,9 @@ def pdf(a, b, direction, require):
             links = page.get_links()
             assert len(links) == 1 and links[0]["uri"] == LINK
             result[label + "Link"] = [round(c, 4) for c in links[0]["from"]]
+        if require_host:
+            assert not result["extraction"]["host"], result["extraction"]["host"]
+            result["hostOrder"] = host_order(old)
         changed = None
         if require:
             from reading_outlines import proof
@@ -186,13 +246,21 @@ def main():
     parser.add_argument("native", help="prefix of the two Rust output directories")
     parser.add_argument("report", type=Path)
     parser.add_argument("--require", action="store_true", help="check writing modes, contours, links and both readers")
+    parser.add_argument("--require-host", action="store_true", help="check the repaired 1.x line and Ruby order")
+    parser.add_argument("--previous-host", help="prefix of the old 1.x files for a direct artwork comparison")
     opt = parser.parse_args()
+    if opt.previous_host:
+        opt.require_host = True
     records = {}
     for d in "hv":
         a, b, n = [resolve(k, d) for k in (opt.wasm, opt.addon, opt.native)]
         shared = ["ua1-book.pdf", "ua2-book.pdf", "ua1-book.html", "ua1-fixed.epub", "ua1-flow.epub"]
         for name in shared:
             assert (a / name).read_bytes() == (b / name).read_bytes(), (d, name)
+        if opt.previous_host:
+            earlier = resolve(opt.previous_host, d)
+            for name in shared[2:]:
+                assert (a / name).read_bytes() == (earlier / name).read_bytes(), (d, name)
         row = dict(host=readers(a), rust=readers(n))
         if opt.require:
             assert set(row["rust"]) == {*shared[2:], "ua1-flow.html", "page.svg"}
@@ -203,7 +271,9 @@ def main():
                     assert item["colours"] >= 6, (k, item)
         for kind in ("ua1", "ua2"):
             f = kind + "-book.pdf"
-            info = pdf(a / f, n / f, d, opt.require)
+            info = pdf(a / f, n / f, d, opt.require, opt.require_host)
+            if opt.previous_host:
+                info["previousHost"] = compare_hosts(earlier / f, a / f)
             print(d, kind, "pairs", info["pairs"], "glyphs", info["label"]["placed"],
                   "extraction differences", list(info["extraction"]["rust"]), "rasters", info["raster"])
             row[kind] = info

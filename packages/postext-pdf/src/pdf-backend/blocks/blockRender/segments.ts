@@ -14,7 +14,7 @@ import { pickSegmentFont, pickSegmentColor } from '../../text/fontHelpers.js';
 import { LinkRegistry, RefRun, UriRuns, refTarget, addHrefAnnotation } from '../../structure/links.js';
 import { GlossTags } from '../../structure/glossTags.js';
 import { type StructElem, tagContent, tagArtifact } from '../../structure/tagging.js';
-import { paintRuby, paintKunten, paintWarichu, paintSideMarker } from '../../text/annotations.js';
+import { type LineReading, paintLineReadings, paintKunten, paintWarichu, paintSideMarker } from '../../text/annotations.js';
 import { linkFillHex } from '../../text/linkStyle.js';
 import { inkScaleOperators } from '../../text/inkScale.js';
 import { paintSwatchSegmentPdf } from '../inlineIcon.js';
@@ -37,7 +37,7 @@ export function footnoteDestination(linkRegistry: LinkRegistry | undefined, id: 
  * a compressed CJK mark painted before its box (`inkOffset`) with the
  * character spacing that advances it to its box's end, a segment's own
  * tracking, a dash of a 破折号 stretched over its em (`inkScale`), the
- * orientation forced down a vertical line, and a ruby base's reading.
+ * orientation forced down a vertical line and any kanbun marks.
  */
 function paintComposedText(
   ctx: PageCtx,
@@ -52,7 +52,6 @@ function paintComposedText(
   tracking: number,
   fontCache: FontCache,
   blockFont: PDFFont,
-  rubyElem: StructElem | undefined,
   /** The character's text element, which its kanbun marks join. */
   textElem?: StructElem,
 ): void {
@@ -76,11 +75,6 @@ function paintComposedText(
   }
   if (stretch) ctx.page.pushOperators(...stretch.after);
   if (markSpacing !== undefined || seg.tracking !== undefined) setTrackingPx(ctx, tracking);
-  if (seg.ruby) {
-    if (tracking !== 0) setTrackingPx(ctx, 0);
-    paintRuby(ctx, seg.ruby, x, baseline, colorHex, fontCache, blockFont, rubyElem);
-    if (tracking !== 0) setTrackingPx(ctx, tracking);
-  }
   if (seg.kunten) {
     // Kanbun marks (#430).
     if (tracking !== 0) setTrackingPx(ctx, 0);
@@ -194,6 +188,7 @@ export function renderSegments(
   // A vertical line is painted in runs and cells down the column: it reads
   // as the line too.
   const actualLine = !composed ? undefined : ctx.vertical ? segments.map(readText).join('') : cjkLineText(segments);
+  let readings: LineReading[] | undefined;
   let lineState: LineTextState | undefined;
   if (actualLine !== undefined) {
     const first = segments.find((s) => s.kind === 'text' && !s.chip && s.text !== '');
@@ -331,6 +326,7 @@ export function renderSegments(
     // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading (#194).
     const holder = link ?? pageElem ?? uriElem ?? textElem;
     const rubyElem = composed && seg.ruby && holder ? holder.child('Ruby') : undefined;
+    if (composed && seg.ruby) (readings ??= []).push({ ruby: seg.ruby, x, color: colorHex, lang: seg.lang, owner: rubyElem });
     // The hyphen repeated from the line before and any break-added trailing
     // discretionary hyphen (#2285) are painted but omitted from `/ActualText`;
     // a run a character style set in capitals reads as it was written.
@@ -367,7 +363,7 @@ export function renderSegments(
     } else {
       withSegmentLanguage(seg.lang, () => {
         if (!composed) paintInScript(ctx, seg.scriptContext, () => drawTextPx(ctx, seg.text, x, baseline + (seg.baselineShift ?? 0), font, size, color, undefined, actualText));
-        else paintComposedText(ctx, seg, x, baseline, font, size, color, colorHex, actualText, tracking, fontCache, blockFont, rubyElem, holder);
+        else paintComposedText(ctx, seg, x, baseline, font, size, color, colorHex, actualText, tracking, fontCache, blockFont, holder);
       }, true);
     }
     if (segTrack) setTrackingPx(ctx, tracking);
@@ -392,7 +388,10 @@ export function renderSegments(
     x += seg.width;
   }
   uris.end();
-  if (lineState) endActualTextSpan(ctx, lineState);
+  if (lineState) {
+    endActualTextSpan(ctx, lineState);
+    if (readings) paintLineReadings(ctx, readings, lineState, fontCache, blockFont, tracking, 'body');
+  }
 }
 
 

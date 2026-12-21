@@ -98,6 +98,11 @@ describe('Chinese annotations in the PDF', () => {
     expect(content).toMatch(/\b10 Tc\b/);
     const texts = actualTexts(content);
     expect(texts).toContain('日紅茶本の東京日');
+    // Keep every base and its suffix ahead of the smaller glyphs in the
+    // base replacement. Interleaving RT can duplicate the suffix (#2530).
+    expect(texts).toEqual(['日紅茶本の東京日', '']);
+    const order = content.match(/\/(?:RB|RT|P)\s*(?=<<)/g)?.map((tag) => tag.trim());
+    expect(order?.slice(-5)).toEqual(['/RB', '/P', '/RT', '/RT', '/RT']);
     expect(texts.some((t) => t.includes('こう'))).toBe(false);
   }, 60_000);
 });

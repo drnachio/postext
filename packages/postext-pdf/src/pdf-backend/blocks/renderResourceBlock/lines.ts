@@ -9,7 +9,7 @@ import { FontCache } from '../../../fontCache.js';
 import { type PageCtx, counterFlipPx, colorFromHex, setTrackingPx, textAdvancePx, cjkLineText, type LineTextState, beginActualTextSpan, drawTextPx, paintInScript, compressedMarkSpacingPx, cellPieces, drawMeasuredTextPx, endActualTextSpan } from '../../primitives.js';
 import { paintChip } from '../chip.js';
 import { renderMathSegment } from '../blockRender.js';
-import { paintLineHighlights, paintLineMarks, paintWarichu, paintRuby, paintKunten } from '../../text/annotations.js';
+import { paintLineHighlights, paintLineMarks, paintWarichu, type LineReading, paintLineReadings, paintKunten } from '../../text/annotations.js';
 import { linkFillHex, paintLinkUnderlines } from '../../text/linkStyle.js';
 import { type StructElem, tagContent } from '../../structure/tagging.js';
 import { formulaAttrs } from '../../structure/formulaAlt.js';
@@ -149,6 +149,7 @@ function paintLineRuns(
     }) ?? line.segments;
     // A composed CJK line reads as written, not with its gaps.
     const actualLine = composed ? cjkLineText(segs) : undefined;
+    let readings: LineReading[] | undefined;
     let lineState: LineTextState | undefined;
     if (actualLine !== undefined) {
       const first = segs.find((s) => s.kind === 'text' && !s.chip && s.text !== '');
@@ -230,6 +231,7 @@ function paintLineRuns(
       // A ruby base is the `RB` of a `Ruby` whose `RT` holds its reading.
       const holder = link ?? uriElem ?? textElem;
       const rubyElem = composed && seg.ruby && holder ? holder.child('Ruby') : undefined;
+      if (composed && seg.ruby) (readings ??= []).push({ ruby: seg.ruby, x, color: segColor, lang: seg.lang, owner: rubyElem });
       tagContent(ctx, rubyElem ? rubyElem.child('RB') : gloss.word(seg, holder));
       const baseline = line.baseline + (seg.baselineShift ?? 0);
       const direction = seg.rtl ? 'rtl' : 'ltr';
@@ -261,11 +263,6 @@ function paintLineRuns(
           }
           ctx.page.pushOperators(...stretch.after);
           if (markSpacing !== undefined || seg.tracking !== undefined) setTrackingPx(ctx, tracking);
-          if (seg.ruby) {
-            if (tracking !== 0) setTrackingPx(ctx, 0);
-            paintRuby(ctx, seg.ruby, x, line.baseline, segColor, fontCache, baseFont, rubyElem);
-            if (tracking !== 0) setTrackingPx(ctx, tracking);
-          }
           if (seg.kunten) {
             // Kanbun marks (#430), with the character's text.
             if (tracking !== 0) setTrackingPx(ctx, 0);
@@ -288,7 +285,10 @@ function paintLineRuns(
       x += seg.width;
     }
     uris.end();
-    if (lineState) endActualTextSpan(ctx, lineState);
+    if (lineState) {
+      endActualTextSpan(ctx, lineState);
+      if (readings) paintLineReadings(ctx, readings, lineState, fontCache, baseFont, tracking, 'resource');
+    }
     return;
   }
   tagContent(ctx, elem);

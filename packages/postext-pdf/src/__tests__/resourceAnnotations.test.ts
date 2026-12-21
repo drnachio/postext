@@ -106,6 +106,12 @@ describe('annotations of table cells and captions in the PDF', () => {
     for (const type of ['Ruby', 'RB', 'RT', 'Warichu', 'WT']) expect(pdf).toContain(`/S /${type}`);
     const texts = actualTexts(content);
     expect(texts).toContain('漢字');
+    // A table cell has its own line scope. Do not mix the two readings
+    // into the bases or group them with the caption (#2530).
+    const [cell, readings] = content.split(/\/ActualText\s*<FEFF6F225B57>/i)[1]!.split('/ActualText');
+    expect(cell?.match(/\/R[BT]\b/g)).toEqual(['/RB', '/RB']);
+    expect(readings).toMatch(/^\s*<FEFF>/);
+    expect(readings?.match(/\/R[BT]\b/g)).toEqual(['/RT', '/RT']);
     expect(texts).toContain('本（割注）文');
     expect(texts.some((t) => t.includes('かん'))).toBe(false);
   }, 60_000);
