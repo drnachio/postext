@@ -65,6 +65,47 @@ impl Builder {
         self.units += units;
     }
 
+    /// Code suppresses inline punctuation and emphasis parsing. Its
+    /// breaking spaces still follow the paragraph's whitespace rules.
+    /// Keep a source jump for every discarded run, including tabs.
+    pub(super) fn code(&mut self, mut text: &str, mut at: usize, marks: &Marks, attrs: &Attributes) {
+        while !text.is_empty() {
+            let n = text.find([' ', '\t']).unwrap_or(text.len());
+            if n > 0 {
+                self.push(&text[..n], at, marks, Inline::Code, attrs, None);
+                at += Offset::len_of(&text[..n]).utf16;
+                text = &text[n..];
+                continue;
+            }
+            if !self.is_empty() && !self.ends_with(' ') && !self.ends_with('\t') {
+                self.push(" ", at, marks, Inline::Code, attrs, None);
+            }
+            let rest = text.trim_start_matches([' ', '\t']);
+            at += text.len() - rest.len();
+            text = rest;
+        }
+    }
+
+    /// The last code space is visible before a following run, but
+    /// collapses at the end of a block, including nested emphasis.
+    pub(super) fn finish_inline(mut self) -> Text {
+        if self.value.ends_with(' ')
+            && let Some(s) = self.spans.last_mut()
+            && s.role == Inline::Code
+        {
+            self.value.pop();
+            self.units -= 1;
+            s.range.end -= 1;
+            if s.range.is_empty() {
+                self.spans.pop();
+            }
+            while self.jumps.last().is_some_and(|j| j.display as usize >= self.units) {
+                self.jumps.pop();
+            }
+        }
+        self.finish()
+    }
+
     pub fn plain(&mut self, text: &str, at: usize) {
         self.push(text, at, &Marks::default(), Inline::Text, &Attributes::new(), None);
     }

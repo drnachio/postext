@@ -77,7 +77,7 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
         previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
-    item.text = builder.finish();
+    item.text = builder.finish_inline();
     item.annotations = annotations.into();
 }
 
@@ -294,7 +294,7 @@ impl Reader<'_, '_> {
                             if let Inline::Link(url) = &f.role {
                                 attributes.insert("href".into(), url.to_string());
                             }
-                            self.out.push(inner, at + 1, &f.marks, Inline::Code, &attributes, None);
+                            self.out.code(inner, at + 1, &f.marks, &attributes);
                             size = Some(i + 2);
                         }
                     }

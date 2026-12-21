@@ -155,3 +155,29 @@ fn listing_settings_alone_keep_normal_prose() {
     assert_eq!(c.frame.padding, 0.);
     assert_eq!(c.frame.background, Color::CLEAR);
 }
+
+#[test]
+fn collapsed_tabs_and_spaces_keep_the_actual_source_for_each_character() {
+    let raw = "Type ` echo  file\there ` again.";
+    let v = view(raw, 250.);
+    let l = v.page(0).unwrap().lines().next().unwrap().1;
+    let [c] = l.line.code_boxes() else { panic!() };
+    assert_eq!(l.text(), "Type echo file here again.");
+    assert_eq!(&l.text()[c.text.clone()], "echo file here ");
+    let letters = &l.line.runs[c.runs.clone()];
+    for label in ["echo", "file", "here"] {
+        let r = letters.iter().find(|r| l.line.run_text(r).unwrap().starts_with(label)).unwrap();
+        let g = l.line.glyphs[r.glyphs.start];
+        assert_eq!(g.source().start, raw.find(label).unwrap());
+    }
+    for (raw, expected) in [
+        ("` echo `", "echo"),
+        ("Type `  ` here.", "Type here."),
+        ("a` x  y `b", "a x y b"),
+        ("Type **` echo `**", "Type echo"),
+        ("`a\u{a0}\u{a0}b`", "a\u{a0}\u{a0}b"),
+    ] {
+        let v = view(raw, 250.);
+        assert_eq!(v.page(0).unwrap().lines().next().unwrap().1.text(), expected, "{raw}");
+    }
+}

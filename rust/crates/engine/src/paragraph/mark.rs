@@ -12,6 +12,18 @@ use unicode_segmentation::UnicodeSegmentation;
 
 impl Composer {
     pub(crate) fn mark(&mut self, raw: &str, style: &ParagraphStyle, width: f64) -> Result<Option<Arc<Line>>> {
+        self.shaped_mark(raw, style, width, false)
+    }
+
+    /// Keep a code word's leading and trailing spaces with the word.
+    /// Interior spaces have already been separated by the code breaker.
+    pub(super) fn shaped_mark(
+        &mut self,
+        raw: &str,
+        style: &ParagraphStyle,
+        width: f64,
+        literal: bool,
+    ) -> Result<Option<Arc<Line>>> {
         if raw.is_empty() {
             return Ok(None);
         }
@@ -41,7 +53,7 @@ impl Composer {
         let mut script = 0;
         for g in display.graphemes(true) {
             let end = at + g.encode_utf16().count();
-            let space = is_breaking_space_u16(self.input.units[at]);
+            let space = !literal && is_breaking_space_u16(self.input.units[at]);
             let level = levels.map_or(0, |v| v[at]);
             if space {
                 script = 0;

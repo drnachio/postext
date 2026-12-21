@@ -121,7 +121,7 @@ pub(super) fn label(
         inner.text.weight = if !gap && (bold || c.bold) { style.text.bold_weight } else { style.text.weight };
         inner.text.italic = style.text.italic || (!gap && (italic || c.italic));
         inner.text.tracking = if gap { 0. } else { style.text.tracking };
-        let Some(line) = composer.mark(s, &inner, 1e8)? else {
+        let Some(line) = composer.shaped_mark(s, &inner, 1e8, !gap)? else {
             return Err(Error::Layout("empty inline example".into()));
         };
         let width = line.advance;
