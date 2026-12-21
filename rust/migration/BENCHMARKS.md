@@ -10240,3 +10240,26 @@ rounds, with 8,940 shortcut attempts and 1,600 fallbacks. All
 50,800 production searches agreed. The WASM artifact grows by
 241 compressed bytes to 563,131. These small timing differences
 do not establish a general speed improvement.
+
+### Discretionary marks beside full-em spaces before #2543
+
+At 4e7ddf89d the [ten additional sources](composed/word-hangs.mjs)
+test a break on either side of U+3000, multiple soft hyphens, U+200B,
+emphasis, consecutive cells and emergency division at 12 measures.
+Give all three producers `--hanging --divisions --measure` and use
+`--hanging --divisions` in `composed/inline-code.py`. The 1.x paths
+agree on 480 records, 1,992 lines and 2,968 measured segments. The
+[pre-change native report](baseline/composed/space-divisions.json)
+agrees on all 1,440 click results but only 238 complete records.
+It matches 362 line sequences, 406 sets of source intervals and 444
+sets of selection and caret geometry. Keep this separate from the
+1,008-case sweep.
+
+On the M4 with Rust 1.99.0 release, the 64 pt justified setting
+with two soft hyphens took 0.18579 / 0.19438 / 0.20325 ms for
+composition and 0.00933 / 0.00979 / 0.01192 ms for an edit of
+`one` to `print` and back (p50 / p95 / p99, 101 trials). The
+median edit issued 122 requests for 13,712 bytes. The two 1.x
+build medians were 0.17450 ms in WASM and 0.19613 ms with the addon.
+This particular baseline can skip optimal breaking. Account for
+the resulting line choices before comparing times.

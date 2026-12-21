@@ -57,3 +57,32 @@ export function edges(add,body){
     }
   }
 }
+
+// Keep the glyph chosen for an ideographic space even when a
+// discretionary break is carried inside the same word.
+export function divisions(add, body) {
+  const sources = {
+    near: 'one re\u00adturn　red now.',
+    following: 'one red　re\u00adturn now.',
+    twice: 'one a\u00adbove\u00adboard　red now.',
+    repeat: 'one re\u00adturn　　red now.',
+    strong: 'one **re\u00adturn　red** now.',
+    hidden: 'one re\u200bturn　red now.',
+    tail: 'one re\u00adturn　red　ink now.',
+    wide: 'one ground　　red now.',
+    mark: 'one ground　　re\u00adturn now.',
+    vowel: 'one **ground　　red** now.',
+  };
+  for (const [sample, source] of Object.entries(sources)) {
+    for (const width of [18, 23, 26, 32, 36, 45, 49, 59, 64, 76, 93, 115]) {
+      for (const optimal of [true, false]) {
+        for (const textAlign of ['justify', 'right']) {
+          const key = [sample, width, textAlign, optimal ? 'best' : 'greedy'].join('-');
+          const config = { bodyText: { ...body, textAlign, optimalLineBreaking: optimal } };
+          const measure = width === 64 && optimal && textAlign === 'justify';
+          add(key, source, { width, config, measure });
+        }
+      }
+    }
+  }
+}

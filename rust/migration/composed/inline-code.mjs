@@ -222,6 +222,7 @@ const hanging=process.argv.includes('--hanging')?await import('./word-hangs.mjs'
 if(hanging){
   rows.length=0;
   if(process.argv.includes('--edges')) hanging.edges(add,body);
+  else if(process.argv.includes('--divisions')) hanging.divisions(add,body);
   else hanging.collect(add,body);
 }
 const terminal=process.argv.includes('--terminal');

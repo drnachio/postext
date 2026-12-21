@@ -26,6 +26,7 @@ DIRECTIONS = "caeb7b423b84f63b50b76ed4f0230f74c4303721d48dbf51d1133c5feb519694"
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
 
+DIVISIONS = "257fb289469f597a290d5fa9fe72d3d471564ed641b0b7e889745c7e87b7c387"
 EDGES = "fd6249a86f7c90f65a0d7ce2082b38b813f407277921b1c110b932eec8fa7068"
 HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
 JOINTS = "dae59a7e88937d0917d96096d5dd9f1e354c0067598982d6248c900f6258a55a"
@@ -122,6 +123,8 @@ def records(path, args, verify=False):
                 prior = runpy.run_path(str(Path(__file__).with_name("label-geometry.py")))["prior_labels"]
                 body = prior(lines, compare)
             check(hashlib.sha256(body).hexdigest() == DIRECTIONS, path)
+        elif args.divisions:
+            check(hashlib.sha256(body).hexdigest() == DIVISIONS, path)
         elif args.hanging:
             if args.corrected_edges:
                 prior = runpy.run_path(str(Path(__file__).with_name("detached-geometry.py")))["prior_edge_hits"]
@@ -140,7 +143,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 420 if args.terminal else 480 if args.trimmed else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -159,6 +162,7 @@ def main():
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     parser.add_argument("--corrected-terminal", action="store_true", help="require the reviewed #2546 changes")
     parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
+    parser.add_argument("--divisions", action="store_true", help="discretionaries near a U+3000 cell (#2543)")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--terminal", action="store_true", help="compare final-glue cases (#2546)")
@@ -178,6 +182,8 @@ def main():
         parser.error("--corrected-terminal requires --terminal or --corrected-edges")
     if args.corrected_edges and not args.edges:
         parser.error("--corrected-edges requires --edges")
+    if args.divisions and (not args.hanging or args.corrected_hanging or args.edges):
+        parser.error("--divisions requires --hanging alone")
     if args.edges and (not args.hanging or args.corrected_hanging):
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
@@ -228,6 +234,9 @@ def main():
         expected = Counter(words=n, ranges=n, stops=1260, hits=1260, highlights=840)
     if args.trimmed:
         expected = Counter(words=720, ranges=720, stops=1440, hits=1440, highlights=960)
+    if args.divisions:
+        expected = Counter(words=1992, ranges=1992, boxes=1992, paint=2968, spacing=1992,
+                           stops=1440, hits=1440, highlights=720)
     if args.edges:
         n = 2882 if args.corrected_terminal else 2890
         expected = Counter(words=n, ranges=n, boxes=n, paint=5488 if args.corrected_edges else 5424, spacing=n,

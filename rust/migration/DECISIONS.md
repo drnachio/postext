@@ -4191,3 +4191,28 @@ non-forced penalty must retain their ordinary behavior. Use the
 existing forced-break semantics for the closing penalty. Keep
 the original corpus records available and check each changed
 page assignment, source interval and stroke.
+
+## 171 · Discretionary breaks and a trailing ideographic space
+
+For #2543, a word with an internal soft hyphen can also carry a
+U+3000 in another face. Keep its optional printed mark, the bare
+opportunity after the space and the word's natural advance separate.
+Use the same face selection for a whole word, a prefix and the rest
+after a break. A prepared advance for a whole unbreakable word is
+insufficient here. Reuse the word cache for the measured prefix and
+each full-em character. Leave script-specific or unverified pieces
+to the existing shaping path.
+
+Formatted text uses the CJK line-break table at the cell boundary.
+An emergency division inside Latin letters can carry a hyphen even
+if the word ends in a full-em space. A division immediately next
+to that space carries no extra mark. Spaces on the horizontal plain
+path retain their separate optical rules from ADR 161. A fallback
+face can produce several glyph runs for one measured segment. Keep
+the source, glyph and measured intervals distinct in the public VDT.
+
+Exercise short pages and repeated divisions without replacing either
+the existing 1,008 observations or the narrower controls. Report
+legacy inconsistencies between the remaining advance and the glyphs
+that actually paint. Do not repair those by silently stretching
+individual glyphs.

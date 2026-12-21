@@ -16,7 +16,7 @@ pub fn measure(
     label: &'static str,
 ) -> Result<Value> {
     let source = row["markdown"].as_str().unwrap();
-    let pos = source.find(change.0).unwrap();
+    let pos = source.find(change.0).ok_or(postext_engine::Error::InvalidPosition)?;
     let alternative = source.replacen(change.0, change.1, 1);
     let next = engine.compose(&open(row, &alternative)?)?;
     let mut session = engine.session(open(row, source)?)?;

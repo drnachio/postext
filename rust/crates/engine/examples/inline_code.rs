@@ -272,6 +272,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let directions = std::env::args().any(|a| a == "--directions");
     let corrected = std::env::args().any(|a| a == "--corrected-labels");
     let hanging = std::env::args().any(|a| a == "--hanging");
+    let change = if std::env::args().any(|a| a == "--divisions") { ("one", "print") } else { ("echo", "print") };
     let joints = std::env::args().any(|a| a == "--joints");
     let segments = std::env::args().any(|a| a == "--segments");
     let numbers = std::env::args().any(|a| a == "--numbers");
@@ -284,7 +285,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let mut out = json!({"key":row["key"],"observed":if trimmed{trimmed_ends::project(&view,row["markdown"].as_str().unwrap())}else if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
-            out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;
+            out["cost"] = editions::measure(&engine, &row, &view, 101, change, "edit")?;
         }
         println!("{out}");
     }
