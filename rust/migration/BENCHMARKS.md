@@ -8037,3 +8037,45 @@ contention. Use an isolated rerun for latency claims.
 | end-narrow | 1.0999/13.6689/18.0125 | .8592/10.7080/34.8122 | .0693/.3432/.4733 | 809 | 153315 |
 | mix-price | .9678/19.9293/30.2698 | 1.0272/16.0641/19.9357 | .0345/.2015/1.1151 | 490 | 116743 |
 | table-40 | 1.6871/17.4627/37.6426 | 2.5210/22.0081/39.7654 | .3653/2.3331/16.8041 | 2949 | 653722 |
+
+## Magazine, column and tab costs (#2515–#2518)
+
+On the M4 after the competing video encoders finished, the load
+readings were 5.87–7.24. Repeat the [paired driver](composed/paired.py)
+once per suite with the same input directory. Each row has 101
+samples after five warmups. The 1.x times include host construction.
+Native times measure composition after opening. Each group links to
+all four files. The table shows selected medians in ms. The raw
+records retain every measurement and native allocation total.
+
+| Case | 1.x WASM | 1.x addon | Native before | Native after | Requests before → after | Bytes requested before → after |
+|---|---:|---:|---:|---:|---:|---:|
+| [Spanish pull quote](results/composed/journal-style/journal/) | .5335 | .3422 | .1167 | .2015 | 1,089 → 1,387 | 180,938 → 389,589 |
+| [Spanish page](results/composed/journal-style/journal/) | .5768 | .3418 | .3689 | .1799 | 2,168 → 1,137 | 419,831 → 310,903 |
+| [German colophon](results/composed/journal-style/journal/) | .5090 | .2957 | .3440 | .1484 | 1,965 → 907 | 384,417 → 261,891 |
+| [Empty receiver](results/composed/journal-style/storyend/) | .6358 | .6333 | .0512 | .0509 | 807 → 807 | 169,200 → 169,200 |
+| [Two unequal columns](results/composed/uneven-columns/snakes/) | 2.4668 | 2.5249 | .2550 | .2551 | 3,308 → 3,308 | 527,031 → 527,031 |
+| [Decimal comma](results/composed/aligned-fields/aligned/) | .3075 | .3000 | .0295 | .0310 | 484 → 493 | 111,461 → 177,452 |
+| [Narrow end stop](results/composed/aligned-fields/aligned/) | .2662 | .2703 | .0606 | .0368 | 809 → 566 | 153,315 → 190,515 |
+| [Forty rows](results/composed/aligned-fields/aligned/) | .6511 | .6542 | .3372 | .4276 | 2,949 → 4,693 | 653,722 → 3,582,634 |
+
+The first two suites compare `ff43fdbf1` with `92eb8fb2e`.
+Magazine matches move from 59/114 to 114/114 and closing ranges
+from 26/60 to 60/60. The quote alone is more expensive. The page
+combining the corrected local styles is less expensive.
+
+`snakes` uses the **same executable** on both sides. The change to
+the group depth is in the host. The extra `wasm-original.ndjson`
+and `native-original.ndjson` files in the same folder use the
+pre-repair package. Each capture reproduced its unmodified digest.
+For `2-middle` those earlier medians were 2.7352 and 2.5248 ms.
+Both repeats of the unchanged Rust code match all 111 corrected
+cases. The unchanged native allocation counts are a control.
+
+`aligned` compares `92eb8fb2e` with `b1e3b76cb`. The earlier
+binary matches only one of 135, with 1,588 differences against
+the #2519 capture. The new one matches all 135. The 40-row cost
+p50/p95/p99 moves from .3372/.3449/.3471 to .4276/.4330/.4402 ms.
+The additional 2,928,912 requested bytes are cumulative. #2521
+tracks directional work buffers. Neither a skipped stop nor an
+unprinted leader is acceptable as an optimization.
