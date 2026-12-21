@@ -13,7 +13,7 @@ if (!out) throw Error('Usage: named.mjs original-host-traces font-directory new-
 const hash = data => createHash('sha256').update(data).digest('hex');
 const root = new URL('../../../',import.meta.url);
 const manifest = readFileSync(new URL('named-faces.json',import.meta.url));
-const {version,timed,faces,unavailable} = JSON.parse(manifest);
+const {version,timed:defaults,faces,unavailable} = JSON.parse(manifest);
 assert.equal(version,1);
 const inputs = readFileSync(join(original,'inputs.ndjson'));
 const pinned = readFileSync(new URL('../baseline/composed/traces.sha256',import.meta.url),'utf8');
@@ -40,8 +40,11 @@ for(const [i,f] of faces.entries()){
   assert(shaping.noteMeasuredFace(f.family,f.weight,f.style,datasets[i]),f.file);
 }
 for(const family of unavailable) assert(!shaping.hasMeasuredFaces(family),family);
+const proof = process.argv.includes('--ruby') ? await import('./ruby.mjs') : undefined;
+const timed = proof?.timed ?? defaults;
+const source = proof ? proof.controls(inputs) : inputs;
 const expected=[], observations=[], times=[];
-for(const line of inputs.toString().split('\n')){
+for(const line of source.toString().split('\n')){
   if(!line)continue;
   const {key,config,markdown,resources} = JSON.parse(line);
   const build = ()=>p.buildDocument({markdown,resources},config);
@@ -107,6 +110,10 @@ const unused=faces.map((_,i)=>i).filter(i=>!requested.has(i));
 mkdirSync(out);
 const save=(name,bytes)=>writeFileSync(join(out,name),bytes,{flag:'wx'});
 save('named-faces.json',manifest);
+if(proof){
+  save('inputs.ndjson',source);
+  save('annotations.ndjson',observations.map(o=>JSON.stringify(proof.observe(p,o))+'\n').join(''));
+}
 save('unused.json',JSON.stringify(unused)+'\n');
 for(const [name,rows] of Object.entries({expected,coverage,times})){
   save(name+'.ndjson',rows.map(v=>JSON.stringify(v)+'\n').join(''));

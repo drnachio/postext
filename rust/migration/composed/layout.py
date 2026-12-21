@@ -48,6 +48,7 @@ TIMED = {
     "journal": ("en-title", "es-quoted", "es-combined", "de-tail"),
     "storyend": ("single-one", "chain-head", "repeat-last", "template-empty-next"),
     "snakes": ("2-middle", "3-article", "3-spacing", "4-series-19"),
+    "ruby": ("base", "group", "long", "vertical-per-char", "vertical-manual"),
     "aligned": ("start-tea", "decimal-comma", "end-narrow", "mix-price", "table-40"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
@@ -345,6 +346,7 @@ def main():
     group.add_argument("--storyend", action="store_true", help="source cuts before empty receivers")
     group.add_argument("--snakes", action="store_true", help="intermediate pages in a threaded multi-column article")
     group.add_argument("--aligned", action="store_true", help="tabbed fields and leaders in printed lines")
+    group.add_argument("--ruby", action="store_true", help="compare annotated bases using verified Japanese faces")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -355,10 +357,11 @@ def main():
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     opt = parser.parse_args()
-    if opt.named and not (opt.face_dir or opt.read):
-        parser.error("--named needs --face-dir unless reading an existing capture")
-    if opt.face_dir and not opt.named:
-        parser.error("--face-dir needs --named")
+    named_faces = bool(opt.named or opt.ruby)
+    if named_faces and not (opt.face_dir or opt.read):
+        parser.error("this suite needs --face-dir unless reading an existing capture")
+    if opt.face_dir and not named_faces:
+        parser.error("--face-dir needs --named or --ruby")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.corrected_tabs and not opt.aligned:
@@ -417,7 +420,7 @@ def main():
             else:
                 if digest((target / file).read_bytes()) != expected:
                     raise ValueError(f"{file} differs from {pinned}")
-        if opt.named:
+        if named_faces:
             import named
             profile = named.manifest(target)
             command.append("--named")
@@ -465,7 +468,7 @@ def main():
             source = b"".join(row.replace(json.dumps(key).encode(), json.dumps(slots[key]).encode(), 1) + b"\n"
                               if (key := json.loads(row)["key"]) in slots else row + b"\n"
                               for row in traces(opt.out / "inputs.ndjson"))
-        if opt.named:
+        if named_faces:
             verified = named.verified_input(profile, opt.face_dir)
             verified.extend(source)
             source = verified
@@ -630,7 +633,7 @@ def main():
             print(name, counts[name] - counts["miss." + name], "/", counts[name])
     print("Fully matched projections", len(matched), "/", len(reference))
     report = {"counts": counts, "matched": matched, "differences": failed}
-    if opt.named:
+    if named_faces:
         report["coverage"] = named.inventory(profile, [json.loads(row) for row in data.split(b"\n") if row])
     if opt.report:
         with opt.report.open("x") as file:

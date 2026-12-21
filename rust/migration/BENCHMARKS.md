@@ -8714,3 +8714,62 @@ and glyph IDs. The maximum origin delta between the two versions
 is .00006104 pt. All 5,012 compressed streams in the largest book
 decode completely. These checks complement the separate visual
 corpus. The 5,000-page run does not rasterize every page.
+
+## Ruby and explicit orientation before #2528
+
+The [controls](composed/ruby.mjs) cover 57 horizontal and 57
+vertical blocks, plus the original spelling of the mixed imported
+paragraph in `idml-reference-1`. Each frame has the indicated
+inline measure in the 1.x logical frame space. The vertical cases
+use right-to-left column progression. Use the existing [named
+registration manifest](composed/named-faces.json) and the original
+two [host traces](baseline/composed/traces.sha256). The application
+supplies all files explicitly. The harness verifies each byte
+length and digest before registration. Run from the repository root.
+
+```sh
+out=$(mktemp -d)
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/named.mjs \
+    "$ORIGINAL/$be" "$FONTS" "$out/$be" --ruby
+done
+for file in inputs.ndjson expected.ndjson named-faces.json coverage.ndjson annotations.ndjson
+do
+  cmp "$out/wasm/$file" "$out/native/$file" || exit 1
+done
+(cd rust && cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --example composed_layout)
+python3 -B rust/migration/composed/layout.py "$out/wasm" \
+  rust/target/release/examples/composed_layout --ruby --face-dir "$FONTS" \
+  --measure --capture "$out/detail" --report "$out/report.json"
+```
+
+Both 1.x hosts match the [same five hashes](baseline/composed/ruby.sha256).
+The complete segment and text display observations include 157
+readings, six upright groups and three explicit orientations.
+These are 301 lines and 115 documents. No font probe went
+unmeasured. No requested base character lacked a glyph in its
+face. The [native geometric report](baseline/composed/ruby-layout.json)
+is red, 80/115 complete projections, 89/115 line breaks and 81/115
+sets of line boxes. It records 102 differences in total, zero
+missing native glyphs. This comparison checks the geometry of the
+**base**. Rust did not yet draw the readings. Neither an exact line
+nor a zero missing-glyph count can certify the added ink.
+
+Apple M4, 32 GiB. One preloaded registry per process, five warmup
+compositions and 101 measured runs per selected control. The Rust
+sample uses the release probe from dc7ffc852 in the same profile.
+Node measures document building. The direct Rust timer measures
+composition of an opened document. Time is ms, p50/p95/p99.
+
+| Control | [1.x WASM](baseline/composed/ruby-wasm.ndjson) | [1.x addon](baseline/composed/ruby-native.ndjson) | [Rust](baseline/composed/ruby-rust.ndjson) | Rust requests / bytes |
+|---|---|---|---|---|
+| Plain | .3493/.8596/.9363 | .3523/.9156/1.0864 | .0460/.0494/.0523 | 621 / 688,437 |
+| Group | .3122/.3685/1.2456 | .3178/.3889/1.1153 | .0474/.0479/.0503 | 640 / 692,378 |
+| Long justified | .4014/.5901/1.1315 | .3800/.4672/.6019 | .0918/.0935/.0969 | 944 / 815,972 |
+| Per-character vertical | .3086/.3855/1.7138 | .3144/.4382/1.7815 | .0478/.0484/.0510 | 642 / 776,013 |
+| Explicit vertical group | .2973/.3155/.3693 | .3030/.3601/.4205 | .0534/.0541/.0556 | 673 / 947,144 |
+
+The earlier measurement did less work. The sample is useful for
+isolating the extra costs of correctly shaping annotations.

@@ -3496,3 +3496,44 @@ superscript or inline position, numeral style, gap width, links and
 emphasis, then provides a return link for each call. The editable
 Word writer still takes the source definition and lets the word
 processor generate its own note reference.
+
+## 145 · Measure the base and the reading independently
+
+**Decision for #2528.** A ruby base is addressable text. Its
+reading is associated ink with its own face, advances, side,
+language and bounds. Do not insert the reading into the paragraph
+or count it in the source offsets. A positioned reading can cross
+the end of its base or extend into an adjacent line. A visible
+region query must then visit it even when the ordinary base ink
+misses the clip. Selection, caret movement, a clicked reading and
+a hyperlink must resolve to the original base. The reading remains
+available to assistive and semantic consumers.
+
+Keep the flags for a requested orientation on their own spans.
+Pass explicit upright, sideways and tate-chu-yoko through the
+existing Rust CJK units. Keep the automatic digit rules. In the
+existing host, a ruby-bearing paragraph always selects CJK
+composition, even if its first base contains Latin letters. Tabs
+in that route become word spaces. Keep unannotated prose on its
+current path and test the difference with paired controls.
+
+The existing measurement kernel has the classes, character
+spacing, prohibition rules and line fitting. Extend its native
+input to admit measured annotations, with a plan per annotated
+span. Keep the ordinary path free of a second interpretation of
+the source, a new object for each character or a second solver.
+Resolve widths with neighbours and recompute allowances at actual
+line edges. A long reading must not split an indivisible base.
+Draw an annotation with shaped glyphs, using the same display
+list interface for CPU, GPU and file writers. The native VDT must
+retain enough information to inspect the annotation or render
+it without looking up Markdown. Keep the previous binary segment
+format and its capability checks until an explicit extension
+carries the same information.
+
+Track line projection, native glyph coverage, displayed readings,
+positioning and source coordinates separately. A paragraph without
+reading ink can have the correct line breaks. The one imported
+Latin example remains verbatim, alongside clean Japanese, Chinese
+and mixed prose. A family registration is verified byte for byte
+before comparing results. No font discovery is needed by the engine.
