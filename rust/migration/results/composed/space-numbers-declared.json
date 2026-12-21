@@ -1,0 +1,1527 @@
+{
+  "controls": {
+    "words": 698,
+    "ranges": 698,
+    "ink": 698,
+    "numbers": 60,
+    "fields": 72,
+    "warnings": 82
+  },
+  "matching": {
+    "words": 262,
+    "ranges": 262,
+    "ink": 262,
+    "numbers": 262,
+    "fields": 262,
+    "warnings": 262
+  },
+  "complete": [
+    "plain-serial-24",
+    "strong-serial-24",
+    "plain-serial-36",
+    "strong-serial-36",
+    "plain-serial-55",
+    "strong-serial-55",
+    "plain-serial-120",
+    "strong-serial-120",
+    "plain-price-24",
+    "strong-price-24",
+    "plain-price-36",
+    "strong-price-36",
+    "plain-price-55",
+    "strong-price-55",
+    "plain-price-120",
+    "strong-price-120",
+    "plain-regional-24",
+    "strong-regional-24",
+    "plain-regional-36",
+    "strong-regional-36",
+    "plain-regional-55",
+    "strong-regional-55",
+    "plain-regional-120",
+    "strong-regional-120",
+    "plain-signed-24",
+    "strong-signed-24",
+    "plain-signed-36",
+    "strong-signed-36",
+    "plain-signed-55",
+    "strong-signed-55",
+    "plain-signed-120",
+    "strong-signed-120",
+    "plain-sign-24",
+    "strong-sign-24",
+    "plain-sign-36",
+    "strong-sign-36",
+    "plain-sign-55",
+    "strong-sign-55",
+    "plain-sign-120",
+    "strong-sign-120",
+    "plain-exponent-24",
+    "strong-exponent-24",
+    "plain-exponent-36",
+    "strong-exponent-36",
+    "plain-exponent-55",
+    "strong-exponent-55",
+    "plain-exponent-120",
+    "strong-exponent-120",
+    "plain-positive-24",
+    "strong-positive-24",
+    "plain-positive-36",
+    "strong-positive-36",
+    "plain-positive-55",
+    "strong-positive-55",
+    "plain-positive-120",
+    "strong-positive-120",
+    "plain-parentheses-24",
+    "strong-parentheses-24",
+    "plain-parentheses-36",
+    "strong-parentheses-36",
+    "plain-parentheses-55",
+    "strong-parentheses-55",
+    "plain-parentheses-120",
+    "strong-parentheses-120",
+    "plain-temperature-24",
+    "strong-temperature-24",
+    "plain-temperature-36",
+    "strong-temperature-36",
+    "plain-temperature-55",
+    "strong-temperature-55",
+    "plain-temperature-120",
+    "strong-temperature-120",
+    "plain-percentage-24",
+    "strong-percentage-24",
+    "plain-percentage-36",
+    "strong-percentage-36",
+    "plain-percentage-55",
+    "strong-percentage-55",
+    "plain-percentage-120",
+    "strong-percentage-120",
+    "plain-mass-24",
+    "strong-mass-24",
+    "plain-mass-36",
+    "strong-mass-36",
+    "plain-mass-55",
+    "strong-mass-55",
+    "plain-mass-120",
+    "strong-mass-120",
+    "plain-speed-24",
+    "strong-speed-24",
+    "plain-speed-36",
+    "strong-speed-36",
+    "plain-speed-55",
+    "strong-speed-55",
+    "plain-speed-120",
+    "strong-speed-120",
+    "plain-decade-24",
+    "strong-decade-24",
+    "plain-decade-36",
+    "strong-decade-36",
+    "plain-decade-55",
+    "strong-decade-55",
+    "plain-decade-120",
+    "strong-decade-120",
+    "plain-arabic-24",
+    "strong-arabic-24",
+    "plain-arabic-36",
+    "strong-arabic-36",
+    "plain-arabic-55",
+    "strong-arabic-55",
+    "plain-arabic-120",
+    "strong-arabic-120",
+    "plain-quoted-24",
+    "strong-quoted-24",
+    "plain-quoted-36",
+    "strong-quoted-36",
+    "plain-quoted-55",
+    "strong-quoted-55",
+    "plain-quoted-120",
+    "strong-quoted-120",
+    "plain-decimal-24",
+    "strong-decimal-24",
+    "plain-decimal-36",
+    "strong-decimal-36",
+    "plain-decimal-55",
+    "strong-decimal-55",
+    "plain-decimal-120",
+    "strong-decimal-120",
+    "plain-thin-24",
+    "strong-thin-24",
+    "plain-thin-36",
+    "strong-thin-36",
+    "plain-thin-55",
+    "strong-thin-55",
+    "plain-thin-120",
+    "strong-thin-120",
+    "plain-nbsp-24",
+    "strong-nbsp-24",
+    "plain-nbsp-36",
+    "strong-nbsp-36",
+    "plain-nbsp-55",
+    "strong-nbsp-55",
+    "plain-nbsp-120",
+    "strong-nbsp-120",
+    "plain-narrow-24",
+    "strong-narrow-24",
+    "plain-narrow-36",
+    "strong-narrow-36",
+    "plain-narrow-55",
+    "strong-narrow-55",
+    "plain-narrow-120",
+    "strong-narrow-120",
+    "plain-closing-24",
+    "strong-closing-24",
+    "plain-closing-36",
+    "strong-closing-36",
+    "plain-closing-55",
+    "strong-closing-55",
+    "plain-closing-120",
+    "strong-closing-120",
+    "plain-scientific-24",
+    "strong-scientific-24",
+    "plain-scientific-36",
+    "strong-scientific-36",
+    "plain-scientific-55",
+    "strong-scientific-55",
+    "plain-scientific-120",
+    "strong-scientific-120",
+    "plain-subunit-24",
+    "strong-subunit-24",
+    "plain-subunit-36",
+    "strong-subunit-36",
+    "plain-subunit-55",
+    "strong-subunit-55",
+    "plain-subunit-120",
+    "strong-subunit-120",
+    "plain-money-24",
+    "strong-money-24",
+    "plain-money-36",
+    "strong-money-36",
+    "plain-money-55",
+    "strong-money-55",
+    "plain-money-120",
+    "strong-money-120",
+    "plain-before-24",
+    "strong-before-24",
+    "plain-before-36",
+    "strong-before-36",
+    "plain-before-55",
+    "strong-before-55",
+    "plain-before-120",
+    "strong-before-120",
+    "plain-date-24",
+    "strong-date-24",
+    "plain-date-36",
+    "strong-date-36",
+    "plain-date-55",
+    "strong-date-55",
+    "plain-date-120",
+    "strong-date-120",
+    "plain-paper-24",
+    "strong-paper-24",
+    "plain-paper-36",
+    "strong-paper-36",
+    "plain-paper-55",
+    "strong-paper-55",
+    "plain-paper-120",
+    "strong-paper-120",
+    "plain-digit-24",
+    "strong-digit-24",
+    "plain-digit-36",
+    "strong-digit-36",
+    "plain-digit-55",
+    "strong-digit-55",
+    "plain-digit-120",
+    "strong-digit-120",
+    "plain-normal-24",
+    "strong-normal-24",
+    "plain-normal-36",
+    "strong-normal-36",
+    "plain-normal-55",
+    "strong-normal-55",
+    "plain-normal-120",
+    "strong-normal-120",
+    "plain-doi-24",
+    "strong-doi-24",
+    "plain-doi-36",
+    "strong-doi-36",
+    "plain-doi-55",
+    "strong-doi-55",
+    "plain-doi-120",
+    "strong-doi-120",
+    "plain-range-24",
+    "strong-range-24",
+    "plain-range-36",
+    "strong-range-36",
+    "plain-range-55",
+    "strong-range-55",
+    "plain-range-120",
+    "strong-range-120",
+    "plain-version-24",
+    "strong-version-24",
+    "plain-version-36",
+    "strong-version-36",
+    "plain-version-55",
+    "strong-version-55",
+    "plain-version-120",
+    "strong-version-120",
+    "frame-serial-31",
+    "frame-serial-57",
+    "frame-money-31",
+    "frame-money-57",
+    "frame-nbsp-31",
+    "frame-nbsp-57",
+    "frame-regional-31",
+    "frame-regional-57",
+    "table-120-0",
+    "table-120-1",
+    "table-160-0",
+    "table-160-1",
+    "table-216-0",
+    "table-216-1"
+  ],
+  "firstByField": [],
+  "nativeDiagnostics": {
+    "plain-serial-24": [
+      "numberOverflow"
+    ],
+    "strong-serial-24": [
+      "numberOverflow"
+    ],
+    "plain-serial-36": [
+      "numberOverflow"
+    ],
+    "strong-serial-36": [
+      "numberOverflow"
+    ],
+    "plain-serial-55": [
+      "numberOverflow"
+    ],
+    "strong-serial-55": [
+      "numberOverflow"
+    ],
+    "strong-serial-120": [
+      "numberOverflow"
+    ],
+    "plain-price-24": [
+      "numberOverflow"
+    ],
+    "strong-price-24": [
+      "numberOverflow"
+    ],
+    "plain-price-55": [
+      "raggedLine"
+    ],
+    "plain-regional-24": [
+      "numberOverflow"
+    ],
+    "strong-regional-24": [
+      "numberOverflow"
+    ],
+    "plain-regional-36": [
+      "numberOverflow"
+    ],
+    "strong-regional-36": [
+      "numberOverflow"
+    ],
+    "plain-signed-24": [
+      "numberOverflow"
+    ],
+    "strong-signed-24": [
+      "numberOverflow"
+    ],
+    "plain-sign-55": [
+      "raggedLine"
+    ],
+    "strong-sign-55": [
+      "raggedLine"
+    ],
+    "plain-exponent-24": [
+      "numberOverflow"
+    ],
+    "strong-exponent-24": [
+      "numberOverflow"
+    ],
+    "plain-positive-24": [
+      "numberOverflow"
+    ],
+    "strong-positive-24": [
+      "numberOverflow"
+    ],
+    "plain-positive-36": [
+      "numberOverflow"
+    ],
+    "strong-positive-36": [
+      "numberOverflow"
+    ],
+    "plain-parentheses-24": [
+      "numberOverflow"
+    ],
+    "strong-parentheses-24": [
+      "numberOverflow"
+    ],
+    "plain-parentheses-36": [
+      "numberOverflow"
+    ],
+    "strong-parentheses-36": [
+      "numberOverflow"
+    ],
+    "plain-parentheses-55": [
+      "numberOverflow"
+    ],
+    "strong-parentheses-55": [
+      "numberOverflow"
+    ],
+    "plain-temperature-55": [
+      "raggedLine"
+    ],
+    "plain-percentage-55": [
+      "raggedLine"
+    ],
+    "strong-percentage-55": [
+      "raggedLine"
+    ],
+    "strong-mass-24": [
+      "numberOverflow"
+    ],
+    "plain-mass-55": [
+      "raggedLine"
+    ],
+    "strong-mass-55": [
+      "raggedLine"
+    ],
+    "plain-speed-24": [
+      "numberOverflow"
+    ],
+    "strong-speed-24": [
+      "numberOverflow"
+    ],
+    "plain-speed-36": [
+      "numberOverflow"
+    ],
+    "strong-speed-36": [
+      "numberOverflow"
+    ],
+    "plain-decade-24": [
+      "numberOverflow"
+    ],
+    "strong-decade-24": [
+      "numberOverflow"
+    ],
+    "plain-arabic-24": [
+      "missing-glyphs"
+    ],
+    "strong-arabic-24": [
+      "missing-glyphs",
+      "numberOverflow"
+    ],
+    "plain-arabic-36": [
+      "missing-glyphs"
+    ],
+    "strong-arabic-36": [
+      "missing-glyphs"
+    ],
+    "plain-arabic-55": [
+      "missing-glyphs",
+      "raggedLine"
+    ],
+    "strong-arabic-55": [
+      "missing-glyphs",
+      "raggedLine"
+    ],
+    "plain-arabic-120": [
+      "missing-glyphs"
+    ],
+    "strong-arabic-120": [
+      "missing-glyphs"
+    ],
+    "plain-quoted-24": [
+      "numberOverflow"
+    ],
+    "strong-quoted-24": [
+      "numberOverflow"
+    ],
+    "plain-quoted-36": [
+      "numberOverflow"
+    ],
+    "strong-quoted-36": [
+      "numberOverflow"
+    ],
+    "plain-decimal-55": [
+      "raggedLine"
+    ],
+    "strong-decimal-55": [
+      "raggedLine"
+    ],
+    "strong-thin-55": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "plain-closing-24": [
+      "numberOverflow"
+    ],
+    "strong-closing-24": [
+      "numberOverflow"
+    ],
+    "plain-closing-36": [
+      "numberOverflow"
+    ],
+    "strong-closing-36": [
+      "numberOverflow"
+    ],
+    "plain-scientific-24": [
+      "numberOverflow"
+    ],
+    "strong-scientific-24": [
+      "numberOverflow"
+    ],
+    "plain-scientific-36": [
+      "numberOverflow"
+    ],
+    "strong-scientific-36": [
+      "numberOverflow"
+    ],
+    "plain-subunit-24": [
+      "numberOverflow"
+    ],
+    "strong-subunit-24": [
+      "numberOverflow"
+    ],
+    "plain-subunit-36": [
+      "numberOverflow"
+    ],
+    "strong-subunit-36": [
+      "numberOverflow"
+    ],
+    "plain-money-24": [
+      "numberOverflow"
+    ],
+    "strong-money-24": [
+      "numberOverflow"
+    ],
+    "plain-money-36": [
+      "numberOverflow"
+    ],
+    "strong-money-36": [
+      "numberOverflow"
+    ],
+    "plain-before-24": [
+      "emergency-break"
+    ],
+    "strong-before-24": [
+      "emergency-break"
+    ],
+    "plain-before-36": [
+      "emergency-break"
+    ],
+    "strong-before-36": [
+      "emergency-break"
+    ],
+    "strong-before-55": [
+      "emergency-break"
+    ],
+    "plain-date-24": [
+      "emergency-break"
+    ],
+    "strong-date-24": [
+      "emergency-break"
+    ],
+    "plain-date-36": [
+      "emergency-break"
+    ],
+    "strong-date-36": [
+      "emergency-break"
+    ],
+    "strong-date-55": [
+      "emergency-break"
+    ],
+    "plain-paper-55": [
+      "raggedLine"
+    ],
+    "strong-paper-55": [
+      "raggedLine"
+    ],
+    "plain-digit-36": [
+      "raggedLine"
+    ],
+    "strong-digit-36": [
+      "raggedLine"
+    ],
+    "plain-normal-24": [
+      "emergency-break"
+    ],
+    "strong-normal-24": [
+      "emergency-break"
+    ],
+    "plain-normal-36": [
+      "emergency-break"
+    ],
+    "strong-normal-36": [
+      "emergency-break"
+    ],
+    "plain-normal-55": [
+      "emergency-break"
+    ],
+    "strong-normal-55": [
+      "emergency-break"
+    ],
+    "plain-doi-24": [
+      "emergency-break"
+    ],
+    "strong-doi-24": [
+      "emergency-break"
+    ],
+    "plain-doi-36": [
+      "emergency-break"
+    ],
+    "strong-doi-36": [
+      "emergency-break"
+    ],
+    "plain-doi-120": [
+      "raggedLine"
+    ],
+    "plain-range-24": [
+      "emergency-break"
+    ],
+    "strong-range-24": [
+      "emergency-break",
+      "numberOverflow"
+    ],
+    "plain-range-36": [
+      "emergency-break"
+    ],
+    "strong-range-36": [
+      "emergency-break"
+    ],
+    "strong-range-55": [
+      "emergency-break"
+    ],
+    "plain-version-55": [
+      "raggedLine"
+    ],
+    "strong-version-55": [
+      "raggedLine"
+    ],
+    "frame-serial-31": [
+      "slotEmpty",
+      "numberOverflow"
+    ],
+    "frame-serial-57": [
+      "slotEmpty",
+      "numberOverflow"
+    ],
+    "frame-money-31": [
+      "slotEmpty",
+      "numberOverflow"
+    ],
+    "frame-money-57": [
+      "slotEmpty"
+    ],
+    "frame-nbsp-31": [
+      "slotEmpty"
+    ],
+    "frame-nbsp-57": [
+      "slotEmpty"
+    ],
+    "frame-regional-31": [
+      "slotEmpty",
+      "numberOverflow"
+    ],
+    "frame-regional-57": [
+      "slotEmpty"
+    ],
+    "table-120-0": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ],
+    "table-120-1": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ],
+    "table-160-0": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ],
+    "table-160-1": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ],
+    "table-216-0": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ],
+    "table-216-1": [
+      "numberOverflow",
+      "numberOverflow",
+      "numberOverflow"
+    ]
+  },
+  "costs": {
+    "plain-serial-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.259666,
+          0.477875,
+          1.643083
+        ],
+        "addon": [
+          0.2355,
+          0.522167,
+          1.234667
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.1855,
+          0.196875,
+          0.219583
+        ],
+        "edit": [
+          0.006208,
+          0.006958,
+          0.010167
+        ],
+        "first": [
+          0.184,
+          0.195167,
+          0.214625
+        ],
+        "open": [
+          0.012333,
+          0.013791,
+          0.018709
+        ]
+      },
+      "requests": {
+        "compose": [
+          8014,
+          8014,
+          8014
+        ],
+        "edit": [
+          95,
+          95,
+          95
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          801208,
+          801208,
+          801208
+        ],
+        "edit": [
+          11517,
+          11633,
+          11633
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "strong-serial-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.195208,
+          0.297541,
+          1.198125
+        ],
+        "addon": [
+          0.209125,
+          0.398875,
+          1.88075
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.185792,
+          0.188584,
+          0.191375
+        ],
+        "edit": [
+          0.006917,
+          0.007167,
+          0.007333
+        ],
+        "first": [
+          0.18425,
+          0.186959,
+          0.189834
+        ],
+        "open": [
+          0.012125,
+          0.012292,
+          0.012417
+        ]
+      },
+      "requests": {
+        "compose": [
+          8035,
+          8035,
+          8035
+        ],
+        "edit": [
+          99,
+          99,
+          99
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          868091,
+          868091,
+          868091
+        ],
+        "edit": [
+          12234,
+          12351,
+          12351
+        ],
+        "open": [
+          52961,
+          52961,
+          52961
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "plain-parentheses-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.19075,
+          0.270375,
+          0.365708
+        ],
+        "addon": [
+          0.194167,
+          0.260916,
+          0.360208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.18125,
+          0.458833,
+          0.546917
+        ],
+        "edit": [
+          0.006625,
+          0.014084,
+          0.024625
+        ],
+        "first": [
+          0.17975,
+          0.453417,
+          0.538833
+        ],
+        "open": [
+          0.01225,
+          0.019292,
+          0.037
+        ]
+      },
+      "requests": {
+        "compose": [
+          8024,
+          8024,
+          8024
+        ],
+        "edit": [
+          99,
+          99,
+          99
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          799056,
+          799056,
+          799056
+        ],
+        "edit": [
+          10853,
+          10971,
+          10971
+        ],
+        "open": [
+          52945,
+          52945,
+          52945
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "strong-parentheses-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.1595,
+          0.212417,
+          0.306833
+        ],
+        "addon": [
+          0.17125,
+          0.267375,
+          0.3725
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.187542,
+          0.239417,
+          0.265792
+        ],
+        "edit": [
+          0.007417,
+          0.009417,
+          0.019042
+        ],
+        "first": [
+          0.185959,
+          0.23725,
+          0.262458
+        ],
+        "open": [
+          0.012333,
+          0.01575,
+          0.018083
+        ]
+      },
+      "requests": {
+        "compose": [
+          8045,
+          8045,
+          8045
+        ],
+        "edit": [
+          103,
+          103,
+          103
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          865933,
+          865933,
+          865933
+        ],
+        "edit": [
+          11564,
+          11683,
+          11683
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "plain-speed-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.131584,
+          0.2355,
+          0.546042
+        ],
+        "addon": [
+          0.11925,
+          0.164375,
+          0.58525
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.175125,
+          0.179417,
+          0.18925
+        ],
+        "edit": [
+          0.005875,
+          0.006333,
+          0.007125
+        ],
+        "first": [
+          0.173625,
+          0.177916,
+          0.187375
+        ],
+        "open": [
+          0.012125,
+          0.012459,
+          0.015375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8008,
+          8008,
+          8008
+        ],
+        "edit": [
+          95,
+          95,
+          95
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          796770,
+          796770,
+          796770
+        ],
+        "edit": [
+          10073,
+          10189,
+          10189
+        ],
+        "open": [
+          52945,
+          52945,
+          52945
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "strong-speed-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.081167,
+          0.416791,
+          0.661166
+        ],
+        "addon": [
+          0.071625,
+          0.08775,
+          0.108834
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.186958,
+          0.231709,
+          0.24425
+        ],
+        "edit": [
+          0.006416,
+          0.0075,
+          0.011667
+        ],
+        "first": [
+          0.185084,
+          0.228209,
+          0.241583
+        ],
+        "open": [
+          0.012291,
+          0.015833,
+          0.019166
+        ]
+      },
+      "requests": {
+        "compose": [
+          8064,
+          8064,
+          8064
+        ],
+        "edit": [
+          99,
+          99,
+          99
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          868417,
+          868417,
+          868417
+        ],
+        "edit": [
+          10762,
+          10879,
+          10879
+        ],
+        "open": [
+          52945,
+          52945,
+          52945
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "plain-nbsp-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.094792,
+          0.222375,
+          0.381292
+        ],
+        "addon": [
+          0.090375,
+          0.142459,
+          0.33775
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.188333,
+          0.21075,
+          0.251334
+        ],
+        "edit": [
+          0.007333,
+          0.008,
+          0.008708
+        ],
+        "first": [
+          0.186708,
+          0.209209,
+          0.248542
+        ],
+        "open": [
+          0.012167,
+          0.014209,
+          0.014875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8082,
+          8082,
+          8082
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          801939,
+          801939,
+          801939
+        ],
+        "edit": [
+          12762,
+          12880,
+          12880
+        ],
+        "open": [
+          52945,
+          52945,
+          52945
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "strong-nbsp-36": {
+      "hostBuildMs": {
+        "wasm": [
+          0.081417,
+          0.099375,
+          0.126375
+        ],
+        "addon": [
+          0.085958,
+          0.1025,
+          0.114958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.190709,
+          0.194291,
+          0.19675
+        ],
+        "edit": [
+          0.008,
+          0.008208,
+          0.00825
+        ],
+        "first": [
+          0.189083,
+          0.192666,
+          0.195167
+        ],
+        "open": [
+          0.012042,
+          0.01225,
+          0.013958
+        ]
+      },
+      "requests": {
+        "compose": [
+          8103,
+          8103,
+          8103
+        ],
+        "edit": [
+          140,
+          140,
+          140
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          868816,
+          868816,
+          868816
+        ],
+        "edit": [
+          13473,
+          13592,
+          13592
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "frame-serial-31": {
+      "hostBuildMs": {
+        "wasm": [
+          0.230875,
+          0.403167,
+          0.519292
+        ],
+        "addon": [
+          0.238875,
+          0.453084,
+          1.219417
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.219958,
+          0.253667,
+          0.294959
+        ],
+        "edit": [
+          0.006833,
+          0.008625,
+          0.015792
+        ],
+        "first": [
+          0.217625,
+          0.250959,
+          0.290667
+        ],
+        "open": [
+          0.015541,
+          0.019042,
+          0.020875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8287,
+          8287,
+          8287
+        ],
+        "edit": [
+          103,
+          103,
+          103
+        ],
+        "open": [
+          707,
+          707,
+          707
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          835021,
+          835021,
+          835021
+        ],
+        "edit": [
+          12106,
+          12221,
+          12221
+        ],
+        "open": [
+          56673,
+          56673,
+          56673
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "table-160-0": {
+      "hostBuildMs": {
+        "wasm": [
+          0.304,
+          0.5095,
+          0.633875
+        ],
+        "addon": [
+          0.3165,
+          0.487542,
+          0.758125
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.287208,
+          0.315959,
+          0.366834
+        ],
+        "edit": [
+          0.003792,
+          0.00475,
+          0.008208
+        ],
+        "first": [
+          0.284875,
+          0.313042,
+          0.362875
+        ],
+        "open": [
+          0.014417,
+          0.017375,
+          0.022875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8664,
+          8664,
+          8664
+        ],
+        "edit": [
+          58,
+          58,
+          58
+        ],
+        "open": [
+          764,
+          764,
+          764
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          954569,
+          954569,
+          954569
+        ],
+        "edit": [
+          6907,
+          7021,
+          7021
+        ],
+        "open": [
+          62645,
+          62645,
+          62645
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "table-160-1": {
+      "hostBuildMs": {
+        "wasm": [
+          0.279583,
+          0.402958,
+          0.532041
+        ],
+        "addon": [
+          0.253,
+          0.346083,
+          0.395334
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.289542,
+          0.302042,
+          0.311584
+        ],
+        "edit": [
+          0.003709,
+          0.003959,
+          0.004333
+        ],
+        "first": [
+          0.287291,
+          0.299583,
+          0.30875
+        ],
+        "open": [
+          0.01425,
+          0.015125,
+          0.017375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8728,
+          8728,
+          8728
+        ],
+        "edit": [
+          58,
+          58,
+          58
+        ],
+        "open": [
+          764,
+          764,
+          764
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          955630,
+          955630,
+          955630
+        ],
+        "edit": [
+          6907,
+          7021,
+          7021
+        ],
+        "open": [
+          62645,
+          62645,
+          62645
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

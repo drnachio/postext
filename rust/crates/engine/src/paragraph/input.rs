@@ -15,6 +15,7 @@ pub(super) struct Input {
     pub breaks: Vec<Opportunity>,
     pub addresses: Vec<Range<usize>>,
     pub slash_breaks: bool,
+    pub character_spaces: Vec<u32>,
     pub boundaries: Vec<u32>,
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
@@ -53,6 +54,7 @@ impl Input {
         self.spans.clear();
         self.breaks.clear();
         self.addresses.clear();
+        self.character_spaces.clear();
         self.slash_breaks = style.slashes && raw.contains('/') && (style.hyphenate || !super::plain_words(text, style));
         self.boundaries.clear();
         self.clusters.clear();
@@ -277,7 +279,32 @@ impl Input {
         if small_caps {
             self.small_caps(text, style.small_caps);
         }
+        use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
+        if self.fixed.is_empty()
+            && self.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
+            && super::plain_words(text, style)
+        {
+            let mut start = 0;
+            while start < self.units.len() {
+                if !is_breaking_space_u16(self.units[start]) {
+                    start += 1;
+                    continue;
+                }
+                let mut end = start + 1;
+                while end < self.units.len() && is_breaking_space_u16(self.units[end]) {
+                    end += 1;
+                }
+                if is_character_space_run(&self.units[start..end]) {
+                    self.character_spaces.extend(start as u32..end as u32);
+                }
+                start = end;
+            }
+        }
         Ok(())
+    }
+
+    pub(super) fn character_space(&self, at: usize) -> bool {
+        self.character_spaces.binary_search(&(at as u32)).is_ok()
     }
 
     pub fn orientation(&self, at: usize) -> Option<&(Range<usize>, u8)> {

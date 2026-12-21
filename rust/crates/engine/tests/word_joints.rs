@@ -146,3 +146,47 @@ fn a_discretionary_must_leave_room_for_the_hyphen_itself() {
         }
     }
 }
+
+#[test]
+fn thin_spaces_keep_their_advance_and_their_source_in_both_solvers() {
+    let e = engine();
+    let text = "echo red\u{2009}blue\u{2009}ink now.";
+    for width in [28, 48, 75, 140] {
+        for optimal in [true, false] {
+            let mut c = cfg(width);
+            c["bodyText"]["optimalLineBreaking"] = json!(optimal);
+            let v = e.compose(&book(text, c)).unwrap();
+            let mut words = vec![];
+            for (f, l) in v.page(0).unwrap().lines() {
+                let source = v.line_source(f, l).unwrap();
+                assert_eq!(&text[source.bytes()], l.text());
+                for s in l.line.segments().filter(|s| s.text.contains('\u{2009}')) {
+                    assert!(!s.run.space);
+                    let width = if s.text.starts_with("red") { 15.84 } else { 21.084 };
+                    assert!((s.advance - width).abs() < 1e-8);
+                    words.push(s.text);
+                }
+            }
+            assert_eq!(words, ["red\u{2009}", "blue\u{2009}"]);
+            if width == 75 && optimal {
+                let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+                assert!((l.line.space_ratio.unwrap() - 0.67).abs() < 1e-8);
+            }
+        }
+    }
+}
+
+#[test]
+fn an_em_space_can_start_or_fill_a_line_and_own_its_source() {
+    let e = engine();
+    for text in ["echo 300\u{2003}000\u{2003}000 now.", "echo red\u{2003}blue\u{2003}ink now."] {
+        let v = e.compose(&book(text, cfg(28))).unwrap();
+        let mut seen = false;
+        for (f, l) in v.page(0).unwrap().lines() {
+            let src = v.line_source(f, l).unwrap();
+            assert_eq!(&text[src.bytes()], l.text());
+            seen |= l.text().starts_with('\u{2003}');
+        }
+        assert!(seen);
+    }
+}

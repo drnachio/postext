@@ -258,7 +258,7 @@ impl VisualDocument {
         if placed.role == LineRole::Body
             && fragment.generated.is_none()
             && let Some(measured) = self.entry(fragment.block).and_then(|e| e.measured.as_ref())
-            && (measured.plain_greedy || line.plain_fallback)
+            && (measured.plain_greedy && !line.formatted_fallback || line.plain_fallback)
             && !line.resumed_wrap
         {
             if line.text.contains('\t') {

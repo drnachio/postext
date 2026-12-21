@@ -67,7 +67,9 @@ impl Piece {
             && input.link_edges.binary_search(&(piece.units.start as u32)).is_err()
             && input.spans.binary_search_by_key(&(piece.units.start as u32), |s| s.start).is_err()
         {
-            last.cuts.push((last.units.len(), last.width));
+            if !input.character_space(piece.units.start) {
+                last.cuts.push((last.units.len(), last.width));
+            }
             last.units.end = piece.units.end;
             last.width += piece.width;
             last.hyphen = piece.hyphen;
@@ -605,6 +607,7 @@ impl Ink {
             code: (!code.is_empty()).then(|| Arc::new(code)),
             listing: None,
             plain_fallback: false,
+            formatted_fallback: false,
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,

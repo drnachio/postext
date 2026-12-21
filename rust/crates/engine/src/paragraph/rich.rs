@@ -18,7 +18,7 @@ pub(super) fn set(
     let space = ctx.faces.space;
     let ragged = p.align != Alignment::Justify;
     let (preset, count, length) = p.kashida.unwrap_or_default();
-    let options = RichParams {
+    let mut options = RichParams {
         fonts: &ctx.faces.specs,
         face_reads_script_mask: 0,
         widths: &widths.sizes,
@@ -61,9 +61,10 @@ pub(super) fn set(
         last_word_demerits: p.last_word_cost,
         extra_hyphen_penalty: p.hyphen_cost,
     };
+    let retain = !input.character_spaces.is_empty();
     let breaks = NativeBreaks {
         points: &input.breaks,
-        fixed: &input.fixed,
+        fixed: if retain && !options.greedy { &input.character_spaces } else { &input.fixed },
         objects: &input.advances,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
@@ -76,13 +77,8 @@ pub(super) fn set(
     };
     let cells = super::vertical::Cells::new(ctx);
     let supplied = if cells.is_empty() { vec![] } else { exceptional_words(worker, ink, ctx, &options, &cells)? };
-    let native = NativeParagraph {
-        breaks,
-        words: &supplied,
-        retain_spaces: options.greedy
-            && input.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
-            && super::plain_greedy(ctx.text, p),
-    };
+    let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain };
+    let mut fallback = false;
     let measured = match rich.measure_layout(
         &mut worker.registry,
         &mut worker.words,
@@ -93,6 +89,28 @@ pub(super) fn set(
     ) {
         Some(m) => m,
         None if !cells.is_empty() => return Ok(None),
+        None if retain && !options.greedy => {
+            // Plain optimal text groups character spaces with their neighbours.
+            // A word wider than an empty line retries in the greedy walker,
+            // which can end a line immediately after a character space.
+            options.greedy = true;
+            fallback = true;
+            let Some(m) = rich.measure_layout(
+                &mut worker.registry,
+                &mut worker.words,
+                &input.units,
+                &input.spans,
+                &options,
+                NativeLayout {
+                    paragraph: NativeParagraph { breaks: NativeBreaks { fixed: &input.fixed, ..breaks }, ..native },
+                    boundaries: &input.boundaries,
+                    inline: &input.inline,
+                },
+            ) else {
+                return Ok(None);
+            };
+            m
+        }
         None => {
             let words = exceptional_words(worker, ink, ctx, &options, &cells)?;
             if words.is_empty() {
@@ -170,7 +188,7 @@ pub(super) fn set(
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
         let width = widths.at(i).0;
-        lines.push(ink.line(
+        let mut output = ink.line(
             worker,
             ctx,
             LineSpec {
@@ -184,7 +202,11 @@ pub(super) fn set(
                 hard: line.hard_hyphen,
                 last: line.is_last_line,
             },
-        )?);
+        )?;
+        if fallback {
+            Arc::make_mut(&mut output).plain_fallback = true;
+        }
+        lines.push(output);
     }
     Ok(Some(measured.runt))
 }

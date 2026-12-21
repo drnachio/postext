@@ -199,6 +199,7 @@ impl Line {
             overfull: false,
             number_overflow: false,
             plain_fallback: false,
+            formatted_fallback: false,
             resumed_wrap: false,
         }
     }
@@ -274,6 +275,9 @@ pub struct Line {
     /// A plain greedy fallback consumed separators in the exchange text.
     /// Native glyphs and source ranges exclude those separators.
     pub plain_fallback: bool,
+    // A formatted overflow (e.g. at a non-breaking space) consumed
+    // word boundaries even though plain greedy setting was requested.
+    pub(crate) formatted_fallback: bool,
     /// This line belongs to a suffix rebroken from a source cut beside
     /// an exclusion. The exchange text ends at the visible word even if
     /// the paragraph originally used the plain greedy breaker.

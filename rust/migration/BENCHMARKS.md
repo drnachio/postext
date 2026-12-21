@@ -9657,3 +9657,36 @@ costs 170 requests for 17,698 bytes against 162 for 17,339.
 Its median independent composition rises from 0.1966 to 0.2183 ms.
 Each view compares all 1,010 timed identifier edits and 1,111
 overwide edits with fresh native pages and diagnostics.
+
+### Fixed character spaces in unformatted words (#2538–#2540)
+
+Use [the same controls](#identifiers-and-authored-spaces-before-2539)
+with `--segments` on the Rust command and `--corrected-spaces`
+on the verifier for 1.x after ccd61ad56. The native run matches
+[351 / 369](results/composed/spaces-original.json) against the original
+capture and [354 / 369](results/composed/spaces.json) against the two
+corrected hosts. The difference is exactly six [source intervals](CONFORMANCE.md#printed-spaces-at-a-forced-word-split-2540).
+Every remaining difference involves U+3000 (#2541). Keep its
+ideographic line-end behavior separate from the word spaces.
+All 95 linked intervals agree. The earlier 31 greedy cases,
+72 obstructed layouts, 99 ribbon cases, 108 linked frame and
+72 split wrap cases still match both 1.x hosts.
+
+The [default number run](results/composed/space-numbers.json)
+agrees on all 262 sets of words and source intervals and 254
+complete documents. Eight glyph-coverage differences remain.
+With [declared faces](results/composed/space-numbers-declared.json)
+all 262 documents agree including every preflight finding. As
+before this mode deliberately permits a missing glyph in the
+declared face. Keep the registered fallback as the default.
+
+For `digit-55` the native edit p50 / p95 / p99 changes from
+0.0184 / 0.0208 / 0.0251 to 0.0198 / 0.0203 / 0.0235 ms.
+The median allocation count rises from 257 to 270, while the
+requested bytes drop from 31,917 to 31,077. Full composition
+takes 0.2036 / 0.2075 / 0.2101 ms against warmed host medians
+of 0.0818 ms (WASM) and 0.0870 ms (addon). The frame edit
+takes 0.0204 / 0.0208 / 0.0220 ms. These are small corrections
+to the layout. They do not establish a general speed gain.
+All 1,010 timed joint edits and 1,111 timed number edits per
+face policy agreed with independent native results.

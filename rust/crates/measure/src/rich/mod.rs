@@ -745,6 +745,16 @@ impl RichParagraphMeasurer {
                 self.segs.pop();
             }
 
+            // An authored space travels with the word it follows. Once
+            // the line ends are known, keep its actual advance out of
+            // the stretch and shrink budget for normal separators.
+            if retain_spaces {
+                for s in &mut self.segs[seg_start..] {
+                    if s.is_space && authored(s.text_start, s.text_len) {
+                        s.is_space = false;
+                    }
+                }
+            }
             boxes.unite(&mut self.segs, seg_start);
             let mut peek = tok_idx;
             while peek < n && tokens[peek].is_space {
@@ -1631,6 +1641,36 @@ mod tests {
         assert_eq!(r2, Some(1.25));
         assert!(l2.is_some());
         assert!((l2.unwrap() - 1.375).abs() < 1e-12);
+    }
+
+    #[test]
+    fn retaining_a_character_space_charges_it_to_the_preceding_word() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 12.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "echo red\u{2002}blue\u{2002}ink now.".encode_utf16().collect();
+        let spans = [SpanIn { start: 0, len: text.len() as u32, bold: false, italic: false, font_slot: 0 }];
+        let breaks =
+            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let mut params = base_params(&fonts, &[48.], &[0.], 2.4);
+        params.greedy = true;
+        for retain_spaces in [true, false, true] {
+            let paragraph = NativeParagraph { breaks, words: &[], retain_spaces };
+            let layout = NativeLayout { paragraph, boundaries: &[], inline: &[] };
+            let r = m.measure_layout(&mut reg, &mut cache, &text, &spans, &params, layout).unwrap();
+            let l = &r.lines[0];
+            let segs = &r.segments[l.seg_start..l.seg_start + l.seg_count];
+            assert_eq!(segs.iter().filter(|s| s.is_space).count(), 1);
+            let last = segs.last().unwrap();
+            assert_eq!(last.text_start + last.text_len, if retain_spaces { 9 } else { 8 });
+            if retain_spaces {
+                assert_eq!(last.text_start, 8);
+                assert!(!last.is_space);
+                assert!((last.width - 6.).abs() < 1e-8);
+                assert!((l.space_ratio.unwrap() - 2.415).abs() < 1e-8);
+            }
+        }
     }
 
     #[test]

@@ -115,6 +115,7 @@ pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::i
         let end = tokens[next - 1].piece.units.end;
         let raw = &input.units[start..end];
         if raw.len() > 1
+            && !raw.iter().copied().any(postext_measure::rich::tokenize::is_breaking_space_u16)
             && raw.iter().any(|&u| matches!(u,48..=57|128..=u16::MAX))
             && let Ok(text) = String::from_utf16(raw)
         {

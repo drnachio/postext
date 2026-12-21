@@ -38,7 +38,7 @@ pub(super) fn units(
         let b = a + g.encode_utf16().count();
         let slot = input.spans.partition_point(|s| (s.start + s.len) as usize <= a);
         let font = input.spans.get(slot).map_or(0, |s| s.font_slot as usize);
-        let space = is_breaking_space_u16(input.units[a]);
+        let space = is_breaking_space_u16(input.units[a]) && !input.character_space(a);
         let level = levels[a];
         // Sideways Arabic and Hebrew keep their joining forms when a
         // supplementary scalar sends this line to the general solver.
@@ -49,6 +49,8 @@ pub(super) fn units(
         );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
+        } else if input.character_space(b) {
+            None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
             && (space || !input.inside_address(b))
             && (input.units[b - 1] != u16::from(b'/') || input.slash_breaks)
@@ -400,6 +402,12 @@ pub(super) fn set(
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
         let natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
+        // A detached character space can start a line after a forced
+        // fit. Alone it keeps its width. Before another word the plain
+        // exchange treats this segment as a separator.
+        if pieces.len() > 1 && ctx.input.character_space(pieces[0].units.start) {
+            pieces[0].space = true;
+        }
         let spaces = pieces.iter().filter(|p| p.space).count();
         let is_last = start == tokens.len();
         let ratio = if !is_last && ctx.style.align == Alignment::Justify && spaces != 0 {
@@ -421,6 +429,11 @@ pub(super) fn set(
         };
         lines.push(ink.line(worker, ctx, spec)?);
         n += 1;
+    }
+    if !plain && super::plain_greedy(ctx.text, ctx.style) {
+        for line in &mut lines[first_line..] {
+            Arc::make_mut(line).formatted_fallback = true;
+        }
     }
     if forced && plain && ctx.style.optimal {
         for line in &mut lines[first_line..] {
