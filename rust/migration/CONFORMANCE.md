@@ -6113,3 +6113,23 @@ independent colors and leader fonts, folios of hidden parts, a
 five-file navigation tree and a literal copy of the spoken text.
 These controls measure geometry. They do not prove clipping, images,
 arbitrary rotations or translucent layers.
+
+## Code in prose and named frames (#2535)
+
+The first [native pass](results/composed/inline-first.json) agrees
+on all five fields in 69 of 80 documents, up from two. It retains
+source ranges, links, individual glyphs and an independent border on
+each occupied line. Both copies of chapter 10 of the guide now match
+the existing matched-face measurements. In that run 60 of 61
+composed projections agree, with 225 of 225 content rectangles.
+The Arabic atlas remains open. On the separate named-face run
+43 of 61 projections agree and 221 of 227 content rectangles agree.
+
+The 11 remaining focused cases include repeated spaces, outer
+padding, inherited Note settings, script fallback, a placeholder
+math formula and differences between logical and physical positions
+on RTL and justified lines. Use the [display check](BENCHMARKS.md#line-positions-before-2536)
+alongside the logical records. The test corpus includes both a
+missing and an initialized 1.x formula engine. The native engine
+uses real formula ink in both. The Japanese fixture contains only
+a subset of its original glyphs.

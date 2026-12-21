@@ -159,6 +159,7 @@ impl Line {
         Self {
             fields: None,
             readings: None,
+            code: None,
             listing: None,
             task: None,
             base_color: style.text.color,
@@ -197,6 +198,7 @@ impl Line {
 pub struct Line {
     pub(crate) fields: Option<Arc<super::leader::Fields>>,
     pub(crate) readings: Option<Arc<Vec<super::Reading>>>,
+    pub(crate) code: Option<Arc<Vec<super::CodeBox>>>,
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
     /// A task label drawn as geometry. Its text is still available for copying.

@@ -191,7 +191,12 @@ impl PlacedLine {
     pub fn reading_bounds(&self, index: usize) -> Option<Rect> {
         self.line.readings().get(index)?.ink_bounds().map(|b| b.translate(self.origin()))
     }
-    /// Union of visible glyphs, pronunciation ink and tab rules, independent of the advance.
+    /// Bounds of one code box including its border, in the same space
+    /// as [Self::reading_bounds]. Index from [Line::code_boxes].
+    pub fn code_bounds(&self, index: usize) -> Option<Rect> {
+        self.line.code_boxes().get(index).map(|c| c.bounds().translate(self.origin()))
+    }
+    /// Union of visible glyphs, inline decoration, pronunciation ink and tab rules.
     pub fn ink_bounds(&self) -> Option<Rect> {
         if self.line.task.is_some() {
             return Some(self.advance_bounds());
@@ -201,6 +206,13 @@ impl PlacedLine {
             .runs
             .iter()
             .filter_map(|run| run.ink)
+            .chain(
+                self.line
+                    .code_boxes()
+                    .iter()
+                    .filter(|c| c.frame.background.a != 0 || c.frame.stroke.a != 0)
+                    .map(crate::CodeBox::bounds),
+            )
             .chain(self.line.readings().iter().filter_map(crate::Reading::ink_bounds))
             .reduce(Rect::union)
             .map(|r| r.translate(self.origin()));

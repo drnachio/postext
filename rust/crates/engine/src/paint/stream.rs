@@ -69,6 +69,20 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Push(group))?;
         let origin = line.origin();
+        // Keep the fill in the decorative layer. The example's actual
+        // glyphs and link still belong to the enclosing logical line.
+        for code in line.line.code_boxes() {
+            if code.frame.background.a == 0 && code.frame.stroke.a == 0 {
+                continue;
+            }
+            let mut background = Group::new(Owner::Decoration);
+            background.transform = code.transform.then(Transform::translation(origin));
+            if self.visible.intersects(background.transform.then(mapping).bounds(code.frame.bounds())) {
+                (self.send)(Command::Push(background))?;
+                self.frame(&code.frame)?;
+                (self.send)(Command::Pop)?;
+            }
+        }
         for i in 0..line.line.tabs().len() {
             if let Some(rule) = line.tab_rule_bounds(i) {
                 let left = Point::new(rule.x, rule.center().y);
@@ -149,6 +163,13 @@ impl<'a> Stream<'a, '_> {
             .placement(run.start, line.line.baseline, line.line.writing.vertical())
             .then(Transform::translation(line.origin()));
         (self.send)(Command::Push(group))?;
+        self.frame(chip)?;
+        if let Some(label) = &chip.label {
+            self.text(label, None, group.transform.then(mapping))?;
+        }
+        (self.send)(Command::Pop)
+    }
+    fn frame(&mut self, chip: &'a crate::Chip) -> Result<()> {
         let path = if chip.outline.is_empty() {
             Path::Rect(chip.bounds().expand(-chip.border / 2.))
         } else {
@@ -160,10 +181,7 @@ impl<'a> Stream<'a, '_> {
         if chip.stroke.a != 0 && chip.border > 0. {
             (self.send)(Command::Path(path, Brush::Stroke(chip.stroke, chip.border)))?;
         }
-        if let Some(label) = &chip.label {
-            self.text(label, None, group.transform.then(mapping))?;
-        }
-        (self.send)(Command::Pop)
+        Ok(())
     }
     fn table(&mut self, table: &'a Table) -> Result<()> {
         for cell in table.cells.iter() {

@@ -1,0 +1,3185 @@
+{
+  "controls": {
+    "labels": 439,
+    "spacing": 439,
+    "paint": 277,
+    "warnings": 79
+  },
+  "matching": {
+    "labels": 140,
+    "spacing": 119,
+    "paint": 105,
+    "warnings": 123
+  },
+  "complete": [
+    "ordinary",
+    "plain-family",
+    "explicit",
+    "empty-style",
+    "framed-defaults",
+    "border",
+    "borderless",
+    "no-fill",
+    "bold",
+    "italic",
+    "bold-italic",
+    "radius",
+    "tracking",
+    "overrides",
+    "only",
+    "first",
+    "last",
+    "comma",
+    "adjacent",
+    "pair",
+    "separator",
+    "emphasis",
+    "nested",
+    "link",
+    "dash",
+    "spaced",
+    "internal",
+    "inside",
+    "literal",
+    "accent",
+    "quote",
+    "symbols",
+    "heading",
+    "first-frame",
+    "frame-cards",
+    "two-paragraphs",
+    "page-break",
+    "guide",
+    "guide-same",
+    "join-54",
+    "hyphen-54",
+    "join-67",
+    "hyphen-67",
+    "join-86",
+    "hyphen-86",
+    "join-103",
+    "hyphen-103",
+    "join-127",
+    "hyphen-127",
+    "join-148",
+    "hyphen-148",
+    "join-191",
+    "hyphen-191",
+    "join-242",
+    "hyphen-242",
+    "join-300",
+    "hyphen-300",
+    "ar-text",
+    "he-text",
+    "he-code",
+    "multiple-languages",
+    "ruby",
+    "no-code",
+    "repeated",
+    "named",
+    "named-guide",
+    "named-heading",
+    "math-loaded",
+    "box-local-body",
+    "box-local-frame",
+    "box-specified-body",
+    "box-specified-frame",
+    "plain-hyphen",
+    "styled-hyphen",
+    "strong-line-45",
+    "inline-line-45",
+    "strong-line-47",
+    "inline-line-47",
+    "strong-line-49.07",
+    "strong-line-49.09",
+    "strong-line-50",
+    "tracked-line-116",
+    "final-line",
+    "forced-line",
+    "wide-line"
+  ],
+  "firstByField": [
+    [
+      "padding",
+      "labels/0/0",
+      "Type echo here.",
+      "Type  echo here."
+    ],
+    [
+      "padding",
+      "paint/0/3",
+      23.515039062499998,
+      25.489257812499993
+    ],
+    [
+      "double",
+      "labels/0/0",
+      "Type echo test here.",
+      "Type echo  test here."
+    ],
+    [
+      "double",
+      "paint/0/3",
+      36.8224609375,
+      38.796679687499996
+    ],
+    [
+      "callout",
+      "labels/length",
+      3,
+      2
+    ],
+    [
+      "callout",
+      "spacing/length",
+      3,
+      2
+    ],
+    [
+      "callout",
+      "paint/0/2",
+      78.168,
+      71.67637326388889
+    ],
+    [
+      "guide-justified",
+      "spacing/0/0",
+      null,
+      3.1677099609375
+    ],
+    [
+      "guide-justified",
+      "paint/0/2",
+      69.168,
+      79.57300781250001
+    ],
+    [
+      "guide-justified",
+      "warnings/length",
+      2,
+      0
+    ],
+    [
+      "frame-justified",
+      "spacing/0/0",
+      null,
+      3.1677099609375
+    ],
+    [
+      "frame-justified",
+      "paint/0/2",
+      69.168,
+      79.57300781250001
+    ],
+    [
+      "frame-justified",
+      "warnings/length",
+      2,
+      0
+    ],
+    [
+      "ar-code",
+      "labels/0/3",
+      89.25664843749999,
+      81.4705375
+    ],
+    [
+      "ar-code",
+      "paint/0/3",
+      35.6646484375,
+      27.878537499999997
+    ],
+    [
+      "ja-text",
+      "labels/0/3",
+      93.89293749999999,
+      84.6529375
+    ],
+    [
+      "ja-code",
+      "labels/0/3",
+      87.814421875,
+      78.574421875
+    ],
+    [
+      "rtl",
+      "paint/0/2",
+      298.5111796875,
+      48.467999999999996
+    ],
+    [
+      "vertical",
+      "paint/0/2",
+      197.708,
+      45.708
+    ],
+    [
+      "mixed",
+      "labels/0/3",
+      115.83834375000002,
+      116.70171975000001
+    ],
+    [
+      "mixed",
+      "paint/1/2",
+      116.01682031250002,
+      116.8801963125
+    ],
+    [
+      "named-callout",
+      "labels/length",
+      6,
+      4
+    ],
+    [
+      "named-callout",
+      "spacing/length",
+      6,
+      4
+    ],
+    [
+      "named-callout",
+      "paint/0/2",
+      78.168,
+      68.89400520833333
+    ],
+    [
+      "box-factory-body",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "box-factory-body",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "box-factory-body",
+      "paint/0/2",
+      50.964,
+      51.976
+    ],
+    [
+      "box-factory-frame",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "box-factory-frame",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "box-factory-frame",
+      "paint/0/2",
+      50.964,
+      51.976
+    ],
+    [
+      "box-empty-body",
+      "labels/0/1",
+      18,
+      27.0
+    ],
+    [
+      "box-empty-body",
+      "paint/0/2",
+      41.964,
+      50.964
+    ],
+    [
+      "box-empty-frame",
+      "labels/0/1",
+      18,
+      27.0
+    ],
+    [
+      "box-empty-frame",
+      "paint/0/2",
+      41.964,
+      50.964
+    ],
+    [
+      "plain-spaces",
+      "labels/0/0",
+      "Type echo here.",
+      "Type  echo here."
+    ],
+    [
+      "styled-spaces",
+      "labels/0/0",
+      "Type echo here.",
+      "Type  echo here."
+    ],
+    [
+      "styled-spaces",
+      "paint/0/3",
+      23.515039062499998,
+      25.489257812499993
+    ],
+    [
+      "plain-double",
+      "labels/0/0",
+      "Type echo test here.",
+      "Type echo  test here."
+    ],
+    [
+      "styled-double",
+      "labels/0/0",
+      "Type echo test here.",
+      "Type echo  test here."
+    ],
+    [
+      "styled-double",
+      "paint/0/3",
+      36.8224609375,
+      38.796679687499996
+    ],
+    [
+      "plain-tab",
+      "labels/0/0",
+      "Type echo test here.",
+      "Type echo\ttest here."
+    ],
+    [
+      "styled-tab",
+      "labels/0/0",
+      "Type echo test here.",
+      "Type echo\ttest here."
+    ],
+    [
+      "styled-tab",
+      "paint/0/3",
+      36.8224609375,
+      39.408984374999996
+    ],
+    [
+      "plain-edges",
+      "labels/0/0",
+      "./ a b .",
+      "./ a  b ."
+    ],
+    [
+      "styled-edges",
+      "labels/0/0",
+      "./ a b .",
+      "./ a  b ."
+    ],
+    [
+      "styled-edges",
+      "paint/0/3",
+      19.195507812499997,
+      21.169726562499996
+    ],
+    [
+      "plain-only",
+      "labels/0/0",
+      "echo",
+      " echo"
+    ],
+    [
+      "styled-only",
+      "labels/0/0",
+      "echo",
+      " echo "
+    ],
+    [
+      "styled-only",
+      "paint/0/3",
+      21.5408203125,
+      25.489257812499993
+    ],
+    [
+      "plain-blank",
+      "labels/0/0",
+      "Type end.",
+      "Type   end."
+    ],
+    [
+      "styled-blank",
+      "labels/0/0",
+      "Type end.",
+      "Type   end."
+    ],
+    [
+      "styled-blank",
+      "paint/length",
+      0,
+      1
+    ],
+    [
+      "plain-line-45",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "tracked-line-45",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "greedy-line-45",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-line-45",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "plain-line-47",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "tracked-line-47",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "greedy-line-47",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-line-47",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "plain-line-49.07",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "tracked-line-49.07",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "greedy-line-49.07",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-line-49.07",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "inline-line-49.07",
+      "spacing/0/0",
+      null,
+      3.0054915364583312
+    ],
+    [
+      "inline-line-49.07",
+      "paint/1/2",
+      41.9408203125,
+      46.75399999999999
+    ],
+    [
+      "inline-line-49.07",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-49.09",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "plain-line-49.09",
+      "spacing/0/0",
+      null,
+      3.0041666666666673
+    ],
+    [
+      "plain-line-49.09",
+      "paint/0/2",
+      41.964,
+      46.774
+    ],
+    [
+      "plain-line-49.09",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-49.09",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "tracked-line-49.09",
+      "spacing/0/0",
+      null,
+      3.0041666666666673
+    ],
+    [
+      "tracked-line-49.09",
+      "paint/0/2",
+      41.964,
+      46.774
+    ],
+    [
+      "tracked-line-49.09",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-49.09",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "greedy-line-49.09",
+      "spacing/0/0",
+      null,
+      3.0041666666666673
+    ],
+    [
+      "greedy-line-49.09",
+      "paint/0/2",
+      41.964,
+      46.774
+    ],
+    [
+      "greedy-line-49.09",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-49.09",
+      "labels/1/3",
+      43.332,
+      43.09199999999999
+    ],
+    [
+      "story-line-49.09",
+      "spacing/0/0",
+      null,
+      3.0041666666666673
+    ],
+    [
+      "story-line-49.09",
+      "paint/0/2",
+      41.964,
+      46.774
+    ],
+    [
+      "story-line-49.09",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-49.09",
+      "spacing/0/0",
+      null,
+      3.013824869791669
+    ],
+    [
+      "inline-line-49.09",
+      "paint/1/2",
+      41.9408203125,
+      46.774
+    ],
+    [
+      "inline-line-49.09",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-50",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "plain-line-50",
+      "spacing/0/0",
+      null,
+      3.3833333333333324
+    ],
+    [
+      "plain-line-50",
+      "paint/0/2",
+      41.964,
+      47.684
+    ],
+    [
+      "plain-line-50",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-50",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "tracked-line-50",
+      "spacing/0/0",
+      null,
+      3.3833333333333324
+    ],
+    [
+      "tracked-line-50",
+      "paint/0/2",
+      41.964,
+      47.684
+    ],
+    [
+      "tracked-line-50",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-50",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "greedy-line-50",
+      "spacing/0/0",
+      null,
+      3.3833333333333324
+    ],
+    [
+      "greedy-line-50",
+      "paint/0/2",
+      41.964,
+      47.684
+    ],
+    [
+      "greedy-line-50",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-50",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "story-line-50",
+      "spacing/0/0",
+      null,
+      3.3833333333333324
+    ],
+    [
+      "story-line-50",
+      "paint/0/2",
+      41.964,
+      47.684
+    ],
+    [
+      "story-line-50",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-50",
+      "spacing/0/0",
+      null,
+      3.392991536458334
+    ],
+    [
+      "inline-line-50",
+      "paint/1/2",
+      41.9408203125,
+      47.684
+    ],
+    [
+      "inline-line-50",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-52",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "plain-line-52",
+      "spacing/0/0",
+      null,
+      4.216666666666666
+    ],
+    [
+      "plain-line-52",
+      "paint/0/2",
+      41.964,
+      49.684
+    ],
+    [
+      "plain-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-52",
+      "spacing/0/0",
+      null,
+      3.651666666666665
+    ],
+    [
+      "strong-line-52",
+      "paint/0/2",
+      41.964,
+      48.327999999999996
+    ],
+    [
+      "strong-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-52",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "tracked-line-52",
+      "spacing/0/0",
+      null,
+      4.216666666666666
+    ],
+    [
+      "tracked-line-52",
+      "paint/0/2",
+      41.964,
+      49.684
+    ],
+    [
+      "tracked-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-52",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "greedy-line-52",
+      "spacing/0/0",
+      null,
+      4.216666666666666
+    ],
+    [
+      "greedy-line-52",
+      "paint/0/2",
+      41.964,
+      49.684
+    ],
+    [
+      "greedy-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-52",
+      "labels/1/3",
+      49.404,
+      49.163999999999994
+    ],
+    [
+      "story-line-52",
+      "spacing/0/0",
+      null,
+      4.216666666666666
+    ],
+    [
+      "story-line-52",
+      "paint/0/2",
+      41.964,
+      49.684
+    ],
+    [
+      "story-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-52",
+      "spacing/0/0",
+      null,
+      4.226324869791668
+    ],
+    [
+      "inline-line-52",
+      "paint/1/2",
+      41.9408203125,
+      49.684
+    ],
+    [
+      "inline-line-52",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-55",
+      "spacing/0/0",
+      null,
+      5.466666666666669
+    ],
+    [
+      "plain-line-55",
+      "paint/0/2",
+      41.964,
+      52.684000000000005
+    ],
+    [
+      "plain-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-55",
+      "spacing/0/0",
+      null,
+      4.9016666666666655
+    ],
+    [
+      "strong-line-55",
+      "paint/0/2",
+      41.964,
+      51.327999999999996
+    ],
+    [
+      "strong-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-55",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-55",
+      "spacing/0/0",
+      null,
+      4.416666666666664
+    ],
+    [
+      "tracked-line-55",
+      "paint/0/2",
+      41.964,
+      51.604
+    ],
+    [
+      "tracked-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-55",
+      "spacing/0/0",
+      null,
+      5.466666666666669
+    ],
+    [
+      "greedy-line-55",
+      "paint/0/2",
+      41.964,
+      52.684000000000005
+    ],
+    [
+      "greedy-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-55",
+      "spacing/0/0",
+      null,
+      5.466666666666669
+    ],
+    [
+      "story-line-55",
+      "paint/0/2",
+      41.964,
+      52.684000000000005
+    ],
+    [
+      "story-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-55",
+      "spacing/0/0",
+      null,
+      5.476324869791671
+    ],
+    [
+      "inline-line-55",
+      "paint/1/2",
+      41.9408203125,
+      52.684000000000005
+    ],
+    [
+      "inline-line-55",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-60",
+      "spacing/0/0",
+      null,
+      7.5500000000000025
+    ],
+    [
+      "plain-line-60",
+      "paint/0/2",
+      41.964,
+      57.684000000000005
+    ],
+    [
+      "plain-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-60",
+      "spacing/0/0",
+      null,
+      6.9849999999999985
+    ],
+    [
+      "strong-line-60",
+      "paint/0/2",
+      41.964,
+      56.327999999999996
+    ],
+    [
+      "strong-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-60",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-60",
+      "spacing/0/0",
+      null,
+      6.499999999999998
+    ],
+    [
+      "tracked-line-60",
+      "paint/0/2",
+      41.964,
+      56.604
+    ],
+    [
+      "tracked-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-60",
+      "spacing/0/0",
+      null,
+      7.5500000000000025
+    ],
+    [
+      "greedy-line-60",
+      "paint/0/2",
+      41.964,
+      57.684000000000005
+    ],
+    [
+      "greedy-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-60",
+      "spacing/0/0",
+      null,
+      7.5500000000000025
+    ],
+    [
+      "story-line-60",
+      "paint/0/2",
+      41.964,
+      57.684000000000005
+    ],
+    [
+      "story-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-60",
+      "spacing/0/0",
+      null,
+      7.559658203125004
+    ],
+    [
+      "inline-line-60",
+      "paint/1/2",
+      41.9408203125,
+      57.684000000000005
+    ],
+    [
+      "inline-line-60",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-65",
+      "spacing/0/0",
+      null,
+      9.633333333333336
+    ],
+    [
+      "plain-line-65",
+      "paint/0/2",
+      41.964,
+      62.684000000000005
+    ],
+    [
+      "plain-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-65",
+      "spacing/0/0",
+      null,
+      9.068333333333332
+    ],
+    [
+      "strong-line-65",
+      "paint/0/2",
+      41.964,
+      61.327999999999996
+    ],
+    [
+      "strong-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-65",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-65",
+      "spacing/0/0",
+      null,
+      8.583333333333332
+    ],
+    [
+      "tracked-line-65",
+      "paint/0/2",
+      41.964,
+      61.604
+    ],
+    [
+      "tracked-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-65",
+      "spacing/0/0",
+      null,
+      9.633333333333336
+    ],
+    [
+      "greedy-line-65",
+      "paint/0/2",
+      41.964,
+      62.684000000000005
+    ],
+    [
+      "greedy-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-65",
+      "spacing/0/0",
+      null,
+      9.633333333333336
+    ],
+    [
+      "story-line-65",
+      "paint/0/2",
+      41.964,
+      62.684000000000005
+    ],
+    [
+      "story-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-65",
+      "spacing/0/0",
+      null,
+      9.642991536458338
+    ],
+    [
+      "inline-line-65",
+      "paint/1/2",
+      41.9408203125,
+      62.684000000000005
+    ],
+    [
+      "inline-line-65",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-68",
+      "spacing/0/0",
+      null,
+      10.883333333333336
+    ],
+    [
+      "plain-line-68",
+      "paint/0/2",
+      41.964,
+      65.684
+    ],
+    [
+      "plain-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-68",
+      "spacing/0/0",
+      null,
+      10.318333333333332
+    ],
+    [
+      "strong-line-68",
+      "paint/0/2",
+      41.964,
+      64.328
+    ],
+    [
+      "strong-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-68",
+      "labels/0/3",
+      43.32,
+      45.84
+    ],
+    [
+      "tracked-line-68",
+      "spacing/0/0",
+      null,
+      10.719298245614034
+    ],
+    [
+      "tracked-line-68",
+      "paint/0/2",
+      41.364000000000004,
+      64.964
+    ],
+    [
+      "tracked-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-68",
+      "spacing/0/0",
+      null,
+      10.883333333333336
+    ],
+    [
+      "greedy-line-68",
+      "paint/0/2",
+      41.964,
+      65.684
+    ],
+    [
+      "greedy-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-68",
+      "spacing/0/0",
+      null,
+      10.883333333333336
+    ],
+    [
+      "story-line-68",
+      "paint/0/2",
+      41.964,
+      65.684
+    ],
+    [
+      "story-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-68",
+      "spacing/0/0",
+      null,
+      10.892991536458338
+    ],
+    [
+      "inline-line-68",
+      "paint/1/2",
+      41.9408203125,
+      65.684
+    ],
+    [
+      "inline-line-68",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-71",
+      "spacing/0/0",
+      null,
+      12.133333333333336
+    ],
+    [
+      "plain-line-71",
+      "paint/0/2",
+      41.964,
+      68.684
+    ],
+    [
+      "plain-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-71",
+      "spacing/0/0",
+      null,
+      11.568333333333332
+    ],
+    [
+      "strong-line-71",
+      "paint/0/2",
+      41.964,
+      67.328
+    ],
+    [
+      "strong-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-71",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-71",
+      "spacing/0/0",
+      null,
+      11.083333333333332
+    ],
+    [
+      "tracked-line-71",
+      "paint/0/2",
+      41.964,
+      67.604
+    ],
+    [
+      "tracked-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-71",
+      "spacing/0/0",
+      null,
+      12.133333333333336
+    ],
+    [
+      "greedy-line-71",
+      "paint/0/2",
+      41.964,
+      68.684
+    ],
+    [
+      "greedy-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-71",
+      "spacing/0/0",
+      null,
+      12.133333333333336
+    ],
+    [
+      "story-line-71",
+      "paint/0/2",
+      41.964,
+      68.684
+    ],
+    [
+      "story-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-71",
+      "spacing/0/0",
+      null,
+      12.142991536458338
+    ],
+    [
+      "inline-line-71",
+      "paint/1/2",
+      41.9408203125,
+      68.684
+    ],
+    [
+      "inline-line-71",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-74",
+      "spacing/0/0",
+      null,
+      14.456140350877195
+    ],
+    [
+      "plain-line-74",
+      "paint/0/2",
+      41.364000000000004,
+      72.044
+    ],
+    [
+      "plain-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-74",
+      "spacing/0/0",
+      null,
+      13.86140350877193
+    ],
+    [
+      "strong-line-74",
+      "paint/0/2",
+      41.364000000000004,
+      70.688
+    ],
+    [
+      "strong-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-74",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-74",
+      "spacing/0/0",
+      null,
+      12.333333333333332
+    ],
+    [
+      "tracked-line-74",
+      "paint/0/2",
+      41.964,
+      70.604
+    ],
+    [
+      "tracked-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-74",
+      "spacing/0/0",
+      null,
+      13.383333333333336
+    ],
+    [
+      "greedy-line-74",
+      "paint/0/2",
+      41.964,
+      71.684
+    ],
+    [
+      "greedy-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-74",
+      "spacing/0/0",
+      null,
+      14.456140350877195
+    ],
+    [
+      "story-line-74",
+      "paint/0/2",
+      41.364000000000004,
+      72.044
+    ],
+    [
+      "story-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-74",
+      "spacing/0/0",
+      null,
+      14.46630688048246
+    ],
+    [
+      "inline-line-74",
+      "paint/1/2",
+      41.3408203125,
+      72.044
+    ],
+    [
+      "inline-line-74",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-78",
+      "spacing/0/0",
+      null,
+      15.050000000000002
+    ],
+    [
+      "plain-line-78",
+      "paint/0/2",
+      41.964,
+      75.684
+    ],
+    [
+      "plain-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-78",
+      "spacing/0/0",
+      null,
+      14.485
+    ],
+    [
+      "strong-line-78",
+      "paint/0/2",
+      41.964,
+      74.328
+    ],
+    [
+      "strong-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-78",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-78",
+      "spacing/0/0",
+      null,
+      13.999999999999998
+    ],
+    [
+      "tracked-line-78",
+      "paint/0/2",
+      41.964,
+      74.604
+    ],
+    [
+      "tracked-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-78",
+      "spacing/0/0",
+      null,
+      15.050000000000002
+    ],
+    [
+      "greedy-line-78",
+      "paint/0/2",
+      41.964,
+      75.684
+    ],
+    [
+      "greedy-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-78",
+      "spacing/0/0",
+      null,
+      15.050000000000002
+    ],
+    [
+      "story-line-78",
+      "paint/0/2",
+      41.964,
+      75.684
+    ],
+    [
+      "story-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-78",
+      "spacing/0/0",
+      null,
+      15.059658203125004
+    ],
+    [
+      "inline-line-78",
+      "paint/1/2",
+      41.9408203125,
+      75.684
+    ],
+    [
+      "inline-line-78",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-90",
+      "spacing/0/0",
+      null,
+      20.050000000000004
+    ],
+    [
+      "plain-line-90",
+      "paint/0/2",
+      41.964,
+      87.684
+    ],
+    [
+      "plain-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-90",
+      "spacing/0/0",
+      null,
+      19.485
+    ],
+    [
+      "strong-line-90",
+      "paint/0/2",
+      41.964,
+      86.328
+    ],
+    [
+      "strong-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "tracked-line-90",
+      "labels/0/3",
+      44.279999999999994,
+      46.8
+    ],
+    [
+      "tracked-line-90",
+      "spacing/0/0",
+      null,
+      19.0
+    ],
+    [
+      "tracked-line-90",
+      "paint/0/2",
+      41.964,
+      86.604
+    ],
+    [
+      "tracked-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-90",
+      "spacing/0/0",
+      null,
+      20.050000000000004
+    ],
+    [
+      "greedy-line-90",
+      "paint/0/2",
+      41.964,
+      87.684
+    ],
+    [
+      "greedy-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-90",
+      "spacing/0/0",
+      null,
+      20.050000000000004
+    ],
+    [
+      "story-line-90",
+      "paint/0/2",
+      41.964,
+      87.684
+    ],
+    [
+      "story-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-90",
+      "spacing/0/0",
+      null,
+      20.059658203125004
+    ],
+    [
+      "inline-line-90",
+      "paint/1/2",
+      41.9408203125,
+      87.684
+    ],
+    [
+      "inline-line-90",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "plain-line-116",
+      "spacing/0/0",
+      null,
+      4.224166666666669
+    ],
+    [
+      "plain-line-116",
+      "paint/0/2",
+      41.964,
+      49.702000000000005
+    ],
+    [
+      "plain-line-116",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "strong-line-116",
+      "spacing/0/0",
+      null,
+      3.941666666666664
+    ],
+    [
+      "strong-line-116",
+      "paint/0/2",
+      41.964,
+      49.023999999999994
+    ],
+    [
+      "strong-line-116",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "greedy-line-116",
+      "spacing/0/0",
+      null,
+      4.224166666666669
+    ],
+    [
+      "greedy-line-116",
+      "paint/0/2",
+      41.964,
+      49.702000000000005
+    ],
+    [
+      "greedy-line-116",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "story-line-116",
+      "spacing/0/0",
+      null,
+      4.224166666666669
+    ],
+    [
+      "story-line-116",
+      "paint/0/2",
+      41.964,
+      49.702000000000005
+    ],
+    [
+      "story-line-116",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "inline-line-116",
+      "spacing/0/0",
+      null,
+      4.22899576822917
+    ],
+    [
+      "inline-line-116",
+      "paint/1/2",
+      41.9408203125,
+      49.69041015625
+    ],
+    [
+      "inline-line-116",
+      "warnings/length",
+      1,
+      0
+    ],
+    [
+      "long-line",
+      "spacing/0/0",
+      null,
+      7.5500000000000025
+    ],
+    [
+      "long-line",
+      "paint/0/2",
+      41.964,
+      57.684000000000005
+    ],
+    [
+      "long-line",
+      "warnings/length",
+      5,
+      0
+    ]
+  ],
+  "nativeDiagnostics": {
+    "first-frame": [
+      "slotEmpty"
+    ],
+    "frame-cards": [
+      "slotEmpty"
+    ],
+    "frame-justified": [
+      "slotEmpty"
+    ],
+    "ja-text": [
+      "missing-glyphs"
+    ],
+    "ja-code": [
+      "missing-glyphs"
+    ],
+    "multiple-languages": [
+      "missing-glyphs"
+    ],
+    "plain-line-45": [
+      "emergency-break"
+    ],
+    "strong-line-45": [
+      "emergency-break"
+    ],
+    "tracked-line-45": [
+      "emergency-break"
+    ],
+    "greedy-line-45": [
+      "emergency-break"
+    ],
+    "story-line-45": [
+      "emergency-break"
+    ],
+    "inline-line-45": [
+      "emergency-break"
+    ],
+    "plain-line-47": [
+      "emergency-break"
+    ],
+    "strong-line-47": [
+      "emergency-break"
+    ],
+    "tracked-line-47": [
+      "emergency-break"
+    ],
+    "greedy-line-47": [
+      "emergency-break"
+    ],
+    "story-line-47": [
+      "emergency-break"
+    ],
+    "inline-line-47": [
+      "emergency-break"
+    ],
+    "plain-line-49.07": [
+      "emergency-break"
+    ],
+    "strong-line-49.07": [
+      "emergency-break"
+    ],
+    "tracked-line-49.07": [
+      "emergency-break"
+    ],
+    "greedy-line-49.07": [
+      "emergency-break"
+    ],
+    "story-line-49.07": [
+      "emergency-break"
+    ],
+    "inline-line-49.07": [
+      "emergency-break"
+    ],
+    "plain-line-49.09": [
+      "emergency-break"
+    ],
+    "strong-line-49.09": [
+      "emergency-break"
+    ],
+    "tracked-line-49.09": [
+      "emergency-break"
+    ],
+    "greedy-line-49.09": [
+      "emergency-break"
+    ],
+    "story-line-49.09": [
+      "emergency-break"
+    ],
+    "inline-line-49.09": [
+      "emergency-break"
+    ],
+    "plain-line-50": [
+      "emergency-break"
+    ],
+    "strong-line-50": [
+      "emergency-break"
+    ],
+    "tracked-line-50": [
+      "emergency-break"
+    ],
+    "greedy-line-50": [
+      "emergency-break"
+    ],
+    "story-line-50": [
+      "emergency-break"
+    ],
+    "inline-line-50": [
+      "emergency-break"
+    ],
+    "plain-line-52": [
+      "emergency-break"
+    ],
+    "strong-line-52": [
+      "emergency-break"
+    ],
+    "tracked-line-52": [
+      "emergency-break"
+    ],
+    "greedy-line-52": [
+      "emergency-break"
+    ],
+    "story-line-52": [
+      "emergency-break"
+    ],
+    "inline-line-52": [
+      "emergency-break"
+    ]
+  },
+  "costs": {
+    "ordinary": {
+      "hostBuildMs": {
+        "wasm": [
+          0.213292,
+          0.706958,
+          1.512208
+        ],
+        "addon": [
+          0.206625,
+          0.611917,
+          1.350625
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.250708,
+          0.462625,
+          0.479417
+        ],
+        "edit": [
+          0.006708,
+          0.01275,
+          0.01475
+        ],
+        "first": [
+          0.248875,
+          0.458792,
+          0.475042
+        ],
+        "open": [
+          0.014208,
+          0.025084,
+          0.02875
+        ]
+      },
+      "requests": {
+        "compose": [
+          7882,
+          7882,
+          7882
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          485,
+          485,
+          485
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          793924,
+          793924,
+          793924
+        ],
+        "edit": [
+          9575,
+          9705,
+          9705
+        ],
+        "open": [
+          40356,
+          40356,
+          40356
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "plain-family": {
+      "hostBuildMs": {
+        "wasm": [
+          0.212625,
+          0.310375,
+          1.313875
+        ],
+        "addon": [
+          0.199625,
+          0.308084,
+          1.094375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.208583,
+          0.223625,
+          0.236542
+        ],
+        "edit": [
+          0.006667,
+          0.007334,
+          0.007917
+        ],
+        "first": [
+          0.206708,
+          0.221625,
+          0.234292
+        ],
+        "open": [
+          0.010958,
+          0.012292,
+          0.013
+        ]
+      },
+      "requests": {
+        "compose": [
+          7979,
+          7979,
+          7979
+        ],
+        "edit": [
+          92,
+          92,
+          92
+        ],
+        "open": [
+          488,
+          488,
+          488
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          812178,
+          812178,
+          812178
+        ],
+        "edit": [
+          13339,
+          13583,
+          13583
+        ],
+        "open": [
+          40478,
+          40478,
+          40478
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "explicit": {
+      "hostBuildMs": {
+        "wasm": [
+          0.181209,
+          0.282959,
+          0.351166
+        ],
+        "addon": [
+          0.163917,
+          0.199958,
+          0.849875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.176167,
+          0.187125,
+          0.207625
+        ],
+        "edit": [
+          0.005791,
+          0.006166,
+          0.0085
+        ],
+        "first": [
+          0.174584,
+          0.185417,
+          0.205584
+        ],
+        "open": [
+          0.011875,
+          0.01275,
+          0.016458
+        ]
+      },
+      "requests": {
+        "compose": [
+          8033,
+          8033,
+          8033
+        ],
+        "edit": [
+          93,
+          93,
+          93
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          817392,
+          817392,
+          817392
+        ],
+        "edit": [
+          13915,
+          14159,
+          14159
+        ],
+        "open": [
+          52936,
+          52936,
+          52936
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "spaced": {
+      "hostBuildMs": {
+        "wasm": [
+          0.188167,
+          0.342625,
+          0.835166
+        ],
+        "addon": [
+          0.168875,
+          0.239,
+          0.291916
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.175792,
+          0.183167,
+          0.190333
+        ],
+        "edit": [
+          0.008916,
+          0.009291,
+          0.009625
+        ],
+        "first": [
+          0.174083,
+          0.181416,
+          0.188541
+        ],
+        "open": [
+          0.011917,
+          0.01225,
+          0.012375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8114,
+          8114,
+          8114
+        ],
+        "edit": [
+          174,
+          174,
+          174
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          786673,
+          786673,
+          786673
+        ],
+        "edit": [
+          21139,
+          21384,
+          21384
+        ],
+        "open": [
+          52928,
+          52928,
+          52928
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "first-frame": {
+      "hostBuildMs": {
+        "wasm": [
+          0.274333,
+          0.378792,
+          0.520708
+        ],
+        "addon": [
+          0.242291,
+          0.364625,
+          2.118916
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.188459,
+          0.202292,
+          0.260916
+        ],
+        "edit": [
+          0.006125,
+          0.007459,
+          0.010209
+        ],
+        "first": [
+          0.186083,
+          0.199458,
+          0.25725
+        ],
+        "open": [
+          0.013125,
+          0.014584,
+          0.016958
+        ]
+      },
+      "requests": {
+        "compose": [
+          8306,
+          8306,
+          8306
+        ],
+        "edit": [
+          100,
+          100,
+          100
+        ],
+        "open": [
+          707,
+          707,
+          707
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          851227,
+          851227,
+          851227
+        ],
+        "edit": [
+          14473,
+          14717,
+          14717
+        ],
+        "open": [
+          56657,
+          56657,
+          56657
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "two-paragraphs": {
+      "hostBuildMs": {
+        "wasm": [
+          0.193208,
+          0.618459,
+          1.425916
+        ],
+        "addon": [
+          0.17125,
+          0.217333,
+          0.260375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.182916,
+          0.188917,
+          0.196208
+        ],
+        "edit": [
+          0.005709,
+          0.005875,
+          0.007125
+        ],
+        "first": [
+          0.181209,
+          0.187208,
+          0.1945
+        ],
+        "open": [
+          0.011917,
+          0.012209,
+          0.014709
+        ]
+      },
+      "requests": {
+        "compose": [
+          8114,
+          8114,
+          8114
+        ],
+        "edit": [
+          95,
+          95,
+          95
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          830714,
+          830714,
+          830714
+        ],
+        "edit": [
+          14333,
+          14578,
+          14578
+        ],
+        "open": [
+          52952,
+          52952,
+          52952
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "join-103": {
+      "hostBuildMs": {
+        "wasm": [
+          0.209167,
+          0.670959,
+          1.298
+        ],
+        "addon": [
+          0.17375,
+          0.291083,
+          0.341208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.189958,
+          0.213833,
+          0.236625
+        ],
+        "edit": [
+          0.01175,
+          0.013375,
+          0.01675
+        ],
+        "first": [
+          0.187958,
+          0.211625,
+          0.233208
+        ],
+        "open": [
+          0.011916,
+          0.014042,
+          0.018958
+        ]
+      },
+      "requests": {
+        "compose": [
+          8205,
+          8205,
+          8205
+        ],
+        "edit": [
+          191,
+          191,
+          191
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          841186,
+          841186,
+          841186
+        ],
+        "edit": [
+          29326,
+          29555,
+          29555
+        ],
+        "open": [
+          52952,
+          52952,
+          52952
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "repeated": {
+      "hostBuildMs": {
+        "wasm": [
+          0.420834,
+          1.276542,
+          1.575167
+        ],
+        "addon": [
+          0.348125,
+          0.483958,
+          0.585791
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.237167,
+          0.244375,
+          0.252208
+        ],
+        "edit": [
+          0.061042,
+          0.061958,
+          0.064
+        ],
+        "first": [
+          0.235292,
+          0.2425,
+          0.250333
+        ],
+        "open": [
+          0.01225,
+          0.012458,
+          0.01275
+        ]
+      },
+      "requests": {
+        "compose": [
+          8501,
+          8501,
+          8501
+        ],
+        "edit": [
+          456,
+          481,
+          481
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1134887,
+          1134887,
+          1134887
+        ],
+        "edit": [
+          210052,
+          212909,
+          212909
+        ],
+        "open": [
+          53424,
+          53424,
+          53424
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "named": {
+      "hostBuildMs": {
+        "wasm": [
+          0.290542,
+          0.555208,
+          0.899042
+        ],
+        "addon": [
+          0.277542,
+          0.353459,
+          0.435083
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.189708,
+          0.201167,
+          0.22225
+        ],
+        "edit": [
+          0.006084,
+          0.007209,
+          0.008209
+        ],
+        "first": [
+          0.187208,
+          0.198583,
+          0.219291
+        ],
+        "open": [
+          0.013083,
+          0.014,
+          0.017084
+        ]
+      },
+      "requests": {
+        "compose": [
+          8364,
+          8364,
+          8364
+        ],
+        "edit": [
+          98,
+          98,
+          98
+        ],
+        "open": [
+          719,
+          719,
+          719
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          864641,
+          864641,
+          864641
+        ],
+        "edit": [
+          14442,
+          14686,
+          14686
+        ],
+        "open": [
+          57669,
+          57669,
+          57669
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "box-factory-body": {
+      "hostBuildMs": {
+        "wasm": [
+          0.165958,
+          0.209,
+          0.289833
+        ],
+        "addon": [
+          0.163542,
+          0.195708,
+          0.213459
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.22375,
+          0.237708,
+          0.261459
+        ],
+        "edit": [
+          0.009375,
+          0.009709,
+          0.011792
+        ],
+        "first": [
+          0.221792,
+          0.235708,
+          0.258834
+        ],
+        "open": [
+          0.00925,
+          0.009625,
+          0.0115
+        ]
+      },
+      "requests": {
+        "compose": [
+          8941,
+          8941,
+          8941
+        ],
+        "edit": [
+          143,
+          147,
+          147
+        ],
+        "open": [
+          485,
+          485,
+          485
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          892887,
+          892887,
+          892887
+        ],
+        "edit": [
+          19942,
+          20102,
+          20102
+        ],
+        "open": [
+          40388,
+          40388,
+          40388
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "box-factory-frame": {
+      "hostBuildMs": {
+        "wasm": [
+          0.296459,
+          0.585209,
+          3.129375
+        ],
+        "addon": [
+          0.283667,
+          0.374125,
+          0.443083
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.239834,
+          0.255708,
+          0.283333
+        ],
+        "edit": [
+          0.041584,
+          0.044209,
+          0.056584
+        ],
+        "first": [
+          0.237125,
+          0.253,
+          0.279291
+        ],
+        "open": [
+          0.010375,
+          0.010708,
+          0.012625
+        ]
+      },
+      "requests": {
+        "compose": [
+          9258,
+          9258,
+          9258
+        ],
+        "edit": [
+          1131,
+          1135,
+          1135
+        ],
+        "open": [
+          557,
+          557,
+          557
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          939912,
+          939912,
+          939912
+        ],
+        "edit": [
+          105228,
+          105379,
+          105379
+        ],
+        "open": [
+          45129,
+          45129,
+          45129
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "plain-line-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.179083,
+          0.272709,
+          0.423958
+        ],
+        "addon": [
+          0.168042,
+          0.304916,
+          3.317333
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.217291,
+          0.222875,
+          0.229542
+        ],
+        "edit": [
+          0.018,
+          0.018416,
+          0.021833
+        ],
+        "first": [
+          0.215292,
+          0.220917,
+          0.227084
+        ],
+        "open": [
+          0.012208,
+          0.012458,
+          0.012833
+        ]
+      },
+      "requests": {
+        "compose": [
+          8331,
+          8331,
+          8331
+        ],
+        "edit": [
+          250,
+          250,
+          250
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          851740,
+          851740,
+          851740
+        ],
+        "edit": [
+          31213,
+          31730,
+          31730
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "tracked-line-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.157584,
+          0.181958,
+          0.222167
+        ],
+        "addon": [
+          0.169042,
+          0.214625,
+          0.286792
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.218167,
+          0.230625,
+          0.236709
+        ],
+        "edit": [
+          0.019125,
+          0.019875,
+          0.022417
+        ],
+        "first": [
+          0.216167,
+          0.228583,
+          0.233667
+        ],
+        "open": [
+          0.01225,
+          0.012625,
+          0.014333
+        ]
+      },
+      "requests": {
+        "compose": [
+          8343,
+          8343,
+          8343
+        ],
+        "edit": [
+          260,
+          260,
+          260
+        ],
+        "open": [
+          650,
+          650,
+          650
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          851862,
+          851862,
+          851862
+        ],
+        "edit": [
+          32013,
+          32562,
+          32562
+        ],
+        "open": [
+          54783,
+          54783,
+          54783
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "story-line-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.270542,
+          0.403792,
+          0.467959
+        ],
+        "addon": [
+          0.277833,
+          0.429708,
+          0.513125
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.227875,
+          0.262,
+          0.622084
+        ],
+        "edit": [
+          0.018209,
+          0.021,
+          0.026125
+        ],
+        "first": [
+          0.224917,
+          0.258125,
+          0.617417
+        ],
+        "open": [
+          0.013125,
+          0.016375,
+          0.023833
+        ]
+      },
+      "requests": {
+        "compose": [
+          8662,
+          8662,
+          8662
+        ],
+        "edit": [
+          256,
+          256,
+          256
+        ],
+        "open": [
+          719,
+          719,
+          719
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          898989,
+          898989,
+          898989
+        ],
+        "edit": [
+          31735,
+          32251,
+          32251
+        ],
+        "open": [
+          57686,
+          57686,
+          57686
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "inline-line-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.185541,
+          0.216959,
+          0.851541
+        ],
+        "addon": [
+          0.188375,
+          0.225459,
+          0.294291
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.226,
+          0.444375,
+          0.927792
+        ],
+        "edit": [
+          0.02375,
+          0.043041,
+          0.1175
+        ],
+        "first": [
+          0.223708,
+          0.440792,
+          0.905708
+        ],
+        "open": [
+          0.012042,
+          0.019417,
+          0.054542
+        ]
+      },
+      "requests": {
+        "compose": [
+          8533,
+          8533,
+          8533
+        ],
+        "edit": [
+          377,
+          377,
+          377
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          883094,
+          883094,
+          883094
+        ],
+        "edit": [
+          49371,
+          50377,
+          50377
+        ],
+        "open": [
+          52953,
+          52953,
+          52953
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

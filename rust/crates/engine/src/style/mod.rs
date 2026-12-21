@@ -2,6 +2,9 @@
 mod callouts;
 mod caption;
 mod grid;
+mod inline_code;
+pub use inline_code::InlineCodeStyle;
+pub use tabs::TabLength as TextLength;
 pub(crate) mod listing;
 mod lists;
 mod marks;
@@ -331,6 +334,7 @@ impl Styles {
             }
         }
         main.palette = Arc::new(palette);
+        main.inline_code = InlineCodeStyle::read(&full["codeStyle"], page.dpi)?;
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()
         } else {

@@ -31,23 +31,16 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                 words.push(json!([page.index, doc.exchange_line_text(f, l)]));
                 ranges.push([s.start, s.end]);
                 ink.push([b.x, b.y, b.width, b.height, baseline]);
-                let mut boxes = l
-                    .line
-                    .runs
-                    .iter()
-                    .filter_map(|r| {
-                        let c = r.chip.as_deref()?;
-                        (c.style.as_ref() == "__postext-code").then_some((r, c))
-                    })
-                    .collect::<Vec<_>>();
-                boxes.sort_by_key(|(r, _)| r.text.start);
-                for (r, c) in boxes {
-                    let label = c.label.as_ref().unwrap();
-                    let fg = label.line.runs.first().filter(|_| color).and_then(|run| visible(run.color));
+                let mut boxes = l.line.code_boxes().iter().collect::<Vec<_>>();
+                boxes.sort_by_key(|r| r.text.start);
+                for r in boxes {
+                    let c = &r.frame;
+                    let label = &l.line.runs[r.runs.clone()];
+                    let fg = label.first().filter(|_| color).and_then(|run| visible(run.color));
                     chips.push(json!([
                         i,
-                        c.text(),
-                        r.advance,
+                        &l.text()[r.text.clone()],
+                        c.advance(),
                         c.width,
                         c.ascent,
                         c.descent,
@@ -59,13 +52,11 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                         fg
                     ]));
                     let runs = label
-                        .line
-                        .runs
                         .iter()
                         .map(|run| {
                             let d = doc.fonts().get(run.font).unwrap().descriptor();
                             json!([
-                                &label.text()[run.text.clone()],
+                                &l.text()[run.text.clone()],
                                 d.family.as_ref(),
                                 d.weight,
                                 d.italic,
@@ -80,6 +71,35 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
         }
     }
     json!({"words":words,"ranges":ranges,"ink":ink,"chips":chips,"faces":faces})
+}
+// Compare the display-list origin separately from each unadjusted
+// advance in the logical segments. The two coincide only on a left-
+// aligned line without additional tracking or word spacing.
+fn placed(doc: &Snapshot) -> Value {
+    let (mut labels, mut spacing, mut paint) = (vec![], vec![], vec![]);
+    let warnings = Vec::<f64>::new();
+    for page in doc.pages() {
+        let axes = doc.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            for l in f.lines.iter() {
+                let i = labels.len();
+                let b = l.exchange_bounds(axes);
+                let baseline = b.y + l.exchange_baseline(doc.fonts());
+                labels.push(json!([doc.exchange_line_text(f, l), b.x, b.y, b.width, b.height, baseline]));
+                spacing.push(json!([l.line.space_ratio, null, l.line.tracking]));
+                let x = if l.line.writing.vertical() { l.origin().y } else { l.origin().x };
+                for code in l.line.code_boxes() {
+                    paint.push(json!([i, "code", x + code.start, code.frame.width]));
+                }
+                for (j, run) in l.line.runs.iter().enumerate() {
+                    if l.line.run_text(run) == Some("now") && !l.line.code_boxes().iter().any(|c| c.runs.contains(&j)) {
+                        paint.push(json!([i, "now", x + run.start, run.advance]));
+                    }
+                }
+            }
+        }
+    }
+    json!({"labels":labels,"spacing":spacing,"paint":paint,"warnings":warnings})
 }
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut fonts = support::fonts()?;
@@ -97,11 +117,12 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         }
     }
     let engine = Engine::with_fonts(fonts);
+    let placement = std::env::args().any(|a| a == "--placement");
     let measure = std::env::args().any(|a| a == "--measure");
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":project(&view,&row),
+        let mut out = json!({"key":row["key"],"observed":if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

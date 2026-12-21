@@ -2,7 +2,7 @@ use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
 use postext_measure::rich::{NativeBreaks, RichParagraphMeasurer, RichParams, tokenize::is_breaking_space_u16};
-use postext_measure::rich::{NativeParagraph, WordAdvance};
+use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
 pub(super) fn set(
@@ -83,14 +83,13 @@ pub(super) fn set(
             && input.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
             && super::plain_greedy(ctx.text, p),
     };
-    let measured = match rich.measure_at_boundaries(
+    let measured = match rich.measure_layout(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &input.spans,
         &options,
-        native,
-        &input.boundaries,
+        NativeLayout { paragraph: native, boundaries: &input.boundaries, inline: &input.inline },
     ) {
         Some(m) => m,
         None if !cells.is_empty() => return Ok(None),
@@ -99,14 +98,17 @@ pub(super) fn set(
             if words.is_empty() {
                 return Ok(None);
             }
-            let Some(m) = rich.measure_at_boundaries(
+            let Some(m) = rich.measure_layout(
                 &mut worker.registry,
                 &mut worker.words,
                 &input.units,
                 &input.spans,
                 &options,
-                NativeParagraph { words: &words, ..native },
-                &input.boundaries,
+                NativeLayout {
+                    paragraph: NativeParagraph { words: &words, ..native },
+                    boundaries: &input.boundaries,
+                    inline: &input.inline,
+                },
             ) else {
                 return Ok(None);
             };
@@ -141,7 +143,7 @@ pub(super) fn set(
             piece.rotation = u8::from(p.writing.vertical());
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
-            if !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
+            if input.example(at).is_some() || !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
                 Piece::append(&mut pieces, piece, input);
             }
             at = end;
@@ -187,6 +189,9 @@ fn exceptional_words(
     let mut result = vec![];
     let mut pieces = vec![];
     for span in &input.spans {
+        if input.example(span.start as usize).is_some() {
+            continue;
+        }
         let mut start = span.start as usize;
         let end = start + span.len as usize;
         let slot = usize::from(span.font_slot);

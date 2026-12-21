@@ -3028,3 +3028,21 @@ source opening. The target's own printed number and palette can
 differ from those of the sheet containing the list. A changed
 opening title invalidates both locations. Previously borrowed
 snapshots retain the original artwork.
+
+### Inspect inline examples
+
+When the edition defines `codeStyle.inline`, `Line::code_boxes()`
+returns a slice in visual order. A wrapped command occupies one
+box per resulting line. Read `&line.text[code.text.clone()]` for
+the displayed substring and `&line.runs[code.runs.clone()]` for
+its positioned runs, including code spaces. The glyphs retain
+their ordinary source intervals and the link target. Select text
+with the same caret and highlight operations as other prose.
+
+`PlacedLine::code_bounds(i)` includes the border in the containing
+fragment. Apply `fragment.transform` to reach page space. Paint
+through `Snapshot::paint` to receive both the decoration and the
+text once. A box's `frame` holds its dimensions, colors and corner
+radius. Its `label` is empty because the real letters are already
+in the parent line. Fenced listings alone leave backticks in the
+surrounding text face.

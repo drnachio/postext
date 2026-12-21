@@ -84,6 +84,12 @@ impl Levels {
                 output.push(piece);
                 continue;
             }
+            if ctx.input.example(piece.units.start).is_some() {
+                let level = levels[piece.units.start - start];
+                set_level(&mut piece, level, vertical);
+                output.push(piece);
+                continue;
+            }
             let original = piece.width;
             let offset = output.len();
             let mut first = piece.units.start;

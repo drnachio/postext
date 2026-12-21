@@ -141,13 +141,13 @@ pub struct Span {
 }
 
 impl Span {
-    /// Hyperlink on ordinary text or an annotated base. The returned
+    /// Hyperlink on text, code or an annotated base. The returned
     /// value is authored data. A consumer must resolve internal targets
     /// and validate external destinations before activating them.
     pub fn hyperlink(&self) -> Option<&str> {
         match &self.role {
             Inline::Link(url) => Some(url),
-            Inline::Ruby(..) => self.attrs.get("href").map(String::as_str),
+            Inline::Ruby(..) | Inline::Code => self.attrs.get("href").map(String::as_str),
             _ => None,
         }
     }

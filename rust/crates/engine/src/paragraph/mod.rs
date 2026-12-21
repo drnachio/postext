@@ -4,6 +4,8 @@
 mod capitals;
 pub(crate) use capitals::capitalized;
 mod chip;
+mod code;
+pub use code::CodeBox;
 mod swatch;
 mod vertical;
 pub use chip::{Chip, InlineBoxKind};
@@ -288,6 +290,7 @@ impl Composer {
         let mut aligned = false;
         let readings = ruby::prepare(self, text, style)?;
         let chips = self.chips(text, style)?;
+        let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
         let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
         let equations = equation::measure(
@@ -334,11 +337,12 @@ impl Composer {
                 let annotated =
                     readings.get(a).is_some_and(|s| s.base.start < *self.input.map.last().unwrap() as usize);
                 let route = if annotated { cjk::Route::Cells } else { cjk::route(raw, style, plain) };
-                if route == cjk::Route::Quoted {
+                if route == cjk::Route::Quoted && examples.is_empty() {
                     cjk::quote_breaks(&mut self.input, style);
                 }
                 self.input.set_chips(&chips, faces.space);
                 self.input.set_equations(&equations, widths.at(0).0);
+                self.input.set_code(&examples);
                 let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
                 if self.input.units.is_empty() {
                     return Ok((false, false));

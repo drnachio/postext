@@ -114,7 +114,70 @@ for (const [key,content] of [['named',sample],['named-guide',phrase],
     width:171,measure:key==='named',config:{pageTemplates:[{id:'p',frames:[{name:'text',width:pt(171),height:pt(316)}]}]}});
 }
 add('math-loaded','One '+code('echo')+' with $x$ and '+code('file')+'.');
+// Read actual display positions separately. A natural segment advance
+// does not say where the renderer places text after justification.
+const placement=process.argv.includes('--placement');
+if(placement){
+  const basic='echo now countryside end.';
+  const inside=(key,content,options={})=>{
+    const {width=160,config={},...other}=options;
+    add(key,'::::page{template=p}\n:::frame{slot=text}\n'+content+'\n:::\n::::',{
+      width,...other,config:{...config,pageTemplates:[{id:'p',frames:[{name:'text',width:pt(width),height:pt(316)}]}]}});
+  };
+  for (const [k,v] of [['factory',{}],['empty',{calloutStyles:[]}],
+    ['local',{calloutStyles:[{id:'note',name:'Note'}]}],['specified',{calloutStyles:[
+      {id:'note',name:'Note',body:{fontSize:pt(11),firstLineIndent:pt(3),lineHeight:pt(15)}}]}]]){
+    for(const [target,put] of [['body',add],['frame',inside]]){
+      const label='box-'+k+'-'+target;
+      put(label,':::callout\necho now beside the trees in the village.\n:::',{
+        width:148,config:v,inline:null,measure:k==='factory'});
+    }
+  }
+  for(const [label,s] of [['spaces','Type '+code(' echo ')+' here.'],['double','Type '+code('echo  test')+' here.'],
+      ['tab','Type '+code('echo\ttest')+' here.'],['edges','./'+code(' a  b ')+'.'],
+      ['only',code(' echo ')],['blank','Type '+code('  ')+' end.'],['hyphen',code('v2-alpha beta')]]){
+    add('plain-'+label,s,{inline:null});
+    add('styled-'+label,s);
+  }
+  for(const width of [45,47,49.07,49.09,50,52,55,60,65,68,71,74,78,90,116]){
+    for (const [label,s,extra,put] of [
+      ['plain',basic,{},add],['strong','echo **now** countryside end.',{},add],
+      ['tracked',basic,{maxJustifyTracking:30},add],
+      ['greedy',basic,{optimalLineBreaking:false},add],['story',basic,{},inside],
+      ['inline',code('echo')+' now countryside end.',{},add]]){
+      put(label+'-line-'+width,s,{width,config:{bodyText:{...body,textAlign:'justify',...extra}},
+        measure:width===60&&['plain','tracked','inline','story'].includes(label)});
+    }
+  }
+  for(const [key,text] of [['final','echo now'],['forced','echo now'+String.raw`\\`+'\ncountryside end.'],
+      ['wide','echo now countryside end.'],['long','echo now countryside end. '.repeat(5)]]){
+    add(key+'-line',text,{width:key==='wide'?218:60,config:{bodyText:{...body,textAlign:'justify'}}});
+  }
+}
+function placed(doc){
+  const labels=[],spacing=[],paint=[];
+  const blocks=doc.blocks.flatMap(b=>b.lines);
+  const items=p.documentDisplayList(doc).flatMap(q=>q.items.filter(i=>i.kind==='text').flatMap(i=>i.lines));
+  assert.equal(items.length,blocks.length);
+  for(const [i,l] of blocks.entries()){
+    const line=items[i];
+    labels.push([l.text,l.bbox.x,l.bbox.y,l.bbox.width,l.bbox.height,l.baseline]);
+    spacing.push([l.justifiedSpaceRatio??null,l.raggedSpaceRatio??null,l.letterSpacing??0]);
+    const positions=[];
+    for(const r of line.runs){
+      if(r.namedStyle?.id==='__postext-code'){
+        if(r.inline?.kind==='chip')positions.push([i,'code',r.x,r.inline.widthPx]);
+      }else if(r.text==='now'){
+        positions.push([i,'now',r.x,r.width]);
+      }
+    }
+    paint.push(...positions);
+  }
+  const warnings=(doc.contentWarnings??[]).filter(v=>v.kind==='raggedLine').map(w=>w.ratio);
+  return {labels,spacing,paint,warnings};
+}
 function project(doc){
+  if(placement)return placed(doc);
   const words=[],ranges=[],ink=[],chips=[],faces=[];
   for(const block of doc.blocks){
     for(const l of block.lines){

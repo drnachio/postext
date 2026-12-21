@@ -1,0 +1,132 @@
+//! Inline examples share a border across the words selected for one
+//! line. Keep real text in the line solver and reuse the shaped runs in
+//! the VDT. No replacement character stands in for a string of letters.
+mod place;
+pub(super) use place::Placement;
+mod shape;
+
+use super::{Chip, Composer, Input, Line};
+use crate::{Inline, ParagraphStyle, Rect, Result, Transform, markup::Text};
+use postext_measure::rich::InlineWord;
+use std::ops::Range;
+use std::sync::Arc;
+
+/// One visible portion of a backtick span, in the line's coordinates.
+/// Its letters are ordinary glyphs in the enclosing [Line]. Only the
+/// background and outline belong to the box.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CodeBox {
+    /// UTF-8 bytes in the logical line, without the backticks.
+    pub text: Range<usize>,
+    /// Glyph runs in visual order, including fixed code spaces.
+    pub runs: Range<usize>,
+    /// Offset of the leading edge along the line's advance axis.
+    pub start: f64,
+    /// Local border, padding and paint. The separate chip label is empty.
+    pub frame: Arc<Chip>,
+    /// From the local rectangle into line coordinates before alignment.
+    pub transform: Transform,
+}
+impl CodeBox {
+    /// Border bounds before the line and fragment transforms.
+    pub fn bounds(&self) -> Rect {
+        self.transform.bounds(self.frame.bounds())
+    }
+}
+impl Line {
+    /// Inline code decorations in visual order. A wrapped example has
+    /// an independent border on each line. Read its text via [CodeBox::text].
+    pub fn code_boxes(&self) -> &[CodeBox] {
+        self.code.as_deref().map_or(&[], Vec::as_slice)
+    }
+}
+
+struct Part {
+    at: usize,
+    byte: usize,
+    line: Arc<Line>,
+}
+struct Label {
+    parts: Vec<Part>,
+    words: Vec<InlineWord>,
+    frame: Chip,
+}
+pub(super) struct Example {
+    pub(super) units: Range<usize>,
+    span: usize,
+    label: Arc<Label>,
+}
+
+impl Composer {
+    pub(super) fn examples(&mut self, text: &Text, style: &ParagraphStyle) -> Result<Vec<Example>> {
+        let Some(config) = style.inline_code.as_deref() else { return Ok(vec![]) };
+        if !text.spans.iter().any(|s| matches!(s.role, Inline::Code)) {
+            return Ok(vec![]);
+        }
+        let mut values = vec![];
+        let mut cache = std::collections::BTreeMap::<_, Arc<Label>>::new();
+        for (span, (s, raw)) in text.runs().enumerate() {
+            if !matches!(s.role, Inline::Code) || raw.is_empty() {
+                continue;
+            }
+            // A forced break starts a new line with two fresh edges.
+            let mut start = s.range.start;
+            for literal in raw.split(['\n', '\u{2028}', '\u{2029}']) {
+                let end = start + literal.encode_utf16().count();
+                if start < end {
+                    let key = (literal, s.marks.bold, s.marks.italic);
+                    let label = match cache.entry(key) {
+                        std::collections::btree_map::Entry::Occupied(e) => e.get().clone(),
+                        std::collections::btree_map::Entry::Vacant(e) => {
+                            let shaped = shape::label(self, style, config, literal, s.marks.bold, s.marks.italic)?;
+                            e.insert(Arc::new(shaped)).clone()
+                        }
+                    };
+                    values.push(Example { units: start..end, span, label });
+                }
+                start = end + 1;
+            }
+        }
+        Ok(values)
+    }
+}
+
+impl Input {
+    pub(super) fn set_code(&mut self, values: &[Example]) {
+        if values.is_empty() || self.units.is_empty() {
+            return;
+        }
+        let first = self.map[0] as usize;
+        let last = *self.map.last().unwrap() as usize;
+        for value in &values[values.partition_point(|s| s.units.end <= first)..] {
+            if value.units.start >= last {
+                break;
+            }
+            let start = self.map.partition_point(|&v| (v as usize) < value.units.start);
+            let end = self.map.partition_point(|&v| (v as usize) < value.units.end);
+            if start >= end || end > self.units.len() || end - start != value.units.len() {
+                continue;
+            }
+            let label = &value.label;
+            self.inline.extend(label.words.iter().map(|word| InlineWord { start: start as u32 + word.start, ..*word }));
+            self.advances.push((start as u32, label.frame.width));
+            self.code.push(Example { units: start..end, span: value.span, label: label.clone() });
+        }
+        if self.code.is_empty() {
+            return;
+        }
+        self.advances.sort_unstable_by_key(|v| v.0);
+        let examples = &self.code;
+        self.breaks.retain(|p| {
+            let at = p.at as usize;
+            examples.get(examples.partition_point(|s| s.units.end <= at)).is_none_or(|s| at <= s.units.start)
+        });
+    }
+    pub(super) fn example(&self, at: usize) -> Option<&Example> {
+        self.code.get(self.code.partition_point(|s| s.units.end <= at)).filter(|s| s.units.contains(&at))
+    }
+    pub(super) fn code_width(&self, units: &Range<usize>) -> Option<f64> {
+        let ex = self.example(units.start)?;
+        (ex.units == *units).then_some(ex.label.frame.width)
+    }
+}

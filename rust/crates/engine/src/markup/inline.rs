@@ -290,7 +290,11 @@ impl Reader<'_, '_> {
                             && i > 0
                         {
                             let inner = &tail[1..1 + i];
-                            self.out.push(inner, at + 1, &f.marks, Inline::Code, &f.attrs, None);
+                            let mut attributes = f.attrs.clone();
+                            if let Inline::Link(url) = &f.role {
+                                attributes.insert("href".into(), url.to_string());
+                            }
+                            self.out.push(inner, at + 1, &f.marks, Inline::Code, &attributes, None);
                             size = Some(i + 2);
                         }
                     }

@@ -3802,3 +3802,23 @@ The [control](baseline/composed/inline-code.json) records the
 pre-change measurements. Each 1.x input and observation is pinned
 independently of timing noise. Keep the existing composed guide
 and its separate named-font trace as integration checks.
+
+## 153 · Preserve line choice when justification would leave a large gap
+
+**Decision for #2536 and #2535.** The 1.x threshold in
+`knuthPlass/constants.ts` is 3. It applies strictly above 3 on an
+otherwise justified non-final line. Store the required ratio as
+a separate observation. Keep the chosen words and discretionary
+ending, restore normal spacing and undo only the tracking added
+by the solver. Retain the author's own tracking. A comparison of
+unadjusted widths misses this difference. Test actual positions
+and report each affected line on its final page with the source
+where available. A measurement trial discarded by the solver
+must never create an author-facing diagnostic.
+
+A separate control in the same [capture](baseline/composed/loose-lines.json)
+checks the factory Note. Its default geometry is expressed in em.
+Resolve it with the local paragraph, just like an explicit Note that
+omits the body fields. Use the edition's actual declaration when it
+is present. A serialized factory example includes already resolved
+text, list and title defaults belonging to a different edition.

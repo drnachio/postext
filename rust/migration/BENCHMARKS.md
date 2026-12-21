@@ -9366,3 +9366,38 @@ edit costs 0.0648 / 0.1735 / 0.2043 ms with 372 allocation
 requests and 175,040 requested bytes at the median. WASM and
 Node addon builds have medians of 0.4006 and 0.3913 ms.
 The absent native work makes this an incomplete baseline.
+
+## Line positions before #2536
+
+The [position capture](baseline/composed/loose-lines.json) adds
+116 controls to the inline-code input, with separate digests and
+a separate comparison. It follows the initial integration of
+shaped code words in the native engine, before changing whitespace,
+callout defaults or loose line placement. Use `--placement` on all
+three commands that produce data and on the Python verifier in
+[the preceding recipe](#inline-code-before-2535). Each host runs
+15 timed cases. Keep `--measure` for timings, or omit it throughout
+for a geometry-only check. The first 80 controls retain their
+own [initial result](results/composed/inline-first.json).
+The 1.x display list provides the origin after space adjustment and
+direction. A sum of logical segment widths answers a different
+question. Check separately the 439 lines, actual placement of 277
+labels or words, tracking, space ratios and 79 loose line warnings.
+
+WASM and the addon agree on all cases. Rust matches every field in
+85 of 196 controls. At 60 pt the word “now” starts 15.72 pt too far
+along the first line. Both engines have the same 44.28 pt natural
+width. Rust applies the 7.55 ratio which 1.x retains for reporting.
+Extra justification tracking in a second control reduces that
+ratio to 6.5. In both cases the intended position is 41.964 pt.
+At 49.07 pt the ratio remains below 3. At 49.09 it exceeds 3.
+
+On the M4, five warmups then 101 samples per operation gave
+0.2173 / 0.2229 / 0.2295 ms for native composition of the 60 pt
+plain case and 0.0180 / 0.0184 / 0.0218 ms to edit the first word.
+The equivalent build medians were 0.1791 ms with WASM and 0.1680
+with the Node addon. Native editing requested 31,213 bytes in
+250 allocations at p50. All 1,515 edits were checked against fresh
+pages and diagnostics. The initial inline implementation reuses
+shaped text. Its 32-expression control still requests 456 allocations
+and 210,052 bytes per median edit, including duplicated outlines.

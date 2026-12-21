@@ -20,15 +20,21 @@ def check(value, error):
         raise ValueError(error)
 
 
-def records(path, verify=False):
+PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
+
+
+def records(path, placement, verify=False):
     data = path.read_bytes()
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
-        check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
+        if placement:
+            check(hashlib.sha256(body).hexdigest() == PLACEMENT, path)
+        else:
+            check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    check(len(result) == len(rows) == 80, path)
+    check(len(result) == len(rows) == (196 if placement else 80), path)
     return result
 
 
@@ -39,10 +45,11 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
-    control = records(args.wasm, True)
-    addon = records(args.addon, True)
-    native = records(args.rust)
+    control = records(args.wasm, args.placement, True)
+    addon = records(args.addon, args.placement, True)
+    native = records(args.rust, args.placement)
     check(list(control) == list(addon) == list(native), "control order")
     mismatches, complete, diagnostics = [], [], {}
     counts, matches = Counter(), Counter()
@@ -60,7 +67,10 @@ def main():
             complete.append(key)
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
-    check(counts == Counter(words=144, ranges=144, ink=144, chips=150, faces=150), counts)
+    expected = Counter(words=144, ranges=144, ink=144, chips=150, faces=150)
+    if args.placement:
+        expected = Counter(labels=439, spacing=439, paint=277, warnings=79)
+    check(counts == expected, counts)
     costs = timings(control, addon, native)
     if any(row["times"] for row in control.values()) or any("cost" in row for row in native.values()):
         check(set(costs) == {k for k, row in control.items() if row["measure"]}, "missing timings")

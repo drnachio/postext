@@ -39,7 +39,7 @@ impl TabAlign {
     }
 }
 
-/// A distance for an aligned field, resolved against its final font size.
+/// A text dimension resolved against the final font size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum TabLength {
     /// A physical length converted at the document's resolution.

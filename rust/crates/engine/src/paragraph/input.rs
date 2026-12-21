@@ -25,6 +25,8 @@ pub(super) struct Input {
     pub chips: Vec<(u32, std::sync::Arc<super::Chip>)>,
     pub equations: Vec<(u32, std::sync::Arc<super::Equation>)>,
     pub advances: Vec<(u32, f64)>,
+    pub code: Vec<super::code::Example>,
+    pub inline: Vec<postext_measure::rich::InlineWord>,
     scripts: Vec<(Range<usize>, f64)>,
 }
 
@@ -55,6 +57,8 @@ impl Input {
         // advance or object from the previous call belongs to the new text.
         self.chips.clear();
         self.advances.clear();
+        self.code.clear();
+        self.inline.clear();
         self.equations.clear();
         self.hidden.clear();
         self.oriented.clear();

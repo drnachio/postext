@@ -58,6 +58,19 @@ pub(super) fn units(
         while discretionary.peek().is_some_and(|p| p.at as usize <= b) {
             discretionary.next();
         }
+        if let Some(ex) = input.example(a) {
+            if a == ex.units.start {
+                let piece = Piece::new(ex.units.clone(), font, level, false, 0.);
+                result.push(Unit { piece, end: None });
+            }
+            if b == ex.units.end
+                && let Some(last) = result.last_mut()
+            {
+                last.end = end
+            }
+            a = b;
+            continue;
+        }
         if let Some(last) = result.last_mut()
             && last.end.is_none()
             && input.units[a] != 9
@@ -95,7 +108,11 @@ pub(super) fn emergency(
     plain: bool,
 ) -> Result<Option<(Piece, Piece)>> {
     let raw = &ctx.input.units[piece.units.clone()];
-    if joining_script_in(raw) || raw.contains(&0xa0) || raw.contains(&0x2060) {
+    if ctx.input.example(piece.units.start).is_some()
+        || joining_script_in(raw)
+        || raw.contains(&0xa0)
+        || raw.contains(&0x2060)
+    {
         return Ok(None);
     }
     let mut end = piece.units.start;

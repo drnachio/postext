@@ -224,6 +224,9 @@ impl Ink {
             head.hyphen = false;
             return Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?);
         }
+        if let Some(width) = ctx.input.code_width(&piece.units) {
+            return Ok(width);
+        }
         if piece.units.len() == 1
             && let Ok(i) = ctx.input.advances.binary_search_by_key(&(piece.units.start as u32), |(u, _)| *u)
         {
@@ -321,6 +324,7 @@ impl Ink {
         let mut order = vec![];
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
         let mut letter_edges = Vec::new();
+        let mut code = Vec::new();
         let hidden = &ctx.input.hidden;
         let invisible = hidden
             [hidden.partition_point(|&v| v < plain.start)..hidden.partition_point(|&v| v < plain.end)]
@@ -342,6 +346,26 @@ impl Ink {
             let index = id as usize;
             let p = &spec.pieces[index];
             let (bytes, unit) = &offsets[index];
+            if !p.units.is_empty()
+                && let Some(example) = ctx.input.example(p.units.start)
+            {
+                code.push(example.place(
+                    ctx,
+                    super::code::Placement {
+                        interval: p.units.clone(),
+                        bytes: bytes.clone(),
+                        unit: *unit,
+                        baseline,
+                        start: pen,
+                        width: p.width,
+                        runs: &mut runs,
+                        glyphs: &mut glyphs,
+                        letters: &mut letter_edges,
+                    },
+                )?);
+                pen += p.width;
+                continue;
+            }
             let logical = &word[bytes.clone()];
             let mut pieces = parts(worker, ctx.faces, p.slot, logical);
             if p.level & 1 == 1 {
@@ -560,6 +584,7 @@ impl Ink {
         Ok(Arc::new(Line {
             fields: None,
             readings: None,
+            code: (!code.is_empty()).then(|| Arc::new(code)),
             listing: None,
             plain_fallback: false,
             resumed_wrap: false,

@@ -191,6 +191,8 @@ pub struct ParagraphStyle {
     pub math: Arc<super::MathStyle>,
     /// Shared style catalog for inline boxes. An empty array keeps bare text.
     pub chip_styles: Arc<Value>,
+    /// Backtick span settings. Omission retains ordinary text styling.
+    pub inline_code: Option<Arc<super::InlineCodeStyle>>,
     /// Display colors keyed by palette ID. Press colors remain in the document.
     pub palette: Arc<std::collections::BTreeMap<Arc<str>, Color>>,
     /// Apply length-preserving capitalization before measuring.
@@ -388,6 +390,7 @@ impl ParagraphStyle {
             cjk: Arc::new(Value::Null),
             dpi: page.dpi,
             chip_styles: Arc::new(Value::Null),
+            inline_code: None,
             palette: Arc::default(),
             math: Arc::default(),
             uppercase: v["textTransform"] == "uppercase",
