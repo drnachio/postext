@@ -1,3 +1,4 @@
+mod readings;
 use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
@@ -37,6 +38,12 @@ fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
                     && s.range.len() == 1
                     && s.replacement.is_some()
                     && s.attrs.keys().all(|k| matches!(k.as_str(), "at" | "align" | "decimal" | "gap" | "leader"));
+            }
+            if matches!(s.role, Inline::Ruby(..)) {
+                return s.replacement.is_none()
+                    && s.attrs
+                        .keys()
+                        .all(|k| matches!(k.as_str(), "rt" | "group" | "mode" | "pos" | "position" | "align"));
             }
             s.attrs.is_empty()
                 && match &s.role {
@@ -81,11 +88,11 @@ fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: u
 
 fn self_contained(raw: &str) -> bool {
     !raw.is_empty()
-        && !raw.contains(['\n', '\r', '[', ']', '<', '>', '|'])
+        && !raw.contains(['\n', '\r', '<', '>'])
         && !raw.contains("::")
         && !raw.contains(":gls")
         && !raw.contains(":Gls")
-        && !raw.starts_with([' ', '\t', '#', '~', '{', ':'])
+        && !raw.starts_with([' ', '\t', '#', '~'])
         && !raw.starts_with("$$")
         && !raw.starts_with("---")
         && !raw.ends_with([' ', '\t'])
@@ -116,9 +123,11 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let source = &old.document().chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
-    if !isolated(source, range.start.utf8, range.end.utf8, chapter, id.index)
-        || !self_contained(&source.slice(range.bytes())?)
-    {
+    if !isolated(source, range.start.utf8, range.end.utf8, chapter, id.index) {
+        return Ok(None);
+    }
+    let before = source.slice(range.bytes())?;
+    if !self_contained(&before) || !readings::owned(block, &before) {
         return Ok(None);
     }
     let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
@@ -127,13 +136,13 @@ pub(super) fn prepare(
     if !self_contained(&raw) {
         return Ok(None);
     }
-    let part = Source::new(raw.into_owned());
+    let part = Source::new(raw.as_ref());
     let parsed = session.parser.read(id.chapter, &part, doc.config())?;
     if parsed.len() != 1 || !parsed.diagnostics.is_empty() || parsed.leading != Offset::ZERO {
         return Ok(None);
     }
     let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !local(new) || new.length != part.len() {
+    if !local(new) || new.length != part.len() || !readings::owned(new, &raw) {
         return Ok(None);
     }
 

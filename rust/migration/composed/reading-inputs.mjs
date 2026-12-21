@@ -1,5 +1,5 @@
-// A single repository font covers the bases and their readings. The
-// embedded fixture uses the same family as the larger registration test.
+// One repository face for all controls. The JIS controls include 日,
+// which is missing in this subset and must stay observable on the base.
 export const jpFace='packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf';
 export function readingInputs(fixture) {
   const book=JSON.parse(fixture('rust/migration/reading-book.json'));

@@ -1,3 +1,6 @@
+#[path = "readings/edits.rs"]
+mod edits;
+
 use postext_engine::{Chapter, Document, Edit, Engine, Position, Selection, Snapshot, Target};
 use serde_json::{Value, json};
 

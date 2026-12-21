@@ -1189,7 +1189,19 @@ include inline equations. Read the updated `run.equation` even if the
 line text and its width have not changed. Its single placeholder
 covers both delimiters and the full expression in the source.
 Display equations, equation references, disabled math and malformed
-TeX may require a fresh pass. A changed line count
+TeX may require a fresh pass.
+
+An isolated paragraph can also preview changes inside either the base
+or the reading of `{先生|せん|せい}` and `:ruby[本]{rt="ほん" group}`.
+Inspect `preview.paragraph.lines[i].readings()` even when its plain
+text stays the same. Those source ranges are local to the prospective
+block. Use the committed snapshot for final chapter coordinates.
+Brackets and pipes outside the recognised readings, nested syntax,
+references, links and unrecognised attributes require wider context.
+An isolated preview can exist with `preserves_flow == false`, for
+example if a reading changes the line count or needs a missing glyph.
+
+A changed line count
 can also be confined to a single column between hard page boundaries
 when its paragraphs still fit. For changes affecting markup, balancing,
 diagnostics or other dependencies the engine can rerun publication flow.

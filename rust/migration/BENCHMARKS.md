@@ -8966,3 +8966,44 @@ Times in ms, p50 / p95 / p99. The first detailed line occupies
 file instead of `--baseline`. It checks all existing reply digests
 after excluding only the new reading fields. Preview is checked
 separately because it previously returned no paragraph.
+
+## Retained edits to a Japanese reading (#2531)
+
+Repeat [the control](#editing-an-annotated-paragraph-before-2531).
+[Horizontal](results/composed/reading-edits-h.ndjson) and
+[vertical](results/composed/reading-edits-v.ndjson) sessions now
+preview 1,616/1,616 changes. Every commit uses paragraph reflow
+and retains every neighbouring page. All page and diagnostic
+comparisons to a full composition pass. Same M4, 32 GiB, load 3.90.
+The paragraph is well covered by the registered fonts and the
+specified sheet has no external flow dependencies.
+
+| Axis | Pages | Base commit ms | Reading preview ms | Reading commit ms | Reading allocations / bytes | Peak RSS bytes |
+|---|---:|---|---|---|---:|---:|
+| Horizontal | 100 | .0116 / .0128 / .0187 | .0110 / .0116 / .0135 | .0114 / .0135 / .0144 | 183 / 26,950 | 17,678,336 |
+| Horizontal | 500 | .0133 / .0220 / .0421 | .0123 / .0495 / .0920 | .0127 / .0232 / .0548 | 213 / 32,181 | 41,009,152 |
+| Horizontal | 1,000 | .0144 / .0202 / .0248 | .0146 / .0367 / .0428 | .0140 / .0197 / .0322 | 224 / 31,979 | 70,287,360 |
+| Horizontal | 5,000 | .0149 / .0177 / .0227 | .0190 / .0284 / .0346 | .0147 / .0186 / .0200 | 248 / 33,847 | 305,070,080 |
+| Vertical | 100 | .0110 / .0114 / .0117 | .0104 / .0105 / .0108 | .0107 / .0110 / .0139 | 174 / 26,539 | 17,661,952 |
+| Vertical | 500 | .0125 / .0140 / .0206 | .0114 / .0129 / .0176 | .0121 / .0127 / .0170 | 204 / 31,770 | 41,172,992 |
+| Vertical | 1,000 | .0132 / .0146 / .0212 | .0121 / .0151 / .0270 | .0129 / .0150 / .0198 | 215 / 31,568 | 70,385,664 |
+| Vertical | 5,000 | .0144 / .0176 / .0207 | .0200 / .0358 / .1306 | .0146 / .0184 / .0381 | 239 / 33,436 | 304,791,552 |
+
+Times are p50 / p95 / p99. Preview and commit are timed separately
+in that order. The latter can reuse measurements warmed by the former.
+Both operations include persistent source replacement and a local
+parse. At 5,000 pages the median reading commit changes from
+51.3854 to .0147 ms horizontally and 52.4455 to .0146 ms vertically.
+The extra work at 5,000 pages compared with 100 includes replacing
+longer paths in the persistent indexes. The original preview was a
+refusal, so a before/after speedup for preview would be misleading.
+These are warm, bounded edits on independent sheets. They do not
+measure an extended reflow or a renderer.
+
+The [regressions](../crates/engine/tests/readings/edits.rs) cover
+both directions of a transition into more complex syntax, missing
+ink, a longer reading that changes line fit, both vertical directions,
+a change in UTF-8 length, CRLF boundaries and stale-snapshot safety.
+The 42-document session corpus retains its two JIS cases with the
+uncovered 日 in the base. Both serve as explicit coverage failures
+for this font, independently of the 72 pronunciation checks.
