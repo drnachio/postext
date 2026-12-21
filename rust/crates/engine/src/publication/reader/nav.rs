@@ -1,5 +1,5 @@
 use super::{Reader, Xml};
-use crate::{Result, vdt::Role};
+use crate::Result;
 use std::fmt::Write;
 
 pub(super) struct Target {
@@ -26,12 +26,17 @@ impl Reader<'_> {
     }
     pub(super) fn toc(&self) -> Vec<Target> {
         let mut out = vec![];
+        let mut under_part = false;
         for (c, range) in self.book.chapters.iter().enumerate() {
             let mut found = false;
+            // A part may introduce a run of separate Markdown chapters.
             let mut stack = vec![];
+            if under_part {
+                stack.push(0);
+            }
             for i in range.clone() {
                 let item = &self.book.items[i];
-                let Role::Heading(level) = item.read.first.role else { continue };
+                let Some(level) = item.outline_level() else { continue };
                 let Some(t) = item.read.text else { continue };
                 if t.value.trim().is_empty() {
                     continue;
@@ -39,6 +44,7 @@ impl Reader<'_> {
                 while stack.last().is_some_and(|&n| n >= level) {
                     stack.pop();
                 }
+                under_part |= level == 0;
                 stack.push(level);
                 found = true;
                 out.push(Target {
@@ -50,7 +56,7 @@ impl Reader<'_> {
             if !found && !range.is_empty() {
                 let i = range.start;
                 out.push(Target {
-                    level: 1,
+                    level: 1 + usize::from(under_part),
                     title: self.book.titles[c].clone(),
                     href: self.nav_link(self.part(i), &self.book.items[i].key),
                 })

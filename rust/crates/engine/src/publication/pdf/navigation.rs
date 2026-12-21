@@ -4,7 +4,7 @@ use super::{
     Output,
     file::{Ref, string},
 };
-use crate::{Page, Result, math::numbering::heading_style, vdt::Role};
+use crate::{Page, Result, math::numbering::heading_style};
 use std::fmt::Write;
 
 fn code(p: &Page) -> Option<&'static str> {
@@ -82,7 +82,7 @@ impl Output<'_> {
         for (i, item) in self.book.items.iter().enumerate() {
             self.cancel.check()?;
             let read = item.read;
-            let Role::Heading(level) = read.first.role else { continue };
+            let Some(level) = item.outline_level() else { continue };
             if level == 1
                 && let Some(s) = heading_style(read.block, styles)
                 && s["runningChapter"] == false

@@ -3739,3 +3739,31 @@ the measured rectangles does not establish reading order, link
 ownership, caret positions, tagged PDF or print fidelity. New design
 kinds need their own controls and unsupported artwork must remain
 visible in diagnostics.
+
+## 151 · Separate outline depth, reading level and reserved rows
+
+**Decision for #2533, #2494 and #2448.** An opening is at level
+zero in the navigation tree. Each subsequent top-level chapter
+belongs under that opening, including across source files, until
+the next visible division. A part and a chapter each introduce
+top-level content. Keep H1 for both in the document structure
+and calculate navigation depth separately. The reference book's
+PDF outline and both EPUB tables of contents agree on this rule.
+Its PDF structure and reflowable spine also agree on H1. Preserve
+ordinary per-file behavior for books without a divider.
+
+A part row in a generated contents list reserves one flow line.
+Its design can paint several lines, a folio and independent
+decoration. Replacing the flow line with those separate elements
+would change pagination, line identities and the number of link
+targets. Keep the reservation, attach the placed design to the
+generated row and paint its lines under the row's single owner.
+Keep geometry in the fragment's coordinate system until its
+existing transform applies. Share the opening's number and palette
+resolver. The row text must use the destination's folio even if
+the current page has a different label.
+
+The [pre-migration book](baseline/part-publication.json) tests
+navigation, title ink, page geometry, link ownership and spoken
+text separately. Empty link text can survive format validation.
+Check the decoded artifacts as well as running the validators.

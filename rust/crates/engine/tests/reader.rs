@@ -374,3 +374,43 @@ mod fields;
 
 #[path = "reader/notes.rs"]
 mod notes;
+
+#[test]
+fn a_part_groups_chapters_across_files_in_the_publication_outline() {
+    let v = compose(
+        &[
+            "# Preface",
+            ":::part{number=\"I\" title=\"Headwaters\"}\n:::",
+            "# Warm springs\n\n## Rivers",
+            "# From the hills",
+            ":::part{number=\"II\" title=\"Estuary\"}\n:::\n\n# Tides",
+        ],
+        json!({"layout":{"layoutType":"single"}}),
+    );
+    for format in [Format::Epub, Format::EpubFixed] {
+        let files = archive(&v, format);
+        graph(&files, v.page_count());
+        let doc = xml(&files["OEBPS/nav.xhtml"]);
+        let toc = doc.descendants().find(|n| n.attribute("id") == Some("toc")).unwrap();
+        let levels: Vec<_> = toc
+            .descendants()
+            .filter(|n| n.has_tag_name("a"))
+            .map(|n| {
+                let depth = n.ancestors().filter(|a| a.has_tag_name("ol")).count();
+                (depth, n.text().unwrap())
+            })
+            .collect();
+        assert_eq!(
+            levels,
+            [
+                (1, "Preface"),
+                (1, "I Headwaters"),
+                (2, "Warm springs"),
+                (3, "Rivers"),
+                (2, "From the hills"),
+                (1, "II Estuary"),
+                (2, "Tides"),
+            ]
+        );
+    }
+}

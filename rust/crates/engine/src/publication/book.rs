@@ -2,7 +2,7 @@
 //! destinations, cross-chapter labels and note backlinks.
 use super::{ExportOptions, Metadata};
 use crate::{
-    BlockId, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
+    BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
     vdt::{Fragment, Location, Role},
 };
 use std::{collections::BTreeMap, ops::Range};
@@ -12,6 +12,15 @@ pub(super) struct Item<'a> {
     pub breaks: Vec<(usize, usize)>,
     pub backlinks: Vec<Back>,
 }
+impl Item<'_> {
+    /// Parts are the root of a division in navigation, while both a
+    /// part and the chapter it introduces are top-level content headings.
+    pub fn outline_level(&self) -> Option<u8> {
+        let Role::Heading(level) = self.read.first.role else { return None };
+        if matches!(&self.read.block.kind, BlockKind::Begin(name) if &**name == "part") { Some(0) } else { Some(level) }
+    }
+}
+
 pub(super) struct Back {
     pub item: usize,
     pub span: usize,
