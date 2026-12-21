@@ -10320,3 +10320,50 @@ native. The mixed tail movements in these short runs support
 no speed claim. The change removes the measured width errors
 while bounding the new shaping work to the first full-em space
 or a 32-unit grapheme-safe window.
+
+### The cost of trying to save one line (#2549, #2550)
+
+The [pre-change capture](baseline/composed/tracking-trials.json)
+uses the engine at ebbbeddf9, Apple M4 with 32 GiB, Rust 1.99.0,
+release without default features. Run from `rust`. Use an absolute
+copy of each executable when comparing revisions.
+
+```sh
+cargo build --offline --locked --release --no-default-features \
+  -p postext-engine --example paragraph_trials
+probe="$PWD/target/release/examples/paragraph_trials"
+python3 -B migration/composed/tracking-trials.py "$probe"
+# With a saved executable from the earlier revision
+python3 -B migration/composed/tracking-trials.py "$probe" --before "$old" --pairs 5
+```
+
+Each process has an empty `PATH`. The sweep checks 786 settings
+against the original fully materialized decision procedure.
+418 need no trials, 328 discard all attempts, 14 accept 5 units
+and 26 accept 10 units per thousand em. All glyphs are present.
+For each of 13 selected widths, alternate full and natural setting
+on a warmed composer. Discard five pairs. For each of 101 pairs,
+check both complete paragraphs outside the timer. The samples
+cover one existing parsed block, including hyphenation, search,
+shaping and final line storage. Setup, parsing and pagination are
+outside the timer. Counts and bytes include successful reallocation
+requests. Times in ms are nearest-rank p50 / p95 / p99.
+
+| Setting | Natural p50 | Automatic adjustment | Requests / bytes at p50 |
+| --- | ---: | --- | ---: |
+| Short, no trials | .01554 | .01550 / .01575 / .01938 | 232 / 26736 |
+| Short, all rejected | .01617 | .09425 / .09604 / .10358 | 1036 / 116296 |
+| Mixed script, accepted at 10 | .01638 | .08067 / .08354 / .09083 | 847 / 89731 |
+| Variable widths, accepted at 5 | .03188 | .16854 / .17608 / .18050 | 1432 / 158219 |
+| Forced break, rejected | .03204 | .30433 / .31625 / .32729 | 3604 / 405709 |
+| Forced break, accepted at 10 | .03263 | .30933 / .32175 / .36013 | 3494 / 407062 |
+| Reference, 871 units, rejected | .25371 | 20.97354 / 21.71533 / 21.86513 | 8089 / 1018759 |
+| Reference, accepted at 10 | .27171 | 21.33650 / 25.70275 / 32.60471 | 8088 / 1018060 |
+| Reference, no trials | .25542 | .25563 / .26479 / .27354 | 2003 / 253837 |
+
+At the same revision the 72 obstructed layouts still match.
+The styled forced paragraph with the variable measure takes
+1.01763 / 1.44763 / 1.60596 ms, 4,968 requests and 1,471,736 bytes.
+With shortening disabled, the same page takes .18921 / .19167 /
+.19692 ms, 1,312 requests and 400,446 bytes. Disabling the feature
+changes the document. Use the adjusted result for comparison.

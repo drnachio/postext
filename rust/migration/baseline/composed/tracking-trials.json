@@ -1,0 +1,666 @@
+{
+  "scan": "f807fc64e3aefb3b4b538fc52587d1600c4c1e988c8a33ca94f69a51982f5d64",
+  "samples": 101,
+  "cases": {
+    "reference-6": {
+      "times": {
+        "natural": [
+          0.253708,
+          0.277833,
+          0.296959
+        ],
+        "compose": [
+          20.973542,
+          21.715334,
+          21.865125
+        ]
+      },
+      "requests": {
+        "natural": [
+          2017,
+          2017,
+          2017
+        ],
+        "compose": [
+          8089,
+          8089,
+          8089
+        ]
+      },
+      "bytes": {
+        "natural": [
+          254148,
+          254148,
+          254148
+        ],
+        "compose": [
+          1018759,
+          1018759,
+          1018759
+        ]
+      },
+      "expected": {
+        "sourceUnits": 871,
+        "lines": 16,
+        "naturalLines": 16,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          776.4803149606298
+        ],
+        "glyphs": 876,
+        "missing": 0
+      }
+    },
+    "reference+0": {
+      "times": {
+        "natural": [
+          0.271708,
+          0.3315,
+          0.423459
+        ],
+        "compose": [
+          21.3365,
+          25.70275,
+          32.604708
+        ]
+      },
+      "requests": {
+        "natural": [
+          2017,
+          2017,
+          2017
+        ],
+        "compose": [
+          8088,
+          8088,
+          8088
+        ]
+      },
+      "bytes": {
+        "natural": [
+          254148,
+          254148,
+          254148
+        ],
+        "compose": [
+          1018060,
+          1018060,
+          1018060
+        ]
+      },
+      "expected": {
+        "sourceUnits": 871,
+        "lines": 15,
+        "naturalLines": 16,
+        "attempts": 3,
+        "choice": 10.0,
+        "widths": [
+          782.4803149606298
+        ],
+        "glyphs": 873,
+        "missing": 0
+      }
+    },
+    "reference+4": {
+      "times": {
+        "natural": [
+          0.255417,
+          0.265541,
+          0.285
+        ],
+        "compose": [
+          0.255625,
+          0.264792,
+          0.273542
+        ]
+      },
+      "requests": {
+        "natural": [
+          2003,
+          2003,
+          2003
+        ],
+        "compose": [
+          2003,
+          2003,
+          2003
+        ]
+      },
+      "bytes": {
+        "natural": [
+          253837,
+          253837,
+          253837
+        ],
+        "compose": [
+          253837,
+          253837,
+          253837
+        ]
+      },
+      "expected": {
+        "sourceUnits": 871,
+        "lines": 15,
+        "naturalLines": 15,
+        "attempts": 0,
+        "choice": null,
+        "widths": [
+          786.4803149606298
+        ],
+        "glyphs": 877,
+        "missing": 0
+      }
+    },
+    "short-12": {
+      "times": {
+        "natural": [
+          0.016167,
+          0.016417,
+          0.02025
+        ],
+        "compose": [
+          0.09425,
+          0.096042,
+          0.103583
+        ]
+      },
+      "requests": {
+        "natural": [
+          238,
+          238,
+          238
+        ],
+        "compose": [
+          1036,
+          1036,
+          1036
+        ]
+      },
+      "bytes": {
+        "natural": [
+          27122,
+          27122,
+          27122
+        ],
+        "compose": [
+          116296,
+          116296,
+          116296
+        ]
+      },
+      "expected": {
+        "sourceUnits": 90,
+        "lines": 5,
+        "naturalLines": 5,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          290.0
+        ],
+        "glyphs": 84,
+        "missing": 0
+      }
+    },
+    "short-7": {
+      "times": {
+        "natural": [
+          0.016083,
+          0.016333,
+          0.018625
+        ],
+        "compose": [
+          0.0655,
+          0.069083,
+          0.070541
+        ]
+      },
+      "requests": {
+        "natural": [
+          238,
+          238,
+          238
+        ],
+        "compose": [
+          744,
+          744,
+          744
+        ]
+      },
+      "bytes": {
+        "natural": [
+          27122,
+          27122,
+          27122
+        ],
+        "compose": [
+          84548,
+          84548,
+          84548
+        ]
+      },
+      "expected": {
+        "sourceUnits": 90,
+        "lines": 4,
+        "naturalLines": 5,
+        "attempts": 2,
+        "choice": 5.0,
+        "widths": [
+          295.0
+        ],
+        "glyphs": 83,
+        "missing": 0
+      }
+    },
+    "short+0": {
+      "times": {
+        "natural": [
+          0.015541,
+          0.017875,
+          0.023416
+        ],
+        "compose": [
+          0.0155,
+          0.01575,
+          0.019375
+        ]
+      },
+      "requests": {
+        "natural": [
+          232,
+          232,
+          232
+        ],
+        "compose": [
+          232,
+          232,
+          232
+        ]
+      },
+      "bytes": {
+        "natural": [
+          26736,
+          26736,
+          26736
+        ],
+        "compose": [
+          26736,
+          26736,
+          26736
+        ]
+      },
+      "expected": {
+        "sourceUnits": 90,
+        "lines": 4,
+        "naturalLines": 4,
+        "attempts": 0,
+        "choice": null,
+        "widths": [
+          302.0
+        ],
+        "glyphs": 83,
+        "missing": 0
+      }
+    },
+    "mixed+0": {
+      "times": {
+        "natural": [
+          0.016375,
+          0.016583,
+          0.020542
+        ],
+        "compose": [
+          0.080875,
+          0.081625,
+          0.0825
+        ]
+      },
+      "requests": {
+        "natural": [
+          200,
+          200,
+          200
+        ],
+        "compose": [
+          850,
+          850,
+          850
+        ]
+      },
+      "bytes": {
+        "natural": [
+          21560,
+          21560,
+          21560
+        ],
+        "compose": [
+          89984,
+          89984,
+          89984
+        ]
+      },
+      "expected": {
+        "sourceUnits": 65,
+        "lines": 6,
+        "naturalLines": 6,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          189.0
+        ],
+        "glyphs": 61,
+        "missing": 0
+      }
+    },
+    "mixed+14": {
+      "times": {
+        "natural": [
+          0.016375,
+          0.016541,
+          0.016791
+        ],
+        "compose": [
+          0.080667,
+          0.083541,
+          0.090833
+        ]
+      },
+      "requests": {
+        "natural": [
+          200,
+          200,
+          200
+        ],
+        "compose": [
+          847,
+          847,
+          847
+        ]
+      },
+      "bytes": {
+        "natural": [
+          21560,
+          21560,
+          21560
+        ],
+        "compose": [
+          89731,
+          89731,
+          89731
+        ]
+      },
+      "expected": {
+        "sourceUnits": 65,
+        "lines": 5,
+        "naturalLines": 6,
+        "attempts": 3,
+        "choice": 10.0,
+        "widths": [
+          203.0
+        ],
+        "glyphs": 59,
+        "missing": 0
+      }
+    },
+    "variable+26": {
+      "times": {
+        "natural": [
+          0.032208,
+          0.032541,
+          0.034083
+        ],
+        "compose": [
+          0.245375,
+          0.252458,
+          0.264708
+        ]
+      },
+      "requests": {
+        "natural": [
+          457,
+          457,
+          457
+        ],
+        "compose": [
+          1972,
+          1972,
+          1972
+        ]
+      },
+      "bytes": {
+        "natural": [
+          49886,
+          49886,
+          49886
+        ],
+        "compose": [
+          214840,
+          214840,
+          214840
+        ]
+      },
+      "expected": {
+        "sourceUnits": 181,
+        "lines": 8,
+        "naturalLines": 8,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          216.0,
+          251.0,
+          351.0
+        ],
+        "glyphs": 166,
+        "missing": 0
+      }
+    },
+    "variable+39": {
+      "times": {
+        "natural": [
+          0.031875,
+          0.032875,
+          0.037542
+        ],
+        "compose": [
+          0.168542,
+          0.176084,
+          0.1805
+        ]
+      },
+      "requests": {
+        "natural": [
+          457,
+          457,
+          457
+        ],
+        "compose": [
+          1432,
+          1432,
+          1432
+        ]
+      },
+      "bytes": {
+        "natural": [
+          49886,
+          49886,
+          49886
+        ],
+        "compose": [
+          158219,
+          158219,
+          158219
+        ]
+      },
+      "expected": {
+        "sourceUnits": 181,
+        "lines": 7,
+        "naturalLines": 8,
+        "attempts": 2,
+        "choice": 5.0,
+        "widths": [
+          229.0,
+          264.0,
+          364.0
+        ],
+        "glyphs": 167,
+        "missing": 0
+      }
+    },
+    "forced+0": {
+      "times": {
+        "natural": [
+          0.032042,
+          0.033125,
+          0.035291
+        ],
+        "compose": [
+          0.304333,
+          0.31625,
+          0.327292
+        ]
+      },
+      "requests": {
+        "natural": [
+          474,
+          474,
+          474
+        ],
+        "compose": [
+          3604,
+          3604,
+          3604
+        ]
+      },
+      "bytes": {
+        "natural": [
+          53549,
+          53549,
+          53549
+        ],
+        "compose": [
+          405709,
+          405709,
+          405709
+        ]
+      },
+      "expected": {
+        "sourceUnits": 183,
+        "lines": 9,
+        "naturalLines": 9,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          190.0,
+          225.0,
+          325.0
+        ],
+        "glyphs": 165,
+        "missing": 0
+      }
+    },
+    "forced+36": {
+      "times": {
+        "natural": [
+          0.032625,
+          0.034,
+          0.037959
+        ],
+        "compose": [
+          0.309333,
+          0.32175,
+          0.360125
+        ]
+      },
+      "requests": {
+        "natural": [
+          462,
+          462,
+          462
+        ],
+        "compose": [
+          3494,
+          3494,
+          3494
+        ]
+      },
+      "bytes": {
+        "natural": [
+          53486,
+          53486,
+          53486
+        ],
+        "compose": [
+          407062,
+          407062,
+          407062
+        ]
+      },
+      "expected": {
+        "sourceUnits": 183,
+        "lines": 7,
+        "naturalLines": 8,
+        "attempts": 3,
+        "choice": 10.0,
+        "widths": [
+          226.0,
+          261.0,
+          361.0
+        ],
+        "glyphs": 167,
+        "missing": 0
+      }
+    },
+    "triple-7": {
+      "times": {
+        "natural": [
+          0.036708,
+          0.036917,
+          0.039209
+        ],
+        "compose": [
+          0.338709,
+          0.345917,
+          0.355959
+        ]
+      },
+      "requests": {
+        "natural": [
+          563,
+          563,
+          563
+        ],
+        "compose": [
+          4215,
+          4215,
+          4215
+        ]
+      },
+      "bytes": {
+        "natural": [
+          55506,
+          55506,
+          55506
+        ],
+        "compose": [
+          417032,
+          417032,
+          417032
+        ]
+      },
+      "expected": {
+        "sourceUnits": 202,
+        "lines": 14,
+        "naturalLines": 14,
+        "attempts": 3,
+        "choice": null,
+        "widths": [
+          214.0,
+          174.0,
+          243.0
+        ],
+        "glyphs": 181,
+        "missing": 0
+      }
+    }
+  }
+}

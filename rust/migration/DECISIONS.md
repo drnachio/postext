@@ -4235,3 +4235,30 @@ Subtracting the prefix leaves a spurious −0.180 pt. The same
 effect can reach a separate full-em space after a further cut.
 Check the cuts with independent isolated measurements before
 checking the original digests.
+
+## 173 · Test paragraph shortening before emitting final ink
+
+For #2549 the paragraph compositor owns the acceptance rule. A
+shorter setting must save exactly one line, remove the short final
+line, stay within the ragged-line budget and respect the larger of
+the original and configured word-space limits. Keep the existing
+tracking steps and the restriction on joining scripts. The rich
+measurer already returns the last-line flag and space ratio used
+by the ink builder. Apply the same loose-line rule to those fields.
+A zero-segment row cannot add an output line.
+
+Keep natural setting, public looseness requests and final glyph
+placement on the production route. Allow the rich path to decline
+ink for a losing automatic trial. In paragraphs with authored
+breaks, run the existing line-count search over compact per-line
+results. A changed count can move all later insets. Only a
+successful combination is worth a full replay. Specialized paths
+that need ink to decide their line count can still supply fully
+placed lines. Keep their error handling. Compare the selected
+paragraph to complete candidate composition through the public
+API, including exact glyphs, runs, source and space decisions.
+
+This change concerns materialization only. #2550 tracks a separate
+cost in the shorter-line search. Do not silently substitute the
+fast natural setting when a shorter one would pass the quality
+tests.
