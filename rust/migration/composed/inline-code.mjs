@@ -213,8 +213,13 @@ if(forced){
     }
   }
 }
+const joints=process.argv.includes('--joints');
+if(joints){
+  rows.length=0;
+  (await import('./word-joints.mjs')).collect(add,body,pt);
+}
 function forcedLines(doc){
-  const words=[],ranges=[],boxes=[],paint=[],spacing=[];
+  const words=[],ranges=[],boxes=[],paint=[],spacing=[],links=[];
   const printed=p.documentDisplayList(doc).flatMap(q=>q.items.filter(i=>i.kind==='text').flatMap(i=>i.lines));
   for (const block of doc.blocks)for(const l of block.lines){
     const i=words.length;
@@ -222,10 +227,13 @@ function forcedLines(doc){
     ranges.push([l.sourceStart,l.sourceEnd]);
     boxes.push([l.bbox.x,l.bbox.y,l.bbox.width,l.bbox.height,l.baseline]);
     spacing.push([l.justifiedSpaceRatio??null,l.raggedSpaceRatio??null,l.letterSpacing??0]);
-    for(const run of printed[i].runs)paint.push([i,run.text,run.x,run.width]);
+    for(const run of printed[i].runs){
+      paint.push([i,run.text,run.x,run.width]);
+      if(joints&&run.href)links.push([i,run.text,run.x,run.width,run.href]);
+    }
   }
   assert.equal(printed.length,words.length);
-  return {words,ranges,boxes,paint,spacing};
+  return {words,ranges,boxes,paint,spacing,...(joints?{links}:{})};
 }
 // Compare an overwide number as text and as an identified resource field.
 const numbers=process.argv.includes('--numbers');
@@ -294,7 +302,7 @@ function numberLines(doc){
 }
 function project(doc){
   if(numbers)return numberLines(doc);
-  if(forced)return forcedLines(doc);
+  if(forced||joints)return forcedLines(doc);
   if(placement)return placed(doc);
   const words=[],ranges=[],ink=[],chips=[],faces=[];
   for(const block of doc.blocks){

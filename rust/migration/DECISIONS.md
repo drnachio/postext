@@ -3894,3 +3894,25 @@ with the existing editing API. The chapter range continues to mark
 where that resource was placed. Keep references local to the current
 snapshot and avoid a second copy of the project or a parallel table
 of source offsets.
+
+## 157 · Give identifiers and authored spaces explicit break rules
+
+**Decision for #2539, #2538 and #2537.** Measure a DOI or URL
+using the joints in `measure/rich/syllables.ts`. Keep the scheme
+and the beginning of a DOI intact at ordinary breakpoints. A
+single slash can end a line. A dot, hyphen or query character
+can open the next one. Distinguish such opportunities from
+emergency hyphens when no normal piece can fit. Typed text and
+link destinations must survive a break. Do not fetch a URL
+or resolve a DOI during layout.
+
+In 1.x plain text the character spaces U+2002, U+2003, U+2009
+and their relatives can ride with the preceding text, including
+at the end of a line. In a styled phrase they may be word spaces.
+Neither path permits arbitrary removal from the original source.
+Preserve existing behavior for ordinary separators, unbreakable
+numbers, fixed gaps and inline code. Check both measured and
+painted positions. A run boundary difference can be observable
+even when the total advance matches. Keep the original hosts
+and the [before projection](baseline/composed/word-joints.json)
+as independent evidence.

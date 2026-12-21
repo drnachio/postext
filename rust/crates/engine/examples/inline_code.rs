@@ -108,7 +108,8 @@ fn placed(doc: &Snapshot) -> Value {
     }
     json!({"labels":labels,"spacing":spacing,"paint":paint,"warnings":warnings})
 }
-fn forced_lines(doc: &Snapshot) -> Value {
+fn forced_lines(doc: &Snapshot, joints: bool) -> Value {
+    let mut links = vec![];
     let (mut words, mut ranges, mut boxes, mut paint, mut spacing) = (vec![], vec![], vec![], vec![], vec![]);
     for page in doc.pages() {
         let axes = doc.styles().page.page_to_flow(page.trim);
@@ -124,11 +125,20 @@ fn forced_lines(doc: &Snapshot) -> Value {
                 spacing.push(json!([l.line.space_ratio, l.line.ragged_space_ratio, l.line.tracking]));
                 for run in l.line.runs.iter() {
                     paint.push(json!([i, l.line.run_text(run), l.origin().x + run.start, run.advance]));
+                    if joints && let Some(s) = run.hyperlink_span() {
+                        let t = doc.resolved_text(f.block).unwrap();
+                        let url = t.spans[s as usize].hyperlink().unwrap();
+                        links.push(json!([i, l.line.run_text(run), l.origin().x + run.start, run.advance, url]));
+                    }
                 }
             }
         }
     }
-    json!({"words":words,"ranges":ranges,"boxes":boxes,"paint":paint,"spacing":spacing})
+    let mut out = json!({"words":words,"ranges":ranges,"boxes":boxes,"paint":paint,"spacing":spacing});
+    if joints {
+        out["links"] = json!(links);
+    }
+    out
 }
 fn number_lines(doc: &Snapshot) -> Value {
     let (mut words, mut ranges, mut ink, mut fields) = (vec![], vec![], vec![], vec![]);
@@ -206,6 +216,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         fonts.set_fallback(postext_engine::FontFallback::Declared);
     }
     let engine = Engine::with_fonts(fonts);
+    let joints = std::env::args().any(|a| a == "--joints");
     let numbers = std::env::args().any(|a| a == "--numbers");
     let forced = std::env::args().any(|a| a == "--forced");
     let placement = std::env::args().any(|a| a == "--placement");
@@ -213,7 +224,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced{forced_lines(&view)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if measure && row["measure"] == true {
             out["cost"] = editions::measure(&engine, &row, &view, 101, ("echo", "print"), "edit")?;

@@ -9589,3 +9589,23 @@ p99 are 0.6738 and 0.8575 ms. On the 160 pt nonhyphenating table
 the median composition stays close at 0.3041 ms. The evidence
 supports a reduction in allocated bytes on the plain case. It does
 not establish an across-the-board latency improvement.
+
+### Identifiers and authored spaces before #2539
+
+Run the [overflow procedure](#overwide-words-before-2537) with
+`--joints` in place of `--forced` in all three commands. The
+[pre-change result](baseline/composed/word-joints.json) uses the
+engine from 494991594. The two 1.x hosts agree on 369 documents,
+1,173 lines, 2,505 display runs and 95 linked runs. Direct Rust
+matches 131 whole documents, 224 sets of words, 230 sets of source
+intervals, 228 sets of boxes, 135 sets of runs, 257 sets of spacing
+and 347 sets of links. The latter includes 347 documents without
+links. Each of the 22 linked documents differs in at least one
+run boundary or position.
+
+At 55 pt a URL composition takes 0.3567 / 0.4207 / 0.4772 ms
+natively. The 1.x WASM and addon medians are 0.2251 and 0.2347 ms.
+Native editing takes 0.0380 / 0.0458 / 0.0597 ms with 545 requests
+for 62,128 bytes at p50. The DOI in a link takes 0.1966 ms to
+compose and 0.0129 ms to edit at p50. All 1,010 edits are checked
+against fresh composition and warnings.
