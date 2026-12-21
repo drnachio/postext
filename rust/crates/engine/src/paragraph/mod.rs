@@ -14,6 +14,7 @@ mod cjk;
 mod dash;
 mod direction;
 mod equation;
+mod slash;
 pub use equation::{Equation, EquationGlyph};
 pub(crate) mod faces;
 mod fit;
@@ -381,6 +382,7 @@ impl Composer {
                 self.input.set_chips(&chips, faces.space);
                 self.input.set_equations(&equations, widths.at(0).0);
                 self.input.set_code(&examples);
+                self.input.classify();
                 let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
                 if self.input.units.is_empty() {
                     return Ok((false, false));

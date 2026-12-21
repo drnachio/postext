@@ -53,22 +53,26 @@ impl Piece {
             cuts: vec![],
         }
     }
+    pub(super) fn joins(&self, piece: &Self, input: &Input) -> bool {
+        !self.space
+            && !piece.space
+            && self.slot == piece.slot
+            && self.level == piece.level
+            && self.context_script == piece.context_script
+            && self.rotation == piece.rotation
+            && self.units.end == piece.units.start
+            && self.kashida.is_empty()
+            && piece.kashida.is_empty()
+            && input.link_edges.binary_search(&(piece.units.start as u32)).is_err()
+            && input.spans.binary_search_by_key(&(piece.units.start as u32), |s| s.start).is_err()
+    }
+
     /// Potential discretionary breaks divide a measured word into boxes.
     /// Rejoin those boxes for OpenType substitution on both solver paths.
     /// Keep the measured cuts so selection retains each segment's extent.
     pub(super) fn append(pieces: &mut Vec<Self>, piece: Self, input: &Input) {
         if let Some(last) = pieces.last_mut()
-            && !last.space
-            && !piece.space
-            && last.slot == piece.slot
-            && last.level == piece.level
-            && last.context_script == piece.context_script
-            && last.rotation == piece.rotation
-            && last.units.end == piece.units.start
-            && last.kashida.is_empty()
-            && piece.kashida.is_empty()
-            && input.link_edges.binary_search(&(piece.units.start as u32)).is_err()
-            && input.spans.binary_search_by_key(&(piece.units.start as u32), |s| s.start).is_err()
+            && last.joins(&piece, input)
         {
             if !input.character_space(piece.units.start) {
                 last.cuts.push((last.units.len(), last.width));
@@ -303,11 +307,12 @@ impl Ink {
                 (height, height * if vertical { 0.5 } else { 0.8 })
             };
         let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
-        let end = spec.pieces.last().unwrap().units.end;
+        let last = spec.pieces.last().unwrap();
+        let end = last.units.end;
         let mut plain = ctx.input.plain(first.units.start..end);
         // A visible discretionary mark belongs to the preceding line.
         // A bare U+200B stays between the two printed source ranges.
-        if spec.hyphenated && !spec.hard && ctx.input.map[end] as usize > plain.end {
+        if last.hyphen && ctx.input.map[end] as usize > plain.end {
             plain.end = ctx.input.map[end] as usize;
         }
         let mut source = ctx.text.original_range(plain.clone()).ok_or(Error::InvalidPosition)?;

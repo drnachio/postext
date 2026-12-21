@@ -2,6 +2,8 @@
 //! Read the controls from migration/composed/inline-code.mjs on stdin.
 #[path = "support/editions.rs"]
 mod editions;
+#[path = "support/joint_edits.rs"]
+mod joint_edits;
 #[path = "support/line_directions.rs"]
 mod line_directions;
 pub mod support;
@@ -275,6 +277,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let hanging = std::env::args().any(|a| a == "--hanging");
     let change = if std::env::args().any(|a| a == "--divisions") { ("one", "print") } else { ("echo", "print") };
     let joints = std::env::args().any(|a| a == "--joints");
+    let edit_joints = std::env::args().any(|a| a == "--edit-joints");
     let segments = std::env::args().any(|a| a == "--segments");
     let numbers = std::env::args().any(|a| a == "--numbers");
     let forced = std::env::args().any(|a| a == "--forced");
@@ -285,6 +288,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
         let mut out = json!({"key":row["key"],"observed":if suffix{trimmed_ends::suffix(&view,row["markdown"].as_str().unwrap())}else if trimmed{trimmed_ends::project(&view,row["markdown"].as_str().unwrap())}else if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if edit_joints {
+            joint_edits::check(&engine, &row, &view)?;
+        }
         let host_timed = row["times"].as_array().is_some_and(|times| !times.is_empty());
         if measure && (row["measure"] == true || host_timed) {
             out["cost"] = editions::measure(&engine, &row, &view, 101, change, "edit")?;

@@ -326,7 +326,7 @@ impl Breaks {
         Self {
             optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
             hyphenate,
-            zone: (ragged && hyphenate).then(|| dim(&hyp["zone"], dpi, size, 0.).max(0.)),
+            zone: (ragged && hyphenate).then(|| dim(&hyp["zone"], dpi, size, 3. * size).max(0.)),
             kashida: super::kashida::resolve(v, locale, text, align),
             justify_tracking: number(&v["maxJustifyTracking"], 0.) * size / 1000.,
         }

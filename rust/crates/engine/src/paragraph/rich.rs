@@ -16,6 +16,24 @@ pub(super) fn set(
 ) -> Result<Option<bool>> {
     let p = ctx.style;
     let input = ctx.input;
+    // A plain Latin-1 slash pair consists of two independently
+    // measured words even when both fit on the same line.
+    if !input.slash_breaks
+        && !input.breaks.is_empty()
+        && input.units.contains(&u16::from(b'/'))
+        && super::plain_words(ctx.text, p)
+        && input.breaks.iter().any(|b| {
+            let at = b.at as usize;
+            b.bare
+                && at > 0
+                && at < input.units.len()
+                && input.units[at - 1] == u16::from(b'/')
+                && !input.inside_address(at - 1)
+                && char::from_u32(u32::from(input.units[at])).is_some_and(super::slash::plain_after)
+        })
+    {
+        return Ok(None);
+    }
     if input.hang_spaces && !p.optimal {
         return Ok(None);
     }
@@ -111,13 +129,15 @@ pub(super) fn set(
     }
     let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain };
     let mut fallback = false;
-    let measured = match rich.measure_layout(
+    let classes = input.break_classes();
+    let measured = match rich.measure_classified(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &input.spans,
         &options,
         NativeLayout { paragraph: native, boundaries: &input.boundaries, inline: &input.inline },
+        classes,
     ) {
         Some(m) => m,
         None if prepared && !retain => return Ok(None),
@@ -127,7 +147,7 @@ pub(super) fn set(
             // which can end a line immediately after a character space.
             options.greedy = true;
             fallback = true;
-            let Some(m) = rich.measure_layout(
+            let Some(m) = rich.measure_classified(
                 &mut worker.registry,
                 &mut worker.words,
                 &input.units,
@@ -138,6 +158,7 @@ pub(super) fn set(
                     boundaries: &input.boundaries,
                     inline: &input.inline,
                 },
+                classes,
             ) else {
                 return Ok(None);
             };
@@ -148,7 +169,7 @@ pub(super) fn set(
             if words.is_empty() {
                 return Ok(None);
             }
-            let Some(m) = rich.measure_layout(
+            let Some(m) = rich.measure_classified(
                 &mut worker.registry,
                 &mut worker.words,
                 &input.units,
@@ -159,6 +180,7 @@ pub(super) fn set(
                     boundaries: &input.boundaries,
                     inline: &input.inline,
                 },
+                classes,
             ) else {
                 return Ok(None);
             };

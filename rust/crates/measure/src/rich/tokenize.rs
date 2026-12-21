@@ -458,10 +458,15 @@ pub fn tokenize_spans(
         spans,
         cfg,
         sc,
-        supplied.map(|breaks| super::NativeLayout {
-            paragraph: super::NativeParagraph { breaks, words: &[], retain_spaces: false },
-            boundaries: &[],
-            inline: &[],
+        supplied.map(|breaks| {
+            (
+                super::NativeLayout {
+                    paragraph: super::NativeParagraph { breaks, words: &[], retain_spaces: false },
+                    boundaries: &[],
+                    inline: &[],
+                },
+                super::BreakClasses::default(),
+            )
         }),
     )
 }
@@ -473,8 +478,12 @@ pub(super) fn tokenize_prepared(
     spans: &[SpanIn],
     cfg: &TokenizeConfig<'_>,
     sc: &mut TokenizeScratch,
-    layout: Option<super::NativeLayout<'_>>,
+    prepared: Option<(super::NativeLayout<'_>, super::BreakClasses<'_>)>,
 ) -> bool {
+    let (layout, classes) = match prepared {
+        Some((layout, classes)) => (Some(layout), classes),
+        None => (None, super::BreakClasses::default()),
+    };
     let mut contexts = ScriptResolver::new(text, cfg.fallback_script);
     let native = layout.map(|l| l.paragraph);
     let mut boxes = super::Boxes(layout.map_or(&[][..], |l| l.inline));
@@ -794,7 +803,9 @@ pub(super) fn tokenize_prepared(
             let track_w = if word_spacing == 0.0 || prepared.is_some() {
                 0.0
             } else {
-                let Some(gc) = simple_grapheme_count(part) else {
+                let gc =
+                    if sc.word_bps.is_empty() { simple_grapheme_count(part) } else { classes.graphemes(part, p_start) };
+                let Some(gc) = gc else {
                     return false;
                 };
                 word_spacing * (gc as f64)
@@ -846,7 +857,7 @@ pub(super) fn tokenize_prepared(
                     let head_tr = if word_spacing == 0.0 {
                         0.0
                     } else {
-                        let Some(gc) = simple_grapheme_count(head) else {
+                        let Some(gc) = classes.graphemes(head, p_start + piece_start) else {
                             return false;
                         };
                         word_spacing * (gc as f64)
@@ -886,7 +897,7 @@ pub(super) fn tokenize_prepared(
                         let tail_tr = if word_spacing == 0.0 {
                             0.0
                         } else {
-                            let Some(gc) = simple_grapheme_count(tail) else {
+                            let Some(gc) = classes.graphemes(tail, p_start + char_index as usize) else {
                                 return false;
                             };
                             word_spacing * (gc as f64)
@@ -904,7 +915,7 @@ pub(super) fn tokenize_prepared(
                     };
                     whole_w = piece_total + w;
                     if word_spacing != 0.0 {
-                        let Some(gc) = simple_grapheme_count(tail) else {
+                        let Some(gc) = classes.graphemes(tail, p_start + piece_start) else {
                             return false;
                         };
                         whole_w += word_spacing * (gc as f64);

@@ -1,0 +1,1413 @@
+{
+  "controls": {
+    "words": 2086,
+    "ranges": 2086,
+    "boxes": 2086,
+    "paint": 6140,
+    "spacing": 2086,
+    "links": 0
+  },
+  "matching": {
+    "words": 520,
+    "ranges": 520,
+    "boxes": 520,
+    "paint": 520,
+    "spacing": 520,
+    "links": 520
+  },
+  "complete": [
+    "simple-default-greedy-40",
+    "simple-default-greedy-60",
+    "frame-simple-default-greedy-60",
+    "simple-default-greedy-96",
+    "simple-default-greedy-118",
+    "simple-default-optimal-40",
+    "simple-default-optimal-60",
+    "simple-default-optimal-96",
+    "simple-default-optimal-118",
+    "simple-default-justify-40",
+    "simple-default-justify-60",
+    "simple-default-justify-96",
+    "simple-default-justify-118",
+    "simple-zero-greedy-40",
+    "simple-zero-greedy-60",
+    "frame-simple-zero-greedy-60",
+    "simple-zero-greedy-96",
+    "simple-zero-greedy-118",
+    "simple-zero-optimal-40",
+    "simple-zero-optimal-60",
+    "simple-zero-optimal-96",
+    "simple-zero-optimal-118",
+    "simple-zero-justify-40",
+    "simple-zero-justify-60",
+    "simple-zero-justify-96",
+    "simple-zero-justify-118",
+    "simple-length-greedy-40",
+    "simple-length-greedy-60",
+    "frame-simple-length-greedy-60",
+    "simple-length-greedy-96",
+    "simple-length-greedy-118",
+    "simple-length-optimal-40",
+    "simple-length-optimal-60",
+    "simple-length-optimal-96",
+    "simple-length-optimal-118",
+    "simple-length-justify-40",
+    "simple-length-justify-60",
+    "simple-length-justify-96",
+    "simple-length-justify-118",
+    "simple-em-greedy-40",
+    "simple-em-greedy-60",
+    "frame-simple-em-greedy-60",
+    "simple-em-greedy-96",
+    "simple-em-greedy-118",
+    "simple-em-optimal-40",
+    "simple-em-optimal-60",
+    "simple-em-optimal-96",
+    "simple-em-optimal-118",
+    "simple-em-justify-40",
+    "simple-em-justify-60",
+    "simple-em-justify-96",
+    "simple-em-justify-118",
+    "simple-large-greedy-40",
+    "simple-large-greedy-60",
+    "frame-simple-large-greedy-60",
+    "simple-large-greedy-96",
+    "simple-large-greedy-118",
+    "simple-large-optimal-40",
+    "simple-large-optimal-60",
+    "simple-large-optimal-96",
+    "simple-large-optimal-118",
+    "simple-large-justify-40",
+    "simple-large-justify-60",
+    "simple-large-justify-96",
+    "simple-large-justify-118",
+    "formatted-default-greedy-40",
+    "formatted-default-greedy-60",
+    "frame-formatted-default-greedy-60",
+    "formatted-default-greedy-96",
+    "formatted-default-greedy-118",
+    "formatted-default-optimal-40",
+    "formatted-default-optimal-60",
+    "formatted-default-optimal-96",
+    "formatted-default-optimal-118",
+    "formatted-default-justify-40",
+    "formatted-default-justify-60",
+    "formatted-default-justify-96",
+    "formatted-default-justify-118",
+    "formatted-zero-greedy-40",
+    "formatted-zero-greedy-60",
+    "frame-formatted-zero-greedy-60",
+    "formatted-zero-greedy-96",
+    "formatted-zero-greedy-118",
+    "formatted-zero-optimal-40",
+    "formatted-zero-optimal-60",
+    "formatted-zero-optimal-96",
+    "formatted-zero-optimal-118",
+    "formatted-zero-justify-40",
+    "formatted-zero-justify-60",
+    "formatted-zero-justify-96",
+    "formatted-zero-justify-118",
+    "formatted-length-greedy-40",
+    "formatted-length-greedy-60",
+    "frame-formatted-length-greedy-60",
+    "formatted-length-greedy-96",
+    "formatted-length-greedy-118",
+    "formatted-length-optimal-40",
+    "formatted-length-optimal-60",
+    "formatted-length-optimal-96",
+    "formatted-length-optimal-118",
+    "formatted-length-justify-40",
+    "formatted-length-justify-60",
+    "formatted-length-justify-96",
+    "formatted-length-justify-118",
+    "formatted-em-greedy-40",
+    "formatted-em-greedy-60",
+    "frame-formatted-em-greedy-60",
+    "formatted-em-greedy-96",
+    "formatted-em-greedy-118",
+    "formatted-em-optimal-40",
+    "formatted-em-optimal-60",
+    "formatted-em-optimal-96",
+    "formatted-em-optimal-118",
+    "formatted-em-justify-40",
+    "formatted-em-justify-60",
+    "formatted-em-justify-96",
+    "formatted-em-justify-118",
+    "formatted-large-greedy-40",
+    "formatted-large-greedy-60",
+    "frame-formatted-large-greedy-60",
+    "formatted-large-greedy-96",
+    "formatted-large-greedy-118",
+    "formatted-large-optimal-40",
+    "formatted-large-optimal-60",
+    "formatted-large-optimal-96",
+    "formatted-large-optimal-118",
+    "formatted-large-justify-40",
+    "formatted-large-justify-60",
+    "formatted-large-justify-96",
+    "formatted-large-justify-118",
+    "long-default-greedy-40",
+    "long-default-greedy-60",
+    "frame-long-default-greedy-60",
+    "long-default-greedy-96",
+    "long-default-greedy-118",
+    "long-default-optimal-40",
+    "long-default-optimal-60",
+    "long-default-optimal-96",
+    "long-default-optimal-118",
+    "long-default-justify-40",
+    "long-default-justify-60",
+    "long-default-justify-96",
+    "long-default-justify-118",
+    "long-zero-greedy-40",
+    "long-zero-greedy-60",
+    "frame-long-zero-greedy-60",
+    "long-zero-greedy-96",
+    "long-zero-greedy-118",
+    "long-zero-optimal-40",
+    "long-zero-optimal-60",
+    "long-zero-optimal-96",
+    "long-zero-optimal-118",
+    "long-zero-justify-40",
+    "long-zero-justify-60",
+    "long-zero-justify-96",
+    "long-zero-justify-118",
+    "long-length-greedy-40",
+    "long-length-greedy-60",
+    "frame-long-length-greedy-60",
+    "long-length-greedy-96",
+    "long-length-greedy-118",
+    "long-length-optimal-40",
+    "long-length-optimal-60",
+    "long-length-optimal-96",
+    "long-length-optimal-118",
+    "long-length-justify-40",
+    "long-length-justify-60",
+    "long-length-justify-96",
+    "long-length-justify-118",
+    "long-em-greedy-40",
+    "long-em-greedy-60",
+    "frame-long-em-greedy-60",
+    "long-em-greedy-96",
+    "long-em-greedy-118",
+    "long-em-optimal-40",
+    "long-em-optimal-60",
+    "long-em-optimal-96",
+    "long-em-optimal-118",
+    "long-em-justify-40",
+    "long-em-justify-60",
+    "long-em-justify-96",
+    "long-em-justify-118",
+    "long-large-greedy-40",
+    "long-large-greedy-60",
+    "frame-long-large-greedy-60",
+    "long-large-greedy-96",
+    "long-large-greedy-118",
+    "long-large-optimal-40",
+    "long-large-optimal-60",
+    "long-large-optimal-96",
+    "long-large-optimal-118",
+    "long-large-justify-40",
+    "long-large-justify-60",
+    "long-large-justify-96",
+    "long-large-justify-118",
+    "repeated-default-greedy-40",
+    "repeated-default-greedy-60",
+    "frame-repeated-default-greedy-60",
+    "repeated-default-greedy-96",
+    "repeated-default-greedy-118",
+    "repeated-default-optimal-40",
+    "repeated-default-optimal-60",
+    "repeated-default-optimal-96",
+    "repeated-default-optimal-118",
+    "repeated-default-justify-40",
+    "repeated-default-justify-60",
+    "repeated-default-justify-96",
+    "repeated-default-justify-118",
+    "repeated-zero-greedy-40",
+    "repeated-zero-greedy-60",
+    "frame-repeated-zero-greedy-60",
+    "repeated-zero-greedy-96",
+    "repeated-zero-greedy-118",
+    "repeated-zero-optimal-40",
+    "repeated-zero-optimal-60",
+    "repeated-zero-optimal-96",
+    "repeated-zero-optimal-118",
+    "repeated-zero-justify-40",
+    "repeated-zero-justify-60",
+    "repeated-zero-justify-96",
+    "repeated-zero-justify-118",
+    "repeated-length-greedy-40",
+    "repeated-length-greedy-60",
+    "frame-repeated-length-greedy-60",
+    "repeated-length-greedy-96",
+    "repeated-length-greedy-118",
+    "repeated-length-optimal-40",
+    "repeated-length-optimal-60",
+    "repeated-length-optimal-96",
+    "repeated-length-optimal-118",
+    "repeated-length-justify-40",
+    "repeated-length-justify-60",
+    "repeated-length-justify-96",
+    "repeated-length-justify-118",
+    "repeated-em-greedy-40",
+    "repeated-em-greedy-60",
+    "frame-repeated-em-greedy-60",
+    "repeated-em-greedy-96",
+    "repeated-em-greedy-118",
+    "repeated-em-optimal-40",
+    "repeated-em-optimal-60",
+    "repeated-em-optimal-96",
+    "repeated-em-optimal-118",
+    "repeated-em-justify-40",
+    "repeated-em-justify-60",
+    "repeated-em-justify-96",
+    "repeated-em-justify-118",
+    "repeated-large-greedy-40",
+    "repeated-large-greedy-60",
+    "frame-repeated-large-greedy-60",
+    "repeated-large-greedy-96",
+    "repeated-large-greedy-118",
+    "repeated-large-optimal-40",
+    "repeated-large-optimal-60",
+    "repeated-large-optimal-96",
+    "repeated-large-optimal-118",
+    "repeated-large-justify-40",
+    "repeated-large-justify-60",
+    "repeated-large-justify-96",
+    "repeated-large-justify-118",
+    "author-default-greedy-40",
+    "author-default-greedy-60",
+    "frame-author-default-greedy-60",
+    "author-default-greedy-96",
+    "author-default-greedy-118",
+    "author-default-optimal-40",
+    "author-default-optimal-60",
+    "author-default-optimal-96",
+    "author-default-optimal-118",
+    "author-default-justify-40",
+    "author-default-justify-60",
+    "author-default-justify-96",
+    "author-default-justify-118",
+    "author-zero-greedy-40",
+    "author-zero-greedy-60",
+    "frame-author-zero-greedy-60",
+    "author-zero-greedy-96",
+    "author-zero-greedy-118",
+    "author-zero-optimal-40",
+    "author-zero-optimal-60",
+    "author-zero-optimal-96",
+    "author-zero-optimal-118",
+    "author-zero-justify-40",
+    "author-zero-justify-60",
+    "author-zero-justify-96",
+    "author-zero-justify-118",
+    "author-length-greedy-40",
+    "author-length-greedy-60",
+    "frame-author-length-greedy-60",
+    "author-length-greedy-96",
+    "author-length-greedy-118",
+    "author-length-optimal-40",
+    "author-length-optimal-60",
+    "author-length-optimal-96",
+    "author-length-optimal-118",
+    "author-length-justify-40",
+    "author-length-justify-60",
+    "author-length-justify-96",
+    "author-length-justify-118",
+    "author-em-greedy-40",
+    "author-em-greedy-60",
+    "frame-author-em-greedy-60",
+    "author-em-greedy-96",
+    "author-em-greedy-118",
+    "author-em-optimal-40",
+    "author-em-optimal-60",
+    "author-em-optimal-96",
+    "author-em-optimal-118",
+    "author-em-justify-40",
+    "author-em-justify-60",
+    "author-em-justify-96",
+    "author-em-justify-118",
+    "author-large-greedy-40",
+    "author-large-greedy-60",
+    "frame-author-large-greedy-60",
+    "author-large-greedy-96",
+    "author-large-greedy-118",
+    "author-large-optimal-40",
+    "author-large-optimal-60",
+    "author-large-optimal-96",
+    "author-large-optimal-118",
+    "author-large-justify-40",
+    "author-large-justify-60",
+    "author-large-justify-96",
+    "author-large-justify-118",
+    "zero-default-greedy-40",
+    "zero-default-greedy-60",
+    "frame-zero-default-greedy-60",
+    "zero-default-greedy-96",
+    "zero-default-greedy-118",
+    "zero-default-optimal-40",
+    "zero-default-optimal-60",
+    "zero-default-optimal-96",
+    "zero-default-optimal-118",
+    "zero-default-justify-40",
+    "zero-default-justify-60",
+    "zero-default-justify-96",
+    "zero-default-justify-118",
+    "zero-zero-greedy-40",
+    "zero-zero-greedy-60",
+    "frame-zero-zero-greedy-60",
+    "zero-zero-greedy-96",
+    "zero-zero-greedy-118",
+    "zero-zero-optimal-40",
+    "zero-zero-optimal-60",
+    "zero-zero-optimal-96",
+    "zero-zero-optimal-118",
+    "zero-zero-justify-40",
+    "zero-zero-justify-60",
+    "zero-zero-justify-96",
+    "zero-zero-justify-118",
+    "zero-length-greedy-40",
+    "zero-length-greedy-60",
+    "frame-zero-length-greedy-60",
+    "zero-length-greedy-96",
+    "zero-length-greedy-118",
+    "zero-length-optimal-40",
+    "zero-length-optimal-60",
+    "zero-length-optimal-96",
+    "zero-length-optimal-118",
+    "zero-length-justify-40",
+    "zero-length-justify-60",
+    "zero-length-justify-96",
+    "zero-length-justify-118",
+    "zero-em-greedy-40",
+    "zero-em-greedy-60",
+    "frame-zero-em-greedy-60",
+    "zero-em-greedy-96",
+    "zero-em-greedy-118",
+    "zero-em-optimal-40",
+    "zero-em-optimal-60",
+    "zero-em-optimal-96",
+    "zero-em-optimal-118",
+    "zero-em-justify-40",
+    "zero-em-justify-60",
+    "zero-em-justify-96",
+    "zero-em-justify-118",
+    "zero-large-greedy-40",
+    "zero-large-greedy-60",
+    "frame-zero-large-greedy-60",
+    "zero-large-greedy-96",
+    "zero-large-greedy-118",
+    "zero-large-optimal-40",
+    "zero-large-optimal-60",
+    "zero-large-optimal-96",
+    "zero-large-optimal-118",
+    "zero-large-justify-40",
+    "zero-large-justify-60",
+    "zero-large-justify-96",
+    "zero-large-justify-118",
+    "dash-default-greedy-40",
+    "dash-default-greedy-60",
+    "frame-dash-default-greedy-60",
+    "dash-default-greedy-96",
+    "dash-default-greedy-118",
+    "dash-default-optimal-40",
+    "dash-default-optimal-60",
+    "dash-default-optimal-96",
+    "dash-default-optimal-118",
+    "dash-default-justify-40",
+    "dash-default-justify-60",
+    "dash-default-justify-96",
+    "dash-default-justify-118",
+    "dash-zero-greedy-40",
+    "dash-zero-greedy-60",
+    "frame-dash-zero-greedy-60",
+    "dash-zero-greedy-96",
+    "dash-zero-greedy-118",
+    "dash-zero-optimal-40",
+    "dash-zero-optimal-60",
+    "dash-zero-optimal-96",
+    "dash-zero-optimal-118",
+    "dash-zero-justify-40",
+    "dash-zero-justify-60",
+    "dash-zero-justify-96",
+    "dash-zero-justify-118",
+    "dash-length-greedy-40",
+    "dash-length-greedy-60",
+    "frame-dash-length-greedy-60",
+    "dash-length-greedy-96",
+    "dash-length-greedy-118",
+    "dash-length-optimal-40",
+    "dash-length-optimal-60",
+    "dash-length-optimal-96",
+    "dash-length-optimal-118",
+    "dash-length-justify-40",
+    "dash-length-justify-60",
+    "dash-length-justify-96",
+    "dash-length-justify-118",
+    "dash-em-greedy-40",
+    "dash-em-greedy-60",
+    "frame-dash-em-greedy-60",
+    "dash-em-greedy-96",
+    "dash-em-greedy-118",
+    "dash-em-optimal-40",
+    "dash-em-optimal-60",
+    "dash-em-optimal-96",
+    "dash-em-optimal-118",
+    "dash-em-justify-40",
+    "dash-em-justify-60",
+    "dash-em-justify-96",
+    "dash-em-justify-118",
+    "dash-large-greedy-40",
+    "dash-large-greedy-60",
+    "frame-dash-large-greedy-60",
+    "dash-large-greedy-96",
+    "dash-large-greedy-118",
+    "dash-large-optimal-40",
+    "dash-large-optimal-60",
+    "dash-large-optimal-96",
+    "dash-large-optimal-118",
+    "dash-large-justify-40",
+    "dash-large-justify-60",
+    "dash-large-justify-96",
+    "dash-large-justify-118",
+    "slash-default-greedy-40",
+    "slash-default-greedy-60",
+    "frame-slash-default-greedy-60",
+    "slash-default-greedy-96",
+    "slash-default-greedy-118",
+    "slash-default-optimal-40",
+    "slash-default-optimal-60",
+    "slash-default-optimal-96",
+    "slash-default-optimal-118",
+    "slash-default-justify-40",
+    "slash-default-justify-60",
+    "slash-default-justify-96",
+    "slash-default-justify-118",
+    "slash-zero-greedy-40",
+    "slash-zero-greedy-60",
+    "frame-slash-zero-greedy-60",
+    "slash-zero-greedy-96",
+    "slash-zero-greedy-118",
+    "slash-zero-optimal-40",
+    "slash-zero-optimal-60",
+    "slash-zero-optimal-96",
+    "slash-zero-optimal-118",
+    "slash-zero-justify-40",
+    "slash-zero-justify-60",
+    "slash-zero-justify-96",
+    "slash-zero-justify-118",
+    "slash-length-greedy-40",
+    "slash-length-greedy-60",
+    "frame-slash-length-greedy-60",
+    "slash-length-greedy-96",
+    "slash-length-greedy-118",
+    "slash-length-optimal-40",
+    "slash-length-optimal-60",
+    "slash-length-optimal-96",
+    "slash-length-optimal-118",
+    "slash-length-justify-40",
+    "slash-length-justify-60",
+    "slash-length-justify-96",
+    "slash-length-justify-118",
+    "slash-em-greedy-40",
+    "slash-em-greedy-60",
+    "frame-slash-em-greedy-60",
+    "slash-em-greedy-96",
+    "slash-em-greedy-118",
+    "slash-em-optimal-40",
+    "slash-em-optimal-60",
+    "slash-em-optimal-96",
+    "slash-em-optimal-118",
+    "slash-em-justify-40",
+    "slash-em-justify-60",
+    "slash-em-justify-96",
+    "slash-em-justify-118",
+    "slash-large-greedy-40",
+    "slash-large-greedy-60",
+    "frame-slash-large-greedy-60",
+    "slash-large-greedy-96",
+    "slash-large-greedy-118",
+    "slash-large-optimal-40",
+    "slash-large-optimal-60",
+    "slash-large-optimal-96",
+    "slash-large-optimal-118",
+    "slash-large-justify-40",
+    "slash-large-justify-60",
+    "slash-large-justify-96",
+    "slash-large-justify-118"
+  ],
+  "firstByField": [],
+  "nativeDiagnostics": {
+    "frame-simple-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "simple-default-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "simple-default-justify-96": [
+      "raggedLine"
+    ],
+    "frame-simple-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "simple-zero-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "simple-zero-justify-96": [
+      "raggedLine"
+    ],
+    "frame-simple-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "simple-length-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "simple-length-justify-96": [
+      "raggedLine"
+    ],
+    "frame-simple-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "simple-em-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "simple-em-justify-96": [
+      "raggedLine"
+    ],
+    "frame-simple-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "simple-large-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "simple-large-justify-96": [
+      "raggedLine"
+    ],
+    "frame-formatted-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "formatted-default-justify-60": [
+      "raggedLine"
+    ],
+    "frame-formatted-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "formatted-zero-justify-60": [
+      "raggedLine"
+    ],
+    "frame-formatted-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "formatted-length-justify-60": [
+      "raggedLine"
+    ],
+    "frame-formatted-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "formatted-em-justify-60": [
+      "raggedLine"
+    ],
+    "frame-formatted-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "formatted-large-justify-60": [
+      "raggedLine"
+    ],
+    "frame-long-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "long-default-justify-60": [
+      "raggedLine"
+    ],
+    "long-default-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-long-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "long-zero-justify-60": [
+      "raggedLine"
+    ],
+    "long-zero-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-long-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "long-length-justify-60": [
+      "raggedLine"
+    ],
+    "long-length-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-long-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "long-em-justify-60": [
+      "raggedLine"
+    ],
+    "long-em-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-long-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "long-large-justify-60": [
+      "raggedLine"
+    ],
+    "long-large-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-repeated-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "repeated-default-justify-40": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-default-justify-60": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-default-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-default-justify-118": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-repeated-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "repeated-zero-justify-40": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-zero-justify-60": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-zero-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-zero-justify-118": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-repeated-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "repeated-length-justify-40": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-length-justify-60": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-length-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-length-justify-118": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-repeated-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "repeated-em-justify-40": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-em-justify-60": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-em-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-em-justify-118": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-repeated-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "repeated-large-justify-40": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-large-justify-60": [
+      "raggedLine",
+      "raggedLine",
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-large-justify-96": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "repeated-large-justify-118": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "frame-author-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "author-default-justify-60": [
+      "raggedLine"
+    ],
+    "frame-author-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "author-zero-justify-60": [
+      "raggedLine"
+    ],
+    "frame-author-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "author-length-justify-60": [
+      "raggedLine"
+    ],
+    "frame-author-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "author-em-justify-60": [
+      "raggedLine"
+    ],
+    "frame-author-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "author-large-justify-60": [
+      "raggedLine"
+    ],
+    "frame-zero-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "zero-default-justify-60": [
+      "raggedLine"
+    ],
+    "frame-zero-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "zero-zero-justify-60": [
+      "raggedLine"
+    ],
+    "frame-zero-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "zero-length-justify-60": [
+      "raggedLine"
+    ],
+    "frame-zero-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "zero-em-justify-60": [
+      "raggedLine"
+    ],
+    "frame-zero-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "zero-large-justify-60": [
+      "raggedLine"
+    ],
+    "frame-dash-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "dash-default-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "dash-default-justify-96": [
+      "raggedLine"
+    ],
+    "dash-default-justify-118": [
+      "raggedLine"
+    ],
+    "frame-dash-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "dash-zero-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "dash-zero-justify-96": [
+      "raggedLine"
+    ],
+    "dash-zero-justify-118": [
+      "raggedLine"
+    ],
+    "frame-dash-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "dash-length-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "dash-length-justify-96": [
+      "raggedLine"
+    ],
+    "dash-length-justify-118": [
+      "raggedLine"
+    ],
+    "frame-dash-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "dash-em-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "dash-em-justify-96": [
+      "raggedLine"
+    ],
+    "dash-em-justify-118": [
+      "raggedLine"
+    ],
+    "frame-dash-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "dash-large-justify-60": [
+      "raggedLine",
+      "raggedLine"
+    ],
+    "dash-large-justify-96": [
+      "raggedLine"
+    ],
+    "dash-large-justify-118": [
+      "raggedLine"
+    ],
+    "frame-slash-default-greedy-60": [
+      "slotEmpty"
+    ],
+    "slash-default-justify-60": [
+      "raggedLine"
+    ],
+    "frame-slash-zero-greedy-60": [
+      "slotEmpty"
+    ],
+    "slash-zero-justify-60": [
+      "raggedLine"
+    ],
+    "frame-slash-length-greedy-60": [
+      "slotEmpty"
+    ],
+    "slash-length-justify-60": [
+      "raggedLine"
+    ],
+    "frame-slash-em-greedy-60": [
+      "slotEmpty"
+    ],
+    "slash-em-justify-60": [
+      "raggedLine"
+    ],
+    "frame-slash-large-greedy-60": [
+      "slotEmpty"
+    ],
+    "slash-large-justify-60": [
+      "raggedLine"
+    ]
+  },
+  "costs": {
+    "simple-default-greedy-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.24175,
+          0.740916,
+          1.042166
+        ],
+        "addon": [
+          0.234,
+          0.65675,
+          1.064209
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.289833,
+          0.320084,
+          0.363167
+        ],
+        "edit": [
+          0.013875,
+          0.015917,
+          0.018375
+        ],
+        "first": [
+          0.287709,
+          0.31775,
+          0.359916
+        ],
+        "open": [
+          0.013125,
+          0.015834,
+          0.022166
+        ]
+      },
+      "requests": {
+        "compose": [
+          8340,
+          8340,
+          8340
+        ],
+        "edit": [
+          199,
+          203,
+          203
+        ],
+        "open": [
+          659,
+          659,
+          659
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          867038,
+          867038,
+          867038
+        ],
+        "edit": [
+          18260,
+          18414,
+          18414
+        ],
+        "open": [
+          55052,
+          55052,
+          55052
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "simple-default-optimal-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.211834,
+          0.298125,
+          1.285292
+        ],
+        "addon": [
+          0.228125,
+          0.361834,
+          1.351
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.271958,
+          0.318375,
+          0.387167
+        ],
+        "edit": [
+          0.009875,
+          0.011833,
+          0.021917
+        ],
+        "first": [
+          0.269833,
+          0.315875,
+          0.381083
+        ],
+        "open": [
+          0.012667,
+          0.014583,
+          0.019291
+        ]
+      },
+      "requests": {
+        "compose": [
+          8362,
+          8362,
+          8362
+        ],
+        "edit": [
+          147,
+          151,
+          151
+        ],
+        "open": [
+          662,
+          662,
+          662
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          871827,
+          871827,
+          871827
+        ],
+        "edit": [
+          14405,
+          14557,
+          14557
+        ],
+        "open": [
+          55195,
+          55195,
+          55195
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "simple-default-justify-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.253833,
+          0.3415,
+          1.721125
+        ],
+        "addon": [
+          0.248458,
+          0.350834,
+          0.5245
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.283084,
+          0.30075,
+          0.32575
+        ],
+        "edit": [
+          0.019166,
+          0.020958,
+          0.024833
+        ],
+        "first": [
+          0.280834,
+          0.2985,
+          0.3215
+        ],
+        "open": [
+          0.012625,
+          0.014458,
+          0.016542
+        ]
+      },
+      "requests": {
+        "compose": [
+          8420,
+          8420,
+          8420
+        ],
+        "edit": [
+          195,
+          203,
+          203
+        ],
+        "open": [
+          659,
+          659,
+          659
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          884822,
+          884822,
+          884822
+        ],
+        "edit": [
+          14982,
+          15172,
+          15172
+        ],
+        "open": [
+          55061,
+          55061,
+          55061
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "repeated-default-greedy-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.1555,
+          0.19775,
+          0.289583
+        ],
+        "addon": [
+          0.152625,
+          0.2,
+          0.243292
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.337083,
+          0.357375,
+          0.382875
+        ],
+        "edit": [
+          0.026583,
+          0.029292,
+          0.036916
+        ],
+        "first": [
+          0.334958,
+          0.354834,
+          0.379791
+        ],
+        "open": [
+          0.012416,
+          0.013458,
+          0.015333
+        ]
+      },
+      "requests": {
+        "compose": [
+          8619,
+          8619,
+          8619
+        ],
+        "edit": [
+          384,
+          388,
+          388
+        ],
+        "open": [
+          659,
+          659,
+          659
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          992137,
+          992137,
+          992137
+        ],
+        "edit": [
+          31597,
+          31760,
+          31760
+        ],
+        "open": [
+          55092,
+          55092,
+          55092
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "repeated-default-optimal-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.196583,
+          0.415708,
+          0.729875
+        ],
+        "addon": [
+          0.207042,
+          0.289125,
+          0.717208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.335666,
+          0.344958,
+          0.357083
+        ],
+        "edit": [
+          0.028084,
+          0.0285,
+          0.030667
+        ],
+        "first": [
+          0.333292,
+          0.342625,
+          0.354708
+        ],
+        "open": [
+          0.012417,
+          0.013042,
+          0.01575
+        ]
+      },
+      "requests": {
+        "compose": [
+          8695,
+          8695,
+          8695
+        ],
+        "edit": [
+          359,
+          367,
+          367
+        ],
+        "open": [
+          662,
+          662,
+          662
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1003085,
+          1003085,
+          1003085
+        ],
+        "edit": [
+          25779,
+          25986,
+          25986
+        ],
+        "open": [
+          55235,
+          55235,
+          55235
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "repeated-default-justify-60": {
+      "hostBuildMs": {
+        "wasm": [
+          0.121167,
+          0.218458,
+          0.413209
+        ],
+        "addon": [
+          0.122167,
+          0.398292,
+          0.532
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.334375,
+          0.350917,
+          0.383166
+        ],
+        "edit": [
+          0.020125,
+          0.021125,
+          0.025875
+        ],
+        "first": [
+          0.332,
+          0.344333,
+          0.379958
+        ],
+        "open": [
+          0.012625,
+          0.013084,
+          0.014584
+        ]
+      },
+      "requests": {
+        "compose": [
+          8638,
+          8638,
+          8638
+        ],
+        "edit": [
+          295,
+          299,
+          299
+        ],
+        "open": [
+          659,
+          659,
+          659
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1008783,
+          1008783,
+          1008783
+        ],
+        "edit": [
+          29330,
+          29491,
+          29491
+        ],
+        "open": [
+          55101,
+          55101,
+          55101
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

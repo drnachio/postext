@@ -7574,3 +7574,56 @@ The hosts agree on all cases. Rust matches in 555, including
 field at each width, including 38.6 pt for `abc/xyz` and
 84.6 pt for `ACC/AHA/AAPA`. Both fit with the kerning across
 the first slash preserved.
+
+### Slash, tracking and zone replay (#2561, #2562)
+
+Run [ordinary slash](#slash-opportunities-and-emergency-cuts-2561),
+[zone](#ragged-hyphenation-zones-2562) and
+[threshold](#subpoint-widths-at-word-joints-2561-2562)
+checks with `--segments` and `--require`. Use `--edit-joints` on
+the native execution for the separate [retained test](../crates/engine/examples/support/joint_edits.rs).
+[CI](composed/verify-inline.py) does this for all five inputs.
+The two 1.x hosts agree with each other and the original digests.
+Rust compares the words, source intervals, line geometry, spacing,
+positioned segments and links. The segment view preserves a breaker's
+measured pieces even when final shaping combines them into one run.
+
+| Input | Before | After | Lines | Painted segments |
+|---|---|---|---|---|
+| Ordinary | 428/572 | 572/572 | 1,566 | 2,579 |
+| Dictionary | 271/352 | 352/352 | 977 | 1,565 |
+| Ragged dictionary | 233/352 | 352/352 | 984 | 1,586 |
+| Zones | 363/520 | 520/520 | 2,086 | 6,140 |
+| Thresholds | 555/714 | 714/714 | 2,047 | 3,929 |
+
+The previous and updated reports keep the raw run comparison
+separate. Across the 2,510 inputs the native test additionally
+substitutes `ACC/AHA`, then a word containing a discretionary
+hyphen, a zero-width space and a combining accent, then restores
+the original. Each of 7,530 revisions matches its own fresh
+composition for physical pages, findings, lines and mapped
+intervals. The initial result still reads as the unedited page.
+The joint and zone controls join the earlier 4,065 checks for
+a total of 6,575. The [break flags and wording of findings](https://github.com/drnachio/postext/issues/2563)
+have their own gate.
+
+The native paths keep slash policy separate from address punctuation.
+They measure an unbroken prefix before deciding whether it fits,
+including kerning over a potential cut. The optimal breaker can
+use sorted native cluster ends for a tracked prefix that exceeds
+the simple counter's repertoire. Its additional classification
+input carries authored marks and free joints. The original
+`measure_layout` interface remains available.
+
+The two guide chapters now match. On physical page seven the
+three affected cards are each 843.536745 layout pixels high
+instead of 827.703412. `PDF/UA` starts the next line, which ends
+in `press-ready`, leaving `sheets.` on its own line. The original
+face profile is at 47/61 complete, the explicit substitution
+profile at 61/61. Across 2,885 cases in 49 profiles, 47 entire
+captures are byte-identical. Both named profiles also have a
+two-line change of 2.84e-14 px in the 150 dpi Spanish organisation
+chart. The changed additions round the last binary digit of
+154.29666666666668 px. No break or source interval changes
+there. The two profile results and every other case remain
+visible separately.

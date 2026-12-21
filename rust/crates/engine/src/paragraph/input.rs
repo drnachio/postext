@@ -15,6 +15,8 @@ pub(super) struct Input {
     pub breaks: Vec<Opportunity>,
     pub addresses: Vec<Range<usize>>,
     pub slash_breaks: bool,
+    authored: Vec<u32>,
+    free: Vec<u32>,
     pub character_spaces: Vec<u32>,
     /// A horizontal plain paragraph with isolated U+3000 opportunities.
     pub hang_spaces: bool,
@@ -43,6 +45,45 @@ fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -
 }
 
 impl Input {
+    pub(super) fn break_classes(&self) -> postext_measure::rich::BreakClasses<'_> {
+        postext_measure::rich::BreakClasses { authored: &self.authored, free: &self.free, cluster_ends: &self.clusters }
+    }
+
+    // A cut made only to fit an overwide word has no ordinary
+    // opportunity. Like a free joint, it divides the word without
+    // adding a mark or repeating a hard hyphen on the next line.
+    pub(super) fn joint(&self, at: usize) -> Option<bool> {
+        if self.free.binary_search(&(at as u32)).is_ok()
+            || (self.slash_breaks && at > 0 && self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1))
+        {
+            return Some(false);
+        }
+        super::dash::division(self, at)
+    }
+
+    pub(super) fn classify(&mut self) {
+        self.authored.clear();
+        self.free.clear();
+        for bp in &self.breaks {
+            let at = bp.at as usize;
+            if self.authored_break(at) {
+                if bp.bare {
+                    self.free.push(bp.at);
+                } else {
+                    self.authored.push(bp.at);
+                }
+            } else if bp.bare && at > 0 && self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1) {
+                self.free.push(bp.at);
+            }
+        }
+    }
+
+    /// An authored soft hyphen or zero-width space consumes source
+    /// text. A dictionary insertion has no such gap in the projection.
+    pub(super) fn authored_break(&self, at: usize) -> bool {
+        at > 0 && at < self.map.len() && self.map[at] > self.map[at - 1] + 1
+    }
+
     pub fn prepare(
         &mut self,
         lang: &mut Languages,
@@ -57,7 +98,9 @@ impl Input {
         self.breaks.clear();
         self.addresses.clear();
         self.character_spaces.clear();
-        self.slash_breaks = style.slashes && raw.contains('/') && (style.hyphenate || !super::plain_words(text, style));
+        let slash = raw.contains('/');
+        let plain_slashes = slash && super::plain_words(text, style);
+        self.slash_breaks = slash && style.slashes && (style.hyphenate || !plain_slashes);
         self.boundaries.clear();
         self.clusters.clear();
         self.link_edges.clear();
@@ -109,7 +152,7 @@ impl Input {
                         self.hidden.push(original);
                     }
                     if !(url && c == '\u{ad}')
-                        && (present || c != '\u{200b}' || self.slash_breaks)
+                        && (present || c != '\u{200b}' || (plain_slashes && self.slash_breaks))
                         && previous.is_some_and(|p: char| !p.is_whitespace())
                         && next.is_some_and(|p| !p.is_whitespace())
                     {
@@ -139,10 +182,12 @@ impl Input {
                             || style.dashes
                                 && matches!(c, '—' | '–')
                                 && super::dash::allowed(c, before_previous, previous, next)
-                            || self.slash_breaks
-                                && c == '/'
-                                && previous.is_some_and(char::is_alphanumeric)
-                                && next.is_some_and(char::is_alphanumeric))
+                            || c == '/'
+                                && if plain_slashes {
+                                    next.is_some_and(super::slash::plain_after)
+                                } else {
+                                    self.slash_breaks && super::slash::ordinary(&self.units[beginning..], chars.clone())
+                                })
                     {
                         self.add_break(true)
                     }

@@ -20,6 +20,31 @@ pub struct Opportunity {
     pub bare: bool,
 }
 
+/// Extra classification for a subset of the supplied opportunities.
+/// Both lists contain sorted UTF-16 offsets in the paragraph.
+/// Unlisted marked breaks use the dictionary zone. Unlisted bare
+/// breaks retain the compound penalty, except for closed dashes.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BreakClasses<'a> {
+    /// Marked breaks that were present in the source.
+    pub authored: &'a [u32],
+    /// Bare breaks with no cost or consecutive hyphen penalty.
+    pub free: &'a [u32],
+    /// Optional sorted exclusive ends of extended grapheme clusters
+    /// in the projected text, for tracking across discretionary cuts.
+    pub cluster_ends: &'a [u32],
+}
+
+impl BreakClasses<'_> {
+    fn graphemes(&self, part: &[u16], start: usize) -> Option<usize> {
+        simple_grapheme_count(part).or_else(|| {
+            let from = if start == 0 { 0 } else { self.cluster_ends.binary_search(&(start as u32)).ok()? + 1 };
+            let to = self.cluster_ends.binary_search(&((start + part.len()) as u32)).ok()? + 1;
+            to.checked_sub(from)
+        })
+    }
+}
+
 /// Extra input from the native parser. Old projects can specify the
 /// independent syllable metrics of the historical plain-text path.
 #[derive(Clone, Copy, Debug)]
@@ -178,7 +203,7 @@ struct ItemMeta {
     sub_start: u32,
     sub_end: u32,
     bare: bool,
-    closed_dash: bool,
+    free_joint: bool,
     has_post_shift: bool,
 }
 
@@ -359,7 +384,23 @@ impl RichParagraphMeasurer {
         params: &RichParams<'_>,
         layout: NativeLayout<'_>,
     ) -> Option<Measured<'_>> {
-        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(layout));
+        self.measure_classified(reg, word_cache, plain_text, spans, params, layout, BreakClasses::default())
+    }
+
+    /// Compose pre-shaped spans with explicit free joints and
+    /// author-supplied discretionary marks for optimal line breaking.
+    #[allow(clippy::too_many_arguments)]
+    pub fn measure_classified(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        layout: NativeLayout<'_>,
+        classes: BreakClasses<'_>,
+    ) -> Option<Measured<'_>> {
+        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some((layout, classes)));
         if n == 0 {
             return None;
         }
@@ -380,11 +421,12 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        prepared: Option<NativeLayout<'_>>,
+        prepared: Option<(NativeLayout<'_>, BreakClasses<'_>)>,
     ) -> u32 {
-        let (native, boundaries, boxes) = prepared.map_or((None, &[][..], Boxes(&[])), |layout| {
-            (Some(layout.paragraph), layout.boundaries, Boxes(layout.inline))
-        });
+        let (native, boundaries, boxes, classes) = match prepared {
+            Some((layout, classes)) => (Some(layout.paragraph), layout.boundaries, Boxes(layout.inline), classes),
+            None => (None, &[][..], Boxes(&[]), BreakClasses::default()),
+        };
         let breaks = native.map(|n| n.breaks);
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();
@@ -531,7 +573,7 @@ impl RichParagraphMeasurer {
                 }
 
                 // 5. Build Knuth–Plass Items directly in Rust.
-                if !self.build_kp_items(plain_text, params, native, boundaries, boxes) {
+                if !self.build_kp_items(plain_text, params, native, boundaries, boxes, classes) {
                     return 0;
                 }
 
@@ -943,6 +985,7 @@ impl RichParagraphMeasurer {
         native: Option<NativeParagraph<'_>>,
         boundaries: &[u32],
         boxes: Boxes<'_>,
+        classes: BreakClasses<'_>,
     ) -> bool {
         self.kp_items.clear();
         self.kp_meta.clear();
@@ -965,7 +1008,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: 0,
                     bare: true,
-                    closed_dash: false,
+                    free_joint: false,
                     has_post_shift: false,
                 });
             }
@@ -987,7 +1030,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: t.len,
                     bare: false,
-                    closed_dash: false,
+                    free_joint: false,
                     has_post_shift: false,
                 });
                 continue;
@@ -1018,19 +1061,21 @@ impl RichParagraphMeasurer {
                         sub_start: prev_ci,
                         sub_end: ci,
                         bare: false,
-                        closed_dash: false,
+                        free_joint: false,
                         has_post_shift: false,
                     });
 
                     let pen_w = if bp.bare { 0.0 } else { t.hyphen_width };
                     let pen_chars = if bp.bare { 0.0 } else { 1.0 };
-                    // A supplied break after a closed dash is free. It
-                    // divides the word in the VDT but does not count
-                    // towards consecutive syllable penalties in the DP.
-                    let closed_dash = bp.bare && matches!(word[..ci as usize].last(), Some(0x2013 | 0x2014));
-                    let pen_flags = if closed_dash {
+                    // A free joint divides the word in the VDT without
+                    // contributing to the consecutive syllable penalty.
+                    let at = t.start + ci;
+                    let free_joint = bp.bare
+                        && (matches!(word[..ci as usize].last(), Some(0x2013 | 0x2014))
+                            || classes.free.binary_search(&at).is_ok());
+                    let pen_flags = if free_joint {
                         0
-                    } else if bp.bare {
+                    } else if bp.bare || classes.authored.binary_search(&at).is_ok() {
                         KP_FLAG_FLAGGED
                     } else {
                         KP_FLAG_FLAGGED | KP_FLAG_ZONED
@@ -1041,7 +1086,7 @@ impl RichParagraphMeasurer {
                         pen_w,
                         0.0,
                         0.0,
-                        if closed_dash { 0. } else { HYPHEN_PENALTY },
+                        if free_joint { 0. } else { HYPHEN_PENALTY },
                         pen_flags,
                         pen_chars,
                         post_w,
@@ -1052,7 +1097,7 @@ impl RichParagraphMeasurer {
                         sub_start: 0,
                         sub_end: 0,
                         bare: bp.bare,
-                        closed_dash,
+                        free_joint,
                         has_post_shift: bp.has_rest_shift,
                     });
 
@@ -1074,7 +1119,7 @@ impl RichParagraphMeasurer {
                     sub_start: prev_ci,
                     sub_end: t.len,
                     bare: false,
-                    closed_dash: false,
+                    free_joint: false,
                     has_post_shift: false,
                 });
             } else {
@@ -1094,7 +1139,7 @@ impl RichParagraphMeasurer {
                     sub_start: 0,
                     sub_end: t.len,
                     bare: false,
-                    closed_dash: false,
+                    free_joint: false,
                     has_post_shift: false,
                 });
             }
@@ -1107,7 +1152,7 @@ impl RichParagraphMeasurer {
             sub_start: 0,
             sub_end: 0,
             bare: false,
-            closed_dash: false,
+            free_joint: false,
             has_post_shift: false,
         });
         self.kp_items.push(ItemKind::Penalty, 0.0, 0.0, 0.0, -KP_INFINITY, 0, 0.0, 0.0, 0.0);
@@ -1116,7 +1161,7 @@ impl RichParagraphMeasurer {
             sub_start: 0,
             sub_end: 0,
             bare: false,
-            closed_dash: false,
+            free_joint: false,
             has_post_shift: false,
         });
 
@@ -1169,7 +1214,7 @@ impl RichParagraphMeasurer {
             let break_flags = self.kp_items.flags[break_at];
             let break_meta = self.kp_meta[break_at];
             let hyphenated =
-                break_kind == ItemKind::Penalty && ((break_flags & KP_FLAG_FLAGGED) != 0 || break_meta.closed_dash);
+                break_kind == ItemKind::Penalty && ((break_flags & KP_FLAG_FLAGGED) != 0 || break_meta.free_joint);
 
             // `ownPieces` rest-piece measurement when the previous line broke inside a word (#770).
             self.rest_boxes.clear();
@@ -1354,7 +1399,7 @@ impl RichParagraphMeasurer {
                 indent: line_indent,
                 content_width,
                 hyphenated,
-                hard_hyphen: hyphenated && break_meta.bare && !break_meta.closed_dash,
+                hard_hyphen: hyphenated && break_meta.bare && !break_meta.free_joint,
                 is_last_line,
                 space_ratio,
                 limit_ratio,

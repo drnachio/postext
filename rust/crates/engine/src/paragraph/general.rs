@@ -66,7 +66,8 @@ pub(super) fn units(
                 || !matches!(input.units[b - 1], 0x2013 | 0x2014)
                 || super::dash::division(input, b).is_some())
             && (space || !input.inside_address(b))
-            && (input.units[b - 1] != u16::from(b'/') || input.slash_breaks)
+            // The slash policy already supplied all ordinary opportunities.
+            && input.units[b - 1] != u16::from(b'/')
         {
             Some(false)
         } else {
@@ -167,8 +168,36 @@ pub(super) fn emergency(
     let mut sum = 0.0;
     let mut fitted = 0;
     let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
-    if !plain && super::number::protected(&text) {
+    if !plain && !(token.end.is_some() && text.ends_with('/')) && super::number::protected(&text) {
         return Ok(None);
+    }
+    // A short side cannot offer an ordinary break. When even a fresh
+    // line is too narrow, take the last complete prefix at a single
+    // slash in preference to a syllable or generated hyphen.
+    let slashed = !plain && text.contains('/');
+    if slashed && ctx.input.slash_breaks && !ctx.input.inside_address(piece.units.start) {
+        let mut best = None;
+        for i in super::slash::emergency(raw) {
+            let at = piece.units.start + i;
+            if !ctx.input.clusters.is_empty() && ctx.input.clusters.binary_search(&(at as u32)).is_err() {
+                continue;
+            }
+            let mut head = piece.clone();
+            head.units.end = at;
+            super::script::fragment(ctx, piece, &mut head, initial);
+            head.width = ink.measure(worker, ctx, &head)?;
+            if head.width > width {
+                break;
+            }
+            best = Some(head);
+        }
+        if let Some(head) = best {
+            let mut rest = piece.clone();
+            rest.units.start = head.units.end;
+            super::script::fragment(ctx, piece, &mut rest, initial);
+            rest.width = ink.measure(worker, ctx, &rest)?;
+            return Ok(Some((head, rest)));
+        }
     }
     // A formatted word asks for a real syllable even on a ragged line.
     // The plain emergency walker splits at graphemes without inserting
@@ -182,7 +211,7 @@ pub(super) fn emergency(
         let mut at = piece.units.start;
         for c in divided.chars() {
             if matches!(c, '\u{ad}' | '\u{200b}') {
-                if (c == '\u{ad}' || ctx.input.slash_breaks && !ctx.input.inside_address(piece.units.start))
+                if c == '\u{ad}'
                     && at > piece.units.start
                     && at < piece.units.end
                     && (ctx.input.clusters.is_empty() || ctx.input.clusters.binary_search(&(at as u32)).is_ok())
@@ -246,6 +275,7 @@ pub(super) fn emergency(
         head
     } else if !plain
         && (token.composite
+            || slashed
             || initial != 0
             || matches!(raw.last(), Some(0x2013 | 0x2014))
             || (!ctx.style.dashes && raw.iter().any(|u| matches!(u, 0x2013 | 0x2014)))
@@ -268,7 +298,11 @@ pub(super) fn emergency(
                     && ctx.input.units[at] != 0x3000;
                 trial.context_script = piece.context_script;
                 super::script::fragment(ctx, piece, &mut trial, initial);
-                trial.width = ink.measure(worker, ctx, &trial)?;
+                trial.width = if slashed && trial.hyphen {
+                    super::slash::marked_width(worker, ink, ctx, &trial)?
+                } else {
+                    ink.measure(worker, ctx, &trial)?
+                };
                 if trial.width <= width {
                     first = Some(trial);
                     break;
@@ -368,6 +402,7 @@ pub(super) fn set(
     let mut start = 0;
     let mut n = 0;
     let mut forced = false;
+    let mut syllables = 0;
     let mut fitting: Option<super::fit::Word> = None;
     let tolerance = if plain { super::fit::EPSILON } else { 1e-8 };
     let mut pieces = vec![];
@@ -424,14 +459,49 @@ pub(super) fn set(
         let mut z = start;
         let mut sum = adjustment;
         let mut last = None;
+        let mut fallback = None;
+        let mut room = width - sum;
+        let mut prefix = start;
+        let mut before = sum;
         while z < tokens.len() {
             let item = &tokens[z];
-            if !item.piece.space && sum + item.piece.width > width + tolerance + trim(&item.piece) {
+            // Compare a shaped prefix with the available measure. Adding
+            // individual syllable advances would drop kerning at joints
+            // which remain inside this line.
+            let at = item.piece.units.start;
+            let extend = !plain
+                && z > start
+                && !item.piece.space
+                && ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
+                && tokens[z - 1].piece.joins(&item.piece, ctx.input)
+                && !ctx.input.inside_address(at);
+            let next = if extend
+                && (ctx.style.zone.is_some()
+                    || ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end]
+                        .contains(&u16::from(b'/')))
+            {
+                let mut joined = item.piece.clone();
+                joined.units.start = tokens[prefix].piece.units.start;
+                before + ink.measure(worker, ctx, &joined)?
+            } else {
+                if !extend {
+                    prefix = z;
+                    before = sum;
+                }
+                sum + item.piece.width
+            };
+            if !item.piece.space && next > width + tolerance + trim(&item.piece) {
                 break;
             }
-            sum += item.piece.width;
+            // The zone is the gap left by moving the entire word.
+            // Ignore the spaces immediately before it.
+            if item.piece.space && z > start && !tokens[z - 1].piece.space {
+                room = width - sum;
+            }
+            sum = next;
             z += 1;
             if let Some(hyphen) = item.end {
+                let dictionary = hyphen && !ctx.input.authored_break(item.piece.units.end);
                 if hyphen {
                     let mut with = item.piece.clone();
                     with.hyphen = true;
@@ -440,10 +510,19 @@ pub(super) fn set(
                         continue;
                     }
                 }
-                last = Some((z, hyphen));
+                if dictionary && ctx.style.zone.is_some_and(|zone| syllables >= 2 || room <= zone) {
+                    // A word wider than an empty line may still be
+                    // divided. Prefer any regular break, even earlier
+                    // in the word. Emergency cuts reset the run.
+                    fallback = Some((z, true, false));
+                } else {
+                    last = Some((z, hyphen, dictionary));
+                }
             }
         }
+        let last = last.or(fallback);
         pieces.clear();
+        let mut dictionary = false;
         let mut hyphen = false;
         let mark_overflows =
             !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
@@ -457,7 +536,8 @@ pub(super) fn set(
             tokens[start].piece = rest;
         } else {
             if z < tokens.len() {
-                if let Some((end, h)) = last {
+                if let Some((end, h, chosen)) = last {
+                    dictionary = chosen;
                     z = end;
                     hyphen = h
                 } else {
@@ -482,9 +562,15 @@ pub(super) fn set(
                     }
                 }
             }
-            // The general solver paints a single chunk of the address.
-            // Recompute any kerning across unused joints exactly once.
-            for part in pieces.iter_mut().filter(|p| !p.cuts.is_empty() && ctx.input.inside_address(p.units.start)) {
+            // Greedy formatted words retain the kerning across unused
+            // joints. Only the chosen break separates measured chunks.
+            for part in pieces.iter_mut().filter(|p| {
+                !p.cuts.is_empty()
+                    && (ctx.input.inside_address(p.units.start)
+                        || (!plain
+                            && (ctx.style.zone.is_some()
+                                || ctx.input.units[p.units.clone()].contains(&u16::from(b'/')))))
+            }) {
                 part.cuts.clear();
                 part.width = ink.measure(worker, ctx, part)?;
             }
@@ -498,6 +584,7 @@ pub(super) fn set(
                 p.width = ink.measure(worker, ctx, p)?;
             }
         }
+        syllables = if dictionary { syllables + 1 } else { 0 };
         if pieces.is_empty() {
             continue;
         }
@@ -525,7 +612,8 @@ pub(super) fn set(
         };
         let joint =
             if !plain && !hyphen && !is_last && pieces.last().unwrap().units.end == tokens[start].piece.units.start {
-                super::dash::division(ctx.input, tokens[start].piece.units.start)
+                let at = tokens[start].piece.units.start;
+                ctx.input.joint(at)
             } else {
                 None
             };

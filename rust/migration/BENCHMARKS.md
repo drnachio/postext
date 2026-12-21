@@ -11122,3 +11122,40 @@ Values in ms give 1.x document medians and native p50/p95/p99.
 |---|---|---|---|---|---|
 | Simple | .24642 | .22554 | .27750/.52996/1.43450 | .01254/.03517/.06975 | 183 and 17,953 |
 | Repeated | .15108 | .15058 | .33208/.34679/.39725 | .02517/.02633/.03058 | 381 and 35,088 |
+
+### Word joints after classification (#2561, #2562)
+
+[Rerun the five sweeps](CONFORMANCE.md#slash-tracking-and-zone-replay-2561-2562).
+The raw results cover [slashes](results/composed/slashes-after.json),
+[zones](results/composed/ragged-zones-after.json) and
+[thresholds](results/composed/slash-thresholds-after.json).
+Before grouping by measured segments the glyph-run projection
+matches 543/572, 348/352 and 352/352 respectively for the three
+slash modes. A consumer requiring the 1.x segment boundaries
+should iterate `Line::segments()`.
+
+Same M4, 101 samples after five warmups, release mode and
+`echo` to `print` edit as [before](#baseline-for-ordinary-and-emergency-slashes-2561).
+The first two columns are 1.x build medians. Direct native values
+are p50/p95/p99 in ms. The two zone controls use 60 pt with
+greedy lines. The others have 40 pt available.
+
+| Case | WASM | Node addon | Native composition | Native edit | Edit requests and bytes |
+|---|---|---|---|---|---|
+| PDF/UA | .22937 | .23058 | .25104/.27925/.28925 | .01013/.01150/.01500 | 171 and 16,898 |
+| PDF/UA in a frame | .29021 | .28821 | .25033/.26004/.27054 | .01450/.01642/.02083 | 256 and 29,533 |
+| ACC/AHA/AAPA | .20621 | .20883 | .31092/.32658/.34246 | .00821/.00896/.01133 | 133 and 13,672 |
+| 2020/2021 | .15408 | .15392 | .24229/.25067/.26325 | .01025/.01046/.01225 | 183 and 17,255 |
+| entrada/salida | .09212 | .09042 | .31521/.33175/.36017 | .01321/.01567/.02075 | 236 and 20,056 |
+| entrada/salida, ragged hyphenation | .07433 | .08017 | .31746/.33442/.37471 | .01133/.01200/.01471 | 185 and 14,627 |
+| Simple zone | .24175 | .23400 | .28983/.32008/.36317 | .01388/.01592/.01838 | 199 and 18,260 |
+| Repeated zone | .15550 | .15263 | .33708/.35738/.38288 | .02658/.02929/.03692 | 384 and 31,597 |
+
+These are short paragraphs. Respecting the whole word costs
+more in several edits. For instance, framed PDF/UA goes from
+110 to 256 requests and .00717 to .01450 ms at p50. The date
+drops from 197 to 183 requests. The repeated zone uses 3,491
+fewer requested bytes with three more requests. Neither those
+differences nor cold composition results establish a general
+speedup. The compressed kernel increased from 566,456 to
+566,608 bytes, with 1,367,671 bytes before compression.
