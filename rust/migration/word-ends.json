@@ -1,0 +1,135 @@
+{
+  "title": "Gaps at the margin",
+  "language": "en",
+  "identifier": "urn:uuid:02817a6a-c06e-4e50-89bd-30e187855b58",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 84,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 414,
+        "unit": "pt"
+      },
+      "dpi": 72,
+      "margins": {
+        "left": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 18,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "EB Garamond",
+      "fontSize": {
+        "value": 12,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "justify",
+      "hyphenation": {
+        "enabled": false
+      }
+    },
+    "paragraphStyles": [
+      {
+        "id": "ragged",
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 12,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "hyphenation": {
+          "enabled": false
+        }
+      },
+      {
+        "id": "centred",
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 12,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "center",
+        "hyphenation": {
+          "enabled": false
+        }
+      },
+      {
+        "id": "right",
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 12,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "right",
+        "hyphenation": {
+          "enabled": false
+        }
+      }
+    ],
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  },
+  "markdown": "echo red　blue　ink now.\n\necho 300　000　000 now.\n\n:::paragraphs{style=ragged}\necho red　blue　ink now.\n:::\n\n:::paragraphs{style=centred}\necho red　blue　ink now.\n:::\n\n:::paragraphs{style=right}\necho 300　000　000 now.\n:::"
+}

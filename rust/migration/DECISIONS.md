@@ -4004,3 +4004,20 @@ source clusters and advances in either case. Keep this metadata
 in the native layout without an exchange round trip. A solver
 may reuse the same shaping when its line choice leaves different
 word intervals on an otherwise identical line.
+
+## 163 · Carry a code link through its visual lines
+
+A Markdown link can own one or more inline code intervals.
+Preserve existing URL resolution and filtering for ordinary
+hyperlinks. Keep the link attached to the text through measurement,
+including any separator between pieces of the same example.
+Changing the destination must leave the line widths, fonts and
+source intervals intact.
+
+Use the whole visible code box as the hit area on a painted
+line. A label that wraps has one area on each line. Keep the
+surrounding punctuation and adjoining unrelated labels separate.
+A reflowable book keeps the link around its continuous text.
+In tagged PDF, check the text owner and the annotation object
+reference together. Format validation alone failed to detect
+both lost targets in the [original example](code-labels.json).

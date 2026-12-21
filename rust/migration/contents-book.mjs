@@ -1,5 +1,5 @@
 // Compare publication from one retained example with a fixed set of face aliases.
-// All family aliases use the very same face on both sides.
+// Family aliases use the same bytes across hosts and direct Rust.
 import assert from 'node:assert/strict';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,14 +16,26 @@ await shaping.measureWithFontFiles({});
 const readings=process.argv.includes('--readings');
 const parts=process.argv.includes('--parts');
 const smoke=process.argv.includes('--smoke');
-const file=readings?'../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf':'../../apps/web/public/fonts/Lora-Regular.ttf';
+const words=process.argv.includes('--word-ends'),labels=process.argv.includes('--code-labels');
+const separate=words||labels;
+const file=separate?'../../packages/postext-cli/fonts/EBGaramond-400.ttf':readings?'../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf':'../../apps/web/public/fonts/Lora-Regular.ttf';
 const face=new Uint8Array(readFileSync(new URL(file,import.meta.url)));
-for(const family of (readings?['Noto Serif JP','EB Garamond','Open Sans','serif','monospace']:['Lora','EB Garamond','Open Sans',...parts?['serif','monospace']:[]])){
+const faces=new Map(separate?[
+  ['EB Garamond',face],
+  ['Open Sans',new Uint8Array(readFileSync(new URL('../../packages/postext-cli/fonts/OpenSans-400.ttf',import.meta.url)))],
+  ['Noto Serif JP',new Uint8Array(readFileSync(new URL('../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf',import.meta.url)))],
+]:[]);
+const resolve=family=>faces.get(family)??face;
+if(separate){
+  faces.set('serif',face);
+  faces.set('monospace',faces.get('Open Sans'));
+}
+for(const family of (separate?faces.keys():readings?['Noto Serif JP','EB Garamond','Open Sans','serif','monospace']:['Lora','EB Garamond','Open Sans',...parts?['serif','monospace']:[]])){
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
-    shaping.noteMeasuredFace(family,weight,style,face);
+    shaping.noteMeasuredFace(family,weight,style,resolve(family));
 }
 const fields=process.argv.includes('--fields');
-const input=parts?'part-book.json':readings?'reading-book.json':fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
+const input=words?'word-ends.json':labels?'code-labels.json':parts?'part-book.json':readings?'reading-book.json':fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
 const v=JSON.parse(readFileSync(new URL(input,import.meta.url),'utf8'));
 if(readings&&process.argv.includes('--vertical')) v.config.layout.writingMode='vertical-rl';
 const {title,identifier,language,markdown}=v;
@@ -51,7 +63,7 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
     ['book.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:()=>undefined})],
     ['flow.epub',()=>renderToEpub([doc],{metadata,layout:'reflowable'})],
     ['fixed.epub',()=>renderToEpub([doc],{metadata,layout:'fixed'})],
-    ['book.pdf',()=>pdf.renderToPdf(doc,{fontProvider:async()=>face.slice(),date})],
+    ['book.pdf',()=>pdf.renderToPdf(doc,{fontProvider:async family=>resolve(family).slice(),date})],
   ]){
     if(profile==='ua2'&&name!=='book.pdf')continue;
     let first;

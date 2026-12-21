@@ -9798,3 +9798,70 @@ for two and an 85 pt justified edge for one. The last click is
 a few units of floating-point precision past the box in 1.x.
 Compare real paint, source and the actual click independently
 even when the preceding solved line widths agree.
+
+### End spaces and linked examples in actual books (#2541, #2535, #2544)
+
+Use the [space](word-ends.json) and [inline code](code-labels.json)
+books. Ensure the three host packages are built. The first
+[space report](baseline/publication-word-ends.json) and
+[code report](baseline/publication-code-labels.json) use the
+engine from d97bbd89f with these probes, before publication
+changes for #2544. They record source fixtures through the
+outputs and compare all files with [two-host pins](baseline/word-publication-hosts.json).
+The fixed cuts of EB Garamond, Open Sans and Noto Serif JP are
+registered directly. Host measurement checks a deliberately
+nonexistent test family while detecting face availability.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --release --locked --offline --no-default-features \
+  --features pdf,raster -p postext-engine --example contents_publication)
+for sample in word-ends code-labels
+do
+  for backend in wasm native
+  do
+    dir="$out/$sample-$backend"
+    POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 node rust/migration/contents-book.mjs \
+      "$dir" --"$sample" > "$dir.json" || exit 1
+  done
+  dir="$out/$sample"
+  PATH="" rust/target/release/examples/contents_publication "$dir" \
+    --"$sample" > "$dir.json" || exit 1
+  python3 -B rust/migration/word-publication.py "$sample" "$dir-wasm" "$dir-native" \
+    "$dir" --report "$dir-report.json" || exit 1
+  verapdf --format text --flavour ua1 "$dir/ua1-book.pdf"
+  verapdf --format text --flavour 2u "$dir/ua1-book.pdf"
+  verapdf --format text --flavour ua2 "$dir/ua2-book.pdf"
+  verapdf --format text --flavour 4 "$dir/ua2-book.pdf"
+  epubcheck "$dir/ua1-flow.epub"
+  epubcheck "$dir/ua1-fixed.epub"
+done
+```
+
+The drivers check byte repeatability during 101 measured writes
+per format from the retained document. Rust emits SVG and PNG
+too. Both hosts produce the same ten files. For the one-page
+code book, PDF/UA-1 takes 0.4777 / 1.0424 / 1.1904 ms p50/95/99
+in Rust, 15.1195 / 20.9571 / 26.7467 in 1.x WASM and 13.3333 /
+16.3538 / 17.3217 with the addon. Fixed EPUB takes 1.5276 /
+1.7169 / 1.7901 ms in Rust, slower than 0.9063 / 1.2549 / 1.4395
+and 0.6850 / 0.8375 / 0.9594. The writers differ in structure
+and emitted art. Compare their actual files before interpreting
+cost. These are export times on an Apple M4 with a warm process.
+
+All eight veraPDF checks passed. Both EPUBs of both books passed
+EPUBCheck. The 88 visible letters of the margin sample match
+within 0.000016 pt. Both PDF profiles match every RGB channel
+at 72, 144 and 288 dpi. Rust preserves the ten U+3000 characters
+in extracted PDF text. The 1.x PDFs substitute ordinary spaces.
+HTML and EPUB preserve the ten authored full-em gaps.
+
+The code control initially loses both linked examples in both
+writers, while an ordinary link survives. Only one of the four
+expected annotations appears. Both versions print 228 characters
+including two continuations of `fi` ligatures. The largest origin
+difference is 0.008854 pt. The 14 native backgrounds stop at
+the inset stroke path. The earlier backgrounds reach the outer
+edge. There are 3,708 / 7,850 / 13,752 different RGB channels
+per profile at the three scales. Test links, ink, selection text
+and the actual outlines separately.

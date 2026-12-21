@@ -1,0 +1,110 @@
+{
+  "title": "Commands in context",
+  "language": "en",
+  "identifier": "urn:uuid:24abe29d-44f1-4ae3-96f6-a63c97c54c98",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 170,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 414,
+        "unit": "pt"
+      },
+      "dpi": 72,
+      "margins": {
+        "left": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 18,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "EB Garamond",
+      "fontSize": {
+        "value": 12,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "justify",
+      "hyphenation": {
+        "enabled": false
+      }
+    },
+    "codeStyle": {
+      "fontFamily": "Open Sans",
+      "inline": {
+        "fontSize": {
+          "value": 7.6,
+          "unit": "pt"
+        },
+        "color": {
+          "model": "hex",
+          "hex": "#15171c"
+        },
+        "background": {
+          "model": "hex",
+          "hex": "#eceae4"
+        },
+        "borderColor": {
+          "model": "hex",
+          "hex": "#d3d0c7"
+        },
+        "borderWidth": {
+          "value": 0.3,
+          "unit": "pt"
+        },
+        "borderRadius": {
+          "value": 0.25,
+          "unit": "em"
+        },
+        "paddingX": {
+          "value": 0.25,
+          "unit": "em"
+        },
+        "paddingY": {
+          "value": 0.1,
+          "unit": "em"
+        }
+      }
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  },
+  "markdown": "Write `echo` here.\n\nTry [`echo`](https://example.org/) now.\n\nSee (`echo`), `foo`. Call `café`.\n\nSplit `postext build --watch` across a line with `echo file path` inside.\n\nUse `x::y` or `a/b/c` in a link.\n\nx`echo`y and `echo`/`file`.\n\nUse [`postext build --watch and render twice`](https://example.org/build) to [read more](https://example.org/help)."
+}

@@ -1,0 +1,438 @@
+{
+  "host": {
+    "ua1-book.html": "c23b41c84d5ea31f7e4f438ecd5430bccfb1d1d8a0f6841bbd1cbd628e3820f8",
+    "ua1-book.pdf": "8548d42ae55b431a208c67868c6461a04c59c59e4e21d93afcf8278051f9886f",
+    "ua1-fixed.epub": "2fca00f80ba1abf4dc0c1d351a16a43cdbacdd1b4721a05c7cfc532d978606f8",
+    "ua1-flow.epub": "3e1f326b0fea146e782669fec0def26070117ce7895df1798ff3946e3895c435",
+    "ua2-book.pdf": "4d7d4d7d1bce048e9631ef8b5815c467550a25f053280ab8193e8eda29792058"
+  },
+  "rust": {
+    "page.png": "e31b07446a0c83d74fe1105a01c7ad0ddc4350833b299d17755155a74e99101e",
+    "page.svg": "39f2bf8c8a9b15e89d3afc39aa8b6c34e3faef234d93a80f490339e427bb8f4a",
+    "ua1-book.html": "224d19b768c7ee95d9782f3ab3b8ff1371416dc9574cd728087d8000468cdecf",
+    "ua1-book.pdf": "2b9bcba1375e23d515661eb1c8dc0f48b38939cb254aed87b39cc8aa7f558b73",
+    "ua1-fixed.epub": "c04d38f549fe50e356632edfd5edc709b8cca9bb5d7444b03cbede57fc2ed948",
+    "ua1-flow.epub": "a2ac1bf3b022a1fd24d0d367ce778d586ff992588e667a5dfe86655dc3e3f902",
+    "ua1-flow.html": "d6fa73cea0085f5b27f07f8a0dad3091abfffea04308bb0c0596a8b597863a0b",
+    "ua2-book.pdf": "b28f8df6fd332358f81818f1a7fa88cb06acee87fa82004fdb842c5ed467f0cc"
+  },
+  "pdf": {
+    "ua1": {
+      "hostLinks": [
+        [
+          "https://example.org/help",
+          "read more.",
+          [
+            81.365,
+            146.0,
+            130.037,
+            162.0
+          ],
+          16
+        ]
+      ],
+      "rustLinks": [
+        [
+          "https://example.org/help",
+          "read more.",
+          [
+            81.365,
+            146.0,
+            130.037,
+            162.0
+          ],
+          32
+        ]
+      ],
+      "hostSpaces": {
+        " ": 34
+      },
+      "rustSpaces": {
+        " ": 34
+      },
+      "frames": 14,
+      "ink": {
+        "characters": 228,
+        "ligatureTails": 2,
+        "maxDeltaPt": [
+          0.008853912353515625,
+          1.52587890625e-05
+        ]
+      },
+      "raster": {
+        "72": {
+          "channels": 3708,
+          "max": 46
+        },
+        "144": {
+          "channels": 7850,
+          "max": 54
+        },
+        "288": {
+          "channels": 13752,
+          "max": 108
+        }
+      },
+      "frameDelta": [
+        0.15000152587890625,
+        0.15000152587890625,
+        0.1500091552734375,
+        0.1500091552734375,
+        7.62939453125e-06,
+        7.62939453125e-06,
+        7.62939453125e-06,
+        1.9073486328125e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ua2": {
+      "hostLinks": [
+        [
+          "https://example.org/help",
+          "read more.",
+          [
+            81.365,
+            146.0,
+            130.037,
+            162.0
+          ],
+          19
+        ]
+      ],
+      "rustLinks": [
+        [
+          "https://example.org/help",
+          "read more.",
+          [
+            81.365,
+            146.0,
+            130.037,
+            162.0
+          ],
+          32
+        ]
+      ],
+      "hostSpaces": {
+        " ": 34
+      },
+      "rustSpaces": {
+        " ": 34
+      },
+      "frames": 14,
+      "ink": {
+        "characters": 228,
+        "ligatureTails": 2,
+        "maxDeltaPt": [
+          0.008853912353515625,
+          1.52587890625e-05
+        ]
+      },
+      "raster": {
+        "72": {
+          "channels": 3708,
+          "max": 46
+        },
+        "144": {
+          "channels": 7850,
+          "max": 54
+        },
+        "288": {
+          "channels": 13752,
+          "max": 108
+        }
+      },
+      "frameDelta": [
+        0.15000152587890625,
+        0.15000152587890625,
+        0.1500091552734375,
+        0.1500091552734375,
+        7.62939453125e-06,
+        7.62939453125e-06,
+        7.62939453125e-06,
+        1.9073486328125e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "timings": {
+    "wasm": {
+      "version": "1.149.1",
+      "engine": "wasm",
+      "node": "v24.22.1",
+      "n": 101,
+      "warmup": 5,
+      "unit": "ms",
+      "results": [
+        {
+          "profile": "ua1",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.html",
+              "bytes": 17089,
+              "p50": 0.19141700000000128,
+              "p95": 0.5066249999999854,
+              "p99": 1.2425409999999601
+            },
+            {
+              "name": "flow.epub",
+              "bytes": 5756,
+              "p50": 0.9000420000000418,
+              "p95": 1.41033299999998,
+              "p99": 1.5372500000000286
+            },
+            {
+              "name": "fixed.epub",
+              "bytes": 4746,
+              "p50": 0.9063330000000178,
+              "p95": 1.25487499999997,
+              "p99": 1.4395420000000172
+            },
+            {
+              "name": "book.pdf",
+              "bytes": 23199,
+              "p50": 15.119457999999895,
+              "p95": 20.95708300000001,
+              "p99": 26.74666699999989
+            }
+          ]
+        },
+        {
+          "profile": "ua2",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.pdf",
+              "bytes": 22307,
+              "p50": 14.803459000000203,
+              "p95": 18.21920799999998,
+              "p99": 21.53470900000002
+            }
+          ]
+        }
+      ]
+    },
+    "addon": {
+      "version": "1.149.1",
+      "engine": "native",
+      "node": "v24.22.1",
+      "n": 101,
+      "warmup": 5,
+      "unit": "ms",
+      "results": [
+        {
+          "profile": "ua1",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.html",
+              "bytes": 17089,
+              "p50": 0.1438750000000084,
+              "p95": 0.3813750000000198,
+              "p99": 1.0929999999999893
+            },
+            {
+              "name": "flow.epub",
+              "bytes": 5756,
+              "p50": 0.6176250000000323,
+              "p95": 0.9869580000000155,
+              "p99": 1.071916999999985
+            },
+            {
+              "name": "fixed.epub",
+              "bytes": 4746,
+              "p50": 0.6850000000000023,
+              "p95": 0.8374579999999696,
+              "p99": 0.9594169999999735
+            },
+            {
+              "name": "book.pdf",
+              "bytes": 23199,
+              "p50": 13.333292000000029,
+              "p95": 16.35383300000001,
+              "p99": 17.32170800000017
+            }
+          ]
+        },
+        {
+          "profile": "ua2",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.pdf",
+              "bytes": 22307,
+              "p50": 12.736541000000216,
+              "p95": 14.48937500000011,
+              "p99": 20.22079100000019
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "engine": "rust",
+      "unit": "ms",
+      "n": 101,
+      "warmup": 5,
+      "results": [
+        {
+          "profile": "ua1",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.html",
+              "bytes": 63995,
+              "crc32": 1160721720,
+              "p50": 0.259834,
+              "p95": 0.317041,
+              "p99": 0.45,
+              "allocations": 266,
+              "allocatedBytes": 721141
+            },
+            {
+              "name": "flow.html",
+              "bytes": 2614,
+              "crc32": 106816800,
+              "p50": 0.0055,
+              "p95": 0.005542,
+              "p99": 0.006167000000000001,
+              "allocations": 86,
+              "allocatedBytes": 11461
+            },
+            {
+              "name": "flow.epub",
+              "bytes": 3378,
+              "crc32": 1228116581,
+              "p50": 0.06375,
+              "p95": 0.068125,
+              "p99": 0.07225,
+              "allocations": 336,
+              "allocatedBytes": 494853
+            },
+            {
+              "name": "fixed.epub",
+              "bytes": 20928,
+              "crc32": 1886576285,
+              "p50": 1.527625,
+              "p95": 1.7169159999999999,
+              "p99": 1.790125,
+              "allocations": 555,
+              "allocatedBytes": 1129510
+            },
+            {
+              "name": "book.pdf",
+              "bytes": 22743,
+              "crc32": 2343795324,
+              "p50": 0.477709,
+              "p95": 1.042417,
+              "p99": 1.190416,
+              "allocations": 721,
+              "allocatedBytes": 921511
+            }
+          ]
+        },
+        {
+          "profile": "ua2",
+          "pages": 1,
+          "links": [],
+          "data": [
+            {
+              "name": "book.pdf",
+              "bytes": 21991,
+              "crc32": 2970930980,
+              "p50": 0.654208,
+              "p95": 1.225208,
+              "p99": 1.536375,
+              "allocations": 726,
+              "allocatedBytes": 917933
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hostBooks": {
+    "ua1-book.html": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more."
+        ]
+      ],
+      "codeElements": 0
+    },
+    "ua1-flow.epub": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more."
+        ]
+      ],
+      "codeElements": 0
+    },
+    "ua1-fixed.epub": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more."
+        ]
+      ],
+      "codeElements": 0
+    }
+  },
+  "rustBooks": {
+    "ua1-book.html": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more."
+        ]
+      ],
+      "codeElements": 14
+    },
+    "ua1-flow.html": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more"
+        ]
+      ],
+      "codeElements": 13
+    },
+    "ua1-flow.epub": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more"
+        ]
+      ],
+      "codeElements": 13
+    },
+    "ua1-fixed.epub": {
+      "links": [
+        [
+          "https://example.org/help",
+          "read more."
+        ]
+      ],
+      "codeElements": 14
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "word-ends": {
+    "ua1-book.html": "4a0fd44f667cb390629f3f58a747de0de2aa410aba928b29c63b96644d83e789",
+    "ua1-book.pdf": "03d174fa7bab45db02e51268f0a574ecd80aa3eee1417c15931fbf3c6ebf431c",
+    "ua1-fixed.epub": "c992acad8cb13c825a355edf1f6fb8077ad575c482191129591c258ce612470d",
+    "ua1-flow.epub": "a3e425d2db5504422628338584424591d8642f0bab25184926232078c545fe56",
+    "ua2-book.pdf": "e8e647038b97e485a0a82fb9b198e05507a2be8f82e5c2c8241a76eff60c384d"
+  },
+  "code-labels": {
+    "ua1-book.html": "c23b41c84d5ea31f7e4f438ecd5430bccfb1d1d8a0f6841bbd1cbd628e3820f8",
+    "ua1-book.pdf": "8548d42ae55b431a208c67868c6461a04c59c59e4e21d93afcf8278051f9886f",
+    "ua1-fixed.epub": "2fca00f80ba1abf4dc0c1d351a16a43cdbacdd1b4721a05c7cfc532d978606f8",
+    "ua1-flow.epub": "3e1f326b0fea146e782669fec0def26070117ce7895df1798ff3946e3895c435",
+    "ua2-book.pdf": "4d7d4d7d1bce048e9631ef8b5815c467550a25f053280ab8193e8eda29792058"
+  }
+}

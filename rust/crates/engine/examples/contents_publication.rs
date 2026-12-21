@@ -1,6 +1,7 @@
 //! Measure publication from one retained edition with two generated
 //! lists (default), detached initials (--initials), aligned fields (--fields)
-//! part dividers (--parts) or Japanese readings (--readings, optionally with --vertical).
+//! part dividers (--parts), Japanese readings (--readings, optionally with
+//! --vertical), hanging spaces (--word-ends) or inline examples (--code-labels).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -22,7 +23,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let fields = env::args_os().any(|a| a == "--fields");
     let readings = env::args_os().any(|a| a == "--readings");
     let parts = env::args_os().any(|a| a == "--parts");
-    let v: Value = serde_json::from_str(if parts {
+    let words = env::args_os().any(|a| a == "--word-ends");
+    let labels = env::args_os().any(|a| a == "--code-labels");
+    let v: Value = serde_json::from_str(if words {
+        include_str!("../../../migration/word-ends.json")
+    } else if labels {
+        include_str!("../../../migration/code-labels.json")
+    } else if parts {
         include_str!("../../../migration/part-book.json")
     } else if readings {
         include_str!("../../../migration/reading-book.json")
@@ -35,19 +42,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     })?;
     let field = |k: &str| v[k].as_str().unwrap();
     let mut engine = Engine::new();
-    let (path, name) = if readings {
-        ("packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf", "Noto Serif JP")
-    } else {
-        ("apps/web/public/fonts/Lora-Regular.ttf", "Lora")
-    };
-    let face: Arc<[u8]> = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path))?.into();
-    let families = [name, "EB Garamond", "Open Sans", "serif", "monospace"];
-    for &family in &families[..if readings || parts { 5 } else { 3 }] {
-        for weight in [400, 600, 700] {
-            for italic in [false, true] {
-                engine.register_font(FontDescriptor::new(family).style(weight, italic), face.clone())?;
+    let japanese = "packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf";
+    let mut register = |path: &str, names: &[&str]| -> Result<(), Box<dyn std::error::Error>> {
+        let face: Arc<[u8]> = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path))?.into();
+        for &family in names {
+            for weight in [400, 600, 700] {
+                for italic in [false, true] {
+                    engine.register_font(FontDescriptor::new(family).style(weight, italic), face.clone())?;
+                }
             }
         }
+        Ok(())
+    };
+    if words || labels {
+        register("packages/postext-cli/fonts/EBGaramond-400.ttf", &["EB Garamond", "serif"])?;
+        register("packages/postext-cli/fonts/OpenSans-400.ttf", &["Open Sans", "monospace"])?;
+        register(japanese, &["Noto Serif JP"])?;
+    } else {
+        let (path, name) =
+            if readings { (japanese, "Noto Serif JP") } else { ("apps/web/public/fonts/Lora-Regular.ttf", "Lora") };
+        let families = [name, "EB Garamond", "Open Sans", "serif", "monospace"];
+        register(path, &families[..if readings || parts { 5 } else { 3 }])?;
     }
     let mut options = ExportOptions {
         embed_fonts: false,
@@ -85,10 +100,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Some(json!([r.location.page, &*e.title, view.contents_destination(r.first).map(|p| p.page)]))
             })
             .collect::<Vec<_>>();
-        if readings && profile == "ua1" {
-            let count = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.readings().len()).sum::<usize>();
+        if (words || labels || readings) && profile == "ua1" {
+            if readings {
+                let count = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.readings().len()).sum::<usize>();
+                assert_eq!(count, 6);
+            }
             let missing = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.missing_glyphs()).sum::<usize>();
-            assert_eq!(count, 6);
             assert_eq!(missing, 0);
             let page = view.export(Format::Svg)?;
             fs::write(out.join("page.svg"), page.bytes)?;
