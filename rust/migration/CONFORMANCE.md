@@ -6218,3 +6218,30 @@ that the covered native line does not need. There are 81
 native numerical warnings on this run. Both results preserve
 the number and the source. Neither case warrants silently
 substituting a missing glyph for an available one.
+
+### Printed spaces at a forced word split (#2540)
+
+In `echo red\u2003blue\u2003ink now.` at 28 pt, the line
+beginning with the second em space covers [13,17) in UTF-16.
+Both the greedy and plain optimal controls had [14,18), which
+included an unrelated word separator. In the corresponding
+digit control the two em spaces can each occupy a line. Four
+intervals beginning with the first such line were off by one.
+These are the only six changes allowed by `--corrected-spaces`
+in the [identifier comparison](composed/inline-code.py).
+
+Use `--joints` on all three programs and add `--corrected-spaces`
+only on the Python command for the fixed 1.x hosts. The verifier
+requires the six corrected intervals in their exact documents.
+It then restores their prior values in memory and checks the
+original capture hash excluding timings for each backend. A
+modified word in an unrelated document fails that check. The
+non-corrected mode still requires the original capture.
+
+Eight of the 16 new direct source tests failed on the earlier
+walker. They cover U+1680, U+2003, U+2009 and U+205F in plain
+and segmented lines, retained and consumed. All 3,053 tests
+across the text pipeline, blocks, measurement, editing, geometry
+and CJK suites pass with each backend. The 31 greedy cases of
+#2480 also reproduce their previous captures. These tests make
+no exception for other source, text or geometry differences.

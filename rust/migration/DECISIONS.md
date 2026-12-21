@@ -3942,3 +3942,13 @@ that a line's intervals partition each run's text and budget.
 For the original control files, record both the shaped-run view
 and the segment view. Keep the 1.x expectations frozen and keep
 the historical glyph projection available independently.
+
+## 159 · Preserve a printed character space after a forced split
+
+A greedy split can leave a printed em space as the first or
+only character on the next line. Consult the next written unit
+before consuming a character space in the 1.x source walker.
+Keep the ordinary collapsed separator, hidden opportunity,
+forced line break and editing rules. Use the actual source
+ranges in the Rust VDT. Check the original offsets separately
+from the corrected 1.x observations. See #2540 and #2480.

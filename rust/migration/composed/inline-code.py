@@ -28,13 +28,34 @@ NUMBERS = "36a56a944e6d02cb41660f8537e995985aa455ce825c367677220ad4a3be576b"
 FORCED = "e0552b43043d8a67cbac394ac345e5ed823e4f315127d839b73957ab8f276159"
 
 
+def prior_space_ranges(lines):
+    """Prove that #2540 changes exactly six source intervals and no other data."""
+    expected = {
+        "space-em-plain-28": ("[[0,4],[5,9],[9,13],[13,17],[18,22]]", "[[0,4],[5,9],[9,13],[14,18],[18,22]]"),
+        "space-em-digits-28": ("[[0,4],[5,8],[8,9],[9,12],[12,13],[13,16],[17,21]]",
+                               "[[0,4],[5,8],[9,10],[10,13],[13,14],[14,17],[17,21]]"),
+    }
+    expected["space-em-greedy-28"] = expected["space-em-plain-28"]
+    result = []
+    for line in lines:
+        key = json.loads(line)["key"]
+        if key in expected:
+            new, old = (('"ranges":' + v).encode() for v in expected.pop(key))
+            check(line.count(new) == 1, key)
+            line = line.replace(new, old)
+        result.append(line)
+    check(not expected, expected)
+    return b"".join(result)
+
+
 def records(path, args, verify=False):
     data = path.read_bytes()
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
         if args.joints:
-            check(hashlib.sha256(body).hexdigest() == JOINTS, path)
+            original = prior_space_ranges(lines) if args.corrected_spaces else body
+            check(hashlib.sha256(original).hexdigest() == JOINTS, path)
         elif args.numbers:
             check(hashlib.sha256(body).hexdigest() == NUMBERS, path)
         elif args.forced or args.placement:
@@ -55,12 +76,15 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
+    if args.corrected_spaces and not args.joints:
+        parser.error("--corrected-spaces requires --joints")
     control = records(args.wasm, args, True)
     addon = records(args.addon, args, True)
     native = records(args.rust, args)

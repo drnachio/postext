@@ -22,9 +22,11 @@ function isSkipSeparatorCode(c: number): boolean {
     || c === 0x202f || c === 0x205f || c === 0xfeff;
 }
 
-/** Fast char-code check matching `NO_BREAK_SPACES.includes(ch)` (`\u00A0\u2007\u202F\uFEFF`). */
-function isNoBreakSpaceCode(c: number): boolean {
-  return c === 0x00a0 || c === 0x2007 || c === 0x202f || c === 0xfeff;
+/** A separator which may still be printed at the start of the next
+ *  line. Ordinary collapsed ASCII white space and forced line breaks
+ *  are consumed. Editing mode handles typed ASCII spaces separately. */
+function mayOpenLine(c: number): boolean {
+  return c === 0x09 || (c >= 0x00a0 && c !== 0x2028 && c !== 0x2029);
 }
 
 /** What a reference or a note's call counts as in a line's units (see
@@ -101,7 +103,7 @@ export function stampSourceRanges(
   const lines = measured.lines;
   const lastLineIdx = lines.length - 1;
   /** The first unit of `line` (only queried when a line ends right before a
-   *  no-break space or a discretionary separator). */
+   *  character space, tab or discretionary separator). */
   const firstUnitOf = (line: MeasuredBlock['lines'][number]): string | undefined => {
     const segs = line.segments;
     if (!segs || segs.length === 0) return line.text[0];
@@ -294,9 +296,9 @@ export function stampSourceRanges(
             while (at < plainLen && (plain.charCodeAt(at) === ZERO_WIDTH_SPACE_CODE || plain.charCodeAt(at) === SOFT_HYPHEN_CODE)) at++;
             if (at < plainLen && isSkipSeparatorCode(plain.charCodeAt(at)) && firstUnitOf(lines[li + 1]!) !== plain[at]) at++;
             skipSeparator = at - i;
-          } else if ((afterCode !== 0x09 && !isNoBreakSpaceCode(afterCode)) || firstUnitOf(lines[li + 1]!) !== plain[i]) {
-            // A stop can move to the next line (#2519). Its tab is
-            // still the first character on that line, even at zero width.
+          } else if (!mayOpenLine(afterCode) || firstUnitOf(lines[li + 1]!) !== plain[i]) {
+            // A tab (#2519) or character space (#2540) may start the
+            // next line, even when it is the only character there.
             skipSeparator = 1;
           }
         }

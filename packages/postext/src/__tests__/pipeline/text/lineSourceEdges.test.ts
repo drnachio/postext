@@ -169,3 +169,31 @@ describe('separators next to a discretionary break (#2480)', () => {
     }
   }
 });
+
+describe('a character space at a forced word split (#2540)', () => {
+  for (const gap of ['\u2003', '\u2009', '\u205F', '\u1680']) {
+    for (const opening of [false, true]) {
+      for (const segmented of [false, true]) {
+        it('maps ' + JSON.stringify({ gap, opening, segmented }), () => {
+          const text = '300' + gap + '000' + gap + '000 end';
+          const block: ContentBlock = {
+            type: 'paragraph', text, spans: [{ text, bold: false, italic: false }],
+            sourceStart: 0, sourceEnd: text.length, sourceMap: Array.from(text, (_, i) => i),
+          };
+          const pieces = opening ? ['300', gap, '000', gap + '000', 'end'] : ['300', '000', '000', 'end'];
+          const lines: VDTLine[] = pieces.map((value, i) => ({
+            text: value, bbox: createBoundingBox(0, i * 10, 10, 10), baseline: 8 + i * 10, hyphenated: false,
+            ...(segmented ? { segments: Array.from(value, unit => ({
+              text: unit, width: 7, kind: unit === gap ? 'space' as const : 'text' as const,
+            })) } : {}),
+          }));
+          stampSourceRanges({ lines, totalHeight: 50 }, block, block, 0);
+          const expected = opening ? [[0, 3], [3, 4], [4, 7], [7, 11], [12, 15]] : [[0, 3], [4, 7], [8, 11], [12, 15]];
+          expect(lines.map(l => [l.sourceStart, l.sourceEnd])).toEqual(expected);
+          expect(lines.map(l => [l.plainStart, l.plainEnd])).toEqual(expected);
+          expect(lines.map(l => text.slice(l.sourceStart, l.sourceEnd))).toEqual(pieces);
+        });
+      }
+    }
+  }
+});
