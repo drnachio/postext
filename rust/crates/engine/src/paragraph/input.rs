@@ -54,6 +54,7 @@ impl Input {
     // adding a mark or repeating a hard hyphen on the next line.
     pub(super) fn joint(&self, at: usize) -> Option<bool> {
         if self.free.binary_search(&(at as u32)).is_ok()
+            || (self.inside_address(at) && self.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok())
             || (self.slash_breaks && at > 0 && self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1))
         {
             return Some(false);

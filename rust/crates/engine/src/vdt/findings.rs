@@ -102,6 +102,46 @@ fn index_span(parsed: &ParsedChapter, s: SourceRange, protected: &mut Vec<(Block
     Anchor { index, original }
 }
 
+#[derive(Clone, Copy)]
+enum LineNotice {
+    Spacing(f64),
+    Number,
+    JoiningWord,
+    Division(crate::WordDivision),
+}
+
+type Placement<'a> = (crate::LineId, &'a super::Fragment, &'a super::PlacedLine, LineNotice);
+
+impl super::Page {
+    fn placement_findings(&self) -> impl Iterator<Item = Placement<'_>> {
+        self.reading_fragments().flat_map(move |(fragment, f)| {
+            let location = crate::Location { page: self.index, fragment };
+            f.lines.iter().enumerate().flat_map(move |(line, placed)| {
+                let l = &placed.line;
+                let spacing = l.ragged_space_ratio.map(LineNotice::Spacing);
+                let word = if l.number_overflow {
+                    Some(LineNotice::Number)
+                } else if l.word_overflow {
+                    Some(LineNotice::JoiningWord)
+                } else {
+                    l.word_divided.map(LineNotice::Division)
+                };
+                [spacing, word]
+                    .into_iter()
+                    .flatten()
+                    .map(move |kind| (crate::LineId { location, line }, f, placed, kind))
+            })
+        })
+    }
+
+    /// One line address per placement finding, in the same order as
+    /// [super::VisualDocument::diagnostic_line]. A line may have both a
+    /// spacing and a word finding. This also covers resource fields.
+    pub fn finding_lines(&self) -> impl Iterator<Item = (crate::LineId, &super::Fragment, &super::PlacedLine)> {
+        self.placement_findings().map(|(id, f, line, _)| (id, f, line))
+    }
+}
+
 impl super::VisualDocument {
     fn resolve_finding(&self, i: usize, mut d: Diagnostic) -> Diagnostic {
         if let Some(s) = &mut d.source
@@ -120,20 +160,36 @@ impl super::VisualDocument {
         d
     }
 
-    fn line_finding(&self, (id, fragment, line): (crate::LineId, &super::Fragment, &super::PlacedLine)) -> Diagnostic {
-        let mut d = if let Some(ratio) = line.line.ragged_space_ratio {
-            Diagnostic::warning(
+    fn line_finding(&self, (id, fragment, line, kind): Placement<'_>) -> Diagnostic {
+        use crate::WordDivision;
+        let mut d = match kind {
+            LineNotice::Spacing(ratio) => Diagnostic::warning(
                 "raggedLine",
                 format!("Justification would require {ratio} times the normal word space in '{}'", line.text()),
-            )
-        } else {
-            debug_assert!(line.line.number_overflow);
-            let mut message = format!("The number '{}' is wider than its line", line.text());
-            if let Some(target) = self.resource_target(id) {
-                use std::fmt::Write;
-                let _ = write!(message, " in {} of '{}'", target.field, target.id);
+            ),
+            LineNotice::Number => {
+                let mut message = format!("The number '{}' is wider than its line", line.text());
+                if let Some(target) = self.resource_target(id) {
+                    use std::fmt::Write;
+                    let _ = write!(message, " in {} of '{}'", target.field, target.id);
+                }
+                Diagnostic::warning("numberOverflow", message)
             }
-            Diagnostic::warning("numberOverflow", message)
+            LineNotice::JoiningWord => Diagnostic::warning(
+                "unbreakableWordOverflow",
+                format!("The joining word '{}' is wider than its line", line.text()),
+            ),
+            LineNotice::Division(WordDivision::Character) => Diagnostic::warning(
+                "wordDividedByCharacter",
+                format!("A word was divided between characters to fit '{}'", line.text()),
+            ),
+            LineNotice::Division(WordDivision::Syllable) => Diagnostic {
+                code: "wordDividedBySyllable",
+                severity: crate::Severity::Info,
+                message: format!("A word was divided at a syllable to fit '{}'", line.text()),
+                page: None,
+                source: None,
+            },
         };
         d.page = Some(id.location.page);
         d.source = self.line_source(fragment, line);
@@ -159,20 +215,20 @@ impl super::VisualDocument {
         Some(self.line_finding(self.placed_finding(index)?))
     }
 
-    fn placed_finding(&self, index: usize) -> Option<(crate::LineId, &super::Fragment, &super::PlacedLine)> {
+    fn placed_finding(&self, index: usize) -> Option<Placement<'_>> {
         let offset = index.checked_sub(self.diagnostics.index.original.len())?;
         let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
-        page.finding_lines().nth(offset - start)
+        page.placement_findings().nth(offset - start)
     }
 
-    /// Line that produced this placement warning, if any. The address
+    /// Line that produced this placement finding, if any. The address
     /// belongs to this snapshot. [Self::resource_target] resolves a table
     /// cell, caption or note without interpreting the message text.
     pub fn diagnostic_line(&self, index: usize) -> Option<crate::LineId> {
         Some(self.placed_finding(index)?.0)
     }
 
-    /// Parser and composition findings followed by line warnings in page
+    /// Parser and composition findings followed by line findings in page
     /// and reading order. The first lookup resolves and caches all current
     /// positions. For a virtualized list see [Self::diagnostic].
     pub fn diagnostics(&self) -> &[Diagnostic] {
@@ -183,7 +239,7 @@ impl super::VisualDocument {
             out.extend(f.index.original.iter().cloned().enumerate().map(|(i, d)| self.resolve_finding(i, d)));
             if self.pages.extent() != 0 {
                 for page in self.pages() {
-                    out.extend(page.finding_lines().map(|line| self.line_finding(line)));
+                    out.extend(page.placement_findings().map(|line| self.line_finding(line)));
                 }
             }
             out

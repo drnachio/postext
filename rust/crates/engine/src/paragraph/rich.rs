@@ -269,7 +269,9 @@ pub(super) fn set(
                 ratio: line.space_ratio,
                 tracking: if loose { 0. } else { line.letter_spacing },
                 hyphenated: line.hyphenated,
-                hard: line.hard_hyphen,
+                // An address joint carries a penalty but does not
+                // repeat a source hyphen on the next line.
+                hard: line.hard_hyphen && !input.inside_address(at),
                 last: line.is_last_line,
             },
         )?;

@@ -2,7 +2,7 @@
 //! repertoire and emergency breaks. Never divide the letters of a joining
 //! word or split a grapheme just to make a run fit.
 use super::ink::{Context, Ink, LineSpec, Piece};
-use super::{Line, Widths};
+use super::{Line, Widths, WordDivision};
 use crate::{Alignment, Error, Languages, Result, Typesetter};
 use postext_measure::rich::tokenize::{is_breaking_space_u16, joining_script_in};
 use std::sync::Arc;
@@ -121,6 +121,12 @@ pub(super) fn units(
     Ok(result)
 }
 
+pub(super) struct Split {
+    pub head: Piece,
+    pub rest: Piece,
+    pub division: Option<WordDivision>,
+}
+
 /// Split a single overwide word at an extended grapheme boundary.
 pub(super) fn emergency(
     worker: &mut Typesetter,
@@ -130,7 +136,7 @@ pub(super) fn emergency(
     token: &Unit,
     width: f64,
     plain: bool,
-) -> Result<Option<(Piece, Piece)>> {
+) -> Result<Option<Split>> {
     let piece = &token.piece;
     let raw = &ctx.input.units[piece.units.clone()];
     if ctx.input.example(piece.units.start).is_some() {
@@ -158,7 +164,7 @@ pub(super) fn emergency(
             rest.units.start = head.units.end + 1;
             super::script::fragment(ctx, piece, &mut rest, initial);
             rest.width = ink.measure(worker, ctx, &rest)?;
-            return Ok(Some((head, rest)));
+            return Ok(Some(Split { head, rest, division: None }));
         }
     }
     if token.number || joining_script_in(raw) || raw.contains(&0x2060) {
@@ -196,17 +202,14 @@ pub(super) fn emergency(
             rest.units.start = head.units.end;
             super::script::fragment(ctx, piece, &mut rest, initial);
             rest.width = ink.measure(worker, ctx, &rest)?;
-            return Ok(Some((head, rest)));
+            return Ok(Some(Split { head, rest, division: None }));
         }
     }
     // A formatted word asks for a real syllable even on a ragged line.
     // The plain emergency walker splits at graphemes without inserting
     // ink. A dictionary exception supplied by the author still applies.
     let mut candidates = Vec::new();
-    if (ctx.input.inside_address(piece.units.start) || !ctx.style.hyphenate)
-        && (!plain || ctx.style.rules.has_overrides())
-        && text.chars().any(char::is_alphabetic)
-    {
+    if (!plain || ctx.style.rules.has_overrides()) && text.chars().any(char::is_alphabetic) {
         let divided = lang.hyphenate(&text, &ctx.style.dictionary, &ctx.style.rules)?;
         let mut at = piece.units.start;
         for c in divided.chars() {
@@ -271,7 +274,9 @@ pub(super) fn emergency(
             break;
         }
     }
+    let mut division = None;
     let first = if let Some(head) = first {
+        division = head.hyphen.then_some(WordDivision::Syllable);
         head
     } else if !plain
         && (token.composite
@@ -280,9 +285,9 @@ pub(super) fn emergency(
             || matches!(raw.last(), Some(0x2013 | 0x2014))
             || (!ctx.style.dashes && raw.iter().any(|u| matches!(u, 0x2013 | 0x2014)))
             || ctx.input.inside_address(piece.units.start)
-            || text
-                .graphemes(true)
-                .all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "–" | "—" | "\u{3000}")))
+            || text.graphemes(true).all(|g| {
+                g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "\u{2011}" | "–" | "—" | "\u{3000}")
+            }))
     {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
@@ -312,6 +317,7 @@ pub(super) fn emergency(
         }
         let Some(head) = first else { return Ok(None) };
         end = head.units.end;
+        division = head.hyphen.then_some(WordDivision::Character);
         head
     } else {
         let mut head = piece.clone();
@@ -323,7 +329,7 @@ pub(super) fn emergency(
     rest.units.start = end;
     super::script::fragment(ctx, piece, &mut rest, initial);
     rest.width = ink.measure(worker, ctx, &rest)?;
-    Ok(Some((first, rest)))
+    Ok(Some(Split { head: first, rest, division }))
 }
 
 // The fast rich solver declines some overflows before a closed
@@ -520,6 +526,9 @@ pub(super) fn set(
                 }
             }
         }
+        let mut division = None;
+        let mut divided = false;
+        let used_fallback = last.is_none() && fallback.is_some();
         let last = last.or(fallback);
         pieces.clear();
         let mut dictionary = false;
@@ -528,15 +537,20 @@ pub(super) fn set(
             !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
         if (z == start || mark_overflows)
             && split_words
-            && let Some((head, rest)) = emergency(worker, segmentation.lang, ink, ctx, &tokens[start], width, plain)?
+            && let Some(cut) = emergency(worker, segmentation.lang, ink, ctx, &tokens[start], width, plain)?
         {
             forced |= !number;
-            hyphen = head.hyphen;
-            pieces.push(head);
-            tokens[start].piece = rest;
+            hyphen = cut.head.hyphen;
+            divided = !plain;
+            division = cut.division;
+            pieces.push(cut.head);
+            tokens[start].piece = cut.rest;
         } else {
             if z < tokens.len() {
                 if let Some((end, h, chosen)) = last {
+                    if used_fallback {
+                        division = Some(WordDivision::Syllable);
+                    }
                     dictionary = chosen;
                     z = end;
                     hyphen = h
@@ -624,11 +638,14 @@ pub(super) fn set(
             natural,
             ratio,
             tracking: 0.0,
-            hyphenated: hyphen || joint.is_some(),
+            hyphenated: hyphen || divided || joint.is_some(),
             hard: joint == Some(true),
             last: is_last,
         };
         let mut output = ink.line(worker, ctx, spec)?;
+        if let Some(kind) = division {
+            Arc::make_mut(&mut output).word_divided = Some(kind);
+        }
         if hanging_advance > 0. {
             Arc::make_mut(&mut output).hanging_advance = hanging_advance;
         }

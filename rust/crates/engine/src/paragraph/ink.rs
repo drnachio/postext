@@ -662,6 +662,12 @@ impl Ink {
         let alignment = align.offset(rtl, slack);
         // Visual order can differ from the byte order of the string.
         cuts.sort_unstable_by_key(|cut| cut.byte);
+        let over = pen > spec.width + 1e-8;
+        let number_overflow = over && super::number::protected(&word);
+        let word_overflow = number_overflow
+            || (over
+                && !spec.pieces.iter().any(|p| p.space)
+                && joining_script_in(&ctx.input.units[first.units.start..end]));
         Ok(Arc::new(Line {
             cuts: (!cuts.is_empty()).then(|| cuts.into()),
             fields: None,
@@ -673,7 +679,9 @@ impl Ink {
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,
-            number_overflow: pen > spec.width + 1e-8 && super::number::protected(&word),
+            number_overflow,
+            word_overflow,
+            word_divided: None,
             text: word.into(),
             plain,
             source,

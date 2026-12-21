@@ -823,22 +823,6 @@ impl Page {
         self.lines().filter_map(|(f, l)| Some((f, l, l.line.ragged_space_ratio?)))
     }
 
-    /// Text lines that produced a placement finding, in the same order as
-    /// [super::VisualDocument::diagnostic_line]. The address can be used
-    /// for a resource field as well as a passage in a chapter.
-    pub fn finding_lines(&self) -> impl Iterator<Item = (crate::LineId, &Fragment, &PlacedLine)> {
-        self.reading_fragments().flat_map(move |(fragment, f)| {
-            let location = Location { page: self.index, fragment };
-            f.lines.iter().enumerate().filter_map(move |(line, l)| {
-                (l.line.number_overflow || l.line.ragged_space_ratio.is_some()).then_some((
-                    crate::LineId { location, line },
-                    f,
-                    l,
-                ))
-            })
-        })
-    }
-
     /// Query only fragments intersecting a rectangular viewport.
     pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {
         self.fragments.iter().filter(move |f| f.paint_bounds().intersects(region))

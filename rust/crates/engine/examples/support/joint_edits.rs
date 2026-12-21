@@ -29,6 +29,10 @@ pub(super) fn check(engine: &Engine, row: &Value, reference: &Snapshot) -> Resul
         length = word.len();
         assert!(fresh.pages().eq(view.pages()), "pages {key} {word}");
         assert_eq!(fresh.diagnostics(), view.diagnostics(), "diagnostics {key} {word}");
+        for (i, d) in fresh.diagnostics().iter().enumerate() {
+            assert_eq!(view.diagnostic(i).as_ref(), Some(d), "finding {key} {word}");
+            assert_eq!(view.diagnostic_line(i), fresh.diagnostic_line(i), "line ID {key} {word}");
+        }
         assert_eq!(forced_lines(&fresh, true, true), forced_lines(&view, true, true), "lines {key} {word}");
     }
     assert!(reference.pages().eq(first.pages()) && reference.pages().eq(view.pages()), "restore {key}");

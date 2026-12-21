@@ -3086,3 +3086,30 @@ text once. A box's `frame` holds its dimensions, colors and corner
 radius. Its `label` is empty because the real letters are already
 in the parent line. Fenced listings alone leave backticks in the
 surrounding text face.
+
+### Reading word division findings
+
+For a line of paragraph text, `line.hyphenated` also covers a free
+break inside a word. Check `line.hard_hyphen` for a compound split
+on an existing hyphen. Check `line.word_divided` to tell whether
+an overwide word required a syllable or character cut. The
+`WordDivision` enum distinguishes the two. A URL joint, slash
+or nonbreaking space between number groups can offer a cut
+without requiring a division alert.
+
+`line.word_overflow` records a whole number or joining word
+that would lose its meaning or shape if split. A number also
+has `line.number_overflow`. The broader `line.overfull` property
+covers any line that exceeds the measure.
+
+Read `book.diagnostic_count()` and `book.diagnostic(index)`
+for a visible range, or `book.diagnostics()` for the entire
+edition. `book.diagnostic_line(index)` and `book.line(id)` locate
+the text, and `book.line_range(id)` gives its original UTF-8 and
+UTF-16 positions. Reacquire these IDs after each edit. A
+`wordDividedBySyllable` note has severity `Info`. The
+`wordDividedByCharacter`, `unbreakableWordOverflow` and
+`numberOverflow` codes are warnings. Inspect them alongside
+`book.preflight()?`, which applies the independent print policy.
+The [revision tests](tests/paragraph/divisions.rs) also show how
+to find a warning after adding a physical page.

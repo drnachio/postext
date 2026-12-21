@@ -20,6 +20,7 @@ CASES = (
     ("dictionary", ["--joints", "--slashes", "--dictionary"], ["--segments", "--edit-joints"], []),
     ("ragged-dictionary", ["--joints", "--slashes", "--ragged-dictionary"], ["--segments", "--edit-joints"], []),
     ("zones", ["--joints", "--zones"], ["--segments", "--edit-joints"], []),
+    ("break-info", ["--break-info"], ["--edit-joints"], []),
     ("thresholds", ["--joints", "--thresholds"], ["--segments", "--edit-joints"], []),
     ("hanging", ["--hanging"], [], ["--corrected-hanging"]),
     ("trimmed", ["--trimmed"], [], []),

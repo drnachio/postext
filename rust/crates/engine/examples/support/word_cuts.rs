@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 pub(super) fn project(doc: &Snapshot) -> Value {
     let (mut words, mut ranges, mut flags, mut overflow) = (vec![], vec![], vec![], vec![]);
-    let divisions: Vec<Value> = vec![];
+    let mut divisions = vec![];
     for page in doc.pages() {
         for f in page.fragments.iter() {
             for l in f.lines.iter() {
@@ -16,8 +16,15 @@ pub(super) fn project(doc: &Snapshot) -> Value {
                 if line.hyphenated || line.hard_hyphen {
                     flags.push(json!([i, line.hyphenated, line.hard_hyphen]));
                 }
-                if line.number_overflow {
-                    overflow.push(json!([i, true, true]));
+                if let Some(reason) = line.word_divided {
+                    let kind = match reason {
+                        postext_engine::WordDivision::Character => "character",
+                        postext_engine::WordDivision::Syllable => "syllable",
+                    };
+                    divisions.push(json!([i, kind]));
+                }
+                if line.word_overflow || line.number_overflow {
+                    overflow.push(json!([i, line.word_overflow, line.number_overflow]));
                 }
             }
         }

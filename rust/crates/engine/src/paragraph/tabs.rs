@@ -187,6 +187,7 @@ pub(super) fn set(
         let mut last = None;
         let mut hyphen = false;
         let mut head = None;
+        let mut division = None;
         'fill: while z < tokens.len() {
             if is_tab(ctx, &tokens[z]) {
                 let active = stops.get_or_insert_with(|| Stops::new(ctx, width, indent));
@@ -248,12 +249,12 @@ pub(super) fn set(
                 if z == start {
                     forced = true;
                     if split_words
-                        && let Some((first, rest)) =
-                            general::emergency(worker, segmentation.lang, ink, ctx, item, width, false)?
+                        && let Some(cut) = general::emergency(worker, segmentation.lang, ink, ctx, item, width, false)?
                     {
-                        hyphen = first.hyphen;
-                        head = Some(first);
-                        tokens[z].piece = rest;
+                        hyphen = true;
+                        division = cut.division;
+                        head = Some(cut.head);
+                        tokens[z].piece = cut.rest;
                     } else {
                         z += 1;
                     }
@@ -342,6 +343,9 @@ pub(super) fn set(
             last,
         };
         let mut row = ink.line(worker, ctx, spec)?;
+        if let Some(kind) = division {
+            Arc::make_mut(&mut row).word_divided = Some(kind);
+        }
         if aligned {
             let line = Arc::make_mut(&mut row);
             line.fields = Some(Arc::new(super::leader::Fields {

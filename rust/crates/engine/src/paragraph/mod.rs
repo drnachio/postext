@@ -43,7 +43,9 @@ use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typese
 use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
-pub use model::{Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark};
+pub use model::{
+    Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark, WordDivision,
+};
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
 

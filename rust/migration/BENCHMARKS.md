@@ -11179,3 +11179,25 @@ runs outside the measured operation.
 | PDF/UA | .06450 | .06579 | .25171/.26100/.28492 | .01204/.01371/.01804 | 226 and 18,913 |
 | Fifteen digits | .05558 | .05563 | .24354/.25767/.27096 | .00758/.00783/.00933 | 99 and 11,810 |
 | Plex Arabic | .07588 | .07792 | .26625/.27529/.29704 | .01271/.01350/.01617 | 202 and 17,734 |
+
+### Indexed word findings (#2563)
+
+Use the [original procedure](#emergency-word-division-baseline-2563).
+The [second run](results/composed/word-cuts-after.json) checks
+the actual word division and the text resolved by diagnostic
+line ID. Timings use 101 samples after five warmups.
+
+| Case | WASM | Node addon | Native composition | Native edit | Edit requests and bytes |
+|---|---|---|---|---|---|
+| internationalization | .08175 | .08092 | .22979/.24817/.27642 | .02488/.02754/.03696 | 458 and 30,240 |
+| CLIMATE | .05800 | .05875 | .18892/.19538/.20200 | .01225/.01250/.01283 | 240 and 19,379 |
+| PDF/UA | .06442 | .06342 | .25008/.25863/.27179 | .01225/.01708/.02029 | 227 and 18,961 |
+| Fifteen digits | .05454 | .05750 | .24313/.25163/.26592 | .00758/.00783/.00867 | 99 and 11,810 |
+| Plex Arabic | .08471 | .08604 | .26821/.27792/.30888 | .01325/.01500/.01992 | 203 and 17,782 |
+
+The four newly affected samples each request one more allocation
+of 48 bytes during composition and edit. The number already had
+a placement finding. Its allocation count and volume do not
+change. The original paragraph warning still contributes to
+these measurements. Checking whether that cost can be removed
+safely is part of #2564.

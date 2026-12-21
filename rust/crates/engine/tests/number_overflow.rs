@@ -2,6 +2,8 @@ use postext_engine::{
     CONFIG_VERSION, Chapter, Document, Edit, Engine, FontDescriptor, OpenOptions, ResourceField, Snapshot,
 };
 use serde_json::{Value, json};
+#[path = "paragraph/divisions.rs"]
+mod divisions;
 const SERIAL: &str = "1234567890123456789";
 const SUM: &str = "4,356,000.00";
 

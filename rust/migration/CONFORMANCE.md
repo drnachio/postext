@@ -7660,3 +7660,36 @@ hyphen flags in 2,700, divisions in 2,481, overflow in 2,780 and
 findings in 2,476 cases. The 14 differing texts contain either
 an explicit soft hyphen before an overwide suffix or U+2011.
 Add `--require` to fail on any discrepancy.
+
+### Native line findings and immutable revisions (#2563)
+
+[The same 2,790 inputs](#emergency-word-divisions-and-warnings-2563)
+now agree on all six observed fields, including all 521 word
+findings. The [updated report](results/composed/word-cuts-after.json)
+preserves every additional native finding separately. In particular,
+498 paragraphs also reported the original generic `emergency-break`.
+[Track its removal and local edit costs separately](https://github.com/drnachio/postext/issues/2564).
+
+A soft hyphen before an overwide remainder no longer prevents
+a fresh dictionary lookup in that remainder. U+2011 retains
+its no-break meaning in ordinary flow and permits an emergency
+character division when the whole word cannot fit. A URL joint
+in an optimal line retains its break penalty without acquiring
+the hard compound flag.
+
+[CI](composed/verify-inline.py) exercises `--edit-joints` on
+this suite too. All 9,365 comparisons across 18 suites passed.
+The 5,300 cases that also change words each passed three revisions
+against independent composition. The additional
+[page insertion check](../crates/engine/tests/paragraph/divisions.rs)
+covers a new page before the warning, a different UTF-8 byte
+count, a shifted final range and clearing a previously visible
+finding. The index and materialized diagnostics agree.
+
+All 2,885 earlier layout projections retain the same pages and
+lines. Two obstruction cases and the long-word capitals case
+gain one finding each. In the retained mixed-script checks,
+58 of 256 rule cases and 35 of 256 ordinary cases gain word
+findings. No other field changes in those captures. These
+tests exercise flowing text and placed frames. A repeated design
+label without a fragment address needs independent treatment.

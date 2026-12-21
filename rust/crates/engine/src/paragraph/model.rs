@@ -205,11 +205,23 @@ impl Line {
             last: true,
             overfull: false,
             number_overflow: false,
+            word_overflow: false,
+            word_divided: None,
             plain_fallback: false,
             formatted_fallback: false,
             resumed_wrap: false,
         }
     }
+}
+
+/// How a word too wide for an empty measure was divided. Free
+/// joints and normal discretionary breaks have no division kind.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WordDivision {
+    /// A dictionary syllable fit the measure.
+    Syllable,
+    /// The breaker had to use a grapheme boundary.
+    Character,
 }
 
 /// Visible content of a line. Each retained line can be placed again in
@@ -272,14 +284,19 @@ pub struct Line {
     pub letter_spacing: f64,
     /// Additional tracking used for justification.
     pub tracking: f64,
-    /// Whether a discretionary or hard hyphen was selected.
+    /// An internal word break, including a free joint without an added glyph.
     pub hyphenated: bool,
-    /// A break at existing punctuation, without inserting a hyphen.
+    /// A break at an existing hard hyphen.
     pub hard_hyphen: bool,
     /// This is the end of the paragraph or of a forced line.
     pub last: bool,
     /// The line remains wider than the measure.
     pub overfull: bool,
+    /// An emergency cut within an overwide word. A printed hyphen
+    /// on its own does not indicate that a word had to be divided.
+    pub word_divided: Option<WordDivision>,
+    /// An indivisible joining word or number extends past the measure.
+    pub word_overflow: bool,
     /// A complete number was kept intact even though it exceeds this measure.
     pub number_overflow: bool,
     /// A plain greedy fallback consumed separators in the exchange text.
