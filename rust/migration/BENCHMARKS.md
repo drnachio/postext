@@ -9274,3 +9274,46 @@ implementation reported zero damaged pages and reused one for each
 case, including the visible ones it did not draw. That smaller cost
 is not a usable edit baseline. The long-book and mixed reference
 tests remain necessary.
+
+## Part publication after placing the index and hierarchy (#2494 and #2533)
+
+[First run](results/part-publication-load.json) and
+[repeat](results/part-publication.json) on the same book, faces,
+retained-document procedure and hardware as the
+[original control](baseline/part-publication.json). Append
+`--require-pixels` to the part publication checker. It also
+requires the structural and physical comparisons to pass. The
+first native run had a system load near 7.6. For the repeat it
+was close to 3.5. Both use the implementation with placed rows.
+The final release build, including explicit leader and forced
+break support, produced the same six files byte for byte. The
+times below are for the repeat, p50 / p95 / p99 in ms.
+
+| File | 1.x with WASM | 1.x with addon | Direct native |
+| --- | --- | --- | --- |
+| ua1-book.html | 0.2101 / 0.5801 / 1.1004 | 0.1397 / 0.3951 / 0.7645 | 0.2117 / 0.3880 / 0.4223 |
+| ua1-flow.epub | 2.1261 / 3.0307 / 3.1939 | 1.7875 / 2.3504 / 2.4602 | 0.0753 / 0.1405 / 0.1968 |
+| ua1-fixed.epub | 0.9496 / 1.2375 / 1.4403 | 0.7929 / 0.9948 / 1.0328 | 1.8710 / 5.2130 / 5.7343 |
+| ua1-book.pdf | 9.4536 / 13.4106 / 15.8688 | 10.5780 / 15.3491 / 19.1438 | 0.2398 / 0.3291 / 0.3974 |
+| ua2-book.pdf | 9.3367 / 11.7832 / 12.5243 | 9.6605 / 21.0725 / 32.4470 | 0.2334 / 0.3089 / 0.3586 |
+
+The fixed EPUB has a higher median on the native path in both
+runs. Its p99 changes from 13.9425 to 5.7343 ms. This result
+warrants looking at the cost of the page artwork and compression.
+Reflowable delivery and PDF have lower medians here. The HTML
+median is close to the WASM-backed writer and higher than the
+addon-backed writer. The writers differ in structure, resources
+and size. Read the byte and allocation counts alongside the times.
+
+Both native PDFs match all six physical pages at 72, 144 and
+288 dpi, with zero differing RGB samples over 36 comparisons.
+All eight rectangles and physical destinations match. Each
+native link owns marked content and its own annotation. Four
+UA2 rows and annotations point to the correct H1 structure elements.
+Both outlines follow the level sequence 1, 2, 1, 2. In each EPUB
+four navigation entries and four visible links resolve to the right
+content. The two fixed part rows expose the folios in the link
+text and the fixed HTML has the same targets. Four veraPDF
+profiles passed (UA1, A-2u, UA2 and A-4). Both EPUBCheck runs
+reported zero warnings or errors. A check with an assistive reader
+and books with clipped or rotated artwork remain separate work.
