@@ -185,12 +185,7 @@ impl Search {
 
         for i in 0..n {
             let kind = items.kind[i];
-            let legal = match kind {
-                ItemKind::Glue => i > 0 && items.kind[i - 1] == ItemKind::Box,
-                ItemKind::Penalty => items.penalty[i] < KP_INFINITY,
-                ItemKind::Box => false,
-            };
-            if !legal {
+            if !items.legal_break(i) {
                 continue;
             }
             let is_penalty = kind == ItemKind::Penalty;
@@ -248,7 +243,12 @@ impl Search {
                     keep += rest;
                     break;
                 }
-                if (a.line as usize) < fixed.len() && i != fixed[a.line as usize] as usize {
+                // An older fixed prefix may point at the filler. Its
+                // line still ends at the closing penalty.
+                if let Some(&target) = fixed.get(a.line as usize)
+                    && i != target as usize
+                    && !(i == terminal && i > 0 && target as usize == i - 1 && items.closing_stretch(i - 1))
+                {
                     continue;
                 }
                 if let Some(zone) = o.hyphenation_zone

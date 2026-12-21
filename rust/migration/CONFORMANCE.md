@@ -6419,7 +6419,7 @@ explicit input conditions all 80 logical and 196 placement
 controls pass `--require`. Use the original commands without
 these options to inspect the raw differences.
 
-### Eight inline text comparisons in CI (#2451)
+### Inline text comparisons in CI (#2451)
 
 The Linux session job also runs the following from the repository
 root. Use the same Node installation and compiled native addon as
@@ -6455,8 +6455,9 @@ native difference fails the job.
 | Word joints | 369 | Registered fallback, measured intervals and reviewed source and spacing changes |
 | Hanging spaces | 176 | Registered fallback and reviewed optical edges |
 | Paragraph ends | 480 | Printed, closing and authored positions, hit and selection |
+| Final stretch | 420 | Ragged, justified, authored breaks, short pages and last-line costs |
 
-The 2,037 comparisons include some of the same inputs measured
+The 2,457 comparisons include some of the same inputs measured
 through different projections. Keep the broader registered-font
 and cold-start comparisons, the detached-space sweep and the PDF
 raster proofs separate. A match here cannot establish the absence
@@ -6482,8 +6483,8 @@ click behavior.
 ### The last representable step at a block edge (#2543)
 
 Run `--hanging --edges` on the three executables. Give
-`inline-code.py` the same options and `--corrected-edges` for
-the current hosts. The original, uncorrected mode is still
+`inline-code.py` the same options plus `--corrected-edges` and
+`--corrected-terminal` for the current hosts. The original mode remains
 available. Neither changes the
 [detached-space baseline](baseline/composed/detached-space.json).
 
@@ -6574,3 +6575,33 @@ CI uses six short records whose expected breaks differ with and
 without each rule. Removing the glue cost, dropping an edge table
 or stripping the normalized hyphen inputs from those controls made
 both strict runners fail.
+
+### The paragraph's last line (#2546)
+
+The final stretch and forced penalty offer a single break. Both
+Rust searches and the TypeScript fallback use the penalty and
+retain the stretch for scoring the line. Old saved breaks on
+that filler end at the penalty. The tests exercise both looseness
+modes, graded costs, up to 1,024 varying words and variable measures.
+An internal or authored space, a nonzero closing advance and two
+consecutive hard breaks remain distinct.
+
+Use `--terminal` on both 1.x hosts, `--trimmed` on the standalone
+`inline_code` probe, and `--terminal --corrected-terminal --require`
+on `inline-code.py`. All 420 inputs now match on 859 lines and
+source intervals, 1,260 strokes and hits, and 840 selections.
+[The original capture](baseline/composed/final-stretch.json)
+still includes the extra 108 lines. All 42 authored-break cases
+are unchanged. Twelve following paragraphs move back to the foot
+of the first page. With space for only two lines the following
+paragraph stays on the second page.
+
+[The verifier](composed/final-stretch.py) checks the source
+endpoint and page of the next word. It can then reconstruct the
+previous empty lines in memory and verify the original digest
+for each host. It checks the right edge of four terminal U+3000
+examples before restoring the old second-line caret. Reintroducing
+one wrong page or moving one stroke back to the empty line fails.
+The separate 1,008-case sweep loses exactly eight empty lines.
+The result at this step is 961 complete matches. Four forced
+words and 43 soft-hyphen cases remain different.

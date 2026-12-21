@@ -28,6 +28,8 @@ mod short_cut_tests;
 mod space_tests;
 #[cfg(test)]
 mod stacks_tests;
+#[cfg(test)]
+mod terminal_tests;
 
 pub use adjust::{LineAdjustment, adjust_line};
 pub use constants::*;
@@ -51,7 +53,10 @@ impl Breaker {
 
     /// The breaks of `items` under `options`: the index of the item each
     /// line ends at, in order (the last one is the paragraph's closing
-    /// penalty). Empty when the paragraph has no legal break at all.
+    /// penalty). The unprinted stretch just before a forced ending
+    /// participates in the final line, but has no break of its own.
+    /// A fixed choice of that stretch from an older plan resolves to
+    /// the closing penalty. Empty when there is no legal break at all.
     pub fn breakpoints(&mut self, items: &Items, options: &Options) -> &[u32] {
         looseness::breakpoints(&mut self.search, items, options, &mut self.breaks);
         &self.breaks

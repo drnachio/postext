@@ -102,6 +102,10 @@ def records(path, args, verify=False):
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
+        if args.corrected_terminal:
+            prior = runpy.run_path(str(Path(__file__).with_name("final-stretch.py")))["prior_terminal"]
+            body = prior(lines, args.edges)
+            lines = body.splitlines(keepends=True)
         if args.math_ready:
             lines = prior_math(lines, args.placement)
             body = b''.join(lines)
@@ -153,6 +157,7 @@ def main():
     parser.add_argument("--fixed-cells", action="store_true", help="require the two fixed U+2003 cells in #2543")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
+    parser.add_argument("--corrected-terminal", action="store_true", help="require the reviewed #2546 changes")
     parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
@@ -169,6 +174,8 @@ def main():
         parser.error("--math-ready only applies to the two inline code modes")
     if args.corrected_labels and not args.directions:
         parser.error("--corrected-labels requires --directions")
+    if args.corrected_terminal and not (args.terminal or args.corrected_edges):
+        parser.error("--corrected-terminal requires --terminal or --corrected-edges")
     if args.corrected_edges and not args.edges:
         parser.error("--corrected-edges requires --edges")
     if args.edges and (not args.hanging or args.corrected_hanging):
@@ -217,11 +224,13 @@ def main():
         if args.corrected_labels:
             expected["padding"] = 696
     if args.terminal:
-        expected = Counter(words=967, ranges=967, stops=1260, hits=1260, highlights=840)
+        n = 859 if args.corrected_terminal else 967
+        expected = Counter(words=n, ranges=n, stops=1260, hits=1260, highlights=840)
     if args.trimmed:
         expected = Counter(words=720, ranges=720, stops=1440, hits=1440, highlights=960)
     if args.edges:
-        expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5488 if args.corrected_edges else 5424, spacing=2890,
+        n = 2882 if args.corrected_terminal else 2890
+        expected = Counter(words=n, ranges=n, boxes=n, paint=5488 if args.corrected_edges else 5424, spacing=n,
                            stops=4200, hits=4200, highlights=2100)
     check(counts == expected, counts)
     costs = timings(control, addon, native)

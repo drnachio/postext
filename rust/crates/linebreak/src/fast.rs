@@ -87,12 +87,7 @@ pub(crate) fn run_fast(
 
     for i in 0..n {
         let kind = items.kind[i];
-        let legal = match kind {
-            ItemKind::Glue => i > 0 && items.kind[i - 1] == ItemKind::Box,
-            ItemKind::Penalty => items.penalty[i] < KP_INFINITY,
-            ItemKind::Box => false,
-        };
-        if !legal {
+        if !items.legal_break(i) {
             continue;
         }
         let is_penalty = kind == ItemKind::Penalty;

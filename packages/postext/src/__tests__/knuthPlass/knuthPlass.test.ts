@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   computeBreakpoints,
+  computeBreakpointsTs,
   richTokensToItems,
   type KPItem,
   type KPBox,
@@ -364,4 +365,29 @@ describe('K-P vs greedy quality', () => {
       expect(b).toBeLessThan(items.length);
     }
   });
+});
+
+describe('the final stretch belongs to the last printed line (#2546)', () => {
+  const items = [box(21.564), glue(2.4, 0, 0, 1), box(14.64, 2), ...finalItems()];
+  const options: KPOptions = {
+    ...defaultOptions, lineWidth: () => 23, lineWidthUniformFrom: 0, normalSpaceWidth: 2.4,
+    maxStretchRatio: 1, minShrinkRatio: 1, raggedStretch: 36, runtPenalty: 1000, runtMinWidth: 48,
+  };
+
+  for (const solve of [computeBreakpointsTs, computeBreakpoints]) {
+    it('never inserts a phantom line to avoid a short final line in ' + solve.name, () => {
+      for (const fixedBreaks of [[], [1], [1, 4], [1, 3], [1, 3, 4]]) {
+        for (const looseness of [0, -1, 1]) {
+          for (const runtGraded of [false, true]) {
+            expect(solve(items, { ...options, fixedBreaks, looseness, runtGraded })).toEqual([1, 4]);
+          }
+        }
+      }
+    });
+    it('keeps explicit blank lines in ' + solve.name, () => {
+      const hard = penalty(0, -10000);
+      expect(solve([box(10), hard, hard, box(12), ...finalItems()], { ...options, runtPenalty: 0 }))
+        .toEqual([1, 2, 5]);
+    });
+  }
 });

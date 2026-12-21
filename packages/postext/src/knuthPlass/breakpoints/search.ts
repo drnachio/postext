@@ -121,6 +121,14 @@ export function search(items: KPItem[], options: KPOptions, edges: LineEdges | u
     : undefined;
   const lastAvoidedLine = avoidHyphenAt ? Math.max(...avoidHyphenAt) : 0;
   const fixedBreaks = options.fixedBreaks ?? [];
+  // The final stretch shares the closing penalty's break. Taking both
+  // would create an empty line to avoid a short final line.
+  const penultimate = items[items.length - 2];
+  const last = items[items.length - 1];
+  const filler = penultimate?.type === 'glue' && penultimate.sourceIndex < 0 && penultimate.width === 0
+    && penultimate.stretch > 0 && penultimate.shrink === 0
+    && last?.type === 'penalty' && last.penalty <= -KP_INFINITY && last.width === 0
+    ? items.length - 2 : -1;
   const uniformFrom = (options.looseness ?? 0) !== 0 || options.lineWidthUniformFrom === undefined
     ? undefined
     : Math.max(options.lineWidthUniformFrom, lastAvoidedLine + 1, fixedBreaks.length + 1);
@@ -245,20 +253,9 @@ export function search(items: KPItem[], options: KPOptions, edges: LineEdges | u
   for (let i = 0; i < items.length; i++) {
     const item = items[i]!;
 
-    // Determine if this position is a legal breakpoint: glue preceded by a
-    // box, or a penalty below infinity.
-    let isLegalBreak = false;
     if (item.type === 'glue') {
-      if (i > 0 && items[i - 1]!.type === 'box') {
-        isLegalBreak = true;
-      }
-    } else if (item.type === 'penalty') {
-      if (item.penalty < KP_INFINITY) {
-        isLegalBreak = true;
-      }
-    }
-
-    if (!isLegalBreak) continue;
+      if (i === filler || i === 0 || items[i - 1]!.type !== 'box') continue;
+    } else if (item.type !== 'penalty' || !(item.penalty < KP_INFINITY)) continue;
 
     // A glue break excludes the glue itself from the line; a penalty break
     // adds the penalty's width (e.g. a discretionary hyphen).
@@ -328,8 +325,9 @@ export function search(items: KPItem[], options: KPOptions, edges: LineEdges | u
         continue;
       }
 
-      // A line whose break is fixed ends there and nowhere else.
-      if (a.line < fixedBreaks.length && i !== fixedBreaks[a.line]) {
+      // An older fixed choice of the filler now means the same end.
+      if (a.line < fixedBreaks.length && i !== fixedBreaks[a.line]
+        && !(i === items.length - 1 && filler >= 0 && fixedBreaks[a.line] === filler)) {
         continue;
       }
 

@@ -10133,7 +10133,7 @@ for an unexpected change in composition cost. It does not measure
 the extra source lookup during hit testing or establish a speedup.
 
 Run `--trimmed --measure` on both hosts and the native example
-as in the [inline comparison](CONFORMANCE.md#eight-inline-text-comparisons-in-ci-2451).
+as in the [inline comparison](CONFORMANCE.md#inline-text-comparisons-in-ci-2451).
 Pass `--trimmed --require` to `inline-code.py`. On the separate
 1,008-record detached-space sweep, hit agreement increases to
 995, with 876 complete records. Thirteen 1.x hits still fall
@@ -10216,3 +10216,27 @@ at p50. Each measured sample used 101 observations. Add
 `--measure` to each producer and pass `--terminal` to
 `composed/inline-code.py`. As with the trimmed-end controls,
 the timed build excludes the subsequent geometry probe.
+
+### Ending at the forced penalty (#2546)
+
+Run the [same cases](CONFORMANCE.md#the-paragraphs-last-line-2546)
+with `--measure` and retain the original hashes. The
+[ten samples](results/composed/final-stretch.json) include the
+three two-paragraph settings. Under the same conditions, at 26 pt
+the host medians for `echo red` were 0.23713 ms with WASM and
+0.23200 ms with the addon. Native composition took
+0.18633 / 0.19813 / 0.20521 ms at p50 / p95 / p99. Its retained
+edit took 0.00975 / 0.01063 / 0.01088 ms, with the same median
+171 requests and 15,860 bytes. The two-paragraph case with room
+for three lines took 0.00929 / 0.01004 / 0.01208 ms per edit.
+
+A fresh recording of 25 books retained every page and VDT hash
+and all 2,540 decisions. Replaying the previous capture in the
+TypeScript reference, production WASM and native addon matched all
+2,540, the 16 calls with active stack rules and the six synthetic
+controls. The experimental single pass still differs on the same
+seven requests. Direct Rust took 176.2 ms in the fastest of 20
+rounds, with 8,940 shortcut attempts and 1,600 fallbacks. All
+50,800 production searches agreed. The WASM artifact grows by
+241 compressed bytes to 563,131. These small timing differences
+do not establish a general speed improvement.

@@ -85,6 +85,31 @@ impl Items {
         self.post_chars.push(post_chars);
     }
 
+    /// A break before the final forced penalty would consume its
+    /// elastic filler alone. Leave that glue in the line totals, but
+    /// never offer it as a cheaper way around a short final line.
+    #[inline]
+    pub(crate) fn closing_stretch(&self, i: usize) -> bool {
+        i + 2 == self.len()
+            && self.kind[i] == ItemKind::Glue
+            && self.width[i] == 0.
+            && self.stretch[i] > 0.
+            && self.shrink[i] == 0.
+            && self.flags[i] & flag::WORD_SPACE == 0
+            && self.kind[i + 1] == ItemKind::Penalty
+            && self.penalty[i + 1] <= -crate::KP_INFINITY
+            && self.width[i + 1] == 0.
+    }
+
+    #[inline]
+    pub(crate) fn legal_break(&self, i: usize) -> bool {
+        match self.kind[i] {
+            ItemKind::Box => false,
+            ItemKind::Penalty => self.penalty[i] < crate::KP_INFINITY,
+            ItemKind::Glue => i > 0 && self.kind[i - 1] == ItemKind::Box && !self.closing_stretch(i),
+        }
+    }
+
     #[inline]
     pub(crate) fn is_flagged_penalty(&self, i: usize) -> bool {
         self.kind[i] == ItemKind::Penalty && self.flags[i] & flag::FLAGGED != 0
