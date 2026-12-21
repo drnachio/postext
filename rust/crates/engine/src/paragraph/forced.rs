@@ -1,7 +1,8 @@
 //! A forced break consumes one source unit. It neither ends a paragraph
 //! nor resets the running line index used by measures and insets.
-use super::{Line, Result};
-use std::sync::Arc;
+use super::Result;
+
+pub(super) const BREAKS: [char; 3] = ['\n', '\u{2028}', '\u{2029}'];
 
 #[derive(Clone, Copy)]
 pub(super) struct Segment<'a> {
@@ -12,28 +13,27 @@ pub(super) struct Segment<'a> {
     pub looseness: i32,
 }
 
-#[derive(Default)]
-pub(super) struct Outcome {
-    pub lines: Vec<Arc<Line>>,
+pub(super) struct Outcome<L> {
+    pub lines: Vec<L>,
     pub runt: bool,
     pub emergency: bool,
 }
-impl Outcome {
+impl<L> Outcome<L> {
     fn record(&mut self, (runt, emergency): (bool, bool)) {
         self.runt = runt;
         self.emergency |= emergency;
     }
 }
 
-pub(super) fn set<'a>(
+pub(super) fn set<'a, L>(
     text: &'a str,
     wanted: i32,
-    mut compose: impl FnMut(Segment<'a>, &mut Vec<Arc<Line>>) -> Result<(bool, bool)>,
-) -> Result<Outcome> {
-    let mut result = Outcome::default();
+    mut compose: impl FnMut(Segment<'a>, &mut Vec<L>) -> Result<(bool, bool)>,
+) -> Result<Outcome<L>> {
+    let mut result = Outcome { lines: Vec::new(), runt: false, emergency: false };
     let mut offset = 0;
     let mut trials = vec![];
-    let mut parts = text.split(['\n', '\u{2028}', '\u{2029}']).peekable();
+    let mut parts = text.split(BREAKS).peekable();
     while let Some(raw) = parts.next() {
         let start = result.lines.len();
         let last = parts.peek().is_none();

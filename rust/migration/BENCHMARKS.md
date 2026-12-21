@@ -10367,3 +10367,43 @@ The styled forced paragraph with the variable measure takes
 With shortening disabled, the same page takes .18921 / .19167 /
 .19692 ms, 1,312 requests and 400,446 bytes. Disabling the feature
 changes the document. Use the adjusted result for comparison.
+
+### The same trials with deferred ink (#2549)
+
+Five pairs with alternating order, 505 measurements per executable
+on the same M4. The before executable uses the full compositor from
+15044bf6d. The [13 settings](results/composed/tracking-trials.json)
+include both automatic and natural runs. The following times cover
+the complete automatic decision in ms, at p50 / p95 / p99.
+
+| Paragraph | Full trials | Deferred ink | Requests at p50 | Bytes at p50 |
+| --- | --- | --- | ---: | ---: |
+| Short, no trials | .01567/.01608/.01979 | .01567/.01596/.01825 | 232 → 232 | 26736 → 26736 |
+| Short, rejected | .09217/.09858/.10904 | .04583/.04875/.05308 | 1036 → 387 | 116296 → 27963 |
+| Mixed script, accepted at 10 | .08138/.08871/.11725 | .05254/.05413/.05842 | 847 → 428 | 89731 → 44807 |
+| Variable widths, accepted at 5 | .17104/.17971/.22096 | .14483/.16479/.20313 | 1432 → 978 | 158219 → 108383 |
+| One break, rejected | .30613/.32554/.36358 | .10900/.11475/.12246 | 3604 → 804 | 405709 → 59089 |
+| One break, accepted at 10 | .31013/.32658/.48204 | .19696/.20479/.24292 | 3494 → 1269 | 407062 → 179096 |
+| Two breaks, rejected | .33033/.34975/.38533 | .10942/.11508/.13058 | 4215 → 940 | 417032 → 62995 |
+| Reference, accepted at 10 | 21.05304/21.77408/25.28325 | 20.70688/21.81988/24.92904 | 8088 → 4049 | 1018060 → 508335 |
+| Reference, no trials | .25242/.27121/.29629 | .25654/.26675/.28138 | 2003 → 2003 | 253837 → 253837 |
+
+For the [obstructed page](results/composed/tracking-obstructed.json)
+alternate `layout.py --obstructed --measure` five times on each
+release `composed_layout` executable. Check all 72 projections
+before pooling. The styled paragraph took .99025 / 1.07129 /
+1.17267 ms before and .86150 / 1.00763 / 1.22042 ms after, with
+4,968 → 3,117 requests and 1,471,736 → 860,480 bytes. Its median
+improves, but the p99 increases and it remains slower than the
+previously recorded 1.x hosts. The disabled control is unchanged
+at .18675 ms p50 and 1,312 requests.
+
+Repeat the #2543 retained-edit pairs on the same inputs with the
+two release `inline_code` probes. In the [divided-word set](results/composed/tracking-divisions.json)
+`twice-64-justify-best` improves from .02571/.02700/.03067 to
+.01313/.01408/.01654 ms for a retained edit, 297 → 109 requests
+and 39,481 → 12,356 bytes. In the [detached-space set](results/composed/tracking-edges.json)
+`shy-64-justify-best` improves from .02367/.06004/.07796 to
+.01125/.01233/.01500 ms, 275 → 100 requests and 37,986 → 11,780
+bytes. The two 28 pt em controls take slightly longer at p50 with
+unchanged allocations. No extrapolation to a whole book is implied.

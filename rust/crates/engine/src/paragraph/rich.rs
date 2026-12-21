@@ -12,6 +12,7 @@ pub(super) fn set(
     ctx: &Context<'_>,
     widths: &Widths<'_>,
     lines: &mut Vec<Arc<Line>>,
+    trial: super::shorten::Trial<'_>,
 ) -> Result<Option<bool>> {
     let p = ctx.style;
     let input = ctx.input;
@@ -153,6 +154,9 @@ pub(super) fn set(
             m
         }
     };
+    if !trial.paint(&measured, p.align) {
+        return Ok(Some(measured.runt));
+    }
     let mut at = 0;
     let mut pieces: Vec<Piece> = Vec::new();
     for (i, line) in measured.lines.iter().enumerate() {

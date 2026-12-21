@@ -30,6 +30,7 @@ mod number;
 mod rich;
 mod ruby;
 mod segments;
+mod shorten;
 pub use ruby::{Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
 mod tabs;
@@ -85,6 +86,13 @@ fn mostly_joining(value: &str) -> bool {
         }
     }
     joining > letters / 2
+}
+
+type Label = (crate::Color, Option<crate::Alignment>);
+
+enum Setting<'a> {
+    Normal { split_words: bool, label: Option<Label> },
+    Shorter(shorten::Profile, Option<&'a mut shorten::Inputs>),
 }
 
 struct Widths<'a> {
@@ -206,11 +214,11 @@ impl Composer {
     ) -> Result<Paragraph> {
         let measures = Measures::uniform(&width);
         if label.is_some() {
-            self.with_label(text, length, style, &measures, style.hyphenate, label)
+            self.once(text, length, style, &measures, style.hyphenate, label)
         } else if style.hyphenate {
             self.text(text, length, style, &measures)
         } else {
-            self.once(text, length, style, &measures, false)
+            self.once(text, length, style, &measures, false, None)
         }
     }
     pub(crate) fn text(
@@ -220,37 +228,33 @@ impl Composer {
         style: &ParagraphStyle,
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
-        let natural = self.once(text, length, style, measures, true)?;
+        let natural = self.once(text, length, style, measures, true, None)?;
         let Some(maximum) = style.tighten else { return Ok(natural) };
         if !natural.runt || measures.looseness != 0 || natural.lines.len() < 2 {
             return Ok(natural);
         }
-        let profile = |p: &Paragraph| {
-            let (mut widest, mut ragged) = (0.0_f64, 0);
-            for l in p.lines.iter().filter(|l| !l.last) {
-                if l.ragged_space_ratio.is_some() {
-                    ragged += 1;
-                } else if let Some(r) = l.space_ratio {
-                    widest = widest.max(r);
-                }
-            }
-            (widest, ragged)
-        };
-        let (widest, ragged) = profile(&natural);
+        let goal = shorten::Profile::target(&natural, style.max_space);
         let mut attempt = style.clone();
         let maximum = if mostly_joining(&text.value) { 0. } else { maximum };
         let mut rung = 0.0;
         let mut m = measures.clone();
         m.looseness = -1;
+        // Inline objects, leaders, reading text and formulae can depend
+        // on this trial's tracking or use the worker for another label.
+        let reusable = !text.value.contains('\t')
+            && text.spans.iter().all(|span| matches!(span.role, crate::Inline::Text | crate::Inline::Link(_)));
+        let mut inputs = reusable.then(shorten::Inputs::default);
+        let sensitive = !text.value.is_ascii() || text.value.contains('/');
         loop {
             attempt.text.tracking = style.text.tracking - rung / 1000.0 * style.text.size;
-            let mut candidate = self.once(text, length, &attempt, &m, true)?;
-            if candidate.lines.len() + 1 == natural.lines.len() && !candidate.runt {
-                let (w, r) = profile(&candidate);
-                if r <= ragged && w <= style.max_space.max(widest) + 1e-9 {
-                    candidate.tightened = Some(rung);
-                    return Ok(candidate);
-                }
+            if sensitive && let Some(cache) = &mut inputs {
+                cache.set_plain(plain_words(text, &attempt));
+            }
+            if let Some(mut candidate) =
+                self.setting(text, length, &attempt, &m, Setting::Shorter(goal, inputs.as_mut()))?
+            {
+                candidate.tightened = Some(rung);
+                return Ok(candidate);
             }
             if rung >= maximum {
                 break;
@@ -267,19 +271,24 @@ impl Composer {
         style: &ParagraphStyle,
         measures: &Measures<'_>,
         split_words: bool,
+        label: Option<Label>,
     ) -> Result<Paragraph> {
-        self.with_label(text, length, style, measures, split_words, None)
+        self.setting(text, length, style, measures, Setting::Normal { split_words, label })?
+            .ok_or_else(|| Error::Layout("unconditional paragraph declined".into()))
     }
 
-    fn with_label(
+    fn setting(
         &mut self,
         text: &Text,
         length: usize,
         style: &ParagraphStyle,
         measures: &Measures<'_>,
-        split_words: bool,
-        label: Option<(crate::Color, Option<crate::Alignment>)>,
-    ) -> Result<Paragraph> {
+        setting: Setting<'_>,
+    ) -> Result<Option<Paragraph>> {
+        let (split_words, label, target, mut inputs) = match setting {
+            Setting::Normal { split_words, label } => (split_words, label, None, None),
+            Setting::Shorter(goal, cache) => (true, None, Some(goal), cache),
+        };
         if length > u32::MAX as usize || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph units"));
         }
@@ -314,8 +323,8 @@ impl Composer {
         let first =
             label.and_then(|(_, align)| align).map(|align| ParagraphStyle { align, hyphenate: false, ..style.clone() });
         let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
-        let forced::Outcome { mut lines, runt, emergency } =
-            forced::set(&text.value, measures.looseness, |segment, lines| {
+        let Some(forced::Outcome { mut lines, runt, emergency }) =
+            shorten::set(&text.value, measures.looseness, target, |segment, lines, trial| {
                 let forced::Segment { raw, offset, last, start, looseness } = segment;
                 let own = first.as_ref().filter(|_| offset == 0);
                 let style = if let Some(own) = own {
@@ -337,7 +346,10 @@ impl Composer {
                     shifted = widths.avoid.iter().filter_map(|&i| i.checked_sub(start as u32)).collect::<Vec<_>>();
                     widths.avoid = &shifted;
                 }
-                self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+                let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));
+                if !prepared {
+                    self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+                }
                 let plain = text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
                     && matches!(text.spans[0].role, crate::Inline::Text);
@@ -351,8 +363,9 @@ impl Composer {
                     && plain
                     && !style.writing.vertical()
                     && plain_words(text, style);
-                if (route == cjk::Route::Quoted
-                    || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
+                if !prepared
+                    && (route == cjk::Route::Quoted
+                        || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
                     && examples.is_empty()
                 {
                     cjk::quote_breaks(&mut self.input, style);
@@ -389,7 +402,7 @@ impl Composer {
                         None
                     }
                 } else {
-                    rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines)?
+                    rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
                 };
                 if let Some(short) = result {
                     Ok((last && short, false))
@@ -406,12 +419,15 @@ impl Composer {
                     )?;
                     Ok((false, emergency))
                 }
-            })?;
+            })?
+        else {
+            return Ok(None);
+        };
         if aligned {
             self.leaders(&mut lines, style)?;
         }
         let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();
-        Ok(Paragraph {
+        Ok(Some(Paragraph {
             opening: None,
             lines: lines.into(),
             depth,
@@ -419,6 +435,6 @@ impl Composer {
             emergency,
             runt,
             tightened: None,
-        })
+        }))
     }
 }

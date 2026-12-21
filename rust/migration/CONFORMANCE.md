@@ -6657,3 +6657,31 @@ of the reviewed widths, a stop or a selection fails the check.
 All 480 records agree with direct Rust, with the same line breaks,
 source ranges and findings as before. All 1,008 detached-space
 records and 25 frozen book traces stay unchanged.
+
+### Paragraph shortening without discarded ink (#2549)
+
+The [materialized control](../crates/engine/examples/support/trials.rs)
+calls `Composer::compose` with automatic adjustment disabled,
+once for the original block and once per attempted tracking value
+with `looseness = -1`. It independently selects the first acceptable
+setting. [The sweep](composed/tracking-trials.py) compares the whole
+selected paragraph in Rust before checking the frozen decision
+digest. The 786 cases include 40 accepted settings, 328 rejected
+searches and 418 natural settings. The projection includes glyphs,
+runs, exact metrics, source, short-line status and selected tracking.
+
+Reusing prepared text across zero tracking without checking the
+word mode changed 11 of the 1,008 detached-space cases. At 76 pt
+`echo red　blue　ink now.` incorrectly stayed on three lines.
+The independent control chooses two at 5 thousandths of an em.
+Track changes of word mode in both directions. The tests include
+slashes, U+2003, U+3000, two consecutive manual breaks, more
+segments than the local cache can hold, explicit looseness,
+leader fields, links and code. The scope of reuse is one automatic
+search. No document or font identity survives that call.
+
+The original 3,945 strict comparisons pass. All 1,132 standalone
+records across the 18 frame, exclusion, contents and book groups
+are byte-identical to their pre-change native captures. This also
+preserves the known differences from 1.x in the exclusion, bound
+and named-font comparisons.
