@@ -4552,3 +4552,49 @@ line endpoints, natural widths and contextual glyph counts against
 the same pin on every run. Alternate native binaries and include
 ordinary words, both ends of a neutral interval and the disabled
 case. Recheck full glyph placement on the multilingual corpus.
+
+## 184 · Choose CJK spacing before resolving the visual order
+
+The initial #2485 fix applies paragraph levels and line
+reordering to the cell composer. A later word-breaker choice
+prevents an unannotated horizontal paragraph on a right-to-left
+page from reaching it. In the new series this changes the width
+of `本 4.0` from 67.225 to 67.375 px with the registered Han
+face. The adjacent product code `GP本4.0` loses two quarter-em
+intervals. A page direction must not turn a CJK gap into a
+Western word space.
+
+Keep the test for the majority of CJK letters over spaces
+between words, regardless of the paragraph base direction.
+Retain the rich path when there are more word spaces or a tie.
+Tabs, annotations and mixed directions keep their existing
+contracts. Verify the cell breaks, glyph positions, source hits
+and the public bidi levels for each line independently.
+
+Continue reporting the unmodified VDT comparison. Some legacy
+CJK lines omit a segment level and leave a terminal period on
+the right. Also pin the results of `resolveParagraph`,
+`lineLevels` and `visualOrder` with the same base direction and
+publication number policy. A level omission is distinguishable
+from a wrong direction. Keep the resolved levels in the native
+tree, which editors need for caret movement.
+
+## 185 · Use the script of the actual word fragment
+
+The 1.x plain and formatted paths can produce the same ink but
+differ on an unpainted space in the exchange string (#2559).
+Keep that distinction out of the editor's source offsets and
+the paint stream. The paragraph's language, face, break marks
+and actual measure can affect which path is appropriate. Reuse
+the face probe and existing fallback flags. Preserve the word
+when it fits. Only measure and shape a fragment independently
+when the selected break actually separates it.
+
+A neutral part of a mixed word draws its script from the word
+itself. An earlier letter in the same word wins, otherwise use
+the first supported script in that word. An unsupported strong
+script stops lookup. Separate words still use the paragraph
+resolver. Keep the authored mark and the generated mark distinct
+at a line boundary. Never count an insertion against the next
+source character. Verify disabling the feature and a face which
+does not respond to the script probe.

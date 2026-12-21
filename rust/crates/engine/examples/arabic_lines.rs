@@ -95,6 +95,13 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         "Atlas substitution",
         include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice(),
     )?;
+    if std::env::args().any(|a| a == "--cells") {
+        fonts.register(
+            "Han controls",
+            include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf")
+                .as_slice(),
+        )?;
+    }
     fonts.set_fallback(FontFallback::Declared);
     let engine = Engine::with_fonts(fonts);
     if std::env::args().any(|a| a == "--punctuation") {
@@ -168,7 +175,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             out["cold"] = json!([setup, elapsed]);
         }
         if measure && row["measure"] == true {
-            let change = (source.split_whitespace().next().unwrap(), "الشمال");
+            let change = (source.split_whitespace().next().unwrap(), row["change"].as_str().unwrap_or("الشمال"));
             out["cost"] = editions::measure(&engine, &row, &view, 101, change, "edit")?;
             let points = out["observed"]["stops"]
                 .as_array()

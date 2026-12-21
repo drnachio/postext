@@ -10987,3 +10987,23 @@ takes .33933/.35350/.36542 ms to compose with Naskh in native Rust,
 1,365,847 bytes, 565,860 deflated (+254 and +184). The local
 arm64 addon with session IDML grew from 12,331,984 to 12,348,832
 bytes.
+
+### Baseline for CJK cell spacing and word fragments (#2485, #2559)
+
+[Commands and starting counts](CONFORMANCE.md#cell-spacing-and-broken-words-2485-2559).
+The [cells](results/composed/arabic/cells-before.json) and
+[pieces](results/composed/arabic/pieces-before.json) captures
+use 101 warm samples after five warmups on the same M4 at
+6a8a115a0. Times are ms p50/p95/p99. The first two columns
+measure a document build on 1.x. Direct Rust opens the source
+separately. The edit alternates the initial word with `25`
+for cells and `ED` for pieces. The files include all timings,
+placement queries and native request counts and sizes.
+
+| Paragraph | WASM | Addon | Native composition | Native edit |
+|---|---|---|---|---|
+| Han price, RTL | .15017/.18604/.25479 | .14863/.21054/.26475 | .20863/.21554/.22671 | .00367/.00383/.00400 |
+| Repeated Han price, RTL | .12883/.17250/.53321 | .13142/.15779/.63338 | .21329/.21942/.22204 | .00750/.00767/.00896 |
+| Naskh price, RTL | .05192/.06717/.07742 | .05233/.06396/.07096 | .22617/.23550/.27300 | .00646/.00713/.00983 |
+| Naskh compound, LTR | .16821/.21250/.28192 | .16413/.19479/1.14937 | .21358/.21887/.22371 | .00404/.00417/.00450 |
+| Naskh mixed word, LTR | .18808/.24017/.30838 | .18437/.23562/.28192 | .24896/.25517/.25729 | .01217/.01238/.01413 |

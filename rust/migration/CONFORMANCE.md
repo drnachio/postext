@@ -7250,3 +7250,61 @@ to the earlier native outputs. The two rebuilt hosts reproduce
 both pins. All 2,885 projections across the 49 other layout
 sets also remain byte-identical. The 12 open neighbour differences
 above remain visible. See the [paired runs](BENCHMARKS.md#reusing-the-nearest-eligible-script-2558).
+
+### Cell spacing and broken words (#2485, #2559)
+
+Use the [Naskh comparison](composed/arabic-lines.py) with a new
+directory. Set `cache` to the verified face directory and `addon`
+to the built library. The `--cells` command also registers the
+repository's Noto Serif SC language fixture, which covers all
+360 glyphs on the Han-face side. The Naskh controls deliberately
+include 100 missing glyphs. Each face has its own measurement.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked --no-default-features -p postext-engine --example arabic_lines
+exe="$PWD/rust/target/release/examples/arabic_lines"
+cd rust/migration/composed
+export POSTEXT_NATIVE_PATH="$addon" POSTEXT_THREADS=1
+for set in cells pieces
+do
+  for host in wasm native
+  do
+    POSTEXT_ENGINE="$host" node arabic-lines.mjs "$cache" "--$set" --measure > "$dir/$set-$host"
+  done
+  PATH="" "$exe" "$cache/noto-naskh-arabic/400-normal.ttf" "--$set" --measure < "$dir/$set-wasm" > "$dir/$set-rust"
+  python3 -B arabic-lines.py "$dir/$set-wasm" "$dir/$set-native" "$dir/$set-rust" \
+    "--$set" --check-scripts --report "$dir/$set.json" --samples "$dir/$set-time.json"
+done
+```
+
+Use `--require` to fail on any difference. Keep the report
+alongside the [direction check](composed/script-direction.py).
+It uses the original paragraph and line bidi APIs directly.
+Start from the same directory and variables. The second test
+requires the Rust ranges to agree before checking the levels
+and visual order at each glyph. Each inserted Greek hyphen has
+a zero-length source at 5. The original host projection assigns
+it the interval 5..6, already occupied by the following line.
+
+```sh
+for set in cells neighbours
+do
+  for host in wasm native
+  do
+    POSTEXT_ENGINE="$host" node arabic-lines.mjs "$cache" "--$set" --directions > "$dir/$set-dir-$host"
+  done
+done
+POSTEXT_ENGINE=wasm node arabic-lines.mjs "$cache" --neighbours > "$dir/neighbours-wasm"
+PATH="" "$exe" "$cache/noto-naskh-arabic/400-normal.ttf" < "$dir/neighbours-wasm" > "$dir/neighbours-rust"
+python3 -B script-direction.py "$dir/neighbours-dir-wasm" "$dir/neighbours-dir-native" "$dir/neighbours-rust"
+python3 -B script-direction.py "$dir/cells-dir-wasm" "$dir/cells-dir-native" "$dir/cells-rust" --cells
+```
+
+At 6a8a115a0 the strict check matches 58/112 cell records and
+133/256 broken-word records. Of 123 differing word records, 88
+differ only on text. The new word controls record the exchange
+string verbatim. Check the paint text without the consumed
+separator and limit the generated hyphen's ownership to the line
+end. The separate direction check passes on 192 neighbours and
+fails on `han-rtl-comma-114` in the cell set. Keep both captures
+pinned. None of the other hosts' pins have changed.

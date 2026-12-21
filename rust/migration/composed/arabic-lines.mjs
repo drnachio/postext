@@ -137,10 +137,20 @@ if(process.argv.includes('--punctuation')){
   inputs.length=0;
 }
 const neighbours=process.argv.includes('--neighbours');
-const contexts=neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
+const cells=process.argv.includes('--cells');
+const pieces=process.argv.includes('--pieces');
+const contexts=pieces||cells||neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
 if(contexts){
   inputs.length=0;
-  (neighbours?contexts.neighbours:contexts.cases)(add,inputs,labels[0]);
+  if(pieces){
+    contexts.pieces(add,inputs,labels[0]);
+  }else if(cells){
+    const han='Han controls';
+    face(han,file('packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf'));
+    contexts.cells(add,inputs,labels[0],han);
+  }else{
+    (neighbours?contexts.neighbours:contexts.cases)(add,inputs,labels[0]);
+  }
 }
 
 function inspect(doc,row){
@@ -162,8 +172,15 @@ function inspect(doc,row){
       for(const at of s.kashida??[])added.push(length+at);
       length+=s.text.length;
     }
-    const original=i=>l.sourceStart+i-added.filter(k=>k<i).length;
-    assert.equal(paint.text.split('').filter((_,at)=>!added.includes(at)).join(''),l.text,row.key);
+    const offset=i=>l.sourceStart+i-added.filter(k=>k<i).length;
+    const inserted=pieces&&l.hyphenated&&!l.hardHyphen&&l.text.length===l.sourceEnd-l.sourceStart+1;
+    if(inserted)assert.equal(l.text,row.markdown.slice(l.sourceStart,l.sourceEnd)+'-',row.key);
+    const original=inserted?i=>Math.min(l.sourceEnd,offset(i)):offset;
+    const painted=paint.text.split('').filter((_,at)=>!added.includes(at)).join('');
+    // The plain breaker can retain one consumed word separator in
+    // the exchange string after the last painted segment.
+    const extra=pieces&&l.text===painted+' '&&row.markdown[l.sourceEnd]===' ';
+    assert.equal(painted+(extra?' ':''),l.text,row.key);
     for(const run of [...paint.runs].sort((a,b)=>a.x-b.x)){
       if(run.space||!run.text.trim())continue;
       const sc=contexts?.locate(l,run);
@@ -210,6 +227,12 @@ for(const row of inputs){
   if(cold&&row.key!==(contexts?'naskh-context-atlas':'named-first'))continue;
   const build=()=>p.buildDocument({markdown:row.markdown},row.config);
   const before=performance.now(),firstDoc=build(),after=performance.now();
+  if(process.argv.includes('--directions')){
+    assert(neighbours||cells);
+    const lines=contexts.directionProof(p,firstDoc,row);
+    console.log(JSON.stringify({key:row.key,lines}));
+    continue;
+  }
   const observed=inspect(firstDoc,row),times=[];
   if(cold)times.push(before-start,after-before);
   if(row.measure&&process.argv.includes('--measure')){

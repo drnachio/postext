@@ -106,3 +106,65 @@ export function series(p,add,rows,naskh,smoke){
     console.log(JSON.stringify({key,words,...reference,times}));
   }
 }
+
+// A dominant CJK paragraph gets the cell spacing rules even on an
+// Arabic page (#2485). Use the same symbols in a real Han face and
+// in the atlas face, where the Han cell intentionally uses .notdef.
+export function cells(add,rows,naskh,han){
+  for(const [id,family] of [['han',han],['naskh',naskh]])for(const direction of ['ltr','rtl']){
+    for(const [label,text] of [
+      ['price','本 4.0'],['digits','本 45'],['closure','本 10:30.'],
+      ['initial','4.0. 本 GP'],['final','GP 本 4.0'],['month','年月 10 日'],
+      ['tight','本10月'],['attached','GP本4.0'],['numbers','日本 10 24'],
+      ['repeat','日本 4.0 日本 4.0 日本 4.0'],['comma','日本, 123 年'],
+      ['words','GP 4.0 本 GP 24'],['space','GP 本 GP'],['ideographic','本　4.0'],
+    ]){
+      for(const width of [114,410]){
+        const timed=width===410 && ['price','repeat','words'].includes(label);
+        add([id,direction,label,width].join('-'),text,width,family,
+          {textAlign:'left',kashida:'none'},'ar',timed);
+        const row=rows.at(-1);
+        row.context=true;
+        row.config.direction=direction;
+        row.change='25';
+      }
+    }
+  }
+}
+
+// Preserve each missing segment level as null. Separately evaluate
+// the public bidi API on the unbroken paragraph, then on each line.
+// A generated hyphen consumes no UTF-16 units from the next line.
+export function directionProof(p,doc,row){
+  const par=p.resolveParagraph(row.markdown,row.config.direction,[],
+    {arabicNumbers:row.config.direction==='rtl'});
+  return doc.blocks.flatMap(b=>b.lines.map(l=>{
+    const a=l.sourceStart,b=l.sourceEnd;
+    const levels=Array.from(p.lineLevels(par,a,b));
+    return {start:a,end:b,text:l.text,inserted:l.hyphenated===true && l.hardHyphen!==true,
+      segments:l.segments.map(s=>[s.text,s.level??null,!!s.rtl]),levels,
+      visual:p.visualOrder(levels).map(i=>a+i)};
+  }));
+}
+
+// Letterless words and the pieces at which a word can break (#2557).
+export function pieces(add,rows,naskh){
+  for(const [id,family] of [['naskh',naskh],['latin','Atlas substitution']]){
+    for(const [label,word] of [
+      ['price','4.0'],['dash','Book-4.0'],['prefix','4.0-Book'],['year','pre-2001'],
+      ['en','Book–4.0'],['em','Book—4.0'],['hyphen','Book‐4.0'],['dot','Book-...'],
+      ['long','Book1234.56789'],['both','CC-4.0-BY'],['label','(2026)'],['plain','Book'],
+      ['mark','Book,'],['single','Book-'],['compound','Latin-Book'],['arabic','كتاب-4.0'],
+    ]){
+      for(const context of [true,false])for(const width of [82,124,170,410]){
+        const timed=id==='naskh' && context && width===124 && ['price','dash','long'].includes(label);
+        add([id,label,context?'on':'off',width].join('-'),'CC '+word+' BY Novum',width,family,
+          {textAlign:'left',kashida:'none',scriptContext:context},'en',timed);
+        const row=rows.at(-1);
+        row.context=true;
+        row.config.direction='ltr';
+        row.change='ED';
+      }
+    }
+  }
+}
