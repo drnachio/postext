@@ -1,35 +1,36 @@
-//! A persistent sequence with subtree totals for both offset units.
+//! A persistent sequence with additive subtree totals. A block counts
+//! UTF-8 bytes and UTF-16 units. A page counts placed line findings.
 //! An edit copies a logarithmic path. Leaves may contain entire shaped pages.
 use crate::Offset;
-use std::ops::Range;
+use std::ops::{Add, Range};
 use std::sync::Arc;
 
-type Link<T> = Option<Arc<Node<T>>>;
+type Link<T, E> = Option<Arc<Node<T, E>>>;
 
 #[derive(Debug)]
-pub(crate) struct Sequence<T>(Link<T>);
+pub(crate) struct Sequence<T, E = Offset>(Link<T, E>);
 
-impl<T> Clone for Sequence<T> {
+impl<T, E> Clone for Sequence<T, E> {
     fn clone(&self) -> Self {
         Self(self.0.clone())
     }
 }
 
 #[derive(Debug)]
-struct Node<T> {
+struct Node<T, E> {
     count: usize,
-    extent: Offset,
+    extent: E,
     depth: u8,
-    kind: Kind<T>,
+    kind: Kind<T, E>,
 }
 
 #[derive(Debug)]
-enum Kind<T> {
+enum Kind<T, E> {
     Leaf(T),
-    Branch(Arc<Node<T>>, Arc<Node<T>>),
+    Branch(Arc<Node<T, E>>, Arc<Node<T, E>>),
 }
 
-impl<T> Node<T> {
+impl<T, E: Copy + Add<Output = E>> Node<T, E> {
     fn pair(a: Arc<Self>, b: Arc<Self>) -> Arc<Self> {
         Arc::new(Self {
             count: a.count + b.count,
@@ -79,14 +80,14 @@ impl<T> Node<T> {
         Self::pair(a, b)
     }
 
-    fn append(a: Link<T>, b: Link<T>) -> Link<T> {
+    fn append(a: Link<T, E>, b: Link<T, E>) -> Link<T, E> {
         match (a, b) {
             (Some(a), Some(b)) => Some(Self::join(a, b)),
             (a, b) => a.or(b),
         }
     }
 
-    fn split(node: Link<T>, at: usize) -> (Link<T>, Link<T>) {
+    fn split(node: Link<T, E>, at: usize) -> (Link<T, E>, Link<T, E>) {
         let Some(node) = node else { return (None, None) };
         if at == 0 {
             return (None, Some(node));
@@ -105,8 +106,8 @@ impl<T> Node<T> {
     }
 }
 
-impl<T> Sequence<T> {
-    pub fn from_items(items: impl IntoIterator<Item = (T, Offset)>) -> Self {
+impl<T, E: Copy + Default + Add<Output = E>> Sequence<T, E> {
+    pub fn from_items(items: impl IntoIterator<Item = (T, E)>) -> Self {
         let mut nodes: Vec<_> = items
             .into_iter()
             .map(|(value, extent)| Arc::new(Node { count: 1, depth: 1, extent, kind: Kind::Leaf(value) }))
@@ -129,28 +130,28 @@ impl<T> Sequence<T> {
         self.0.as_ref().map_or(0, |n| n.count)
     }
 
-    pub fn extent(&self) -> Offset {
-        self.0.as_ref().map_or(Offset::ZERO, |n| n.extent)
+    pub fn extent(&self) -> E {
+        self.0.as_ref().map_or(E::default(), |n| n.extent)
     }
 
     pub fn get(&self, index: usize) -> Option<&T> {
         self.locate(|n, _| index < n).map(|(_, _, v)| v)
     }
 
-    pub fn prefix(&self, end: usize) -> Offset {
+    pub fn prefix(&self, end: usize) -> E {
         if end == self.len() {
             return self.extent();
         }
-        self.locate(|n, _| end < n).map_or(Offset::ZERO, |(_, prefix, _)| prefix)
+        self.locate(|n, _| end < n).map_or(E::default(), |(_, prefix, _)| prefix)
     }
 
     /// The first leaf whose cumulative end satisfies a monotone predicate.
-    pub fn locate(&self, before: impl Fn(usize, Offset) -> bool) -> Option<(usize, Offset, &T)> {
+    pub fn locate(&self, before: impl Fn(usize, E) -> bool) -> Option<(usize, E, &T)> {
         let mut node = self.0.as_deref()?;
         if !before(node.count, node.extent) {
             return None;
         }
-        let (mut index, mut offset) = (0, Offset::ZERO);
+        let (mut index, mut offset) = (0, E::default());
         loop {
             match &node.kind {
                 Kind::Leaf(value) => return Some((index, offset, value)),
@@ -164,7 +165,7 @@ impl<T> Sequence<T> {
         }
     }
 
-    pub fn replace(&self, index: usize, item: T, extent: Offset) -> Self {
+    pub fn replace(&self, index: usize, item: T, extent: E) -> Self {
         self.splice(index..index + 1, Self::from_items([(item, extent)]))
     }
 
@@ -199,7 +200,7 @@ impl<T> Sequence<T> {
 mod tests {
     use super::*;
 
-    fn assert_balanced<T>(node: &Node<T>) {
+    fn assert_balanced<T>(node: &Node<T, Offset>) {
         if let Kind::Branch(a, b) = &node.kind {
             assert!(a.depth.abs_diff(b.depth) <= 1);
             assert_balanced(a);

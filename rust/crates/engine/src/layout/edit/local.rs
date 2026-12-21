@@ -364,7 +364,8 @@ impl Change {
                     f.block != id && f.first_line == 0 && old.entry(f.block).is_some_and(|e| e.measured.is_some())
                 })
                 .count();
-            pages = pages.replace(page.index, Arc::new(page), Offset::ZERO);
+            let count = page.ragged_lines().count();
+            pages = pages.replace(page.index, Arc::new(page), count);
         } else {
             let mut places = entry.locations.iter().peekable();
             while let Some(&loc) = places.peek().copied() {
@@ -389,7 +390,8 @@ impl Change {
                     bounds = bounds.union(f.paint_bounds());
                 }
                 job.page(&page, Some(pages.len()))?;
-                pages = pages.replace(loc.page, Arc::new(page), Offset::ZERO);
+                let count = page.ragged_lines().count();
+                pages = pages.replace(loc.page, Arc::new(page), count);
                 let margin = self.measured.style.text.size;
                 damage.push(Damage { page: loc.page, bounds: bounds.expand(margin), block: Some(id) });
             }
@@ -406,7 +408,7 @@ impl Change {
         };
         let before = old.source(id).ok_or(Error::InvalidPosition)?.end;
         let after = self.parsed.range(id.index).ok_or(Error::InvalidPosition)?.end;
-        let diagnostics = if before == after { old.diagnostics.clone() } else { old.diagnostics.shifted() };
+        let diagnostics = old.diagnostics.clone().for_revision(before != after, pages.extent());
         let snapshot = Snapshot { document: doc.clone(), chapters, pages, diagnostics, statistics, ..old.clone() };
         Ok((snapshot, damage))
     }

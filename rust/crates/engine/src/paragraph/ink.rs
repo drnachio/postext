@@ -274,8 +274,13 @@ impl Ink {
         Ok(())
     }
 
-    pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
+    pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, mut spec: LineSpec<'_>) -> Result<Arc<Line>> {
         let style = ctx.style;
+        let ragged_space_ratio = Line::loose_ratio(style.align, spec.last, spec.ratio);
+        if ragged_space_ratio.is_some() {
+            spec.ratio = None;
+            debug_assert_eq!(spec.tracking, 0.);
+        }
         let vertical = style.writing.vertical();
         let (height, baseline) =
             if let Some((_, eq)) = ctx.input.equations.first().filter(|(_, eq)| eq.formula.display()) {
@@ -607,6 +612,7 @@ impl Ink {
             height,
             baseline,
             space_ratio: spec.ratio,
+            ragged_space_ratio,
             letter_spacing: style.text.tracking,
             tracking: spec.tracking,
             hyphenated: spec.hyphenated,

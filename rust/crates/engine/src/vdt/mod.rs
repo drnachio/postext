@@ -87,7 +87,7 @@ pub struct VisualDocument {
     pub(crate) styles: Arc<Styles>,
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
-    pub(crate) pages: Sequence<Arc<Page>>,
+    pub(crate) pages: Sequence<Arc<Page>, usize>,
     pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,

@@ -155,6 +155,15 @@ impl TaskMark {
 }
 
 impl Line {
+    pub(super) fn loose_ratio(align: crate::Alignment, last: bool, ratio: Option<f64>) -> Option<f64> {
+        ratio.filter(|&r| align == crate::Alignment::Justify && !last && r > 3.0)
+    }
+
+    /// The ratio considered by the breaker, including a rejected stretch.
+    pub fn required_space_ratio(&self) -> Option<f64> {
+        self.ragged_space_ratio.or(self.space_ratio)
+    }
+
     pub(crate) fn spacer(style: &crate::ParagraphStyle, width: f64, height: f64, baseline: f64) -> Self {
         Self {
             fields: None,
@@ -180,6 +189,7 @@ impl Line {
             height,
             baseline,
             space_ratio: None,
+            ragged_space_ratio: None,
             letter_spacing: 0.,
             tracking: 0.,
             hyphenated: false,
@@ -240,6 +250,10 @@ pub struct Line {
     pub baseline: f64,
     /// Effective ratio to the default word space.
     pub space_ratio: Option<f64>,
+    /// Ratio that would have been needed to justify this line. When
+    /// above three the line retains natural word spaces, with no added
+    /// tracking, and `space_ratio` is absent.
+    pub ragged_space_ratio: Option<f64>,
     /// Tracking in the base text style, before justification.
     pub letter_spacing: f64,
     /// Additional tracking used for justification.

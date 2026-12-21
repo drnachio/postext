@@ -372,7 +372,11 @@ fn compose_reusing(
     opening::findings(doc, &result, &chapters, &mut diagnostics);
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
-    let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
+    let pages = Sequence::from_items(result.into_iter().map(|page| {
+        let count = page.ragged_lines().count();
+        (page, count)
+    }));
+    let diagnostics = diagnostics.for_revision(false, pages.extent());
     Ok(Snapshot {
         document: doc.clone(),
         exercises,

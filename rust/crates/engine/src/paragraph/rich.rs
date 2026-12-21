@@ -122,6 +122,10 @@ pub(super) fn set(
         while at < input.units.len() && is_breaking_space_u16(input.units[at]) {
             at += 1
         }
+        // Tracking was part of the breaker's trial. Restore natural
+        // advances before splitting vertical cells or merging runs.
+        let loose = Line::loose_ratio(p.align, line.is_last_line, line.space_ratio).is_some();
+        let mut removed = 0.;
         let segments = &measured.segments[line.seg_start..line.seg_start + line.seg_count];
         for (j, seg) in segments.iter().enumerate() {
             let hyphen = seg.text_in_out && j + 1 == segments.len() && line.hyphenated && !line.hard_hyphen;
@@ -140,6 +144,19 @@ pub(super) fn set(
             let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
+            if loose && line.letter_spacing != 0. && !seg.is_space && input.example(at).is_none() {
+                use postext_measure::rich::tokenize::{joining_script_in, simple_grapheme_count};
+                let origin = if seg.text_in_out { measured.text } else { &input.units };
+                let begin = seg.text_start as usize;
+                let letters = &origin[begin..begin + seg.text_len as usize];
+                if !joining_script_in(letters) {
+                    let count = simple_grapheme_count(letters)
+                        .ok_or_else(|| Error::Layout("unmeasured justification tracking".into()))?;
+                    let extra = line.letter_spacing * count as f64;
+                    removed += extra;
+                    piece.width -= extra;
+                }
+            }
             piece.rotation = u8::from(p.writing.vertical());
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
@@ -160,9 +177,9 @@ pub(super) fn set(
                 pieces: &pieces,
                 width,
                 indent: line.indent,
-                natural: line.content_width,
+                natural: line.content_width - removed,
                 ratio: line.space_ratio,
-                tracking: line.letter_spacing,
+                tracking: if loose { 0. } else { line.letter_spacing },
                 hyphenated: line.hyphenated,
                 hard: line.hard_hyphen,
                 last: line.is_last_line,

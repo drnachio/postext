@@ -1,6 +1,6 @@
-//! Findings remain in publication order. Only an edit wholly outside a
-//! finding may keep it, so one block prefix describes the displacement
-//! of both endpoints in every subsequent revision with the same topology.
+//! Static findings use a protected block range. Both endpoints move with
+//! its first block. Line findings follow them in page and reading order.
+//! Their source is derived from the current placed lines on demand.
 use crate::{BlockId, Diagnostic, Offset, ParsedChapter, SourceRange};
 use std::sync::{Arc, OnceLock};
 
@@ -69,11 +69,13 @@ impl Findings {
         self.index.pages.binary_search(&page).is_ok()
     }
 
-    pub(crate) fn shifted(&self) -> Self {
-        if self.index.original.is_empty() {
-            return self.clone();
-        }
-        Self { index: self.index.clone(), resolved: Some(Arc::new(OnceLock::new())) }
+    // A changed line can replace an existing warning without changing
+    // either its source length or the number of findings. Never use a
+    // previously materialized slice in that case.
+    pub(crate) fn for_revision(mut self, moved: bool, lines: usize) -> Self {
+        self.resolved = (lines > 0 || (!self.index.original.is_empty() && (moved || self.resolved.is_some())))
+            .then(|| Arc::new(OnceLock::new()));
+        self
     }
 }
 
@@ -118,33 +120,56 @@ impl super::VisualDocument {
         d
     }
 
+    fn line_finding(
+        &self,
+        page: usize,
+        (fragment, line, ratio): (&super::Fragment, &super::PlacedLine, f64),
+    ) -> Diagnostic {
+        let mut d = Diagnostic::warning(
+            "raggedLine",
+            format!("Justification would require {ratio} times the normal word space in '{}'", line.text()),
+        );
+        d.page = Some(page);
+        d.source = self.line_source(fragment, line);
+        d
+    }
+
     /// Number of findings without resolving any edited source positions.
     pub fn diagnostic_count(&self) -> usize {
-        self.diagnostics.index.original.len()
+        self.diagnostics.index.original.len() + self.pages.extent()
     }
 
     /// Copy one finding in publication order with its current source
     /// position. Does not materialize other findings after an edit.
     pub fn diagnostic(&self, index: usize) -> Option<Diagnostic> {
         let f = &self.diagnostics;
-        let original = f.index.original.get(index)?;
-        match f.resolved.as_deref() {
-            None => Some(original.clone()),
-            Some(cell) => Some(match cell.get() {
-                Some(all) => all[index].clone(),
-                None => self.resolve_finding(index, original.clone()),
-            }),
+        let Some(cell) = f.resolved.as_deref() else { return f.index.original.get(index).cloned() };
+        if let Some(all) = cell.get() {
+            return all.get(index).cloned();
         }
+        if let Some(d) = f.index.original.get(index) {
+            return Some(self.resolve_finding(index, d.clone()));
+        }
+        let offset = index - f.index.original.len();
+        let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
+        Some(self.line_finding(page.index, page.ragged_lines().nth(offset - start)?))
     }
 
-    /// Parser and layout findings in document order. After a local edit
-    /// that changes source lengths, the first lookup resolves and caches
-    /// all positions. For a virtualized list see [Self::diagnostic].
+    /// Parser and composition findings followed by loose lines in page
+    /// and reading order. The first lookup resolves and caches all current
+    /// positions. For a virtualized list see [Self::diagnostic].
     pub fn diagnostics(&self) -> &[Diagnostic] {
         let f = &self.diagnostics;
         let Some(cell) = f.resolved.as_deref() else { return &f.index.original };
         cell.get_or_init(|| {
-            f.index.original.iter().cloned().enumerate().map(|(i, d)| self.resolve_finding(i, d)).collect()
+            let mut out = Vec::with_capacity(self.diagnostic_count());
+            out.extend(f.index.original.iter().cloned().enumerate().map(|(i, d)| self.resolve_finding(i, d)));
+            if self.pages.extent() != 0 {
+                for page in self.pages() {
+                    out.extend(page.ragged_lines().map(|line| self.line_finding(page.index, line)));
+                }
+            }
+            out
         })
     }
 }

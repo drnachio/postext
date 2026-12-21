@@ -77,7 +77,8 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
 // aligned line without additional tracking or word spacing.
 fn placed(doc: &Snapshot) -> Value {
     let (mut labels, mut spacing, mut paint) = (vec![], vec![], vec![]);
-    let warnings = Vec::<f64>::new();
+    let warnings = doc.pages().flat_map(|p| p.ragged_lines().map(|(_, _, r)| r)).collect::<Vec<_>>();
+    assert_eq!(doc.diagnostics().iter().filter(|d| d.code == "raggedLine").count(), warnings.len());
     for page in doc.pages() {
         let axes = doc.styles().page.page_to_flow(page.trim);
         for f in page.fragments.iter() {
@@ -86,7 +87,7 @@ fn placed(doc: &Snapshot) -> Value {
                 let b = l.exchange_bounds(axes);
                 let baseline = b.y + l.exchange_baseline(doc.fonts());
                 labels.push(json!([doc.exchange_line_text(f, l), b.x, b.y, b.width, b.height, baseline]));
-                spacing.push(json!([l.line.space_ratio, null, l.line.tracking]));
+                spacing.push(json!([l.line.space_ratio, l.line.ragged_space_ratio, l.line.tracking]));
                 let x = if l.line.writing.vertical() { l.origin().y } else { l.origin().x };
                 for code in l.line.code_boxes() {
                     paint.push(json!([i, "code", x + code.start, code.frame.width]));

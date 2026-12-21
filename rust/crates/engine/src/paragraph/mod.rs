@@ -222,8 +222,10 @@ impl Composer {
         let profile = |p: &Paragraph| {
             let (mut widest, mut ragged) = (0.0_f64, 0);
             for l in p.lines.iter().filter(|l| !l.last) {
-                if let Some(r) = l.space_ratio {
-                    if r > 3.0 { ragged += 1 } else { widest = widest.max(r) }
+                if l.ragged_space_ratio.is_some() {
+                    ragged += 1;
+                } else if let Some(r) = l.space_ratio {
+                    widest = widest.max(r);
                 }
             }
             (widest, ragged)

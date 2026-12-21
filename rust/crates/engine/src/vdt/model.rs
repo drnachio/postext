@@ -815,6 +815,13 @@ impl Page {
     pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {
         self.reading_fragments().flat_map(|(_, f)| f.lines.iter().map(move |l| (f, l)))
     }
+    /// Lines set with natural word spaces because the required justification
+    /// would have exceeded three times the normal space. Includes the source
+    /// fragment, placed line and required ratio in reading order.
+    pub fn ragged_lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine, f64)> {
+        self.lines().filter_map(|(f, l)| Some((f, l, l.line.ragged_space_ratio?)))
+    }
+
     /// Query only fragments intersecting a rectangular viewport.
     pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {
         self.fragments.iter().filter(move |f| f.paint_bounds().intersects(region))

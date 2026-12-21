@@ -206,10 +206,9 @@ pub(super) fn loosen(
                 stats.measured += 1;
                 if candidate.lines.len() == paragraph.lines.len() + 1
                     && !candidate.runt
-                    && candidate
-                        .lines
-                        .iter()
-                        .all(|l| !l.overfull && (l.last || l.space_ratio.is_none_or(|r| r <= style.max_space + 1e-9)))
+                    && candidate.lines.iter().all(|l| {
+                        !l.overfull && (l.last || l.required_space_ratio().is_none_or(|r| r <= style.max_space + 1e-9))
+                    })
                 {
                     *paragraph = candidate;
                     modified.insert(i);

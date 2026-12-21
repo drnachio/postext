@@ -9460,3 +9460,24 @@ do
     PATH="" target/release/examples/line_findings "$n" 101
 done | python3 -B migration/composed/line-findings.py
 ```
+
+### Placed warning index after #2536
+
+With the [same procedure](#placed-warning-index-before-2536), all 404
+editions match fresh pages and diagnostics. The [four sizes](results/composed/line-findings.json)
+alternate one finding per sheet and a single clean sheet in the
+middle. Only that page changes. At 5,000 pages edit p50 / p95 /
+p99 is 0.0330 / 0.0587 / 0.0744 ms. This includes maintaining the
+index. Median allocations are 396 requests and 46,468 bytes. The
+previous edition missed all findings and took 0.0262 ms at p50.
+The last diagnostic costs 0.0007 / 0.0022 / 0.0030 ms. Requesting
+all current diagnostics once after each edit costs 1.0481 / 1.2625 /
+1.5497 ms. The latter includes building the English messages and
+resolving the current source for each placed line.
+
+In the [same release workload as the original placement capture](results/composed/loose-lines.json),
+the 60 pt plain case has a 0.2282 ms median native composition
+and a 0.0186 ms median edit. The corresponding 1.x compositions
+took 0.1791 ms with WASM and 0.1680 ms with the addon. This is a
+cost for this case on a warm font library. It does not include
+rendering, bindings to the new engine or publication.

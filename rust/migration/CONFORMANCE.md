@@ -6146,3 +6146,28 @@ callout tests cover the choice, diagnostic and local geometry. The
 54 inheritance, 34 inset and 36 grouped-frame controls also pass.
 The named and matched-face runs retain the same 43 and 60 matches.
 The 73 documents with different loose-line warnings remain open.
+
+## Loose justified lines (#2536)
+
+The [placement comparison](results/composed/loose-lines.json)
+now agrees for spacing and the ordered warning ratios on all
+196 documents, including 79 loose lines in 439 lines of text.
+The 143 pt guide example places the first command at 69.168 pt
+in text and in a named frame. The first 60 pt example retains
+the required 6.5 ratio after dropping the 0.36 pt of additional
+tracking. The word `now` starts at 41.964 pt. Native tests verify
+the actual glyph command, caret, hit, selection and source range.
+The threshold checks at 49.07 and 49.09 pt straddle a required
+ratio of three. Local edits exercise the last finding and the
+cached slice, including equal-length replacements, independent
+UTF-8 and UTF-16 changes and an unrelated parser or layout finding.
+
+166 of 196 documents agree on all four fields. In 24 of the other
+30 the plain emergency prefix has a different natural width
+(#2537). The remaining six involve direction, script fallback
+and formula initialization. The 80-case logical inspection still
+compares the printed position to a sum before spacing. On justified
+lines only its first affected command now agrees. Both operating
+points remain in the record. The composed run passes 583 focused
+documents. The matched-face and named-face controls retain their
+60 of 61 and 43 of 61 matches.
