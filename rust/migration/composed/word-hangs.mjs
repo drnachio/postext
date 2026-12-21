@@ -36,3 +36,24 @@ export function geometry(p,doc,source){
   }
   return {stops,hits,highlights};
 }
+
+// Extended #2543 sweep. Include a final Markdown trim and columns
+// narrower than a word. Keep the 176 original probes independent.
+export function edges(add,body){
+  const samples=[
+    ['base','echo red　blue　ink now.'],['long','echo countrywide　blue　overrun now.'],
+    ['closed','echo red　 now.'],['before','echo 　red　blue ink now.'],
+    ['end','echo red　'],['left','　echo red　blue ink now.'],
+    ['close','a great　word.'],['duo','a great　　word.'],['mix','the **great**　word.'],
+    ['em','a　b　c　d　e　f　g　h　i　j'],['single','red　blue'],['shy','echo coun\u00adtry　blue now.'],
+  ];
+  const widths=[18,23,26,32,36,39,42,45,49,52,54,59,64,69,76,80,85,96,115,126,150];
+  for(const [sample,value] of samples)for(const width of widths){
+    for(const optimal of [true,false]){
+      for(const textAlign of ['justify','right']){
+        const key=[sample,width,textAlign,optimal?'best':'greedy'].join('-');
+        add(key,value,{width,config:{bodyText:{...body,textAlign,optimalLineBreaking:optimal}}});
+      }
+    }
+  }
+}

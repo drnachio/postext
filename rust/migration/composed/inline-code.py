@@ -23,6 +23,7 @@ def check(value, error):
 PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 
 
+EDGES = "fd6249a86f7c90f65a0d7ce2082b38b813f407277921b1c110b932eec8fa7068"
 HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
 JOINTS = "dae59a7e88937d0917d96096d5dd9f1e354c0067598982d6248c900f6258a55a"
 NUMBERS = "36a56a944e6d02cb41660f8537e995985aa455ce825c367677220ad4a3be576b"
@@ -59,7 +60,7 @@ def records(path, args, verify=False):
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
         if args.hanging:
-            check(hashlib.sha256(body).hexdigest() == HANGING, path)
+            check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
         elif args.joints:
             original = prior_space_ranges(lines) if args.corrected_spaces else body
             check(hashlib.sha256(original).hexdigest() == JOINTS, path)
@@ -71,7 +72,7 @@ def records(path, args, verify=False):
             check([hashlib.sha256(b"".join(v)).hexdigest() for v in (lines[:75], lines[75:])] == PINS, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    expected = 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    expected = 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     check(len(result) == len(rows) == (369 if args.joints else expected), path)
     return result
 
@@ -85,6 +86,7 @@ def main():
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
+    parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
@@ -92,6 +94,8 @@ def main():
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
+    if args.edges and (not args.hanging or args.corrected_hanging):
+        parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):
         parser.error("--corrected-hanging requires --hanging or --joints")
     if args.corrected_spaces and not args.joints:
@@ -128,6 +132,9 @@ def main():
     if args.hanging:
         expected = Counter(words=543, ranges=543, boxes=543, paint=1033, spacing=543,
                            stops=772, hits=772, highlights=386)
+    if args.edges:
+        expected = Counter(words=2890, ranges=2890, boxes=2890, paint=5424, spacing=2890,
+                           stops=4200, hits=4200, highlights=2100)
     check(counts == expected, counts)
     costs = timings(control, addon, native)
     if any(row["times"] for row in control.values()) or any("cost" in row for row in native.values()):

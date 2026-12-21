@@ -221,7 +221,8 @@ if(joints){
 const hanging=process.argv.includes('--hanging')?await import('./word-hangs.mjs'):undefined;
 if(hanging){
   rows.length=0;
-  hanging.collect(add,body);
+  if(process.argv.includes('--edges')) hanging.edges(add,body);
+  else hanging.collect(add,body);
 }
 function forcedLines(doc){
   const words=[],ranges=[],boxes=[],paint=[],spacing=[],links=[];

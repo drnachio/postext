@@ -9773,3 +9773,28 @@ on the two current 1.x hosts took 0.2408 and 0.2396 ms at p50
 for the optimal sample. These short probes show higher tail
 latency on several operations and small changes in the median.
 They give no general speed guarantee for books or other machines.
+
+### Stand-alone and trimmed spaces before #2543
+
+Repeat the [hanging comparison](#hanging-spaces-before-2541) with
+`--hanging --edges` on the Node commands and verifier and just
+`--hanging` on Rust. Omit timing flags. Use Rust c0732c7be to
+recreate the [baseline](baseline/composed/detached-space.json).
+The original 176 controls remain separate. Both 1.x hosts agree
+byte for byte across 12 samples, 21 widths, justified and right
+alignment and both breakers. The 1,008 documents include 2,890
+lines, 5,424 painted intervals, 4,200 caret edges and 2,100
+selected gaps. The strict comparison fails on 200 documents.
+Rust matches 984 word projections, 956 source projections, 984
+sets of boxes, 915 sets of painted advances, 964 spacing sets,
+944 stop projections, 923 hit projections and 948 highlight sets.
+
+Keep the differences grouped by the original sample name.
+A trimmed final U+3000 accounts for 84 documents. A separate
+space immediately following an ASCII space accounts for 48.
+Soft hyphens account for 45, a longer word for 12, shorter and
+double spaces for four each, a space before a word separator
+for two and an 85 pt justified edge for one. The last click is
+a few units of floating-point precision past the box in 1.x.
+Compare real paint, source and the actual click independently
+even when the preceding solved line widths agree.
