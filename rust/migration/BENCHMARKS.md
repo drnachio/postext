@@ -8917,3 +8917,52 @@ this change, only one paragraph is measured and one sheet recomposed
 and damaged. The broader planning work grows with the book and
 accounts for the high cumulative requested bytes. The time of a
 declined preview measures refusal only.
+
+## Reading projections before #2531
+
+[42 offline controls](baseline/composed/session-readings.ndjson)
+use the repository JP subset for all visible characters. The two
+1.x hosts agree on all 72 readings, their base strings, allocation,
+positions and rendered parts. The inputs include pairs, two links,
+an astral character in a URL before a reading, overhang, a forced
+wrap, combined numbers, full-size kana and vertical right-to-left
+columns. The control file is independent of the session projection.
+
+From the root after the JS package build, use a fresh directory and
+the two [session builds](../crates/session/README.md) with IDML support.
+
+```sh
+out=$(mktemp -d)
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 \
+    node rust/migration/composed/record-readings.mjs "$out/$be.ndjson" || exit 1
+done
+cmp "$out/wasm.ndjson" "$out/native.ndjson"
+cmp "$out/wasm.ndjson" rust/migration/baseline/composed/session-readings.ndjson
+node rust/migration/composed/reading-timing.mjs "$WASM" "$ADDON" "$out/times.ndjson" --baseline
+node rust/migration/composed/check-openings.mjs "$WASM" "$ADDON" --readings
+```
+
+The last command is a failing control at b0755e005. The two plain
+documents pass. All 40 annotated documents have the expected base
+line count but lack the reading projection in both session hosts.
+Neither session returns a preview for a two-character pronunciation
+replacement. The [before timings](baseline/composed/reading-timing.ndjson)
+include this four-byte `null` refusal. Node 24.22.1, Apple M4 with
+32 GiB, precomposed single page, five warmups then 101 measurements
+per query. The timer includes the TypeScript wrapper and response
+decoding. Bytes describe UTF-8 JSON re-encoded by the caller.
+
+| Query | Horizontal WASM | Horizontal Node addon | Vertical WASM | Vertical Node addon |
+|---|---|---|---|---|
+| Line without glyphs | .0077 / .0168 / .0657 | .0059 / .0064 / .0105 | .0069 / .0072 / .0141 | .0055 / .0067 / .0128 |
+| Line with glyphs | .0418 / .0496 / .0539 | .0297 / .0317 / .0328 | .0415 / .0437 / .0526 | .0296 / .0321 / .0359 |
+| Page with glyphs | .2053 / .2728 / .3866 | .1437 / .1589 / .2419 | .1995 / .2305 / .2977 | .1482 / .1535 / .2247 |
+
+Times in ms, p50 / p95 / p99. The first detailed line occupies
+3,153 bytes horizontally and 3,015 vertically. The plain line uses
+347 / 345 bytes. A new build takes the path to the baseline sample
+file instead of `--baseline`. It checks all existing reply digests
+after excluding only the new reading fields. Preview is checked
+separately because it previously returned no paragraph.
