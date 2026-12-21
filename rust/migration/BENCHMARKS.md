@@ -11064,3 +11064,27 @@ bytes. The two shorter cases have unchanged counts and volumes.
 Composition includes changed line choices. The direct full
 composition median for the long word remains above the 1.x
 document builds (.18358 on WASM, .18883 on the addon).
+
+### Native word pieces under four break policies (#2559)
+
+[Before](results/composed/arabic/piece-rules-before.json) and
+[after](results/composed/arabic/piece-rules-after.json) on the
+same M4 at 124 px. Use the [same commands](CONFORMANCE.md#break-switches-language-and-optimal-lines-2559).
+Values are ms p50/p95/p99 of 101 samples after five warmups.
+
+| Policy | WASM build | Addon build | Direct composition | Direct edit |
+|---|---|---|---|---|
+| Break switches off | .22221/.36967/1.41463 | .21354/.26467/1.20858 | .22796/.23517/.23750 | .00604/.00617/.00621 |
+| Host language | .17975/.22529/1.11808 | .18250/.22429/1.31704 | .22717/.23412/.23625 | .00646/.00667/.00671 |
+| Justified optimal | .23012/.28721/.38608 | .23433/.34912/.38900 | .23483/.23779/.24192 | .00925/.00937/.00958 |
+| Ragged optimal | .17908/.23404/.27150 | .18125/.23121/.36729 | .23508/.24142/.24704 | .00929/.00950/.00967 |
+
+The disabled case grew from .19637 to .22796 ms at the median,
+with a different break and 88 more allocation requests for
+31,990 extra bytes per composition. The other three medians
+fell. Both optimal compositions use five more requests for 56
+extra bytes. Editing uses the same allocations except for host
+language (+4 and +925 bytes). The edit is `CC` to `ED`, separate
+from the [edits inside the word](CONFORMANCE.md#break-policy-and-per-piece-measurement-2559).
+The WASM build is 1,367,488 bytes before compression and
+566,456 after deflate, increases of 1,641 and 596 bytes.

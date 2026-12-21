@@ -249,7 +249,7 @@ fn is_letter_bmp(c: u16) -> bool {
 }
 
 mod context;
-pub use context::{ScriptResolver, is_letterless_u16, resolve_script_context, word_piece_script_u16};
+pub use context::{ScriptResolver, is_letterless_u16, piece_script_u16, resolve_script_context, word_piece_script_u16};
 
 /// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
 pub fn measure_script_text_width(
@@ -394,8 +394,30 @@ pub struct TokenizeScratch {
     hy_points: Vec<u8>,
     hy_breaks: Vec<u16>,
     word_bps: Vec<(u32, bool)>,
+    piece_scripts: Vec<u8>,
     mark_buf: Vec<u16>,
     parts: Vec<(usize, usize, bool)>,
+}
+
+impl TokenizeScratch {
+    // Words without breaks and insensitive faces need no entries.
+    // Key mixed words by their first break to keep public Token
+    // and BreakPoint compatible with readers of the host API.
+    pub(super) fn initial(&self, token: &Token) -> u8 {
+        if token.bp_count == 0 {
+            return SC_NONE;
+        }
+        self.piece_scripts.get(token.bp_start as usize).copied().unwrap_or(SC_NONE)
+    }
+
+    pub(super) fn part_script(&self, text: &[u16], token: &Token, from: u32, to: u32) -> u8 {
+        let initial = self.initial(token);
+        if initial == SC_NONE {
+            return token.script_context;
+        }
+        let word = &text[token.start as usize..(token.start + token.len) as usize];
+        piece_script_u16(word, from as usize..to as usize, initial)
+    }
 }
 
 /// Configuration for `tokenize_spans`.
@@ -460,6 +482,7 @@ pub(super) fn tokenize_prepared(
     let mut consumed = 0;
     sc.tokens.clear();
     sc.bps.clear();
+    sc.piece_scripts.clear();
 
     // The host entry has a smaller set of rules. Native callers have
     // already projected breaks, language overrides and discretionary marks.
@@ -793,13 +816,23 @@ pub(super) fn tokenize_prepared(
                 }
                 hyphen_w = span_hyphen_w[font_idx] + cfg.letter_spacing_px;
 
+                let initial = if has_piece_script { word_piece_script_u16(part) } else { SC_NONE };
+                if initial != SC_NONE {
+                    sc.piece_scripts.resize(bp_start as usize, SC_NONE);
+                    sc.piece_scripts.push(initial);
+                }
                 let mut piece_start = 0;
                 let mut piece_total = 0.0;
                 for &(char_index, bare) in &sc.word_bps {
                     let head = &part[piece_start..char_index as usize];
-                    let head_base = if word_sc != SC_NONE {
+                    let head_sc = if initial == SC_NONE {
+                        word_sc
+                    } else {
+                        piece_script_u16(part, piece_start..char_index as usize, initial)
+                    };
+                    let head_base = if head_sc != SC_NONE {
                         let Some(w) =
-                            measure_script_text_width(reg, cache, font, head, word_sc, word_rtl, &mut sc.mark_buf)
+                            measure_script_text_width(reg, cache, font, head, head_sc, word_rtl, &mut sc.mark_buf)
                         else {
                             return false;
                         };
@@ -832,9 +865,14 @@ pub(super) fn tokenize_prepared(
                         if supplied.is_none() && tail.len() > 32 {
                             return false;
                         }
-                        let tail_base = if word_sc != SC_NONE {
+                        let tail_sc = if initial == SC_NONE {
+                            word_sc
+                        } else {
+                            piece_script_u16(part, char_index as usize..part.len(), initial)
+                        };
+                        let tail_base = if tail_sc != SC_NONE {
                             let Some(w) =
-                                measure_script_text_width(reg, cache, font, tail, word_sc, word_rtl, &mut sc.mark_buf)
+                                measure_script_text_width(reg, cache, font, tail, tail_sc, word_rtl, &mut sc.mark_buf)
                             else {
                                 return false;
                             };

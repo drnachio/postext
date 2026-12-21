@@ -142,3 +142,103 @@ fn an_overwide_numeric_remainder_inherits_the_last_letter_of_the_original_word()
     assert_eq!(off.lines.iter().map(|l| l.text.as_ref()).collect::<Vec<_>>(), ["Latin1", "234.56", "789"]);
     Ok(())
 }
+
+#[test]
+fn disabling_dash_division_preserves_the_compound_until_it_exceeds_an_empty_line() -> Result<()> {
+    let mut composer = super::composer();
+    let mut style = Styles::resolve(
+        &json!({"bodyText":{
+            "fontFamily":"EB Garamond","textAlign":"left","optimalLineBreaking":false,
+            "fontSize":{"unit":"px","value":25},"firstLineIndent":{"unit":"px","value":0},
+            "breakAfterDashes":false,"breakAfterHyphens":false,"hyphenation":{"enabled":false}
+        }}),
+        "en",
+    )?
+    .body
+    .as_ref()
+    .clone();
+    for dash in ['–', '—'] {
+        let text = format!("CC Book{dash}4.0 BY Novum");
+        let p = composer.plain(&text, &style, 124.)?;
+        assert_eq!(p.lines[0].text.as_ref(), "CC");
+        assert_eq!(p.lines[1].source, 3..11);
+        assert_eq!(p.lines[1].text.as_ref(), format!("Book{dash}4.0"));
+        let small = composer.plain(&text, &style, 82.)?;
+        let head = &small.lines[1];
+        assert_eq!(head.text.as_ref(), format!("Book{dash}-"));
+        assert_eq!(head.source, 3..8);
+        assert_eq!(head.glyphs[4].source(), 7..8);
+        assert_eq!(head.glyphs[5].source(), 8..8);
+        assert_eq!(small.lines[2].source.start, 8);
+    }
+    style.dashes = true;
+    let enabled = composer.plain("CC Book–4.0 BY Novum", &style, 124.)?;
+    assert_eq!(enabled.lines[0].text.as_ref(), "CC Book–");
+    Ok(())
+}
+
+#[test]
+fn host_language_divides_numeric_compounds_in_plain_text_only() -> Result<()> {
+    let mut composer = super::composer();
+    let mut style = Styles::resolve(
+        &json!({"bodyText":{
+            "fontFamily":"EB Garamond","textAlign":"left","optimalLineBreaking":false,
+            "fontSize":{"unit":"px","value":25},"firstLineIndent":{"unit":"px","value":0},
+            "shapingLanguage":"host","hyphenation":{"enabled":false}
+        }}),
+        "en",
+    )?
+    .body
+    .as_ref()
+    .clone();
+    for (word, first) in
+        [("Book-4.0", "CC Book-"), ("pre-2001", "CC pre-"), ("2025–2026", "CC 2025–"), ("4.0-Book", "CC 4.0-")]
+    {
+        let text = format!("CC {word} BY Novum");
+        let p = composer.plain(&text, &style, 124.)?;
+        assert_eq!(p.lines[0].text.as_ref(), first);
+        let end = first.encode_utf16().count();
+        assert_eq!(p.lines[0].source, 0..end);
+        assert_eq!(p.lines[1].source.start, end);
+    }
+    let exponent = composer.plain("1e-300000", &style, 34.)?;
+    assert_eq!(exponent.lines.len(), 1);
+    style.text.host_shaping = false;
+    let other = composer.plain("CC Book-4.0 BY Novum", &style, 124.)?;
+    assert_eq!(other.lines[0].text.as_ref(), "CC");
+    Ok(())
+}
+
+#[test]
+fn optimal_breaks_keep_the_context_of_an_unbroken_box_and_remeasure_a_real_tail() -> Result<()> {
+    let mut worker = worker()?;
+    let mut style = Styles::resolve(
+        &json!({"bodyText":{
+            "fontFamily":"Book","textAlign":"left","scriptContext":true,
+            "fontSize":{"unit":"px","value":25},"firstLineIndent":{"unit":"px","value":0},
+            "optimalLineBreaking":true,"optimalRagged":true,"hyphenation":{"enabled":false}
+        }}),
+        "en",
+    )?
+    .body
+    .as_ref()
+    .clone();
+    assert!(style.optimal);
+    for enabled in [true, false, true] {
+        style.script_context = enabled;
+        let wide = worker.plain("Latin–4.0", &style, 200.)?;
+        assert_eq!(wide.lines.len(), 1);
+        let l = &wide.lines[0];
+        assert!((l.natural - 113.375).abs() < 1e-8);
+        assert_eq!(l.runs.last().unwrap().script_context, enabled.then_some(*b"Latn"));
+        let narrow = worker.plain("Latin–4.0", &style, 90.)?;
+        assert_eq!(narrow.lines.len(), 2);
+        let tail = &narrow.lines[1];
+        assert_eq!(tail.source, 6..9);
+        assert_eq!(tail.runs[0].script_context, enabled.then_some(*b"Latn"));
+        let expected = if enabled { 34.65 } else { 33.1 };
+        assert!((tail.natural - expected).abs() < 1e-8);
+        assert_eq!(tail.glyphs[1].id, if enabled { 91 } else { 90 });
+    }
+    Ok(())
+}

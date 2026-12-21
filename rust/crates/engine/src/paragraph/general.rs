@@ -30,6 +30,10 @@ pub(super) fn units(
 ) -> Result<Vec<Unit>> {
     let input = ctx.input;
     let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
+    let host = ctx.style.text.host_shaping
+        && input.addresses.is_empty()
+        && super::plain_greedy(ctx.text, ctx.style)
+        && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&input.units));
     let mut breaks = segmentation.lang.line_breaks(&text)?.into_iter().peekable();
     let mut discretionary = input.breaks.iter().peekable();
     let levels = segmentation.direction.paragraph(ctx);
@@ -50,12 +54,17 @@ pub(super) fn units(
         );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
-        } else if input.hang_spaces && input.units[b - 1] == 0x3000 {
+        } else if (input.hang_spaces && input.units[b - 1] == 0x3000)
+            || (host && super::dash::host_numeric(&input.units, b))
+        {
             Some(false)
         } else if input.character_space(b) || (input.hang_spaces && input.units.get(b) == Some(&0x3000)) {
             None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
             && !super::dash::protected(&input.units, b)
+            && (ctx.style.dashes
+                || !matches!(input.units[b - 1], 0x2013 | 0x2014)
+                || super::dash::division(input, b).is_some())
             && (space || !input.inside_address(b))
             && (input.units[b - 1] != u16::from(b'/') || input.slash_breaks)
         {
@@ -101,7 +110,7 @@ pub(super) fn units(
         }
         a = b;
     }
-    super::number::group_words(&mut result, ctx);
+    super::number::group_words(&mut result, ctx, host);
     let mut contexts = postext_measure::rich::tokenize::ScriptResolver::new(&input.units, super::script::fallback(ctx));
     for u in &mut result {
         super::script::assign(worker, ctx, &mut u.piece, &mut contexts);
@@ -239,10 +248,11 @@ pub(super) fn emergency(
         && (token.composite
             || initial != 0
             || matches!(raw.last(), Some(0x2013 | 0x2014))
+            || (!ctx.style.dashes && raw.iter().any(|u| matches!(u, 0x2013 | 0x2014)))
             || ctx.input.inside_address(piece.units.start)
             || text
                 .graphemes(true)
-                .all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "\u{3000}")))
+                .all(|g| g.starts_with(char::is_alphabetic) || matches!(g, "." | "," | "-" | "–" | "—" | "\u{3000}")))
     {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
@@ -333,7 +343,7 @@ pub(super) fn set(
     let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
     let plain = ctx.input.addresses.is_empty()
         && super::plain_words(ctx.text, ctx.style)
-        && !(super::script::mask(worker, ctx) != 0 && super::script::neutral_word(&ctx.input.units))
+        && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
         && !tokens.iter().any(|t| {
             t.piece.width > widths.at(0).0
                 && (t.number

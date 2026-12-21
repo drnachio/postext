@@ -90,7 +90,7 @@ fn mixed(word: &str) -> bool {
 
 // Keep a slash in a unit or a sign in an exponent with its value even
 // when the Unicode boundary iterator offers an earlier break there.
-pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::ink::Context<'_>) {
+pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::ink::Context<'_>, host: bool) {
     let input = ctx.input;
     let mut i = 0;
     let mut removed = false;
@@ -126,7 +126,8 @@ pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::i
             && let Ok(text) = String::from_utf16(raw)
         {
             let is_number = protected(&text);
-            let composite = !is_number && mixed(&text);
+            let composite =
+                !is_number && mixed(&text) && !(host && (1..raw.len()).any(|at| super::dash::host_numeric(raw, at)));
             if is_number || composite || (next > i + 1 && text.chars().all(super::fit::numeric) && text.contains('/')) {
                 tokens[i].number = is_number;
                 tokens[i].composite = composite;

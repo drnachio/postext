@@ -4,7 +4,7 @@ use super::{Context, ink::Piece};
 use crate::Typesetter;
 use postext_measure::rich::tokenize::{
     SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver, is_breaking_space_u16, is_letterless_u16,
-    measure_script_text_width, needs_bidi_u16, resolve_script_context, word_piece_script_u16,
+    measure_script_text_width, needs_bidi_u16, piece_script_u16, word_piece_script_u16,
 };
 use postext_measure::{FaceSlot, FontSpec};
 
@@ -80,8 +80,16 @@ fn sensitive(worker: &mut Typesetter, spec: &FontSpec<'_>) -> bool {
     sensitive
 }
 
-pub(super) fn neutral_word(text: &[u16]) -> bool {
-    text.split(|&u| is_breaking_space_u16(u)).any(is_letterless_u16)
+// A dash stays with the preceding piece. A word with letters can
+// still have a neutral initial, middle or final piece at a division.
+pub(super) fn needs_context(text: &[u16]) -> bool {
+    let joint = |&u: &u16| matches!(u, 0x2d | 0x2010..=0x2015);
+    text.split(|&u| is_breaking_space_u16(u)).any(|word| {
+        is_letterless_u16(word)
+            || (word.iter().any(joint)
+                && word_piece_script_u16(word) != SC_NONE
+                && word.split_inclusive(joint).any(is_letterless_u16))
+    })
 }
 
 pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
@@ -100,7 +108,7 @@ pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
         }
         let from = span.start as usize;
         let text = &ctx.input.units[from..from + span.len as usize];
-        if !ctx.style.rtl && !needs_bidi_u16(text) && ctx.input.breaks.is_empty() && !neutral_word(text) {
+        if !ctx.style.rtl && !needs_bidi_u16(text) && ctx.input.breaks.is_empty() && !needs_context(text) {
             continue;
         }
         seen |= bit;
@@ -128,12 +136,10 @@ pub(super) fn mixed(worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -
 }
 
 pub(super) fn fragment(ctx: &Context<'_>, word: &Piece, piece: &mut Piece, initial: u8) {
-    if initial == SC_NONE || !is_letterless_u16(&ctx.input.units[piece.units.clone()]) {
-        return;
+    if initial != SC_NONE {
+        let local = piece.units.start - word.units.start..piece.units.end - word.units.start;
+        piece.context_script = tag(piece_script_u16(&ctx.input.units[word.units.clone()], local, initial));
     }
-    let prefix = &ctx.input.units[word.units.start..piece.units.end];
-    piece.context_script =
-        tag(resolve_script_context(prefix, piece.units.start - word.units.start, prefix.len(), false, initial));
 }
 
 pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece, contexts: &mut ScriptResolver<'_>) {

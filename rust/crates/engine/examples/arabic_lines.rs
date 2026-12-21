@@ -79,6 +79,30 @@ fn project(doc: &Snapshot, source: &str) -> Result<Value> {
     Ok(json!({"words":words,"ranges":ranges,"ink":ink,"spacing":spacing,"glyphs":glyphs,
         "owners":owners,"origins":origins,"stops":stops,"hits":hits,"highlights":highlights}))
 }
+// The timings change the first word. Independently exercise edits
+// inside the mixed word, including changes to UTF-8 length, script
+// eligibility and the set of possible line breaks.
+fn edit_words(engine: &Engine, row: &Value, source: &str, reference: &Snapshot) -> Result<()> {
+    let old = source.strip_prefix("CC ").unwrap().strip_suffix(" BY Novum").unwrap();
+    let mut session = engine.session(open(row, source)?)?;
+    let first = session.compose()?;
+    let mut view = first.clone();
+    let mut length = old.len();
+    let key = &row["key"];
+    for word in ["4.1", "Book–4.2", old] {
+        let next = session.edit(postext_engine::Edit::new(&view, 0, 3..3 + length, word))?;
+        let text = format!("CC {word} BY Novum");
+        let fresh = engine.compose(&open(row, &text)?)?;
+        view = next.snapshot;
+        assert!(fresh.pages().eq(view.pages()), "pages {key} {word}");
+        assert_eq!(fresh.diagnostics(), view.diagnostics(), "diagnostics {key} {word}");
+        assert_eq!(project(&fresh, &text)?, project(&view, &text)?, "projection {key} {word}");
+        length = word.len();
+    }
+    assert!(reference.pages().eq(first.pages()) && reference.pages().eq(view.pages()), "restore {key}");
+    Ok(())
+}
+
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let start = std::time::Instant::now();
     let mut fonts = support::fonts()?;
@@ -108,6 +132,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         punctuation::series(&engine, std::env::args().any(|a| a == "--smoke"))?;
         return Ok(());
     }
+    let edit = std::env::args().any(|a| a == "--edit-words");
     let measure = std::env::args().any(|a| a == "--measure");
     let setup = start.elapsed().as_secs_f64() * 1000.;
     let cold = std::env::args().any(|a| a == "--cold");
@@ -119,6 +144,9 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let elapsed = before.elapsed().as_secs_f64() * 1000.;
         let mut out = json!({"key":row["key"],"observed":project(&view,source)?,
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if edit {
+            edit_words(&engine, &row, source, &view)?;
+        }
         if row["context"] == true {
             let levels = view
                 .pages()

@@ -62,6 +62,7 @@ impl Piece {
             && !piece.space
             && last.slot == piece.slot
             && last.level == piece.level
+            && last.context_script == piece.context_script
             && last.rotation == piece.rotation
             && last.units.end == piece.units.start
             && last.kashida.is_empty()

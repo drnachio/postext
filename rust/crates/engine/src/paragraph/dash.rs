@@ -44,6 +44,17 @@ fn sides(text: &[u16], at: usize) -> Option<(char, char)> {
     Some((left, right))
 }
 
+/// Numeric compounds that the plain host-language path measures
+/// separately, including a range. Full numbers are still protected
+/// after segmentation (in particular, a negative exponent).
+pub(super) fn host_numeric(text: &[u16], at: usize) -> bool {
+    match text[at - 1] {
+        0x2d => sides(text, at).is_some_and(|(a, b)| word(a) && word(b) && (number(a) || number(b))),
+        0x2013 => sides(text, at).is_some_and(|(a, b)| number(a) && number(b)),
+        _ => false,
+    }
+}
+
 /// The Unicode line breaker can suggest either side of an em dash
 /// and the right side of an en dash in a range. A closed dash stays
 /// with its prefix and a numeric range stays together.

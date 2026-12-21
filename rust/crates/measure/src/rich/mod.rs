@@ -509,7 +509,7 @@ impl RichParagraphMeasurer {
                 return 0;
             }
         } else {
-            single_line = self.try_single_line(params, boxes);
+            single_line = self.try_single_line(plain_text, params, boxes);
 
             if !single_line {
                 // 4. Kashida capacity marking (for justified Arabic paragraphs).
@@ -803,7 +803,7 @@ impl RichParagraphMeasurer {
         true
     }
 
-    fn try_single_line(&mut self, params: &RichParams<'_>, boxes: Boxes<'_>) -> bool {
+    fn try_single_line(&mut self, plain_text: &[u16], params: &RichParams<'_>, boxes: Boxes<'_>) -> bool {
         if params.looseness != 0 {
             return false;
         }
@@ -860,7 +860,7 @@ impl RichParagraphMeasurer {
                         text_len: bp.char_index - prev_ci,
                         text_in_out: false,
                         width: bp.width_before - prev_w,
-                        script_context: t.script_context,
+                        script_context: self.tok_scratch.part_script(plain_text, t, prev_ci, bp.char_index),
                         rtl: false,
                         level: 0,
                         kashida_start: 0,
@@ -878,7 +878,7 @@ impl RichParagraphMeasurer {
                     text_len: t.len - prev_ci,
                     text_in_out: false,
                     width: t.width - prev_w,
-                    script_context: t.script_context,
+                    script_context: self.tok_scratch.part_script(plain_text, t, prev_ci, t.len),
                     rtl: false,
                     level: 0,
                     kashida_start: 0,
@@ -1196,6 +1196,7 @@ impl RichParagraphMeasurer {
                             params.fonts,
                             plain_text,
                             &tok,
+                            self.tok_scratch.initial(&tok),
                             from,
                             &self.rest_cuts,
                             &mut self.rest_mark_buf,
@@ -1234,7 +1235,12 @@ impl RichParagraphMeasurer {
                             text_len: meta.sub_end - meta.sub_start,
                             text_in_out: false,
                             width: w,
-                            script_context: tok.script_context,
+                            script_context: self.tok_scratch.part_script(
+                                plain_text,
+                                &tok,
+                                meta.sub_start,
+                                meta.sub_end,
+                            ),
                             rtl: false,
                             level: 0,
                             kashida_start: 0,
@@ -1491,6 +1497,7 @@ fn measure_rest_pieces(
     fonts: &[FontSpec],
     plain_text: &[u16],
     tok: &Token,
+    initial: u8,
     from: u32,
     cuts: &[u32],
     mark_buf: &mut Vec<u16>,
@@ -1503,10 +1510,13 @@ fn measure_rest_pieces(
     let mut before = 0.0_f64;
     for &to in cuts {
         let slice = &word[from as usize..to as usize];
-        let base = if tok.script_context != SC_NONE {
-            let Some(w) =
-                measure_script_text_width(reg, cache, font, slice, tok.script_context, tok.script_rtl, mark_buf)
-            else {
+        let script = if initial == SC_NONE {
+            tok.script_context
+        } else {
+            tokenize::piece_script_u16(word, from as usize..to as usize, initial)
+        };
+        let base = if script != SC_NONE {
+            let Some(w) = measure_script_text_width(reg, cache, font, slice, script, tok.script_rtl, mark_buf) else {
                 return false;
             };
             w

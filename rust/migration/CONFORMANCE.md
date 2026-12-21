@@ -7419,3 +7419,57 @@ identical captures. The 4,065 inline comparisons pass.
 The independent `piece-rules` suite moves from 152 to
 209/256. Its missing mark at `naskh-en-noDash-82` is
 still an error. [Timings and allocation counts](BENCHMARKS.md#resolving-the-script-at-the-selected-cut-2559).
+
+### Break policy and per-piece measurement (#2559)
+
+[Original controls](#break-switches-language-and-optimal-lines-2559)
+and [raw samples](BENCHMARKS.md#native-word-pieces-under-four-break-policies-2559).
+The strict `piece-rules` result moves from 152 through 209 to
+253/256. Both hosts agree on all 708 ranges, boxes and lines,
+4,687 glyphs, source intervals, levels and script tags, 2,048
+stops, 2,048 clicks and 1,024 selections. The direction check
+agrees on all 79 insertions. The four `pieces` differences
+remain confined to levels absent from the legacy VDT.
+
+Three documents in the first comparison still have different
+glyph origins. At 124 px with justified optimal breaks, 1.x
+sets block tracking to −0.25 px on `Book-4.0` and `4.0-Book`
+and −0.125 px on `pre-2001`. The original host capture
+increments the pen by the shaper advance alone within each
+run. The first run of `CC` starts at x=20. Each C advances
+17.75 px and the display run for the pair is 35 px on the
+first two cases. The native second C is at 37.5 and the raw
+projection at 37.75. The same issue affects the second line.
+
+Keep that pin and report. Capture the advances with the actual
+`DisplayRun.tracking` independently. This check is restricted to
+these simple non-RTL runs. It verifies one glyph per character,
+consecutive clusters and exact measured run end (1e-7 px).
+The two supplementary host captures differ from their originals
+only in 39 x coordinates over those three documents. Both match
+all 256 native records with `--require`.
+
+```sh
+# Continue in rust/migration/composed with the same variables.
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node arabic-lines.mjs "$cache" --piece-rules --with-tracking > "$dir/tracked-$host"
+done
+for set in pieces piece-rules
+do
+  PATH="" "$exe" "$cache/noto-naskh-arabic/400-normal.ttf" --edit-words < "$dir/$set-wasm" > "$dir/$set-edited"
+  python3 -B script-direction.py "$dir/$set-dir-wasm" "$dir/$set-dir-native" "$dir/$set-edited" "--$set"
+done
+python3 -B arabic-lines.py "$dir/tracked-wasm" "$dir/tracked-native" "$dir/piece-rules-edited" \
+  --piece-rules --with-tracking --check-scripts --require --report "$dir/tracked.json"
+```
+
+The edit loop replaces each full word with `4.1`, then
+`Book–4.2`, then the original, in one session per record.
+Each of the 1,536 revisions matches independently reopened
+pages, diagnostics, glyph positions, selections and clicks.
+Both the retained first snapshot and restored result match the
+input. The 2,885 layout projections and 4,065 inline cases
+are unchanged. Coverage includes short ranges and compounds,
+an exponent, disabled dash breaks and the fallback on a word
+wider than a line. See the [native regression tests](../crates/engine/tests/paragraph/script.rs).

@@ -51,6 +51,16 @@ pub fn word_piece_script_u16(word: &[u16]) -> u8 {
     if common { first } else { SC_NONE }
 }
 
+/// Script of a neutral part of a mixed word. The caller supplies
+/// the first letter's script from [word_piece_script_u16]. Search
+/// backwards from the cut and never consult a neighbouring word.
+pub fn piece_script_u16(word: &[u16], range: std::ops::Range<usize>, initial: u8) -> u8 {
+    if initial == SC_NONE || !word.get(range.clone()).is_some_and(is_letterless_u16) {
+        return SC_NONE;
+    }
+    resolve_script_context(&word[..range.end], range.start, range.end, false, initial)
+}
+
 pub(super) fn contains_neutral(text: &[u16]) -> bool {
     char::decode_utf16(text.iter().copied()).any(|ch| ch.is_ok_and(|c| script(c) == SC_NONE))
 }
@@ -177,6 +187,26 @@ mod tests {
             assert_eq!(word_piece_script_u16(&text.encode_utf16().collect::<Vec<_>>()), expected, "{text}");
         }
         assert_eq!(word_piece_script_u16(&[65, 45, 0xdc00]), SC_NONE);
+    }
+
+    #[test]
+    fn neutral_parts_take_the_nearest_preceding_script_in_the_word() {
+        let word: Vec<_> = "2-A-3-Δ-4-漢-5-А-6".encode_utf16().collect();
+        let initial = word_piece_script_u16(&word);
+        assert_eq!(initial, SC_LATN);
+        for (range, expected) in [
+            (0..2, SC_LATN),
+            (2..4, SC_NONE),
+            (4..6, SC_LATN),
+            (8..10, SC_GREK),
+            (12..14, SC_NONE),
+            (16..17, SC_CYRL),
+            (15..15, SC_NONE),
+            (16..18, SC_NONE),
+        ] {
+            assert_eq!(piece_script_u16(&word, range.clone(), initial), expected, "{range:?}");
+            assert_eq!(piece_script_u16(&word, range, SC_NONE), SC_NONE);
+        }
     }
 
     #[test]

@@ -139,6 +139,8 @@ if(process.argv.includes('--punctuation')){
 const neighbours=process.argv.includes('--neighbours');
 const cells=process.argv.includes('--cells');
 const rules=process.argv.includes('--piece-rules');
+const tracked=process.argv.includes('--with-tracking');
+if(tracked)assert(rules,'The tracking check uses --piece-rules');
 const pieces=rules||process.argv.includes('--pieces');
 const contexts=pieces||cells||neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
 if(contexts){
@@ -187,6 +189,14 @@ function inspect(doc,row){
       const sc=contexts?.locate(l,run);
       const shaped=hb.shape(font,run.text,{direction:run.rtl?'rtl':'ltr',...(sc?.script?{script:sc.script}:{})});
       const ends=[...new Set(shaped.map(g=>g.cluster))].sort((a,b)=>a-b).concat(run.text.length);
+      // Keep the original raw advances independently reproducible.
+      // These short tightened runs have a single glyph per character.
+      const tracking=tracked?(run.tracking??0):0;
+      if(tracking){
+        assert(!run.rtl&&/^[A-Za-z0-9.-]+$/.test(run.text),row.key);
+        assert.equal(shaped.length,run.text.length);
+        assert(shaped.every((g,i)=>g.cluster===i),row.key);
+      }
       let x=run.x;
       for(const g of shaped){
         const a=run.textStart+g.cluster,b=run.textStart+ends[ends.indexOf(g.cluster)+1];
@@ -194,8 +204,9 @@ function inspect(doc,row){
         glyphs.push([index,g.gid]);
         owners.push([original(a),original(b)]);
         origins.push([x+g.xOffset*scale,paint.baseline-g.yOffset*scale]);
-        x+=g.xAdvance*scale;
+        x+=g.xAdvance*scale+tracking;
       }
+      if(tracking)assert(Math.abs(x-run.x-run.width)<1e-7,row.key);
     }
   }
   assert.equal(printed.length,words.length,row.key);

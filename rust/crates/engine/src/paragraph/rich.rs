@@ -67,7 +67,14 @@ pub(super) fn set(
     };
     // A contextual word takes the formatted breaker even without
     // explicit markup. Its terminal space belongs to the source gap.
-    let contextual = !p.rtl && options.face_reads_script_mask != 0 && super::script::neutral_word(&input.units);
+    let contextual = !p.rtl && options.face_reads_script_mask != 0 && super::script::needs_context(&input.units);
+    if p.text.host_shaping
+        && !contextual
+        && super::plain_greedy(ctx.text, p)
+        && (1..input.units.len()).any(|at| super::dash::host_numeric(&input.units, at))
+    {
+        return Ok(None);
+    }
     let retain = !input.character_spaces.is_empty();
     let breaks = NativeBreaks {
         points: &input.breaks,
@@ -76,6 +83,7 @@ pub(super) fn set(
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
         separate_pieces: p.text.host_shaping
+            && !contextual
             && !p.rtl
             && (ctx.text.spans.len() == 1 || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
             && ctx.text.spans.iter().all(|s| {
