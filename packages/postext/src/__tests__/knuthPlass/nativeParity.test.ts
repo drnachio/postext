@@ -134,7 +134,8 @@ describe('native vs wasm engine parity (#2409)', () => {
       const infl = inflateSync(defl);
       const z = zlibSync(payload, { level: 6 });
       const uz = unzlibSync(z);
-      const archive = zipSync(zipInput);
+      // Crossing a two-second DOS timestamp boundary must not change the test input.
+      const archive = zipSync(zipInput, { mtime: new Date(1980, 0, 1) });
       const unzipped = unzipSync(archive);
       const split = chooseParagraphSplitWasm(7, 4, {
         avoidOrphans: true,
