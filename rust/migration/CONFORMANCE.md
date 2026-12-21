@@ -6245,3 +6245,43 @@ across the text pipeline, blocks, measurement, editing, geometry
 and CJK suites pass with each backend. The 31 greedy cases of
 #2480 also reproduce their previous captures. These tests make
 no exception for other source, text or geometry differences.
+
+### The two ends of a hanging space in 1.x (#2541, #2542)
+
+Use the [original procedure](BENCHMARKS.md#hanging-spaces-before-2541) with
+`--hanging` and add `--corrected-hanging` to the Python check
+of a new capture. For `--joints` use `--corrected-spaces` and
+`--corrected-hanging` together. Keep the two original captures
+for the unmodified checks. Both switches verify specific, independent
+corrections before checking the original hashes.
+
+The two 1.x hosts agree on all 176 documents. All 543 line texts,
+source ranges and logical boxes stayed fixed. All 772 caret points
+hit the correct offsets and all 386 selections have the measured
+width. Eleven negative gaps disappeared. The first 48 pt line
+now asks for 4.915 ordinary spaces, so it stays ragged with a
+2.4 pt gap. A justified line with a required ratio at or below
+three still fills its measure. The 33 changed paint records include
+centred and right-aligned lines that had ignored the hang.
+No CJK control changed. Five of 369 word-joint cases change
+paint and spacing after the separate source correction in #2540.
+
+[The verifier](composed/hanging-geometry.py) derives the gap and
+coordinates from the fixed control font, cumulative tracking and
+the prior runs. It checks every changed field against the new
+geometry. It then uses [only the old field values](baseline/composed/hanging-fields.ndjson)
+to reconstruct the original streams in memory. An injected 0.001 pt
+shift of the first stop fails. Changes outside the correction still
+fail the original hash. This procedure leaves native comparisons
+against both versions available.
+
+Negative tracking on two optimal 75 pt cases exposed a further
+0.03 pt centre and 0.06 pt right alignment error. Before the fix,
+both new tests using the existing EF-153 heading without any U+3000
+failed. At +3 pt tracking a centred caret was at 155 instead of
+156.5 pt and a right-aligned one at 292 instead of 295 pt. Check
+the selection and caret against actual canvas text, retain the
+full advance and hit its outer end even beyond the box. Recheck
+the placement when line and segment tracking change on a reused
+line. All 3,811 tests across 216 suites passed with each of the
+WASM and Node backends, including editing, HTML and paint.

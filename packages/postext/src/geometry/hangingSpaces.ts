@@ -5,7 +5,7 @@
 // document laid out without the editing option stamps no hanging spaces,
 // and the functions that read them answer as the geometry always did.
 import type { VDTBlock, VDTLine } from '../vdt.js';
-import { placeLineSegments } from './placement.js';
+import { alignedTrailingTracking, placeLineSegments } from './placement.js';
 import { scriptCaretIn, type CaretPlace } from './scriptCaret.js';
 import { xForPlainInLine } from './textGeometry.js';
 
@@ -116,12 +116,22 @@ export function overHangingSpaces(block: VDTBlock, x: number, y: number, mirrore
 /** Whether a point (the block's frame) is over a mark hung past the end of
  *  one of `block`'s lines (`cjk.hangingPunctuation`, a segment flagged
  *  `hangs`): the line's measure leaves the mark out, so it stands outside
- *  the block's box, and the caret after it at its far edge. */
+ *  the block's box, and the caret after it at its far edge. The trailing
+ *  advance excluded when aligning tracked text can stand there too. */
 export function overHungMark(block: VDTBlock, x: number, y: number, mirrored: boolean): boolean {
   for (const line of block.lines) {
-    if (y < line.bbox.y || y > line.bbox.y + line.bbox.height || !line.segments?.some((s) => s.hangs)) continue;
-    for (const p of placeLineSegments(block, line, mirrored) ?? []) {
-      if (p.seg.hangs && x >= p.x - 0.5 && x <= p.x + p.width + 0.5) return true;
+    if (y < line.bbox.y || y > line.bbox.y + line.bbox.height) continue;
+    // A word in a plain paragraph may carry a hanging U+3000 (#2541).
+    // Only the actual placed interval is clickable past the block.
+    const terminal = line.measure?.wrap && line.segments?.at(-1)?.text.endsWith('\u3000');
+    const trailing = alignedTrailingTracking(block, line);
+    if (!terminal && trailing <= 0 && !line.segments?.some((s) => s.hangs)) continue;
+    const placed = placeLineSegments(block, line, mirrored) ?? [];
+    for (const p of placed) {
+      if (trailing > 0 && x >= p.x + p.width - trailing - 0.5 && x <= p.x + p.width + 0.5
+          && p.x + p.width > block.bbox.x + block.bbox.width) return true;
+      if ((p.seg.hangs || (terminal && p === placed.at(-1)))
+          && x >= p.x - 0.5 && x <= p.x + p.width + 0.5) return true;
     }
   }
   return false;

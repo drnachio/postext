@@ -44,7 +44,9 @@ type BlockFaces = Pick<VDTBlock, 'fontString' | 'boldFontString' | 'italicFontSt
 function measuresLetters(seg: VDTSegment): boolean {
   if (seg.kind !== 'text' || seg.refResourceId !== undefined || seg.footnoteId !== undefined) return false;
   if (seg.warichu || seg.tcy || seg.ruby || seg.inkScale !== undefined || seg.orientation === 'upright') return false;
-  return !hasCJK(seg.text);
+  // A proportional word can carry an ideographic space at its end.
+  // Its letters still have individual advances (#2541).
+  return !hasCJK(seg.text) || (seg.text.includes('\u3000') && !hasCJK(seg.text.replaceAll('\u3000', '')));
 }
 
 /**

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { caretAt, caretRect, rangeRects } from '../../geometry/index.js';
 import { buildDocument, renderPageToCanvas } from '../../index.js';
 import { renderToHtml } from '../../html-backend/html-backend.js';
 import type { PostextConfig, TextAlign } from '../../types.js';
@@ -72,6 +73,29 @@ describe('tracked flow lines are aligned by their letters (EF-153, body text)', 
     expect(htmlOffset(center)).toBeCloseTo((h.bbox.width - ink) / 2, 2);
     expect(htmlOffset(right)).toBeCloseTo(h.bbox.width - ink, 2);
   });
+
+  for (const align of ['center', 'right'] as const) {
+    it('sets the caret and selection at the first painted letter, ' + align, () => {
+      const doc = buildDocument({ markdown: '# Title\n\nText.' }, config(align));
+      const painted = heading(doc).bbox.x + canvasOffset(doc);
+      expect(caretRect(doc, 2)!.from.x).toBeCloseTo(painted, 6);
+      const selection = rangeRects(doc, { start: 2, end: 7 })[0]!.rect;
+      expect(selection.x).toBeCloseTo(painted, 6);
+      expect(selection.width).toBeCloseTo(50, 6);
+      const end = caretRect(doc, 7)!;
+      expect(end.from.x).toBeCloseTo(painted + 50, 6);
+      const mid = (end.from.y + end.to.y) / 2;
+      expect(caretAt(doc, end.pageIndex, end.from.x, mid)?.offset).toBe(7);
+      expect(caretAt(doc, end.pageIndex, painted + 4, mid)?.offset).toBe(2);
+
+      // A caller can override the tracking without replacing the line.
+      const line = heading(doc).lines[0]!;
+      line.letterSpacing = -1;
+      expect(caretRect(doc, 2)!.from.x).toBeCloseTo(painted - (align === 'center' ? 0.5 : 1), 6);
+      line.segments!.at(-1)!.tracking = 1;
+      expect(caretRect(doc, 2)!.from.x).toBeCloseTo(painted, 6);
+    });
+  }
 
   it('does the same for a line that carries no segments', () => {
     for (const align of ['center', 'right'] as const) {

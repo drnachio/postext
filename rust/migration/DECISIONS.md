@@ -3974,3 +3974,14 @@ measure the letters and the actual space. Reserve CJK cell
 geometry for actual CJK text. Preserve the prior mixed-style
 and CJK line choices. Record any other change as a difference
 against the original [control](baseline/composed/hanging.json).
+
+## 161 · Align on ink and edit the full advance
+
+Use the same terminal tracking allowance for aligned editing
+geometry and for painting (#2542, EF-153). Keep line and run
+advances. Account for the last applicable segment override, the
+line's tracking and the block's tracking, including negative
+tightening. Include the resulting allowance in placement reuse.
+When the final caret lies beyond the box, hit it in the existing
+second pass for overhanging glyphs. An actual adjacent block
+still takes priority. The logical source boundary does not move.

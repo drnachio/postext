@@ -102,7 +102,9 @@ export function markInsetLines(lines: VDTLine[], maxWidthPx: number, options: Me
   if (!steps || steps.length === 0) return;
   lines.forEach((line, li) => {
     const { start, end } = lineInsetsAt(steps, li);
-    if (!(start > 0) && !(end > 0)) return;
+    // A plain line ending in a hanging ideographic space already
+    // includes both insets in its extended span (#2541).
+    if (line.measure?.wrap || (!(start > 0) && !(end > 0))) return;
     const width = Math.max(0, lineMeasure(maxWidthPx, options.restWidths, li) - end - line.bbox.x);
     line.measure = { x: line.bbox.x, width, wrap: true };
   });

@@ -3,6 +3,7 @@
 // (#1276: split out of geometry.ts).
 import { type VDTDocument, lineTextAlign, pageIsMirrored } from '../vdt.js';
 import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, plainSpans } from './segmentText.js';
+import { lineTrailingTracking } from '../paint/lineInk.js';
 import { alongPlaced, segmentLetters, type SegmentLetters } from './segmentLetters.js';
 import { placeStacks, scriptBox, type CaretBox } from './scriptCaret.js';
 
@@ -139,17 +140,26 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
   let natural = 0;
   for (const seg of segs) natural += seg.width;
   const span = line.measure;
+  const trailing = alignedTrailingTracking(block, line);
   const kept = PLACED.get(line);
   for (const k of kept ?? []) {
-    if (k.block === block && k.segs === segs && k.natural === natural && k.mirrored === mirrored && k.fold === fold && k.lang === lang && k.lineX === line.bbox.x && k.blockX === block.bbox.x
+    if (k.block === block && k.segs === segs && k.natural === natural && k.trailing === trailing && k.mirrored === mirrored && k.fold === fold && k.lang === lang && k.lineX === line.bbox.x && k.blockX === block.bbox.x
       && k.blockWidth === block.bbox.width && k.spanX === span?.x && k.spanWidth === span?.width && k.align === block.textAlign && k.order === line.order && k.last === line.isLastLine) return k.placed;
   }
-  const placed = placeLine(block, line, segs, mirrored, fold, lang);
-  const keep: Kept = { block, segs, natural, mirrored, fold, lang, lineX: line.bbox.x, blockX: block.bbox.x, blockWidth: block.bbox.width, spanX: span?.x, spanWidth: span?.width, align: block.textAlign, order: line.order, last: line.isLastLine, placed };
+  const placed = placeLine(block, line, segs, trailing, mirrored, fold, lang);
+  const keep: Kept = { block, segs, natural, trailing, mirrored, fold, lang, lineX: line.bbox.x, blockX: block.bbox.x, blockWidth: block.bbox.width, spanX: span?.x, spanWidth: span?.width, align: block.textAlign, order: line.order, last: line.isLastLine, placed };
   if (!kept) PLACED.set(line, [keep]);
   else if (kept.length < 4) kept.push(keep);
   else kept[0] = keep;
   return placed;
+}
+
+/** Match the display list's ink origin, including segment overrides and
+ *  negative runt tightening. Keep the final advance available for editing. */
+export function alignedTrailingTracking(block: VDTBlock, line: VDTLine): number {
+  const align = lineTextAlign(line, block.textAlign);
+  return align === 'center' || align === 'right'
+    ? lineTrailingTracking(line, (block.letterSpacing ?? 0) + (line.letterSpacing ?? 0)) : 0;
 }
 
 /** A placement of a line with what it was made from. */
@@ -157,6 +167,7 @@ interface Kept {
   block: VDTBlock;
   segs: VDTLine['segments'];
   natural: number;
+  trailing: number;
   mirrored: boolean;
   fold: boolean;
   lang: string | undefined;
@@ -172,7 +183,7 @@ interface Kept {
 }
 const PLACED = new WeakMap<VDTLine, Kept[]>();
 
-function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['segments']>, mirrored: boolean, fold: boolean, lang: string | undefined): PlacedSegment[] {
+function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['segments']>, trailing: number, mirrored: boolean, fold: boolean, lang: string | undefined): PlacedSegment[] {
   const span = line.measure;
   const lineX = span ? span.x : line.bbox.x;
   const effectiveWidth = span ? span.width : block.bbox.x + block.bbox.width - lineX;
@@ -192,7 +203,7 @@ function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['se
     && ((line.isLastLine === false && !line.ragged) || naturalWidth > effectiveWidth);
   const spaceWidth = justify ? (effectiveWidth - wordWidth) / spaceCount : undefined;
   const align = lineTextAlign(line, block.textAlign);
-  const slack = Math.max(0, effectiveWidth - naturalWidth);
+  const slack = Math.max(0, effectiveWidth - (naturalWidth - trailing));
   const start = lineX + (justify ? 0 : align === 'center' ? slack / 2 : align === 'right' ? slack : 0);
 
   const xs = new Array<number>(segs.length).fill(start);

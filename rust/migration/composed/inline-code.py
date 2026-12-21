@@ -54,6 +54,10 @@ def records(path, args, verify=False):
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
+        if args.corrected_hanging:
+            prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
+            body = prior(lines, args.joints)
+            lines = body.splitlines(keepends=True)
         if args.hanging:
             check(hashlib.sha256(body).hexdigest() == HANGING, path)
         elif args.joints:
@@ -80,6 +84,7 @@ def main():
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
+    parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
@@ -87,6 +92,8 @@ def main():
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
+    if args.corrected_hanging and not (args.hanging or args.joints):
+        parser.error("--corrected-hanging requires --hanging or --joints")
     if args.corrected_spaces and not args.joints:
         parser.error("--corrected-spaces requires --joints")
     control = records(args.wasm, args, True)

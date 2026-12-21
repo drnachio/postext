@@ -7,6 +7,22 @@ import { SOFT_HYPHEN } from '../types.js';
 import { GEMINATE_DOT, endsInsideGeminate } from '../geminate.js';
 import { measureTextWidth, getMeasureLanguage } from '../canvas.js';
 import { graphemeSlice } from './overwide.js';
+import { LINE_FIT_EPSILON } from './prepare.js';
+
+/** Restore only the advance the plain walker actually hung off the end
+ *  of this line (#2541). Keep the segment and its source character whole.
+ *  An internal ideographic space and one that fitted take no extra room. */
+export function hangingAdvance(prepared: PreparedTextWithSegments, line: LayoutLine, segments: VDTLineSegment[]): number {
+  const trims = prepared._lineEndTrims;
+  if (!trims || line.end.graphemeIndex !== 0 || !segments.at(-1)?.text.endsWith('\u3000')) return 0;
+  let i = line.end.segmentIndex - 1;
+  while (i >= line.start.segmentIndex && prepared.kinds[i] === 'space') i--;
+  const trim = trims[i];
+  if (!trim) return 0;
+  let natural = 0;
+  for (const seg of segments) natural += seg.width;
+  return Math.abs(natural - line.width - trim) <= LINE_FIT_EPSILON ? trim : 0;
+}
 
 export function extractSegments(
   prepared: PreparedTextWithSegments,

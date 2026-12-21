@@ -26,7 +26,7 @@ import { getMeasureScriptContext, faceReadsScript } from './script.js';
 import { prepareInLanguage } from './pretextLanguage.js';
 import { UNIT_SQUARE_RE, holdsLetterlessWord, holdsLetterlessPiece, hasOverwideGluedGroup, hasOverwideMixedWord, hasOverwideJoiningWord, hasOverwideCompoundPart, measuresWordsWhole } from './plain/overwide.js';
 import { hasOverwideNumber } from './rich/numbers.js';
-import { geminateDotWidth, getHyphenWidth, hasOverfullLine, throughGeminate, extractSegments, findLastTextSegmentIndex, geminateDotRoom } from './plain/segments.js';
+import { hangingAdvance, geminateDotWidth, getHyphenWidth, hasOverfullLine, throughGeminate, extractSegments, findLastTextSegmentIndex, geminateDotRoom } from './plain/segments.js';
 
 export { hasOverfullLine, computeJustifiedSpaceRatio } from './plain/segments.js';
 
@@ -417,7 +417,8 @@ export function measureBlock(
     // Whether this turns out to be the last line is only known once the
     // loop ends; the ratio is computed as if it weren't and corrected below.
     // This avoids a second layoutNextLine call per line just to peek ahead.
-    const spaceRatios = textAlign === 'justify' ? justifiedSpaceRatios(segments, lineMaxWidth, normalSpaceWidth) : {};
+    const hang = hangingAdvance(prepared, line, segments);
+    const spaceRatios = textAlign === 'justify' ? justifiedSpaceRatios(segments, lineMaxWidth + hang, normalSpaceWidth) : {};
 
     // Pretext's line text already ends with the hyphen of a soft-hyphen
     // break; add it only when it does not. It also carries the zero-width
@@ -432,6 +433,7 @@ export function measureBlock(
     lines.push({
       text: lineText,
       bbox: createBoundingBox(lineIndent, y, lineWidth, lineHeightPx),
+      ...(hang > 0 ? { measure: { x: lineIndent, width: lineMaxWidth + hang, wrap: true as const } } : {}),
       baseline: y + baselineOffset,
       hyphenated,
       segments,

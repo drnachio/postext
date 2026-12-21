@@ -338,7 +338,10 @@ export interface VDTLine {
    *  the line there (see {@link lineTextAlign}).
    *  Also set, flagged `wrap`, on a line set short beside a picture that
    *  text wraps round (#627): the span is the line's narrowed measure, and
-   *  the line keeps its block's alignment in it. */
+   *  the line keeps its block's alignment in it. The same flag keeps
+   *  the alignment when a plain line hangs an ideographic space
+   *  beyond its measure (#2541). The span then includes the space,
+   *  while the logical bounding box excludes its hanging advance. */
   measure?: { x: number; width: number; wrap?: true };
   /** The QR code of a link note (#1302), on the note's first line. */
   qr?: VDTLineQr;
