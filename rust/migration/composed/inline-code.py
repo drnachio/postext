@@ -90,6 +90,9 @@ def records(path, args, verify=False):
                 body = prior(lines, compare)
             check(hashlib.sha256(body).hexdigest() == DIRECTIONS, path)
         elif args.hanging:
+            if args.corrected_edges:
+                prior = runpy.run_path(str(Path(__file__).with_name("detached-geometry.py")))["prior_edge_hits"]
+                body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
         elif args.joints:
             original = prior_space_ranges(lines) if args.corrected_spaces else body
@@ -118,6 +121,7 @@ def main():
     parser.add_argument("--corrected-labels", action="store_true", help="require shaped code stops and padding hits")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
+    parser.add_argument("--corrected-edges", action="store_true", help="require the reviewed #2543 changes")
     parser.add_argument("--edges", action="store_true", help="extended #2543 U+3000 sweep")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--trimmed", action="store_true", help="compare source and visible edges at the end of a block")
@@ -132,6 +136,8 @@ def main():
         parser.error("--math-ready only applies to the two inline code modes")
     if args.corrected_labels and not args.directions:
         parser.error("--corrected-labels requires --directions")
+    if args.corrected_edges and not args.edges:
+        parser.error("--corrected-edges requires --edges")
     if args.edges and (not args.hanging or args.corrected_hanging):
         parser.error("--edges requires --hanging alone")
     if args.corrected_hanging and not (args.hanging or args.joints):

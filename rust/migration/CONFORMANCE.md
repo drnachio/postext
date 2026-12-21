@@ -6478,3 +6478,27 @@ a link. Each revision has the same page and endpoint as a fresh
 composition. A hidden suffix remains selectable as source without
 an extra visible rectangle. A padded code label retains its own
 click behavior.
+
+### The last representable step at a block edge (#2543)
+
+Run `--hanging --edges` on the three executables. Give
+`inline-code.py` the same options and `--corrected-edges` for
+the current hosts. The original, uncorrected mode is still
+available. Neither changes the
+[detached-space baseline](baseline/composed/detached-space.json).
+
+Before accounting for roundoff, 12 right-aligned examples lose
+both caret hits for a trimmed U+3000 and one justified example
+loses its last hit after a visible U+3000. That is 25 missing
+hits across 13 records. Each reported caret lies exactly one
+representable step beyond the right edge. The verifier checks
+`nextafter` and the expected source address, then restores the
+25 null values before testing the original digest. It rejects the
+uncorrected captures, an adjacent insertion address and a
+coordinate changed to the exact edge.
+
+The 1.x hit test only allows for arithmetic error on its second
+pass over the blocks. An exact neighbor still wins. The unit test
+at x = 82 also rejects a point 0.00000001 pt beyond the frame.
+Both hosts and native Rust now agree on all 4,200 hit results.
+At this step 889 of 1,008 records agree in full.

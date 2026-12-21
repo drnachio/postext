@@ -68,3 +68,27 @@ it('lets the caret at the edge of the hung character hit the same source positio
   expect(caretAt(doc, end.pageIndex, end.from.x, mid)?.offset).toBe(8);
   expect(caretAt(doc, end.pageIndex, end.from.x + 2, mid)).toBeNull();
 });
+
+it('accepts a roundoff at a block edge after testing exact hits in neighboring blocks (#2543)', () => {
+  const pt = (value: number) => ({ value, unit: 'pt' as const });
+  const doc = buildDocument({ markdown: 'abc\u3000\n\ndef' }, {
+    page: { width: pt(100), height: pt(364), dpi: 72,
+      margins: { top: pt(18), right: pt(18), bottom: pt(18), left: pt(18) } },
+    layout: { layoutType: 'single' },
+    bodyText: { textAlign: 'right', fontSize: pt(14), lineHeight: pt(18), firstLineIndent: pt(0) },
+  });
+  const { x, y, width, height } = doc.blocks[0]!.bbox;
+  const edge = x + width;
+  const mid = y + height / 2;
+  const step = Number.EPSILON * 64;
+  expect(edge).toBe(82);
+  expect(caretAt(doc, 0, edge, mid)?.offset).toBe(4);
+  expect(caretAt(doc, 0, edge + step, mid)?.offset).toBe(4);
+  expect(caretAt(doc, 0, edge + 1e-8, mid)).toBeNull();
+  const next = doc.blocks[1]!;
+  // Put the second block flush against the first. Its exact containment
+  // takes precedence over a point just beyond the first block's foot.
+  const neighbor = { ...next, bbox: { ...next.bbox, y: y + height } };
+  const joined = { ...doc, blocks: [doc.blocks[0]!, neighbor] };
+  expect(caretAt(joined, 0, edge, y + height + step)?.offset).toBe(9);
+});

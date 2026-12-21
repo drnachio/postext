@@ -242,7 +242,15 @@ export function sourceHitAt(
     const bx = b.bbox.x;
     const by = b.bbox.y;
     if (pass === 1) {
-      if (!overHangingSpaces(b, p.x, p.y, mirrored) && !overHungMark(b, p.x, p.y, mirrored)) continue;
+      // A caret built by adding the individual glyph advances can land
+      // a few floating-point steps past the edge used to align it. Only
+      // recover it after ruling out exact hits in neighboring blocks.
+      const right = bx + b.bbox.width;
+      const bottom = by + b.bbox.height;
+      const dx = 8 * Number.EPSILON * Math.max(1, Math.abs(bx), Math.abs(right));
+      const dy = 8 * Number.EPSILON * Math.max(1, Math.abs(by), Math.abs(bottom));
+      const edge = p.x >= bx - dx && p.x <= right + dx && p.y >= by - dy && p.y <= bottom + dy;
+      if (!edge && !overHangingSpaces(b, p.x, p.y, mirrored) && !overHungMark(b, p.x, p.y, mirrored)) continue;
     } else {
       if (p.x < bx || p.x > bx + b.bbox.width) continue;
       if (p.y < by || p.y > by + b.bbox.height) continue;
