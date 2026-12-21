@@ -1,0 +1,96 @@
+use postext_engine::{Chapter, Document, Engine, FontDescriptor, Snapshot};
+use serde_json::{Value, json};
+
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    e.register_font(
+        "EB Garamond",
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice(),
+    )
+    .unwrap();
+    e.register_font(
+        FontDescriptor::new("EB Garamond").style(700, false),
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf").as_slice(),
+    )
+    .unwrap();
+    e
+}
+fn cfg(width: usize) -> Value {
+    let pt = |v: usize| json!({"unit":"pt","value":v});
+    json!({"page":{"width":pt(width+36),"height":pt(364),"dpi":72,
+              "margins":{"top":pt(18),"left":pt(18),"bottom":pt(18),"right":pt(18)}},
+           "layout":{"layoutType":"single"},"header":{"elements":[]},"footer":{"elements":[]},
+           "bodyText":{"textAlign":"justify","fontSize":pt(12),"lineHeight":pt(16),"firstLineIndent":pt(0),
+               "snapToGrid":false,"hyphenation":{"enabled":false}}})
+}
+fn book(s: &str, c: Value) -> Document {
+    Document::book("Addresses", "en", vec![Chapter::new("one.md", "", s)], c).unwrap()
+}
+fn words(v: &Snapshot) -> Vec<&str> {
+    v.page(0).unwrap().lines().map(|(_, l)| l.text()).collect()
+}
+
+#[test]
+fn the_label_can_break_without_changing_the_link_or_the_source() {
+    let e = engine();
+    let label = "10.1006/ijhc.2001.0458";
+    let url = "https://doi.org/10.1006/ijhc.2001.0458";
+    let markdown = format!("echo [{label}]({url}) now.");
+    for (width, expected) in [
+        (55, vec!["echo", "10.1006/", "ijhc.2001", ".0458 now."]),
+        (36, vec!["echo", "10.100-", "6/ijhc", ".2001", ".0458", "now."]),
+    ] {
+        let v = e.compose(&book(&markdown, cfg(width))).unwrap();
+        assert_eq!(words(&v), expected);
+        let mut joined = String::new();
+        let mut previous = 0;
+        for (f, l) in v.page(0).unwrap().lines() {
+            let range = v.line_source(f, l).unwrap().bytes();
+            assert!(range.start >= previous && range.end <= markdown.len());
+            previous = range.end;
+            for r in l.line.runs.iter() {
+                if let Some(i) = r.hyperlink_span() {
+                    let text = v.resolved_text(f.block).unwrap();
+                    assert_eq!(text.spans[i as usize].hyperlink(), Some(url));
+                    assert!(r.advance > 0.);
+                    joined.push_str(l.line.run_text(r).unwrap().trim_end_matches('-'));
+                }
+            }
+        }
+        assert_eq!(joined, label);
+        assert!(v.diagnostics().iter().all(|d| d.code != "numberOverflow"));
+    }
+}
+
+#[test]
+fn plain_and_formatted_slashes_use_their_own_break_rules() {
+    let e = engine();
+    let rich = "echo **abc/defghij** now.";
+    let mut c = cfg(37);
+    let v = e.compose(&book(rich, c.clone())).unwrap();
+    assert_eq!(words(&v), ["echo", "abc/", "defghij", "now."]);
+    c["bodyText"]["breakAfterSlashes"] = json!(false);
+    let pinned = e.compose(&book(rich, c)).unwrap();
+    assert_eq!(words(&pinned), ["echo", "abc/de-", "fghij", "now."]);
+    let plain = e.compose(&book("echo 10.123/example.pdf now.", cfg(55))).unwrap();
+    assert_eq!(words(&plain), ["echo", "10.123/exa", "mple.pdf", "now."]);
+}
+
+#[test]
+fn a_dictionary_may_help_an_overwide_host_without_cutting_at_the_scheme() {
+    let e = engine();
+    for (width, prefix) in [(24, "http-"), (55, "https://ex-"), (72, "https://exam-")] {
+        let v = e.compose(&book("echo https://example.org/10.1006/ijhc.2001.0458 now.", cfg(width))).unwrap();
+        assert_eq!(words(&v)[1], prefix);
+        assert!(!words(&v).contains(&"s://"));
+    }
+}
+
+#[test]
+fn a_joiner_survives_an_emergency_split_in_a_plain_word() {
+    let e = engine();
+    let v = e.compose(&book("echo country\u{2060}side now.", cfg(36))).unwrap();
+    assert_eq!(words(&v), ["echo", "countr", "y\u{2060}side", "now."]);
+    let (f, l) = v.page(0).unwrap().lines().nth(2).unwrap();
+    assert_eq!(v.line_source(f, l).unwrap().utf16(), 11..17);
+}

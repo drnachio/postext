@@ -41,10 +41,7 @@ impl Word {
         piece: &Piece,
     ) -> Result<Option<Self>> {
         let units = &ctx.input.units[piece.units.clone()];
-        if units.len() < 2
-            || joining_script_in(units)
-            || units.iter().any(|u| matches!(u, 0xa0 | 0x202f | 0xfeff | 0x2060))
-        {
+        if units.len() < 2 || joining_script_in(units) || units.iter().any(|u| matches!(u, 0xa0 | 0x202f | 0xfeff)) {
             return Ok(None);
         }
         let text = String::from_utf16(units).map_err(|_| Error::InvalidPosition)?;

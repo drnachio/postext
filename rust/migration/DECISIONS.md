@@ -3916,3 +3916,29 @@ painted positions. A run boundary difference can be observable
 even when the total advance matches. Keep the original hosts
 and the [before projection](baseline/composed/word-joints.json)
 as independent evidence.
+
+## 158 · Expose measured segments alongside shaped glyph runs
+
+The 1.x display list can record three intervals for the word
+`countryside`. Its PDF exporter joins the pieces before drawing
+(`packages/postext-pdf/src/pdf-backend/text/wordPieces.ts`).
+A break opportunity can even lie inside a single ligature in
+`office`. Splitting the glyph would change the painting contract
+of [decision 013](#013--distinguish-source-caret-edges-and-painted-ink).
+
+Expose a borrowing `Line::segments` iterator over the measured
+intervals. Each segment refers to the run that paints it. Keep
+the display byte ranges and the inline advances of unused joints
+on the owning line. Use sparse storage, share it between snapshots
+and preserve the existing run and glyph arrays. A consumer can
+walk the intervals without allocating. The positions describe
+the breaker's budget. They do not imply independent outlines,
+a new caret stop, a source code point or safe reshaping of the
+substring. The run carries the hyperlink target, face and style.
+Use the whole glyph stream for raster, SVG and PDF output.
+
+Test a cut inside a ligature and one at a kerned pair. Verify
+that a line's intervals partition each run's text and budget.
+For the original control files, record both the shaped-run view
+and the segment view. Keep the 1.x expectations frozen and keep
+the historical glyph projection available independently.

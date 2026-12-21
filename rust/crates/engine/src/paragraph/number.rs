@@ -91,7 +91,7 @@ pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::i
     while i < tokens.len() {
         let first = &tokens[i].piece;
         let start = first.units.start;
-        if first.space || input.units[start] == 9 || input.example(start).is_some() {
+        if first.space || input.units[start] == 9 || input.example(start).is_some() || input.inside_address(start) {
             i += 1;
             continue;
         }

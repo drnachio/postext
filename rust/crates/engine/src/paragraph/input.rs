@@ -13,6 +13,8 @@ pub(super) struct Input {
     pub map: Vec<u32>,
     pub spans: Vec<SpanIn>,
     pub breaks: Vec<Opportunity>,
+    pub addresses: Vec<Range<usize>>,
+    pub slash_breaks: bool,
     pub boundaries: Vec<u32>,
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
@@ -50,6 +52,8 @@ impl Input {
         self.map.clear();
         self.spans.clear();
         self.breaks.clear();
+        self.addresses.clear();
+        self.slash_breaks = style.slashes && raw.contains('/') && (style.hyphenate || !super::plain_words(text, style));
         self.boundaries.clear();
         self.clusters.clear();
         self.link_edges.clear();
@@ -82,10 +86,11 @@ impl Input {
             let n = remaining.find(|c: char| c.is_whitespace() != space).unwrap_or(remaining.len());
             let token = &remaining[..n];
             remaining = &remaining[n..];
-            let formatted = if space { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
+            let url = !space && super::address::address(token);
+            let beginning = self.units.len();
+            let formatted = if space || url { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
             let mut authored = token.chars().peekable();
             let mut chars = formatted.chars().peekable();
-            let url = token.starts_with("https://") || token.starts_with("http://") || token.starts_with("www.");
             let compound = token.contains('-');
             while let Some(c) = chars.next() {
                 let present = authored.peek() == Some(&c);
@@ -97,12 +102,19 @@ impl Input {
                     if present {
                         self.hidden.push(original);
                     }
-                    if previous.is_some_and(|p: char| !p.is_whitespace()) && next.is_some_and(|p| !p.is_whitespace()) {
+                    if !(url && c == '\u{ad}')
+                        && (present || c != '\u{200b}' || self.slash_breaks)
+                        && previous.is_some_and(|p: char| !p.is_whitespace())
+                        && next.is_some_and(|p| !p.is_whitespace())
+                    {
                         self.add_break(c == '\u{200b}');
                     }
                 } else {
                     if !present {
                         return Err(Error::Layout("hyphenation changed the token".into()));
+                    }
+                    if url && next.is_some() && super::address::joint(&self.units[beginning..], c) {
+                        self.add_break(true);
                     }
                     if super::direction::control(c) {
                         self.hidden.push(original);
@@ -111,7 +123,8 @@ impl Input {
                         self.units.push(unit);
                         self.map.push((original + i) as u32);
                     }
-                    if next.is_some()
+                    if !url
+                        && next.is_some()
                         && (style.hard_hyphen
                             && compound
                             && c == '-'
@@ -122,10 +135,10 @@ impl Input {
                                 && !(c == '–'
                                     && previous.is_some_and(super::number::digit)
                                     && next.is_some_and(super::number::digit))
-                            || c == '/'
+                            || self.slash_breaks
+                                && c == '/'
                                 && previous.is_some_and(char::is_alphanumeric)
-                                && next.is_some_and(char::is_alphanumeric)
-                            || url && "/.?&=#_".contains(c) && next != Some('/'))
+                                && next.is_some_and(char::is_alphanumeric))
                     {
                         self.add_break(true)
                     }
@@ -134,6 +147,9 @@ impl Input {
                 if present {
                     original += c.len_utf16()
                 }
+            }
+            if url {
+                self.addresses.push(beginning..self.units.len());
             }
         }
         self.map.push(original as u32);

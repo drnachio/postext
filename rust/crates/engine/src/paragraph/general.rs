@@ -49,7 +49,10 @@ pub(super) fn units(
         );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
-        } else if breaks.peek().is_some_and(|p| p.at.utf16 == b) {
+        } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
+            && (space || !input.inside_address(b))
+            && (input.units[b - 1] != u16::from(b'/') || input.slash_breaks)
+        {
             Some(false)
         } else {
             None
@@ -151,12 +154,16 @@ pub(super) fn emergency(
     // The plain emergency walker splits at graphemes without inserting
     // ink. A dictionary exception supplied by the author still applies.
     let mut candidates = Vec::new();
-    if !ctx.style.hyphenate && (!plain || ctx.style.rules.has_overrides()) && text.chars().any(char::is_alphabetic) {
+    if (ctx.input.inside_address(piece.units.start) || !ctx.style.hyphenate)
+        && (!plain || ctx.style.rules.has_overrides())
+        && text.chars().any(char::is_alphabetic)
+    {
         let divided = lang.hyphenate(&text, &ctx.style.dictionary, &ctx.style.rules)?;
         let mut at = piece.units.start;
         for c in divided.chars() {
             if matches!(c, '\u{ad}' | '\u{200b}') {
-                if at > piece.units.start
+                if (c == '\u{ad}' || ctx.input.slash_breaks && !ctx.input.inside_address(piece.units.start))
+                    && at > piece.units.start
                     && at < piece.units.end
                     && (ctx.input.clusters.is_empty() || ctx.input.clusters.binary_search(&(at as u32)).is_ok())
                 {
@@ -200,7 +207,9 @@ pub(super) fn emergency(
     let first = if let Some(head) = first {
         head
     } else if !plain
-        && (token.composite || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || g == "." || g == ","))
+        && (token.composite
+            || ctx.input.inside_address(piece.units.start)
+            || text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic) || g == "." || g == ","))
     {
         // Keep a formatted word intact if even its first grapheme with
         // the division mark cannot fit. Never manufacture an empty line.
@@ -243,7 +252,8 @@ pub(super) fn set(
     split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
-    let plain = super::plain_words(ctx.text, ctx.style)
+    let plain = ctx.input.addresses.is_empty()
+        && super::plain_words(ctx.text, ctx.style)
         && !tokens.iter().any(|t| {
             t.piece.width > widths.at(0).0
                 && (t.number
@@ -356,6 +366,12 @@ pub(super) fn set(
                 } else {
                     pieces.push(piece);
                 }
+            }
+            // The general solver paints a single chunk of the address.
+            // Recompute any kerning across unused joints exactly once.
+            for part in pieces.iter_mut().filter(|p| !p.cuts.is_empty() && ctx.input.inside_address(p.units.start)) {
+                part.cuts.clear();
+                part.width = ink.measure(worker, ctx, part)?;
             }
             start = z;
             while pieces.last().is_some_and(|p| p.space) {

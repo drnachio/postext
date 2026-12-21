@@ -252,6 +252,8 @@ pub struct ParagraphStyle {
     pub hard_hyphen: bool,
     /// Allow a break after a dash.
     pub dashes: bool,
+    /// Offer slash joints to the rich word breaker.
+    pub slashes: bool,
     /// Prefer Knuth–Plass to greedy packing.
     pub optimal: bool,
     /// Smallest permitted space ratio.
@@ -427,6 +429,7 @@ impl ParagraphStyle {
             rules: Arc::new(read_rules(hyp)),
             hard_hyphen: flag(&v["breakAfterHyphens"], true),
             dashes: flag(&v["breakAfterDashes"], true),
+            slashes: flag(&v["breakAfterSlashes"], true),
             optimal: breaks.optimal,
             min_space: number(&v["minWordSpacing"], 0.6).clamp(0.0, 1.0),
             max_space: number(&v["maxWordSpacing"], 2.0).max(1.0),

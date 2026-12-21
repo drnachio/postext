@@ -38,7 +38,7 @@ pub(super) fn set(
         has_measure_lang: !p.text.shaping_language().is_empty(),
         own_pieces: !p.text.shaping_language().is_empty(),
         fallback_script: 0,
-        slash_breaks: true,
+        slash_breaks: input.slash_breaks,
         kashida_enabled: p.kashida.is_some() && !ragged,
         kashida_preset: preset,
         kashida_per_word: count,
@@ -161,7 +161,11 @@ pub(super) fn set(
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
             if input.example(at).is_some() || !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
-                Piece::append(&mut pieces, piece, input);
+                if input.inside_address(at) {
+                    pieces.push(piece)
+                } else {
+                    Piece::append(&mut pieces, piece, input);
+                }
             }
             at = end;
         }
