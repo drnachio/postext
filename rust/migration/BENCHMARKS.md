@@ -8454,3 +8454,20 @@ the red checks below prevent treating timing alone as parity.
   widths of 200 and 320 CSS pixels. At 720 px all fit. The control
   also measures the two dialogue columns and a hard line break.
   Add `--require` to the two field probes for the corrected editions.
+
+### Right-aligned prices in 1.x reflowable EPUB (#2525)
+
+[Both rebuilt hosts](results/price-epub) produce the same five files.
+Against [the original proof](baseline/fields-book), only chapter 1
+of the reflowable EPUB changes, on the two price lines. The archive
+grows from 6,202 to 6,221 bytes. Each sample still exports the whole
+two-page menu. Times below are ms over 101 samples on the M4.
+
+| Host | Original p50/p95/p99 | Corrected p50/p95/p99 |
+|---|---|---|
+| WASM | .8274/1.8095/2.1656 | .8095/1.2975/1.4846 |
+| Native addon | .7921/1.0874/1.1820 | .7443/1.0664/1.2565 |
+
+The change is for fit. The small timing difference is within normal
+run variation. The two overflowing fields at both 200 and 320 px
+now fit. The 720 px control remains clear.

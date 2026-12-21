@@ -5575,3 +5575,23 @@ Use [one line's stops](../crates/session/README.md#reading-aligned-fields)
 when a toolbar needs only that information. This verifies the
 retained projection. #2523 checks the physical drawing and the
 reading editions independently.
+
+### Fit of price columns in a reading system (#2525)
+
+Run the aligned publication commands with the 1.x artifacts from
+`8fd1ed40e` as the reference. Pass `--require --corrected-epub` to
+[the archive check](fields-check.py) and `--require` to
+[the browser check](fields-browser.mjs). Both rebuilt hosts retain
+the original fixed HTML, fixed EPUB and two PDFs byte for byte.
+Only the Azúcar and Sal rows in one XHTML member change. Both
+EPUBs pass EPUBCheck. All 48 words, both link labels, the page
+marker and the hard break remain. Both releases of the PDF pass
+all four applicable veraPDF checks across the pair.
+
+At 200, 320 and 720 CSS px, all 26 cells now fit inside 12 rows.
+The dialogue columns still align when a row starts at an end stop.
+An initial page marker or anchor stays with the first real cell.
+The fixed layers keep 15/15 starts and both link targets. See the
+[separate measurements](results/price-epub). The EPUB suite passed
+416 checks with 36 skipped on each host. Three focused regressions
+failed on the original writer. #2523 tracks the direct Rust writers.

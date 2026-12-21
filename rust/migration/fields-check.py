@@ -159,11 +159,31 @@ def epub(path, fixed):
     return dict(words=len(reading), links=len(links), rows=rows, parts=parts, dots=dots, rules=rules)
 
 
+def compare_hosts(path, ref):
+    """Check only the corrected 1.x writer against the preserved old exports."""
+    names = {p.name for p in path.iterdir() if p.suffix in (".pdf", ".html", ".epub")}
+    check(names == {p.name for p in ref.iterdir() if p.suffix in (".pdf", ".html", ".epub")}
+          and len(names) == 5, "1.x artifacts")
+    changed = [name for name in names if (path / name).read_bytes() != (ref / name).read_bytes()]
+    check(changed == ["ua1-flow.epub"], "extra publication change", changed)
+    with zipfile.ZipFile(ref / changed[0]) as a, zipfile.ZipFile(path / changed[0]) as b:
+        check(a.namelist() == b.namelist(), "EPUB order")
+        members = [name for name in a.namelist() if a.read(name) != b.read(name)]
+        check(members == ["OEBPS/text/chapter-001.xhtml"], members)
+        old, new = (z.read(members[0]).decode().splitlines() for z in [a, b])
+        diff = [(x, y) for x, y in zip(old, new, strict=True) if x != y]
+        for (x, y), word in zip(diff, ["Azúcar", "Sal"], strict=True):
+            check(word in x and word in y and "overflow-wrap:anywhere" in y,
+                  "unexpected row change", word)
+    return dict(artifacts=changed, entries=members, rows=len(diff))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
     cli.add_argument("reference", type=Path)
     cli.add_argument("--require", action="store_true")
+    cli.add_argument("--corrected-epub", action="store_true", help="compare 1.x corrected to original")
     args = cli.parse_args()
     d, ref = args.directory, args.reference
     placements = meta(d)
@@ -173,6 +193,8 @@ def main():
         result[k] = compare_pdf(d / k, ref / k)
     result["fixed"] = epub(d / "ua1-fixed.epub", True)
     flow = result["flow"] = epub(d / "ua1-flow.epub", False)
+    if args.corrected_epub:
+        result["changed"] = compare_hosts(d, ref)
     print(json.dumps(result, indent=2))
     if args.require:
         for k in ["ua1-book.pdf", "ua2-book.pdf"]:

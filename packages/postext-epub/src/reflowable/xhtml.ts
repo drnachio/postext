@@ -255,14 +255,26 @@ class Writer {
         else parts[parts.length - 1]!.push(item);
       }
       out += `<span class="${!tabs.some((t) => t.fill) || (tabs.some((t) => !t.fill) && !tabs.some((t) => t.leader)) ? 'pt-tab-row pt-tab-cols' : 'pt-tab-row'}">`;
+      const first = tabs[0]!;
+      const leadingEnd = !first.fill && first.align === 'end' && first.atEm !== undefined &&
+        parts[0]!.every(item => item.t === 'page' || item.t === 'anchor');
+      if (leadingEnd) parts[1] = parts[0]!.concat(parts[1]!);
       parts.forEach((part, j) => {
+        if (j === 0 && leadingEnd) return;
         const tab = tabs[j], prev = j > 0 ? tabs[j - 1] : undefined;
-        if (j === 0 && part.length === 0 && tab && !tab.fill && tab.align === 'end' && tab.atEm !== undefined) return;
         const endCol = prev && !prev.fill && prev.align === 'end' && prev.atEm !== undefined;
-        const emW = endCol ? prev.atEm! : tab && !tab.fill && tab.minEm !== undefined ? Math.max(0, tab.minEm - 0.5) : undefined;
         const extra = endCol ? ' pt-tab-end' : prev && !prev.fill && !tab?.fill ? ' pt-tab-rest' : '';
-        const min = emW !== undefined ? ` style="${extra === ' pt-tab-rest' ? 'max-width' : 'min-width'}:${Math.round(emW * 100) / 100}em"` : '';
-        out += `<span class="pt-tab-part${extra}"${min}>${this.inline(part)}</span>`;
+        // Only a leading end column starts at the row origin. Else the
+        // preceding part already paid the distance to this field (#2525).
+        let width = '';
+        if (j === 1 && leadingEnd) {
+          width = `min-width:${Math.round(first.atEm! * 100) / 100}em`;
+        } else if (tab && !tab.fill && tab.minEm !== undefined) {
+          const value = Math.round(Math.max(0, tab.minEm - 0.5) * 100) / 100;
+          width = tab.align === 'end' ? `width:${value}em;min-width:0;overflow-wrap:anywhere`
+            : `${extra === ' pt-tab-rest' ? 'max-width' : 'min-width'}:${value}em`;
+        }
+        out += `<span class="pt-tab-part${extra}"${width ? ` style="${width}"` : ''}>${this.inline(part)}</span>`;
         if (tab) {
           const leader = tab.leader ? ` pt-leader-${tab.leader === 'rule' ? 'rule' : 'dots'}` : '';
           out += `<span class="${tab.fill ? 'pt-tab-fill' : 'pt-tab-gap'}${leader}" aria-hidden="true"></span>`;

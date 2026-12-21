@@ -919,6 +919,29 @@ describe('reflowable rendition: tab stops (#622)', () => {
     expect(all).toMatch(/<span class="pt-tab-part" style="min-width:[\d.]+em">(?:<span epub:type="pagebreak"[^>]*><\/span>)?Q1<\/span><span class="pt-tab-gap" aria-hidden="true"><\/span><span class="pt-tab-part pt-tab-rest">The question/);
   });
 
+  it.each(['Azúcar :tab EUR :tab 13,75', 'Sal :tab kg :tab 2,10'])('counts a right stop once in %s (#2525)', async text => {
+    const end = { ...baseConfig, bodyText: { ...baseConfig.bodyText, tabStops: [
+      { position: { value: 10, unit: 'em' as const }, align: 'end' as const },
+      { position: { value: 17, unit: 'em' as const }, align: 'decimal' as const, leader: '.' },
+    ] } };
+    const { pub, files, all } = await render([layOut(text, end)]);
+    expectSound(pub, files);
+    expect(all).toMatch(/<span class="pt-tab-part" style="width:[\d.]+em;min-width:0;overflow-wrap:anywhere">/);
+    expect(all).toMatch(/<span class="pt-tab-part pt-tab-end">(?:EUR|kg)<\/span>/);
+    expect(all).toContain('<span class="pt-tab-fill pt-leader-dots" aria-hidden="true"></span>');
+  });
+
+  it('keeps the first page marker inside a leading end column (#2525)', async () => {
+    const cfg = { ...baseConfig, bodyText: { ...baseConfig.bodyText, tabStops: [
+      { position: { value: 5, unit: 'em' as const }, align: 'end' as const },
+      { position: { value: 7, unit: 'em' as const } },
+    ] } };
+    const { pub, files, all } = await render([layOut(':tab Act I :tab The house', cfg)]);
+    expectSound(pub, files);
+    expect(all).toMatch(/<span class="pt-tab-part pt-tab-end" style="min-width:5em"><span epub:type="pagebreak"[^>]+><\/span>Act I<\/span>/);
+    expect(all).toContain('<span class="pt-tab-part pt-tab-rest">The house</span>');
+  });
+
   it('writes no tab rules for a book without tabs', async () => {
     const { pub } = await render([layOut(para, baseConfig)]);
     expect(pub.items.find((i) => i.href === 'styles/book.css')!.data as string).not.toContain('.pt-tab-row');
