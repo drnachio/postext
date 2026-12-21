@@ -5789,3 +5789,24 @@ in the warmed release probe (101 compositions), with 650 requests
 and 939,476 bytes at the median. The earlier run used 673 requests
 and 947,144 bytes. The plain control used 621 requests and 688,437
 bytes on both. The timings are too close to establish a speedup.
+
+## Vertical reading transport (#2529)
+
+The vertical Zhuyin control contains 紅 with the reading ㄏㄨㄥˊ.
+The segment already identified the separate tone mark as upright.
+Both 1.x display lists lost that instruction. A consumer could
+turn the mark sideways while using exactly the published offsets.
+The optional `DisplayAnnotation.upright` flag now follows its VDT
+counterpart. Horizontal lines and ordinary readings omit it.
+
+The new display-list test failed on the missing property. The
+display list, formatted Word, CJK and vertical suites now pass
+930 tests per backend, one skipped in each. The two builds
+produced identical traces. [The verifier](composed/ruby_tone.py)
+requires equality between the VDT and the displayed reading. It
+then removes exactly one property from the tone in the **paint**
+portion of that one record and checks the original SHA-256 digest
+over all 115 records. Every other byte is pinned. The original
+hash in [ruby.sha256](baseline/composed/ruby.sha256) is unchanged.
+This gate covers the transport of the author's instruction. Each
+writer needs its own rendering test.

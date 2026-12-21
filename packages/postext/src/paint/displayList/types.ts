@@ -141,6 +141,9 @@ export interface DisplayAnnotation {
   dy: number;
   fontString: string;
   color?: string;
+  /** In a vertical line, keep each character upright in a one-em cell.
+   *  Used for Zhuyin tone marks and the neutral-tone dot. */
+  upright?: true;
 }
 
 export interface DisplayRuby {

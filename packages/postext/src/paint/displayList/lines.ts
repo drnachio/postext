@@ -119,7 +119,11 @@ function bodySetting(line: VDTLine, block: Pick<VDTBlock, 'textAlign' | 'bbox'>,
 /** A segment's East Asian setting on its run (#1394): ruby reading,
  *  tate-chu-yoko and orientation, a warichu note's rows, kanbun marks. */
 function annotate(run: DisplayRun, seg: VDTLineSegment): void {
-  const ann = (a: VDTAnnotationRun): DisplayAnnotation => ({ text: a.text, dx: a.dx, dy: a.dy, fontString: a.fontString, ...(a.color ? { color: a.color } : {}) });
+  const ann = (a: VDTAnnotationRun): DisplayAnnotation => ({
+    text: a.text, dx: a.dx, dy: a.dy, fontString: a.fontString,
+    ...(a.color ? { color: a.color } : {}),
+    ...(a.upright ? { upright: true } : {}),
+  });
   if (seg.ruby) {
     const r = seg.ruby;
     run.ruby = { text: r.text, fontString: r.fontString, position: r.position, ...(r.group ? { group: true } : {}), ...(r.id !== undefined ? { id: r.id } : {}), ...(r.color ? { color: r.color } : {}), ...(r.runs[0] ? { raise: -r.runs[0].dy, runs: r.runs.map(ann) } : {}) };

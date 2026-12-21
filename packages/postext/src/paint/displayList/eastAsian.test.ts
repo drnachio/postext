@@ -26,6 +26,26 @@ const textItems = (pages: DisplayPage[]): TextItem[] => pages.flatMap((p) => p.i
 const runsOf = (pages: DisplayPage[]): DisplayRun[] => textItems(pages).flatMap((i) => i.lines.flatMap((l) => l.runs));
 
 describe('display list East Asian runs, comics and atoms (#1394)', () => {
+  it('retains the upright tone of a vertical Zhuyin reading only (#2529)', () => {
+    for (const writingMode of ['horizontal-tb', 'vertical-rl'] as const) {
+      const doc = buildDocument({ markdown: '此:ruby[紅]{rt="ㄏㄨㄥˊ"}樓。' }, {
+        locale: 'zh-TW',
+        page: { dpi: 72, width: pt(215), height: pt(240), margins: { top: pt(20), bottom: pt(20), left: pt(20), right: pt(20) } },
+        layout: { layoutType: 'single', writingMode },
+        header: { elements: [] },
+        footer: { elements: [] },
+      } as PostextConfig);
+      const reading = runsOf(documentDisplayList(doc)).find((r) => r.text === '紅')!.ruby!;
+      const runs = reading.runs!;
+      const tone = runs.find((r) => r.text === 'ˊ')!;
+      expect(tone).toBeDefined();
+      for (const run of runs) {
+        if (writingMode === 'vertical-rl' && run === tone) expect(run).toHaveProperty('upright', true);
+        else expect(run).not.toHaveProperty('upright');
+      }
+    }
+  });
+
   it('carries ruby, tate-chu-yoko, warichu and kanbun marks on the runs of a vertical page', () => {
     const md = '吾輩は{猫|ねこ}である。:tcy[12]月:warichu[甲乙丙丁]子曰、:kunten[習]{kaeri="レ" okuri="フ"}之。';
     const doc = buildDocument({ markdown: md }, {
