@@ -389,7 +389,7 @@ export function addHrefAnnotation(
  * order, then call {@link end}.
  */
 export class UriRuns {
-  private run: { uri: string; x1: number; x2: number; text: string; elem?: StructElem } | null = null;
+  private run: { uri: string; x1: number; x2: number; y1: number; y2: number; text: string; elem?: StructElem } | null = null;
 
   constructor(
     private readonly ctx: UriRunsCtx,
@@ -413,9 +413,18 @@ export class UriRuns {
       this.run.x2 = Math.max(this.run.x2, x + width);
       this.run.text += text;
     } else {
-      this.run = { uri, x1: x, x2: x + width, text, elem: this.parent?.child('Link') };
+      const { y, height } = this.line.bbox;
+      this.run = { uri, x1: x, x2: x + width, y1: y, y2: y + height, text, elem: this.parent?.child('Link') };
     }
     return this.run.elem;
+  }
+
+  /** A code label may extend above or below the line even with a fixed
+   *  line height. Include its full box before mapping to the sheet. */
+  includeHeight(top: number, bottom: number): void {
+    if (!this.run) return;
+    this.run.y1 = Math.min(this.run.y1, top);
+    this.run.y2 = Math.max(this.run.y2, bottom);
   }
 
   /** A word space: joins the open run's element (a space inside a link;
@@ -427,8 +436,7 @@ export class UriRuns {
     return this.run.elem;
   }
 
-  /** Anything that is not a word (a formula, a swatch, a chip) ends the
-   *  open run. */
+  /** A formula, swatch or callout ends the open run. */
   other(): void {
     this.flush();
   }
@@ -444,9 +452,9 @@ export class UriRuns {
     const { scale, pageHeightPt } = this.ctx;
     const rect: [number, number, number, number] = [
       run.x1 * scale,
-      pageHeightPt - (this.line.bbox.y + this.line.bbox.height) * scale,
+      pageHeightPt - run.y2 * scale,
       run.x2 * scale,
-      pageHeightPt - this.line.bbox.y * scale,
+      pageHeightPt - run.y1 * scale,
     ];
     const box = this.ctx.mapRectPt ? this.ctx.mapRectPt(rect) : rect;
     const struct = run.elem ? { elem: run.elem, contents: run.text.trim() } : undefined;

@@ -9827,8 +9827,10 @@ do
   dir="$out/$sample"
   PATH="" rust/target/release/examples/contents_publication "$dir" \
     --"$sample" > "$dir.json" || exit 1
+  links=""
+  if [ "$sample" = code-labels ]; then links=--require-links; fi
   python3 -B rust/migration/word-publication.py "$sample" "$dir-wasm" "$dir-native" \
-    "$dir" --report "$dir-report.json" || exit 1
+    "$dir" $links --report "$dir-report.json" || exit 1
   verapdf --format text --flavour ua1 "$dir/ua1-book.pdf"
   verapdf --format text --flavour 2u "$dir/ua1-book.pdf"
   verapdf --format text --flavour ua2 "$dir/ua2-book.pdf"
@@ -9865,3 +9867,55 @@ the inset stroke path. The earlier backgrounds reach the outer
 edge. There are 3,708 / 7,850 / 13,752 different RGB channels
 per profile at the three scales. Test links, ink, selection text
 and the actual outlines separately.
+
+#### Linked inline code after #2544
+
+The [link report](results/publication-code-labels.json) records
+the corrected 1.x and Rust books. For an independent check keep
+the original output directories from ec088eec5 in `$old`.
+Use separate directories for the corrected build. The following
+command checks the original file digests, including Rust, before
+measuring any intentional changes.
+
+```sh
+python3 -B rust/migration/word-publication.py code-labels \
+  "$out/code-labels-wasm" "$out/code-labels-native" "$out/code-labels" \
+  --previous-host "$old/code-labels-wasm" "$old/code-labels-native" \
+  --previous-rust "$old/code-labels"
+```
+
+The two 1.x hosts agree byte for byte. Both writers recover the
+link on `echo` and the two areas of the long command. All four
+URI, label and rectangle triples match at 0.0001 pt in both
+tagged PDF profiles. Each annotation belongs to one Link with
+marked text. The Rust writer uses one Link for the two annotations
+of the wrapped label. The 1.x PDF writer uses one Link on each
+line. Reflowable books have one link around the full command.
+Rust retains the semantic code tags. The older writer uses styled
+spans. All eight veraPDF checks and four EPUBCheck runs pass.
+
+Against the original files from each writer, the PDF glyph
+traces, extracted text, drawings and all twelve raster comparisons
+are unchanged. Removing anchor tags restores the original reader
+markup byte for byte. All other EPUB members and the native PNG
+and SVG are identical. These tests cover the link correction.
+The differences in backgrounds and glyph positions between
+writers remain visible under `--require-pixels`.
+
+Times below are milliseconds for 101 exports after five warmups
+on the same Apple M4. Each cell gives p50, p95 and p99. The
+older writer timings precede a follow-up check for boxes taller
+than the line. Repeating the fixture with that adjustment yielded
+the same files. No speedup is inferred from separate runs.
+
+| One page | Rust | 1.x WASM | 1.x addon |
+| --- | --- | --- | --- |
+| PDF/UA-1 | 0.4630 / 0.5795 / 0.6399 | 13.0063 / 15.1970 / 17.5604 | 12.7722 / 14.7694 / 17.0385 |
+| PDF/UA-2 | 0.4369 / 0.6401 / 0.6642 | 12.5478 / 13.7900 / 15.3159 | 12.4465 / 13.8060 / 15.6534 |
+| Fixed EPUB | 1.5618 / 1.6593 / 1.8248 | 0.7259 / 0.9772 / 1.0538 | 0.6905 / 0.8869 / 1.0030 |
+
+The extra link annotations and their owners raise the native
+PDF/UA-1 size from 22,743 to 24,017 bytes and allocation requests
+from 721 to 802. Fixed EPUB needs 561 requests, up from 555.
+The original 80 measurement and 196 placement inputs and results
+on each 1.x host remain byte-identical.

@@ -557,6 +557,30 @@ describe('inline code', () => {
   const chipSegs = (doc: VDTDocument) => doc.blocks.filter((b) => b.type === 'paragraph').flatMap((b) => b.lines.map((l) => (l.segments ?? []).filter((s) => s.chip)));
   const inline = { codeStyle: { inline: { background: hex('#eeeeee') } } };
 
+  it('keeps the target on code, separate from neighbouring links and punctuation (#2544)', () => {
+    const markdown = 'Read [`echo`](https://example.org/) and [`file`](#here), [help](https://example.org/help).';
+    const doc = buildDocument({ markdown }, config(inline));
+    const segments = doc.blocks.flatMap((b) => b.lines.flatMap((l) => l.segments ?? []));
+    expect(segments.filter((s) => s.href).map((s) => [s.text, s.href])).toEqual([
+      ['echo', 'https://example.org/'], ['file', '#here'], ['help.', 'https://example.org/help'],
+    ]);
+    const html = renderToHtml(doc);
+    expect(html).toContain('href="https://example.org/"');
+    expect(html).toContain('href="#pt-a-here"');
+  });
+
+  for (const width of [400, 230]) {
+    it('links every visible portion at width ' + width + ' without changing measurement', () => {
+      const markdown = 'Call [`buildDocument(content, config)`](https://example.org/build) now.';
+      const doc = buildDocument({ markdown }, config(inline, width));
+      const plain = buildDocument({ markdown: long }, config(inline, width));
+      const segments = chipSegs(doc).flat();
+      expect(segments.map((s) => [s.text, s.width])).toEqual(chipSegs(plain).flat().map((s) => [s.text, s.width]));
+      expect(segments.map((s) => s.href)).toEqual(Array(width === 400 ? 1 : 2).fill('https://example.org/build'));
+      expect(renderToHtml(doc).split('href="https://example.org/build"').length - 1).toBe(segments.length);
+    });
+  }
+
   it('sets a piece of code with spaces as one box on one line', () => {
     const lines = chipSegs(buildDocument({ markdown: long }, config(inline)));
     const chips = lines.flat();

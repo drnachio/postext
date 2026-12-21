@@ -74,6 +74,7 @@ impl<'a> Output<'a> {
                 Rect::new(r.origin.x + start, r.origin.y, r.run.advance, line.line.height)
             };
             let rect = reading.and_then(|n| line.reading_bounds(n)).map_or(rect, |ink| rect.union(ink));
+            let rect = line.line.code_index(r.run).and_then(|n| line.code_bounds(n)).map_or(rect, |b| rect.union(b));
             let rect = p.state.map.bounds(rect);
             if let Some(last) = p.links.last_mut().filter(|l| l.row == p.row && l.item == i && l.span == span) {
                 last.rect = last.rect.union(rect);

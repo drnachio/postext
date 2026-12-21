@@ -211,6 +211,14 @@ impl<'a> Book<'a> {
         if bytes > options.max_bytes { Err(Error::Limit("publication bytes")) } else { Ok(()) }
     }
 }
+/// Keep explicit destinations on attributed markup as well as native
+/// hyperlinks. Each writer still resolves and validates the target.
+pub(super) fn authored_link(span: &crate::markup::Span) -> Option<&str> {
+    match span.role {
+        Inline::Mark(_) => span.attrs.get("href").map(String::as_str),
+        _ => span.hyperlink(),
+    }
+}
 /// Restrict active links to external communications and navigation.
 pub(super) fn external(s: &str) -> bool {
     let Some((scheme, rest)) = s.split_once(':') else { return false };

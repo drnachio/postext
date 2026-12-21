@@ -242,7 +242,7 @@ export function renderSegments(
       x += seg.width;
       continue;
     }
-    if (seg.kind !== 'text' || seg.chip) uris.other();
+    if (seg.kind !== 'text' && !seg.chip) uris.other();
     if (seg.kind === 'math') {
       if (elem) {
         const formula = elem.type === 'Formula' ? elem : elem.child('Formula', formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree));
@@ -284,8 +284,14 @@ export function renderSegments(
       continue;
     }
     if (seg.chip) {
-      paintChip(ctx, seg.chip, x, baseline, fontCache, blockFont, blockSize, elem, (run) => {
-        const hex = seg.chip!.color ?? pickSegmentColor(!!run.bold, !!run.italic, block);
+      // A linked code label owns its border and padding. Keep the box a
+      // layout artifact and put the words and annotation in the same Link.
+      const chip = seg.chip;
+      const href = chip.blank || chip.field ? undefined : seg.href;
+      const link = uris.word(href, x + chip.marginLeft, chip.boxWidth, seg.text);
+      if (href) uris.includeHeight(baseline - chip.ascent, baseline + chip.descent);
+      paintChip(ctx, chip, x, baseline, fontCache, blockFont, blockSize, link ?? elem, (run) => {
+        const hex = chip.color ?? pickSegmentColor(!!run.bold, !!run.italic, block);
         return hex === block.color ? blockColor : colorFromHex(hex, ctx.colorSpace);
       });
       x += seg.width;

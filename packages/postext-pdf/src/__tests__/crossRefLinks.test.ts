@@ -71,6 +71,22 @@ describe('cross-references as PDF links (#264)', () => {
     expect(found[1]!.dest.get(0)).toEqual(pages[claim.pageIndex]!.ref);
   });
 
+  for (const styled of [true, false]) {
+    it('sends an inline code link to the page of its anchor, styled = ' + styled, async () => {
+      const markdown = 'See [`echo`](#method) for details.\n\n:::pagebreak\n\n## Method {#method}\n\nText.';
+      const book = buildDocument({ markdown }, {
+        ...config,
+        ...(styled ? { codeStyle: { inline: { background: { hex: '#eeeeee', model: 'hex' as const } } } } : {}),
+      });
+      const file = await PDFDocument.load(await renderToPdf(book, { fontProvider, accessible: true }));
+      const dest = book.anchors!.find((a) => a.id === 'method')!;
+      const found = links(file);
+      expect(found.map((a) => a.contents)).toEqual(['echo']);
+      expect(dest.pageIndex).toBeGreaterThan(found[0]!.page);
+      expect(found[0]!.dest.get(0)).toEqual(file.getPages()[dest.pageIndex]!.ref);
+    });
+  }
+
   it('names every anchor in the catalog’s destination tree', () => {
     const names = pdf.catalog.lookup(PDFName.of('Names'), PDFDict);
     const dests = names.lookup(PDFName.of('Dests'), PDFDict);

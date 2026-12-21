@@ -91,6 +91,44 @@ describe('renderToPdf — Markdown links (EF-36)', () => {
     for (let i = 1; i < annots.length; i++) expect(annots[i]!.rect[1]!).toBeLessThan(annots[i - 1]!.rect[1]!);
   });
 
+  for (const accessible of [true, false]) {
+    it('links the full width of every code box, accessible = ' + accessible + ' (#2544)', async () => {
+      const url = 'https://example.org/build';
+      const markdown = 'Try [`postext build --watch and render twice`](' + url + ') and [`bad`](javascript:alert) now.';
+      const doc = buildDocument({ markdown }, {
+        ...config,
+        page: { ...config.page, dpi: 72, width: pt(172) },
+        bodyText: { ...config.bodyText, textAlign: 'left' },
+        codeStyle: { fontFamily: 'Lora', inline: { background: { hex: '#eeeeee', model: 'hex' } } },
+      });
+      const boxes = doc.blocks.flatMap((b) => b.lines.flatMap((l) => l.segments ?? [])).filter((s) => s.chip && s.href === url);
+      expect(boxes.length).toBeGreaterThan(1);
+      const bytes = await renderToPdf(doc, { fontProvider: async () => new Uint8Array(fontBytes), accessible });
+      const links = uriAnnots(await PDFDocument.load(bytes));
+      expect(links.map((a) => a.uri)).toEqual(boxes.map(() => url));
+      links.forEach((a, i) => {
+        expect(a.rect[2]! - a.rect[0]!).toBeCloseTo(boxes[i]!.chip!.boxWidth, 5);
+        if (accessible) {
+          expect(a.contents).toBe(boxes[i]!.text);
+          expect(a.structParent).toBeTypeOf('number');
+        } else expect(a.structParent).toBeUndefined();
+      });
+    });
+  }
+
+  it('covers the full height of a linked code box outside the line', async () => {
+    const doc = buildDocument({ markdown: 'Visit [`read`](https://example.org/) now.' }, {
+      ...config,
+      page: { ...config.page, dpi: 72 },
+      bodyText: { ...config.bodyText, lineHeight: pt(12) },
+      codeStyle: { fontFamily: 'Lora', inline: { paddingY: pt(15) } },
+    });
+    const chip = doc.blocks.flatMap((b) => b.lines.flatMap((l) => l.segments ?? [])).find((s) => s.chip)!.chip!;
+    const bytes = await renderToPdf(doc, { fontProvider: async () => new Uint8Array(fontBytes), accessible: true });
+    const [a] = uriAnnots(await PDFDocument.load(bytes));
+    expect(a!.rect[3]! - a!.rect[1]!).toBeGreaterThanOrEqual(chip.ascent + chip.descent - 1e-5);
+  });
+
   it('annotates links in captions and table cells, and in an untagged PDF too', async () => {
     const resources: Resource[] = [{
       id: 't',

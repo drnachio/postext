@@ -34,6 +34,20 @@ impl CodeBox {
     }
 }
 impl Line {
+    /// Index into [Self::code_boxes] for a glyph run of this line.
+    /// The ranges follow paint order, including for right-to-left labels.
+    pub fn code_index(&self, run: &crate::GlyphRun) -> Option<usize> {
+        let boxes = self.code_boxes();
+        if boxes.is_empty() || run.glyphs.is_empty() {
+            return None;
+        }
+        let glyph = run.glyphs.start;
+        let i = boxes.partition_point(|b| self.runs.get(b.runs.end).is_some_and(|next| next.glyphs.start <= glyph));
+        let b = boxes.get(i)?;
+        let first = self.runs[b.runs.clone()].first()?;
+        (first.glyphs.start <= glyph).then_some(i)
+    }
+
     /// Inline code decorations in visual order. A wrapped example has
     /// an independent border on each line. Read its text via [CodeBox::text].
     pub fn code_boxes(&self) -> &[CodeBox] {

@@ -1,4 +1,4 @@
-use super::super::book::external;
+use super::super::book::{authored_link, external};
 use super::{Reader, Xml};
 use crate::{
     Inline, Result,
@@ -59,23 +59,18 @@ impl Reader<'_> {
         let id = self.book.items[i].read.id;
         let mut note = false;
         let target = match &span.role {
-            Inline::Link(url) if url.starts_with('#') => {
-                self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
-            }
-            Inline::Link(url) if external(url) => Some(url.to_string()),
             Inline::Reference(key) => self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p)),
-            Inline::Mark(_) | Inline::Ruby(..) => span.attrs.get("href").and_then(|url| {
+            Inline::Footnote(key) => {
+                note = true;
+                self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
+            }
+            _ => authored_link(span).and_then(|url| {
                 if url.starts_with('#') {
                     self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
                 } else {
                     external(url).then(|| url.to_owned())
                 }
             }),
-            Inline::Footnote(key) => {
-                note = true;
-                self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
-            }
-            _ => None,
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;

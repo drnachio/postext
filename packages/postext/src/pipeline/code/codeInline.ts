@@ -11,7 +11,7 @@
 import type { ChipBox, ContentBlock, InlineSpan } from '../../parse/index.js';
 import type { ResolvedInlineCodeStyleConfig } from '../../types.js';
 import type { ResolvedConfig } from '../../vdt.js';
-import { sliceSpan } from '../../parse/links.js';
+import { sliceLinks, sliceSpan } from '../../parse/links.js';
 import { computeSourceMap } from '../../parse/sourceMapping.js';
 import { setsObject } from '../../measure/rich.js';
 import { dimensionToPx } from '../../units.js';
@@ -172,7 +172,18 @@ function codeChipSpans(spans: InlineSpan[], isCode: (p: number) => boolean, box:
       if (!code) {
         out.push(k === 0 && j === len ? span : sliceSpan(span, k, j));
       } else {
-        out.push(...codePieces(span, span.text.slice(k, j), box, textFace));
+        const pieces = codePieces(span, span.text.slice(k, j), box, textFace);
+        // Link offsets address the original span in UTF-16. Keep the target on
+        // each piece so it survives both a join and a break inside the label.
+        if (span.links) {
+          let start = k;
+          for (const piece of pieces) {
+            const end = start + piece.text.length;
+            Object.assign(piece, sliceLinks(span.links, start, end));
+            start = end;
+          }
+        }
+        out.push(...pieces);
         changed = true;
       }
       k = j;

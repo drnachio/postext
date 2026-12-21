@@ -181,3 +181,148 @@ fn collapsed_tabs_and_spaces_keep_the_actual_source_for_each_character() {
         assert_eq!(v.page(0).unwrap().lines().next().unwrap().1.text(), expected, "{raw}");
     }
 }
+
+#[cfg(feature = "publication")]
+fn linked_code() -> Snapshot {
+    view(
+        "Try [`echo`](https://example.org/) now.\n\n[`postext build --watch and render twice`](https://example.org/build)\n\nSkip [`bad`](javascript:alert) and [`unknown`](#missing).",
+        134.,
+    )
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn readers_keep_the_authored_target_on_each_visible_piece() {
+    use postext_engine::Format;
+    let v = linked_code();
+    for (fmt, file, fixed) in [
+        (Format::Html, None, true),
+        (Format::HtmlReflowable, None, false),
+        (Format::Epub, Some("OEBPS/text/chapter-001.xhtml"), false),
+        (Format::EpubFixed, Some("OEBPS/pages/page-0001.xhtml"), true),
+    ] {
+        let bytes = v.export(fmt).unwrap().bytes;
+        let data = if let Some(name) = file {
+            postext_compress::unzip(&bytes, 8_000_000)
+                .unwrap()
+                .into_iter()
+                .find(|e| e.name == name.as_bytes())
+                .unwrap()
+                .data
+        } else {
+            bytes
+        };
+        let html = std::str::from_utf8(&data).unwrap();
+        assert_eq!(html.matches("href=\"https://example.org/\"").count(), 1, "{fmt:?}");
+        assert_eq!(html.matches("href=\"https://example.org/build\"").count(), if fixed { 2 } else { 1 }, "{fmt:?}");
+        assert!(!html.contains("href=\"javascript:") && !html.contains("href=\"#missing\""));
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn wrapped_examples_have_a_link_annotation_per_row() {
+    let v = linked_code();
+    let data = v.export(postext_engine::Format::Pdf).unwrap().bytes;
+    let pdf = String::from_utf8_lossy(&data);
+    assert_eq!(pdf.matches("/Subtype /Link ").count(), 3);
+    assert_eq!(pdf.matches("/URI (https://example.org/)").count(), 1);
+    assert_eq!(pdf.matches("/URI (https://example.org/build)").count(), 2);
+    assert!(!pdf.contains("/URI (javascript:"));
+}
+
+#[test]
+fn boxes_own_only_their_own_glyph_runs() {
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let mut cfg = settings(300.);
+        cfg["layout"]["writingMode"] = json!(mode);
+        let v = engine().compose(&book("Try `echo` and [`read file`](#here) now. `exit`", cfg)).unwrap();
+        let mut count = 0;
+        for (_, l) in v.page(0).unwrap().lines() {
+            let boxes = l.line.code_boxes();
+            count += boxes.len();
+            for (j, run) in l.line.runs.iter().enumerate() {
+                assert_eq!(l.line.code_index(run), boxes.iter().position(|b| b.runs.contains(&j)), "{mode} {j}")
+            }
+        }
+        assert_eq!(count, 3);
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn styled_and_plain_internal_examples_reach_the_heading() {
+    use postext_engine::Format;
+    let raw = "See [`echo`](#method) for details.\n\n:::pagebreak\n\n## Method {#method}\n\nText.";
+    for styled in [true, false] {
+        let mut cfg = settings(250.);
+        if !styled {
+            cfg["codeStyle"].as_object_mut().unwrap().remove("inline");
+        }
+        let v = engine().compose(&book(raw, cfg)).unwrap();
+        assert_eq!(v.page_count(), 2);
+        let id = v.anchor("method").unwrap();
+        let name = format!("c{}b{}", id.chapter + 1, id.index + 1);
+        for fmt in [Format::Html, Format::HtmlReflowable] {
+            let html = String::from_utf8(v.export(fmt).unwrap().bytes).unwrap();
+            assert!(html.contains(&format!("id=\"{name}\"")));
+            assert!(html.contains(&format!("href=\"#{name}\"")));
+        }
+        let data = v.export(Format::Pdf).unwrap().bytes;
+        let pdf = String::from_utf8_lossy(&data);
+        let annot = pdf.lines().find(|line| line.contains("/Subtype /Link ")).unwrap();
+        let (_, kids) = pdf.split_once("/Type /Pages /Kids [").unwrap();
+        let second = kids.split_whitespace().nth(3).unwrap();
+        assert!(annot.contains(&format!("[{second} 0 R /XYZ ")));
+        assert!(!annot.contains("/URI"));
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn replacing_a_link_changes_only_the_destination_and_source_mapping() {
+    use postext_engine::Format;
+    let raw = "Café [`read file`](https://example.org/a) here.";
+    let start = raw.find("org/a").unwrap() + 4;
+    let e = engine();
+    let mut session = e.session(book(raw, settings(230.))).unwrap();
+    let before = session.compose().unwrap();
+    let edited = session.edit(Edit::new(&before, 0, start..start + 1, "guide")).unwrap().snapshot;
+    let fresh = e.compose(&book(&raw.replace("org/a", "org/guide"), settings(230.))).unwrap();
+    assert!(edited.pages().eq(fresh.pages()));
+    let left = before.page(0).unwrap().lines().next().unwrap().1;
+    let right = edited.page(0).unwrap().lines().next().unwrap().1;
+    assert_eq!(left.code_bounds(0), right.code_bounds(0));
+    assert_eq!(left.text(), right.text());
+    assert_eq!(left.line.glyphs.len(), right.line.glyphs.len());
+    for (a, b) in left.line.glyphs.iter().zip(right.line.glyphs.iter()) {
+        assert_eq!(a.origin, b.origin);
+        let shift = if a.source().start >= start { 4 } else { 0 };
+        assert_eq!(b.source(), a.source().start + shift..a.source().end + shift);
+    }
+    for (v, suffix) in [(&before, "a"), (&edited, "guide"), (&fresh, "guide")] {
+        let bytes = v.export(Format::Pdf).unwrap().bytes;
+        let pdf = String::from_utf8_lossy(&bytes);
+        assert!(pdf.contains(&format!("/URI (https://example.org/{suffix})")));
+        assert_eq!(pdf.matches("/Subtype /Link ").count(), 1);
+    }
+}
+
+#[cfg(feature = "pdf")]
+#[test]
+fn the_link_covers_padding_even_outside_a_short_line() {
+    let mut cfg = settings(230.);
+    cfg["codeStyle"]["inline"]["paddingY"] = json!({"unit":"pt","value":15});
+    let v = engine().compose(&book("Visit [`read`](https://example.org/) now.", cfg)).unwrap();
+    let line = v.page(0).unwrap().lines().next().unwrap().1;
+    let bounds = line.code_bounds(0).unwrap();
+    assert!(bounds.height > line.line.height);
+    let bytes = v.export(postext_engine::Format::Pdf).unwrap().bytes;
+    let pdf = String::from_utf8_lossy(&bytes);
+    let annot = pdf.lines().find(|line| line.contains("/Subtype /Link ")).unwrap();
+    let (_, rect) = annot.split_once("/Rect [").unwrap();
+    let coords =
+        rect.split(']').next().unwrap().split_whitespace().map(|t| t.parse::<f64>().unwrap()).collect::<Vec<_>>();
+    assert!((coords[2] - coords[0] - bounds.width).abs() < 0.0001);
+    assert!((coords[3] - coords[1] - bounds.height).abs() < 0.0001);
+}

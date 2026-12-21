@@ -210,8 +210,8 @@ def check_labels(pairs, sample, full, split):
         # Fixed-layout words can include glued closing punctuation.
         labels[URL + "help"] = labels[URL + "help"].removesuffix(".")
     check(labels == expected, sample, labels, expected)
-    if full and split and sample == "code-labels":
-        check(counts == Counter({URL: 1, URL + "build": 2, URL + "help": 1}), counts)
+    if full and sample == "code-labels":
+        check(counts == Counter({URL: 1, URL + "build": 2 if split else 1, URL + "help": 1}), counts)
 
 
 def timing(path):
@@ -230,6 +230,67 @@ def timing(path):
     return data
 
 
+def same_text_before_links(a, b):
+    # This fixture has no authored anchors other than the three links.
+    markup = re.compile(rb"</?a(?: [^>]*)?>")
+    check(markup.sub(b"", a) == markup.sub(b"", b), "non-link change in reader")
+
+
+def same_art(sample, before, after):
+    result = {"pdf": {}, "reader": []}
+    check(sorted(p.name for p in before.iterdir()) == sorted(p.name for p in after.iterdir()), before)
+    for old in sorted(before.iterdir()):
+        new = after / old.name
+        if old.suffix == ".pdf":
+            x, y = [pdf.open(p)[0] for p in (old, new)]
+            check_labels(links(x), sample, False, True)
+            check(x.rect == y.rect and x.get_text() == y.get_text(), old)
+            check(trace(x, sample) == trace(y, sample) and paintings(x) == paintings(y), old)
+            pixels = result["pdf"][old.name] = raster(x, y)
+            check(all(r["channels"] == 0 for r in pixels.values()), old)
+        elif old.suffix == ".epub":
+            with zipfile.ZipFile(old) as a, zipfile.ZipFile(new) as b:
+                check(a.namelist() == b.namelist(), old)
+                for k in a.namelist():
+                    if k.endswith(".xhtml") and not k.endswith("nav.xhtml"):
+                        same_text_before_links(a.read(k), b.read(k))
+                        result["reader"].append(f"{old.name}/{k}")
+                    else:
+                        check(a.read(k) == b.read(k), old, k)
+        elif old.suffix == ".html":
+            same_text_before_links(old.read_bytes(), new.read_bytes())
+            result["reader"].append(old.name)
+        else:
+            check(old.read_bytes() == new.read_bytes(), old)
+    for record in books(before, sample).values():
+        check_labels(record["links"], sample, False, False)
+    return result
+
+
+def linked_artifacts(args, data):
+    sample = args.sample
+    check(sample == "code-labels" and args.previous_host and args.previous_rust,
+          "provide both original 1.x directories and the original Rust directory")
+    pins = json.loads((ROOT / "baseline/publication-code-labels.json").read_text())
+    wasm, addon = args.previous_host
+    check(digest(wasm) == digest(addon) == pins["host"] == ORIGINAL[sample], "wrong original hosts")
+    check(digest(args.previous_rust) == pins["rust"], "wrong original Rust publication")
+    data["previous"] = {"host": same_art(sample, wasm, args.wasm),
+                        "rust": same_art(sample, args.previous_rust, args.rust)}
+
+
+def linked_rects(item):
+    a, b = item["hostLinks"], item["rustLinks"]
+    check([x[:3] for x in a] == [x[:3] for x in b], a, b)
+    # A wrapped PDF link may use a single Link with two OBJRs or one
+    # Link per row. Each annotation must belong to its own destination.
+    for links_ in (a, b):
+        check([v[1] for v in links_] == ["echo", "postext build --watch and", "render twice", "read more."], links_)
+        owners = {}
+        for url, _, _, owner in links_:
+            check(owners.setdefault(owner, url) == url, links_)
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument("sample", choices=TEXT)
@@ -237,24 +298,40 @@ def main():
     parser.add_argument("addon", type=Path)
     parser.add_argument("rust", type=Path)
     parser.add_argument("--native-links", action="store_true")
+    parser.add_argument("--require-links", action="store_true")
+    parser.add_argument("--previous-host", type=Path, nargs=2, metavar=("WASM", "ADDON"))
+    parser.add_argument("--previous-rust", type=Path)
     parser.add_argument("--require-pixels", action="store_true")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     sample = args.sample
     host = digest(args.wasm)
-    check(host == digest(args.addon) == ORIGINAL[sample], "changed host artifact", host)
+    check(host == digest(args.addon), "different host artifacts")
+    previous = args.previous_host or args.previous_rust
+    linked = args.require_links or bool(previous)
+    if not previous:
+        pin = ORIGINAL[sample]
+        if linked:
+            check(sample == "code-labels", sample)
+            pin = json.loads((ROOT / "results/publication-code-labels.json").read_text())["host"]
+        check(host == pin, "changed host artifact", host)
     data = {"host": host, "rust": digest(args.rust), "pdf": {},
             "timings": {name: timing(getattr(args, name)) for name in ("wasm", "addon", "rust")}}
     data["hostBooks"] = books(args.wasm, sample)
     data["rustBooks"] = books(args.rust, sample)
+    if previous:
+        linked_artifacts(args, data)
     for key in ("hostBooks", "rustBooks"):
-        for record in data[key].values():
-            check_labels(record["links"], sample, key == "rustBooks" and args.native_links, False)
+        full = linked or (key == "rustBooks" and args.native_links)
+        for file, record in data[key].items():
+            check_labels(record["links"], sample, full, "flow" not in file)
     for profile in ("ua1", "ua2"):
         name = f"{profile}-book.pdf"
         item = data["pdf"][profile] = compare_pdf(sample, args.wasm / name, args.rust / name)
-        check_labels(item["hostLinks"], sample, False, True)
-        check_labels(item["rustLinks"], sample, args.native_links, True)
+        check_labels(item["hostLinks"], sample, linked, True)
+        check_labels(item["rustLinks"], sample, linked or args.native_links, True)
+        if linked:
+            linked_rects(item)
         print(sample, profile, item["ink"], "annotations", len(item["hostLinks"]), len(item["rustLinks"]))
         print("Different RGB channels by resolution", item["raster"])
         if args.require_pixels or sample == "word-ends":
