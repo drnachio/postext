@@ -525,7 +525,11 @@ pub fn tokenize_spans(
         spans,
         cfg,
         sc,
-        supplied.map(|breaks| super::NativeParagraph { breaks, words: &[], retain_spaces: false }),
+        supplied.map(|breaks| super::NativeLayout {
+            paragraph: super::NativeParagraph { breaks, words: &[], retain_spaces: false },
+            boundaries: &[],
+            inline: &[],
+        }),
     )
 }
 
@@ -536,8 +540,10 @@ pub(super) fn tokenize_prepared(
     spans: &[SpanIn],
     cfg: &TokenizeConfig<'_>,
     sc: &mut TokenizeScratch,
-    native: Option<super::NativeParagraph<'_>>,
+    layout: Option<super::NativeLayout<'_>>,
 ) -> bool {
+    let native = layout.map(|l| l.paragraph);
+    let mut boxes = super::Boxes(layout.map_or(&[][..], |l| l.inline));
     let supplied = native.map(|n| n.breaks);
     let mut consumed = 0;
     sc.tokens.clear();
@@ -584,6 +590,12 @@ pub(super) fn tokenize_prepared(
         let Some(font) = cfg.fonts.get(font_idx) else {
             return false;
         };
+        if boxes.0.first().is_some_and(|w| w.start == span.start) {
+            if !boxes.take(text, span, &mut sc.tokens) {
+                return false;
+            }
+            continue;
+        }
         let span_reads_script = cfg.script_context_enabled && ((cfg.face_reads_script_mask >> (font_idx & 7)) & 1) != 0;
         let span_needs_context =
             cfg.script_context_enabled && (span_reads_script || (cfg.bidi_levels.is_some() && cfg.has_measure_lang));
@@ -993,7 +1005,7 @@ pub(super) fn tokenize_prepared(
         }
     }
 
-    if native.is_some_and(|n| consumed != n.words.len()) {
+    if !boxes.0.is_empty() || native.is_some_and(|n| consumed != n.words.len()) {
         return false;
     }
     // Character-space runs at paragraph edges stay as text (#1805).

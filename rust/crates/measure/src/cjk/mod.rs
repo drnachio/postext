@@ -53,7 +53,7 @@ pub struct CjkParams<'a> {
 /// host ABI uses empty slices and retains its fallback behaviour.
 #[derive(Clone, Copy, Default)]
 pub struct Prepared<'a> {
-    /// One-unit inline boxes and their advances in pixels.
+    /// Indivisible inline boxes at complete span starts and their advances in pixels.
     pub objects: &'a [(u32, f64)],
     /// Runs shaped with the language and fallback faces of the document.
     pub words: &'a [crate::rich::WordAdvance],
@@ -536,6 +536,15 @@ mod tests {
         assert_eq!(l1_chars, 2);
         assert!((composer.out.lines_f64[5] - 20.0).abs() < 1e-6);
         assert_ne!(composer.out.lines_u32[5] & CJK_LINE_FLAG_IS_LAST, 0);
+
+        // A measured label occupies one cell with its own advance.
+        // Its text still spans all six UTF-16 units.
+        let code = utf16("ab📚cd");
+        assert_eq!(composer.compose_with_objects(&mut reg, &mut wc, &code, &spans, &params, &[(0, 31.)]), 1);
+        assert_eq!(composer.out.segs_u32[1], 6);
+        assert_eq!(composer.out.lines_f64[1], 31.);
+        let cut = [CjkSpanIn { len: 3, ..spans[0] }];
+        assert_eq!(composer.compose_with_objects(&mut reg, &mut wc, &code, &cut, &params, &[(0, 31.)]), 0);
     }
 
     #[test]

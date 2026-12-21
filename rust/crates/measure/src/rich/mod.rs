@@ -6,6 +6,9 @@
 //! with the Arabic marks pass.
 
 pub mod bidi;
+mod boxes;
+use boxes::Boxes;
+pub use boxes::{InlineWord, NativeLayout};
 pub mod kashida;
 pub mod tokenize;
 
@@ -333,7 +336,29 @@ impl RichParagraphMeasurer {
         native: NativeParagraph<'_>,
         boundaries: &[u32],
     ) -> Option<Measured<'_>> {
-        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some((native, boundaries)));
+        self.measure_layout(
+            reg,
+            word_cache,
+            plain_text,
+            spans,
+            params,
+            NativeLayout { paragraph: native, boundaries, inline: &[] },
+        )
+    }
+
+    /// Compose pre-shaped spans without changing their source intervals.
+    /// Each run of inline words must match one complete span, with its own
+    /// signed fixed joins. A malformed sequence requests fallback.
+    pub fn measure_layout(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        layout: NativeLayout<'_>,
+    ) -> Option<Measured<'_>> {
+        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(layout));
         if n == 0 {
             return None;
         }
@@ -354,9 +379,11 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        prepared: Option<(NativeParagraph<'_>, &[u32])>,
+        prepared: Option<NativeLayout<'_>>,
     ) -> u32 {
-        let (native, boundaries) = prepared.map_or((None, &[][..]), |(p, b)| (Some(p), b));
+        let (native, boundaries, boxes) = prepared.map_or((None, &[][..], Boxes(&[])), |layout| {
+            (Some(layout.paragraph), layout.boundaries, Boxes(layout.inline))
+        });
         let breaks = native.map(|n| n.breaks);
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();
@@ -373,8 +400,23 @@ impl RichParagraphMeasurer {
             return 0;
         }
 
+        if boxes.0.windows(2).any(|p| p[0].start.saturating_add(p[0].len) > p[1].start) {
+            return 0;
+        }
         // 1. Resolve paragraph BiDi levels if RTL base or any RTL/bidi char present.
         let has_bidi = params.base_rtl || needs_bidi_u16(plain_text);
+        // The label owns its internal BiDi ordering and kashida. Give
+        // the surrounding paragraph one neutral run of the same length.
+        let mut projected;
+        let plain_text = if has_bidi && !boxes.0.is_empty() {
+            projected = plain_text.to_vec();
+            if !boxes.isolate(plain_text, &mut projected) {
+                return 0;
+            }
+            projected.as_slice()
+        } else {
+            plain_text
+        };
         let mut par_level = 0_u8;
         let mut bidi_uniform = true;
         if has_bidi {
@@ -412,7 +454,7 @@ impl RichParagraphMeasurer {
             bidi_levels: if has_bidi { Some(&self.bidi_levels) } else { None },
             bidi_uniform,
         };
-        if !tokenize_prepared(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, native) {
+        if !tokenize_prepared(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, prepared) {
             return 0;
         }
 
@@ -462,11 +504,11 @@ impl RichParagraphMeasurer {
         let mut single_line = false;
 
         if params.greedy {
-            if !self.layout_greedy(plain_text, params, native.is_some_and(|p| p.retain_spaces), boundaries) {
+            if !self.layout_greedy(plain_text, params, native.is_some_and(|p| p.retain_spaces), boundaries, boxes) {
                 return 0;
             }
         } else {
-            single_line = self.try_single_line(params);
+            single_line = self.try_single_line(params, boxes);
 
             if !single_line {
                 // 4. Kashida capacity marking (for justified Arabic paragraphs).
@@ -488,7 +530,7 @@ impl RichParagraphMeasurer {
                 }
 
                 // 5. Build Knuth–Plass Items directly in Rust.
-                if !self.build_kp_items(plain_text, params, native, boundaries) {
+                if !self.build_kp_items(plain_text, params, native, boundaries, boxes) {
                     return 0;
                 }
 
@@ -501,7 +543,7 @@ impl RichParagraphMeasurer {
                 self.out_breaks.extend_from_slice(breaks);
 
                 // 7. Reconstruct lines, apply ownPieces rest widths, tracking, and space ratios.
-                if !self.reconstruct_lines(reg, word_cache, plain_text, params) {
+                if !self.reconstruct_lines(reg, word_cache, plain_text, params, boxes) {
                     return 0;
                 }
 
@@ -593,6 +635,7 @@ impl RichParagraphMeasurer {
         params: &RichParams<'_>,
         retain_spaces: bool,
         boundaries: &[u32],
+        boxes: Boxes<'_>,
     ) -> bool {
         let authored = |start: u32, len: u32| {
             retain_spaces && tokenize::is_character_space_run(&plain_text[start as usize..(start + len) as usize])
@@ -702,6 +745,7 @@ impl RichParagraphMeasurer {
                 self.segs.pop();
             }
 
+            boxes.unite(&mut self.segs, seg_start);
             let mut peek = tok_idx;
             while peek < n && tokens[peek].is_space {
                 peek += 1;
@@ -748,7 +792,7 @@ impl RichParagraphMeasurer {
         true
     }
 
-    fn try_single_line(&mut self, params: &RichParams<'_>) -> bool {
+    fn try_single_line(&mut self, params: &RichParams<'_>, boxes: Boxes<'_>) -> bool {
         if params.looseness != 0 {
             return false;
         }
@@ -851,6 +895,7 @@ impl RichParagraphMeasurer {
         while self.segs.last().is_some_and(|s| s.is_space) {
             self.segs.pop();
         }
+        boxes.unite(&mut self.segs, 0);
         let mut content_width = 0.0_f64;
         for s in &self.segs {
             content_width += s.width;
@@ -886,6 +931,7 @@ impl RichParagraphMeasurer {
         params: &RichParams<'_>,
         native: Option<NativeParagraph<'_>>,
         boundaries: &[u32],
+        boxes: Boxes<'_>,
     ) -> bool {
         self.kp_items.clear();
         self.kp_meta.clear();
@@ -912,13 +958,14 @@ impl RichParagraphMeasurer {
                 });
             }
             if t.is_space {
+                let fixed = boxes.gap(t.start);
                 self.kp_items.push(
                     ItemKind::Glue,
                     t.width,
-                    stretch_per_space,
-                    shrink_per_space,
+                    if fixed { 0. } else { stretch_per_space },
+                    if fixed { 0. } else { shrink_per_space },
                     0.0,
-                    KP_FLAG_WORD_SPACE,
+                    if fixed { 0 } else { KP_FLAG_WORD_SPACE },
                     0.0,
                     0.0,
                     0.0,
@@ -934,7 +981,7 @@ impl RichParagraphMeasurer {
             }
 
             let word = &plain_text[t.start as usize..(t.start + t.len) as usize];
-            let atomic = joining_script_in(word);
+            let atomic = boxes.contains(t.start) || joining_script_in(word);
 
             if t.bp_count > 0 {
                 let b0 = t.bp_start as usize;
@@ -1066,6 +1113,7 @@ impl RichParagraphMeasurer {
         word_cache: &mut WordMeasureCache,
         plain_text: &[u16],
         params: &RichParams<'_>,
+        boxes: Boxes<'_>,
     ) -> bool {
         let break_count = self.out_breaks.len();
         let mut line_start = 0usize;
@@ -1205,6 +1253,7 @@ impl RichParagraphMeasurer {
                 }
             }
 
+            boxes.unite(&mut self.segs, seg_start);
             // Line justification tracking (`lineTracking` + `trackSegments`).
             let tracking = if params.tracking_per_char > 0.0 {
                 compute_line_tracking(&self.kp_items, line_start, break_at, line_max_width, params.tracking_per_char)
@@ -1213,7 +1262,7 @@ impl RichParagraphMeasurer {
             };
             if tracking != 0.0 {
                 for seg in &mut self.segs[seg_start..] {
-                    if seg.is_space {
+                    if seg.is_space || (!seg.text_in_out && boxes.contains(seg.text_start)) {
                         continue;
                     }
                     let slice = if seg.text_in_out {
@@ -1582,6 +1631,105 @@ mod tests {
         assert_eq!(r2, Some(1.25));
         assert!(l2.is_some());
         assert!((l2.unwrap() - 1.375).abs() < 1e-12);
+    }
+
+    #[test]
+    fn inline_words_own_edges_at_breaks_but_share_them_on_a_line() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 16.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "📚 a-b".encode_utf16().collect();
+        let spans = [SpanIn { start: 0, len: 6, bold: false, italic: false, font_slot: 0 }];
+        let breaks =
+            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let paragraph = NativeParagraph { breaks, words: &[], retain_spaces: false };
+        let a = InlineWord { start: 0, len: 2, width: 20., join: Some(-4.) };
+        let b = InlineWord { start: 3, len: 2, width: 20., join: Some(-6.) };
+        let c = InlineWord { start: 5, len: 1, width: 20., join: None };
+        let mut run = |inline: &[InlineWord], width: f64, greedy: bool| {
+            let widths = [width];
+            let mut params = base_params(&fonts, &widths, &[0.], 4.);
+            params.ragged = true;
+            params.ragged_stretch = 60.;
+            params.greedy = greedy;
+            let layout = NativeLayout { paragraph, boundaries: &[], inline };
+            let measured = m.measure_layout(&mut reg, &mut cache, &text, &spans, &params, layout)?;
+            Some(
+                measured
+                    .lines
+                    .iter()
+                    .map(|line| {
+                        assert!(!line.hyphenated && !line.hard_hyphen);
+                        assert_eq!(line.seg_count, 1);
+                        let seg = measured.segments[line.seg_start];
+                        assert!(!seg.is_space && !seg.text_in_out);
+                        assert_eq!(seg.width, line.content_width);
+                        (seg.text_start, seg.text_len, seg.width)
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        };
+        for greedy in [false, true] {
+            assert_eq!(run(&[a, b, c], 53., greedy), Some(vec![(0, 6, 50.)]));
+            assert_eq!(run(&[a, b, c], 35., greedy), Some(vec![(0, 2, 20.), (3, 3, 34.)]));
+            assert_eq!(run(&[a, b, c], 25., greedy), Some(vec![(0, 2, 20.), (3, 2, 20.), (5, 1, 20.)]));
+        }
+        for invalid in [
+            InlineWord { len: 0, ..a },
+            InlineWord { len: 1, ..a },
+            InlineWord { len: 4, ..a },
+            InlineWord { len: u32::MAX, ..a },
+            InlineWord { width: f64::NAN, ..a },
+            InlineWord { width: -1., ..a },
+            InlineWord { join: Some(-25.), ..a },
+            InlineWord { join: Some(f64::INFINITY), ..a },
+            InlineWord { join: None, ..a },
+        ] {
+            assert!(run(&[invalid, b, c], 55., true).is_none());
+        }
+        assert!(run(&[a, c, b], 55., true).is_none());
+        assert!(run(&[a, b], 55., true).is_none());
+        assert_eq!(run(&[a, b, c], 55., true), Some(vec![(0, 6, 50.)]));
+    }
+
+    #[test]
+    fn inline_direction_and_justification_are_local_to_the_box() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 16.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "A x(שלום) b long".encode_utf16().collect();
+        let spans = [(0, 2), (2, 9), (11, 5)].map(|(start, len)| SpanIn {
+            start,
+            len,
+            bold: false,
+            italic: false,
+            font_slot: 0,
+        });
+        let breaks =
+            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let words = [
+            WordAdvance { start: 0, len: 1, width: 10., graphemes: 1 },
+            WordAdvance { start: 12, len: 4, width: 44., graphemes: 4 },
+        ];
+        let paragraph = NativeParagraph { breaks, words: &words, retain_spaces: false };
+        let inline = [
+            InlineWord { start: 2, len: 7, width: 20., join: Some(-4.) },
+            InlineWord { start: 10, len: 1, width: 12., join: None },
+        ];
+        let mut params = base_params(&fonts, &[45.], &[0.], 4.);
+        params.greedy = true;
+        params.ragged = false;
+        params.normal_space_width = 4.;
+        let layout = NativeLayout { paragraph, boundaries: &[], inline: &inline };
+        let p = m.measure_layout(&mut reg, &mut cache, &text, &spans, &params, layout).unwrap();
+        assert_eq!(p.lines.len(), 2);
+        let line = &p.lines[0];
+        assert_eq!(line.seg_count, 3);
+        assert_eq!(line.space_ratio, Some((45. - 10. - 28.) / 4.));
+        let code = p.segments[2];
+        assert_eq!((code.text_start, code.text_len, code.width), (2, 9, 28.));
     }
 
     #[test]

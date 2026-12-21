@@ -329,11 +329,18 @@ pub(super) fn build_with_objects(
 
         // Match buildUnits.ts. A sample or label is one ideographic
         // unit even if the current font maps its replacement character.
+        // Authored code also keeps the full span for source and selection.
         if !objects.is_empty()
             && let Ok(i) = objects.binary_search_by_key(&span.start, |v| v.0)
         {
             let width = objects[i].1;
-            if s_len != 1 || !width.is_finite() || width < 0. {
+            if s_start > text.len()
+                || s_len > text.len() - s_start
+                || (0xdc00..=0xdfff).contains(&text[s_start])
+                || text.get(s_start + s_len).is_some_and(|u| (0xdc00..=0xdfff).contains(u))
+                || !width.is_finite()
+                || width < 0.
+            {
                 return false;
             }
             let mut flags = UFLAG_ATOMIC | UFLAG_FIRST_CJK | UFLAG_LAST_CJK;
@@ -346,7 +353,7 @@ pub(super) fn build_with_objects(
             units.push(CjkUnit {
                 kind: UnitKind::Text,
                 text_start: span.start,
-                text_len: 1,
+                text_len: span.len,
                 width,
                 full_width: 0.,
                 graphemes: 1,
