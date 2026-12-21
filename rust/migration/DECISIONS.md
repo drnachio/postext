@@ -3634,3 +3634,36 @@ its shaped parts. Reuse the same glyph schema, line-space ink and
 physical offsets at every binding. A detailed base run can name its
 reading by index. The page summary and plain line request remain
 small. The Rust API continues to borrow the VDT directly.
+
+## 148 · Paint a pronunciation after the complete base line
+
+**Decision for #2530.** Preserve the 1.x writer's single `ActualText`
+span per composed line and its text state at both boundaries. This
+keeps punctuation compression, justification, tracking and intentional
+spaces under the same extraction contract. Draw the base segments in
+logical order. Record the positions, colour, language and `Ruby` owners
+of the pronunciations until the end of that line. Draw them in their
+original relative order within the same span before restoring the
+line's text state. A `Ruby` retains its `RB` then `RT` in the structure
+tree even when their page content identifiers are separated.
+
+The [original files](baseline/reading-book.json) repeat 書いた。 and
+a final 。 in MuPDF. Its [structured text device](https://github.com/ArtifexSoftware/mupdf/blob/master/source/fitz/stext-device.c)
+tries to associate the replacement with glyphs in each text object,
+including matching prefixes and suffixes. A reading painted between
+two bases can consume replacement characters before the suffix arrives.
+In a stream experiment on both axes with PyMuPDF 1.27.2.3, a nested
+empty replacement inside or around `RT` dropped base characters in
+Poppler and duplicated several suffixes in MuPDF. A property on the
+`RT` itself also duplicated text. Delaying the reading until the end
+of the line fixed all four extraction checks without extra spans.
+
+Use this paint order in block and resource text. Keep the existing
+font, link, spacing and tagging paths and the source of the base
+string. No supplemental invisible text, normalisation of duplicated
+words or extraction-specific changes to the editorial model. Test
+structure order separately from physical drawing order and compare
+the glyphs and raster with the original artwork. The Rust writer
+continues to use the same ordering for native reading ink under
+[decision 146](#146--encode-the-actual-writing-mode-of-each-pdf-run). This compatibility fix can disappear
+with the 1.x writer once the replacement gates pass.
