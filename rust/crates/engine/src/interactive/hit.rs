@@ -123,6 +123,39 @@ impl Snapshot {
         self.find_caret(page, point, false)
     }
 
+    // Reading ink may lie entirely outside the advance box or over a
+    // neighbouring character. Prefer a real reading hit to the neighbouring
+    // line's whitespace and search only the edges of its own base.
+    fn reading_hit(&self, f: &crate::Fragment, location: Location, point: Point, local: Point) -> Option<Hit> {
+        for (line, placed) in f.lines.iter().enumerate().rev() {
+            for (i, r) in placed.line.readings().iter().enumerate().rev() {
+                let Some(bounds) = placed.reading_bounds(i) else { continue };
+                if !bounds.contains(local)
+                    || !r.runs.iter().any(|g| g.ink_bounds().is_some_and(|ink| ink.contains(local - placed.origin())))
+                {
+                    continue;
+                }
+                let row = Row::new(self, LineId { location, line })?;
+                let edges = super::cells::cells(&placed.line)
+                    .into_iter()
+                    .filter(|cell| {
+                        !cell.source.is_empty() && cell.source.start < r.source.end && r.source.start < cell.source.end
+                    })
+                    .flat_map(|cell| cell.edges());
+                let edge = row.nearest_in(row.axis(point)?, edges)?;
+                let caret = row.caret(self, edge)?;
+                return Some(Hit {
+                    location,
+                    block: row.owner,
+                    target: Target::Text(caret),
+                    bounds: f.transform.bounds(bounds),
+                    source: self.reading_source(f, placed, i)?,
+                });
+            }
+        }
+        None
+    }
+
     fn find_caret(&self, page: usize, point: Point, inside: bool) -> Option<Caret> {
         if !finite(point) {
             return None;
@@ -138,6 +171,12 @@ impl Snapshot {
             let location = projected.location;
             let f = projected.fragment;
             let point = point - projected.offset;
+            if f.lines.iter().any(|l| !l.line.readings().is_empty())
+                && let Some(local) = f.transform.inverse().map(|m| m.apply(point))
+                && let Some(Hit { target: Target::Text(caret), .. }) = self.reading_hit(f, location, point, local)
+            {
+                return Some(caret);
+            }
             if inside {
                 let Some(inverse) = f.transform.inverse() else { continue };
                 let local = inverse.apply(point);
@@ -216,6 +255,10 @@ impl Snapshot {
                     }
                     _ => (),
                 }
+            }
+            if let Some(mut found) = self.reading_hit(f, location, point, local) {
+                found.bounds = found.bounds.translate(projected.offset);
+                return Some(found);
             }
             for (line, placed) in f.lines.iter().enumerate().rev() {
                 let bounds = placed.advance_bounds();

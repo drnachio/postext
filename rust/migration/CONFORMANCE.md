@@ -5868,3 +5868,21 @@ The shared plan checks the growth of every prefix and suffix against
 a fresh fit for all tested alignments. These results cover VDT ink.
 Pixel placement, editing, export, emphasis dots and other annotations
 need independent checks.
+
+### Selecting and editing the base
+
+`Snapshot::reading_source(fragment, placed, index)` resolves a
+verbatim base in a chapter or resource field. Its returned range
+includes UTF-8 bytes and UTF-16 code units. A hit over the reading
+returns the base's source and a caret on the nearest cluster of
+that base. The highlight includes the ink when the selected range
+contains the whole base. Selecting part of a group leaves the
+rest of its text unselected. No extra caret stop is added inside
+the pronunciation.
+
+The [interaction cases](../crates/engine/tests/readings.rs) exercise
+all six bases from the publication control, three writing modes,
+three frame turns, marks outside the advance box, immutable old
+snapshots, damage bounds and equivalent composition after editing
+only a pronunciation. The hit test uses the inverse frame mapping.
+A generated label with no editable source has no invented interval.

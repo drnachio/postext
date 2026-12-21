@@ -290,7 +290,22 @@ impl VisualDocument {
     /// Returns no span for generated text, local fields without a verbatim
     /// source mapping, or an out-of-range index.
     pub fn tab_source(&self, fragment: &Fragment, line: &PlacedLine, index: usize) -> Option<SourceRange> {
-        let local = line.line.tabs().get(index)?.source();
+        self.inline_source(fragment, line, line.line.tabs().get(index)?.source())
+    }
+
+    /// The authored base of an attached reading, in both UTF-8 bytes
+    /// and UTF-16 code units within the original chapter. Reading text
+    /// itself does not add positions to an editable paragraph.
+    pub fn reading_source(&self, fragment: &Fragment, line: &PlacedLine, index: usize) -> Option<SourceRange> {
+        self.inline_source(fragment, line, line.line.readings().get(index)?.source.clone())
+    }
+
+    fn inline_source(
+        &self,
+        fragment: &Fragment,
+        line: &PlacedLine,
+        local: std::ops::Range<usize>,
+    ) -> Option<SourceRange> {
         if local.is_empty() || fragment.generated.is_some() {
             return None;
         }

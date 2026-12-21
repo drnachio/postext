@@ -255,6 +255,21 @@ impl Row<'_> {
         } else {
             Rect::new(p.x + item.left, p.y, width, height)
         };
+        // A grouped pronunciation belongs to the whole base. Dragging
+        // over just its first character must not select the next one.
+        let readings = self.line.line.readings();
+        let start = readings.partition_point(|r| r.source.start < item.source.start);
+        let mut bounds = bounds;
+        for (i, r) in readings.iter().enumerate().skip(start) {
+            if r.source.start >= item.source.end {
+                break;
+            }
+            if r.source.end <= item.source.end
+                && let Some(ink) = self.line.reading_bounds(i)
+            {
+                bounds = bounds.union(ink);
+            }
+        }
         self.f.transform.bounds(bounds)
     }
     pub(super) fn selection(self, Range { start, end }: Range<usize>, mut emit: impl FnMut(&Cell)) {
