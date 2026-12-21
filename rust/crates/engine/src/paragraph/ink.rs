@@ -318,6 +318,7 @@ impl Ink {
         let mut offsets = Vec::with_capacity(spec.pieces.len());
         let mut levels = Vec::with_capacity(spec.pieces.len());
         let mut n = 0;
+        let mut prefix = 0.;
         for p in spec.pieces {
             levels.push(p.level);
             let start = word.len();
@@ -327,13 +328,20 @@ impl Ink {
             if p.hyphen {
                 word.push('-')
             }
-            offsets.push((start..word.len(), n));
+            // The next byte offset also closes this piece. Keep the
+            // natural prefix here before the solver's spacing is applied.
+            offsets.push((start, n, prefix));
+            prefix += p.width;
             n += p.units.len() + usize::from(p.hyphen);
         }
         let mut order = vec![];
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
         let mut letter_edges = Vec::new();
-        let mut code = Vec::new();
+        let mut code = if ctx.input.code.is_empty() {
+            Vec::new()
+        } else {
+            Vec::with_capacity(ctx.input.code_count(first.units.start..end))
+        };
         let mut cuts = Vec::new();
         let hidden = &ctx.input.hidden;
         let invisible = hidden
@@ -355,7 +363,8 @@ impl Ink {
         for id in order {
             let index = id as usize;
             let p = &spec.pieces[index];
-            let (bytes, unit) = &offsets[index];
+            let (first, unit, natural_start) = offsets[index];
+            let bytes = first..offsets.get(index + 1).map_or(word.len(), |o| o.0);
             if !p.units.is_empty()
                 && let Some(example) = ctx.input.example(p.units.start)
             {
@@ -375,8 +384,9 @@ impl Ink {
                     ctx,
                     super::code::Placement {
                         interval: p.units.clone(),
-                        bytes: bytes.clone(),
-                        unit: *unit,
+                        bytes,
+                        unit,
+                        natural_start,
                         baseline: label_baseline,
                         start: pen,
                         width: p.width,
@@ -458,7 +468,7 @@ impl Ink {
                     self.letters(
                         worker,
                         ctx,
-                        edges::Segment { piece: p, part: &part, text: &paint, x: piece_start, cluster: *unit },
+                        edges::Segment { piece: p, part: &part, text: &paint, x: piece_start, cluster: unit },
                         &mut letter_edges,
                     )?;
                 }

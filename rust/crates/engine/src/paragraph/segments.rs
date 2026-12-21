@@ -54,41 +54,53 @@ impl Line {
     /// can use a separate face in the same interval. Use glyph clusters,
     /// source ranges and caret positions for editing. Draw each run once.
     pub fn segments(&self) -> impl Iterator<Item = MeasuredSegment<'_>> + '_ {
+        self.segments_in(&self.runs)
+    }
+
+    /// Measured face intervals in one [Line::code_boxes] entry, in paint
+    /// order. A script change can split shaping even when the face and
+    /// direction stay the same. Inspect [MeasuredSegment::runs] for each
+    /// shaped run. An out-of-range index yields an empty iterator.
+    pub fn code_segments(&self, index: usize) -> impl Iterator<Item = MeasuredSegment<'_>> + '_ {
+        let runs = self.code_boxes().get(index).and_then(|c| self.runs.get(c.runs.clone()));
+        self.segments_in(runs.unwrap_or_default())
+    }
+
+    fn segments_in<'a>(&'a self, runs: &'a [GlyphRun]) -> impl Iterator<Item = MeasuredSegment<'a>> + 'a {
         let all = self.cuts.as_deref().unwrap_or_default();
-        self.runs
-            .chunk_by(|prev, next| {
-                next.continuation
-                    && prev.text.end == next.text.start
-                    && prev.span == next.span
-                    && prev.link_span == next.link_span
-            })
-            .flat_map(move |runs| {
-                let run = &runs[0];
-                let last = &runs[runs.len() - 1];
-                let mut start = run.text.start;
-                let mut before = 0.;
-                let first = all.partition_point(|c| c.byte <= start);
-                let advance = if runs.len() == 1 { run.advance } else { last.start - run.start + last.advance };
-                let final_edge = Cut { byte: last.text.end, before: advance };
-                all[first..]
-                    .iter()
-                    .copied()
-                    .take_while(move |c| c.byte < last.text.end)
-                    .chain(std::iter::once(final_edge))
-                    .filter_map(move |cut| {
-                        let bytes = start..cut.byte;
-                        let segment = MeasuredSegment {
-                            run,
-                            runs,
-                            text: self.text.get(bytes.clone())?,
-                            bytes,
-                            start: run.start + before,
-                            advance: cut.before - before,
-                        };
-                        start = cut.byte;
-                        before = cut.before;
-                        Some(segment)
-                    })
-            })
+        runs.chunk_by(|prev, next| {
+            next.continuation
+                && prev.text.end == next.text.start
+                && prev.span == next.span
+                && prev.link_span == next.link_span
+        })
+        .flat_map(move |runs| {
+            let run = &runs[0];
+            let last = &runs[runs.len() - 1];
+            let mut start = run.text.start;
+            let mut before = 0.;
+            let first = all.partition_point(|c| c.byte <= start);
+            let advance = if runs.len() == 1 { run.advance } else { last.start - run.start + last.advance };
+            let final_edge = Cut { byte: last.text.end, before: advance };
+            all[first..]
+                .iter()
+                .copied()
+                .take_while(move |c| c.byte < last.text.end)
+                .chain(std::iter::once(final_edge))
+                .filter_map(move |cut| {
+                    let bytes = start..cut.byte;
+                    let segment = MeasuredSegment {
+                        run,
+                        runs,
+                        text: self.text.get(bytes.clone())?,
+                        bytes,
+                        start: run.start + before,
+                        advance: cut.before - before,
+                    };
+                    start = cut.byte;
+                    before = cut.before;
+                    Some(segment)
+                })
+        })
     }
 }

@@ -51,11 +51,32 @@ def prior_space_ranges(lines):
     return b"".join(result)
 
 
+def prior_math(lines, placement):
+    """Only the previously unloaded formula may change in a ready host."""
+    rows = {json.loads(line)["key"]: line for line in lines}
+    cold = rows["mixed"]
+    loaded = rows["math-loaded"].replace(b'"key":"math-loaded"', b'"key":"mixed"')
+    check(cold == loaded, "ready formula must match the loaded twin")
+    replacements = [
+        (b"116.70171975000002", b"115.83834375000002"),
+        (b"116.88019631250002", b"116.01682031250002") if placement
+        else (b"98.88019631250002", b"98.01682031250002"),
+    ]
+    original = cold
+    for new, old in replacements:
+        check(original.count(new) == 1, new)
+        original = original.replace(new, old)
+    return [original if line == cold else line for line in lines]
+
+
 def records(path, args, verify=False):
     data = path.read_bytes()
     if verify:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         lines = body.splitlines(keepends=True)
+        if args.math_ready:
+            lines = prior_math(lines, args.placement)
+            body = b''.join(lines)
         if args.corrected_hanging:
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
@@ -90,6 +111,7 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--math-ready", action="store_true", help="check the initialized formula and restore the old pin")
     parser.add_argument("--corrected-labels", action="store_true", help="require shaped code stops and padding hits")
     parser.add_argument("--corrected-spaces", action="store_true", help="require the exact #2540 source change")
     parser.add_argument("--corrected-hanging", action="store_true", help="require the exact #2541 changes")
@@ -102,6 +124,8 @@ def main():
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     args = parser.parse_args()
+    if args.math_ready and any((args.directions, args.hanging, args.joints, args.numbers, args.forced)):
+        parser.error("--math-ready only applies to the two inline code modes")
     if args.corrected_labels and not args.directions:
         parser.error("--corrected-labels requires --directions")
     if args.edges and (not args.hanging or args.corrected_hanging):

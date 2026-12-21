@@ -7,6 +7,7 @@ pub(in crate::paragraph) struct Placement<'a> {
     pub bytes: Range<usize>,
     pub unit: usize,
     pub baseline: f64,
+    pub natural_start: f64,
     pub start: f64,
     pub width: f64,
     pub runs: &'a mut Vec<GlyphRun>,
@@ -16,7 +17,7 @@ pub(in crate::paragraph) struct Placement<'a> {
 
 impl Example {
     pub(in crate::paragraph) fn place(&self, ctx: &Context<'_>, slot: Placement<'_>) -> Result<CodeBox> {
-        let Placement { interval, bytes, unit, baseline, start, width, runs, glyphs, letters } = slot;
+        let Placement { interval, bytes, unit, baseline, natural_start, start, width, runs, glyphs, letters } = slot;
         let span = &ctx.text.spans[self.span];
         let link = crate::paragraph::links::target(ctx.text, self.span, span.range.end);
         let vertical = ctx.style.writing.vertical();
@@ -63,8 +64,20 @@ impl Example {
                 glyphs.push(g);
             }
             letters.extend(line.letter_edges.iter().map(|(at, x)| (position as u32 + at, x + pen)));
-            for item in line.runs.iter() {
+            for (i, item) in line.runs.iter().enumerate() {
                 let mut run = item.clone();
+                // Each part is one measured word, face span or fixed join.
+                // Keep script-specific shaping runs and expose their common
+                // measured interval only within that part and direction.
+                run.continuation = i > 0 && {
+                    let before = &line.runs[i - 1];
+                    before.font == item.font
+                        && before.level == item.level
+                        && before.size == item.size
+                        && before.weight == item.weight
+                        && before.italic == item.italic
+                        && before.space == item.space
+                };
                 run.span = Some(self.span as u32);
                 run.link_span = link;
                 run.underline |= span.marks.underline;
@@ -81,6 +94,6 @@ impl Example {
             }
             pen += line.advance;
         }
-        Ok(CodeBox { text: bytes, runs: start_run..runs.len(), frame, start, transform })
+        Ok(CodeBox { text: bytes, runs: start_run..runs.len(), frame, natural_start, start, transform })
     }
 }

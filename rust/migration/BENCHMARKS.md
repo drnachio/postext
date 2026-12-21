@@ -10074,3 +10074,26 @@ The other 210 cases only check geometry and text.
 In these short samples 1.x still builds the RTL and vertical
 examples faster. The retained operation measures one paragraph
 and composes one page. It excludes querying the result.
+
+### Retaining a code label's logical offset (#2535)
+
+[Five alternating trials](results/composed/code-offset-pairs.json)
+compare the release `inline_code` probe at 20d36d94e with the new
+typed query on the same M4. Use the 80 original inputs with
+`--measure`, changing the order each trial. Pass the five outputs
+per build to [paired-edits.py](composed/paired-edits.py).
+The script pools 505 observations per operation per case.
+The only changed observations in these 80 controls are the face
+intervals or their origins in the two justified guides, the
+RTL line and the Japanese code-face example.
+
+The first version retained an extra eight bytes per allocated
+box slot. With 32 examples it requested 185,764 bytes at the
+median edit, up from 185,412. Reserving one slot per label that
+intersects the line brings this to 184,516 bytes. The median
+request count stays at 394. Edit p50/95/99 are 0.06250 /
+0.06650 / 0.07279 ms before and 0.06250 / 0.06571 / 0.07354 ms
+after the change. A single explicit label goes from 14,339
+to 14,059 bytes and 0.00608 to 0.00613 ms median. An unboxed
+paragraph still takes 63 requests for 9,615 bytes. This is a
+storage improvement. Timing changes are small in both directions.

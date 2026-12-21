@@ -6382,3 +6382,39 @@ This probe uses a Latin code label, including between Arabic and
 Hebrew words. It cannot certify mixed-direction labels, font
 fallback, glyph substitution in vertical scripts or an unstyled
 backtick span's preferred boundary when two caret positions coincide.
+
+### Read a code span in logical and painted order (#2535)
+
+In the inline-code probes, Rust's `CodeBox::natural_start` is
+the prefix advance of the logical segments. Its `start` is the
+visual pen. In the justified guide they are 109.656 pt and
+114.9686015625 pt before adding the frame origin. In the RTL
+example they are 27.708 and 30.468 pt. In a vertical column the
+raw display list uses coordinates before turning the text
+item around its center. The sheet check above remains independent.
+
+`Line::code_segments(index)` borrows the measured intervals of
+that label. A change of script can produce distinct shaping runs
+in the same measured face interval. The Greek and Cyrillic test
+also checks the intervening fixed space. A Hebrew run between
+Latin parentheses keeps its own direction and remains separate.
+Consumers can inspect all the contributing runs and their glyphs.
+
+The raw probes now give 76/80 logical and 192/196 placement
+matches with the coverage-oriented default. The other cases are
+`ar-code`, `ja-code`, `ja-text` and `mixed`. With `--declared` on
+the Rust producer the counts are 79/80 and 195/196. This mode
+matches the limited font list, including missing-glyph advances
+from Open Sans and a Japanese subset. Preflight still reports
+those glyphs. Do not select this mode to silence diagnostics.
+
+The same formula appears with and without a loaded math engine
+in the paired host controls. The 1.x placeholder makes the
+line 0.863376 pt narrower. Rust always lays out the actual
+formula. Pass `--math-ready` to both 1.x invocations and the
+Python verifier for a comparable run. It requires the two
+observations to be identical and reconstructs the original
+digest using the two prior coordinates only. Under both these
+explicit input conditions all 80 logical and 196 placement
+controls pass `--require`. Use the original commands without
+these options to inspect the raw differences.

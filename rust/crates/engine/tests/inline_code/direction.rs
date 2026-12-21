@@ -161,3 +161,59 @@ fn label_padding_maps_inside_the_delimiters_and_round_trips() {
         }
     }
 }
+
+#[test]
+fn logical_prefixes_survive_justification_and_reordering() {
+    let mut e = engine();
+    e.register_font(
+        postext_engine::FontDescriptor::new("EB Garamond").style(700, false),
+        include_bytes!("../../../../../packages/postext-cli/fonts/EBGaramond-700.ttf").as_slice(),
+    )
+    .unwrap();
+    let mut cfg = settings(143.);
+    cfg["bodyText"]["textAlign"] = json!("justify");
+    let md = concat!(
+        "Build with `postext build --watch`, round-trip with **Word (`.docx`)** ",
+        "and **InDesign (`.idml`)**, embed the React viewer, or port catalogues ",
+        "with AI agents via **WebMCP** and `postext-port`."
+    );
+    let doc = e.compose(&book(md, cfg)).unwrap();
+    let l = doc.page(0).unwrap().lines().nth(1).unwrap().1;
+    let c = &l.line.code_boxes()[0];
+    assert_eq!(&l.text()[c.text.clone()], ".docx");
+    assert!((c.natural_start - 109.656).abs() < 1e-8);
+    assert!((c.start - 114.9686015625).abs() < 1e-8);
+    let mut cfg = settings(324.);
+    cfg["direction"] = json!("rtl");
+    let doc = e.compose(&book("Write `echo` here.", cfg)).unwrap();
+    let l = doc.page(0).unwrap().lines().next().unwrap().1;
+    let c = &l.line.code_boxes()[0];
+    assert!((c.natural_start - 27.708).abs() < 1e-8);
+    assert!((c.start - 30.468).abs() < 1e-8);
+    assert!((l.code_bounds(0).unwrap().x - l.origin().x - c.start).abs() < 1e-8);
+}
+
+#[test]
+fn one_measured_face_can_keep_multiple_scripts_and_separate_joins() {
+    let source = "Read `x(α) y(я)` first.";
+    let doc = engine().compose(&book(source, settings(324.))).unwrap();
+    let line = &doc.page(0).unwrap().lines().next().unwrap().1.line;
+    let items = line.code_segments(0).collect::<Vec<_>>();
+    assert_eq!(items.iter().map(|s| s.text).collect::<Vec<_>>(), ["x(α)", " ", "y(я)"]);
+    for i in [0, 2] {
+        let s = &items[i];
+        assert_eq!(s.runs.len(), 2);
+        assert!(s.runs.iter().all(|run| run.font == s.run.font));
+        assert!((s.advance - s.runs.iter().map(|run| run.advance).sum::<f64>()).abs() < 1e-8);
+        assert_eq!(s.text, &line.text[s.bytes.clone()]);
+    }
+    assert!(line.code_segments(1).next().is_none());
+    let source = "Read `x(אב)` now.";
+    let doc = engine().compose(&book(source, settings(324.))).unwrap();
+    let line = &doc.page(0).unwrap().lines().next().unwrap().1.line;
+    let items = line.code_segments(0).collect::<Vec<_>>();
+    assert_eq!(
+        items.iter().map(|s| (s.text, s.run.rtl())).collect::<Vec<_>>(),
+        [("x(", false), ("אב", true), (")", false)]
+    );
+}

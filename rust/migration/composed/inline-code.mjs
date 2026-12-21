@@ -343,8 +343,10 @@ function project(doc,source){
   }
   return {words,ranges,ink,chips,faces};
 }
+const mathReady=process.argv.includes('--math-ready');
+if(mathReady)await p.initMathEngine();
 for(const row of rows){
-  if(row.key==='math-loaded')await p.initMathEngine();
+  if(!mathReady&&row.key==='math-loaded')await p.initMathEngine();
   const build=()=>p.buildDocument({markdown:row.markdown,...(row.resources?{resources:row.resources}:{})},row.config);
   const observed=project(build(),row.markdown),times=[];
   if(process.argv.includes('--measure')&&row.measure)for(let i=-5;i<101;i++){

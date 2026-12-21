@@ -4077,3 +4077,25 @@ track the actual shaped letters. Padding belongs to the label's
 border and link area. Preserve the source byte of the last
 letter independently of a following Markdown delimiter. Record
 these differences in the raw comparison.
+
+## 166 · Keep a label's natural offset in logical order
+
+For #2535 and #2545 expose `CodeBox::natural_start` in addition
+to `CodeBox::start`. The former sums the measured advances of
+earlier segments of this line in reading order. It excludes
+justification, visual reordering, frame position and paragraph
+alignment. The latter is the position used to draw the label,
+relative to the aligned line origin. Use `PlacedLine::code_bounds`
+and the fragment transform for a hit or a link on the sheet.
+
+Record the prefix while assembling the logical line. A piece's
+last byte is the next piece's first byte or the length of the
+line. Reuse that slot for the prefix so lines without examples
+need no additional scratch space. Do not recover the value by
+subtracting the width of stretched spaces from a visual pen.
+
+The 1.x placement trace is in each painter's unturned frame.
+For a 90 degree text item rotate the measured origin back around
+the item's center when comparing this trace. The separate physical
+comparison applies the forward transformation on 1.x and queries
+the native sheet directly. Keep both controls and their digests.

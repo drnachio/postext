@@ -39,9 +39,9 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                 words.push(json!([page.index, doc.exchange_line_text(f, l)]));
                 ranges.push([s.start, s.end]);
                 ink.push([b.x, b.y, b.width, b.height, baseline]);
-                let mut boxes = l.line.code_boxes().iter().collect::<Vec<_>>();
-                boxes.sort_by_key(|r| r.text.start);
-                for r in boxes {
+                let mut boxes = l.line.code_boxes().iter().enumerate().collect::<Vec<_>>();
+                boxes.sort_by_key(|(_, r)| r.text.start);
+                for (index, r) in boxes {
                     let c = &r.frame;
                     let label = &l.line.runs[r.runs.clone()];
                     let fg = label.first().filter(|_| color).and_then(|run| visible(run.color));
@@ -59,21 +59,16 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                         visible(c.stroke),
                         fg
                     ]));
-                    let runs = label
-                        .iter()
-                        .map(|run| {
+                    let runs = l
+                        .line
+                        .code_segments(index)
+                        .map(|segment| {
+                            let run = segment.run;
                             let d = doc.fonts().get(run.font).unwrap().descriptor();
-                            json!([
-                                &l.text()[run.text.clone()],
-                                d.family.as_ref(),
-                                d.weight,
-                                d.italic,
-                                run.size,
-                                run.advance
-                            ])
+                            json!([segment.text, d.family.as_ref(), d.weight, d.italic, run.size, segment.advance])
                         })
                         .collect::<Vec<_>>();
-                    faces.push(json!([i, r.start, runs]));
+                    faces.push(json!([i, r.natural_start, runs]));
                 }
             }
         }
@@ -96,7 +91,15 @@ fn placed(doc: &Snapshot) -> Value {
                 let baseline = b.y + l.exchange_baseline(doc.fonts());
                 labels.push(json!([doc.exchange_line_text(f, l), b.x, b.y, b.width, b.height, baseline]));
                 spacing.push(json!([l.line.space_ratio, l.line.ragged_space_ratio, l.line.tracking]));
-                let x = if l.line.writing.vertical() { l.origin().y } else { l.origin().x };
+                // The raw host display list stores coordinates before
+                // turning each text item around its own center. Keep the
+                // separate sheet-space check in line_directions.
+                let x = if l.line.writing.vertical() {
+                    let center = f.bounds.center();
+                    center.x + (l.origin().y - center.y)
+                } else {
+                    l.origin().x
+                };
                 for code in l.line.code_boxes() {
                     paint.push(json!([i, "code", x + code.start, code.frame.width]));
                 }

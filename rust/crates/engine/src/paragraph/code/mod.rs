@@ -20,7 +20,10 @@ pub struct CodeBox {
     pub text: Range<usize>,
     /// Glyph runs in visual order, including fixed code spaces.
     pub runs: Range<usize>,
-    /// Offset of the leading edge along the line's advance axis.
+    /// Measured prefix in logical reading order, before justification
+    /// and reordering. The first segment on a line starts at zero.
+    pub natural_start: f64,
+    /// Painted offset from the aligned line origin along its advance axis.
     pub start: f64,
     /// Local border, padding and paint. The separate chip label is empty.
     pub frame: Arc<Chip>,
@@ -144,6 +147,13 @@ impl Input {
             examples.get(examples.partition_point(|s| s.units.end <= at)).is_none_or(|s| at <= s.units.start)
         });
     }
+    // A wrapped code span contributes one border on each line it crosses.
+    // Avoid the minimum growth of four boxes on a line with a single label.
+    pub(super) fn code_count(&self, units: Range<usize>) -> usize {
+        let start = self.code.partition_point(|s| s.units.end <= units.start);
+        self.code[start..].partition_point(|s| s.units.start < units.end)
+    }
+
     pub(super) fn example(&self, at: usize) -> Option<&Example> {
         self.code.get(self.code.partition_point(|s| s.units.end <= at)).filter(|s| s.units.contains(&at))
     }
