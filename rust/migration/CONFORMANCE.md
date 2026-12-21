@@ -8141,3 +8141,39 @@ and pixels to each other. Relative to Rust they show these differences.
 - Three catalogues say `en-US` when the manifest alone selects `ko`
   or `en`. Native output uses the served locale. Explicit `ko`, `en`
   and `ja` overrides agree. This is the independent #2569 control.
+
+### Running text from VDT to PDF after #2568
+
+Use the [original commands](#running-text-from-vdt-to-pdf-before-2568)
+in a fresh directory. For this intermediate build use only
+`--legacy-metadata` when verifying the space controls and remove
+`--capture-legacy` from the [offline weight test](#static-publication-weights-after-2567).
+Validate the written files with veraPDF 1.28.0.
+
+```sh
+python3 -B rust/migration/config/verify-spaces.py "$out/test" "$out/fitted.json" --legacy-metadata
+verapdf --format text --flavour ua1 "$out"/test-*/*.pdf
+```
+
+- [Fitted controls](results/config/spaces-fitted.json) retain the
+  original measurements and native glyph arrays. All 27 cases now
+  have matching extracted text and advances. The largest position
+  difference is 0.00002671 pt. The three 27-file sets pass all 81
+  PDF/UA-1 checks. Each of the 81 raster strips per host now matches
+  native output exactly. This verifies the actual header region only.
+- [Five offline catalogues](results/config/weights-catalogue-after.json)
+  on three CLIs produce the same six glyph advances and outlines.
+  The weight, strict status and first-use page remain unchanged.
+  All 36 running cases retain their expected missing-glyph results.
+- Per-glyph `ActualText` on the shared space preserves U+00A0.
+  A whole-line replacement had duplicated the final syllable in
+  PyMuPDF extraction and was rejected. The underlying font map still
+  gives U+0020 to both spaces. Read with marked content enabled.
+  Tests cover already fitting lines, an unrelated advance, the
+  original unmeasured path, kerning, ligatures, silent text and cache
+  isolation. Ordinary body text keeps its previous extraction policy.
+- The [5,452-byte test subset](../../packages/postext-pdf/src/__tests__/fixtures/cjk/make_running_fixture.py)
+  is built from the same Noto Sans KR Bold file with fontTools.
+  Its GSUB and GPOS rules run in the engine tests and the PDF suite.
+  This small fixture requires no installed font or network download.
+  The full-file matrix above remains independent of the subset.

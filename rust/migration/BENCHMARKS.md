@@ -11562,3 +11562,26 @@ for the two publication APIs, with different font acquisition costs.
 Each native export requested 571,648 bytes across 474 allocations.
 The smaller original files include the measured differences. Compare
 correctness and profile features independently of byte counts.
+
+### Fitted running spaces (#2568)
+
+Repeat the [header export](#header-pdf-export-before-2568) on the
+same machine. [All samples](results/config/spaces-fitted.json) retain
+the five warmups, byte checks and 101-write timing boundary.
+
+| Configuration | Host | p50 ms | p95 ms | p99 ms | PDF bytes |
+|---|---|---:|---:|---:|---:|
+| Legacy | WASM | 23.229750 | 26.504042 | 38.176666 | 4,743 |
+| Legacy | Addon | 26.993083 | 29.788500 | 32.622917 | 4,743 |
+| Legacy | Native Rust | .087083 | .091375 | .095208 | 7,349 |
+| Document | WASM | 22.120500 | 24.670500 | 24.987584 | 4,729 |
+| Document | Addon | 25.432917 | 27.361042 | 27.784000 | 4,729 |
+| Document | Native Rust | .082083 | .096834 | .122250 | 7,349 |
+
+The legacy addon median rose by 2.81 ms and the WASM p99 rose by
+5.99 ms. The two hosts use the same PDF writer. Results also vary
+on the document control. The native executable is unchanged in this
+experiment, with the same 474 allocations and 571,648 requested bytes.
+The new legacy subset includes both measured forms of the space.
+Treat the 12-byte increase and the corrected advances as observed
+changes. These runs do not establish a speedup.

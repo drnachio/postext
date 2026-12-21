@@ -9,7 +9,7 @@ import { opt, alphaStateOp, alphaOf } from './primitives/color.js';
 import type { PdfMatrix } from './primitives/matrix.js';
 import { measuredTextShows } from './primitives/measuredText.js';
 import { textAdvancePx } from './primitives/shapedRuns.js';
-import { textShows, letterTrackingTj } from './primitives/textShows.js';
+import { fittedSpaceShows, textShows, letterTrackingTj } from './primitives/textShows.js';
 
 export { applyMatrix, pushTransform, popTransform, quarterTurnMatrix, mirrorMatrix, counterFlipPx, composeMatrix, pushFrame, popFrame, mapPointPt, outerRectMap, mapRectThrough } from './primitives/matrix.js';
 export type { PdfMatrix } from './primitives/matrix.js';
@@ -218,6 +218,8 @@ export function drawTextPx(
   /** The text is one bidi run in this direction (a design text or chip run
    *  flagged `rtl`): shaped so, not cut into runs by its own letters. */
   direction?: 'ltr' | 'rtl',
+  /** Advance recorded for a horizontal design line or a single run. */
+  measuredWidthPx?: number,
 ): void {
   if (!text) return;
   outline ??= ctx.textOutline;
@@ -234,7 +236,11 @@ export function drawTextPx(
     // Right-to-left and joining scripts are shaped with HarfBuzz when the
     // document loaded it (`shapedText.ts`).
     if (complexPainter?.(ctx, text, xPx, baselinePx, font, sizePx, color, outline, actualText, direction)) return;
-    pushTextObject(ctx, textShows(font, text, actualText === undefined && !ctx.readSpans, false, letterTrackingTj(ctx.trackingPx ?? 0, sizePx)), xPx, baselinePx, font, sizePx, color, outline, actualText);
+    const read = actualText === undefined && !ctx.readSpans;
+    const tracking = ctx.trackingPx ?? 0;
+    const fitted = measuredWidthPx === undefined ? undefined : fittedSpaceShows(font, text, measuredWidthPx, sizePx, tracking, read);
+    const shows = fitted ?? textShows(font, text, read, false, letterTrackingTj(tracking, sizePx));
+    pushTextObject(ctx, shows, xPx, baselinePx, font, sizePx, color, outline, actualText, fitted ? measuredWidthPx : undefined);
   } finally {
     ctx.runAdvancePx = outer;
   }

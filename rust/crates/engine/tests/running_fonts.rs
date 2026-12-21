@@ -141,3 +141,43 @@ fn face_resolution_is_distinct_from_missing_glyphs() {
     engine.options_mut().strict_fonts = true;
     assert!(matches!(engine.compose(&book), Err(Error::MissingFont(_))));
 }
+
+#[test]
+fn korean_header_spaces_keep_their_shaped_advances_in_the_display_list() {
+    use postext_engine::paint::Command;
+    const KR: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-kr-running.ttf");
+    let mut engine = engine();
+    engine.register_font(FontDescriptor::new("Noto Sans KR").style(700, false), KR).unwrap();
+    for (mode, title, width, count) in [
+        ("host", "첫 번째 장", 33.072, 6),
+        ("document", "첫 번째 장", 33.072, 6),
+        ("host", "첫\u{a0}번째\u{a0}장", 33.072, 6),
+        ("document", "첫\u{a0}번째\u{a0}장", 33.920, 6),
+        ("document", "AV To office", 44.592, 10),
+    ] {
+        let cfg = json!({
+           "locale":"ko","bodyText":{"fontFamily":"Open Sans","shapingLanguage":mode},
+           "header":{"elements":[{"kind":"text","id":"title","content":title,"fontFamily":"Noto Sans KR",
+                "fontWeight":700,"fontSize":{"unit":"pt","value":8}}]},"footer":{"elements":[]}
+        });
+        let doc = engine.compose(&sample(cfg, "Text.")).unwrap();
+        assert_eq!(doc.running_font_issues().count(), 0);
+        let mut text = String::new();
+        let mut advance = 0.;
+        let mut glyphs = 0;
+        for cmd in doc.display_list(0).unwrap().commands {
+            if let Command::Glyphs(letters) = cmd
+                && letters.face.descriptor().family.as_ref() == "Noto Sans KR"
+            {
+                text.push_str(letters.text);
+                glyphs += letters.glyphs.len();
+                advance += letters.glyphs.iter().map(|g| g.advance).sum::<f64>();
+            }
+        }
+        let pt = advance * 72. / doc.styles().page.dpi;
+        assert_eq!(text, title);
+        assert_eq!(glyphs, count);
+        assert!((pt - width).abs() < 1e-6, "{mode} {title} measured {pt} instead of {width}");
+    }
+}

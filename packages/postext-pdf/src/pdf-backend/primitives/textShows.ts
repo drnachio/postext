@@ -2,8 +2,8 @@
 // as TJ numbers, and the shows of a word (#1276: split out of primitives.ts).
 import { type PDFFont, PDFOperator, showText } from 'pdf-lib';
 import { noteMissingGlyphs, fileRuns, wordRuns, inRun, type FileRun } from '../../faceFiles.js';
-import { shapingKey, shapesAsCanvas } from '../../shapingLanguage.js';
-import { shownRun, partsOperator, plainParts, partsShows, type ShownRun, pushPart, evictQuarter } from './shapedRuns.js';
+import { shapingKey, shapesAsCanvas, shapingLanguage } from '../../shapingLanguage.js';
+import { shownRun, textAdvancePx, partsOperator, plainParts, partsShows, type ShownRun, pushPart, evictQuarter } from './shapedRuns.js';
 
 // Text is drawn a word at a time (the layout engine positions every
 // word), and pdf-lib's `drawText` shapes each call afresh through fontkit —
@@ -119,6 +119,44 @@ export function textShows(font: PDFFont, text: string, read = true, whole = fals
 }
 
 /**
+ * The VDT measures a running line before the PDF writer sees it. In
+ * Noto Sans KR a space can widen between Hangul syllables through calt
+ * or in a Latin word group through Korean locl (#2568). Keep an existing
+ * match, including a wide no-break space. Try neutral spaces only when
+ * the alternate shaping accounts for the complete measured advance.
+ */
+export function fittedSpaceShows(
+  font: PDFFont, text: string, width: number, size: number, tracking: number, read: boolean,
+): TextShow[] | undefined {
+  if (size <= 0 || !/[ \u00a0]/u.test(text)) return undefined;
+  if (!/\p{Script=Hangul}/u.test(text) && !/^ko(?:-|$)/i.test(shapingLanguage() ?? '')) return undefined;
+  // TJ numbers are rounded to hundredths of a thousandth of an em.
+  const tolerance = size * 0.00001 * text.length;
+  const keepNbsp = read && text.includes('\u00a0');
+  // Mark the shared glyph alone. A span over the entire title can make
+  // a reader see the closing letter twice when two spaces share its run.
+  const unchanged = () => keepNbsp ? joinedShows(wordRuns(font, text), true, letterTrackingTj(tracking, size), true) : undefined;
+  if (Math.abs(textAdvancePx(font, text, size, tracking).advance - width) <= tolerance) return unchanged();
+  const runs: FileRun[] = [];
+  let advance = 0;
+  const perLetter = shapesAsCanvas();
+  for (const word of text.split(/([ \u00a0])/u)) {
+    if (!word) continue;
+    for (const part of wordRuns(font, word)) {
+      // As with a separate space on the measuring canvas, the glyph
+      // takes no script from its neighbours, even in an ASCII title.
+      const run = word === ' ' || word === '\u00a0' ? { ...part, wide: true as const } : part;
+      const shaped = inRun(run, () => shownRun(run.font, run.text));
+      if (!shaped) return unchanged();
+      advance += shaped.advance * size / 1000 + tracking * (shaped.glyphs + (perLetter ? shaped.letters : 0));
+      runs.push(run);
+    }
+  }
+  if (Math.abs(advance - width) > tolerance) return unchanged();
+  return joinedShows(runs, read, letterTrackingTj(tracking, size), keepNbsp);
+}
+
+/**
  * The character spacing a ligature is owed for the letters it joins, as a
  * `TJ` number (thousandths of the font size), for a text of `sizePx`
  * painted under a character spacing of `trackingPx` (#770); 0 when it is
@@ -181,10 +219,10 @@ export function letterTrackedParts(run: ShownRun, letterTj: number): ShowPart[] 
  *  each other in one file joined into one operator: the pen carries from
  *  each to the next, and nothing is kerned across. Undefined when a run's
  *  font carries no shaper (a standard font). */
-function joinedShows(runs: readonly FileRun[], read: boolean, letterTj = 0): TextShow[] | undefined {
+function joinedShows(runs: readonly FileRun[], read: boolean, letterTj = 0, keepNbsp = false): TextShow[] | undefined {
   const groups: Array<{ font: PDFFont; parts: ShowPart[] }> = [];
   for (const run of runs) {
-    const shown = inRun(run, () => shownRun(run.font, run.text));
+    const shown = inRun(run, () => shownRun(run.font, run.text, keepNbsp));
     if (!shown) return undefined;
     let group = groups[groups.length - 1];
     if (!group || group.font !== run.font) {

@@ -250,7 +250,7 @@ export function renderTextBlock(
   for (const line of block.lines) {
     if (!line.runs) {
       dotsOf(line.text, originX + line.xOffset, line.baselineY, block.fontString, false);
-      drawTextPx(ctx, line.text, originX + line.xOffset, line.baselineY, font, size, color, outline, actualText);
+      drawTextPx(ctx, line.text, originX + line.xOffset, line.baselineY, font, size, color, outline, actualText, undefined, undefined, line.width);
       continue;
     }
     // Inline marks, or a line with right-to-left text: each run in its own
@@ -300,7 +300,7 @@ export function renderTextBlock(
         const runColor = run.color ? colorFromHex(run.color, ctx.colorSpace) : color;
         if (run.text) drawTextPx(ctx, run.text, gx, y, runFont, runSize, runColor, outline, '');
         if (mark) tagSlotText(ctx, mark, block);
-      } else drawTextPx(ctx, run.text, gx, y, runFont, runSize, color, outline, actualText, segmentOrientation(run));
+      } else drawTextPx(ctx, run.text, gx, y, runFont, runSize, color, outline, actualText, segmentOrientation(run), undefined, run.width);
       x += run.width;
     }
   }

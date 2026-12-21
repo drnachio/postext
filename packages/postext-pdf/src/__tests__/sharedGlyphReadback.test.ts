@@ -13,6 +13,8 @@ import { loadComplexShaper } from '../complexShaping.js';
 import { beginActualTextSpan, drawMeasuredTextPx, drawTextPx, endActualTextSpan, measuredTextShows, textShows, type PageCtx, type TextShow } from '../pdf-backend/primitives.js';
 import '../pdf-backend/text/shapedText.js';
 import { fontPx } from './fontPx.js';
+import { shapeInCurrentLanguage, withDocumentLanguage } from '../shapingLanguage.js';
+import { paintedGlyphs } from './glyphPositions.js';
 
 // #755: a font's `/ToUnicode` map is one per font and a glyph keeps the
 // characters it was first given. A right-to-left run draws a bracket with
@@ -215,6 +217,67 @@ async function sheet(bytes: Uint8Array): Promise<{ pdf: PDFDocument; page: PDFPa
 
 const saved = async (pdf: PDFDocument): Promise<PDFDocument> => PDFDocument.load(await pdf.save());
 const black = rgb(0, 0, 0);
+
+describe('design text with measured Korean spaces (#2568)', () => {
+  const title = '첫 번째 장';
+  const narrow = 33.072;
+  const wide = 33.920;
+
+  async function titleSheet() {
+    const s = await sheet(fixture('cjk/noto-sans-kr-running.ttf'));
+    shapeInCurrentLanguage(s.font);
+    // In a publication the space gets its cmap entry before other spaces.
+    s.font.encodeText(' ');
+    return s;
+  }
+
+  it('uses the measured form only when the complete alternative fits', async () => {
+    const { pdf, ctx, font } = await titleSheet();
+    withDocumentLanguage(undefined, 'ko', () => {
+      for (const [i, width] of [narrow, wide, 8, undefined].entries()) {
+        drawTextPx(ctx, title, 12, 24 + i * 22, font, 8, black, undefined, undefined, undefined, undefined, width);
+      }
+    });
+    const [page] = await paintedGlyphs(await pdf.save());
+    for (const [i, width] of [narrow, wide, wide, wide].entries()) {
+      const row = page!.filter(g => g.object === i);
+      expect(row.map(g => g.text).join('')).toBe(title);
+      expect(row[row.length - 1]!.end - 12).toBeCloseTo(width, 5);
+      expect(row[2]!.x - 12).toBeCloseTo(7.36 + (i === 0 ? 1.816 : 2.24), 5);
+    }
+  });
+
+  it('retains the kerning and ligature of a Latin title in Korean document mode', async () => {
+    const { pdf, ctx, font } = await titleSheet();
+    withDocumentLanguage('ko', 'ko', () => {
+      drawTextPx(ctx, 'AV To office', 12, 22, font, 8, black, undefined, undefined, undefined, undefined, 44.592);
+    });
+    const [page] = await paintedGlyphs(await pdf.save());
+    expect(page!.map(g => g.text).join('')).toBe('AV To office');
+    expect(page!.map(g => g.text)).toContain('ffi');
+    expect(page![1]!.x - 12).toBeCloseTo(4.928, 5);
+    expect(page![3]!.x - 12).toBeCloseTo(11.696, 5);
+    expect(page![page!.length - 1]!.end - 12).toBeCloseTo(44.592, 5);
+  });
+
+  it('keeps a shared no-break space readable without changing a silent line or a cached ordinary run', async () => {
+    const { pdf, ctx, font } = await titleSheet();
+    const text = title.replaceAll(' ', '\u00a0');
+    for (const [i, language] of [undefined, 'ko'].entries()) {
+      withDocumentLanguage(language, 'ko', () => {
+        const width = language ? wide : narrow;
+        const row = 10 + i * 54;
+        drawTextPx(ctx, text, 12, row, font, 8, black);
+        drawTextPx(ctx, text, 12, row + 12, font, 8, black, undefined, undefined, undefined, undefined, width);
+        drawTextPx(ctx, text, 12, row + 24, font, 8, black, undefined, '', undefined, undefined, width);
+        drawTextPx(ctx, text, 12, row + 36, font, 8, black);
+      });
+    }
+    const loaded = await saved(pdf);
+    expect(readPage(loaded).filter(Boolean)).toEqual([title, text, title, title, text, title]);
+    expect(pageContent(loaded).match(/\/ActualText <FEFF00A0>/g)).toHaveLength(4);
+  });
+});
 
 /** The glyph codes and pen adjustments a list of shows paints, spans
  *  aside: codes run together, adjustments summed. */

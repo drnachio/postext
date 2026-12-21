@@ -98,7 +98,7 @@ export function evictQuarter<K, V>(cache: Map<K, V>, limit: number): void {
  * characters that holds others, a variation selector — the run is left as
  * it reads.
  */
-function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: string): Array<string | undefined> | undefined {
+function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: string, keepNbsp: boolean): Array<string | undefined> | undefined {
   const count = glyphs.length;
   // Fast path: plain Western/European 1-to-1 runs (< U+0590 cannot be
   // surrogates or need complex shaping) where every glyph reads as its own
@@ -152,7 +152,9 @@ function glyphReads(face: ShapingFace, glyphs: readonly LaidGlyph[], text: strin
     if (glyph.id === 0) continue;
     if (isDefaultIgnorable(cp) && glyph.id === (space ??= cmapGlyphId(face, 0x20))) continue;
     if (!own || own.length !== 1) return undefined;
-    if (own[0] === 0x20 && isSpaceCharacter(cp)) continue;
+    // A design string can explicitly retain U+00A0 on a shared glyph
+    // without changing ordinary text extraction or missing-space fallback.
+    if (own[0] === 0x20 && isSpaceCharacter(cp) && !(keepNbsp && cp === 0xa0)) continue;
     reads ??= new Array<string | undefined>(count);
     reads[i] = String.fromCodePoint(cp);
   }
@@ -172,7 +174,7 @@ function cmapGlyphId(face: ShapingFace, cp: number): number {
  *  of the font size; encodes the laid-out glyphs directly into the font's
  *  subset so `face.layout()` runs once instead of twice (#2213). A glyph
  *  the font's map reads as other text is a part of its own ({@link glyphReads}). */
-function shapedRun(font: PDFFont, shaping: ShapingInfo, text: string): { parts: ShowPart[]; widths: number; joined: Array<[number, number]> } | undefined {
+function shapedRun(font: PDFFont, shaping: ShapingInfo, text: string, keepNbsp = false): { parts: ShowPart[]; widths: number; joined: Array<[number, number]> } | undefined {
   const { embedder, face, features } = shaping;
   const subsetFont = !!embedder.subset;
   // A custom mock with `subset` but without pdf-lib's subset tables falls back
@@ -185,7 +187,7 @@ function shapedRun(font: PDFFont, shaping: ShapingInfo, text: string): { parts: 
   const count = glyphs.length;
   if (count === 0) return { parts: [], widths: 0, joined: [] };
   if (positions.length !== count) return undefined;
-  const reads = glyphReads(face, glyphs, text);
+  const reads = glyphReads(face, glyphs, text, keepNbsp);
   // TJ numbers are thousandths of text space, subtracted from the pen: a
   // glyph drawn at `pen + xOffset` then advancing by `xAdvance` (not its
   // W width `advanceWidth`) is `-xOffset, glyph, -(xAdvance - w - xOffset)`.
@@ -365,7 +367,7 @@ export function partsShows(font: PDFFont, parts: readonly ShowPart[]): TextShow[
  * extraction still finds a space there — moved to the browser's advance
  * for it; an invisible character is not drawn.
  */
-function fallbackRun(font: PDFFont, shaping: ShapingInfo, pieces: TextPiece[]): ShownRun {
+function fallbackRun(font: PDFFont, shaping: ShapingInfo, pieces: TextPiece[], keepNbsp: boolean): ShownRun {
   const { face } = shaping;
   const toText = 1000 / face.unitsPerEm;
   const spaceGlyph = face.hasGlyphForCodePoint(0x20) ? face.glyphForCodePoint(0x20) : undefined;
@@ -390,7 +392,7 @@ function fallbackRun(font: PDFFont, shaping: ShapingInfo, pieces: TextPiece[]): 
       }
       continue;
     }
-    const shaped = shapedRun(font, shaping, piece.text);
+    const shaped = shapedRun(font, shaping, piece.text, keepNbsp);
     const shown = shaped ? shaped.parts : [font.encodeText(piece.text).asString()];
     for (const part of shown) pushPart(parts, part);
     for (const [at, more] of shaped?.joined ?? []) joined.push([glyphs + at, more]);
@@ -401,15 +403,19 @@ function fallbackRun(font: PDFFont, shaping: ShapingInfo, pieces: TextPiece[]): 
 }
 
 const runsByFont = new WeakMap<PDFFont, Map<string, ShownRun>>();
+// One glyph can be ordinary space in a paragraph and a non-breaking
+// space in a title. Keep that small set of extractions independent.
+const nbspByFont = new WeakMap<PDFFont, Map<string, ShownRun>>();
 
 /** `text` as {@link showTextShaped} paints it, with the advance and glyph
  *  count it leaves (cached per font). Undefined when the font carries no
  *  shaper to measure it with. */
-export function shownRun(font: PDFFont, text: string): ShownRun | undefined {
-  let cache = runsByFont.get(font);
+export function shownRun(font: PDFFont, text: string, keepNbsp = false): ShownRun | undefined {
+  const store = keepNbsp && text.includes('\u00a0') ? nbspByFont : runsByFont;
+  let cache = store.get(font);
   if (!cache) {
     cache = new Map();
-    runsByFont.set(font, cache);
+    store.set(font, cache);
   }
   const key = shapingKey(text);
   const hit = cache.get(key);
@@ -420,9 +426,9 @@ export function shownRun(font: PDFFont, text: string): ShownRun | undefined {
   const pieces = fallbackPieces(shaping.face, text);
   let run: ShownRun;
   if (pieces) {
-    run = fallbackRun(font, shaping, pieces);
+    run = fallbackRun(font, shaping, pieces, keepNbsp);
   } else {
-    const shaped = shapedRun(font, shaping, text);
+    const shaped = shapedRun(font, shaping, text, keepNbsp);
     if (shaped) {
       run = shownRunOf(shaped.parts, shaped.widths, shaped.joined);
     } else {
