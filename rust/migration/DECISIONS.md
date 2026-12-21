@@ -4703,3 +4703,31 @@ print checks and their severity thresholds. A caller must be
 able to read the content review alongside the print report
 without walking all the text manually. Test the actual content
 payload and keep print and file inspection results comparable.
+
+## 190 · Separate line findings from pagination dependencies (#2564)
+
+An emergency split can change the line count, the ink and the
+review of a paragraph. It can also leave all line heights,
+baselines and reservations unchanged. In a book of 5,000 pages,
+rebuilding the chapter index even in the latter case required
+140,321 allocation requests for a single revision. Reusing the
+other 4,999 pages alone did not bound this work.
+
+Use the line classification from decision 189 as the only
+reader-facing report of an emergency word cut. Retain the
+paragraph flag as a composition detail. Placed line findings
+have no independent source anchor to move. The page already
+owns both the lines and their count of findings. Replace both
+together, invalidate any resolved slice, and derive each source
+and page from the requested revision. Check a distant warning
+as well as the changed findings in both directions.
+
+Allow the existing paragraph proof for these cuts. When line
+count or height changes, require a separate proof for reflow
+inside an isolated page. Preserve the checks for directives,
+links between frames, font substitutions, fitted text, initials,
+protected diagnostics, movement across boundaries and every
+dependency that can alter the surrounding layout. In particular,
+a preview may only promise a stable paragraph when the commit
+will preserve the same rows. Fall back to the full pipeline
+when neither proof applies.

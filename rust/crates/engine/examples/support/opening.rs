@@ -7,8 +7,11 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
     let mut replies = Vec::new();
     let aligned = req["key"] == "decimal-comma";
     let readings = req["key"] == "ruby";
+    let divisions = req["key"] == "division";
     let wrap = req["wrapPrice"] == true;
-    let changes: &[(&str, &str)] = if wrap {
+    let changes: &[(&str, &str)] = if divisions {
+        &[("PDF/UA", "CLIMATE"), ("PDF/UA", "PDF/X")]
+    } else if wrap {
         &[("Café", "Café con leche, zumo de naranja y una tostada de pan de centeno")]
     } else if aligned {
         &[("12", "711"), ("50", "390")]
@@ -88,6 +91,24 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
                 let target = expected.caret_at(p.index, line.advance_bounds().center()).unwrap();
                 assert_eq!((caret.line, caret.offset, caret.start), (target.line, target.offset, target.start));
             }
+            if divisions {
+                let sheet = after.page_count() / 2;
+                let page = after.page(sheet).unwrap();
+                assert_eq!(page.lines().count(), if new == "PDF/X" && i % 2 == 0 { 4 } else { 5 });
+                let mut n = 0;
+                for (idx, d) in expected.diagnostics().iter().enumerate() {
+                    if d.code.starts_with("wordDivided") {
+                        n += 1;
+                        let id = after.diagnostic_line(idx).unwrap();
+                        assert_eq!(after.line_range(id), d.source);
+                        assert_eq!(Some(id.location.page), d.page);
+                        assert_eq!(after.diagnostic(idx).as_ref(), Some(d));
+                    }
+                }
+                // A fixed last-page warning must follow every byte change.
+                assert_eq!(n, if new == "CLIMATE" && i % 2 == 0 { 3 } else { 2 });
+                assert!(update.damage.iter().any(|d| d.page == sheet));
+            }
             let stable = preview.as_ref().is_some_and(|p| p.preserves_flow);
             let accepted = update.reflow == postext_engine::Reflow::Paragraph;
             assert_eq!(stable, accepted, "inconsistent preview at {} {i}", req["key"]);
@@ -105,6 +126,11 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
                     let predicted = &prediction.paragraph.lines[0];
                     let placed = after.page(after.page_count() / 2).unwrap().lines().next().unwrap().1;
                     assert_eq!(predicted.readings(), placed.line.readings());
+                } else if divisions {
+                    assert!(prediction.paragraph.lines.iter().any(|l| l.word_divided.is_some()));
+                    if new == "PDF/X" {
+                        assert!(!accepted);
+                    }
                 } else {
                     assert!(prediction.paragraph.initial().is_some());
                 }

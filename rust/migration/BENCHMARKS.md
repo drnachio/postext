@@ -11201,3 +11201,45 @@ a placement finding. Its allocation count and volume do not
 change. The original paragraph warning still contributes to
 these measurements. Checking whether that cost can be removed
 safely is part of #2564.
+
+### Editing a word with a line finding (#2564)
+
+[Raw observations before the change](results/composed/word-edits-before.ndjson)
+use engine `4b76b73e7` on the M4 host. Run from the repository root
+with the probe in this revision.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked --offline --no-default-features \
+  -p postext-engine --example composed_layout
+python3 -B rust/migration/composed/initial-cost.py /tmp/word-edits.ndjson --divisions \
+  --program rust/target/release/examples/composed_layout --input rust/migration/composed/word-cost.json
+```
+
+Every page has a short paragraph between explicit page breaks
+except at the ends. A 25 pt measure, EB Garamond and a bold
+inline word exercise emergency divisions. The middle page
+alternates `PDF/UA` with `CLIMATE` (five lines either way, one
+extra finding) or `PDF/X` (one fewer line). Five warmups precede
+101 samples per direction pair. Each sample times prediction
+and then the commit in a warm session. The harness compares
+all pages and diagnostics against independent compositions of
+both states outside the timer. A final `PDF/X` on the last page
+must resolve its warning against each new source. Peak RSS is
+for the child with these controls alive. The cost of the checks
+and releasing the previous snapshot is outside commit latency.
+
+The columns give commit p50/p95/p99 in ms, followed by median
+allocation requests and requested bytes for the five-line case.
+
+| Pages | Five lines | Four or five lines | Requests | Bytes |
+|---:|---|---|---:|---:|
+| 100 | .19867/.30800/.33017 | .13425/.15071/.15783 | 3,059 | 396,811 |
+| 500 | .53042/.58671/.65650 | .51612/.55542/.62438 | 14,280 | 1,871,275 |
+| 1,000 | 1.09017/1.18717/1.30150 | 1.06958/1.11462/1.17675 | 28,292 | 3,718,109 |
+| 5,000 | 6.36500/7.31879/7.63575 | 6.80108/9.63337/14.07967 | 140,321 | 18,896,258 |
+
+Every commit reports one measurement, one composed page, one
+damage record and all other pages reused. No prediction promised
+a stable edit. The longest book required 108,642,304 bytes of
+peak resident memory including the references. The page counts
+alone miss the cost of rebuilding the publication indices.

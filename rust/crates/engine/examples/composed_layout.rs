@@ -518,6 +518,7 @@ fn main() -> Result<()> {
     let notes = std::env::args().any(|a| a == "--notes");
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
+    let divisions = std::env::args().any(|a| a == "--division-edits");
     let openings = std::env::args().any(|a| a == "--opening-edits");
     let heights = std::env::args().any(|a| a == "--height-edits");
     let prices = std::env::args().any(|a| a == "--price-edits");
@@ -552,8 +553,9 @@ fn main() -> Result<()> {
             }
             continue;
         }
-        if openings || prices || ruby_edits {
-            if (ruby_edits && req["key"] == "ruby")
+        if openings || prices || ruby_edits || divisions {
+            if (divisions && req["key"] == "division")
+                || (ruby_edits && req["key"] == "ruby")
                 || (prices && req["key"] == "decimal-comma")
                 || (openings
                     && matches!(req["key"].as_str(), Some("default" | "lead" | "linked-change" | "flow-default")))

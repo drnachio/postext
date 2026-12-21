@@ -1,0 +1,126 @@
+{
+  "key": "division",
+  "config": {
+    "locale": "en",
+    "layout": {
+      "layoutType": "single"
+    },
+    "page": {
+      "width": {
+        "value": 61,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 364,
+        "unit": "pt"
+      },
+      "dpi": 72,
+      "margins": {
+        "top": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 18,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 18,
+          "unit": "pt"
+        }
+      }
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "fontFamily": "EB Garamond",
+      "levels": [
+        {
+          "level": 1,
+          "fontSize": {
+            "value": 16,
+            "unit": "pt"
+          },
+          "lineHeight": {
+            "value": 22,
+            "unit": "pt"
+          },
+          "breakBefore": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    "bodyText": {
+      "fontFamily": "EB Garamond",
+      "fontSize": {
+        "value": 12,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left",
+      "snapToGrid": false,
+      "hyphenation": {
+        "enabled": false,
+        "ragged": true,
+        "locale": "en-us"
+      },
+      "optimalLineBreaking": false,
+      "optimalRagged": false
+    },
+    "codeStyle": {
+      "fontFamily": "Open Sans",
+      "inline": {
+        "fontSize": {
+          "value": 7.6,
+          "unit": "pt"
+        },
+        "color": {
+          "model": "hex",
+          "hex": "#15171c"
+        },
+        "background": {
+          "model": "hex",
+          "hex": "#eceae4"
+        },
+        "borderColor": {
+          "model": "hex",
+          "hex": "#d3d0c7"
+        },
+        "borderWidth": {
+          "value": 0.3,
+          "unit": "pt"
+        },
+        "borderRadius": {
+          "value": 0.25,
+          "unit": "em"
+        },
+        "paddingX": {
+          "value": 0.25,
+          "unit": "em"
+        },
+        "paddingY": {
+          "value": 0.1,
+          "unit": "em"
+        }
+      }
+    }
+  },
+  "markdown": "echo **PDF/UA** end.",
+  "resources": []
+}
