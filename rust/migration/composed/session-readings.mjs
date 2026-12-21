@@ -28,6 +28,7 @@ function check(r,expected,line,markdown,index,name){
   for(const [i,[painted,dx,dy,upright,size]] of parts.entries()){
     const part=r.parts[i];
     assert.equal(part.text,painted,name+' rendered text');
+    assert.ok(!Object.is(part.dx,-0)&&!Object.is(part.dy,-0),name+' signed zero');
     near(part.dx,dx,'dx');
     near(part.dy,dy,'dy');
     assert.equal(part.upright,upright,name+' upright');
@@ -75,6 +76,8 @@ export function readingCases(cases,data,fixture,checks){
       assert.equal(records[2].pages,pages,name+' pages');
       const actual=records.slice(3).flatMap(p=>p.fragments.flatMap(f=>f.lines.map(l=>[p.index,l])));
       assert.equal(actual.length,lines.length,name+' line count');
+      const missing=actual.flatMap(([,l])=>l.glyphs.filter(g=>g[0]===0).map(g=>l.text.slice(g[1],g[2])));
+      assert.deepEqual(missing,key.startsWith('jis-')?['日']:[],name+' missing base glyphs');
       for(const [j,[page,text,readings]] of lines.entries()){
         const [sheet,line]=actual[j];
         const at=name+' line '+j;
@@ -85,4 +88,71 @@ export function readingCases(cases,data,fixture,checks){
       }
     });
   }
+}
+
+// The first reading on the printed page is せん. Exercise its centre
+// in physical space. Verify the hit and selection against the actual ink.
+export function readingEdits(cases,data,fixture,checks){
+  const media=readingInputs(fixture)[0];
+  data.readingChange='せ';
+  for(const [writingMode,x,y] of [['horizontal-tb',146,70],['vertical-rl',537,146],['vertical-lr',63,146]]){
+    const config=structuredClone(media.config);
+    config.layout.writingMode=writingMode;
+    const name='reading-edit-'+writingMode;
+    const start=media.markdown.indexOf('せん');
+    const edit={chapter:0,start,end:start+2,unit:'utf16',revision:0};
+    const row={page:0,fragment:0,line:0};
+    const query={op:'readings',...row,revision:0};
+    const anchor={chapter:0,utf8:7,utf16:3},focus={chapter:0,utf8:10,utf16:4};
+    cases[name]=[[{op:'font',family:'Noto Serif JP'},'readingFace'],
+      [{op:'open',config,locale:'ja'},'readings-book-h'],[{op:'compose'}],
+      [{op:'line',...row,glyphs:true}],[query],[{op:'hit',page:0,x,y}],
+      [{op:'select',selections:[{anchor,focus}]}],[{op:'preview',...edit},'readingChange'],
+      [query],[{op:'edit',...edit},'readingChange'],[query],[{...query,revision:1}],
+      [{op:'line',...row,glyphs:true,revision:1}],[{op:'diagnostics'}]];
+    checks.push(reference=>{
+      const [,,,line,before,hit,selection,trial,same,update,stale,after,placed,issues]=reference[name];
+      assert.deepEqual(line.readings,before,name);
+      assert.equal(before[0].text,'せん',name);
+      assert.deepEqual(hit.source,before[0].source,name);
+      assert.equal(hit.target.caret.writing,writingMode,name);
+      const [u,v,w,h]=before[0].ink;
+      assert.deepEqual(hit.bounds,[line.origin[0]+u,line.origin[1]+v,w,h],name);
+      assert.ok(selection.some(s=>s.bounds[0]<=x&&s.bounds[1]<=y&&
+        s.bounds[0]+s.bounds[2]>=x&&s.bounds[1]+s.bounds[3]>=y),name+' selection');
+      assert.deepEqual(same,before,name);
+      assert.equal(trial.preservesFlow,true,name);
+      assert.equal(update.reflow,'paragraph',name);
+      assert.equal(update.damage.length,1,name);
+      assert.equal(stale.failure,'stale-revision',name);
+      assert.equal(after[0].text,'せ',name);
+      assert.deepEqual(after.map(r=>({...r,source:null})),trial.lines[0].readings,name);
+      assert.equal(placed.text,line.text,name);
+      assert.deepEqual(placed.readings,after,name);
+      assert.deepEqual(issues,[],name);
+    });
+  }
+}
+
+export function checkReadingApi(library,fixture){
+  const s=library.session();
+  try{
+    assert.equal(s.capabilities().rubyReadings,true);
+    const {config,markdown}=readingInputs(fixture)[0];
+    s.registerFont(fixture(jpFace),{family:'Noto Serif JP'});
+    s.open(markdown,{config,locale:'ja'});
+    s.compose();
+    const before=s.readings(0,0,0);
+    assert.deepEqual(before,s.line(0,0,0,true).readings);
+    assert.equal(s.line(0,0,0).readings,undefined);
+    assert.equal(before.length,3);
+    const start=markdown.indexOf('せん');
+    const change={chapter:0,start,end:start+2,text:'せ'};
+    const trial=s.preview(change);
+    assert.deepEqual(s.readings(0,0,0),before);
+    s.edit(change);
+    assert.throws(()=>s.readings(0,0,0,0),e=>e.code==='stale-revision');
+    assert.throws(()=>s.readings(0,0,999),e=>e.code==='invalid-position');
+    assert.deepEqual(s.readings(0,0,0).map(r=>({...r,source:null})),trial.lines[0].readings);
+  }finally{s.close();}
 }

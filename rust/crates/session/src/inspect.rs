@@ -2,6 +2,7 @@
 mod composed;
 mod objects;
 pub(crate) mod opening;
+mod readings;
 mod tabs;
 use super::commands::{flag, index, text};
 use objects::{image, object};
@@ -125,13 +126,14 @@ fn projected_line(
         if !l.tabs().is_empty() {
             value["tabs"] = tabs::project(l, owner.map(|f| (view, f, placed)), scale);
         }
-        value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
-            "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
-            "size":run.size*scale,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
-            "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance*scale,"start":run.start*scale,
-            "underline":run.underline,"strike":run.strike,"ink":run.ink.map(|r|rect(Rect::new(r.x*scale,r.y*scale,r.width*scale,r.height*scale)))
-        })).collect());
+        if !l.readings().is_empty() {
+            value["readings"] = readings::project(l, owner.map(|f| (view, f, placed)), scale);
+        }
+        lettering(&mut value, l, scale);
         for (i, run) in l.runs.iter().enumerate() {
+            if let Some(index) = l.reading_index(run) {
+                value["runs"][i]["readingIndex"] = json!(index);
+            }
             if run.is_leader() {
                 value["runs"][i]["leader"] = Value::Bool(true);
             }
@@ -157,26 +159,34 @@ fn projected_line(
                 });
             }
         }
-        value["glyphs"] = Value::Array(
-            l.glyphs
-                .iter()
-                .map(|g| {
-                    json!([
-                        g.id,
-                        g.cluster,
-                        g.cluster_end,
-                        g.source_start,
-                        g.source_end,
-                        g.origin.x * scale,
-                        g.origin.y * scale,
-                        g.advance * scale,
-                        g.pen * scale
-                    ])
-                })
-                .collect(),
-        );
     }
     value
+}
+fn lettering(value: &mut Value, l: &postext_engine::Line, scale: f64) {
+    value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
+        "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
+        "size":run.size*scale,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
+        "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance*scale,"start":run.start*scale,
+        "underline":run.underline,"strike":run.strike,"ink":run.ink.map(|r|rect(Rect::new(r.x*scale,r.y*scale,r.width*scale,r.height*scale)))
+    })).collect());
+    value["glyphs"] = Value::Array(
+        l.glyphs
+            .iter()
+            .map(|g| {
+                json!([
+                    g.id,
+                    g.cluster,
+                    g.cluster_end,
+                    g.source_start,
+                    g.source_end,
+                    g.origin.x * scale,
+                    g.origin.y * scale,
+                    g.advance * scale,
+                    g.pen * scale
+                ])
+            })
+            .collect(),
+    );
 }
 fn role(r: &Role) -> &str {
     match r {
@@ -324,11 +334,12 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
         "opening"=>Ok(opening::placed(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?)),
         "equation"=>objects::semantic(view,v),
-        "tabs"=>{
+        "tabs" | "readings"=>{
             let id=line_id(v)?;
             let f=view.fragment(id.location).ok_or(Error::InvalidPosition)?;
             let row=f.lines.get(id.line).ok_or(Error::InvalidPosition)?;
-            Ok(tabs::project(&row.line,Some((view,f,row)),1.))
+            let project=if op=="tabs" {tabs::project} else {readings::project};
+            Ok(project(&row.line,Some((view,f,row)),1.))
         }
         "line"=>{
             let id=line_id(v)?;

@@ -43,6 +43,12 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().rubyReadings` is true,
+`session.readings(page, fragment, line, revision)` returns the
+[line’s ruby annotations](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-a-pronunciation)
+with source spans, ink bounds and shaped glyphs. Read `source`
+to select a base. The glyph offsets are local to the pronunciation.
+
 When `session.capabilities().tabStops` is true,
 `session.tabs(page, fragment, line, revision)` returns the
 [line’s aligned fields](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-aligned-fields)

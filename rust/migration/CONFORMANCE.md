@@ -5940,3 +5940,50 @@ vertical left-to-right extraction, assistive technology output or
 parity for all fonts. The [Rust tests](../crates/engine/tests/readings.rs)
 also exercise left-to-right columns, rotated frames, sideways Latin,
 combined numbers and distinct links.
+
+## Query and edit a pronunciation through a session (#2531)
+
+Use the [retained line operation](../crates/session/README.md#reading-a-pronunciation)
+or borrow `Line::readings()` in Rust. Both use the same source
+resolution as `Snapshot::reading_source`. No session client parses
+the annotation. The [offline experiment](BENCHMARKS.md#reading-projections-before-2531)
+starts with 42 inputs captured from the two 1.x backends. Its
+[checks](composed/session-readings.mjs) now pass in WASM and the
+native addon, with 72 placed readings. They include the rendered
+parts, union of ink, base width in the interchange, source bytes,
+UTF-16 positions and the relation between the bases and their runs.
+One base glyph 日 is still missing on each of the two JIS controls.
+Each case names that exact gap and requires full coverage of its
+pronunciation.
+
+[Three additional sessions](composed/session-readings.mjs) hit a
+specific point in the first reading in horizontal text, right-to-left
+columns and left-to-right columns. Selecting the base covers the
+point. Previewing a shorter pronunciation preserves the original
+query and page. The commit reports paragraph reflow and a single
+damage rectangle. The old revision is rejected. The preview and
+committed reading geometry match after attaching the committed
+source ranges. The [native edit controls](BENCHMARKS.md#retained-edits-to-a-japanese-reading-2531)
+exercise the larger fallback separately.
+
+The [complete replay](session-diff.mjs) with `--idml-import --browser`
+matches the native addon on standalone WASM, Python with an empty
+executable search path, Chromium and a module worker. Each comparison
+covers 1,490 sessions, 13,551 replies and 3,615,491 binary bytes.
+The initial browser run exposed a signed zero in six line-edge
+displacements. A zero left overhang could become negative zero on
+negation. The VDT stores positive zero for either zero displacement
+and keeps every nonzero displacement. The original strict comparison
+still distinguishes both signs.
+
+A separate replay on the previous 1,445 inputs against the library
+before this change found one additional projection in 13,341 replies.
+The [imported Japanese story](idml/session-cases.mjs) gains the four
+readings of 縦, 書, 物語 and 灯台守 and four run indices. Removing only
+those fields reproduces the previous response exactly. Binary replies
+are identical. The older [aligned field run](#reading-aligned-fields-through-a-session-2518-2450)
+predates several changes. Its 281 extra bytes are confined to four
+PDF exports, a PDF companion, its containing archive and two HTML
+exports. Differences in the companion size, tab offsets after
+initials, imported line fit and missing-glyph diagnostics also
+precede the new session operation. No archived digest was replaced.

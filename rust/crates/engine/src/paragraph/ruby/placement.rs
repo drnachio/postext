@@ -18,6 +18,11 @@ impl Seed {
         let vertical = line.writing.vertical();
         let rt = if self.zhuyin { 0.6 * self.size } else { self.size };
         let put = |runs: &mut Vec<ReadingRun>, g: &Arc<Line>, dx: f64, dy: f64, upright: bool| {
+            // A prohibited left overhang can produce -0. Store a single
+            // zero in the VDT, including for JSON transports that lose
+            // the sign. Preserve every nonzero displacement exactly.
+            let dx = if dx == 0. { 0. } else { dx };
+            let dy = if dy == 0. { 0. } else { dy };
             let origin = if vertical {
                 // The interchange uses alphabetic baselines. Convert to
                 // physical central axes before applying the frame matrix.

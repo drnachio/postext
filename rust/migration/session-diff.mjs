@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
+import {checkReadingApi} from './composed/session-readings.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 
 const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
@@ -406,7 +407,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
+    if (v?.failure && !(group.startsWith('reading-edit-')&&i===10&&v.failure==='stale-revision' || group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }
@@ -444,6 +445,7 @@ assert.throws(()=>new SessionLibrary({}),e=>e.code==='version');
 for(const library of [web,addon]){
   admission?.checkImportApi(library,data);
   checkFrameApi(library,face);
+  checkReadingApi(library,fixture);
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

@@ -1,6 +1,7 @@
 """Exercise the actual shared library, without the command runner or a PATH."""
 
 import io
+import json
 import os
 import subprocess
 import threading
@@ -451,4 +452,42 @@ def test_retained_tab_stops_share_the_detail_and_edit_contract(library):
         assert error.value.code == "stale-revision"
         with pytest.raises(SessionError) as error:
             s.tabs(0, 0, 999)
+        assert error.value.code == "invalid-position"
+
+
+@pytest.mark.parametrize("writing", ["horizontal-tb", "vertical-rl", "vertical-lr"])
+def test_query_positions_of_a_reading_and_change_its_pronunciation(library, writing):
+    source = "私の{先生|せん|せい}は本を見た。\n\n本。"
+    book = json.loads((ROOT / "rust/migration/reading-book.json").read_text(encoding="utf-8"))
+    settings = book["config"]
+    settings["layout"]["writingMode"] = writing
+    face = ROOT / "packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf"
+    with library.session() as s:
+        assert s.capabilities()["rubyReadings"]
+        s.register_font(face.read_bytes(), family="Noto Serif JP")
+        s.open(source, config=settings, locale="ja")
+        s.compose()
+        before = s.readings(0, 0, 0, revision=0)
+        assert before == s.line(0, 0, 0, glyphs=True)["readings"]
+        assert "readings" not in s.line(0, 0, 0)
+        assert s.readings(0, 1, 0) == []
+        assert [r["text"] for r in before] == ["せん", "せい"]
+        assert before[0]["base"] == [2, 3]
+        span = before[0]["source"]
+        assert span["start"] == {"utf8": 7, "utf16": 3}
+        assert source.encode()[7:span["end"]["utf8"]].decode() == "先"
+        a = source.encode().index("せん".encode())
+        b = a + len("せん".encode())
+        trial = s.preview(0, a, b, "せ")["lines"][0]["readings"][0]
+        assert trial["source"] is None and trial["text"] == "せ"
+        assert s.readings(0, 0, 0) == before
+        assert s.edit(0, a, b, "せ")["reflow"] == "paragraph"
+        after = s.readings(0, 0, 0)
+        assert {**after[0], "source": None} == trial
+        assert after[1] == before[1]
+        with pytest.raises(SessionError) as error:
+            s.readings(0, 0, 0, revision=0)
+        assert error.value.code == "stale-revision"
+        with pytest.raises(SessionError) as error:
+            s.readings(0, 0, 999)
         assert error.value.code == "invalid-position"

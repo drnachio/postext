@@ -200,6 +200,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `readings` | With `rubyReadings`, supply `page`, `fragment`, `line` and optional `revision` to read [one line’s pronunciations](#reading-a-pronunciation) |
 | `tabs` | With `tabStops`, supply `page`, `fragment`, `line` and optional `revision` to read [one line’s aligned fields](#reading-aligned-fields) |
 | `opening` | With `paragraphOpenings`, supply `page`, `fragment` and optional `revision` to read [an initial or a notice](#reading-or-editing-a-paragraph-initial) |
 | `frameTextAt` | With `frameText`, supply `page`, frame `name`, `x`, `y` and optional `revision` to read the fitted lettering under a point |
@@ -558,6 +559,55 @@ network or system font search is performed. A failed selection leaves
 staged files available for a retry. Close the handle to discard all
 staged data. Maximum declared expansion per archive is 512 MiB with
 256 MiB per file. Use a smaller input budget in constrained hosts.
+
+### Reading a pronunciation
+
+A Japanese reader can draw or inspect the ruby attached to a word
+without fetching a whole page. Ask for the zero-based line on the
+revision the user sees. Here the application selects the authored
+base, excluding delimiters and the pronunciation.
+
+```js
+function baseSelection(session, page, fragment, line, index, revision) {
+  if (!session.capabilities().rubyReadings) return;
+  const mark = session.readings(page, fragment, line, revision)[index];
+  if (!mark?.source) return;
+  const { chapter, start, end } = mark.source;
+  return { chapter, start: start.utf8, end: end.utf8, unit: 'utf8', revision };
+}
+```
+
+An unannotated line returns `[]`. A stale revision yields
+`stale-revision` and a missing line yields `invalid-position`.
+With `glyphs: true`, a line containing ruby has the same `readings`
+array. Each corresponding base run has a zero-based `readingIndex`.
+One reading can cover several runs if a fallback face supplied some
+of the base. Compact lines omit both additions.
+
+- `base` is a half-open UTF-16 range in the displayed paragraph.
+  `source` gives the chapter range in both encodings when available.
+  Paired cells can share an `id`, a one-based ordinal within the
+  paragraph. Use the line index into `readings` to distinguish them.
+- `start`, `width`, `inset` and `tracking` describe allocation on the
+  inline axis. `baseWidth` is the natural advance. `exchangeBaseWidth`
+  preserves 1.x line-edge adjustments. `readingWidth` measures the
+  pronunciation. `position` is `over`, `under` or `right`.
+- `text` preserves the original pronunciation. Each member of `parts`
+  carries its rendered text, including any kana substitution, plus
+  the shaped runs and glyphs. Their offsets refer to that part alone.
+  No extra caret stops are inserted into the base.
+- Distances are document pixels. The optional `ink` rectangle and
+  each part's `origin` are physical coordinates relative to the
+  aligned line origin. Add both origins to a local glyph position,
+  then apply the frame transform. The signed `dx` and `dy` describe
+  the inline and baseline offsets already reflected in `origin`.
+  Applying them twice would shift the pronunciation.
+
+An eligible paragraph preview can supply `readings` with `source: null`.
+Committing an edit can change the layout and the indices. Request
+the committed line again. A null preview calls for normal composition.
+A Rust consumer can instead borrow `Line::readings()` and resolve
+the base with `Snapshot::reading_source` without a wire projection.
 
 ### Reading aligned fields
 

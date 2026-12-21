@@ -48,6 +48,8 @@ export interface Capabilities {
   paragraphOpenings?: boolean;
   /** Targeted tab queries, glyph detail and unplaced field previews. */
   tabStops?: boolean;
+  /** Ruby bases, shaped pronunciations and speculative reading geometry. */
+  rubyReadings?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -178,7 +180,57 @@ export interface TabPlacement {
   /** Decorative ink. Rules carry empty text. The logical start and visual x can differ. */
   leader: { kind: 'text' | 'rule'; text: string; start: number; x: number; width: number } | null;
 }
+/** A shaped fragment of the pronunciation. Clusters and source fields
+ * in these glyphs address local reading text, never the chapter. */
+export interface ReadingPart {
+  /** Rendered string after any configured kana substitution. */
+  text: string;
+  /** Physical displacement from the containing line's aligned origin. */
+  origin: Point;
+  /** Inline offset from the base and signed displacement from its baseline. */
+  dx: number;
+  dy: number;
+  upright: boolean;
+  writing: Writing;
+  rtl: boolean;
+  advance: number;
+  /** Cross-axis baseline relative to this part's own origin. */
+  baseline: number;
+  height: number;
+  runs: Run[];
+  glyphs: Glyph[];
+}
+/** One placed pronunciation. Distances are document pixels. */
+export interface RubyReading {
+  /** Original reading, independent of the displayed glyphs. */
+  text: string;
+  language: string;
+  /** One-based paragraph ordinal. Paired characters can share an id. */
+  id: number;
+  /** UTF-16 interval in the displayed paragraph, end exclusive. */
+  base: readonly [number, number];
+  /** Original chapter range of the base. Null in previews and generated text. */
+  source: SourceRange | null;
+  group: boolean;
+  jukugo: boolean;
+  position: 'over' | 'under' | 'right';
+  /** Start of the allocated base along the inline axis, relative to the line. */
+  start: number;
+  width: number;
+  /** Natural advance of the base before making space for the reading. */
+  baseWidth: number;
+  /** Width used by the 1.x interchange, including line-edge adjustments. */
+  exchangeBaseWidth: number;
+  readingWidth: number;
+  inset: number;
+  tracking: number;
+  /** Union of the parts' ink in physical axes relative to the aligned line origin. */
+  ink: Rect | null;
+  parts: ReadingPart[];
+}
 export interface PreviewLine {
+  /** Local to the proposed paragraph. Source is null until committed. */
+  readings?: RubyReading[];
   text: string;
   /** Predicted fields have no committed source span. */
   tabs?: TabPlacement[];
@@ -265,6 +317,8 @@ export interface Equation {
   bounds: Rect;
 }
 export interface Run {
+  /** Index into the enclosing line's readings. Fallback runs can share one base. */
+  readingIndex?: number;
   /** A painted leader has a zero-length byte range in the logical line. */
   leader?: true;
   chip?: InlineBox;
@@ -316,6 +370,8 @@ export interface Line {
   tracking: number;
   glyphCount: number;
   glyphs?: Glyph[];
+  /** Present with glyph detail on lines containing ruby. */
+  readings?: RubyReading[];
   /** Present with glyph detail on lines containing aligned fields. */
   tabs?: TabPlacement[];
   runs?: Run[];

@@ -61,6 +61,12 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+When `session.capabilities().get("rubyReadings")` is true, use
+`session.readings(page, fragment, line, revision=revision)` for a
+[line’s ruby annotations](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-a-pronunciation).
+Use `item["source"]` when present to find the original base.
+Each part’s glyph offsets belong to its own pronunciation text.
+
 Check `session.capabilities().get("tabStops")` before calling
 `session.tabs(page, fragment, line, revision=revision)`. It returns
 [aligned fields](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-aligned-fields)

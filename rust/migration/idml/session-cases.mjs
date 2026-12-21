@@ -44,6 +44,23 @@ export function checkImports(results,data,decode){
     assert.equal(preset.chapters.length,items[3].chapters);
     assert.deepEqual(Buffer.from(files[preset.chapters[0].file]),decode(items[5]));
   }
+  // A real IDML import exercises both paired and grouped readings
+  // outside the Markdown controls. The imported source is the chapter
+  // as delivered by the session, including UTF-8 markup before the word.
+  const imported=results['import-cjk-rtl'];
+  const chapter=decode(imported[5]);
+  const annotated=imported[7].fragments.flatMap(f=>f.lines).filter(l=>l.readings);
+  assert.equal(annotated.length,1);
+  const [line]=annotated;
+  const source=chapter.toString('utf8');
+  assert.deepEqual(line.readings.map(({text,base,source:{start,end}})=>{
+    const word=source.slice(start.utf16,end.utf16);
+    assert.equal(chapter.subarray(start.utf8,end.utf8).toString('utf8'),word);
+    assert.equal(line.text.slice(...base),word);
+    return [word,text,base,start.utf8];
+  }),[['縦','たて',[0,1],144],['書','が',[1,2],167],
+      ['物語','ものがたり',[4,6],193],['灯台守','とうだいもり',[15,18],263]]);
+  assert.deepEqual(line.runs.flatMap(r=>r.readingIndex??[]),[0,1,2,3]);
   const picked=results.importDelivery;
   assert.deepEqual(picked[2],{documents:['Earlier.idml','Shop/Title.idml'],indd:['Shop/Title.indd'],fonts:[]});
   for(const i of [4,5])assert.equal(picked[i].failure,'configuration');

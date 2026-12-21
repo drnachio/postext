@@ -978,3 +978,62 @@ fn field_details_are_opt_in_and_follow_the_committed_revision() {
     assert_eq!(after[0]["leader"], tab["leader"]);
     assert_eq!(after[0]["source"]["end"]["utf8"], source.find('}').unwrap() + 2);
 }
+
+#[test]
+fn pronunciations_have_separate_source_and_glyph_coordinates() {
+    const JP: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+    let book: Value = serde_json::from_str(include_str!("../../../migration/reading-book.json")).unwrap();
+    let raw = "私の{先生|せん|せい}は本を見た。\n\n本。";
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let mut h = Host::default();
+        assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["rubyReadings"], true);
+        json(&mut h, json!({"op":"font","family":"Noto Serif JP"}), JP);
+        let mut config = book["config"].clone();
+        config["layout"]["writingMode"] = mode.into();
+        json(&mut h, json!({"op":"open","locale":"ja","config":config}), raw.as_bytes());
+        assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+        let mut request = json!({"op":"readings","page":0,"fragment":0,"line":0,"revision":0});
+        let before = json(&mut h, request.clone(), &[]);
+        assert_eq!(before.as_array().unwrap().len(), 2);
+        let a = &before[0];
+        assert_eq!(a["text"], "せん");
+        assert_eq!(a["base"], json!([2, 3]));
+        assert_eq!(a["source"]["start"], json!({"utf8":7,"utf16":3}));
+        assert_eq!(a["source"]["end"], json!({"utf8":10,"utf16":4}));
+        assert_eq!(a["id"], before[1]["id"]);
+        assert_eq!(a["parts"][0]["glyphs"][0][1], 0);
+        assert_eq!(a["parts"][0]["runs"][0]["color"], json!([128, 39, 66, 255]));
+        let mut line = request.clone();
+        line["op"] = "line".into();
+        assert!(json(&mut h, line.clone(), &[]).get("readings").is_none());
+        line["glyphs"] = true.into();
+        let data = json(&mut h, line, &[]);
+        assert_eq!(data["readings"], before);
+        let owners =
+            data["runs"].as_array().unwrap().iter().filter_map(|r| r["readingIndex"].as_u64()).collect::<Vec<_>>();
+        assert_eq!(owners, [0, 1]);
+        request["fragment"] = 1.into();
+        assert_eq!(json(&mut h, request.clone(), &[]), json!([]));
+        request["line"] = 999.into();
+        err(call(&mut h, request.clone(), &[]), "invalid-position");
+        request["fragment"] = 0.into();
+        request["line"] = 0.into();
+        let start = raw.find("せん").unwrap();
+        let mut op =
+            json!({"op":"preview","chapter":0,"revision":0,"unit":"utf8","start":start,"end":start+"せん".len()});
+        let preview = json(&mut h, op.clone(), "せ".as_bytes());
+        assert_eq!(preview["preservesFlow"], true);
+        let r = &preview["lines"][0]["readings"][0];
+        assert_eq!(r["text"], "せ");
+        assert_eq!(r.get("source"), Some(&Value::Null));
+        assert_eq!(json(&mut h, request.clone(), &[]), before);
+        op["op"] = "edit".into();
+        assert_eq!(json(&mut h, op, "せ".as_bytes())["reflow"], "paragraph");
+        err(call(&mut h, request.clone(), &[]), "stale-revision");
+        request["revision"] = 1.into();
+        let after = json(&mut h, request, &[]);
+        assert_eq!(after[0]["parts"], r["parts"]);
+        assert_eq!(after[0]["source"], a["source"]);
+    }
+}

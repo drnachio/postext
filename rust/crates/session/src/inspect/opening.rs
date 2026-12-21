@@ -7,6 +7,9 @@ use serde_json::{Value, json};
 pub(crate) fn preview_line(line: &Line) -> Value {
     let mut value = json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
         "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated});
+    if !line.readings().is_empty() {
+        value["readings"] = super::readings::project(line, None, 1.);
+    }
     if !line.tabs().is_empty() {
         value["tabs"] = super::tabs::project(line, None, 1.);
     }

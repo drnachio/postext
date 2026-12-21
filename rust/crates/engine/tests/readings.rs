@@ -256,3 +256,18 @@ fn separate_links_keep_their_readings_across_unannotated_lines() {
         }
     }
 }
+
+#[test]
+fn the_line_edge_has_one_zero_across_transports() {
+    for mode in MODES {
+        let (e, b, _) = setup(mode, Some("{本|ほんとう}を見た。"));
+        let doc = e.compose(&b).unwrap();
+        let (_, row) = doc.page(0).unwrap().lines().next().unwrap();
+        let mark = &row.line.readings()[0].runs[0];
+        assert_eq!(mark.dx.to_bits(), 0_f64.to_bits(), "{mode}");
+        let (e, b, _) = setup(mode, Some("「{本|ほんとう}」と書いた。"));
+        let doc = e.compose(&b).unwrap();
+        let (_, row) = doc.page(0).unwrap().lines().next().unwrap();
+        assert_eq!(row.line.readings()[0].runs[0].dx, -9., "{mode}");
+    }
+}

@@ -59,6 +59,16 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('tabs', { page: 0, fragment: 7, line: 2, revision: 9 });
     } finally { session.close(); }
   });
+  it('checks the revision of an individual ruby request', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      const send = vi.spyOn(session, 'request').mockReturnValue([]);
+      expect(session.readings(2, 1, 0)).toEqual([]);
+      expect(send).toHaveBeenLastCalledWith('readings', { page: 2, fragment: 1, line: 0, revision: 0 });
+      session.readings(1, 0, 3, 5);
+      expect(send).toHaveBeenLastCalledWith('readings', { page: 1, fragment: 0, line: 3, revision: 5 });
+    } finally { session.close(); }
+  });
   it('rejects surrogate truncation and reentrant calls before they touch native memory', () => {
     const session = new SessionLibrary(echo()).session();
     try {
