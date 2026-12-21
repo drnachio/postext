@@ -268,6 +268,10 @@ export function createPassFinish(deps: PassFinishDeps) {
     finalized = true;
     const t0 = timed ? perfNow() : 0;
     const d = targetDoc;
+    // Keep this out of resolved settings. Shaping and hyphenation already
+    // have their own language and a cache can retain this document.
+    const edition = presentTag(deps.editionLocale);
+    if (edition) d.editionLocale = edition;
     if (defer) clearPreHiddenOpeners(d);
 
   // A styled section's pages draw the column rule of its own layout where

@@ -16,21 +16,37 @@ pub(super) fn stamp(utc: &str) -> String {
     format!("D:{}Z", utc.chars().filter(char::is_ascii_digit).collect::<String>())
 }
 pub(super) fn language(tag: &str) -> String {
-    tag.split('-')
-        .enumerate()
-        .map(|(i, part)| {
-            if i == 0 {
-                part.to_ascii_lowercase()
-            } else if part.len() == 2 {
-                part.to_ascii_uppercase()
-            } else if part.len() == 4 && part.is_ascii() {
-                format!("{}{}", part[..1].to_ascii_uppercase(), part[1..].to_ascii_lowercase())
-            } else {
-                part.to_owned()
+    // All PDF /Lang entries and dc:language share this boundary. In
+    // particular, a local tag may come straight from a source attribute.
+    let mut result = String::with_capacity(tag.len());
+    let mut suffix = false;
+    for (i, part) in tag.trim().split(['-', '_']).enumerate() {
+        if i > 0 {
+            result.push('-');
+        }
+        let start = result.len();
+        result.push_str(part);
+        let token = &mut result[start..];
+        token.make_ascii_lowercase();
+        if part.len() == 1 {
+            suffix = true;
+        } else if i > 0 && !suffix && token.bytes().all(|c| c.is_ascii_alphabetic()) {
+            match token.len() {
+                2 => token.make_ascii_uppercase(),
+                4 => token[..1].make_ascii_uppercase(),
+                _ => {}
             }
-        })
-        .collect::<Vec<_>>()
-        .join("-")
+        }
+    }
+    result
+}
+
+/// Compare source and publication spellings without allocating per block.
+pub(super) fn same_language(a: &str, b: &str) -> bool {
+    fn bytes(s: &str) -> impl Iterator<Item = u8> + '_ {
+        s.trim().bytes().map(|b| if b == b'_' { b'-' } else { b.to_ascii_lowercase() })
+    }
+    a == b || bytes(a).eq(bytes(b))
 }
 fn text(v: &Value) -> &str {
     v.as_str().unwrap_or("").trim()

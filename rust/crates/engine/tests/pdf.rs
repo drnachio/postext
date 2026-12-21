@@ -558,3 +558,38 @@ fn the_field_border_and_its_annotation_share_a_physical_origin() {
         assert_eq!(anchored, 1, "{dpi} {placement}");
     }
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn inherited_and_explicit_pdf_languages_are_separate_from_the_dictionary() {
+    // All ordinary paragraphs inherit pt-BR. The first marked passage
+    // deliberately declares the same language as the dictionary.
+    let v = view(
+        "---\nlang: pt_br\n---\n\nText.\n\n:::paragraphs{lang=de}\nDeutsch.\n:::\n\n:::paragraphs{lang=es_mx}\nHola.\n:::",
+        json!({"bodyText":{"hyphenation":{"locale":"de"}}}),
+    );
+    let pdf = inspect(&v.export(Format::Pdf).unwrap().bytes);
+    assert_eq!(pdf.matches("/Lang (pt-BR)").count(), 1);
+    assert_eq!(pdf.matches("/Lang (de)").count(), 1);
+    assert_eq!(pdf.matches("/Lang (es-MX)").count(), 1);
+    assert_eq!(pdf.matches("/Lang (").count(), 3);
+    assert!(pdf.contains("<rdf:li>pt-BR</rdf:li>"));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn pdf_language_uses_hyphens_and_keeps_private_use_and_extensions() {
+    for (given, expected) in [
+        ("es_mx", "es-MX"),
+        ("zh_hant_tw", "zh-Hant-TW"),
+        ("es_419", "es-419"),
+        ("en_us_u_nu_arab", "en-US-u-nu-arab"),
+        ("en_CA_x_ca", "en-CA-x-ca"),
+    ] {
+        let v = view("One.", json!({"locale":given}));
+        let pdf = inspect(&v.export(Format::Pdf).unwrap().bytes);
+        assert!(pdf.contains(&format!("/Lang ({expected})")), "{given}");
+        assert_eq!(pdf.matches("/Lang (").count(), 1, "{given}");
+        assert!(pdf.contains(&format!("<rdf:li>{expected}</rdf:li>")), "{given}");
+    }
+}

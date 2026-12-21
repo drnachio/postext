@@ -4927,3 +4927,27 @@ Keep the original paint language until the physical effect has been
 verified independently. The final period in the Korean paragraph
 (#2570) illustrates why. Altering the locale used for glyph selection
 can change outlines even if every origin stays the same.
+
+## 198 — Let PDF paragraphs inherit the publication language
+
+**Decision for #2569.** The [catalogue](https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF16)
+sets the default and a [structure element](https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF19)
+can override it for a passage. Preserve an explicit block language
+and genuine style changes. A body shaping or hyphenation default is
+insufficient evidence for a different spoken language. Compare a
+local value to both the published language and the inherited layout
+locale. Normalize separators and case at every PDF language boundary,
+including readings. Preserve extension and private-use subtags using
+the [BCP 47 conventions](https://www.rfc-editor.org/rfc/rfc5646.txt).
+This is formatting and comparison. Registry alias resolution remains
+a distinct operation.
+
+The initial edition probe measured the catalogue, XMP, glyph origins
+and page pixels. Inspecting all language entries revealed four extra
+paragraph overrides in Rust. Two repeat the document locale with an
+underscore. veraPDF 1.28.0 reports ISO 14289-1 clause 7.2 test 29
+for `es_mx` and `zh_hant_tw` at the first paragraph. Two others
+override `lang: pt-BR` with the edition's `ko` or the declared `ko`
+edition with the `de` dictionary. The latter are syntactically valid
+and must be tested separately. The same record can prevent both
+problems while still allowing an explicitly marked passage.

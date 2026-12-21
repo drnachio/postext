@@ -3,7 +3,7 @@
 //! index point to their direct owner, including annotation objects.
 use super::{
     file::{File, Ref, refs, string, utf16},
-    metadata::language,
+    metadata::{language, same_language},
     settings::Target,
 };
 use crate::{
@@ -186,7 +186,13 @@ impl Tags {
             if f.callout.is_some() {
                 frames.insert(read.id, node);
             }
-            if !f.language.is_empty() && !f.language.eq_ignore_ascii_case(&book.meta.language) {
+            // An implicit body language can come from the line breaker's
+            // dictionary. Only an authored passage or a change of style
+            // should override what the publication says to a reader.
+            if !f.language.is_empty()
+                && !same_language(&f.language, &book.meta.language)
+                && (read.block.language.is_some() || !same_language(&f.language, &book.view.styles().locale))
+            {
                 write!(t.nodes[node].attrs, " /Lang {}", string(&language(&f.language)))?;
             }
             if matches!(kind, "Note" | "FENote") {

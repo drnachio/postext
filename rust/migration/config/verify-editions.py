@@ -36,6 +36,8 @@ def inspect(path, row):
             langs = [n.text for n in xml.findall(".//{http://purl.org/dc/elements/1.1/}language//"
                                                  "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}li")]
         assert langs == ([tag] if tagged else []), (path, langs)
+        overrides = [doc.xref_get_key(k, "Lang")[1] for k in range(1, doc.xref_length())
+                     if k != catalog and doc.xref_get_key(k, "Lang")[0] == "string"]
         page = doc[0]
         text = page.get_text()
         assert text == "한지.\n첫 번째 장\n"
@@ -50,7 +52,7 @@ def inspect(path, row):
         assert "".join(chr(g[0]) for g in glyphs) == "첫 번째 장한지."
         period = font["hmtx"][font.getGlyphName(glyphs[-1][2])][0]
         raster = page.get_pixmap()
-        return dict(tag=tag, xmp=langs, tagged=tagged, period=period, origins=[g[1] for g in glyphs],
+        return dict(tag=tag, xmp=langs, tagged=tagged, overrides=overrides, period=period, origins=[g[1] for g in glyphs],
                     text=text, paint=sha256(raster.samples).hexdigest(),
                     operators=sha256(page.read_contents()).hexdigest()), np.frombuffer(raster.samples, np.uint8)
 
@@ -73,6 +75,12 @@ def compare(args):
         for host, root in dirs.items():
             row = inputs[host][name]
             data[host], images[host] = inspect(root / (name + ".pdf"), ref | {"bytes": row["bytes"]})
+            local = []
+            if args.capture_before and host == "rust" and ref["accessible"]:
+                original = {"explicit": "es_mx", "traditional": "zh_hant_tw", "front": "ko", "hyphenation": "de"}
+                if key in original:
+                    local = [original[key]]
+            assert data[host]["overrides"] == local, (name, host, data[host]["overrides"])
             expected = ref["expected"]
             if args.capture_before and host != "rust":
                 expected = OLD.get(key, "en-US")

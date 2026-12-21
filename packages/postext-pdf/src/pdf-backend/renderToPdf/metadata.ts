@@ -23,6 +23,15 @@ export function languageTag(config: { locale?: string; bodyText?: { hyphenation?
     .join('-');
 }
 
+/** Language of the publication, independently of the language the
+ *  layout used for shaping. Project inputs follow the native metadata
+ *  order. A VDT without an edition retains its previous fallback. */
+export function publicationLanguage(doc: VDTDocument | undefined): string | undefined {
+  const edition = canonicalLocaleTag(doc?.editionLocale);
+  if (!edition) return languageTag(doc?.config);
+  return canonicalLocaleTag(doc?.config?.locale) ?? canonicalLocaleTag(doc?.metadata?.lang) ?? edition;
+}
+
 /** A metadata value as PDF text. The engine hands the printed fields over
  *  as strings; a VDT from elsewhere may still carry typed YAML values
  *  (`title: 1984` is a number, a date a `Date`, `author: [A, B]` a list),

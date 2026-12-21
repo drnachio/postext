@@ -2157,6 +2157,12 @@ appearance. The session page projection exposes `trim`, `bleed` and
 
 ### Exporting PDF from a retained revision
 
+Set the publication language in the editorial configuration, a chapter's
+`lang` front matter or the served edition, in descending priority.
+The catalogue and tagged XMP share the same language. A paragraph
+inherits that language unless it declares a local change. Dictionary
+selection alone does not change the spoken language in the structure tree.
+
 Enable `pdf` for in-memory PDF. Add `pdf-variations` when instantiating
 variable faces, `raster` for decoded media and `press-profiles` to use
 the built-in ICC catalog. Text-only PDF builds use neither the image

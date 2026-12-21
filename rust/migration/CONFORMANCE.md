@@ -8223,3 +8223,30 @@ python3 -B rust/migration/config/editions-cli.py "$native" "$fonts" "$out/test-w
   channels, maximum 20, at 72 dpi. A period after `한지` uses
   278 or 279 font units (#2570). Changing language metadata must
   preserve each host's recorded paint, content stream and text.
+
+### Edition and passage languages after #2569
+
+Repeat the [before procedure](#edition-metadata-before-2569) with
+`--capture-before` removed from both commands. Keep `--period-control`
+to reproduce this revision. Check the 36 tagged PDFs independently.
+
+```sh
+verapdf --format text --flavour ua1 "$out"/test-*/*-tagged.pdf
+```
+
+- [24 in-memory cases](results/config/editions-accessible.json)
+  agree on publication language across all three hosts. XMP agrees in
+  every tagged file. Workers reproduce the direct 1.x output byte for
+  byte. All text, origins, content stream hashes and rasters match the
+  respective before records. Eight cross-host rasters still differ
+  at the final full stop (#2570).
+- [12 projects](results/config/editions-cli-metadata.json) now agree
+  in both 1.x CLI modes and the native executable. Four threaded
+  exports reproduce their serial controls. The loose-file controls
+  continue to enforce each CLI's previous default.
+- All 36 tagged files pass veraPDF 1.28.0 PDF/UA-1 (34 before
+  correcting paragraph tags). There are no paragraph language
+  overrides in this corpus. The Rust PDF integration tests separately
+  require a genuine passage override, script and region casing and
+  preservation of extension and private-use subtags. The earlier
+  27 spacing controls also pass PDF/UA-1 in all three hosts (81 PDFs).

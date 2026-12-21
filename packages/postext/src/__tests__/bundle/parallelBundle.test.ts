@@ -53,6 +53,22 @@ function executor(cfg: PostextConfig = config) {
 const same = (a: VDTDocument[], b: VDTDocument[]) => expect(JSON.stringify(a)).toBe(JSON.stringify(b));
 
 describe('buildBundleParallel (#1611)', () => {
+  it('carries the served edition across workers and invalidates a reused edition without rewriting settings', async () => {
+    const input = book(['One.', 'Two.']);
+    const layoutCache = createBundleLayoutCache();
+    const { layOutChapters } = executor();
+    const korean = await buildBundleParallel({ ...input, locale: 'ko' }, { layOutChapters, layoutCache });
+    same(korean, buildBundle({ ...input, locale: 'ko' }));
+    expect(korean.map(d => d.editionLocale)).toEqual(['ko', 'ko']);
+    const english = await buildBundleParallel({ ...input, locale: 'en' }, { layOutChapters, layoutCache });
+    expect(english.map(d => d.editionLocale)).toEqual(['en', 'en']);
+    expect(english[0]!.config).toEqual(korean[0]!.config);
+    expect(korean[0]!.editionLocale).toBe('ko');
+    const loose = buildBundle(input, { layoutCache });
+    expect(loose[0]).not.toHaveProperty('editionLocale');
+    expect(loose[0]!.config).toEqual(korean[0]!.config);
+  });
+
   it('gives the documents of buildBundle, the chapters asked for together', async () => {
     const serial = buildBundle(book(plain));
     const { layOutChapters, calls } = executor();

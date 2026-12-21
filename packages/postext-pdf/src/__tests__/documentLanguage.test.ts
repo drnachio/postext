@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
-import { PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
+import { PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from 'pdf-lib';
 import { buildDocument } from 'postext';
 import type { PostextConfig } from 'postext';
 import { renderToPdf } from '../pdf-backend/index.js';
+import { archiveMeta } from '../pdf-backend/renderToPdf/conformance.js';
 
 const fontBytes = fs.readFileSync(new URL('../../../../apps/web/public/fonts/Lora-Regular.ttf', import.meta.url));
 const fontProvider = async () => new Uint8Array(fontBytes);
@@ -35,6 +36,40 @@ async function lang(config: PostextConfig, accessible = true): Promise<string | 
 afterEach(() => vi.restoreAllMocks());
 
 describe('document language (/Lang)', () => {
+  it('uses the edition for publication metadata with independent hyphenation and shaping', async () => {
+    const doc = buildDocument({ markdown: 'A line.' }, {
+      bodyText: { fontFamily: 'Lora', hyphenation: { locale: 'fr' }, shapingLanguage: 'host' },
+    }, undefined, { editionLocale: 'zh_hant_tw' });
+    const settings = structuredClone(doc.config);
+    const copy = structuredClone(doc);
+    expect(archiveMeta([copy]).lang).toBe('zh-Hant-TW');
+    for (const accessible of [true, false]) {
+      const pdf = await PDFDocument.load(await renderToPdf(copy, { fontProvider, accessible }));
+      expect(textOf(pdf.catalog.get(PDFName.of('Lang')))).toBe('zh-Hant-TW');
+      if (accessible) {
+        const stream = pdf.catalog.lookup(PDFName.of('Metadata')) as PDFRawStream;
+        const xmp = new TextDecoder().decode(decodePDFRawStream(stream).decode());
+        expect(xmp).toContain('<dc:language><rdf:Bag><rdf:li>zh-Hant-TW</rdf:li></rdf:Bag></dc:language>');
+      }
+    }
+    expect(copy.config).toEqual(settings);
+    delete copy.editionLocale;
+    expect(archiveMeta([copy]).lang).toBe('fr');
+    copy.editionLocale = 'not a tag';
+    expect(archiveMeta([copy]).lang).toBe('fr');
+  });
+
+  it('prefers an explicit locale and the book language before the selected edition', () => {
+    const content = { markdown: '---\nlang: pt_br\n---\n\nText.' };
+    const options = { editionLocale: 'ko' };
+    const chapter = buildDocument(content, {}, undefined, options);
+    expect(archiveMeta([chapter]).lang).toBe('pt-BR');
+    const override = buildDocument(content, { locale: 'es-mx' }, undefined, options);
+    expect(archiveMeta([override]).lang).toBe('es-MX');
+    const old = buildDocument(content, {});
+    expect(archiveMeta([old]).lang).toBe('en-US');
+  });
+
   it('declares a bundled locale in canonical case', async () => {
     expect(await lang({})).toBe('en-US');
     expect(await lang({ locale: 'es' })).toBe('es');

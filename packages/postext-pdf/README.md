@@ -54,6 +54,15 @@ In the browser, load the web fonts (`document.fonts.load(...)`) before calling `
 - `inspectPrintPdf(bytes)` — reads a finished PDF back as a printer's preflight would: PDF/X and output intent, page boxes and bleed, fonts and whether each is embedded, the inks and RGB (with or without a profile, in vector paint or pictures), transparency and overprint. The Sandbox's Check for print reads it. `createPdfWorker().inspect(bytes)` runs it on the worker.
 - Helpers: `svgToVectorDrawing`, `sniffBytes`, `rasterizeSvgWithDom`.
 
+## Publication language
+
+For a project, the PDF language comes from the explicit editorial
+locale, the first document's `lang` front matter or the served edition,
+in that order. Pass the selected locale to `buildBundle` to retain
+the edition on each VDT as `editionLocale`, including worker results.
+A standalone VDT without an edition keeps its existing language fallback.
+Language metadata has no effect on glyph positions or font selection.
+
 ## WOFF2 decoding and bundlers
 
 `decompressWoff2` runs Postext's pure-Rust WOFF2 (RFC 8844) decoder (`wuff` + `brotli-decompressor`), embedded directly inside the engine's unified `postext-wasm` module (`packages/postext/src/shaping/woff2.ts`) and re-exported here. There is no external `wawoff2` dependency or separate Emscripten glue — it works identically in Node, browsers, Web Workers, bundlers (Vite, webpack, Turbopack), and CDNs such as esm.sh.

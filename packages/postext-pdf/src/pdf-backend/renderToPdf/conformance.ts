@@ -10,7 +10,7 @@ import { settlePdfA1 } from '../../archive/pdfa1.js';
 import type { FlatScope } from '../../archive/flatten.js';
 import type { PrintColorMode } from '../../print/colorMode.js';
 import { pdfxVersionString } from '../../print/pdfx.js';
-import { documentTitle, languageTag, metadataString } from './metadata.js';
+import { documentTitle, publicationLanguage, metadataString } from './metadata.js';
 import type { PdfWarning } from './warnings.js';
 
 /** What the render declares, once the combinations are settled. */
@@ -75,7 +75,7 @@ export function archiveMeta(docs: readonly VDTDocument[]): ArchiveMeta {
   const m = docs[0]?.metadata ?? {};
   const authors = Array.isArray(m.author) ? list(m.author) : metadataString(m.author) ? [metadataString(m.author)!] : [];
   const one = (v: unknown) => metadataString(v)?.trim() || undefined;
-  const lang = languageTag(docs[0]?.config);
+  const lang = publicationLanguage(docs[0]);
   const meta: ArchiveMeta = { title: documentTitle(docs) };
   if (authors.length) meta.authors = authors;
   if (lang) meta.lang = lang;

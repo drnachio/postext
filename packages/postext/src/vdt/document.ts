@@ -174,6 +174,10 @@ export interface ResolvedConfig {
 }
 
 export interface VDTDocument {
+  /** Locale of the served edition, which may differ from the request.
+   *  Optional for standalone content and older interchange documents.
+   *  Publication metadata can use it without changing text measurement. */
+  editionLocale?: string;
   /** The exercises laid out (#1230): what each asks and answers, for the
    *  digital outputs. Absent when the document has none. */
   exercises?: import('../exercises/record.js').ExerciseRecord[];

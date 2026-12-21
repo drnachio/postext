@@ -11600,3 +11600,20 @@ native allocator requests, page content hashes and metadata.
 | WASM | 25.485166 | 28.805542 | 32.821250 | 4,732 |
 | Addon | 24.873917 | 28.613167 | 31.469250 | 4,732 |
 | Native Rust | .088625 | .092459 | .094500 | 7,349 |
+
+### Edition metadata after #2569
+
+Same M4, five warmups, 101 samples and one in-memory Korean PDF per
+sample as [before](#edition-metadata-before-2569).
+[Recorded exports](results/config/editions-accessible.json) use the
+served edition for the publication language.
+
+| Host | p50 ms | p95 ms | p99 ms | PDF bytes |
+|---|---:|---:|---:|---:|
+| WASM | 25.411833 | 28.924375 | 29.943916 | 4,729 |
+| Addon | 25.457416 | 28.969917 | 35.889208 | 4,729 |
+| Native Rust | .087667 | .146125 | .263709 | 7,349 |
+
+Median native allocator requests fell from 474 to 470 and requested
+bytes from 571,648 to 571,452. The addon and Rust p99 increased in
+this run. The measurement supports the correctness comparison only.

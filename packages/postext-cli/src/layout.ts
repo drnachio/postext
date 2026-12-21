@@ -140,7 +140,10 @@ export async function layOut(
     // chapter does: a selection that leaves that chapter out (--chapters) is
     // laid out from page 1, as it always was.
     const start = chapters[0] === book.chapters[0] ? book.start : undefined;
-    const bundle = { chapters, config, locale: book.locale, resources: book.resources, ...(start ? { start } : {}) };
+    // A loose file has no edition unless its caller selects one. The
+    // synthetic book's default 'en' must not override its own settings.
+    const locale = book.kind === 'markdown' ? opts.string('locale') : book.locale;
+    const bundle = { chapters, config, ...(locale ? { locale } : {}), resources: book.resources, ...(start ? { start } : {}) };
     const onThisThread = (): VDTDocument[] => buildBundle(bundle, {
       cache: cache ?? createMeasurementCache(),
       ...(layoutCache ? { layoutCache } : {}),

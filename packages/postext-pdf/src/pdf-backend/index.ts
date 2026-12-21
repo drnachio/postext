@@ -26,7 +26,7 @@ import { preloadScoreDrawings } from './blocks/scoreRender.js';
 import { LinkRegistry } from './structure/links.js';
 import { StructTree } from './structure/tagging.js';
 import { StructureFlow } from './structure/structureFlow.js';
-import { metadataString, documentTitle, languageTag } from './renderToPdf/metadata.js';
+import { metadataString, documentTitle, publicationLanguage } from './renderToPdf/metadata.js';
 import { renderConformance, finishConformance } from './renderToPdf/conformance.js';
 import { withFlatTransparency, flatScopeOf, paperOf } from '../archive/flatten.js';
 import type { ArchiveSources } from '../archive/attachments.js';
@@ -319,11 +319,12 @@ export async function renderToPdf(
   const varnish = printMode ? undefined : screenVarnishHexes(docs.flatMap((d) => [d.config, d.printColors]), printConfig.inks);
 
   // Accessible output: the structure tree the pages tag their content into.
+  const lang = publicationLanguage(first);
   const tree = settings.accessible || conformance.tagged
     ? new StructTree(pdfDoc, {
         title: documentTitle(docs),
         author: metaAuthor,
-        lang: languageTag(first.config),
+        lang,
         producer: 'postext-pdf',
         creatorTool: 'postext',
         // PDF/UA-2 (#1995): PDF 2.0 tagging; the formulas' MathML as
@@ -433,10 +434,7 @@ export async function renderToPdf(
   // Chrome's viewer does not).
   if (first.binding === 'right') setRightToLeft(pdfDoc);
   // Untagged output declares its language too (the tagged one did above).
-  if (!tree) {
-    const lang = languageTag(first.config);
-    if (lang) pdfDoc.setLanguage(lang);
-  }
+  if (!tree && lang) pdfDoc.setLanguage(lang);
 
   // Characters drawn with no glyph, once per face.
   for (const m of fontCache.missingGlyphs()) warn(missingGlyphWarning(m));
@@ -473,7 +471,7 @@ export async function renderToPdf(
     writePdfX(pdfDoc, printMode, {
       title: documentTitle(docs),
       ...(metaAuthor ? { author: metaAuthor } : {}),
-      ...(languageTag(first.config) ? { lang: languageTag(first.config)! } : {}),
+      ...(lang ? { lang } : {}),
       producer: 'postext-pdf',
       creatorTool: 'postext',
       pdfua: !!tree,
@@ -486,7 +484,7 @@ export async function renderToPdf(
   const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, flattened: flattened.size, paper: paperOf(first.config.page.backgroundColor.hex), ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
   // W3C TDMRep (#2413): a PDF/A packet carries it already.
   const tdm = conformance.targets.pdfa ? undefined : readTdm(first.metadata);
-  if (tdm) writeTdmXmp(pdfDoc, { tdm, title: documentTitle(docs), ...(languageTag(first.config) ? { lang: languageTag(first.config)! } : {}), ...(date ? { date } : {}) });
+  if (tdm) writeTdmXmp(pdfDoc, { tdm, title: documentTitle(docs), ...(lang ? { lang } : {}), ...(date ? { date } : {}) });
 
   options.onProgress?.({ phase: 'save', pages: rendered, totalPages });
   // PDF/X-1a and PDF/A-1 are PDF 1.4: no object or cross-reference

@@ -28,8 +28,8 @@ export interface HeadingClaim {
 /** Options of a build: how to cancel it, how to follow it and which faces it
  *  uses. */
 export interface BuildDocumentOptions {
-  /** The edition language used to choose the built-in running text face
-   *  when the document has no explicit text language. */
+  /** The served edition language, retained for publication metadata and
+   *  default running faces when the document has no explicit language. */
   editionLocale?: string;
   /**
    * Cooperative cancellation hook. Called once per top-level content block
