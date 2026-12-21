@@ -1,4 +1,5 @@
 // Capture the original public checker before any archive default removal.
+import {styleCases} from './style-cases.mjs';
 import {strict as assert} from 'node:assert';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -37,6 +38,10 @@ add('nearby-keys',{bodyText:{textAlign:'left',fontFamily:'EB Garamond',hyphenati
 add('resource-names',{variables:{fontSzie:12},conditions:{variables:{fontSzie:12}},
   diagrams:{types:{notAType:{types:{notAType:{}}}}}});
 add('unusual-case',{bodyText:{zoe:'Zoë',foñtSize:0,'fo🦉tSize':0,constructor:0,null:null}});
+if(process.argv.includes('--styles')){
+  cases.length=0;
+  styleCases(add);
+}
 const warnings=c=>p.collectConfigWarnings(c).filter(w=>w.kind==='unknownConfigKey');
 for(const row of cases){
   const found=warnings(row.config);

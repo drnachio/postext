@@ -11423,3 +11423,23 @@ session median was .004083 ms. The raw session module with the
 query and IDML support occupied 12,891,325 bytes and the arm64
 addon 12,407,088. These are local release artifacts. This sample
 measures small text replacements without pagination changes.
+
+### Style key controls before extending review (#2566)
+
+Add `--styles` to the two `keys.mjs` invocations and the
+`verify-keys.py` comparison. Keep the same Rust probe, host and
+sample protocol. The [eleven controls](baseline/config/styles.ndjson)
+cover the two additional omissions, the order across sections, styles
+in HTML overrides, tab stops, initial letters, code listings, comics,
+the canvas viewer and editorial checks. The [starting measurements](results/config/styles-before.ndjson)
+match two of eleven configurations and omit part or all of the other
+nine. The original hosts agree on 167 spelling warnings. The cost
+of the incomplete review is recorded to measure additional work.
+
+| Input | Host checks p50 WASM / addon | Review p50/p95/p99 | Fresh session p50 | Median requests and bytes | Edit p50/p95/p99 |
+|---|---|---|---|---|---|
+| Style names | .189083 / .196334 | .000250/.000334/.000667 | .157250 | 7,838 and 738,216 | .011666/.015875/.055125 |
+| Warning order | .484166 / .546833 | .003459/.011792/.012875 | .195167 | 8,024 and 752,500 | .013125/.053708/.088875 |
+| Code | .057959 / .058625 | .000125/.000208/.000291 | .166333 | 7,532 and 700,652 | .012125/.014041/.017417 |
+| Mixed | .420917 / .422000 | .004333/.005542/.007166 | .170167 | 8,043 and 755,537 | .012333/.016042/.017625 |
+| Correct spelling | .016416 / .015917 | .000375/.001292/.002209 | .151667 | 7,563 and 705,989 | .011833/.034584/.043708 |

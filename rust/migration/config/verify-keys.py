@@ -30,12 +30,14 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--styles", action="store_true", help="compare additional style controls")
     args = parser.parse_args()
-    expected = rows(BASE)
+    expected = rows(BASE.with_name("styles.ndjson") if args.styles else BASE)
     wasm, addon = (capture(p, expected) for p in (args.wasm, args.native))
     rust = rows(args.rust)
     if args.require:
-        for old, new in zip(rows(PREVIOUS), rust, strict=True):
+        previous = PREVIOUS.with_name("styles-before.ndjson") if args.styles else PREVIOUS
+        for old, new in zip(rows(previous), rust, strict=True):
             for phase in ("initial", "edited"):
                 assert old[phase]["pages"] == new[phase]["pages"], (new["name"], phase)
             assert old["local"] == new["local"] or not new.get("cost"), new["name"]
