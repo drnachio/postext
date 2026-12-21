@@ -8602,3 +8602,23 @@ entries separately. It also requires the complete set of previous
 reader observations, including the nine unresolved differences.
 The additional timings are under concurrent CPU load on the M4.
 Use a fresh adjacent run before drawing any speed conclusion.
+
+### Resolved note ownership (#2527)
+
+[Adjacent release samples](results/note-reading) on the M4 after
+video encoding ended. Five warmups and 101 writes for each edition.
+The before runs use the same binary as the failing sample. The after
+runs agree byte for byte with their debug counterparts. Each pair
+was collected sequentially. A Rust build was running separately.
+
+| Control and edition | Before p50/p95/p99 ms | After p50/p95/p99 ms |
+|---|---|---|
+| Read & learn, HTML flow | .00804/.00996/.01008 | .00792/.00808/.00817 |
+| Read & learn, EPUB flow | .08396/.08754/.09246 | .08263/.08496/.08621 |
+| The Lantern, HTML flow | .04400/.04500/.04946 | .04346/.04442/.04604 |
+| The Lantern, EPUB flow | 2.31992/2.44275/2.49600 | 2.36346/2.47179/2.52371 |
+
+The effect is on reading. The variation in throughput is small.
+Read & learn loses the duplicate number in the HTML (15 bytes)
+and in one chapter of the compressed EPUB (two bytes in the file).
+The two fixed artifacts and all four Lantern files are unchanged.

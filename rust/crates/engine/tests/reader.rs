@@ -371,3 +371,6 @@ fn an_unavailable_initial_never_changes_the_reader_stylesheet() {
 
 #[path = "reader/fields.rs"]
 mod fields;
+
+#[path = "reader/notes.rs"]
+mod notes;

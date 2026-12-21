@@ -139,7 +139,39 @@ fn generated_note_calls_are_renumbered_with_their_areas() {
     assert_eq!(v.page_count(), 2);
     for p in v.pages() {
         assert_eq!(p.notes().count(), 1);
-        assert!(p.notes().next().unwrap().lines[0].text().starts_with('1'));
+        let note = p.notes().next().unwrap();
+        let reading = &note.generated.as_ref().unwrap().text.value;
+        assert!(reading.starts_with("1\u{2002}"), "{reading}");
+        assert_eq!(reading.matches("1\u{2002}").count(), 1);
+        assert!(reading.starts_with(note.lines[0].text()));
         assert!(p.fragments[0].lines[0].text().ends_with("1."));
+    }
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn generated_and_authored_note_readings_use_their_own_resolved_prefix() {
+    let source = format!("Observe [^n] and [@a].\n\n[^n]: Read [@b].{BIB}");
+    let d = document(&source, json!({"style":"chicago-notes-bibliography"}));
+    let mut cfg = d.config().clone();
+    cfg["footnotes"] = json!({"noteNumberPosition":"inline","numberGap":"em","markerTemplate":"({n})"});
+    let v = engine().compose(&d.with_config(cfg).unwrap()).unwrap();
+    let mut readings = v
+        .reading_order()
+        .filter(|r| matches!(r.first.role, Role::Note(_)))
+        .map(|r| r.text.unwrap().value.as_ref())
+        .collect::<Vec<_>>();
+    readings.sort();
+    assert_eq!(readings.len(), 2);
+    assert!(readings[0].starts_with("(1)\u{2003}Read Ana García"), "{readings:?}");
+    assert!(readings[1].starts_with("(2)\u{2003}Les Cole"), "{readings:?}");
+    let html = String::from_utf8(v.export(postext_engine::Format::HtmlReflowable).unwrap().bytes).unwrap();
+    let asides =
+        html.split("role=\"doc-footnote\"").skip(1).map(|s| s.split_once("</aside>").unwrap().0).collect::<Vec<_>>();
+    assert_eq!(asides.len(), 2);
+    for aside in asides {
+        assert!(!aside.contains("<sup>"), "{aside}");
+        assert_eq!(aside.matches('\u{2003}').count(), 1);
+        assert_eq!(aside.matches("role=\"doc-backlink\"").count(), 1);
     }
 }

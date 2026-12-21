@@ -162,10 +162,19 @@ fn note(
     }
     // Generated notes can share the citing paragraph's BlockId. Only
     // authored definitions own an independent measurement cache slot.
+    let mut generated = generated;
     let p = if generated.is_none() && b.footnote.is_some() {
         work.paragraph(target, Input { text, length: b.length.utf16, style: style.clone(), width }, worker, stats)?
     } else {
-        worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?
+        let p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
+        // Keep the text addressed by the placed runs. A generated note
+        // shares its source address with the citing paragraph, so it
+        // cannot use that paragraph's cached reading. Leave the outline
+        // unnumbered for the next pagination pass.
+        if let Some(record) = generated.as_mut() {
+            Arc::make_mut(record).text = text;
+        }
+        p
     };
     if p.lines.is_empty() {
         return Ok(None);

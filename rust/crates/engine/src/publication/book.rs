@@ -10,12 +10,11 @@ pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,
     pub key: String,
     pub breaks: Vec<(usize, usize)>,
-    pub backlinks: Vec<Back<'a>>,
+    pub backlinks: Vec<Back>,
 }
-pub(super) struct Back<'a> {
+pub(super) struct Back {
     pub item: usize,
     pub span: usize,
-    pub label: &'a str,
 }
 pub(super) struct Book<'a> {
     pub view: &'a Snapshot,
@@ -148,11 +147,11 @@ impl<'a> Book<'a> {
         for i in 0..items.len() {
             let read = items[i].read;
             if let Some(t) = read.text {
-                for (span, (s, label)) in t.runs().enumerate() {
+                for (span, s) in t.spans.iter().enumerate() {
                     if let Inline::Footnote(key) = &s.role
                         && let Some(&target) = notes.get(&(read.id.chapter, key.as_ref()))
                     {
-                        items[target].backlinks.push(Back { item: i, span, label })
+                        items[target].backlinks.push(Back { item: i, span })
                     }
                 }
             }

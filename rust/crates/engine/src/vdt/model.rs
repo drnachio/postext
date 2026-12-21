@@ -449,7 +449,8 @@ pub struct Generated {
     pub ordinal: usize,
     /// Semantic role and work or note identity.
     pub kind: GeneratedKind,
-    /// Resolved text without a generated note number.
+    /// Text addressed by the placed runs. A placed citation note includes
+    /// its number and gap. The citation edition retains its unnumbered body.
     pub text: crate::markup::Text,
     /// This paragraph logically precedes the source block.
     pub before: bool,

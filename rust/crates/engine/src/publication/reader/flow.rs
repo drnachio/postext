@@ -363,9 +363,8 @@ impl Reader<'_> {
                 Role::Note(_) => {
                     write!(out, "<aside role=\"doc-footnote\"{} class=\"footnote\"", self.kind("footnote"))?;
                     write!(out, " id=\"{}\"><p>", item.key)?;
-                    if let Some(back) = item.backlinks.first() {
-                        write!(out, "<sup>{}</sup> ", Xml(back.label))?
-                    }
+                    // Both authored and generated notes already own their
+                    // resolved number and gap. Backlinks only locate calls.
                     self.inline(out, i, t, &item.breaks, true)?;
                     self.backlinks(out, i)?;
                     out.push_str("</p></aside>\n");

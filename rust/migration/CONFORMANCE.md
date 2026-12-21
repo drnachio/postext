@@ -5662,3 +5662,24 @@ The evidence covers the fixture, independent XML and navigation
 checks and a Chromium reading environment. Fixed copying on arbitrary
 rotated frames and testing with actual assistive technology remain
 separate. No released host default changes.
+
+### Reading a note exactly once (#2527)
+
+Use the [paired reader commands](BENCHMARKS.md#reading-a-resolved-footnote-before-2527)
+with [note-reading.py](note-reading.py). Both recreated differential
+reports match the [original reader results](#reading-formats) byte
+for byte. The nine known differences stay visible. The duplicate
+label added two observations in the [failing replay](baseline/note-reading/read.diff.txt).
+All four EPUBs from the [corrected run](results/note-reading)
+pass EPUBCheck 5.4.0 with no warnings.
+
+[The note tests](../crates/engine/tests/reader/notes.rs) cover
+superscripts, inline numbers, Roman and templated labels, em and en
+spaces, multiple calls, a link, emphasis and a real digit immediately
+following the number. [Citation checks](../crates/engine/tests/citation_pages.rs)
+include numbering restarted on each page and two kinds of note in a
+single paragraph. A placed generated note has the same reading and
+span indices as the composed lines. Its unnumbered source stays in
+the citation edition. The return link has no authority over the text.
+The Word manuscript, fixed-page, review, import and note suites
+still pass, as do the IDML writing checks.

@@ -1,0 +1,7 @@
+flow links[0] host=(None, 'this.', 'https://example.org/a?q=1&x=2') rust=(None, 'this', 'https://example.org/a?q=1&x=2')
+flow: 45 identical, 1 differences
+fixed backlinks[0] host=0 rust=1
+fixed nav.landmarks[0] host='Cover' rust='Start of content'
+fixed nav.landmarks[1] host='Start of content' rust=None
+fixed pageText[0] host='FirstchapterAwordandamark.Café&tea.Readthis.Aquotation.•Red•BlueAnote.11Itssourceisclear.' rust='FirstchapterAwordandamark.Café&tea.Readthis.Aquotation.•Red•BlueAnote.11Itssourceisclear.↩︎'
+fixed: 21 identical, 4 differences

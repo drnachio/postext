@@ -17,8 +17,10 @@ pub struct ReadingItem<'a> {
     pub first: &'a Fragment,
     /// Location of the first physical fragment.
     pub location: Location,
-    /// Text before line breaking and after label resolution. Notes retain
-    /// their authored content. Images and tables expose a caption instead.
+    /// Text before line breaking and after label resolution. Footnotes
+    /// include the resolved number and gap, including generated citations.
+    /// For an authored note without its label use the original block.
+    /// Images and tables expose their own captions through the fragment.
     pub text: Option<&'a Text>,
 }
 impl<'a> ReadingItem<'a> {
