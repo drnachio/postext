@@ -216,6 +216,8 @@ pub(super) fn set(
     let mut start = 0;
     let mut n = 0;
     let mut forced = false;
+    let mut fitting: Option<super::fit::Word> = None;
+    let tolerance = if plain { super::fit::EPSILON } else { 1e-8 };
     let mut pieces = vec![];
     while start < tokens.len() {
         if tokens[start].piece.space {
@@ -223,12 +225,54 @@ pub(super) fn set(
             continue;
         }
         let (width, indent) = widths.at(n);
+        let mut adjustment = 0.;
+        let item = &mut tokens[start].piece;
+        if fitting.is_none()
+            && split_words
+            && plain
+            && !ctx.style.rules.has_overrides()
+            && item.width > width + tolerance
+        {
+            fitting = super::fit::Word::prepare(worker, ink, ctx, item)?;
+        }
+        if let Some(word) = &mut fitting {
+            let (end, reserved) = word.take(width);
+            let mut first = item.clone();
+            first.units.end = end;
+            first.width = ink.measure(worker, ctx, &first)?;
+            forced = true;
+            if end < item.units.end {
+                item.units.start = end;
+                lines.push(ink.line(
+                    worker,
+                    ctx,
+                    LineSpec {
+                        pieces: std::slice::from_ref(&first),
+                        width,
+                        indent,
+                        natural: reserved,
+                        ratio: None,
+                        tracking: 0.,
+                        hyphenated: false,
+                        hard: false,
+                        last: false,
+                    },
+                )?);
+                n += 1;
+                continue;
+            }
+            // The final suffix can share a line with subsequent words.
+            // Keep the remaining width calculation distinct from ink.
+            adjustment = reserved - first.width;
+            *item = first;
+            fitting = None;
+        }
         let mut z = start;
-        let mut sum = 0.0;
+        let mut sum = adjustment;
         let mut last = None;
         while z < tokens.len() {
             let item = &tokens[z];
-            if !item.piece.space && sum + item.piece.width > width + 1e-8 {
+            if !item.piece.space && sum + item.piece.width > width + tolerance {
                 break;
             }
             sum += item.piece.width;
@@ -287,7 +331,7 @@ pub(super) fn set(
             continue;
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
-        let natural = pieces.iter().map(|p| p.width).sum::<f64>();
+        let natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
         let spaces = pieces.iter().filter(|p| p.space).count();
         let is_last = start == tokens.len();
         let ratio = if !is_last && ctx.style.align == Alignment::Justify && spaces != 0 {

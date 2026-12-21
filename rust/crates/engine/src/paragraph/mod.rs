@@ -14,6 +14,7 @@ mod direction;
 mod equation;
 pub use equation::{Equation, EquationGlyph};
 pub(crate) mod faces;
+mod fit;
 mod forced;
 mod general;
 mod ink;

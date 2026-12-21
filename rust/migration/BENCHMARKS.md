@@ -9514,3 +9514,21 @@ host medians are 0.6166 ms (WASM) and 0.5840 ms (addon). Native
 composition takes 1.9056 / 1.9510 / 2.0266 ms and an edit takes
 1.0695 / 1.1075 / 1.1500 ms with 1,983 allocation requests for
 233,433 bytes at p50. This case also has different breakpoints.
+
+### First plain word fitting pass (#2537)
+
+The [first implementation](results/composed/forced-fit.json)
+uses the [same test](#overwide-words-before-2537). For 200 alternating
+letters, release composition p50 / p95 / p99 falls to 0.3393 / 0.3454 /
+0.3511 ms. Edit cost falls to 0.1221 / 0.1248 / 0.1298 ms with
+1,710 requests for 112,705 bytes at p50. Both the new breaks and
+the removal of repeated whole-suffix shaping affect these figures.
+
+For `ToffeeOffice` repeated eight times, the 96-grapheme ceiling
+admits full prefix reshaping. The new native median is 1.2738 ms
+for composition and 0.1468 ms for an edit, up from 0.3997 ms and
+0.0543 ms. One more letter uses pair context. The 97-grapheme
+median is 0.2780 and 0.0490 ms. Both host comparisons reuse warm
+measurement caches. Native independent compositions start with
+a new worker and repeat the measurements. The edit test reuses
+the same worker.

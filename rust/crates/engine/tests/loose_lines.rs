@@ -168,3 +168,46 @@ fn an_unrelated_static_finding_moves_independently_of_ragged_lines() {
     assert_eq!(v.diagnostics()[1].page, Some(2));
     assert_eq!(v.statistics().composed_pages, 1);
 }
+
+#[test]
+fn forced_plain_boxes_retain_the_grapheme_fit_and_actual_shaped_advances() {
+    for (width, word, prefix, reserved, ink) in [
+        (43.32, "countryside", "countrys", 40.392, 40.152),
+        (43.33, "countryside", "countrysi", 43.332, 43.092),
+        (31., "affliction", "afflicti", 29.832, 28.452),
+        (22., "e\u{301}tiquette", "e\u{301}tiq", 17.652, 17.652),
+    ] {
+        let text = format!("echo {word} now.");
+        let v = engine().compose(&book(&text, cfg(width))).unwrap();
+        let (f, l) = v.page(0).unwrap().lines().nth(1).unwrap();
+        assert_eq!(l.text(), prefix);
+        close(l.bounds.width, reserved);
+        close(l.line.natural, reserved);
+        close(l.line.advance, ink);
+        close(l.line.glyphs.iter().map(|g| g.advance).sum(), ink);
+        let source = v.line_source(f, l).unwrap();
+        assert_eq!(source.bytes(), 5..5 + prefix.len());
+        assert_eq!(source.utf16(), 5..5 + prefix.encode_utf16().count());
+        let end = Position::new(0, 5 + prefix.len());
+        let caret = v.caret(end, Affinity::Upstream).unwrap();
+        close(caret.center().x, 18. + ink);
+        assert_eq!(v.caret_at(0, caret.center()).unwrap().position(), end);
+        let selection = v.highlights(&[Selection::from(source)]).unwrap();
+        assert_eq!(selection.len(), 1);
+        close(selection[0].bounds.width, ink);
+    }
+}
+
+#[test]
+fn long_word_prefix_fitting_is_bounded_and_restarts_at_the_line_edge() {
+    for (extra, fit) in [("", 39.552), ("s", 39.54)] {
+        let word = format!("{}{extra}", "ToffeeOffice".repeat(8));
+        let v = engine().compose(&book(&format!("echo {word} now."), cfg(43.33))).unwrap();
+        let (_, l) = v.page(0).unwrap().lines().nth(2).unwrap();
+        assert_eq!(l.text(), "ficeToffe");
+        close(l.line.natural, fit);
+        close(l.line.advance, 39.54);
+        let all = v.pages().flat_map(|p| p.lines().map(|(_, l)| l.text())).collect::<String>();
+        assert_eq!(all.replace(' ', ""), format!("echo{word}now."));
+    }
+}

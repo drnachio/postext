@@ -6171,3 +6171,22 @@ lines only its first affected command now agrees. Both operating
 points remain in the record. The composed run passes 583 focused
 documents. The matched-face and named-face controls retain their
 60 of 61 and 43 of 61 matches.
+
+## Plain overflow fitting (#2537)
+
+Of 240 documents [201 match in full](results/composed/forced-fit.json)
+after the first fit pass. The 1,367 lines include the original
+source intervals. All short and long letter-only samples now agree
+on box, runs, spaces, text and source offsets. Compare the 43.32
+and 43.33 pt measures. The latter fits one more grapheme under the
+original 0.005 px tolerance. The caret, selection and hit use the
+shaped advance of 43.092, while the reserved width is 43.332.
+The code placement run now passes 190 of 196 documents.
+
+The overwide corpus still distinguishes numerical strings, glued
+words, Arabic font coverage and equal ink grouped into different
+runs at discretionary boundaries. As a cross-check, the 72 obstructed,
+31 greedy, 99 ribbon, 108 linked and 72 split frame controls all
+pass. The corrected receiver reference leaves only `vertical-lr`
+different on the 76 exclusion documents. Earlier host output for
+`right-tail` predates the receiver correction.
