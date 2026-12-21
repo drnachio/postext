@@ -9007,3 +9007,72 @@ a change in UTF-8 length, CRLF boundaries and stale-snapshot safety.
 The 42-document session corpus retains its two JIS cases with the
 uncovered 日 in the base. Both serve as explicit coverage failures
 for this font, independently of the 72 pronunciation checks.
+
+## Publication cost of Japanese readings (#2530)
+
+The [single page](reading-book.json) has six readings covering 16
+reading glyphs and one link. Use the [publication commands](#reading-paint-and-vertical-extraction-before-2530)
+without `--smoke`. For these samples the Cargo options were
+`--locked --offline --release -p postext-engine --no-default-features --features pdf,raster --example contents_publication`.
+Run the binary from `target/release/examples`. The two native builds
+come from separate source trees at c8d8747c4 and b0755e005. The same
+[before](baseline/reading-book.json) and [after](results/reading-book.json)
+reports are reproducible from the two sets of timed artifacts, with
+`--require` on the latter. The 1.x JS publications use Node 24.22.1
+and version 1.149.1 of the public interface on both shaping backends.
+Both host paths produce identical bytes per product and orientation.
+
+[Six initial captures](baseline/reading-cost) and [two revised captures](results/reading-cost) include output size and profile.
+Times in ms are p50 / p95 / p99 for 101 exports of an already
+composed page after five warmups. Each repetition checks byte equality
+outside the timer. The timer includes writing the in-memory file and
+any requests made by the exporter, including the JS PDF font provider.
+It excludes saving to disk, opening, composition, verification and
+raster comparison. Native timings include allocation instrumentation.
+Same Apple M4 with 32 GiB. Values represent each implementation's
+own product. Fixed art, font embedding and text extraction differ
+between products, as the [corresponding observations](CONFORMANCE.md#annotated-japanese-publications-2530-2528) detail.
+
+| Edition | 1.x WASM | 1.x Node addon | Rust before | Rust with reading ink |
+|---|---|---|---|---|
+| Horizontal HTML | 0.0795 / 0.2886 / 0.3766 | 0.0723 / 0.1981 / 0.3577 | 0.1074 / 0.1105 / 0.1141 | 0.1421 / 0.2375 / 0.3635 |
+| Horizontal Flow HTML | n/a | n/a | 0.0040 / 0.0040 / 0.0041 | 0.0041 / 0.0043 / 0.0123 |
+| Horizontal Flow EPUB | 1.2245 / 2.1892 / 5.1200 | 0.7660 / 1.2703 / 2.2822 | 0.0649 / 0.0828 / 0.1232 | 0.0668 / 0.0784 / 0.1086 |
+| Horizontal Fixed EPUB | 0.4957 / 0.9381 / 1.1345 | 0.4654 / 0.9045 / 1.0451 | 0.6104 / 0.8017 / 0.8665 | 0.9545 / 1.5271 / 1.9955 |
+| Horizontal PDF UA1 | 3.7920 / 5.8273 / 7.2763 | 4.6015 / 7.5515 / 12.7347 | 0.1391 / 0.2172 / 0.2584 | 0.1735 / 0.2547 / 0.2818 |
+| Horizontal PDF UA2 | 4.0216 / 6.5073 / 12.9617 | 3.9781 / 5.6637 / 7.0669 | 0.1420 / 0.2303 / 0.3163 | 0.1745 / 0.2915 / 0.3346 |
+| Vertical HTML | 0.1062 / 0.2578 / 0.7182 | 0.0734 / 0.1735 / 0.4139 | 0.1089 / 0.1296 / 0.1650 | 0.1735 / 0.1773 / 0.2069 |
+| Vertical Flow HTML | n/a | n/a | 0.0040 / 0.0041 / 0.0057 | 0.0043 / 0.0043 / 0.0044 |
+| Vertical Flow EPUB | 0.7855 / 1.2326 / 1.3578 | 0.7314 / 1.3753 / 2.1221 | 0.0655 / 0.0677 / 0.0686 | 0.0669 / 0.1021 / 0.2562 |
+| Vertical Fixed EPUB | 0.4765 / 0.7575 / 1.0192 | 0.5013 / 1.2271 / 2.0281 | 0.6260 / 0.8238 / 1.1562 | 0.8912 / 1.1384 / 1.3385 |
+| Vertical PDF UA1 | 4.4451 / 5.7627 / 6.3209 | 4.5305 / 5.9244 / 7.0122 | 0.1414 / 0.2244 / 0.2810 | 0.1809 / 0.2144 / 0.3205 |
+| Vertical PDF UA2 | 5.2260 / 13.0155 / 25.6005 | 4.1191 / 5.5189 / 6.1982 | 0.1412 / 0.1547 / 0.2653 | 0.1761 / 0.3632 / 0.5563 |
+
+The native harness records allocation requests including reallocations
+and requested bytes for the middle sample ordered by request count
+then bytes. File sizes are the actual encoded lengths. Arrows run
+from c8d8747c4 to b0755e005.
+
+| Edition | Requests | Requested bytes | File bytes |
+|---|---:|---:|---:|
+| Horizontal HTML | 136 → 147 | 300,024 → 423,576 | 25,502 → 32,478 |
+| Horizontal Flow HTML | 69 → 69 | 9,399 → 9,399 | 2,536 → 2,536 |
+| Horizontal Flow EPUB | 319 → 319 | 497,256 → 497,256 | 3,430 → 3,430 |
+| Horizontal Fixed EPUB | 423 → 434 | 780,107 → 894,492 | 13,356 → 15,980 |
+| Horizontal PDF UA1 | 467 → 643 | 637,236 → 672,822 | 13,760 → 17,277 |
+| Horizontal PDF UA2 | 469 → 645 | 633,285 → 668,839 | 12,977 → 16,684 |
+| Vertical HTML | 136 → 147 | 299,650 → 422,469 | 25,665 → 32,546 |
+| Vertical Flow HTML | 69 → 69 | 9,393 → 9,393 | 2,534 → 2,534 |
+| Vertical Flow EPUB | 319 → 319 | 497,255 → 497,255 | 3,429 → 3,429 |
+| Vertical Fixed EPUB | 423 → 434 | 779,488 → 893,287 | 13,351 → 15,945 |
+| Vertical PDF UA1 | 468 → 648 | 640,569 → 672,889 | 13,805 → 17,550 |
+| Vertical PDF UA2 | 470 → 650 | 636,618 → 668,906 | 13,022 → 16,957 |
+
+For horizontal UA-1, the median export takes 0.0344 ms longer,
+uses 176 more allocation requests and writes 3,517 more bytes. The
+fixed EPUB adds 2,624 bytes horizontally and 2,594 vertically. Flow
+HTML and reflowable EPUB already contained the semantic readings.
+Their bytes and allocation counts stay fixed. Comparing the medians
+alone would reward the old PDF and fixed page for dropping every
+pronunciation. These figures do not predict book throughput or the
+time to display a page in a reader.

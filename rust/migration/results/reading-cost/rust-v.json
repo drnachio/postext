@@ -1,0 +1,82 @@
+{
+  "engine": "rust",
+  "unit": "ms",
+  "n": 101,
+  "warmup": 5,
+  "results": [
+    {
+      "profile": "ua1",
+      "pages": 1,
+      "links": [],
+      "data": [
+        {
+          "name": "book.html",
+          "bytes": 32546,
+          "crc32": 2681415579,
+          "p50": 0.173459,
+          "p95": 0.17733300000000002,
+          "p99": 0.20691700000000002,
+          "allocations": 147,
+          "allocatedBytes": 422469
+        },
+        {
+          "name": "flow.html",
+          "bytes": 2534,
+          "crc32": 2310284783,
+          "p50": 0.00425,
+          "p95": 0.004334,
+          "p99": 0.0043749999999999995,
+          "allocations": 69,
+          "allocatedBytes": 9393
+        },
+        {
+          "name": "flow.epub",
+          "bytes": 3429,
+          "crc32": 3392328389,
+          "p50": 0.066875,
+          "p95": 0.10208300000000001,
+          "p99": 0.256166,
+          "allocations": 319,
+          "allocatedBytes": 497255
+        },
+        {
+          "name": "fixed.epub",
+          "bytes": 15945,
+          "crc32": 1380491614,
+          "p50": 0.891209,
+          "p95": 1.138417,
+          "p99": 1.3385420000000001,
+          "allocations": 434,
+          "allocatedBytes": 893287
+        },
+        {
+          "name": "book.pdf",
+          "bytes": 17550,
+          "crc32": 909916034,
+          "p50": 0.180917,
+          "p95": 0.214417,
+          "p99": 0.32054099999999996,
+          "allocations": 648,
+          "allocatedBytes": 672889
+        }
+      ]
+    },
+    {
+      "profile": "ua2",
+      "pages": 1,
+      "links": [],
+      "data": [
+        {
+          "name": "book.pdf",
+          "bytes": 16957,
+          "crc32": 3637622019,
+          "p50": 0.176125,
+          "p95": 0.363167,
+          "p99": 0.556292,
+          "allocations": 650,
+          "allocatedBytes": 668906
+        }
+      ]
+    }
+  ]
+}
