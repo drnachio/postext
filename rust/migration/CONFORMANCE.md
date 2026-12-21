@@ -7893,3 +7893,45 @@ The [dedicated regression](../crates/engine/tests/loose_lines.rs)
 retains the invalid spelling and a valid named style. It requires the
 same page geometry, all prior line findings and one additional
 document warning. The historical captures are unchanged.
+
+### Style names and nested key review (#2566)
+
+The [extended review](results/config/styles-after.ndjson) matches
+11/11 controls with all 167 warnings in order. It retains all 505
+measured local edits. In total the [CI gate](config/verify.sh)
+requires 324 ordered findings across 29 inputs. Both 1.x kernels
+and both forms of opening a project still agree on the 2,445 live
+editions. The session replay now covers 1,525 sessions, 13,950
+replies and 3,615,693 binary bytes on each of five transports,
+including all 29 key controls before and after the edit.
+
+Run the following on the `inputs.ndjson` captures from the
+[layout suite](composed/layout.py). Use each file once, excluding
+the separate graphical object projection. Supply the addon path
+as for the CI gate and compile the `config_keys` example first.
+
+```sh
+for mode in wasm native
+do
+  POSTEXT_ENGINE="$mode" POSTEXT_THREADS=1 node rust/migration/config/review-inputs.mjs \
+    rust/target/debug/examples/config_keys "$@" || exit 1
+done
+```
+
+All 2,824 inputs across 48 profiles match both original hosts,
+including paths, suggested replacements and formatted messages.
+984 inputs trigger 991 warnings, including both previously
+missing fields. No font setup or successful layout is required
+for the `--review` operation. The independent set of 61 object
+projections remains unchanged.
+
+The code-token check now descends only into registered token
+kinds. The former TypeScript lookup also traversed objects named
+after inherited properties such as `constructor`. Treat the
+unknown token itself as one warning, consistent with diagram
+types. [Rust](../crates/engine/tests/style.rs) and [TypeScript](../../packages/postext/src/__tests__/pipeline/code/codeBlocks.test.ts)
+retain that case including a literal `__proto__` property. The
+generated vocabulary preserves the public `CODE_TOKEN_KINDS` order.
+The scope of nested key review still excludes independent checks
+for design elements, exercises, production settings, die cuts and
+cover blocks. No value validation is implied by a clean key check.

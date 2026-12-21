@@ -13,6 +13,7 @@ on:
       - packages/postext/src/session/**
       - packages/postext/src/checks/configWarnings/**
       - packages/postext/src/design/elementKeys.ts
+      - packages/postext/src/defaults/text/codeStyle.ts
       - packages/postext/src/geometry/**
       - packages/postext/src/measure/**
       - packages/postext/src/pipeline/code/**

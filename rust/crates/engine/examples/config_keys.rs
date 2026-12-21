@@ -82,6 +82,15 @@ fn main() -> Result<()> {
         key_types::write();
         return Ok(());
     }
+    if std::env::args().any(|a| a == "--review") {
+        for line in io::stdin().lock().lines() {
+            let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
+            let keys = postext_engine::config::unknown_keys(&req["config"]);
+            let fields = keys.iter().map(|k| (&k.path, &k.key, &k.suggestion, k.to_string())).collect::<Vec<_>>();
+            println!("{}", json!({"key":req["key"],"fields":fields}));
+        }
+        return Ok(());
+    }
     let engine = Engine::with_fonts(support::fonts()?);
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();

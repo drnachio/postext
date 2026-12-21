@@ -13,6 +13,7 @@ import type {
   ResolvedCodeStyleConfig,
   ResolvedInlineCodeStyleConfig,
 } from '../../types.js';
+import { CODE_TOKEN_KIND_KEYS } from '../../checks/configWarnings/keyTables.js';
 import { colorsEqual, dimensionsEqual } from '../shared.js';
 
 /** Code listings (#624): a monospaced face a little smaller than the
@@ -60,10 +61,7 @@ export const DEFAULT_CODE_STYLE: Omit<ResolvedCodeStyleConfig, 'color' | 'tokens
   highlight: 'builtin',
 };
 
-export const CODE_TOKEN_KINDS: readonly CodeTokenKind[] = [
-  'keyword', 'string', 'number', 'comment', 'function', 'type', 'operator',
-  'punctuation', 'variable', 'meta', 'prompt', 'output',
-];
+export const CODE_TOKEN_KINDS: readonly CodeTokenKind[] = Object.keys(CODE_TOKEN_KIND_KEYS) as CodeTokenKind[];
 
 const hex = (h: string): ColorValue => ({ hex: h, model: 'hex' });
 

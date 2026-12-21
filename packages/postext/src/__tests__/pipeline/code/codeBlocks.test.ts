@@ -685,6 +685,14 @@ describe('codeStyle: settings', () => {
     expect(stripConfigDefaults({ codeStyle: { blocks: true } }).codeStyle).toBeUndefined();
   });
 
+  it('only reviews the appearance inside a recognized token kind', () => {
+    const tokens = JSON.parse('{"keyword":{"italc":true},"constructor":{"italc":true},"__proto__":{"bld":true}}');
+    const warnings = collectConfigWarnings({ codeStyle: { tokens } });
+    expect(warnings.filter(w => w.kind === 'unknownConfigKey').map(w => w.path)).toEqual([
+      'codeStyle.tokens.constructor', 'codeStyle.tokens.__proto__', 'codeStyle.tokens.keyword.italc',
+    ]);
+  });
+
   it('warns of unknown keys and values', () => {
     const w = collectConfigWarnings({ codeStyle: { overflow: 'warp' as never, tabsize: 2, tokens: { keywrd: {} }, inline: { colour: hex('#000000') } } as never });
     expect(w).toEqual(expect.arrayContaining([

@@ -1,6 +1,7 @@
 //! Review original settings in memory before stripping defaults, resolving
 //! styles or loading any fonts. Paths follow the 1.x configuration checker.
 //! The ordered vocabulary also drives the TypeScript compatibility tables.
+mod styles;
 mod suggestion;
 mod vocabulary;
 use serde_json::Value;
@@ -33,7 +34,9 @@ impl fmt::Display for UnknownKey {
 
 /// Review configuration keys in public warning order. This inspects the
 /// root and HTML overrides, the page, layout, body, Markdown, mathematics,
-/// footnote, link, table, caption and diagram sections and the template
+/// footnote, link, table, caption and diagram sections, heading and
+/// paragraph styles, tabs and drop caps, canvas viewer, check options,
+/// line numbers, code and comic settings, along with the template
 /// fields covered by the native design checker. Dictionaries of user names
 /// stay open. This is a key check, independent of value and print checks.
 ///
@@ -47,11 +50,21 @@ impl fmt::Display for UnknownKey {
 pub fn unknown_keys(settings: &Value) -> Vec<UnknownKey> {
     let mut list = Review::default();
     let overrides = &settings["htmlViewer"]["overrides"];
+    list.styles(settings, "");
+    if overrides.is_object() {
+        list.styles(overrides, "htmlViewer.overrides.");
+    }
     for (node, path) in [(settings, ""), (overrides, "htmlViewer.overrides")] {
         if node.is_object() {
             list.check(node, path, CONFIG_KEYS, TOP_LEVEL_HINTS);
         }
     }
+    list.tabs(settings);
+    list.initials(settings, "");
+    if overrides.is_object() {
+        list.initials(overrides, "htmlViewer.overrides.");
+    }
+    list.extras(settings);
     for (node, prefix) in [(settings, ""), (overrides, "htmlViewer.overrides.")] {
         if node.is_object() {
             list.sections(node, prefix);

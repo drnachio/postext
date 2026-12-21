@@ -165,3 +165,32 @@ fn unknown_key_spelling_is_local_to_its_parent_and_uses_public_paths() {
     );
     assert!(postext_engine::config::unknown_keys(&json!({"page": [1],"diagramThemes":[1,null],"links":23})).is_empty());
 }
+
+#[test]
+fn style_checks_preserve_scope_order_and_only_descend_into_named_tokens() {
+    let c = json!({
+        "headings":{"h1":1},
+        "paragraphStyles":[{"id":"a","spacing":10,"dropCap":{"leadIn":{"smallCap":true}}}],
+        "codeStyle":{"tokens":{"keyword":{"italc":true},"constructor":{"italc":true},"__proto__":{"bld":true}}},
+        "htmlViewer":{"overrides":{"codeStyle":{"wrong":1},"headings":{"h1":1}}},
+        "bodyText":{"snapToGrid":false,"tabStops":[{"algin":"end"}]},
+        "tabStyle":{}
+    });
+    let items = postext_engine::config::unknown_keys(&c);
+    assert_eq!(
+        items.iter().map(|w| w.path.as_str()).collect::<Vec<_>>(),
+        [
+            "headings.h1",
+            "paragraphStyles[0].spacing",
+            "htmlViewer.overrides.headings.h1",
+            "tabStyle",
+            "bodyText.tabStops[0].algin",
+            "paragraphStyles[0].dropCap.leadIn.smallCap",
+            "codeStyle.tokens.constructor",
+            "codeStyle.tokens.__proto__",
+            "codeStyle.tokens.keyword.italc",
+            "bodyText.snapToGrid"
+        ]
+    );
+    assert_eq!(items[8].suggestion.as_deref(), Some("italic"));
+}

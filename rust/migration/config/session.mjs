@@ -6,8 +6,8 @@ const expected = rows => rows.map(([path,key,suggestion])=>({path,key,suggestion
 const keys = findings => findings.filter(w=>w.code==='unknownConfigKey');
 
 export function keyCases(cases,data,fixture) {
-  const inputs=fixture('rust/migration/baseline/config/keys.ndjson').toString('utf8')
-    .trim().split('\n').map(line=>JSON.parse(line));
+  const inputs=['keys','styles'].flatMap(group=>fixture('rust/migration/baseline/config/'+group+'.ndjson')
+    .toString('utf8').trim().split('\n').map(line=>JSON.parse(line)));
   data.keySample='Sample.';
   data.keyEdit='s';
   const query={op:'unknownConfigKeys',revision:0};

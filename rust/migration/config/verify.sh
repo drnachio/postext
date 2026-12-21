@@ -13,10 +13,13 @@ PATH="" "$examples/config_keys" --typescript | cmp - packages/postext/src/checks
 python3 -B "$base/project-cases.py" > "$work/editions"
 for mode in wasm native; do
   POSTEXT_ENGINE="$mode" node "$base/config/keys.mjs" > "$work/cases-$mode"
+  POSTEXT_ENGINE="$mode" node "$base/config/keys.mjs" --styles > "$work/styles-$mode"
   POSTEXT_ENGINE="$mode" node "$base/project-host.mjs" --keys < "$work/editions" > "$work/editions-$mode"
 done
 PATH="" "$examples/config_keys" --smoke < "$work/cases-wasm" > "$work/cases-rust"
 python3 -B "$base/config/verify-keys.py" "$work/cases-wasm" "$work/cases-native" "$work/cases-rust" --require
+PATH="" "$examples/config_keys" --smoke < "$work/styles-wasm" > "$work/styles-rust"
+python3 -B "$base/config/verify-keys.py" "$work/styles-wasm" "$work/styles-native" "$work/styles-rust" --styles --require
 PATH="" "$examples/project_probe" --keys < "$work/editions" > "$work/editions-rust"
 PATH="" "$examples/project_probe" --keys --adopt < "$work/editions" > "$work/editions-parts"
 python3 -B "$base/config/verify-projects.py" "$work/editions" "$work/editions-"{wasm,native,rust,parts}

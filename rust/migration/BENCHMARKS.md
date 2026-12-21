@@ -11443,3 +11443,16 @@ of the incomplete review is recorded to measure additional work.
 | Code | .057959 / .058625 | .000125/.000208/.000291 | .166333 | 7,532 and 700,652 | .012125/.014041/.017417 |
 | Mixed | .420917 / .422000 | .004333/.005542/.007166 | .170167 | 8,043 and 755,537 | .012333/.016042/.017625 |
 | Correct spelling | .016416 / .015917 | .000375/.001292/.002209 | .151667 | 7,563 and 705,989 | .011833/.034584/.043708 |
+
+The [second capture](results/config/styles-after.ndjson) now
+checks every section in these 11 controls. All 505 measured
+edits stayed local and match clean composition. The complete
+standalone check and cold session use the same Rust build.
+
+| Input | Review p50/p95/p99 | Fresh session p50/p95/p99 | Median requests and bytes | Edit p50/p95/p99 |
+|---|---|---|---|---|
+| Style names | .010667/.011250/.015625 | .177958/.203833/.228916 | 8,110 and 757,459 | .011666/.013541/.018458 |
+| Warning order | .026292/.030083/.032416 | .220916/.232792/.291042 | 8,606 and 796,637 | .011833/.014625/.020417 |
+| Code | .004042/.004166/.005000 | .169625/.176833/.178959 | 7,643 and 708,525 | .011709/.012000/.012584 |
+| Mixed | .025250/.030958/.038167 | .210291/.253250/.255750 | 8,627 and 795,286 | .012125/.014958/.017959 |
+| Correct spelling | .001458/.001750/.003083 | .161041/.184833/.192500 | 7,574 and 706,230 | .011667/.014459/.018583 |
