@@ -126,6 +126,18 @@ fn wrapping_removes_only_the_separator_and_duplicates_no_border_or_hyphen() {
 }
 
 #[test]
+fn repeated_labels_share_contours_without_sharing_text_offsets() {
+    let v = view("`echo` and `echo` with **`echo`**.", 220.);
+    let l = v.page(0).unwrap().lines().next().unwrap().1;
+    let [a, b, c] = l.line.code_boxes() else { panic!() };
+    assert!(std::sync::Arc::ptr_eq(&a.frame, &b.frame));
+    assert_ne!(a.text, b.text);
+    assert_ne!(a.runs, b.runs);
+    assert_ne!(a.start, b.start);
+    assert!(!std::sync::Arc::ptr_eq(&a.frame, &c.frame));
+}
+
+#[test]
 fn listing_settings_alone_keep_normal_prose() {
     let mut cfg = settings(300.);
     cfg["codeStyle"].as_object_mut().unwrap().remove("inline");

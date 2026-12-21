@@ -9401,3 +9401,20 @@ with the Node addon. Native editing requested 31,213 bytes in
 pages and diagnostics. The initial inline implementation reuses
 shaped text. Its 32-expression control still requests 456 allocations
 and 210,052 bytes per median edit, including duplicated outlines.
+
+### Reuse of identical inline geometry (#2535)
+
+Compare the [previous binary](results/composed/inline-contour-before.json)
+at 5711fb469 and [shared contours](results/composed/inline-contour-after.json)
+on the unmodified 80-case input in two consecutive release runs.
+Each output field, including the floating-point widths, and all
+diagnostic codes agree exactly between Rust builds. Recheck with the
+same procedure as [the initial capture](#inline-code-before-2535).
+
+A paragraph that prints the same literal 32 times needs 394 allocation
+requests for an edit, down from 456. Requested bytes fall from 210,052
+to 184,284. Opening, text offsets and glyph positions stay independent
+of the contour. The 101 edit times at p50 / p95 / p99 are 0.0604 /
+0.0618 / 0.0679 ms before sharing and 0.0603 / 0.0627 / 0.0679 ms
+afterwards. This is a measurable allocation reduction. The times
+do not establish a latency improvement.

@@ -130,7 +130,10 @@ pub(super) fn label(
         byte += s.len();
         Ok(width)
     };
-    let mut width = edges;
+    // Accumulate in the same order as the line solver, including
+    // negative joins, so reuse preserves the exact measured width.
+    let mut width = 0.;
+    let mut gap = 0.;
     let mut start = 0;
     let mut iter = words(raw).into_iter().peekable();
     while let Some(word) = iter.next() {
@@ -142,13 +145,13 @@ pub(super) fn label(
         })?;
         let len = s.encode_utf16().count() as u32;
         let mut next = start + len;
-        width += natural;
+        width += gap + (natural + edges);
         let join = if let Some(after) = iter.peek() {
             let space = &raw[word.end..after.start];
             let w = if space.is_empty() { 0. } else { add(space, false, true)? };
             next += space.len() as u32;
-            width += w;
-            Some(w - edges)
+            gap = w - edges;
+            Some(gap)
         } else {
             None
         };
@@ -177,7 +180,7 @@ pub(super) fn label(
         gap: 0.,
         outline: Arc::default(),
     };
-    Ok(Label { parts, words: shaped, frame })
+    Ok(Label { parts, words: shaped, frame: super::border(frame, width) })
 }
 
 #[cfg(test)]

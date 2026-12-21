@@ -1,7 +1,6 @@
 use super::{CodeBox, Example};
 use crate::{Error, Glyph, GlyphRun, Result, Transform, paragraph::ink::Context};
 use std::ops::Range;
-use std::sync::Arc;
 
 pub(in crate::paragraph) struct Placement<'a> {
     pub interval: Range<usize>,
@@ -21,12 +20,13 @@ impl Example {
         let span = &ctx.text.spans[self.span];
         let link = crate::paragraph::links::target(ctx.text, self.span, span.range.end);
         let vertical = ctx.style.writing.vertical();
-        let mut frame = self.label.frame.clone();
-        frame.width = width;
-        frame.radius = frame.radius.min(width * 0.5);
-        if frame.stroke.a != 0 || frame.background.a != 0 {
-            frame.outline = crate::paint::rounded(frame.bounds(), frame.radius, frame.border);
-        }
+        // A whole label can borrow the same contour at every position.
+        // Partial labels need new edges after the actual line break.
+        let frame = if self.units == interval && self.label.frame.width == width {
+            self.label.frame.clone()
+        } else {
+            super::border((*self.label.frame).clone(), width)
+        };
         let transform = frame.placement(start, baseline, vertical);
         let start_run = runs.len();
         let a = interval.start - self.units.start;
@@ -81,6 +81,6 @@ impl Example {
             }
             pen += line.advance;
         }
-        Ok(CodeBox { text: bytes, runs: start_run..runs.len(), frame: Arc::new(frame), start, transform })
+        Ok(CodeBox { text: bytes, runs: start_run..runs.len(), frame, start, transform })
     }
 }

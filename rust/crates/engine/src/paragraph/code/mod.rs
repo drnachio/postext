@@ -49,12 +49,21 @@ struct Part {
 struct Label {
     parts: Vec<Part>,
     words: Vec<InlineWord>,
-    frame: Chip,
+    frame: Arc<Chip>,
 }
 pub(super) struct Example {
     pub(super) units: Range<usize>,
     span: usize,
     label: Arc<Label>,
+}
+
+fn border(mut frame: Chip, width: f64) -> Arc<Chip> {
+    frame.width = width;
+    frame.radius = frame.radius.min(width * 0.5);
+    if frame.stroke.a != 0 || frame.background.a != 0 {
+        frame.outline = crate::paint::rounded(frame.bounds(), frame.radius, frame.border);
+    }
+    Arc::new(frame)
 }
 
 impl Composer {
