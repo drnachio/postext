@@ -6903,3 +6903,22 @@ frame height differ. All other 1,130 projections in the 18-suite
 replay are byte-identical to 9ecc5e5ff. The direction replay matches
 33/33 and all 46 selected Arabic or Hebrew words. None of these
 results establishes equivalence of final PDF outlines or extraction.
+
+#### Points beside an opposite-direction word (#2554)
+
+Add `--edges` to the two `arabic-lines.mjs` commands and the
+`arabic-lines.py` comparison above. Omit timing flags and use a
+fresh output directory. Both hosts agree on 128 additional controls
+with the same Noto Naskh and Plex bytes. Each includes the two ends
+of every word and physical points 0.00001 px on either side. Use
+four widths, both publication directions, opposite-direction words,
+European and Arabic digits, spaces, punctuation and parentheses.
+
+The 9b3da4fc1 engine matches all 156 line boxes and 2,308 non-space
+glyphs and their source ranges and all 1,056 computed word edges.
+The first pass differs on 176/1,056 exact clicks (107 paragraphs)
+and 304/2,112 adjacent clicks (120 paragraphs). The reference joins
+the two parentheses and their enclosed Latin word in eight RTL
+selections where Rust reports three independently directed pieces.
+No paragraph matches every check. Keep these records separate
+from the initial 305 controls.

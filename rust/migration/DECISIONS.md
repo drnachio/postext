@@ -4378,3 +4378,27 @@ In #2554 a valid stroke can round just outside the containing
 fragment. Resolve that at the editing boundary. Do not round the
 composed paragraph, alter the display list to match a click, or
 make the document margin editable.
+
+## 178 · Distinguish a pointer hit from an editing direction
+
+At a change of direction, the end of one word and the start of
+another may have the same physical coordinate but different source
+offsets. For #2554 first consider the run under the pointer. At an
+exact shared edge follow the order of the logical segments as 1.x
+does. Keep the two affinities for keyboard movement. A user's drag
+toward another line must still choose the nearest line. Include
+points just inside each neighbour so roundoff handling cannot turn
+a two-sided boundary into a single position.
+
+A calculated caret center can fall a few floating-point steps beyond
+the owning block. Give exact hits in other blocks priority. If none
+exists, recover the edge with a scale-dependent tolerance in local
+coordinates. This is separate from hanging punctuation, the visible
+clipping of spreads and clicks outside text.
+
+Keep `Highlight` pieces, their source ranges and directions. A paint
+consumer can join adjacent regions from the same selection, page,
+fragment and line if the bands coincide and there is no intervening
+ink gap. Do not assign a single direction or logical source to that
+union. Make this projection available to native callers without
+copying or walking the document again.

@@ -101,6 +101,22 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let elapsed = before.elapsed().as_secs_f64() * 1000.;
         let mut out = json!({"key":row["key"],"observed":project(&view,source)?,
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
+        if row["edges"] == true {
+            let sides = out["observed"]["stops"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|centre| {
+                    let x = centre[0].as_f64().unwrap();
+                    let y = centre[1].as_f64().unwrap();
+                    [-1e-5, 1e-5].map(|dx| {
+                        view.caret_at(0, postext_engine::Point::new(x + dx, y))
+                            .map(|hit| view.offset(hit.position()).unwrap().utf16)
+                    })
+                })
+                .collect::<Vec<_>>();
+            out["observed"]["sides"] = json!(sides);
+        }
         if cold {
             assert_eq!(row["key"], "named-first");
             out["cold"] = json!([setup, elapsed]);

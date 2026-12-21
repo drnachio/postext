@@ -81,6 +81,26 @@ for(const [i,family]of labels.entries())for(const kashidaPatterns of ['auto','si
   add('font-'+i+'-'+kashidaPatterns,prose,296,family,{kashidaPatterns});
 }
 
+// Separate publication-direction controls. Check the tie as well as a
+// point just inside each of the two runs sharing a physical coordinate.
+if(process.argv.includes('--edges')){
+  inputs.length=0;
+  const mixed=['كتاب ABC 2026 يعود المسافر','ABC كتاب المسافر 2026 ABC',
+    'قراءة XYZ عودة ABC نهاية','Book حسن 2026 علي comes home',
+    '123 ABC كتاب ٤٥٦','كتاب (ABC) جديد','ABC كتاب ABC','كتاب ABC'];
+  for(const [id,family] of [['named',labels[0]],['plex','Plex Arabic']]){
+    for(const direction of ['rtl','ltr'])for(const [i,text] of mixed.entries()){
+      for(const width of [183,296,380,652]){
+        const key=[id,direction,i,width].join('-');
+        add(key,text,width,family);
+        const row=inputs.at(-1);
+        row.edges=true;
+        row.config.direction=direction;
+      }
+    }
+  }
+}
+
 function inspect(doc,row){
   const words=[],ranges=[],ink=[],spacing=[],glyphs=[],origins=[],owners=[],stops=[],hits=[],highlights=[];
   const printed=p.documentDisplayList(doc).flatMap(page=>page.items.filter(i=>i.kind==='text'&&i.role==='body').flatMap(i=>i.lines));
@@ -127,7 +147,11 @@ function inspect(doc,row){
     }
     highlights.push(p.rangeRects(doc,{start,end}).map(({rect:r})=>[r.x,r.y,r.width,r.height]));
   }
-  return {words,ranges,ink,spacing,glyphs,owners,origins,stops,hits,highlights};
+  const record={words,ranges,ink,spacing,glyphs,owners,origins,stops,hits,highlights};
+  if(row.edges){
+    record.sides=stops.map(([x,y])=>[-1e-5,1e-5].map(dx=>p.caretAt(doc,0,x+dx,y)?.offset??null));
+  }
+  return record;
 }
 const cold=process.argv.includes('--cold');
 for(const row of inputs){

@@ -12,6 +12,7 @@ from verify import digest, traces
 
 HERE = Path(__file__).resolve().parent
 PIN = "57faae87c75fba7ca34e8c6873d18623c30fd4c70b86305f30485c0108c53ef5"
+EDGES = "a1c7182616d529dddf3a292e771787796189cd9216ed31da74632f73eb97e533"
 COLD = "named-first"
 COUNT = 101
 
@@ -21,10 +22,10 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def original(path):
+def original(path, pin=PIN):
     body = path.read_bytes()
     plain = re.sub(rb',"times":\[[\d.eE+,\-]*\](?:,"queries":\[[\d.eE+,\-]*\])?}\n', b',"times":[]}\n', body)
-    check(digest(plain) == PIN, f"{path} differs from the original controls")
+    check(digest(plain) == pin, f"{path} differs from the original controls")
     return [json.loads(row) for row in traces(path)]
 
 
@@ -92,8 +93,9 @@ def summary(rows):
               samples(q["time"]))
 
 
-def compare(wasm, native, candidate, capture):
-    left, right = original(wasm), original(native)
+def compare(wasm, native, candidate, capture, edges):
+    pin = EDGES if edges else PIN
+    left, right = original(wasm, pin), original(native, pin)
     result = [json.loads(row) for row in traces(candidate)]
     errors, timing = [], {}
     counts = Counter()
@@ -141,11 +143,14 @@ def main():
     parser.add_argument("--cold", type=Path)
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--program", type=Path)
+    parser.add_argument("--edges", action="store_true")
     parser.add_argument("--require", action="store_true")
     args = parser.parse_args()
     if args.cold and not (args.cache and args.program):
         parser.error("--cold requires --program and --cache")
-    report = compare(args.wasm, args.native, args.rust, args.samples)
+    if args.edges and (args.samples or args.cold):
+        parser.error('the edge controls have no timed samples')
+    report = compare(args.wasm, args.native, args.rust, args.samples, args.edges)
     timing = report.pop("samples")
     if timing:
         summary(timing)
