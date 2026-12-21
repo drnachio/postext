@@ -48,6 +48,15 @@ fn prepare(body: &mut ParagraphStyle) {
     body.text.word_spacing = 0.;
 }
 
+fn prepare_divider(style: &mut ParagraphStyle) {
+    style.align = Alignment::Left;
+    style.optimal = false;
+    style.hyphenate = false;
+    style.text.leading = 1.2 * style.text.size;
+    style.text.bold_color = style.text.color;
+    style.text.italic_color = style.text.color;
+}
+
 impl<'a> Format<'a> {
     pub fn new(settings: &'a Value, styles: &'a Styles, at: &ParagraphStyle) -> Result<Self> {
         let levels = settings["levels"].as_array().map(Vec::as_slice).unwrap_or_default();
@@ -139,6 +148,18 @@ impl<'a> Format<'a> {
             width: px("numberWidth", 2. * em),
             gap: px("numberGap", 0.5 * em),
         })
+    }
+
+    /// The folio borrows the first entry's family, size and italic.
+    /// Only weight and color come from the page number style.
+    pub fn divider_styles(&self) -> Result<[ParagraphStyle; 2]> {
+        let mut title = self.body.overlay(self.levels.first().unwrap_or(&Value::Null), &self.styles.page)?;
+        prepare_divider(&mut title);
+        let mut folio = title.clone();
+        folio.text.weight = self.label.text.weight;
+        folio.text.color = self.label.text.color;
+        prepare_divider(&mut folio);
+        Ok([title, folio])
     }
 
     pub fn part(&self) -> Result<ParagraphStyle> {

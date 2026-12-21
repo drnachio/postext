@@ -452,6 +452,16 @@ pub enum GeneratedKind {
     CitationNote(Arc<str>),
 }
 
+/// Placed artwork for a single part row in a generated contents list.
+/// All elements share the row's single destination and transform.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ContentsDesign {
+    /// Elements in drawing order, in the untransformed fragment.
+    pub elements: Arc<[PartElement]>,
+    /// Text in element order. These are synthetic and noneditable.
+    pub lines: Arc<[PlacedLine]>,
+}
+
 /// Source-independent text attached to an existing block address. Several
 /// such paragraphs can belong to a directive or one citation-bearing block.
 #[derive(Clone, Debug, PartialEq)]
@@ -460,6 +470,8 @@ pub struct Generated {
     pub ordinal: usize,
     /// Semantic role and work or note identity.
     pub kind: GeneratedKind,
+    /// Visible overlay of a reserved division row, when present.
+    pub design: Option<Arc<ContentsDesign>>,
     /// Text addressed by the placed runs. A placed citation note includes
     /// its number and gap. The citation edition retains its unnumbered body.
     pub text: crate::markup::Text,
@@ -529,6 +541,19 @@ impl Fragment {
         }
     }
 
+    /// The graphic design of a generated part row. Ordinary contents
+    /// entries use the regular paragraph lines directly.
+    pub fn contents_design(&self) -> Option<&ContentsDesign> {
+        self.generated.as_ref()?.design.as_deref()
+    }
+
+    /// The text a renderer draws, including any title, substitutions
+    /// and printed folio in a designed contents row. [Self::lines]
+    /// retains its single flow reservation and line identity.
+    pub fn painted_lines(&self) -> &[PlacedLine] {
+        self.contents_design().map_or(&self.lines, |d| &d.lines)
+    }
+
     /// Occupied rectangle on the physical sheet. A turned resource
     /// keeps its internal lines, cells and images in the upright frame.
     pub fn page_bounds(&self) -> Rect {
@@ -536,7 +561,10 @@ impl Fragment {
     }
     /// Physical bounds including glyph ink outside the block box.
     pub fn paint_bounds(&self) -> Rect {
-        let with_lines = self.lines.iter().map(PlacedLine::paint_bounds).fold(self.bounds, Rect::union);
+        let base = self
+            .contents_design()
+            .map_or(self.bounds, |design| design.elements.iter().fold(self.bounds, |rect, e| rect.union(e.bounds)));
+        let with_lines = self.painted_lines().iter().map(PlacedLine::paint_bounds).fold(base, Rect::union);
         let painted = self.callout.as_ref().map_or(with_lines, |frame| {
             let outer = if let Some((_, w)) = frame.border {
                 let b = self.bounds;
@@ -666,7 +694,7 @@ pub struct PartBand {
     pub elements: Arc<[PartElement]>,
 }
 
-/// A positioned element in an opening design.
+/// A positioned element in an opening or a contents design.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PartElement {
     /// Optional authored or synthesized identifier.
@@ -677,14 +705,26 @@ pub struct PartElement {
     pub content: PartContent,
 }
 
+/// A leader between the two ends of a designed contents row. A
+/// logical space replaces this decorative run for text readers.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PartLeader {
+    /// UTF-8 byte position of the space in the single line.
+    pub at: usize,
+    /// Fitted characters, empty if disabled or fewer than three fit.
+    pub text: Arc<str>,
+}
+
 /// Geometry and paint of an opening design.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum PartContent {
     /// Range of lines in the heading, in logical order.
     Text {
-        /// Half-open range into [Fragment::lines].
+        /// Half-open range into [Fragment::painted_lines].
         lines: Range<usize>,
+        /// Present only on an element containing a leader field.
+        leader: Option<PartLeader>,
         /// The available space required shortening the label.
         truncated: bool,
     },

@@ -30,6 +30,7 @@ pub(crate) fn running_text(
 ) -> String {
     let mut out = String::with_capacity(template.len());
     for part in template.split_inclusive('}') {
+        let running;
         if let Some((before, field)) = part.rsplit_once('{')
             && let Some(value) = match field {
                 "pageNumber}" => Some(page),
@@ -37,7 +38,10 @@ pub(crate) fn running_text(
                 "title}" => Some(title),
                 "chapterTitle}" | "h1}" => Some(chapter.title.as_ref()),
                 "chapterNumber}" => Some(chapter.number.as_ref()),
-                "partTitle}" => Some(mark.map_or("", |p| p.title.as_ref())),
+                "partTitle}" => {
+                    running = crate::markup::part::running(mark.map_or("", |p| p.title.as_ref()));
+                    Some(running.as_ref())
+                }
                 "partNumber}" => Some(mark.map_or("", |p| p.number.as_ref())),
                 "author}" => Some(author),
                 _ => None,

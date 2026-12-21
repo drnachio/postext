@@ -12,6 +12,11 @@ use crate::{
     vdt::{ContentsEntry, Generated, GeneratedKind, LineRole, Role},
 };
 use format::{Format, Level};
+pub(super) use line::join;
+
+pub(super) fn divider_styles(styles: &crate::Styles, settings: &Value) -> Result<[ParagraphStyle; 2]> {
+    Format::new(settings, styles, &styles.body)?.divider_styles()
+}
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -59,7 +64,7 @@ impl Target {
         let part = self.level == 0;
         let title = if part {
             let raw = b.attrs.get("title").map_or("", |s| s.trim());
-            Text::plain(&raw.replace(['\n', '\u{2028}'], " "), 0)
+            Text::plain(&crate::markup::part::running(raw).replace(['\n', '\u{2028}'], " "), 0)
         } else {
             b.text.contents_title()
         };
@@ -203,6 +208,7 @@ impl Layout<'_, '_, '_> {
             let generated = Generated {
                 ordinal: i,
                 kind: GeneratedKind::Contents(Arc::new(entry)),
+                design: None,
                 text,
                 before: false,
                 source: 0..end,

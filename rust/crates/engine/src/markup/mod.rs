@@ -10,6 +10,7 @@ mod front;
 mod gfm;
 mod inline;
 mod model;
+pub(crate) mod part;
 mod quotes;
 mod rewrite;
 pub(crate) use rewrite::glossary::BookGlossary;

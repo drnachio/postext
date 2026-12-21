@@ -92,7 +92,15 @@ pub(super) fn finish(
     let (reserved, gap) = reserve(format, em);
     let edge = width - reserved;
     let dots = leader(worker, format, edge - title.advance - gap)?;
-    if let Some(shape) = dots.as_deref() {
+    join(title, &folio, dots.as_deref(), reserved, width);
+    Ok(dots.map(|v| v.text.clone()))
+}
+
+/// The folio and the placed leader share their shaped runs with
+/// generated part designs. The gap never contributes a source glyph.
+pub(in crate::layout) fn join(title: &mut Line, folio: &Line, dots: Option<&Line>, reserved: f64, width: f64) {
+    let edge = width - reserved;
+    if let Some(shape) = dots {
         title.retain_leader(shape);
     }
     let pen = width - folio.advance;
@@ -108,18 +116,18 @@ pub(super) fn finish(
         baseline: title.baseline,
     };
     if title.rtl {
-        row.append(&folio, Part::Folio, 0.);
-        if let Some(dots) = &dots {
+        row.append(folio, Part::Folio, 0.);
+        if let Some(dots) = dots {
             row.append(dots, Part::Leader, reserved);
         }
         row.append(title, Part::Title, width - title.advance);
         row.edges.sort_unstable_by_key(|e| e.0);
     } else {
         row.append(title, Part::Title, 0.);
-        if let Some(dots) = &dots {
+        if let Some(dots) = dots {
             row.append(dots, Part::Leader, leader_pen);
         }
-        row.append(&folio, Part::Folio, pen);
+        row.append(folio, Part::Folio, pen);
     }
     title.plain.end += 1 + folio.text.encode_utf16().count();
     title.text = format!("{} {}", title.text, folio.text).into();
@@ -131,5 +139,4 @@ pub(super) fn finish(
     title.natural = width;
     title.advance = width;
     title.measure = width;
-    Ok(dots.map(|v| v.text.clone()))
 }

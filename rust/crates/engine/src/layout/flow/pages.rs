@@ -80,6 +80,11 @@ impl Pages {
             return Err(Error::Limit("pages"));
         }
         let page = self.sheet(leaf);
+        if !plan.outline.parts.is_empty()
+            && page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0))
+        {
+            return Ok(());
+        }
         if [true, false].into_iter().any(|header| {
             furniture::slots(plan.styles, &page, header).any(|s| {
                 let v = s.definition;

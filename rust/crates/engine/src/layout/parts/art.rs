@@ -9,7 +9,7 @@ use crate::{
     Transform,
     markup::Text,
     style::dim,
-    vdt::{LineRole, PartBand, PartContent, PartElement, Role},
+    vdt::{ContentsDesign, ContentsEntry, LineRole, PartBand, PartContent, PartElement, Role},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -19,6 +19,15 @@ pub(in crate::layout) struct Opening<'a> {
     pub total: usize,
     pub chapter: &'a RunningChapter,
     pub plan: &'a Plan<'a>,
+    pub row: Option<(&'a ContentsEntry, Rect)>,
+}
+
+#[derive(Clone, Copy)]
+enum Element<'a> {
+    Authored(&'a Value),
+    Opening,
+    Title(&'a ParagraphStyle),
+    Folio(&'a ParagraphStyle),
 }
 
 fn color(v: &Value, part: &Part, fallback: Color) -> Color {
@@ -90,10 +99,17 @@ impl Opening<'_> {
     fn label(&self, part: &Part, v: &Value) -> Label {
         let styles = self.plan.styles;
         let mut result = Label::default();
+        let title_field = |result: &mut Label| {
+            if let Some((entry, _)) = self.row {
+                result.literal(&entry.title);
+            } else {
+                result.title(&part.title, part.title_range.start);
+            }
+        };
         if v.is_null() {
             result.literal(&part.number);
             result.literal(separator(styles, part));
-            result.title(&part.title, part.title_range.start);
+            title_field(&mut result);
             return result;
         }
         let number = part.numeric_value();
@@ -115,12 +131,20 @@ impl Opening<'_> {
             };
             result.literal(before);
             let format = match field {
+                "leader}" if self.row.is_some() => {
+                    // Vertical and turned text use the ordinary label
+                    // path and discard the fill marker.
+                    if !styles.page.writing.vertical() && v["writingMode"] != "vertical-rl" {
+                        result.leader.get_or_insert(result.text.len());
+                    }
+                    continue;
+                }
                 "number}" => {
                     result.literal(&part.number);
                     continue;
                 }
                 "titleText}" => {
-                    result.title(&part.title, part.title_range.start);
+                    title_field(&mut result);
                     continue;
                 }
                 "numberDecimal}" => "decimal",
@@ -139,12 +163,12 @@ impl Opening<'_> {
                     let token = &piece[before.len()..];
                     result.literal(&running_text(
                         token,
-                        &self.page.label,
+                        self.row.map_or(&self.page.label, |(entry, _)| entry.label.as_deref().unwrap_or_default()),
                         &total,
                         title,
                         self.chapter,
                         author,
-                        Some(part),
+                        if self.row.is_some() { self.page.part.as_deref() } else { Some(part) },
                     ));
                     continue;
                 }
@@ -159,11 +183,15 @@ impl Opening<'_> {
     fn element(
         &self,
         part: &Part,
-        v: &Value,
+        element: Element<'_>,
         worker: &mut Composer,
         lines: &mut Vec<PlacedLine>,
     ) -> Result<Option<PartElement>> {
         let styles = self.plan.styles;
+        let v = match element {
+            Element::Authored(v) => v,
+            _ => &Value::Null,
+        };
         let axes = styles.page.page_to_flow(self.page.trim);
         let page = axes.bounds(self.page.trim);
         let body = axes.bounds(self.page.content);
@@ -171,12 +199,18 @@ impl Opening<'_> {
         let p = &v["placement"];
         let preferred = &p["size"];
         let px = |d: &Value| dim(d, dpi, styles.body.text.size, 0.);
-        let (container, edge, x, y, id) = if v.is_null() {
+        let area = self.row.map_or(page, |(_, b)| axes.bounds(b));
+        let (container, edge, x, y, id) = if matches!(element, Element::Title(_)) {
+            (area, "left", 0., 0., Some("tocPartTitle".into()))
+        } else if matches!(element, Element::Folio(_)) {
+            (area, "right", 0., 0., Some("tocPartPage".into()))
+        } else if v.is_null() {
             (body, "top-left", 0., 0., Some("defaultPartOpener".into()))
         } else {
             let container = match p["anchor"]["to"].as_str() {
                 Some("content" | "contentArea") => body,
-                _ => page,
+                Some("page" | "trim") => page,
+                _ => area,
             };
             (
                 container,
@@ -196,7 +230,8 @@ impl Opening<'_> {
                 None
             }
         };
-        let width = if v.is_null() { Some(body.width) } else { resolve("width", container.width) };
+        let width =
+            if matches!(element, Element::Opening) { Some(body.width) } else { resolve("width", container.width) };
         let height = resolve("height", container.height);
         let bounds = |w, h| anchor(container, edge, w, h, x, y);
         let kind = v["kind"].as_str().unwrap_or_default();
@@ -218,11 +253,32 @@ impl Opening<'_> {
         if !v.is_null() && kind != "text" {
             return Ok(None);
         }
-        let style = style(styles, part, v)?;
-        let label = self.label(part, v);
-        let overflow = v["overflow"].as_str().unwrap_or("wrap");
-        let (rows, truncated) =
-            design::lines(label, worker, &style, width.unwrap_or(container.width).max(0.01), overflow)?;
+        let default = if self.row.is_some() { "ellipsis-end" } else { "wrap" };
+        let own;
+        let (style, label, overflow) = match element {
+            Element::Title(style) => (style, self.label(part, v), "ellipsis-end"),
+            Element::Folio(style) => {
+                let mut label = Label::default();
+                if let Some((entry, _)) = self.row {
+                    label.literal(entry.label.as_deref().unwrap_or_default());
+                }
+                (style, label, "clip")
+            }
+            _ => {
+                own = style(styles, part, v)?;
+                (&own, self.label(part, v), v["overflow"].as_str().unwrap_or(default))
+            }
+        };
+        let room = width.unwrap_or(container.width).max(0.01);
+        let (rows, truncated, leader) = if let Some(at) = label.leader {
+            let division =
+                design::Division { style, styles, width: room, overflow, toc: &self.plan.doc.config()["toc"] };
+            let (line, truncated, leader) = division.shape(worker, &label, at)?;
+            (vec![line], truncated, Some(leader))
+        } else {
+            let (lines, truncated) = design::lines(label, worker, style, room, overflow)?;
+            (lines, truncated, None)
+        };
         let h = rows.len() as f64 * style.text.leading;
         let w = rows.iter().map(|r| r.line.natural).fold(0., f64::max);
         let bounds = bounds(width.unwrap_or(w), height.unwrap_or(h));
@@ -256,7 +312,11 @@ impl Opening<'_> {
             let role = if row.editable { LineRole::Body } else { LineRole::Generated };
             lines.push(PlacedLine { bounds: rect, line, role });
         }
-        Ok(Some(PartElement { id, bounds, content: PartContent::Text { lines: first..lines.len(), truncated } }))
+        Ok(Some(PartElement {
+            id,
+            bounds,
+            content: PartContent::Text { lines: first..lines.len(), leader, truncated },
+        }))
     }
 
     pub(in crate::layout) fn compose(
@@ -267,28 +327,7 @@ impl Opening<'_> {
         let part = self.page.part_opener().expect("assigned opening");
         let styles = self.plan.styles;
         let authored = styles.settings["parts"]["design"]["elements"].as_array();
-        let default = [Value::Null];
-        let definitions = authored.filter(|a| !a.is_empty()).map_or(&default[..], Vec::as_slice);
-        let mut elements = vec![];
-        let mut lines = vec![];
-        let odd = self.page.index.is_multiple_of(2);
-        for v in definitions {
-            if v["enabled"] == false || (v["parity"] == "odd" && !odd) || (v["parity"] == "even" && odd) {
-                continue;
-            }
-            if let Some(element) = self.element(part, v, worker, &mut lines)? {
-                elements.push(element);
-            } else {
-                let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
-                d.source = self.plan.chapters[part.block.chapter].range(part.block.index);
-                d.page = Some(self.page.index);
-                diagnostics.push(d);
-            }
-        }
-        let map = styles.page.flow_to_page(self.page.trim);
-        for element in &mut elements {
-            element.bounds = map.bounds(element.bounds);
-        }
+        let (elements, lines) = self.art(part, authored, worker, diagnostics)?;
         let bounds = elements.iter().map(|e| e.bounds).reduce(Rect::union).unwrap_or(self.page.content);
         let transform = Transform::IDENTITY;
         let b = self.plan.chapters[part.block.chapter].block(part.block.index).unwrap();
@@ -314,8 +353,82 @@ impl Opening<'_> {
             object: None,
         };
         let prefix = format!("{}{}", part.number, if part.title.is_empty() { "" } else { separator(styles, part) });
-        let text = Text::plain(&part.title, part.title_range.start).expanded(&prefix, &Default::default());
+        let text = Text::part_title(&part.title, part.title_range.start).expanded(&prefix, &Default::default());
         let band = PartBand { fragment: 0, text, elements: elements.into() };
         Ok((fragment, Arc::new(band)))
     }
+
+    fn art(
+        &self,
+        part: &Part,
+        authored: Option<&Vec<Value>>,
+        worker: &mut Composer,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Result<(Vec<PartElement>, Vec<PlacedLine>)> {
+        let styles = self.plan.styles;
+        let mut elements = vec![];
+        let mut lines = vec![];
+        let odd = self.page.index.is_multiple_of(2);
+        if let Some(definitions) = authored.filter(|a| !a.is_empty()) {
+            for v in definitions {
+                if v["enabled"] == false || (v["parity"] == "odd" && !odd) || (v["parity"] == "even" && odd) {
+                    continue;
+                }
+                if let Some(element) = self.element(part, Element::Authored(v), worker, &mut lines)? {
+                    elements.push(element);
+                } else {
+                    let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
+                    d.source = self.plan.chapters[part.block.chapter].range(part.block.index);
+                    d.page = Some(self.page.index);
+                    diagnostics.push(d);
+                }
+            }
+        } else if self.row.is_some() {
+            let [title, folio] = super::super::contents::divider_styles(styles, &self.plan.doc.config()["toc"])?;
+            for item in [Element::Title(&title), Element::Folio(&folio)] {
+                elements.extend(self.element(part, item, worker, &mut lines)?);
+            }
+        } else {
+            elements.extend(self.element(part, Element::Opening, worker, &mut lines)?);
+        }
+        let map = styles.page.flow_to_page(self.page.trim);
+        for element in &mut elements {
+            element.bounds = map.bounds(element.bounds);
+        }
+        Ok((elements, lines))
+    }
+}
+
+/// Keep the pagination placeholder and its target. The overlay has no
+/// effect on the height of the continuation or the next row.
+pub(in crate::layout) fn design_rows(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    page: &mut Page,
+    chapter: &RunningChapter,
+    total: usize,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<()> {
+    if plan.outline.parts.is_empty() || !page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0))
+    {
+        return Ok(());
+    }
+    let authored = plan.doc.config()["toc"]["parts"]["design"]["elements"].as_array();
+    for index in 0..page.fragments.len() {
+        let f = &page.fragments[index];
+        let Some(entry) = f.contents_entry().filter(|e| e.level == 0) else { continue };
+        let mut part = super::read(plan, entry.target, None)?;
+        if let Some(active) = page.part.as_ref() {
+            for (key, color) in &active.palette {
+                Arc::make_mut(&mut part).palette.entry(key.clone()).or_insert_with(|| color.clone());
+            }
+        }
+        let slot = Opening { page, total, chapter, plan, row: Some((entry, f.bounds)) };
+        let (elements, lines) = slot.art(&part, authored, worker, diagnostics)?;
+        let design = ContentsDesign { elements: elements.into(), lines: lines.into() };
+        let f = &mut Arc::make_mut(&mut page.fragments)[index];
+        let generated = f.generated.as_mut().expect("contents row");
+        Arc::make_mut(generated).design = Some(Arc::new(design));
+    }
+    Ok(())
 }

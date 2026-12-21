@@ -775,6 +775,7 @@ pub(super) fn paginate(
                 notes::on_sheet(&geometry, &mut page, &items, &placed.slices[begin..from], &placed.space)?;
             }
             parts.apply(plan, &mut page, None)?;
+            super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
             pages.deliver(plan, worker, page, Some(count), job)?;
             continue;
         }
@@ -786,7 +787,7 @@ pub(super) fn paginate(
         if let Some((id, _)) = opening {
             let mut page = pages.build(style, Arc::default(), Arc::default());
             parts.apply(plan, &mut page, Some((index, *id)))?;
-            let layout = super::parts::Opening { page: &page, total: count, chapter: &pages.heading, plan };
+            let layout = super::parts::Opening { page: &page, total: count, chapter: &pages.heading, plan, row: None };
             let (heading, band) = layout.compose(worker, diagnostics)?;
             page.part_band = Some(band);
             fragments.push(heading);
@@ -870,6 +871,7 @@ pub(super) fn paginate(
         if opening.is_none() {
             parts.apply(plan, &mut page, mark)?;
         }
+        super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
     Ok(pages.ready)

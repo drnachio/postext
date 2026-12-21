@@ -22,6 +22,78 @@ fn hex(c: Color) -> String {
     format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
 }
 
+fn art(
+    doc: &Snapshot,
+    n: usize,
+    f: &postext_engine::Fragment,
+    elements: &[postext_engine::vdt::PartElement],
+) -> Vec<Value> {
+    use postext_engine::vdt::PartContent;
+    let axes = doc.styles().page.page_to_flow(doc.page(n).unwrap().trim);
+    elements
+        .iter()
+        .map(|e| {
+            let (kind, color, lines) = match &e.content {
+                PartContent::Text { lines, leader, .. } => {
+                    let body = &f.painted_lines()[lines.clone()];
+                    let lines = body
+                        .iter()
+                        .map(|l| {
+                            let rect = axes.bounds(f.transform.bounds(l.advance_bounds()));
+                            let slot = axes.bounds(f.transform.bounds(e.bounds));
+                            json!([
+                                leader.as_ref().map_or_else(
+                                    || l.text().to_owned(),
+                                    |fill| {
+                                        // Rebuild 1.x visible text from the native decorative field.
+                                        let text = l.text();
+                                        assert_eq!(text.as_bytes()[fill.at], b' ');
+                                        format!("{}{}{}", &text[..fill.at], fill.text, &text[fill.at + 1..])
+                                    }
+                                ),
+                                rect.x - slot.x,
+                                rect.y + l.exchange_baseline(doc.fonts()),
+                                l.line.natural
+                            ])
+                        })
+                        .collect::<Vec<_>>();
+                    ("text", hex(body[0].line.base_color), lines)
+                }
+                PartContent::Box(c) => ("box", hex(*c), vec![]),
+                PartContent::Rule(c) => ("rule", hex(*c), vec![]),
+                _ => panic!("unrecognized part design"),
+            };
+            json!([n, kind, e.id.as_deref(), area(axes.bounds(f.transform.bounds(e.bounds))), color, lines])
+        })
+        .collect()
+}
+
+fn contents(doc: &Snapshot) -> Value {
+    let mut parts = vec![];
+    let mut design = vec![];
+    let mut folio = vec![];
+    for q in doc.pages() {
+        folio.push(q.label.as_ref());
+        let axes = doc.styles().page.page_to_flow(q.trim);
+        for f in q.fragments.iter() {
+            let Some(entry) = f.contents_entry().filter(|e| e.level == 0) else { continue };
+            let to = doc.contents_destination(f).map(|p| p.page);
+            parts.push(json!([
+                q.index,
+                entry.number.as_ref(),
+                entry.title.as_ref(),
+                entry.label.as_deref().unwrap_or_default(),
+                to,
+                area(axes.bounds(f.page_bounds()))
+            ]));
+            if let Some(band) = f.contents_design() {
+                design.extend(art(doc, q.index, f, &band.elements));
+            }
+        }
+    }
+    json!({"parts":parts,"design":design,"folio":folio})
+}
+
 fn project(doc: &Snapshot) -> Value {
     let mut groups = json!({"area":[],"columns":[],"folio":[],"blank":[],"parts":[],"design":[],
         "footer":[],"lines":[],"markers":[],"source":[]});
@@ -52,35 +124,9 @@ fn project(doc: &Snapshot) -> Value {
             add("parts", json!([n, part.number.as_ref(), part.title.as_ref(), palette, span.start, span.end]));
         }
         if let Some(band) = &page.part_band {
-            use postext_engine::vdt::PartContent;
             let f = &page.fragments[band.fragment];
-            for e in band.elements.iter() {
-                let (kind, color, lines) = match &e.content {
-                    PartContent::Text { lines, .. } => {
-                        let body = &f.lines[lines.clone()];
-                        let lines = body
-                            .iter()
-                            .map(|l| {
-                                let rect = axes.bounds(f.transform.bounds(l.advance_bounds()));
-                                let slot = axes.bounds(f.transform.bounds(e.bounds));
-                                json!([
-                                    l.text(),
-                                    rect.x - slot.x,
-                                    rect.y + l.exchange_baseline(doc.fonts()),
-                                    l.line.natural
-                                ])
-                            })
-                            .collect::<Vec<_>>();
-                        ("text", hex(body[0].line.base_color), lines)
-                    }
-                    PartContent::Box(c) => ("box", hex(*c), vec![]),
-                    PartContent::Rule(c) => ("rule", hex(*c), vec![]),
-                    _ => panic!("unrecognized part design"),
-                };
-                add(
-                    "design",
-                    json!([n, kind, e.id.as_deref(), area(axes.bounds(f.transform.bounds(e.bounds))), color, lines]),
-                );
+            for v in art(doc, n, f, &band.elements) {
+                add("design", v);
             }
         }
         let mut footer = String::new();
@@ -158,6 +204,7 @@ fn measure(engine: &Engine, row: &Value, view: &Snapshot, rounds: usize) -> Resu
 }
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let engine = Engine::with_fonts(support::fonts()?);
+    let inspect = if std::env::args().any(|a| a == "--contents") { contents } else { project };
     let rounds = if std::env::args().any(|a| a == "--measure") { 101 } else { 0 };
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
@@ -169,7 +216,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             }
             Err(e) => return Err(e.into()),
         };
-        let mut out = json!({"key":row["key"],"observed":project(&view),
+        let mut out = json!({"key":row["key"],"observed":inspect(&view),
             "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if rounds != 0 && row["measure"] == true {
             out["cost"] = measure(&engine, &row, &view, rounds)?;

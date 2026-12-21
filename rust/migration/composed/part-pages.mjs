@@ -177,13 +177,15 @@ function project(doc){
   }
   return {area,columns,folio,blank,parts,design,footer,lines,markers,source};
 }
-for(const row of rows){
+const entries=process.argv.includes('--contents')?await import('./part-rows.mjs'):null;
+const inspect=entries?.project??project;
+for(const row of entries?entries.rows(plain):rows){
   const build=()=>p.buildDocument({markdown:row.markdown},row.config);
-  const observed=project(build()),times=[];
+  const observed=inspect(build()),times=[];
   if(process.argv.includes('--measure')&&row.measure)for(let i=-5;i<101;i++){
     const start=performance.now(),doc=build(),ms=performance.now()-start;
     if(i>=0)times.push(ms);
-    assert.deepEqual(project(doc),observed);
+    assert.deepEqual(inspect(doc),observed);
   }
   console.log(JSON.stringify({...row,observed,times}));
 }

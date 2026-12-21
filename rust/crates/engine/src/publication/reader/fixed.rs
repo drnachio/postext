@@ -262,7 +262,7 @@ impl Reader<'_> {
             } else {
                 None
             };
-            for l in f.lines.iter() {
+            for l in f.painted_lines() {
                 if matches!(l.role, LineRole::Cell(..)) || (f.role == Role::Code && l.role == LineRole::Marker) {
                     continue;
                 }

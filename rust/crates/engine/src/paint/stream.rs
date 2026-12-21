@@ -299,8 +299,24 @@ impl<'a> Stream<'a, '_> {
         if let Some(&(area, color)) = f.caption_background.as_deref() {
             self.fill(area, color)?;
         }
-        for (line, placed) in f.lines.iter().enumerate() {
-            self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
+        if let Some(design) = f.contents_design() {
+            use crate::vdt::PartContent;
+            // Each glyph in the overlay belongs to the single reserved row.
+            let row = location.map(|location| LineId { location, line: 0 });
+            for element in design.elements.iter() {
+                match &element.content {
+                    PartContent::Text { lines, .. } => {
+                        for placed in &design.lines[lines.clone()] {
+                            self.text(placed, row, mapping)?;
+                        }
+                    }
+                    PartContent::Box(ink) | PartContent::Rule(ink) => self.fill(element.bounds, *ink)?,
+                }
+            }
+        } else {
+            for (line, placed) in f.lines.iter().enumerate() {
+                self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
+            }
         }
         (self.send)(Command::Pop)
     }

@@ -5,11 +5,15 @@ use postext_measure::rich::tokenize::joins_letters;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
+mod division;
+pub(super) use division::Division;
+
 const GENERATED: u32 = u32::MAX;
 
 #[derive(Default)]
 pub(super) struct Label {
     pub text: String,
+    pub leader: Option<usize>,
     // Temporary, local UTF-16 projection while the label is being laid
     // out. The VDT retains only the final glyph and line intervals.
     offsets: Vec<u32>,
@@ -19,16 +23,13 @@ impl Label {
         self.text.push_str(s);
         self.offsets.resize(self.offsets.len() + s.encode_utf16().count(), GENERATED);
     }
-    pub fn title(&mut self, raw: &str, mut unit: usize) {
-        let mut rest = raw;
-        while let Some((head, tail)) = rest.split_once("\\\\") {
-            self.authored(head.trim_end_matches([' ', '\t']), unit);
-            self.literal("\n");
-            let next = tail.trim_start_matches([' ', '\t']);
-            unit += head.encode_utf16().count() + 2 + tail.len() - next.len();
-            rest = next;
-        }
-        self.authored(rest, unit);
+    pub fn title(&mut self, raw: &str, unit: usize) {
+        crate::markup::part::pieces(raw, unit, |text, start, gap| {
+            self.authored(text, start);
+            if gap.is_some() {
+                self.literal("\n");
+            }
+        });
     }
     fn authored(&mut self, s: &str, start: usize) {
         self.text.push_str(s);
@@ -86,12 +87,69 @@ fn mark(worker: &mut Composer, style: &ParagraphStyle, text: &str, width: f64) -
     Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
 }
 
+fn breaking(c: char) -> bool {
+    u16::try_from(c as u32).is_ok_and(postext_measure::rich::tokenize::is_breaking_space_u16)
+}
+
 fn boundary(s: &str, n: usize) -> bool {
     n == 0
         || n == s.len()
-        || s[..n].ends_with(char::is_whitespace)
-        || s[n..].starts_with(char::is_whitespace)
-        || s[..n].ends_with(['-', '–', '—', '/'])
+        || s[..n].ends_with(breaking)
+        || s[n..].starts_with(breaking)
+        || s[..n].ends_with(['-', '‐', '–', '—', '/'])
+}
+
+/// Work in grapheme boundaries even for a long URL. Test how much of
+/// a word remains in UTF-16, as in the document interchange format.
+fn cuts(s: &str, stops: &[usize], mut head: usize, mut tail: usize, middle: bool) -> (usize, usize) {
+    let last = stops.len() - 1;
+    let word = |at: usize| {
+        let mut i = at;
+        let mut j = at;
+        while i > 0 && !boundary(s, stops[i]) {
+            i -= 1;
+        }
+        while j < last && !boundary(s, stops[j]) {
+            j += 1;
+        }
+        (i, j, s[stops[i]..stops[j]].chars().any(joins_letters))
+    };
+    let trim_left = |mut i: usize| {
+        while i > 0
+            && s[stops[i - 1]..stops[i]]
+                .starts_with(|c: char| c.is_whitespace() || (!middle && ",;:-‐‑–—/([{«‹“‘„¿¡".contains(c)))
+        {
+            i -= 1;
+        }
+        i
+    };
+    let trim_right = |mut j: usize| {
+        while j < last
+            && s[stops[j]..stops[j + 1]]
+                .starts_with(|c: char| c.is_whitespace() || (!middle && ",;:.!?…-‐‑–—/)]}»›”’".contains(c)))
+        {
+            j += 1;
+        }
+        j
+    };
+    if !boundary(s, stops[head]) {
+        let (i, _, joining) = word(head);
+        let before = trim_left(i);
+        if joining
+            || !middle && s[..stops[before]].encode_utf16().count() * 2 >= s[..stops[head]].encode_utf16().count()
+        {
+            head = before;
+        }
+    }
+    if !boundary(s, stops[tail]) {
+        let (_, j, joining) = word(tail);
+        let after = trim_right(j);
+        if joining || !middle && s[stops[after]..].encode_utf16().count() * 2 >= s[stops[tail]..].encode_utf16().count()
+        {
+            tail = after;
+        }
+    }
+    (stops[trim_left(head)], stops[trim_right(tail)])
 }
 
 fn shorten(label: &mut Label, kind: &str, width: f64, style: &ParagraphStyle, worker: &mut Composer) -> Result<()> {
@@ -116,22 +174,12 @@ fn shorten(label: &mut Label, kind: &str, width: f64, style: &ParagraphStyle, wo
         let candidate = format!("{}{}", &s[..i], &s[j..]);
         if mark(worker, style, &candidate, width)?.natural + ellipsis <= width { lo = mid } else { hi = mid - 1 }
     }
-    let (mut i, mut j) = cut(lo);
-    if !boundary(s, i) {
-        let before = stops.iter().copied().take_while(|&x| x < i).filter(|&x| boundary(s, x)).last().unwrap_or(0);
-        if before * 2 >= i || s[before..i].chars().any(joins_letters) {
-            i = before;
-        }
-    }
-    if !boundary(s, j) {
-        let after = stops.iter().copied().find(|&x| x > j && boundary(s, x)).unwrap_or(s.len());
-        if (s.len() - after) * 2 >= s.len() - j || s[j..after].chars().any(joins_letters) {
-            j = after;
-        }
-    }
-    let drop = |c: char| c.is_whitespace() || matches!(c, '-' | '–' | '—' | '/' | ',' | ';' | ':');
-    let head = s[..i].trim_end_matches(drop).len();
-    let tail = s.len() - s[j..].trim_start_matches(drop).len();
+    let (head, tail) = match kind {
+        "ellipsis-start" => (0, n - lo),
+        "ellipsis-middle" => (lo.div_ceil(2), n - lo / 2),
+        _ => (lo, n),
+    };
+    let (head, tail) = cuts(s, &stops, head, tail, kind == "ellipsis-middle");
     label.keep(head, tail);
     Ok(())
 }
@@ -177,4 +225,22 @@ pub(super) fn lines(
         }
     }
     Ok((result, shortened))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn trim(text: &str, i: usize, j: usize, middle: bool) -> String {
+        let stops: Vec<_> = text.grapheme_indices(true).map(|p| p.0).chain([text.len()]).collect();
+        let (a, b) = cuts(text, &stops, i, j, middle);
+        format!("{}…{}", &text[..a], &text[b..])
+    }
+    #[test]
+    fn middle_keeps_both_partial_words_but_respects_clusters_and_joining_letters() {
+        assert_eq!(trim("The meeting of the two rivers above our town", 13, 32, true), "The meeting o…ove our town");
+        assert_eq!(trim("A e\u{301}👩🏿‍🔬two", 3, 4, true), "A e\u{301}…two");
+        assert_eq!(trim("Start كلمة end", 8, 9, true), "Start…end");
+        assert_eq!(trim("A long title: (end)", 15, 19, false), "A long title…");
+        assert_eq!(trim("MS‑DOS title", 4, 12, false), "MS‑D…");
+    }
 }

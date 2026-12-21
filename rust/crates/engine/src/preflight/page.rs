@@ -158,7 +158,7 @@ impl Scan<'_> {
             }
             let source = self.view.source(f.block);
             let mut worst: Option<(f64, &PlacedLine)> = None;
-            for l in f.lines.iter() {
+            for l in f.painted_lines() {
                 if matches!(l.role, LineRole::Cell(..) | LineRole::Marker | LineRole::Annotation)
                     || l.text().trim().is_empty()
                 {

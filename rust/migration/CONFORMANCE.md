@@ -6064,3 +6064,52 @@ Native artwork coverage here includes text, solid panels, rules,
 anchors, offsets, relative leading, manual breaks, ellipses, palette
 overrides and numeric substitutions. Complex compositing, images
 and number words still need independent controls.
+
+## Contents designs and navigation (#2494 and #2533)
+
+The [row check](results/composed/part-rows.json) uses the original
+67 contents documents and 58 additional cases. Its two byte digests
+preserve the first 97 and the following 28 independently. Use the
+built packages and the same faces as the part opening check.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 node rust/migration/composed/part-pages.mjs \
+    --contents > "$out/$backend" || exit 1
+done
+(cd rust && cargo build --locked --offline --no-default-features \
+  -p postext-engine --example part_pages)
+PATH="" rust/target/debug/examples/part_pages --contents \
+  < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/part-rows.py "$out/wasm" "$out/native" \
+  "$out/rust" --report "$out/report.json" --require
+```
+
+All 125 projections agree across 424 sheets, 110 part rows and
+181 placed elements. This includes the target page, printed label,
+reservation and element boxes, element IDs, kinds, colors, line
+text, offsets, baselines and natural widths. Two intentionally open
+containers in each of two fixtures produce four diagnostics.
+The 67 original pagination projections also pass with their
+original empty flow line, including in chained frames. The new
+check reads the actual design separately. For a leader, it
+reconstructs the printed string by replacing the logical space
+with the fitted characters. The native integration test checks the
+glyph count separately, and requires empty logical clusters.
+
+The first run exposed different middle ellipses, raw forced breaks
+in the index and a literal leader placeholder. The second caught a
+vertical fill marker. 1.x omits that marker in vertical flow. The
+tests preserve both sets of reference rows. Truncation now retains
+partial words at both ends of a middle cut while protecting joining
+scripts and whole graphemes. Running titles join forced breaks with
+a space. The plain heading uses an ideographic space between wide
+characters and no space at a wide and narrow boundary. A cut in an
+ordinary word never splits a multi-scalar grapheme. Tests also cover
+a title change, old snapshot isolation, the affected list and opener,
+independent colors and leader fonts, folios of hidden parts, a
+five-file navigation tree and a literal copy of the spoken text.
+These controls measure geometry. They do not prove clipping, images,
+arbitrary rotations or translucent layers.

@@ -3007,3 +3007,24 @@ elements, uses the edition's first heading style. Unrecognized
 element kinds produce a `part-element` diagnostic. See
 [the part tests](tests/parts.rs) for both vertical directions,
 a mixed label, an empty divider with an index link and edits.
+
+### The design of a contents row
+
+Use `fragment.contents_entry()` for its outline target and printed
+label. A division has level zero. Its `fragment.lines` contains a
+single reservation for pagination and selection. Use
+`fragment.contents_design()` for its positioned elements and
+`fragment.painted_lines()` for their borrowed text, or call
+`display_list` and draw the result in order. A line in a custom
+slot can own a `PartLeader`. The UTF-8 byte at `leader.at` is the
+space a text reader should read. Decorative glyphs have empty
+clusters and `is_leader()` is true on their runs. The measurement
+and paint layers already include these glyphs and their spacing.
+
+Each visible line belongs to the single reservation at index zero.
+A hit on the title or its folio stays with the generated directive.
+Follow `contents_destination` on the fragment to navigate to the
+source opening. The target's own printed number and palette can
+differ from those of the sheet containing the list. A changed
+opening title invalidates both locations. Previously borrowed
+snapshots retain the original artwork.

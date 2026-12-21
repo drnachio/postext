@@ -83,7 +83,7 @@ impl Citations {
             if self.seq >= 1_000_000 {
                 return Err(Error::Limit("generated bibliography paragraphs"));
             }
-            items.push(Arc::new(Generated { ordinal: self.seq, kind, text, before, source: at..at }));
+            items.push(Arc::new(Generated { ordinal: self.seq, kind, design: None, text, before, source: at..at }));
             self.seq += 1;
             Ok(())
         };
@@ -343,6 +343,7 @@ impl Outline {
                         output.notes.insert(
                             (chapter, key.clone()),
                             Arc::new(Generated {
+                                design: None,
                                 ordinal: output.seq,
                                 kind: GeneratedKind::CitationNote(key),
                                 text,

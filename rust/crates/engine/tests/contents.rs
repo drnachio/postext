@@ -178,3 +178,103 @@ fn a_wrapped_entry_remains_one_logical_link_when_the_receiver_gets_narrower() {
         assert_eq!(s, l.text());
     }
 }
+
+const PART: &str =
+    ":::toc{levels=\"1\"}\n\n:::part{number=\"IV\" title=\"Upstream\" palette=\"band=#556677\"}\n:::\n\n# First light";
+
+fn designed() -> Value {
+    let mut cfg = config();
+    cfg["parts"]["page"] = json!(true);
+    cfg["toc"]["parts"] = json!({"height":px(74),"design":{"elements":[
+        {"kind":"box","id":"panel","style":{"backgroundColor":{"model":"hex","hex":"#234567","paletteId":"band"}},
+        "placement":{"anchor":{"to":"container","edge":"left"},"size":{"width":"fill","height":"fill"}}},
+        {"kind":"text","id":"guide","content":"{numberDecimal} {titleText} {leader} {pageNumber}",
+        "fontFamily":"EB Garamond","fontSize":px(37),
+        "placement":{"anchor":{"to":"container","edge":"left"},"size":{"width":"fill","height":"auto"}}}
+    ]}});
+    cfg
+}
+
+#[test]
+fn the_placed_title_and_folio_share_the_reservation_and_target() {
+    use postext_engine::{Command, Owner};
+    let mut cfg = config();
+    cfg["parts"]["page"] = json!(true);
+    let doc = book(PART, cfg);
+    let v = engine().compose(&doc).unwrap();
+    let item = entries(&v)[0];
+    let row = item.first;
+    let entry = row.contents_entry().unwrap();
+    assert_eq!(entry.level, 0);
+    assert_eq!(row.lines.len(), 1);
+    assert_eq!(row.lines[0].text(), "");
+    let design = row.contents_design().unwrap();
+    assert_eq!(design.elements.len(), 2);
+    assert_eq!(row.painted_lines().len(), 2);
+    let label = entry.label.as_deref().unwrap();
+    assert_eq!(row.painted_lines()[0].text(), "IV Upstream");
+    assert_eq!(row.painted_lines()[1].text(), label);
+    let to = v.contents_destination(row).unwrap();
+    assert_eq!(v.page(to.page).unwrap().label.as_ref(), label);
+    assert_ne!(v.page(item.location.page).unwrap().label.as_ref(), label);
+    let mut ink = Vec::new();
+    v.display_list(item.location.page)
+        .unwrap()
+        .replay(|cmd| -> Result<(), ()> {
+            if let Command::Push(group) = cmd
+                && let Owner::Line(Some(id), placed) = group.owner
+                && id.location == item.location
+            {
+                assert_eq!(id.line, 0);
+                assert_eq!(v.line(id), Some(&row.lines[0]));
+                assert_eq!(v.line_source(row, placed), v.fragment_source(row));
+                let hit = v.hit_test(id.location.page, row.transform.apply(placed.advance_bounds().center())).unwrap();
+                assert_eq!(hit.location, id.location);
+                assert!(matches!(hit.target, Target::Auxiliary(LineRole::Generated)));
+                ink.push(placed.text().to_owned());
+            }
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(ink, ["IV Upstream", label]);
+}
+
+#[test]
+fn the_divider_leader_draws_but_its_characters_have_no_source_or_spoken_text() {
+    use postext_engine::{Color, vdt::PartContent};
+    let v = engine().compose(&book(PART, designed())).unwrap();
+    let list = entries(&v);
+    let row = list[0].first;
+    let design = row.contents_design().unwrap();
+    assert!(matches!(design.elements[0].content,PartContent::Box(c)if c==Color::rgb(85,102,119)));
+    assert_eq!(design.elements[0].bounds, row.bounds);
+    let PartContent::Text { leader: Some(leader), .. } = &design.elements[1].content else { panic!() };
+    assert_eq!(leader.at, "4 Upstream".len());
+    assert!(leader.text.len() >= 3 && leader.text.chars().all(|c| c == '.'));
+    let line = &design.lines[0].line;
+    assert_eq!(line.text.as_ref(), format!("4 Upstream {}", row.contents_entry().unwrap().label.as_deref().unwrap()));
+    assert_eq!(list[0].text.unwrap().value.as_ref(), "Upstream");
+    let dots = line.runs.iter().find(|r| r.is_leader()).unwrap();
+    assert_eq!(line.run_text(dots), Some(""));
+    let glyphs = line.run_glyphs(dots).unwrap();
+    assert_eq!(glyphs.len(), leader.text.len());
+    assert!(glyphs.iter().all(|g| g.cluster == g.cluster_end && g.source_start == g.source_end));
+    assert_eq!(row.lines.len(), 1);
+    assert_eq!(list[1].first.contents_design(), None);
+}
+
+#[test]
+fn renaming_a_part_invalidates_the_index_and_opener_without_mutating_the_old_design() {
+    let e = engine();
+    let mut session = e.session(book(PART, designed())).unwrap();
+    let old = session.compose().unwrap();
+    let at = PART.find("Upstream").unwrap();
+    let update = session.edit(Edit::new(&old, 0, at..at + 8, "Footbridge")).unwrap();
+    assert_ne!(entries(&old)[0].first.contents_design(), entries(&update.snapshot)[0].first.contents_design());
+    assert!(entries(&old)[0].first.painted_lines()[0].text().contains("Upstream"));
+    assert!(entries(&update.snapshot)[0].first.painted_lines()[0].text().contains("Footbridge"));
+    let fresh = e.compose(&book(&PART.replace("Upstream", "Footbridge"), designed())).unwrap();
+    assert!(update.snapshot.pages().eq(fresh.pages()));
+    assert_eq!(update.snapshot.diagnostics(), fresh.diagnostics());
+    assert!(update.damage.len() >= 2);
+}
