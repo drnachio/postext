@@ -8008,3 +8008,32 @@ document construction and Rust composes an open document.
 | 3-article | 16.0458/72.8051/89.8699 | 24.2339/76.8339/89.1130 | .4822/6.4539/8.9632 | 2451 | 422124 |
 | 3-spacing | 10.3003/62.2450/72.6789 | 13.3582/52.5412/84.5711 | .1161/6.3717/17.7666 | 1545 | 267508 |
 | 4-series-19 | 3.8442/66.0388/74.1030 | 7.8642/53.7519/71.5891 | .0769/.3420/12.8080 | 1109 | 204139 |
+
+## Aligned fields before #2518
+
+The [field controls](composed/aligned.mjs) use 135 documents, 139
+frames and 217 lines. Both existing hosts return identical layouts,
+including 227 stop positions with 90 text leaders and ten rules.
+There are four vertical directive warnings and no configuration
+warnings. Rust at 92eb8fb2e matches 1/135 documents, 109/139
+line-break comparisons and 10/139 line rectangles. It emits no
+stop geometry. Of 1,587 failed comparisons, 1,366 describe missing
+tab information or warnings. Even ignoring those fields, only the
+directive without stops matches completely. The imported price
+line measures 301.25 px against 713.4615 px.
+
+Use `--aligned` for `bound.mjs` and `layout.py`. Record 101 trials
+after five warmups with Node 24 and release Rust on Apple M4.
+Times p50/p95/p99 in ms including host document construction and
+native composition of an open document, followed by median native
+allocation requests and bytes. Other encoders were active (load
+73–77). These samples characterize the starting paths under
+contention. Use an isolated rerun for latency claims.
+
+| Fields | [1.x WASM](baseline/composed/aligned-wasm.ndjson) | [1.x addon](baseline/composed/aligned-native.ndjson) | [Rust](baseline/composed/aligned-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| start-tea | 1.1584/18.6737/28.3555 | 1.2356/17.4428/38.7296 | .0747/.1247/.1405 | 498 | 113133 |
+| decimal-comma | .8412/9.2756/18.0869 | 1.0795/14.2678/22.7049 | .0304/.0319/.0648 | 484 | 111461 |
+| end-narrow | 1.0999/13.6689/18.0125 | .8592/10.7080/34.8122 | .0693/.3432/.4733 | 809 | 153315 |
+| mix-price | .9678/19.9293/30.2698 | 1.0272/16.0641/19.9357 | .0345/.2015/1.1151 | 490 | 116743 |
+| table-40 | 1.6871/17.4627/37.6426 | 2.5210/22.0081/39.7654 | .3653/2.3331/16.8041 | 2949 | 653722 |

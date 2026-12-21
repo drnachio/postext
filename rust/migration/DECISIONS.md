@@ -3286,3 +3286,30 @@ ordered text, page geometry and diagnostics, and compare the two
 and replay path. Report changes to previously matched manuscripts,
 including the article in the IDML import. A change to a column
 break is visible to an editor even when no words were lost.
+
+## 137 · Compose tabs in the actual line
+
+**Accepted for #2518.** A tab depends on the text already set,
+the remaining field and the current line's indent, exclusions
+and end. Treat it as a line-specific advance. Resolve the next
+eligible position in the current measure, including percentages,
+the end edge and repeated intervals. Recompute the field after
+a break. Align a decimal field on its chosen separator, using the
+numbering locale for Western digits unless overridden. Look up
+the explicit alignments on the paragraph, box and directive.
+
+A tabbed paragraph follows the greedy line contract of #622.
+Reuse the existing source map, measured runs, bidi ordering,
+fallback and glyph placement. Retain the logical tab at its
+authored location even when its leader is many glyphs long.
+A literal tab without configured stops and a vertical tab behave
+as word spaces. Report vertical tab directives at their manuscript
+spans. Spaces and leaders must not introduce new caret positions
+or source characters. A printed rule has no text.
+
+Expose the stop, alignment, occupied interval and optional leader
+as typed geometry on the composed line. A Rust or WASM consumer
+should never have to parse a PDF or subtract the widths of words
+to discover them. Keep decorative runs separate from accessible
+text. Do not copy entire tab settings into every line or perform
+an extra measurement pass for a document without tab characters.

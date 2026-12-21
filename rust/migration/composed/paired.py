@@ -19,7 +19,7 @@ from verify import BASE, digest, traces
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
           "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
-          "threadwrap", "splitwrap", "journal", "storyend", "snakes")
+          "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
     "snakes": ("--corrected-columns", lambda target, expected: check_columns("snakes", target, expected)),
     "threadwrap": ("--corrected-receivers", lambda target, _: check_receivers("threadwrap", target, True)),

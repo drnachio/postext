@@ -48,6 +48,7 @@ TIMED = {
     "journal": ("en-title", "es-quoted", "es-combined", "de-tail"),
     "storyend": ("single-one", "chain-head", "repeat-last", "template-empty-next"),
     "snakes": ("2-middle", "3-article", "3-spacing", "4-series-19"),
+    "aligned": ("start-tea", "decimal-comma", "end-narrow", "mix-price", "table-40"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -302,6 +303,7 @@ def main():
     group.add_argument("--journal", action="store_true", help="titles and local paragraph measures in three languages")
     group.add_argument("--storyend", action="store_true", help="source cuts before empty receivers")
     group.add_argument("--snakes", action="store_true", help="intermediate pages in a threaded multi-column article")
+    group.add_argument("--aligned", action="store_true", help="tabbed fields and leaders in printed lines")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -382,6 +384,8 @@ def main():
             command.append("--contents")
         if opt.ribbons or opt.ribbonfit:
             command.append("--ribbons")
+        if opt.aligned:
+            command.append("--aligned")
         if opt.framelists or opt.tasks or opt.listflow:
             command.append("--markers")
         if opt.measure:
@@ -469,6 +473,8 @@ def main():
             for kind in ("frameOverflow", "frameContinuationLimit"):
                 compare("warning." + kind, "", [[w.get(key) for key in fields] for w in expected["warnings"]
                         if w["kind"] == kind], actual.get(kind, []))
+        if opt.aligned:
+            compare("tabs.vertical", "", expected["tabNotes"], actual.get("tabNotes", []))
         if opt.jumps:
             missing = "continueTargetMissing"
             compare("jump.missing", "", sum(1 for w in expected["warnings"] if w["kind"] == missing),
@@ -540,6 +546,14 @@ def main():
                 for key in ["id", "rect", "layer", "rotate", "scale", "overflowPx", "configPath", "styleId",
                             "sourceStart", "sourceEnd", "continuedFrom", "continuesTo"]:
                     compare("frame." + key, path, frame.get(key), raw.get(key))
+                if opt.aligned:
+                    fields = frame["fields"]
+                    placed = raw.get("fields", [])
+                    compare("tabs.count", path, len(fields), len(placed))
+                    for j, field in enumerate(fields):
+                        hit = placed[j] if j < len(placed) else {}
+                        for label in ("row", "x", "end", "at", "align", "leader"):
+                            compare("tabs." + label, f"{path}/tab/{j}", field.get(label), hit.get(label))
                 if opt.ribbons or opt.ribbonfit:
                     want = frame["furniture"]
                     have = raw.get("furniture", {})

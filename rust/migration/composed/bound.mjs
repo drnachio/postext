@@ -160,6 +160,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--snakes')) {
   const { run } = await import('./snakes.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--aligned')) {
+  const { run } = await import('./aligned.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);
