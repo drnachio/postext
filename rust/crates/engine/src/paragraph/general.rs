@@ -188,7 +188,7 @@ pub(super) fn set(
     split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, lang, ink, ctx)?;
-    let plain = super::plain_words(ctx.text, ctx.style) && ctx.style.text.tracking == 0.;
+    let plain = super::plain_words(ctx.text, ctx.style);
     let first_line = lines.len();
     let mut start = 0;
     let mut n = 0;

@@ -579,7 +579,11 @@ impl SheetBuilder<'_> {
         } else {
             *indices.first()?
         };
-        let end = if content.to.is_none() {
+        // A chain still points at empty receivers. The last occupied
+        // frame owns trailing source fences even when a link survives.
+        let finished =
+            last.lines.end == count(&items[last.item]) && items[last.item + 1..].iter().all(|item| count(item) == 0);
+        let end = if content.to.is_none() || finished {
             *indices.last()?
         } else if let Content::Inset(frame) = &items[last.item].content
             && last.lines.end == frame.rows()

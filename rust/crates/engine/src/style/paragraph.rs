@@ -291,7 +291,66 @@ fn read_rules(v: &Value) -> Hyphenation {
     rules
 }
 
+// A named style and a box inherit the publication's permission to
+// hyphenate. Whether to use it depends on their own alignment and em.
+struct Breaks {
+    optimal: bool,
+    hyphenate: bool,
+    zone: Option<f64>,
+    kashida: Option<(u32, u32, f64)>,
+    justify_tracking: f64,
+}
+impl Breaks {
+    fn resolve(v: &Value, align: Alignment, size: f64, dpi: f64, enabled: bool) -> Self {
+        let hyp = &v["hyphenation"];
+        let ragged = align != Alignment::Justify;
+        let hyphenate = enabled && (!ragged || hyp["ragged"] == true);
+        let kashida = if v["kashida"] == false || v["kashida"] == "never" || v["kashida"] == "off" || ragged {
+            None
+        } else {
+            let preset = match v["kashidaPatterns"].as_str() {
+                Some("simple") => 1,
+                Some("nastaliq") => 2,
+                _ => 0,
+            };
+            Some((
+                preset,
+                number(&v["kashidaPerWord"], 1.0).clamp(0.0, 64.0) as u32,
+                number(&v["kashidaMaxLength"], 1.0) * size,
+            ))
+        };
+        Self {
+            optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
+            hyphenate,
+            zone: (ragged && hyphenate).then(|| dim(&hyp["zone"], dpi, size, 0.).max(0.)),
+            kashida,
+            justify_tracking: number(&v["maxJustifyTracking"], 0.) * size / 1000.,
+        }
+    }
+}
+
 impl ParagraphStyle {
+    pub(super) fn local_breaks(&mut self, body: &Value, local: &Value) {
+        let override_hyp = &local["hyphenation"];
+        let enabled = override_hyp
+            .as_bool()
+            .or_else(|| override_hyp["enabled"].as_bool())
+            .or_else(|| local["bodyText"]["hyphenation"]["enabled"].as_bool())
+            .unwrap_or(body["hyphenation"]["enabled"] != false);
+        let b = Breaks::resolve(body, self.align, self.text.size, self.dpi, enabled);
+        self.optimal = b.optimal;
+        self.hyphenate = b.hyphenate;
+        self.zone = b.zone;
+        self.kashida = b.kashida;
+        self.justify_tracking = b.justify_tracking;
+    }
+    pub(super) fn heading_breaks(&mut self, body: &Value) {
+        self.optimal = self.align == Alignment::Justify && body["optimalLineBreaking"] != false;
+        self.hyphenate = false;
+        self.zone = None;
+        self.justify_tracking = 0.;
+    }
+
     pub(crate) fn box_spacing(&mut self, spacing: &Value, base: &Value) {
         let v = if spacing.is_null() { base } else { spacing };
         self.before = 0.;
@@ -306,22 +365,7 @@ impl ParagraphStyle {
         let indent = px(&v["firstLineIndent"]);
         let hanging = v["hangingIndent"] == true;
         let hyp = &v["hyphenation"];
-        let ragged = align != Alignment::Justify;
-        let hyphenate = hyp["enabled"] != false && (!ragged || hyp["ragged"] == true);
-        let kashida = if v["kashida"] == false || v["kashida"] == "never" || v["kashida"] == "off" || ragged {
-            None
-        } else {
-            let preset = match v["kashidaPatterns"].as_str() {
-                Some("simple") => 1,
-                Some("nastaliq") => 2,
-                _ => 0,
-            };
-            Some((
-                preset,
-                number(&v["kashidaPerWord"], 1.0).clamp(0.0, 64.0) as u32,
-                number(&v["kashidaMaxLength"], 1.0) * text.size,
-            ))
-        };
+        let breaks = Breaks::resolve(v, align, text.size, page.dpi, hyp["enabled"] != false);
         let rule = |key: &str, penalty: &str| match hyp[key].as_str() {
             Some("avoid") => number(&hyp[penalty], 30000.0),
             Some("never" | "forbid") => 1.0e12,
@@ -369,15 +413,15 @@ impl ParagraphStyle {
                 number(&v["widowMinLines"], 2.0).clamp(1.0, 1e4) as usize
             },
             dictionary: string(&hyp["locale"], locale).into(),
-            hyphenate,
+            hyphenate: breaks.hyphenate,
             compounds: flag(&hyp["compounds"], true),
             rules: Arc::new(read_rules(hyp)),
             hard_hyphen: flag(&v["breakAfterHyphens"], true),
             dashes: flag(&v["breakAfterDashes"], true),
-            optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
+            optimal: breaks.optimal,
             min_space: number(&v["minWordSpacing"], 0.6).clamp(0.0, 1.0),
             max_space: number(&v["maxWordSpacing"], 2.0).max(1.0),
-            justify_tracking: number(&v["maxJustifyTracking"], 0.0) * text.size / 1000.0,
+            justify_tracking: breaks.justify_tracking,
             tighten: flag(&v["tightenRunts"], true).then(|| number(&v["maxRuntTracking"], 10.0).clamp(0.0, 100.0)),
             runt: (
                 if v["avoidRunts"] == false { 0.0 } else { number(&v["runtPenalty"], 1000.0) },
@@ -387,8 +431,8 @@ impl ParagraphStyle {
             ladder: (number(&hyp["maxConsecutive"], 1.0).clamp(1.0, 8.0) as u32, rule("ladders", "ladderPenalty")),
             last_word_cost: rule("lastWord", "lastWordPenalty"),
             hyphen_cost: number(&hyp["fewerHyphens"], 0.0),
-            zone: (ragged && hyphenate).then(|| px(&hyp["zone"])),
-            kashida,
+            zone: breaks.zone,
+            kashida: breaks.kashida,
             text,
         })
     }
@@ -502,7 +546,7 @@ impl ParagraphStyle {
         p.indent = 0.0;
         p.orphans = 1;
         p.widows = 1;
-        p.hyphenate = resolved["hyphenation"]["enabled"] == true;
+        p.heading_breaks(&full["bodyText"]);
         p.runt.0 = 0.0;
         p.text.italic_color = p.text.color;
         p.text.bold_color = p.text.color;
@@ -530,7 +574,7 @@ impl super::Styles {
         if v["textAlign"].is_null() && p.align != Alignment::Justify || v["textAlign"] == "start" {
             p.align = Alignment::Left;
         }
-        p.hyphenate &= v["hyphenation"] != false;
+        p.local_breaks(base, v);
         p.text.bold_color = Color::read(&v["boldColor"], p.text.color);
         p.text.italic_color = Color::read(&v["italicColor"], p.text.color);
         p.box_spacing(&v["paragraphSpacing"], &base["paragraphSpacing"]);

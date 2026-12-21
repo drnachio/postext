@@ -41,6 +41,8 @@ fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
     !style.rtl
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
+        && style.text.tracking == 0.
+        && style.zone.is_none()
         && text.spans.iter().all(|s| {
             s.marks == Default::default()
                 && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))

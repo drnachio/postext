@@ -5291,3 +5291,45 @@ replay checks engine binding consistency separately from the
 [existing document builder](#resuming-inside-a-paragraph-beside-an-obstacle-2514).
 Both current 1.x hosts regenerate the same original SHA-256 for
 the 61 matched-family chapter projections.
+
+## Threaded magazine editions (#2515)
+
+Resolve a local style after its alignment and type size are known.
+The [title, colophon and quote controls](composed/journal.mjs)
+now agree in 114/114 cases, up from 59. In Spanish the quote at
+62 mm takes three lines. The extra line in the earlier result also
+shortened its neighbouring story. In a plain ragged heading the
+interchange string can end with the consumed space. Tracking and a
+hyphenation zone select rich measurement. [Rust tests](../crates/engine/tests/journal.rs)
+check the visible word, glyph measure and source separately.
+
+A link can point at an empty frame after the story has ended.
+The previous nonempty frame owns the closing paragraph delimiter.
+The line itself still has just the text. All 60 [terminal controls](composed/storyend.mjs)
+agree, up from 26. Check both UTF-8 and UTF-16 across a non-BMP
+character, cancel a replacement, then compare the retained result
+and both old and new ranges with a fresh layout.
+
+The English, German and Spanish editions now match every compared
+field with the common face map and with named faces. Neither profile
+loses a previously matching chapter or introduces a new failing path.
+All 61 chapters opened and converged in each profile. Under the
+original registration two title differences disappear. In Spanish,
+two frames now have matching line counts but still differ within the
+lines. The first different hyphen in a third frame moves one line.
+
+| Input | Exact chapters before and after | Differences before and after |
+|---|---:|---:|
+| Original registration | 25 → 25 | 2,796 → 2,794 |
+| Same files for each family | 53 → 56 | 110 → 63 |
+| Named faces, 132 registrations | 40 → 43 | 436 → 415 |
+
+The common-file check matches 839/846 frame line breaks, 838/846
+rectangles and 826/846 ink comparisons. The named run has no missing
+glyphs. A matching face name alone cannot establish equal advances.
+The two guide copies, one Arabic atlas and two IDML chapters still
+differ in the common-file run. These figures predate #2516.
+All 327 unmasked stories retain their page and diagnostic digests.
+Each of the 180 masked stories matches the #2514 comparison. These
+checks cover the selected projections and the separate chapter
+reports retain all differences.

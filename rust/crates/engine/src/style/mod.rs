@@ -359,6 +359,7 @@ impl Styles {
             let mut levels = Vec::with_capacity(headings.len());
             for base in &headings {
                 let mut style = base.overlay(v, &page)?;
+                style.heading_breaks(body);
                 if v["lineHeight"].is_null() {
                     style.text.leading = base.text.leading;
                 }
@@ -385,6 +386,7 @@ impl Styles {
                 if style["bodyText"].is_object() {
                     p = p.overlay(&style["bodyText"], &page)?
                 }
+                p.local_breaks(body, style);
                 let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
                 p.inset = px("indent");
                 p.end_inset = Some(px("endIndent"));
