@@ -117,10 +117,11 @@ fn main() -> Result<()> {
         fs::create_dir_all(target.parent().ok_or("missing asset directory")?)?;
         copy(&root.join(path), &target, None)?
     }
-    // These are the six small fonts used by the original shaping and
-    // measurement tests. Keep the same suite runnable from the archive.
+    // Include each shaping and measurement fixture with its license.
+    // Keep the same suite runnable from the archive.
     for (group, file) in [
         ("arabic", "amiri-subset.ttf"),
+        ("bidi", "IBMPlexSansArabic-Regular.ttf"),
         ("indic", "noto-serif-devanagari-subset.ttf"),
         ("thai", "noto-serif-thai-subset.ttf"),
         ("cjk", "noto-serif-jp-vertical.ttf"),

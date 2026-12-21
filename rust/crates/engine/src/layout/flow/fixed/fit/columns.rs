@@ -217,10 +217,9 @@ mod tests {
     use std::sync::Arc;
 
     fn story(sizes: &[usize]) -> (Vec<Item>, Format) {
-        const FONT: &[u8] = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../packages/postext-cli/fonts/EBGaramond-400.ttf"
-        ));
+        // The registry package preserves this source tree but places
+        // its manifest at the package root.
+        const FONT: &[u8] = include_bytes!("../../../../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
         let mut fonts = FontLibrary::default();
         fonts.register("EB Garamond", FONT).unwrap();
         let style = Styles::resolve(&json!({"bodyText":{"fontFamily":"EB Garamond"}}), "en").unwrap();

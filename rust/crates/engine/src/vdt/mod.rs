@@ -212,7 +212,8 @@ impl VisualDocument {
     }
     /// Locate the Markdown field supplying a placed figure's caption,
     /// note or alternative. Inherited catalog fields have their own
-    /// [crate::ResourceTarget] instead. The owner may be an earlier fence.
+    /// [ResourceTarget](super::ResourceTarget) instead. The owner may
+    /// be an earlier fence.
     pub fn figure_source(&self, fragment: &Fragment, field: crate::ResourceField) -> Option<SourceRange> {
         let (owner, word) = self.figure_word(fragment, field)?;
         self.source_units(owner, word.source.clone())
@@ -292,7 +293,7 @@ impl VisualDocument {
         out
     }
 
-    /// Exact Markdown span of the indexed field in [crate::Line::tabs].
+    /// Exact Markdown span of the indexed field in [Line::tabs](super::Line::tabs).
     /// Returns no span for generated text, local fields without a verbatim
     /// source mapping, or an out-of-range index.
     pub fn tab_source(&self, fragment: &Fragment, line: &PlacedLine, index: usize) -> Option<SourceRange> {

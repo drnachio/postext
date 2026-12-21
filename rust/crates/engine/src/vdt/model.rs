@@ -444,7 +444,8 @@ pub struct ContentsEntry {
     /// Printed folio from the layout pass used to measure this entry.
     pub label: Option<Arc<str>>,
     /// Decorative text shaped on the last title line. Its glyph runs
-    /// satisfy [crate::GlyphRun::is_leader] and have empty logical ranges.
+    /// satisfy [GlyphRun::is_leader](super::super::GlyphRun::is_leader)
+    /// and have empty logical ranges.
     pub leader: Option<Arc<str>>,
     /// First painted block associated with the structural target.
     pub destination: Option<BlockId>,

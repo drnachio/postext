@@ -44,7 +44,7 @@ pub enum Owner<'a> {
     /// A text line. Running furniture has no source line address.
     Line(Option<LineId>, &'a PlacedLine),
     /// One shaped pronunciation fragment. The index is in the parent
-    /// line's [crate::Line::readings]. Its glyphs use their own clusters
+    /// line's [Line::readings](super::Line::readings). Its glyphs use their own clusters
     /// and never add caret stops to the base text.
     Reading(usize, &'a crate::Reading, &'a crate::ReadingRun),
     /// One inline box with its local origin at the top left. The nested

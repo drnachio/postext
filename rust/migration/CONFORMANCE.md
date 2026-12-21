@@ -603,9 +603,10 @@ archive was about 4.1 MiB compressed. These are local results. The
 four OS and architecture jobs and the post-publication registry test
 remain independent release gates.
 
-The staged archive includes the original tests and six small OpenType
-fixtures. The test helper locates the fixtures relative to the single
-registry package or the original workspace crate. The notices shipped
+The staged archive includes the original tests and six OpenType
+subsets plus IBM Plex Sans Arabic for the justification test. The
+test helper locates the fixtures relative to the single registry
+package or the original workspace crate. The notices shipped
 with the archive include the [Unicode data licence](https://www.unicode.org/license.txt),
 [Roboto Flex](https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt)
 and [Noto Color Emoji](https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/OFL.txt)
@@ -7308,3 +7309,24 @@ separator and limit the generated hyphen's ownership to the line
 end. The separate direction check passes on 192 neighbours and
 fails on `han-rtl-comma-114` in the cell set. Keep both captures
 pinned. None of the other hosts' pins have changed.
+
+### Packaged font fixtures and public links (#2449)
+
+Repeat the [standalone package comparison](#standalone-package-after-adding-authoring-commands)
+after enabling contextual script resolution. This checks the single
+registry crate with the extra `unicode-script` edge. The SDK test run
+needs the column fixture to resolve relative to the source file and
+the IBM Plex Sans Arabic fixture and its OFL notice to be present in
+the archive. [The external client check](sdk-check.py) compares both
+files byte for byte with the repository. Require `RUSTDOCFLAGS="-D warnings"`
+when documenting both `postext-engine` and the staged `postext` crate.
+The public links for reading annotations, tab stops, leaders and
+resource targets must resolve in both module trees.
+
+On arm64 macOS Cargo packaged 724 files into 6,212,488 bytes.
+The staged tree passed 277 tests including the doctests, with
+two opt-in tests skipped. The [debug consumer run](results/sdk/script-comparison.txt)
+produced the same 6,660,035 bytes from all three dependencies
+with an empty executable search path, absent home, cache and
+temporary directories and an unavailable CLI. This comparison
+uses a local Cargo archive. Publication to a registry is separate.
