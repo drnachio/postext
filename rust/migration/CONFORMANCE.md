@@ -7363,3 +7363,34 @@ time and its trailing period have separate visual regions. The
 both sides of that boundary and the two selection widths. These
 are tracked differences against the 1.x display list. The raw
 comparison still fails on them.
+
+### Break switches, language and optimal lines (#2559)
+
+Repeat the [two loops](#cell-spacing-and-broken-words-2485-2559)
+with `for set in pieces piece-rules` in both. After the second
+loop use this check for each of those two names.
+
+```sh
+for set in pieces piece-rules
+do
+  python3 -B script-direction.py "$dir/$set-dir-wasm" "$dir/$set-dir-native" "$dir/$set-rust" "--$set"
+done
+```
+
+On these plain inputs the direction capture requires both
+a discretionary ending and a verified extra character after
+the source slice to classify a generated mark. The neighbour
+and cell pins stay unchanged. Compare 4,240 authored glyphs
+and 44 insertions for `pieces`. For `piece-rules` both 1.x
+hosts agree on 4,608 authored glyphs and 79 insertions. The
+[new controls](composed/script-context.mjs) use eight words,
+two faces and four widths. The four settings disable both
+break switches, select host shaping language, enable justified
+optimal breaks or enable ragged optimal breaks.
+
+The initial native comparison at 60392a2f5 matches 152/256
+across 708 lines in the 1.x reference. There are 31 cases with
+a different line range, 53 with different ink, 54 with different
+script tags, 78 with different exchange text and four with
+different hits. These sets overlap. Until the line ranges and
+generated marks agree, the direction check fails as well.

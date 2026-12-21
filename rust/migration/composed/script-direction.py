@@ -10,6 +10,8 @@ from verify import digest, traces
 
 NEIGHBOURS = "853da04d4aaafd12110a5ba330a9456e99298712d910de5abeab47cbba1db28f"
 CELLS = "52504e2a966fccc2635eeadc6299fd291e394adc412be68031c91782a919b0e8"
+RULES = "cde4fb1fea44a08ffc6cb9c51aa4f5dde04ba1254eee48fa4632a15a8f3583ed"
+PIECES = "cc2c60c5868a2c40ffdb580ec4c8669bd51dc0da7fc97dab3ff07348385f4bdc"
 
 
 def require(ok, message):
@@ -17,9 +19,17 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def verify(wasm, addon, native, cells):
+def verify(wasm, addon, native, cells, pieces, piece_rules):
+    if piece_rules:
+        pin, expected = RULES, (256, 4608, 79)
+    elif pieces:
+        pin, expected = PIECES, (256, 4240, 44)
+    elif cells:
+        pin, expected = CELLS, (112, 716, 0)
+    else:
+        pin, expected = NEIGHBOURS, (192, 2000, 2)
     for path in (wasm, addon):
-        require(digest(path.read_bytes()) == (CELLS if cells else NEIGHBOURS), f"{path} changed")
+        require(digest(path.read_bytes()) == pin, f"{path} changed")
     result = Counter()
     seen = set()
     rows = (map(json.loads, traces(path)) for path in (wasm, native))
@@ -36,11 +46,12 @@ def verify(wasm, addon, native, cells):
             line = lines[n]
             start, end = line["start"], line["end"]
             if a == b:
-                require(key in ("greek-ltr-narrow", "greek-rtl-narrow")
-                        and n == 0 and n not in inserted and line["inserted"]
-                        and line["text"] == actual["words"][n] == "Βιβλί-"
-                        and a == end == lines[1]["start"] == 5
+                require(n not in inserted and line["inserted"] and line["text"].endswith("-")
+                        and line["text"] == actual["words"][n] and a == end
                         and level == line["levels"][-1], f"{key} generated hyphen")
+                if not (pieces or piece_rules):
+                    require(key in ("greek-ltr-narrow", "greek-rtl-narrow") and n == 0
+                            and line["text"] == "Βιβλί-" and end == lines[1]["start"] == 5, key)
                 inserted.add(n)
                 pos = (n, end - start)
                 result["insertions"] += 1
@@ -53,8 +64,8 @@ def verify(wasm, addon, native, cells):
             prev = pos
         require(inserted == {i for i, line in enumerate(lines) if line["inserted"]}, f"{key} missing hyphen")
         result["lines"] += len(lines)
-    require((len(seen), result["authored"], result["insertions"]) ==
-            ((112, 716, 0) if cells else (192, 2000, 2)), "incomplete glyph coverage")
+    require((len(seen), result["authored"], result["insertions"]) == expected,
+            "incomplete glyph coverage")
     print(len(seen), "paragraphs", dict(result))
 
 
@@ -62,5 +73,8 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("wasm", "addon", "native"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--cells", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--cells", action="store_true")
+    mode.add_argument("--pieces", action="store_true")
+    mode.add_argument("--piece-rules", action="store_true")
     verify(**vars(parser.parse_args()))

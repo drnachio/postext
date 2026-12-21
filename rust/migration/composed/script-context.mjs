@@ -141,7 +141,8 @@ export function directionProof(p,doc,row){
   return doc.blocks.flatMap(b=>b.lines.map(l=>{
     const a=l.sourceStart,b=l.sourceEnd;
     const levels=Array.from(p.lineLevels(par,a,b));
-    return {start:a,end:b,text:l.text,inserted:l.hyphenated===true && l.hardHyphen!==true,
+    return {start:a,end:b,text:l.text,inserted:l.hyphenated===true && l.hardHyphen!==true &&
+      l.text===row.markdown.slice(a,b)+'-',
       segments:l.segments.map(s=>[s.text,s.level??null,!!s.rtl]),levels,
       visual:p.visualOrder(levels).map(i=>a+i)};
   }));
@@ -160,6 +161,32 @@ export function pieces(add,rows,naskh){
         const timed=id==='naskh' && context && width===124 && ['price','dash','long'].includes(label);
         add([id,label,context?'on':'off',width].join('-'),'CC '+word+' BY Novum',width,family,
           {textAlign:'left',kashida:'none',scriptContext:context},'en',timed);
+        const row=rows.at(-1);
+        row.context=true;
+        row.config.direction='ltr';
+        row.change='ED';
+      }
+    }
+  }
+}
+
+// Preserve independent switches controlling discretionary breaks,
+// document language, contextual shaping and the optimal breaker.
+export function rules(add,rows,naskh){
+  for(const [id,family] of [['naskh',naskh],['latin','Atlas substitution']]){
+    for(const [label,word] of [
+      ['dash','Book-4.0'],['en','Book–4.0'],['em','Book—4.0'],['year','pre-2001'],
+      ['prefix','4.0-Book'],['long','Book1234.56789'],['both','CC-4.0-BY'],['range','2025–2026'],
+    ]){
+      for(const [rule,opt] of [
+        ['noDash',{breakAfterDashes:false,breakAfterHyphens:false}],
+        ['host',{shapingLanguage:'host'}],
+        ['optimal',{optimalLineBreaking:true,textAlign:'justify'}],
+        ['ragged',{optimalLineBreaking:true,optimalRagged:true}],
+      ])for(const width of [82,124,170,410]){
+        const timed=id==='naskh' && width===124 && label==='en';
+        add([id,label,rule,width].join('-'),'CC '+word+' BY Novum',width,family,
+          {textAlign:'left',kashida:'none',...opt},'en',timed);
         const row=rows.at(-1);
         row.context=true;
         row.config.direction='ltr';

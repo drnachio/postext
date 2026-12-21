@@ -11026,3 +11026,19 @@ bytes fall from 811,229 to 790,935 and from 6,217 to 5,999. Both
 single-price edits took slightly longer at p50. At 12 hits the
 median also rose from .00704 to .00733 ms. The two 1.x hosts are
 still faster at building these small documents.
+
+### Baseline for dash policy and optimal breaking (#2559)
+
+[Reproduction](CONFORMANCE.md#break-switches-language-and-optimal-lines-2559)
+and [raw samples](results/composed/arabic/piece-rules-before.json).
+Use the same M4 and protocol as `pieces`, with 101 samples after
+five warmups. The 1.x columns include opening the document and
+the direct Rust columns use the opened document at 60392a2f5.
+Each row sets `CC Book–4.0 BY Novum` in Naskh at 124 px.
+Values are ms p50/p95/p99. The edit changes `CC` to `ED`.
+
+| Policy | WASM | Node addon | Rust composition | Rust edit |
+|---|---|---|---|---|
+| Break switches off | .22575/.87150/1.34417 | .23287/.59296/1.67725 | .19637/.22017/.26629 | .00621/.00721/.01463 |
+| Host language | .17225/.23246/1.23925 | .19433/.51267/1.71867 | .23904/.27192/.30383 | .00613/.00713/.00908 |
+| Optimal | .22504/.29829/.52000 | .26992/1.04021/2.08000 | .24458/.26138/.30488 | .00900/.00933/.01200 |

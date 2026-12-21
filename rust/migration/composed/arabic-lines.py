@@ -18,6 +18,7 @@ CONTEXTS = "48967017811cc5f04b6b2a12e6f09816452cac42e5e27dfa7fa3dbbe20918a22"
 NEIGHBOURS = "0c9c884afb69a4cd386d0710044e37d858cb57dafc64abcb45adebadb837277a"
 CELLS = "8843281a642608a78dc41f4ca812ccf672f475c2cb4818b618614695397235ee"
 PIECES = "91300033fc4c0237093c265e5d435b7ce2307973d810112eb6c5419960dd082e"
+PIECE_RULES = "33b5bb444530f662a60a2d7473117aaba7054bdb95e4a4eddf88314596102e9d"
 COLD = "named-first"
 COUNT = 101
 
@@ -204,6 +205,7 @@ def main():
     parser.add_argument("--program", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--edges", action="store_true")
+    mode.add_argument("--piece-rules", action="store_true", help="compare language and breaker switches")
     mode.add_argument("--pieces", action="store_true", help="compare words that can break before a number")
     mode.add_argument("--cells", action="store_true", help="compare CJK cells on both page directions")
     mode.add_argument("--neighbours", action="store_true", help="compare neighbouring scripts and narrow numbers")
@@ -215,11 +217,11 @@ def main():
     args = parser.parse_args()
     if args.cold and not (args.cache and args.program):
         parser.error("--cold requires --program and --cache")
-    if args.check_scripts and not (args.contexts or args.neighbours or args.cells or args.pieces):
-        parser.error("--check-scripts needs --contexts, --neighbours, --cells or --pieces")
+    if args.check_scripts and not (args.contexts or args.neighbours or args.cells or args.pieces or args.piece_rules):
+        parser.error("--check-scripts needs --contexts, --neighbours, --cells, --pieces or --piece-rules")
     if args.neighbours and (args.samples or args.cold):
         parser.error("the neighbour controls have no timed samples")
-    if (args.cells or args.pieces) and args.cold:
+    if (args.cells or args.pieces or args.piece_rules) and args.cold:
         parser.error("the cell and piece controls have no cold start samples")
     if args.divisions and args.cold:
         parser.error("--cold requires the original Arabic paragraphs")
@@ -228,7 +230,7 @@ def main():
     if args.corrected_edges and not args.edges:
         parser.error('--corrected-edges requires --edges')
     pin = next((value for flag, value in (
-        (args.pieces, PIECES), (args.cells, CELLS), (args.neighbours, NEIGHBOURS),
+        (args.piece_rules, PIECE_RULES), (args.pieces, PIECES), (args.cells, CELLS), (args.neighbours, NEIGHBOURS),
         (args.contexts, CONTEXTS), (args.divisions, DIVISIONS), (args.edges, EDGES),
     ) if flag), PIN)
     report = compare(args.wasm, args.native, args.rust, args.samples, pin, args.corrected_edges, args.check_scripts)

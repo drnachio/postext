@@ -4598,3 +4598,21 @@ resolver. Keep the authored mark and the generated mark distinct
 at a line boundary. Never count an insertion against the next
 source character. Verify disabling the feature and a face which
 does not respond to the script probe.
+
+## 186 · Test the break policy and the selected shaper together
+
+#2559 crosses two decisions. The policy determines whether to
+offer a division. The script and face determine how to measure
+the part on each side. In `CC Book–4.0 BY Novum` at 124 px with
+both dash switches off, the whole word fits a fresh line. Do
+not recover a prohibited division from the Unicode line breaker.
+At 82 px the word exceeds the measure. A forced cut can put a
+generated hyphen after an authored dash. Preserve ownership of
+both. Use the same rule for width, paint and editor queries.
+
+Keep the quick path for the host language and an insensitive
+face when the word permits it. A face that responds to a
+script change can need formatted measurement even if only
+a potential remainder consists entirely of digits. Exercise
+greedy, justified optimal and ragged optimal composition on
+both faces. Test the actual lines from each policy independently.

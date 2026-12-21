@@ -138,12 +138,13 @@ if(process.argv.includes('--punctuation')){
 }
 const neighbours=process.argv.includes('--neighbours');
 const cells=process.argv.includes('--cells');
-const pieces=process.argv.includes('--pieces');
+const rules=process.argv.includes('--piece-rules');
+const pieces=rules||process.argv.includes('--pieces');
 const contexts=pieces||cells||neighbours||process.argv.includes('--contexts')?await import('./script-context.mjs'):undefined;
 if(contexts){
   inputs.length=0;
   if(pieces){
-    contexts.pieces(add,inputs,labels[0]);
+    (rules?contexts.rules:contexts.pieces)(add,inputs,labels[0]);
   }else if(cells){
     const han='Han controls';
     face(han,file('packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-sc-language.ttf'));
@@ -228,7 +229,7 @@ for(const row of inputs){
   const build=()=>p.buildDocument({markdown:row.markdown},row.config);
   const before=performance.now(),firstDoc=build(),after=performance.now();
   if(process.argv.includes('--directions')){
-    assert(neighbours||cells);
+    assert(neighbours||cells||pieces);
     const lines=contexts.directionProof(p,firstDoc,row);
     console.log(JSON.stringify({key:row.key,lines}));
     continue;
