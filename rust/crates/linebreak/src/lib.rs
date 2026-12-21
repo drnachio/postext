@@ -24,6 +24,7 @@ mod options;
 mod prefix;
 #[cfg(test)]
 mod short_cut_tests;
+mod shorter;
 #[cfg(test)]
 mod space_tests;
 #[cfg(test)]
@@ -62,14 +63,13 @@ impl Breaker {
         &self.breaks
     }
 
-    /// Whether the search may take its short cut for loose lines (the
-    /// default). The breaks are the same either way: this is for measuring
-    /// and testing the two searches.
+    /// Enable shortcuts for loose lines and shorter settings (the default).
+    /// Both preserve the breaks. Disable them to measure the full search.
     pub fn set_short_cut(&mut self, on: bool) {
         self.search.no_short_cut = !on;
     }
 
-    /// Searches that took the short cut for loose lines (`dp.rs`) since
+    /// Natural searches that took the shortcut for loose lines (`dp.rs`) since
     /// this breaker was made, and those of them that gave it up and were
     /// run again in full: what a benchmark reports.
     pub fn short_cuts(&self) -> (u32, u32) {

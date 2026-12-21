@@ -6685,3 +6685,33 @@ records across the 18 frame, exclusion, contents and book groups
 are byte-identical to their pre-change native captures. This also
 preserves the known differences from 1.x in the exclusion, bound
 and named-font comparisons.
+
+### Exact shorter settings (#2550)
+
+[ADR 174](DECISIONS.md#174--preserve-exact-shorter-settings-with-a-checked-line-count-limit)
+retains the first four successive uniform counts and all earlier
+nonuniform counts. Longer prefixes compete on price separately
+for each fitness class. A tie at the limit forces a complete
+search. The old negative search remains available through
+`LoosenessMode::Single` or `Breaker::set_short_cut(false)`.
+
+Run the four `shorter_tests` in release mode. The full search
+and the bounded one agree on 16,384 generated paragraphs, including
+grid ties, changing measures, fixed prefixes, avoided hyphens,
+tracking, ragged text, zone limits, negative rewards, forced
+penalties and different shortening targets. Other tests require
+a complete retry on a winning longer chain, a tie in either
+offer order and a nonfinite cost. Check the [replay](BENCHMARKS.md#searching-for-a-shorter-setting-with-a-checked-limit-2550)
+and the [frozen controls](baseline/composed/shorter-breaks.json)
+as well. The Linux session job rejects a changed recording
+before comparing it through the separate bindings.
+
+All 25 new search controls and six existing rule controls agree
+across the TypeScript reference, both WASM strategies, the Node
+addon and direct Rust. All production paths keep the recorded
+2,540 calls and 25 VDT digests. The single-search experiment
+retains its seven known positive-looseness differences. The 786
+paragraph settings and 3,945 strict inline comparisons also pass.
+All 1,132 standalone outputs in the 18 frame and book groups
+are byte-identical to the earlier Rust captures. No 1.x reference
+was replaced.

@@ -7,17 +7,20 @@ use crate::items::Items;
 use crate::node::{Arena, NONE};
 use crate::options::Options;
 
-/// How a positive looseness target is searched (#780).
+/// Search strategy for a nonzero line-count adjustment (#780, #2550).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LoosenessMode {
     /// Two searches: the natural one (linear), then one that keeps line
     /// counts apart but never lets a line be very loose, the only chains
-    /// the target may take. Its cost stays linear.
+    /// the target may take. Its cost stays linear. For a shorter
+    /// setting, keep an exact range of line counts, replaying the
+    /// complete search when the other counts could win or tie.
     #[default]
     TwoPass,
     /// The TypeScript engine up to #780: one search with every line count
     /// apart, very loose lines included, which grows quadratically. Kept
-    /// as the reference the corpus tests compare against.
+    /// as the reference the corpus tests compare against. A negative
+    /// target also keeps each line count separate.
     Single,
 }
 

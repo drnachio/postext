@@ -10455,3 +10455,80 @@ gate. Only the final tracking value passes in the reference example.
 The three negative searches alone take about 19.89 ms in total
 when adding their medians. These calls explain most of the cost
 seen in #2549 without relying on glyph timings.
+
+### Searching for a shorter setting with a checked limit (#2550)
+
+Use the preceding commands on the same M4. Keep a copy of the
+511921b4f binaries and alternate the order for five pairs. The
+[isolated replay](results/composed/shorter-breaks.json) and
+[complete paragraphs](results/composed/shorter-paragraphs.json)
+each report 505 samples per setting and build. Times in this
+section are ms at p50 / p95 / p99. All selected breaks, paragraph
+runs and geometry match.
+
+| Isolated search | Earlier executable | Checked limit | Cold bytes before → after |
+| --- | --- | --- | ---: |
+| Natural setting | .06863/.07129/.07396 | .06925/.07417/.08179 | 126896 → 126896 |
+| Request one fewer, zero tracking | 6.68267/6.85196/6.93408 | .37667/.38825/.40996 | 15009792 → 942720 |
+| Same, −5 thousandths | 6.94421/7.13200/7.26371 | .39329/.40233/.41688 | 15009792 → 942720 |
+| Same, −10 thousandths | 6.37258/6.58608/7.06275 | .36050/.36879/.37813 | 15009792 → 483968 |
+| Changing widths | .30242/.32504/.82604 | .05442/.05754/.06096 | 1882624 → 240768 |
+| 64 repeated words | .19229/.20008/.21046 | .04271/.05029/.05454 | 963840 → 238976 |
+| 128 repeated words | .86992/.89300/.92417 | .08621/.09088/.10238 | 3763584 → 474112 |
+| 256 repeated words | 3.59992/3.76046/4.21183 | .17354/.18883/.20279 | 14868096 → 944384 |
+| 512 repeated words | 14.53621/15.02242/15.54558 | .33950/.34988/.36788 | 59097216 → 1884928 |
+| Stack policy | .75083/.77633/.81313 | .75317/.80854/1.71913 | 1914964 → 1914964 |
+
+Run `cargo test --locked --release -p postext-linebreak shorter_tests -- --nocapture`
+from `rust` to count search states with the test-only counters.
+For 32, 64, 128, 256 and 512 repeated words the full search
+reaches 337, 776, 1,653, 3,409 and 6,920 live nodes. The bounded
+search peaks at 79 throughout. At 512 words the arena holds
+4,989 nodes instead of 222,156. A stack policy still uses the
+complete search. Its p99 is higher in this sample. The no-fit
+control also rises slightly from .00104 to .00121 ms at p50.
+
+For the whole 871-unit paragraph, selecting the first valid
+15-line setting took 20.70838/21.91450/27.96842 ms before and
+1.60167/1.65850/1.70633 ms after. At six units less width all
+three candidates are rejected. Time falls from 20.64763/22.20029/
+31.95971 to 1.47146/1.54075/1.64896 ms. With no trials it is
+.25642/.26983/.29104 and .25513/.26542/.29267 ms. These are warm
+paragraphs without repagination. They support the 4 ms hypothesis
+for this operation only.
+
+#### A sweep of the 415 shorter settings in 25 books
+
+Record the [original calls](CONFORMANCE.md#replaying-actual-paragraph-rules-2547)
+with `line-break-books.py`. Compile the [unbundled TypeScript reference](../README.md#strict-paragraph-replay)
+and set `POSTEXT_NATIVE_PATH` to the tested Node addon. From the
+root, use the same release `shorter` probe as above.
+
+```sh
+python3 -B rust/migration/composed/line-break-books.py "$out/books"
+PATH="" "$probe" "$out/books/calls.ndjson" --shorter > "$out/rust-sweep.json"
+node rust/bench/replay.mjs --shorter --embedded --addon \
+  "$out/books/calls.ndjson" > "$out/node-sweep.json"
+```
+
+The [101 complete sweeps](results/composed/shorter-books.json)
+follow five warmups. Each one selects the 415 negative calls
+from the 2,540 recorded in the 25 books, in recording order.
+Rust alternates which strategy starts. Node 24.22.1 rotates the
+first host. Each path includes checking every returned index.
+Only Node includes host marshalling. Neither includes shaping,
+loading, text preparation or pagination.
+
+| Implementation | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Rust full search | 121.595 | 128.901 | 146.752 |
+| Rust checked limit | 24.756 | 25.600 | 26.368 |
+| TypeScript reference | 393.362 | 420.928 | 434.670 |
+| WASM full search | 227.096 | 244.152 | 267.015 |
+| WASM checked limit | 40.396 | 43.015 | 44.416 |
+| Node native | 26.313 | 27.317 | 28.798 |
+
+Every warm Rust sweep used zero new allocation requests. No JS
+allocation count was measured here. Rebuilding the embedded
+module with Binaryen 133 takes it from 1,362,229 to 1,363,969
+bytes and from 563,821 to 564,818 bytes after raw deflate.

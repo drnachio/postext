@@ -55,6 +55,8 @@ pub(crate) struct Search {
     /// Never take the short cut: for tests and benchmarks that compare the
     /// two searches.
     pub no_short_cut: bool,
+    #[cfg(test)]
+    pub peak_active: usize,
 }
 
 /// Short cuts tried before their record counts, and the share of them
@@ -176,6 +178,12 @@ impl Search {
             }
             return ok;
         }
+        let mut shorter =
+            if pass.looseness < 0 && pass.skip_loose && !self.no_short_cut && !pass.exact_limits && !pass.constrained {
+                crate::shorter::Shorter::new(items, o, last_avoided, ladder_run)
+            } else {
+                None
+            };
         let Search { prefix: p, arena, active, candidates, slot_by_key, keys, slot_by_exact, avoid, .. } = self;
         arena.clear();
         active.clear();
@@ -384,7 +392,16 @@ impl Search {
             }
             active.truncate(keep);
             slot_by_exact.clear();
+            let certified = shorter.as_mut().is_none_or(|s| s.compact(candidates, i == terminal));
             commit(arena, active, candidates, slot_by_key, keys);
+            #[cfg(test)]
+            {
+                self.peak_active = self.peak_active.max(active.len());
+            }
+            if !certified {
+                self.gave_up_short_cut = true;
+                return false;
+            }
             // The exact search gives up past its cap: the merged setting
             // stands (#1463).
             if exact && active.len() > EXACT_MAX_ACTIVE {

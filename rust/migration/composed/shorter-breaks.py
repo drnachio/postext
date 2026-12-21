@@ -43,7 +43,8 @@ def finish(results):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("corpus", type=Path)
-    parser.add_argument("binary", type=Path)
+    parser.add_argument("binary", type=Path, nargs="?")
+    parser.add_argument("--check", action="store_true", help="only check recorded input and decision identity")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--pairs", type=int, default=1)
     args = parser.parse_args()
@@ -51,6 +52,12 @@ def main():
     raw = args.corpus.read_bytes()
     if args.pairs < 1 or hashlib.sha256(raw).hexdigest() != base["sha256"]:
         parser.error("expected a positive run count and the original corpus")
+    if args.check:
+        if args.binary or args.before or args.pairs != 1:
+            parser.error("--check verifies a recording without running a benchmark")
+        return
+    if not args.binary:
+        parser.error("pass a Rust probe or use --check")
     calls = list(map(json.loads, raw.splitlines()))
     labels = list(base["cases"])
     binaries = {"after": args.binary}

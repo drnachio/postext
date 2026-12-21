@@ -158,11 +158,15 @@ jobs:
       - name: Replay line-break costs and repeated edge rules
         run: |
           cases="$RUNNER_TEMP/line-breaks.jsonl"
-          packages/postext-cli/node_modules/.bin/bun rust/bench/controls.mjs > "$cases"
+          bun=packages/postext-cli/node_modules/.bin/bun
+          "$bun" rust/bench/controls.mjs > "$cases"
+          shorter="$RUNNER_TEMP/shorter.jsonl"
+          POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 "$bun" rust/bench/shorter.mjs > "$shorter"
+          python3 -B rust/migration/composed/shorter-breaks.py "$shorter" --check
           POSTEXT_NATIVE_PATH="$RUNNER_TEMP/postext-session.node" \
-            packages/postext-cli/node_modules/.bin/bun rust/bench/replay.mjs --embedded --addon --require "$cases"
+            "$bun" rust/bench/replay.mjs --embedded --addon --require "$cases" "$shorter"
           (cd rust && cargo test --locked -p postext-bench && cargo build --locked -p postext-bench)
-          PATH="" rust/target/debug/postext-bench --require "$cases"
+          PATH="" rust/target/debug/postext-bench --require "$cases" "$shorter"
       - name: Compare inline text, glyph stops and source intervals in both hosts and standalone Rust
         run: |
           (cd rust && cargo build --locked --no-default-features -p postext-engine --example inline_code)

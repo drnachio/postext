@@ -51,6 +51,11 @@ pub(crate) struct Arena {
 }
 
 impl Arena {
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.nodes.len()
+    }
+
     pub fn clear(&mut self) {
         self.nodes.clear();
     }

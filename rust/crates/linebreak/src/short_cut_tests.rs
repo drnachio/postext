@@ -5,6 +5,9 @@
 
 use crate::{Breaker, ItemKind, Items, KP_INFINITY, Options};
 
+#[path = "shorter_tests.rs"]
+mod shorter_tests;
+
 /// A generator the tests can repeat.
 struct Random(u64);
 impl Random {

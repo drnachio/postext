@@ -17,11 +17,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 let proto;
 let strict = false;
+let shorter = false;
 let embedded = false;
 let addon = false;
 const corpora = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--proto') proto = args[++i];
+  else if (args[i] === '--shorter') shorter = true;
   else if (args[i] === '--require') strict = true;
   else if (args[i] === '--embedded') embedded = true;
   else if (args[i] === '--addon') addon = true;
@@ -85,9 +87,35 @@ function revive(line) {
 
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
+// Time the JS boundary as well as the solver. Rotate the first backend
+// on every sweep, check every decision and exclude corpus decoding.
+function shorterSweep(path, rows) {
+  const calls = rows.filter(c => c.options.looseness < 0);
+  if (!calls.length) throw new Error('No shorter settings in ' + path);
+  const runners = Object.entries(impls);
+  const samples = Object.fromEntries(runners.map(([k]) => [k, []]));
+  for (let round = 0; round < 106; round++) {
+    for (let j = 0; j < runners.length; j++) {
+      const [name, fn] = runners[(round + j) % runners.length];
+      const start = performance.now();
+      for (let i = 0; i < calls.length; i++) {
+        const c = calls[i];
+        if (!same(fn(c.items, c.options), c.breaks)) throw new Error(name + ' shorter call ' + i + ' changed');
+      }
+      const elapsed = performance.now() - start;
+      if (round >= 5) samples[name].push(+elapsed.toFixed(6));
+    }
+  }
+  console.log(JSON.stringify({ calls: calls.length, times: samples }));
+}
+
 for (const path of corpora) {
   const calls = readFileSync(path, 'utf8').split('\n').filter(Boolean).map(revive);
   if (strict && calls.length === 0) throw new Error('No recorded calls in ' + path);
+  if (shorter) {
+    shorterSweep(path, calls);
+    continue;
+  }
   const results = {};
   for (const [name, fn] of Object.entries(impls)) {
     const times = [];
