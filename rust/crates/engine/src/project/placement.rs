@@ -52,6 +52,6 @@ impl<'a> Placement<'a> {
 
 impl Resource {
     pub(crate) fn placement_in<'a>(&'a self, doc: &'a Document) -> Placement<'a> {
-        Placement::new(&self.spec, doc.resource_type(self.type_id()))
+        Placement::new(&self.spec, doc.type_for_resource(self.type_id()))
     }
 }

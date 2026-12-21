@@ -46,6 +46,37 @@ export function cases(){
   ];
 }
 
+// Optional, implicit types and partial records. Keep the 35 earlier
+// label projects pinned independently.
+export function catalogCases(){
+  const item=(key,opts)=>{
+    const row=sample(key,opts);
+    delete row.config.bodyText.snapToGrid;
+    return row;
+  };
+  return [
+    item('bare-id',{catalog:[{id:'plate'}]}),
+    item('name',{catalog:[{id:'plate',name:'View'}]}),
+    item('unknown-reset',{catalog:[{id:'plate',resetOn:'missing'}]}),
+    item('no-label',{catalog:[{id:'plate',name:'',numberingTemplate:''}]}),
+    item('partial',{typeId:'figure',catalog:[{id:'figure'}]}),
+    item('caption',{typeId:'figure',catalog:[{id:'figure',name:'Plot'}]}),
+    item('suppressed',{typeId:'figure',catalog:[{id:'figure',captionPrefix:'',shortLabel:'F'}]}),
+    item('custom',{typeId:'unnumbered',catalog:[{...kind,id:'unnumbered'}]}),
+    item('custom-example',{typeId:'example',catalog:[{id:'example',name:'Music'}]}),
+    item('custom-video',{typeId:'video',catalog:[{id:'video',name:'Reel'}]}),
+    ...['en','es','de','fr','nl'].flatMap(locale=>[
+      ...['unnumbered','example','video'].map(typeId=>
+        item(typeId+'-'+locale,{typeId,catalog:[],extra:{locale}})),
+      item('figure-'+locale,{typeId:'figure',catalog:[{id:'figure'}],extra:{locale}}),
+      item('example-default-'+locale,{typeId:'example',catalog:null,extra:{locale}}),
+    ]),
+  ];
+}
+
+const catalog=['bare-id','partial','custom','example-en','figure-es'];
+
 export function run(p,src,assets) {
+  if(process.argv.includes('--catalog'))return capturePictures(p,assets,catalogCases(),catalog);
   capturePictures(p,assets,cases(),['plate','unknown','bare','punctuated','prefix-0']);
 }

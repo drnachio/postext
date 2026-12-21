@@ -263,3 +263,19 @@ fn citation_settings_do_not_mutate_structured_metadata() {
         assert!(record.xml.contains(r#"<pub-id pub-id-type="doi">10.1111/j.1365-3059.2008.01834.x</pub-id>"#));
     }
 }
+#[test]
+fn scholarly_caption_without_a_counter_or_prefix_uses_no_generated_label() {
+    let doc = fixture("article");
+    for patch in [json!({"numberingTemplate":""}), json!({"captionPrefix":""})] {
+        let mut cfg = doc.config().clone();
+        let ty = cfg["resourceTypes"].as_array_mut().unwrap().iter_mut().find(|t| t["id"] == "figure").unwrap();
+        ty.as_object_mut().unwrap().extend(patch.as_object().unwrap().clone());
+        let d = doc.with_config(cfg).unwrap();
+        let export = d.manuscript().unwrap().scholarly(Format::Jats, &ExportOptions::default()).unwrap();
+        let start = export.xml.find("<article ").unwrap();
+        let xml = roxmltree::Document::parse(&export.xml[start..]).unwrap();
+        let fig = xml.descendants().find(|n| n.has_tag_name("fig")).unwrap();
+        assert!(fig.children().any(|n| n.has_tag_name("caption")));
+        assert!(!fig.children().any(|n| n.has_tag_name("label")));
+    }
+}

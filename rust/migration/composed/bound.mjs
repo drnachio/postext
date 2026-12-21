@@ -124,7 +124,7 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--exclusions')) {
   const { run } = await import('./exclusions.mjs');
   run(p,src,assets);
-} else if (process.argv.includes('--labels')) {
+} else if (process.argv.includes('--labels') || process.argv.includes('--catalog')) {
   const { run } = await import('./labels.mjs');
   run(p,src,assets);
 } else if (process.argv.includes('--peers')) {

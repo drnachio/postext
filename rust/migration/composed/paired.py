@@ -18,7 +18,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "labels", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
+          "sideways", "contents", "links", "pictures", "catalog", "labels", "peers", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
           "threadwrap", "splitwrap", "journal", "storyend", "snakes", "aligned")
 REPAIRS = {
     "aligned": ("--corrected-tabs", verify_wrapped_tabs),
@@ -70,29 +70,77 @@ def measure(name, directory, args):
             elif digest((dst / file).read_bytes()) != expected:
                 raise ValueError(f"{backend} {file} differs from {name}.sha256")
         write(read(dst / "times.ndjson"), directory / (backend + ".ndjson"))
-    for tag, binary in (("before", args.before), ("after", args.after)):
-        full = directory / (tag + "-layout.ndjson")
-        diff = directory / (tag + "-report.json")
-        with (directory / (tag + ".log")).open("xb") as log:
-            proc = subprocess.run([
-                sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
-                "--" + name, "--measure", "--capture", full, "--report", diff,
-                *([REPAIRS[name][0]] if name in REPAIRS else []),
-                *(["--declared-fonts"] if tag == "after" and args.declared_fonts else []),
-            ], stdout=log)
-        if proc.returncode not in (0, 1) or not diff.exists():
-            raise ValueError(f"{tag} failed before generating a comparison")
-        report = json.loads(diff.read_bytes())
-        if proc.returncode != int(bool(report["differences"])):
-            raise ValueError(f"{tag} exit status disagrees with reported differences")
-        total = len(read(directory / "wasm/inputs.ndjson"))
-        print(tag, len(report["matched"]), "/", total, "matching,", len(report["differences"]), "differences")
-        if tag == "after" and (len(report["matched"]) != total or proc.returncode):
-            raise ValueError(f"{name} candidate failed. Inspect {diff}")
-        rows = [r for r in read(full) if r["times"]]
-        for row in rows:
-            del row["layout"]
-        write(rows, directory / (tag + ".ndjson"))
+    if name in ("labels", "catalog", "peers", "pictures"):
+        with (directory / "after-objects.log").open("xb") as log:
+            subprocess.run([
+                sys.executable, "-B", HERE / "objects.py", args.hosts / "wasm", directory / "wasm",
+                args.after.resolve(), "--" + name, "--strict", "--report", directory / "after-objects.json",
+            ], stdout=log, check=True)
+    baselines = {}
+    sweep = []
+    order = [("before", args.before), ("after", args.after)]
+    for i in range(args.rounds):
+        for tag, binary in order:
+            prefix = tag if i == 0 else f"{tag}-{i}"
+            full = directory / (prefix + "-layout.ndjson")
+            diff = directory / (prefix + "-report.json")
+            with (directory / (prefix + ".log")).open("xb") as log:
+                proc = subprocess.run([
+                    sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
+                    "--" + name, "--measure", "--capture", full, "--report", diff,
+                    *([REPAIRS[name][0]] if name in REPAIRS else []),
+                    *(["--declared-fonts"] if tag == "after" and args.declared_fonts else []),
+                ], stdout=log)
+            if proc.returncode not in (0, 1) or not diff.exists():
+                raise ValueError(f"{prefix} failed before generating a comparison")
+            report = json.loads(diff.read_bytes())
+            if proc.returncode != int(bool(report["differences"])):
+                raise ValueError(f"{prefix} exit status disagrees with reported differences")
+            total = len(read(directory / "wasm/inputs.ndjson"))
+            if not i:
+                print(tag, len(report["matched"]), "/", total, "matching,", len(report["differences"]), "differences")
+            if tag == "after" and (len(report["matched"]) != total or proc.returncode):
+                raise ValueError(f"{name} candidate failed. Inspect {diff}")
+            rows = read(full)
+            signature = [(r["key"], r.pop("layout")) for r in rows]
+            if signature != baselines.setdefault(tag, signature):
+                raise ValueError(f"{prefix} changed layout across repetitions")
+            timed = [r for r in rows if r["times"]]
+            if not i:
+                write(timed, directory / (tag + ".ndjson"))
+            if args.rounds > 1:
+                sweep.extend(dict(trial=i, version=tag, **r) for r in timed)
+        order.reverse()
+    if sweep:
+        write(sweep, directory / "sweep.ndjson")
+
+
+def check_sweep(name, directory, rounds):
+    runs = read(directory / "sweep.ndjson")
+    keys = TIMED[name]
+    if len(runs) != 2 * len(keys) * rounds:
+        raise ValueError("incomplete alternating sweep")
+    data = {}
+    for i, row in enumerate(runs):
+        block, at = divmod(i, len(keys))
+        trial, slot = divmod(block, 2)
+        version = ("before", "after")[(trial + slot) % 2]
+        if (row["trial"], row["version"], row["key"]) != (trial, version, keys[at]):
+            raise ValueError("unexpected version, trial or input order")
+        for field in ("times", "allocations", "bytes"):
+            samples(row, field)
+            data.setdefault((keys[at], version, field), []).extend(row[field]["compose"])
+
+    def report(key, tag):
+        def quantile(field, pct):
+            items = sorted(data[key, tag, field])
+            return items[math.ceil(pct * len(items) / 100) - 1]
+        times = "/".join(f"{quantile('times', p):.5f}" for p in (50, 95, 99))
+        return f"{times} {quantile('allocations', 50)}/{quantile('bytes', 50)}"
+
+    print("Alternating releases,", rounds * 101, "samples per release, ms p50/p95/p99 and requests/bytes")
+    for key in keys:
+        print(key, report(key, "before"), report(key, "after"))
 
 
 def check(name, directory):
@@ -120,7 +168,10 @@ def main():
     parser.add_argument("--before", type=Path, help="older composed_layout release example")
     parser.add_argument("--after", type=Path, help="candidate composed_layout release example")
     parser.add_argument("--declared-fonts", action="store_true", help="limit the candidate to its publication cascade")
+    parser.add_argument("--rounds", type=int, default=1, help="alternate the order of the two Rust executables")
     args = parser.parse_args()
+    if args.rounds < 1:
+        parser.error("--rounds must be positive")
     binaries = (args.before, args.after, args.hosts)
     if any(binaries):
         if not all(binaries):
@@ -128,6 +179,8 @@ def main():
         args.directory.mkdir(parents=True)
         measure(args.suite, args.directory, args)
     check(args.suite, args.directory)
+    if args.rounds > 1:
+        check_sweep(args.suite, args.directory, args.rounds)
 
 
 if __name__ == "__main__":

@@ -10562,3 +10562,42 @@ run `python3 -B paired.py peers "$NEW" --hosts "$HOSTS" --before "$OLD" --after 
 from `rust/migration/composed` and repeat with `labels` and a fresh
 destination. The comparison rejects an incorrect candidate layout.
 Check `objects.py` separately for the actual picture and caption.
+### Resolving partial resource types and caption labels (#2552)
+
+The [label samples](results/composed/labels/paired) and
+[catalog samples](results/composed/catalog/paired) retain all four
+paths. Same hardware, release settings and input boundaries as above.
+The control executable comes from 89943d287. An initial sequential
+run measured 0.0860 to 0.1648 ms for the plate median. Check this
+with alternating order. Run `paired.py` as above with `--rounds 6`,
+or check the saved samples with the following commands.
+
+```sh
+cd rust/migration/composed
+for s in labels catalog; do
+  python3 -B paired.py "$s" "../results/composed/$s/paired" --rounds 6
+done
+```
+
+The reported Rust distributions pool six sets of 101 samples per
+version, A/B then B/A three times. Each process warms up separately.
+Every trial checks the pinned layout and verifies the previous
+layout for its own version. The candidate must also match inner
+resources. The verifier rejects a missing trial, an order reversal
+or a negative allocation count. Host numbers below use 101 samples.
+
+| Operation | WASM ms p50/95/99 | Node addon ms p50/95/99 | Direct Rust before | Direct Rust after | Requests / bytes before → after |
+|---|---|---|---|---|---|
+| Plate | .5187/1.2422/1.4093 | .5423/1.2348/2.4943 | .08358/.09129/.12354 | .08433/.09117/.13896 | 955 / 279212 → 955 / 279564 |
+| Unknown type | .4164/.6721/1.8515 | .4193/.5954/1.2920 | .09483/.10267/.14004 | .06463/.06771/.07662 | 1045 / 292627 → 897 / 259324 |
+| Partial figure | .4283/.5788/1.3173 | .4402/.5224/1.3942 | .09546/.10054/.10304 | .08662/.08954/.09454 | 1045 / 292627 → 958 / 279062 |
+| Custom unnumbered override | .3759/.6522/1.6551 | .3572/.4515/1.4267 | .07683/.08092/.08388 | .08396/.08892/.09425 | 931 / 275679 → 955 / 279577 |
+| English example | .3115/.4680/1.7957 | .3066/.4170/1.3347 | .08542/.09592/.10742 | .08692/.09054/.09496 | 955 / 300410 → 962 / 289248 |
+| Spanish figure | .3427/.4547/1.0868 | .3508/.5573/1.0445 | .09388/.09763/.10192 | .08558/.09071/.10192 | 1045 / 292633 → 958 / 279068 |
+
+The large plate slowdown did not repeat. Keeping heading context
+per resource type costs another 352 requested bytes in that case.
+The custom override now prints a real label and is slower. These
+are measurements of a correctness change, including the cost of
+printing different text. They do not measure asset decoding or cold
+catalog initialization.

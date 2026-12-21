@@ -1,4 +1,5 @@
 //! Immutable publications, edition selection and explicit resource access.
+mod catalog;
 #[cfg(not(target_arch = "wasm32"))]
 mod directory;
 mod entries;
@@ -206,6 +207,7 @@ impl OpenOptions {
             } else {
                 None
             },
+            type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
@@ -298,6 +300,7 @@ struct Project {
     diagnostics: Vec<Diagnostic>,
     synthetic: bool,
     manifest_modified: bool,
+    type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     project_fonts: OnceLock<crate::FontLibrary>,
 }
@@ -382,6 +385,7 @@ impl Document {
             manifest_modified: false,
             synthetic: true,
             originals: None,
+            type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };

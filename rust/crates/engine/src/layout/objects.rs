@@ -166,7 +166,7 @@ pub(super) fn build(
     style.after = style.before;
     style.snap = true;
     let kind = if plan.doc.resource(key).is_some() || plan.doc.config().get("resourceTypes").is_some() {
-        spec["typeId"].as_str().and_then(|id| plan.doc.resource_type(id))
+        spec["typeId"].as_str().and_then(|id| plan.doc.type_for_resource(id))
     } else {
         None
     };
@@ -263,7 +263,8 @@ pub(super) fn build(
         _ => Alignment::Start,
     };
     let caption = text(&spec["caption"]);
-    let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
+    let entry = plan.outline.resources.get(key);
+    let label = entry.map_or("", |s| s.caption.as_str());
     if !caption.trim().is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
         let settings = cs.as_ref();
         let mut c = style.overlay(settings, page)?;
@@ -271,8 +272,8 @@ pub(super) fn build(
         c.hyphenate = settings["hyphenation"] == true;
         c.text.bold_color = c.text.color;
         c.text.italic_color = c.text.color;
-        let own = !label.is_empty() && settings["labelLine"] == "own";
-        let separator = if own { "\u{2028}" } else { settings["labelSeparator"].as_str().unwrap_or(". ") };
+        let own = !label.is_empty() && settings["labelLine"] == "own" && entry.is_some_and(|s| !s.number.is_empty());
+        let separator = if own { "\u{2028}" } else { entry.map_or("", |s| s.separator(settings)) };
         let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
         let plain = crate::Parser::snippet(caption, plan.doc.config());
         #[cfg(feature = "csl")]

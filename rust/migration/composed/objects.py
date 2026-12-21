@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     derived = parser.add_mutually_exclusive_group()
+    derived.add_argument("--catalog", action="store_true", help="check resource type completion and implicit labels")
     derived.add_argument("--labels", action="store_true", help="check the captions and notes separately from references")
     derived.add_argument("--peers", action="store_true", help="check the body, caption and note after group fitting")
     derived.add_argument("--pictures", action="store_true", help="check the picture fit ladder in authored frames")
@@ -38,7 +39,7 @@ def main():
     if args.only and args.strict:
         parser.error("--strict always checks the complete corpus")
     verify(args.out, args.out.name)
-    suite = next((name for name in ("labels", "peers", "pictures", "figures", "axes") if getattr(args, name)), "objects")
+    suite = next((name for name in ("catalog", "labels", "peers", "pictures", "figures", "axes") if getattr(args, name)), "objects")
     for pin in (BASE / (suite + ".sha256")).read_text().splitlines():
         checksum, name = pin.split()
         assert digest((args.objects / name).read_bytes()) == checksum, name

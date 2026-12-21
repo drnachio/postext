@@ -6758,3 +6758,37 @@ done
 The two gates are independent. Failure of either is visible in the
 corresponding report. Do not use the reported timings as a substitute
 for the inner resource check.
+#### Resource catalog resolution (#2552)
+
+[ADR 176](DECISIONS.md#176--keep-the-counter-reference-and-printed-caption-distinct)
+separates the catalog from the counter entry and the printed label.
+Add `catalog` to the `peers labels` loop above. The additional 35
+pinned inputs exercise partial declarations, old catalogs missing a
+video or example type, a resource declared as unnumbered, explicit
+overrides and five document languages. In both sets together, each
+1.x host produced identical input and layout bytes, including every
+inner picture and caption trace. The native executable now matches
+70/70 layouts (previously 19) and 70/70 inner projections (previously
+21). There are 350 inline references, including explicit text. This
+comparison checks printed words and positions. Time is excluded from
+every reference hash.
+
+Native tests in `figures.rs` check immutable revisions, the destination
+of a reference with no printed number, and reset levels across chapter
+and section boundaries. `word_pages.rs` checks all three DOCX variants
+and the editable mapping. `scholarly.rs` checks that JATS keeps its
+description without manufacturing an empty label. The data check
+below is independent of the Rust build and the host pins.
+
+```sh
+node rust/migration/resource-data.mjs --supplement | cmp - rust/crates/engine/data/resource-supplement.json
+cargo test --manifest-path rust/Cargo.toml --locked --offline -p postext-engine --all-features \
+  --test figures --test word_pages --test scholarly
+```
+
+The additional data contains the 62 music example labels and the
+unnumbered record. A full record supplied by a project takes
+precedence. Default labels for a missing field use `config.locale`,
+then the hyphenation locale and then the selected edition. The public
+`Document::resource_type` remains the original catalog view. This
+change does not introduce example types into saved projects.

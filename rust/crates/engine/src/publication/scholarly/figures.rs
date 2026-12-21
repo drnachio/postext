@@ -210,6 +210,8 @@ impl Writer<'_> {
         let mut v = String::new();
         if !self.authoring
             && let Some(label) = self.book.outline.resources.get(key)
+            && !label.caption.is_empty()
+            && !label.number.is_empty()
         {
             v += &text("label", &label.caption.replace('\u{a0}', " "));
         }

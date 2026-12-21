@@ -763,3 +763,24 @@ fn disabled_inline_math_maps_literal_units_in_the_facsimile() {
     assert_eq!(map["fragments"][0]["m"], json!([0, 11]));
     assert_eq!(pkg.pictures(), 0);
 }
+#[test]
+fn word_caption_without_a_number_keeps_one_stop_and_no_sequence_field() {
+    for (ty, expected) in [
+        (json!({"id":"figure","numberingTemplate":"","captionPrefix":"Plate:"}), "Plate: One red spot 🏮."),
+        (json!({"id":"figure","captionPrefix":""}), "One red spot 🏮."),
+        (json!({"id":"map"}), "One red spot 🏮."),
+    ] {
+        let d = project(Some(PNG), false).with_config(json!({"resourceTypes":[ty]})).unwrap();
+        let pages = compose(&d);
+        let caption = pages.pages().flat_map(|p| p.fragments.iter()).find_map(|f| f.caption.as_deref()).unwrap();
+        assert_eq!(&*caption.value, expected);
+        for format in DESIGNS {
+            let pkg = Package::new(&pages.export(format).unwrap().bytes);
+            let xml = roxmltree::Document::parse(pkg.story()).unwrap();
+            let text: String = xml.descendants().filter(|n| n.has_tag_name("t")).filter_map(|n| n.text()).collect();
+            assert!(text.contains(expected), "{format:?} {text}");
+            assert!(!pkg.story().contains("SEQ figure"));
+            assert_eq!(pkg.map()["snapshot"]["resources"]["a"]["caption"], "One *red* spot 🏮.");
+        }
+    }
+}

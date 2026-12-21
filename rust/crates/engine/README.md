@@ -95,7 +95,11 @@ materializes the publication. `Document::file` reads original provider data.
 
 The bundled resource labels are data from Postext's existing multilingual
 tables. Compare `node rust/migration/resource-data.mjs` to
-[data/resource-types.json](data/resource-types.json) when labels change.
+[data/resource-types.json](data/resource-types.json) and the same command
+with `--supplement` to [the optional type defaults](data/resource-supplement.json)
+when labels change. `Document::resource_type` returns the unmodified
+catalog record. Composition fills in missing fields and handles the
+video, example and unnumbered defaults on demand.
 That development check is independent of Cargo build and runtime.
 
 ### Adopt a manuscript prepared in memory

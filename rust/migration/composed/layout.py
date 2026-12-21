@@ -36,6 +36,7 @@ TIMED = {
     "links": ("same-prose", "narrow-prose", "triple-repeat"),
     "sideways": ("vertical-optimal-words", "narrow-optimal-accent", "vertical-justify-year"),
     "exclusions": ("control", "masks", "picture-triangle"),
+    "catalog": ("bare-id", "partial", "custom", "example-en", "figure-es"),
     "labels": ("plate", "unknown", "bare", "punctuated", "prefix-0"),
     "peers": ("ample", "sibling", "two", "spread", "shortage"),
     "pictures": ("tall", "contour", "inline"),
@@ -336,6 +337,7 @@ def main():
     group.add_argument("--links", action="store_true", help="compare linked slots with equal, wider and narrower measures")
     group.add_argument("--sideways", action="store_true", help="compare word and cell setting of vertical paragraphs")
     group.add_argument("--exclusions", action="store_true", help="measure line boxes and source ranges around pushing frames")
+    group.add_argument("--catalog", action="store_true", help="partial resource declarations and localized implicit types")
     group.add_argument("--labels", action="store_true", help="resource type counters and printed caption prefixes")
     group.add_argument("--peers", action="store_true", help="picture scaling requested by neighbouring frames")
     group.add_argument("--pictures", action="store_true", help="separate picture fitting, captions and overset")

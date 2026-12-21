@@ -80,12 +80,12 @@ impl Slot {
 impl Writer<'_> {
     fn figure_label(&mut self, s: &mut Story<'_>, res: &Resource, settings: &Value) -> Result<()> {
         let Some(label) = s.source.outline.resources.get(res.id()) else { return Ok(()) };
-        if label.caption.is_empty() || res.type_id() == "unnumbered" {
+        if label.caption.is_empty() {
             return Ok(());
         }
         let number = label.number.as_str();
         let head = label.caption.strip_suffix(number).unwrap_or(&label.caption);
-        let tail = settings["labelSeparator"].as_str().unwrap_or(". ");
+        let tail = label.separator(settings);
         let bold = settings["labelBold"] != false;
         let italic = settings["labelItalic"] == true;
         let mut props = String::new();
@@ -144,9 +144,7 @@ impl Writer<'_> {
         let v = &res.metadata()[field];
         let raw = v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default();
         let is_note = field == "note";
-        let numbered = !is_note
-            && res.type_id() != "unnumbered"
-            && s.source.outline.resources.get(key).is_some_and(|l| !l.caption.is_empty());
+        let numbered = !is_note && s.source.outline.resources.get(key).is_some_and(|l| !l.caption.is_empty());
         if raw.is_empty() && !numbered {
             return Ok(());
         }
@@ -245,7 +243,7 @@ impl Writer<'_> {
         self.figures += 1;
         let doc = s.source.document;
         let styles = self.styles.clone();
-        let settings = styles.caption_style(doc.resource_type(res.type_id()))?;
+        let settings = styles.caption_style(doc.type_for_resource(res.type_id()))?;
         let settings = settings.as_ref();
         let above = settings["position"] == "above";
         let gap = self.figure_gap();

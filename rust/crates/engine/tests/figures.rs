@@ -296,3 +296,64 @@ fn explicit_note_metrics_and_colour_survive_type_overrides() -> Result<()> {
     assert!(note.line.runs.iter().all(|r| r.size == 16. && r.color == postext_engine::Color::rgb(16, 32, 48)));
     Ok(())
 }
+#[test]
+fn catalog_revisions_preserve_target_numbers_without_inventing_caption_text() -> Result<()> {
+    let source = "See :ref{id=\"map\"}.\n\n::resource{id=\"map\"}";
+    let book = book(&[source])?;
+    let e = engine();
+    let partial = json!({"resourceTypes":[{"id":"figure","name":"Panel","captionPrefix":""}]});
+    let first = book.with_config(partial.clone())?;
+    let snapshot = e.compose(&first)?;
+    let target = snapshot.reference_target("fig:map").unwrap();
+    assert_eq!(&*target.number, "1");
+    assert_eq!(&*target.title, "Catalog");
+    assert!(target.label.is_empty());
+    assert_eq!(first.config(), &partial);
+    assert_eq!(first.manifest(), book.manifest());
+    let lines = |s: &postext_engine::Snapshot| {
+        s.pages().flat_map(|p| p.lines()).map(|(_, l)| l.text().to_owned()).collect::<Vec<_>>()
+    };
+    let original = lines(&snapshot);
+    assert_eq!(original, ["See Panel\u{a0}1.", "Catalog", "Credit"]);
+    let second = first.with_config(
+        json!({"resourceTypes":[{"id":"figure","name":"Map","captionPrefix":"Pl.  ","numberingTemplate":""}]}),
+    )?;
+    let without_number = e.compose(&second)?;
+    assert_eq!(lines(&without_number), ["See Map.", "Pl. Catalog", "Credit"]);
+    assert_eq!(&*without_number.reference_target("map").unwrap().label, "Pl.");
+    assert!(without_number.reference_target("map").unwrap().number.is_empty());
+    let missing = second.with_config(json!({"resourceTypes":[]}))?;
+    let no_type = e.compose(&missing)?;
+    assert_eq!(lines(&no_type), ["See ?.", "Catalog", "Credit"]);
+    assert_eq!(target.block, no_type.reference_target("map").unwrap().block);
+    assert_eq!(lines(&e.compose(&first)?), original);
+    assert_eq!(lines(&snapshot), original);
+    Ok(())
+}
+
+#[test]
+fn resource_counter_resets_follow_the_named_heading_and_its_ancestors() -> Result<()> {
+    let source = "# One\n\n## North\n\n::resource{id=\"a\"}\n\n### Hill\n\n::resource{id=\"b\"}\n\n## South\n\n::resource{id=\"c\"}\n\n# Two\n\n::resource{id=\"d\"}";
+    let resources = ["a", "b", "c", "d"].map(|id| {
+        json!({"id":id,"typeId":"plate","kind":"svg","caption":"Map.",
+        "placement":{"position":"here"},"svg":{"fileId":"map.svg","width":120,"height":60}})
+    });
+    let manifest = json!({"id":"test","name":"Test","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"a.md","title":""}],"resources":resources});
+    let book =
+        OpenOptions::default().from_parts(manifest, vec![Chapter::new("a.md", "", source)], Default::default())?;
+    let e = engine();
+    for (level, expected) in [
+        ("never", ["1", "2", "3", "4"]),
+        ("h1", ["1", "2", "3", "1"]),
+        ("h2", ["1", "2", "1", "1"]),
+        ("h3", ["1", "1", "1", "1"]),
+    ] {
+        let d = book.with_config(
+            json!({"resourceTypes":[{"id":"plate","name":"Plate","numberingTemplate":"{n}","resetOn":level}]}),
+        )?;
+        let s = e.compose(&d)?;
+        assert_eq!(["a", "b", "c", "d"].map(|k| s.reference_target(k).unwrap().number.as_ref()), expected, "{level}");
+    }
+    Ok(())
+}

@@ -22,14 +22,31 @@ pub(crate) struct ResourceLabel {
     full: String,
     short: String,
     pub(crate) number: String,
+    known: bool,
     #[cfg(feature = "publication")]
     pub(crate) ordinal: u32,
     gap: String,
 }
 impl ResourceLabel {
+    /// A named, unnumbered caption supplies its own punctuation.
+    pub(crate) fn separator<'a>(&self, settings: &'a Value) -> &'a str {
+        if self.number.is_empty() {
+            if self.caption.ends_with(['.', ':', '!', '?', '…', '。', '．', '：', '！', '？']) {
+                " "
+            } else {
+                ". "
+            }
+        } else {
+            settings["labelSeparator"].as_str().unwrap_or(". ")
+        }
+    }
+
     pub(crate) fn reference(&self, attrs: &crate::markup::Attributes) -> String {
         if let Some(text) = attrs.get("text").filter(|s| !s.is_empty()) {
             return text.clone();
+        }
+        if !self.known {
+            return "?".into();
         }
         let label = match attrs.get("style").map(String::as_str) {
             Some("number") => return self.number.clone(),
@@ -43,6 +60,9 @@ impl ResourceLabel {
         };
         if label.is_empty() {
             return self.number.clone();
+        }
+        if self.number.is_empty() {
+            return label;
         }
         format!("{}{}{}", label, self.gap, self.number)
     }
@@ -82,7 +102,8 @@ pub(super) fn note_label(n: usize, styles: &Styles) -> String {
 
 struct ResourceCounters<'a> {
     styles: &'a Styles,
-    counts: BTreeMap<String, u32>,
+    // The last numbered occurrence of each type carries its own heading context.
+    counts: BTreeMap<String, (u32, [u32; 6])>,
 }
 
 pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
@@ -202,16 +223,8 @@ impl Outline {
                     BlockKind::Heading(level) => {
                         let k = usize::from(level.saturating_sub(1)).min(5);
                         let counted = numbering::advance_heading(&mut counters, *level, b, &styles.settings);
-                        if k == 0 && counted {
-                            if !continuous {
-                                next_note = 0;
-                            }
-                            resources.counts.retain(|group, _| {
-                                let kind = doc.resource_type(group);
-                                kind.is_some_and(|t| {
-                                    t["resetOn"].as_str().is_some_and(|v| v != "h1") || out.continuous_resource(t)
-                                })
-                            })
+                        if k == 0 && counted && !continuous {
+                            next_note = 0;
                         }
                         let levels = &styles.settings["headings"]["levels"];
                         let level_style = levels
@@ -418,28 +431,41 @@ impl Outline {
             || doc.config().get("resourceTypes").is_some()
             || group == "table" && resource["table"].is_object()
         {
-            doc.resource_type(group).unwrap_or(&Value::Null)
+            doc.type_for_resource(group).unwrap_or(&Value::Null)
         } else {
             &Value::Null
         };
         let styles = counters.styles;
-        let count = counters.counts.entry(group.to_owned()).or_default();
+        let through = self.continuous_resource(kind);
+        let reset = if through || kind["resetOn"] == "never" {
+            0
+        } else {
+            kind["resetOn"]
+                .as_str()
+                .and_then(|v| v.strip_prefix('h')?.parse::<usize>().ok())
+                .filter(|&n| (1..=headings.len()).contains(&n))
+                .unwrap_or(1)
+        };
+        let (count, previous) = counters.counts.entry(group.to_owned()).or_default();
+        if previous[..reset] != headings[..reset] {
+            *count = 0;
+        }
+        *previous = *headings;
         *count += 1;
-        let template =
-            if self.continuous_resource(kind) { "{n}" } else { kind["numberingTemplate"].as_str().unwrap_or("{n}") };
+        let template = if through { "{n}" } else { kind["numberingTemplate"].as_str().unwrap_or("") };
         let format = kind["counterFormat"]
             .as_str()
             .and_then(|s| crate::parse_number_format(s, &styles.locale))
             .unwrap_or("decimal");
         let label = numbering::render(template, headings, *count, format, styles);
-        let full = kind["name"].as_str().unwrap_or(group);
+        let full = kind["name"].as_str().unwrap_or_default();
         let short = kind["shortLabel"].as_str().unwrap_or(full);
-        let name = kind["captionPrefix"].as_str().unwrap_or(full);
+        let name = kind["captionPrefix"].as_str().unwrap_or_default();
         let gap = kind["captionStyle"]["labelNumberGap"].as_str().unwrap_or(&self.caption_gap);
-        let caption = if group == "unnumbered" {
+        let caption = if name.is_empty() {
             String::new()
-        } else if name.is_empty() {
-            label.clone()
+        } else if label.is_empty() {
+            name.trim_end().to_owned()
         } else {
             format!("{name}{gap}{label}")
         };
@@ -449,7 +475,7 @@ impl Outline {
                 block: id,
                 kind: ReferenceKind::Resource(group.into()),
                 title: super::objects::text(&resource["caption"]).into(),
-                number: if group == "unnumbered" { "".into() } else { label.as_str().into() },
+                number: label.as_str().into(),
                 label: caption.replace('\u{a0}', " ").into(),
             },
         );
@@ -460,6 +486,7 @@ impl Outline {
                 full: full.into(),
                 short: short.into(),
                 number: label,
+                known: !kind.is_null(),
                 #[cfg(feature = "publication")]
                 ordinal: *count,
                 gap: gap.into(),
