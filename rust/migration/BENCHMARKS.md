@@ -8773,3 +8773,59 @@ composition of an opened document. Time is ms, p50/p95/p99.
 
 The earlier measurement did less work. The sample is useful for
 isolating the extra costs of correctly shaping annotations.
+
+## Reading paint and vertical extraction before #2530
+
+This is a distinct check from VDT geometry. The [edition](reading-book.json)
+uses four short paragraphs, six Japanese readings over 30 base characters,
+a hyperlink and the repository's 134 KiB vertical JP subset. It produces
+one 300 pt square page. Colour separates the 16 reading glyphs from the
+base for inspection. The host resolves all font requests from the same
+local file. Both sets of five host artifacts agree byte for byte in
+each orientation.
+
+Run the following from the root with the usual 1.x packages built,
+PyMuPDF, NumPy and Poppler available to the verifier. These tools
+are independent checks. The Cargo example writes every publication
+with an empty process search path. To time exports, use a release
+build and omit `--smoke` on both sides. Smoke mode collects no
+timing sample.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --locked --offline -p postext-engine \
+  --all-features --example contents_publication)
+for axis in h v
+do
+  flag=
+  if [ "$axis" = v ]; then flag=--vertical; fi
+  for backend in wasm native
+  do
+    POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 \
+      node rust/migration/contents-book.mjs "$out/$backend-$axis" \
+      --readings $flag --smoke > "$out/$backend-$axis.json" || exit 1
+  done
+  PATH="" rust/target/debug/examples/contents_publication "$out/rust-$axis" \
+      --readings $flag --smoke > "$out/rust-$axis.json" || exit 1
+done
+python3 -B rust/migration/reading-proof.py "$out/wasm" "$out/native" \
+  "$out/rust" "$out/report.json"
+```
+
+The [before report](baseline/reading-book.json) uses the engine at
+31ce7b059. In both profiles (UA-1 with A-2u, UA-2 with A-4), all 30
+horizontal base glyph positions match within 0.0001 pt. Four vertical
+origins differ by 0.018005 pt. Each native PDF is missing 16 reading
+glyphs and all six Ruby structures. The single URI and clickable area
+agree. At 144 dpi MuPDF reports 1,472 differing pixels horizontally
+and 4,239 vertically. Both semantic readers retain six `rt` elements.
+The fixed art has no reading colour.
+
+Raw Poppler output matches the original logical text in all eight
+files. The native vertical PDF gives columns in reverse order with
+default Poppler and interleaved columns in layout mode. MuPDF reads
+the native base correctly but repeats two suffixes on the 1.x files.
+These observations compare the complete Unicode string after removing
+whitespace. A structural tag count, successful validation or a matching
+raster cannot replace them. The [verifier](reading-proof.py) reports
+mismatches without editing the input files.

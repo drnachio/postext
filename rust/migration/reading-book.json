@@ -1,0 +1,83 @@
+{
+  "title": "先生の本",
+  "language": "ja",
+  "identifier": "urn:uuid:abc55627-1769-4c0c-8605-1a15c19b9bf5",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 300,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 300,
+        "unit": "pt"
+      },
+      "dpi": 144,
+      "margins": {
+        "left": {
+          "value": 28,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 28,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 28,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 28,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "ja",
+    "layout": {
+      "layoutType": "single",
+      "writingMode": "horizontal-tb"
+    },
+    "cjk": {
+      "region": "japan",
+      "ruby": {
+        "color": {
+          "model": "hex",
+          "hex": "#802742"
+        }
+      }
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "Noto Serif JP",
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 18,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 34,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left"
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    }
+  },
+  "markdown": "私の{先生|せん|せい}は{本|ほん}を見た。\n\n「:ruby[本]{rt=\"ほん\" group}」と書いた。\n\n[:ruby[先生]{rt=\"せんせい\" group pos=under}](https://example.org/jp)の本。\n\n:ruby[何人]{rt=\"なんにん\" mode=group}に見せた。"
+}

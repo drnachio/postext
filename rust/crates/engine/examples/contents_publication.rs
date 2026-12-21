@@ -1,5 +1,6 @@
 //! Measure publication from one retained edition with two generated
-//! lists (default), detached initials (--initials) or aligned fields (--fields).
+//! lists (default), detached initials (--initials), aligned fields (--fields)
+//! or Japanese readings (--readings, optionally with --vertical).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -19,7 +20,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let initials = env::args_os().any(|a| a == "--initials");
     let fields = env::args_os().any(|a| a == "--fields");
-    let v: Value = serde_json::from_str(if fields {
+    let readings = env::args_os().any(|a| a == "--readings");
+    let v: Value = serde_json::from_str(if readings {
+        include_str!("../../../migration/reading-book.json")
+    } else if fields {
         include_str!("../../../migration/fields-book.json")
     } else if initials {
         include_str!("../../../migration/initial-book.json")
@@ -28,9 +32,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     })?;
     let field = |k: &str| v[k].as_str().unwrap();
     let mut engine = Engine::new();
-    let face: Arc<[u8]> =
-        fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../apps/web/public/fonts/Lora-Regular.ttf"))?.into();
-    for family in ["Lora", "EB Garamond", "Open Sans"] {
+    let (path, name) = if readings {
+        ("packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf", "Noto Serif JP")
+    } else {
+        ("apps/web/public/fonts/Lora-Regular.ttf", "Lora")
+    };
+    let face: Arc<[u8]> = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(path))?.into();
+    let families = [name, "EB Garamond", "Open Sans", "serif", "monospace"];
+    for &family in &families[..if readings { 5 } else { 3 }] {
         for weight in [400, 600, 700] {
             for italic in [false, true] {
                 engine.register_font(FontDescriptor::new(family).style(weight, italic), face.clone())?;
@@ -56,6 +65,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         let mut config = v["config"].clone();
         config["pdfGeneration"]["conformance"] = conf;
+        if readings && env::args_os().any(|a| a == "--vertical") {
+            config["layout"]["writingMode"] = json!("vertical-rl");
+        }
         let doc = Document::book(
             field("title"),
             field("language"),
@@ -70,6 +82,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Some(json!([r.location.page, &*e.title, view.contents_destination(r.first).map(|p| p.page)]))
             })
             .collect::<Vec<_>>();
+        if readings && profile == "ua1" {
+            let count = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.readings().len()).sum::<usize>();
+            let missing = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.missing_glyphs()).sum::<usize>();
+            assert_eq!(count, 6);
+            assert_eq!(missing, 0);
+            let page = view.export(Format::Svg)?;
+            fs::write(out.join("page.svg"), page.bytes)?;
+            #[cfg(feature = "raster")]
+            fs::write(out.join("page.png"), view.export(Format::Png)?.bytes)?;
+        }
         let mut data = vec![];
         for (name, fmt) in [
             ("book.html", Format::Html),

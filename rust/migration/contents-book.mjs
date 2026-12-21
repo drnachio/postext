@@ -13,14 +13,18 @@ const shaping = await load('postext/shaping');
 const pdf=await load('postext-pdf');
 assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
 await shaping.measureWithFontFiles({});
-const face=new Uint8Array(readFileSync(new URL('../../apps/web/public/fonts/Lora-Regular.ttf',import.meta.url)));
-for(const family of ['Lora','EB Garamond','Open Sans']){
+const readings=process.argv.includes('--readings');
+const smoke=process.argv.includes('--smoke');
+const file=readings?'../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf':'../../apps/web/public/fonts/Lora-Regular.ttf';
+const face=new Uint8Array(readFileSync(new URL(file,import.meta.url)));
+for(const family of (readings?['Noto Serif JP','EB Garamond','Open Sans','serif','monospace']:['Lora','EB Garamond','Open Sans'])){
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,face);
 }
 const fields=process.argv.includes('--fields');
-const input=fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
+const input=readings?'reading-book.json':fields?'fields-book.json':process.argv.includes('--initials')?'initial-book.json':'contents-book.json';
 const v=JSON.parse(readFileSync(new URL(input,import.meta.url),'utf8'));
+if(readings&&process.argv.includes('--vertical')) v.config.layout.writingMode='vertical-rl';
 const {title,identifier,language,markdown}=v;
 const date=new Date(v.date),metadata={title,identifier,language,modified:date};
 const results=[];
@@ -51,7 +55,7 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
     if(profile==='ua2'&&name!=='book.pdf')continue;
     let first;
     const ms=[];
-    for(let i=-5;i<101;++i){
+    for(let i=smoke?0:-5;i<(smoke?1:101);++i){
       const t=performance.now();
       const bytes=await run();
       const elapsed=performance.now()-t;
@@ -61,8 +65,8 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
       assert(first.equals(b),'non-deterministic '+name);
     }
     ms.sort((a,b)=>a-b);
-    data.push({name,bytes:first.length,p50:ms[50],p95:ms[95],p99:ms[99]});
+    data.push({name,bytes:first.length,...(smoke?{}:{p50:ms[50],p95:ms[95],p99:ms[99]})});
   }
   results.push({profile,pages:doc.pages.length,links,data,...(initials.length?{initials}:{}),...(fields?{positions}:{})});
 }
-console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n:101,warmup:5,unit:'ms',results},null,2));
+console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n:smoke?0:101,warmup:smoke?0:5,unit:'ms',results},null,2));

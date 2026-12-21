@@ -1,0 +1,171 @@
+"""Verify the placed Japanese edition in two directions and two PDF profiles."""
+from argparse import ArgumentParser
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+from zipfile import ZipFile
+
+import fitz
+import numpy as np
+
+
+BASE = "私の先生は本を見た。「本」と書いた。先生の本。何人に見せた。"
+LABELS = ["せん", "せい", "ほん", "ほん", "せんせい", "なんにん"]
+LINK = "https://example.org/jp"
+TONE = (128, 39, 66)
+MARK = "#802742"
+
+
+def resolve(prefix, direction):
+    return Path(f"{prefix}-{direction}")
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pdf_objects(doc):
+    for i in range(1, doc.xref_length()):
+        try:
+            yield i, doc.xref_object(i)
+        except RuntimeError as err:
+            # pdf-lib leaves holes in the cross-reference table.
+            if "cannot find object in xref" not in str(err):
+                raise
+
+
+def structure(doc):
+    objects = dict(pdf_objects(doc))
+    kinds = {}
+    for i, o in objects.items():
+        if "/Type /StructElem" in o and (s := re.search(r"/S /(\w+)", o)):
+            kinds[i] = s[1]
+    pairs = 0
+    for i, kind in kinds.items():
+        if kind != "Ruby":
+            continue
+        direct = re.search(r"/K\s*\[([^\]]*)\]", objects[i])[1]
+        child = list(map(int, re.findall(r"(\d+) 0 R", direct)))
+        assert [kinds[j] for j in child] == ["RB", "RT"]
+        for j in child:
+            assert f"/P {i} 0 R" in objects[j] and "/MCID " in objects[j]
+        pairs += 1
+    counts = Counter(kinds.values())
+    assert pairs == counts["RB"] == counts["RT"]
+    return pairs
+
+
+def plain(path, page):
+    def poppler(*args):
+        buf = subprocess.check_output(["pdftotext", *args, str(path), "-"])
+        return buf.decode("utf8")
+
+    values = {"poppler": poppler(), "layout": poppler("-layout"), "raw": poppler("-raw"), "mupdf": page.get_text()}
+    return {k: "".join(v.split()) for k, v in values.items()}
+
+
+def trace(page):
+    ink = {"base": [], "label": []}
+    for run in page.get_texttrace():
+        rgb = tuple(round(v * 255) for v in run["color"])
+        assert rgb in (TONE, (0, 0, 0)), rgb
+        kind = "label" if rgb == TONE else "base"
+        for c, gid, (x, y), _ in run["chars"]:
+            assert gid > 0
+            ink[kind].append((chr(c), run["size"], x, y))
+    return ink
+
+
+def compare_ink(a, b):
+    result = {"expected": len(a), "placed": len(b)}
+    if not b:
+        return result
+    expected, actual = ["".join(t[0] for t in items) for items in [a, b]]
+    if expected != actual:
+        result["text"] = actual
+        return result
+    differences = []
+    for i, (p, q) in enumerate(zip(a, b, strict=True)):
+        delta = [round(y - x, 6) for x, y in zip(p[1:], q[1:], strict=True)]
+        if any(abs(v) > 0.0001 for v in delta):
+            differences.append([i, p[0], *delta])
+    result["displacements"] = differences
+    return result
+
+
+def page_pixels(before, after, dpi):
+    def image(p):
+        pix = p.get_pixmap(dpi=dpi, alpha=False, colorspace=fitz.csRGB)
+        return np.frombuffer(pix.samples, np.uint8).reshape((pix.height, pix.width, 3))
+    a, b = image(before), image(after)
+    assert a.shape == b.shape
+    delta = np.abs(a.astype(np.int16) - b)
+    return [int(np.any(delta != 0, axis=2).sum()), int(delta.max())]
+
+
+def pdf(a, b):
+    with fitz.open(a) as old, fitz.open(b) as new:
+        assert len(old) == len(new) == 1
+        left, right = old[0], new[0]
+        original, candidate = trace(left), trace(right)
+        assert "".join(t[0] for t in original["base"]) == BASE
+        assert "".join(t[0] for t in original["label"]) == "".join(LABELS)
+        assert structure(old) == len(LABELS)
+        result = {"host": sha(a), "rust": sha(b), "pairs": structure(new)}
+        for key in original:
+            result[key] = compare_ink(original[key], candidate[key])
+        result["extraction"] = {}
+        for label, path, page in [("host", a, left), ("rust", b, right)]:
+            raw = plain(path, page)
+            result["extraction"][label] = {k: v for k, v in raw.items() if v != BASE}
+            links = page.get_links()
+            assert len(links) == 1 and links[0]["uri"] == LINK
+            result[label + "Link"] = [round(c, 4) for c in links[0]["from"]]
+        result["raster"] = {dpi: page_pixels(left, right, dpi) for dpi in [72, 144, 288]}
+        return result
+
+
+def readers(folder):
+    def check(file):
+        if file.endswith("epub"):
+            with ZipFile(folder / file) as z:
+                s = "\n".join(z.read(n).decode() for n in z.namelist() if n.endswith((".xhtml", ".svg")))
+        else:
+            s = (folder / file).read_text()
+        return dict(tags=len(re.findall(r"<rt\b", s)), colours=s.lower().count(MARK), links=s.count(LINK))
+
+    return {name: check(name) for name in
+            ["ua1-book.html", "ua1-flow.html", "ua1-flow.epub", "ua1-fixed.epub", "page.svg"]
+            if (folder / name).is_file()}
+
+
+def main():
+    parser = ArgumentParser()
+    parser.add_argument("wasm", help="prefix of the two 1.x WASM output directories (-h and -v)")
+    parser.add_argument("addon", help="prefix of the identical addon replay")
+    parser.add_argument("native", help="prefix of the two Rust output directories")
+    parser.add_argument("report", type=Path)
+    opt = parser.parse_args()
+    records = {}
+    for d in "hv":
+        a, b, n = [resolve(k, d) for k in (opt.wasm, opt.addon, opt.native)]
+        shared = ["ua1-book.pdf", "ua2-book.pdf", "ua1-book.html", "ua1-fixed.epub", "ua1-flow.epub"]
+        for name in shared:
+            assert (a / name).read_bytes() == (b / name).read_bytes(), (d, name)
+        row = dict(host=readers(a), rust=readers(n))
+        for kind in ("ua1", "ua2"):
+            f = kind + "-book.pdf"
+            info = pdf(a / f, n / f)
+            print(d, kind, "pairs", info["pairs"], "glyphs", info["label"]["placed"],
+                  "extraction differences", list(info["extraction"]["rust"]), "rasters", info["raster"])
+            row[kind] = info
+        records[d] = row
+    with opt.report.open("x") as f:
+        print(json.dumps(records, ensure_ascii=False, indent=2), file=f)
+
+
+if __name__ == "__main__":
+    main()

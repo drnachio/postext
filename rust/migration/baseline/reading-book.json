@@ -1,0 +1,342 @@
+{
+  "h": {
+    "host": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      }
+    },
+    "rust": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "page.svg": {
+        "tags": 0,
+        "colours": 0,
+        "links": 0
+      }
+    },
+    "ua1": {
+      "host": "7f99f1db51e94b11e5307e7a2dac037565f277b167b57b83f9f560818458b89d",
+      "rust": "eb7dd704720dfe03a7cc32f79118b198d29fd7c09ef6a6cfb6ffd7aed7e0c8e5",
+      "pairs": 0,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": []
+      },
+      "label": {
+        "expected": 16,
+        "placed": 0
+      },
+      "extraction": {
+        "host": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "rust": {}
+      },
+      "hostLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "rustLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "raster": {
+        "72": [
+          594,
+          173
+        ],
+        "144": [
+          1472,
+          216
+        ],
+        "288": [
+          4334,
+          216
+        ]
+      }
+    },
+    "ua2": {
+      "host": "4fee84e6d2aaa00beb94438b6fbdabec3dbef7f2844cfc301c77a504432ab2bd",
+      "rust": "f2a9a7e4313f2741037f2f45783bc1a69d31005a3ef91790b640a672b99d6882",
+      "pairs": 0,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": []
+      },
+      "label": {
+        "expected": 16,
+        "placed": 0
+      },
+      "extraction": {
+        "host": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "rust": {}
+      },
+      "hostLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "rustLink": [
+        28.0,
+        96.0,
+        64.0,
+        130.0
+      ],
+      "raster": {
+        "72": [
+          594,
+          173
+        ],
+        "144": [
+          1472,
+          216
+        ],
+        "288": [
+          4334,
+          216
+        ]
+      }
+    }
+  },
+  "v": {
+    "host": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 6,
+        "links": 1
+      }
+    },
+    "rust": {
+      "ua1-book.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.html": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-flow.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "ua1-fixed.epub": {
+        "tags": 6,
+        "colours": 0,
+        "links": 1
+      },
+      "page.svg": {
+        "tags": 0,
+        "colours": 0,
+        "links": 0
+      }
+    },
+    "ua1": {
+      "host": "4cf7e2e06b79041aeefe060c5fc088dbeb082162382bba238948eb6a29d255a7",
+      "rust": "13e931bdbebd3a6fbfeeec8c26274bc32315910c44d5360220b40a4f3f92a95b",
+      "pairs": 0,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": [
+          [
+            6,
+            "を",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            8,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            16,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            28,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ]
+        ]
+      },
+      "label": {
+        "expected": 16,
+        "placed": 0
+      },
+      "extraction": {
+        "host": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "rust": {
+          "poppler": "何人に見せた。先生の本。「本」と書いた。私の先生は本を見た。",
+          "layout": "「何先私本人生の」にの先と見本生書せ。はいた本。た。を見た。"
+        }
+      },
+      "hostLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "rustLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "raster": {
+        "72": [
+          1689,
+          173
+        ],
+        "144": [
+          4239,
+          223
+        ],
+        "288": [
+          10894,
+          255
+        ]
+      }
+    },
+    "ua2": {
+      "host": "e4d27ba5056071feca3a58fa07df9fed4298b8c9016c8d4dfd60221520742244",
+      "rust": "76dfbbcc2187734ca41453f080d9fd3153ea26cc25942579bc3a5bb9b0ba2bab",
+      "pairs": 0,
+      "base": {
+        "expected": 30,
+        "placed": 30,
+        "displacements": [
+          [
+            6,
+            "を",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            8,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            16,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ],
+          [
+            28,
+            "た",
+            0.0,
+            0.0,
+            0.018005
+          ]
+        ]
+      },
+      "label": {
+        "expected": 16,
+        "placed": 0
+      },
+      "extraction": {
+        "host": {
+          "mupdf": "私の先生は本を見た。「本」と書いた。書いた。先生の本。何人に見せた。。"
+        },
+        "rust": {
+          "poppler": "何人に見せた。先生の本。「本」と書いた。私の先生は本を見た。",
+          "layout": "「何先私本人生の」にの先と見本生書せ。はいた本。た。を見た。"
+        }
+      },
+      "hostLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "rustLink": [
+        170.0,
+        28.0,
+        204.0,
+        64.0
+      ],
+      "raster": {
+        "72": [
+          1689,
+          173
+        ],
+        "144": [
+          4239,
+          223
+        ],
+        "288": [
+          10894,
+          255
+        ]
+      }
+    }
+  }
+}
