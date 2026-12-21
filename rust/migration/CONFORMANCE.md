@@ -7627,3 +7627,36 @@ chart. The changed additions round the last binary digit of
 154.29666666666668 px. No break or source interval changes
 there. The two profile results and every other case remain
 visible separately.
+
+### Emergency word divisions and warnings (#2563)
+
+Use the executable, host paths and working directory from
+[the slash probe](#slash-opportunities-and-emergency-cuts-2561)
+with a fresh directory. Use [the same words plus 280 controls](composed/word-cuts.mjs)
+for joining scripts, hard and nonbreaking hyphens, whole numbers,
+links, accented text, long words and unbreakable spaces.
+
+```sh
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node inline-code.mjs --break-info --measure > "$dir/$host"
+done
+PATH="" "$probe" --break-info --measure < "$dir/wasm" > "$dir/rust"
+python3 -B inline-code.py "$dir/wasm" "$dir/native" "$dir/rust" --break-info --report "$dir/diff.json"
+```
+
+Both 1.x paths agree on 2,790 inputs and 8,595 lines. They
+include 2,424 flagged lines and 521 findings with the page,
+UTF-16 source range and text. Of these, 329 report character
+division, 151 syllable division, 31 an overwide number and 10
+a joining word that would lose its shaping if divided.
+
+[Baseline](results/composed/word-cuts-before.json) at 2f8eceabf.
+The initial probe can report actual number overflow, hyphen flags
+and the native diagnostic line. There is no native division field
+at this revision. The empty division list is deliberate. Across
+all fields 2,439 cases match. Words and intervals match in 2,776,
+hyphen flags in 2,700, divisions in 2,481, overflow in 2,780 and
+findings in 2,476 cases. The 14 differing texts contain either
+an explicit soft hyphen before an overwide suffix or U+2011.
+Add `--require` to fail on any discrepancy.

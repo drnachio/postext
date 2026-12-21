@@ -11,6 +11,8 @@ pub mod support;
 mod timings;
 #[path = "support/trimmed_ends.rs"]
 mod trimmed_ends;
+#[path = "support/word_cuts.rs"]
+mod word_cuts;
 use postext_engine::{Chapter, Color, Document, Engine, FontDescriptor, Result, Snapshot};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
@@ -275,6 +277,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let directions = std::env::args().any(|a| a == "--directions");
     let corrected = std::env::args().any(|a| a == "--corrected-labels");
     let hanging = std::env::args().any(|a| a == "--hanging");
+    let cuts = std::env::args().any(|a| a == "--break-info");
     let change = if std::env::args().any(|a| a == "--divisions") { ("one", "print") } else { ("echo", "print") };
     let joints = std::env::args().any(|a| a == "--joints");
     let edit_joints = std::env::args().any(|a| a == "--edit-joints");
@@ -286,7 +289,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut out = json!({"key":row["key"],"observed":if suffix{trimmed_ends::suffix(&view,row["markdown"].as_str().unwrap())}else if trimmed{trimmed_ends::project(&view,row["markdown"].as_str().unwrap())}else if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
+        let mut out = json!({"key":row["key"],"observed":if cuts{word_cuts::project(&view)}else if suffix{trimmed_ends::suffix(&view,row["markdown"].as_str().unwrap())}else if trimmed{trimmed_ends::project(&view,row["markdown"].as_str().unwrap())}else if directions{line_directions::project(&view,row["markdown"].as_str().unwrap(),corrected)}else if hanging{hanging_lines(&view,row["markdown"].as_str().unwrap())}else if numbers{number_lines(&view)}else if forced||joints{forced_lines(&view,joints,segments)}else if placement{placed(&view)}else{project(&view,&row)},
           "issues":view.diagnostics().iter().map(|d|d.code).collect::<Vec<_>>()});
         if edit_joints {
             joint_edits::check(&engine, &row, &view)?;

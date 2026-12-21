@@ -11159,3 +11159,23 @@ fewer requested bytes with three more requests. Neither those
 differences nor cold composition results establish a general
 speedup. The compressed kernel increased from 566,456 to
 566,608 bytes, with 1,367,671 bytes before compression.
+
+### Emergency word division baseline (#2563)
+
+[Commands and scope](CONFORMANCE.md#emergency-word-divisions-and-warnings-2563).
+Same M4, five warmups, 101 samples and change to `echo` as the
+[zone controls](#ragged-zone-baseline-2562). The native release
+engine is 2f8eceabf. Project a 25 pt measure and one bold word
+or number inside the default text style. The 1.x columns are
+median builds, the native columns p50/p95/p99 in ms. The
+[report](results/composed/word-cuts-before.json) includes open,
+first page, edit and allocation data. The diagnostic projection
+runs outside the measured operation.
+
+| Case | WASM | Node addon | Native composition | Native edit | Edit requests and bytes |
+|---|---|---|---|---|---|
+| internationalization | .07992 | .08263 | .22704/.23633/.24642 | .02421/.02513/.02954 | 457 and 30,192 |
+| CLIMATE | .05650 | .05721 | .18900/.19542/.20363 | .01208/.01279/.01521 | 239 and 19,331 |
+| PDF/UA | .06450 | .06579 | .25171/.26100/.28492 | .01204/.01371/.01804 | 226 and 18,913 |
+| Fifteen digits | .05558 | .05563 | .24354/.25767/.27096 | .00758/.00783/.00933 | 99 and 11,810 |
+| Plex Arabic | .07588 | .07792 | .26625/.27529/.29704 | .01271/.01350/.01617 | 202 and 17,734 |

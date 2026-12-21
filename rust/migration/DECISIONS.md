@@ -4672,3 +4672,34 @@ Inputs, modes and baselines are in
 [conformance](CONFORMANCE.md#ragged-hyphenation-zones-2562).
 Any new default must also pass the existing composition,
 retained edit and publication controls.
+
+## 189 · Keep the reason for an emergency word cut (#2563)
+
+The [1.x contract](../../packages/postext/src/vdt/lines.ts)
+distinguishes a hyphenated line from a word divided to fit the
+entire measure. A free joint may mark a line as hyphenated
+without adding ink. A dictionary point chosen in normal flow
+may add ink without producing a content warning. A word too
+wide for an empty line may use an emergency syllable, or a
+character boundary if a syllable will not fit. Only these
+last two choices produce a division finding. The text alone
+cannot identify which operation occurred.
+
+Carry that decision from the splitter into the immutable Rust
+line. Expose a typed optional division, separate from the
+existing hyphen, hard-hyphen and number flags. Keep the more
+general overflow flag for an indivisible joining word or a
+number, with a specific number diagnosis taking precedence.
+A cut between a number's groups, a free slash or an author's
+zero-width space has no division kind. Generate diagnostics
+on demand from the placed lines, retaining their current page
+and source after edits. Preserve both findings if a line also
+has a spacing warning. A syllable is informational and a
+character cut calls for review.
+
+The [content warnings](../../packages/postext/src/pipeline/contentWarnings/layoutWarnings.ts)
+and print preflight have distinct consumers. Keep the existing
+print checks and their severity thresholds. A caller must be
+able to read the content review alongside the print report
+without walking all the text manually. Test the actual content
+payload and keep print and file inspection results comparable.

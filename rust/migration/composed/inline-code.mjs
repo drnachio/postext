@@ -236,6 +236,11 @@ if(trimmed){
   if(terminal) trimmed.terminal(add,body,pt);
   else trimmed.collect(add,body,code);
 }
+const cuts=process.argv.includes('--break-info')?await import('./word-cuts.mjs'):undefined;
+if(cuts){
+  rows.length=0;
+  cuts.collect(add,body,pt);
+}
 const directions=process.argv.includes('--directions')?await import('./line-directions.mjs'):undefined;
 if(directions){
   rows.length=0;
@@ -324,6 +329,7 @@ function numberLines(doc){
   return {words,ranges,ink,numbers,fields,warnings};
 }
 function project(doc,source){
+  if(cuts)return cuts.project(doc);
   if(trimmed)return process.argv.includes('--suffix')?trimmed.suffix(p,doc,source):trimmed.project(p,doc,source);
   if(directions)return directions.project(p,doc,source);
   if(hanging){

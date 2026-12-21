@@ -30,6 +30,7 @@ PLACEMENT = "3b225a605618184d9bc58a71ec127a53bed63cc717e5d33e4f4a91df6748988a"
 DIVISIONS = "257fb289469f597a290d5fa9fe72d3d471564ed641b0b7e889745c7e87b7c387"
 EDGES = "fd6249a86f7c90f65a0d7ce2082b38b813f407277921b1c110b932eec8fa7068"
 HANGING = "00d0db8b7605e82fa304fa6c5cef579af8292629403eb899365f69c6955283b9"
+BREAK_INFO = "9a92111e5e4214a55df97022e05c3b63c5cf26eb11b567b5ef42a4ea2a1e895e"
 THRESHOLDS = "f4e9a1efd37bb25cec6e6a7ca43ef80dd71dc2da987778c834923549a3e91808"
 ZONES = "681ad6381f673937f48cdc538d8ae221d77044ed2d37418d1ab5c140c25e1364"
 RAGGED_DICTIONARY = "0641907307c7efa81aa3b7ae3f8b362152de3b21ae29b83683605cd20bf302f9"
@@ -168,6 +169,8 @@ def records(path, args, verify=False):
                 prior = runpy.run_path(str(Path(__file__).with_name("detached-geometry.py")))["prior_edge_hits"]
                 body = prior(lines)
             check(hashlib.sha256(body).hexdigest() == (EDGES if args.edges else HANGING), path)
+        elif args.break_info:
+            check(hashlib.sha256(body).hexdigest() == BREAK_INFO, path)
         elif args.thresholds:
             check(hashlib.sha256(body).hexdigest() == THRESHOLDS, path)
         elif args.zones:
@@ -189,6 +192,8 @@ def records(path, args, verify=False):
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    if args.break_info:
+        expected = 2790
     if args.joints:
         if args.thresholds:
             expected = 714
@@ -231,6 +236,7 @@ def main():
     mode.add_argument("--trimmed", action="store_true", help="compare source and visible edges at the end of a block")
     mode.add_argument("--directions", action="store_true", help="compare physical text, code and caret geometry")
     mode.add_argument("--hanging", action="store_true", help="check optical line ends and the selection around U+3000")
+    mode.add_argument("--break-info", action="store_true", help="check VDT break flags and preflight findings")
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
@@ -334,6 +340,8 @@ def main():
         n = 2882 if args.corrected_terminal else 2890
         expected = Counter(words=n, ranges=n, boxes=n, paint=5488 if args.corrected_edges else 5424, spacing=n,
                            stops=4200, hits=4200, highlights=2100)
+    if args.break_info:
+        expected = Counter(words=8595, ranges=8595, flags=2424, divisions=480, overflow=41, findings=521)
     check(counts == expected, counts)
     if args.time_cuts:
         extra = {f"{p}-{a}-{b}" for p in ("twice-18", "twice-23", "vowel-18")
