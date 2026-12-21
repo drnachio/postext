@@ -235,6 +235,24 @@ impl Styles {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
         }
+        // The serialized Note is an example resolved for the factory
+        // edition. The default declaration inherits the current book's
+        // typography. A supplied catalog, including [], is authoritative.
+        if config["calloutStyles"].is_null() {
+            let family = full["headings"]["fontFamily"].clone();
+            let size = full["bodyText"]["fontSize"].clone();
+            if full["calloutStyles"].is_null() {
+                full["calloutStyles"] = defaults()["calloutStyles"].clone();
+            }
+            if let Some(note) = full["calloutStyles"][0].as_object_mut() {
+                note.shift_remove("body");
+                note.shift_remove("lists");
+                if let Some(title) = note.get_mut("titleStyle") {
+                    title["fontFamily"] = family;
+                    title["fontSize"] = size;
+                }
+            }
+        }
         let callout_issues =
             if let Some(styles) = full.get_mut("calloutStyles") { callouts::resolve(styles)? } else { Vec::new() };
         // Part openers inherit this edition's margins and body style.

@@ -6133,3 +6133,16 @@ alongside the logical records. The test corpus includes both a
 missing and an initialized 1.x formula engine. The native engine
 uses real formula ink in both. The Japanese fixture contains only
 a subset of its original glyphs.
+
+After whitespace and callout resolution all 80 line texts and all
+80 sets of source offsets agree. Now 73 cases match every logical
+field. On [the separate placement corpus](results/composed/inline-note.json)
+105 of 196 documents agree in every field, up from 85. This includes
+all eight callout controls and all 14 space controls. For an implicit
+Note, layout takes its paragraph settings from this edition. An
+explicit empty catalogue leaves children in normal flow. An absent
+or unknown `type` selects the first public style. The nine native
+callout tests cover the choice, diagnostic and local geometry. The
+54 inheritance, 34 inset and 36 grouped-frame controls also pass.
+The named and matched-face runs retain the same 43 and 60 matches.
+The 73 documents with different loose-line warnings remain open.

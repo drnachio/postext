@@ -9418,3 +9418,16 @@ of the contour. The 101 edit times at p50 / p95 / p99 are 0.0604 /
 0.0618 / 0.0679 ms before sharing and 0.0603 / 0.0627 / 0.0679 ms
 afterwards. This is a measurable allocation reduction. The times
 do not establish a latency improvement.
+
+### Natural spaces and inherited callouts (#2535, #2493)
+
+Repeat the [placement run](#line-positions-before-2536) with the
+same references after contour reuse, source-aware whitespace folding
+and Note inheritance. The [observations](results/composed/inline-note.json)
+include both a body and a named frame. For the body, 101 direct edits
+of the factory Note take 0.0068 / 0.0082 / 0.0097 ms at p50 / p95 /
+p99, with 87 requests for 18,375 bytes at the median. In the frame
+the figures are 0.0333 / 0.0530 / 0.0615 ms and 922 requests for
+94,040 bytes. In the original capture these requested 143 and 1,131
+allocations respectively. Several changes separate these observations.
+Use them as reproduction points for placement and edit work.

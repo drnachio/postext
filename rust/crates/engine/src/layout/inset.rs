@@ -66,10 +66,17 @@ pub(super) struct Frame {
     monotone: bool,
 }
 
-fn configuration(plan: &Plan<'_>, style: &str) -> (Value, Value) {
+pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
+    plan.styles.settings["calloutStyles"]
+        .as_array()?
+        .iter()
+        .find(|s| s["id"].as_str().is_some_and(|id| !id.starts_with("__postext-")))
+}
+fn configuration(plan: &Plan<'_>, style: Option<&str>) -> (Value, Value) {
     let base = &defaults()["calloutStyles"][0];
-    let choice =
-        plan.styles.settings["calloutStyles"].as_array().and_then(|list| list.iter().find(|s| s["id"] == style));
+    let choice = style
+        .and_then(|id| plan.styles.settings["calloutStyles"].as_array()?.iter().find(|s| s["id"] == id))
+        .or_else(|| first_style(plan));
     let mut resolved = choice.map_or_else(|| base.clone(), |v| merge_config(base, v));
     // The factory example is already resolved for its own edition.
     // Reuse its decoration. Text and lists inherit from this publication.
@@ -92,7 +99,23 @@ impl Scope {
         let (cfg, lists) = if listing {
             (crate::style::listing::frame(plan.styles), Value::Null)
         } else {
-            configuration(plan, attr("type").or_else(|| attr("style")).unwrap_or("note"))
+            // The authored selector is type. An absent or unknown one
+            // chooses the first public declaration, even if a later
+            // declaration has the same id as the factory Note.
+            let kind = attr("type");
+            let first = first_style(plan).and_then(|s| s["id"].as_str());
+            if let Some(list) = plan.doc.config()["calloutStyles"].as_array()
+                && !list.is_empty()
+                && matches!(&b.kind, crate::BlockKind::Begin(name) if name.as_ref() == "callout")
+                && let Some(requested) = kind.or_else(|| attr("style"))
+                && (if kind.is_some() { !list.iter().any(|s| s["id"] == requested) } else { Some(requested) != first })
+            {
+                let mut d =
+                    Diagnostic::warning("unknownCalloutType", format!("using the first callout style for {requested}"));
+                d.source = plan.chapters[id.chapter].range(id.index);
+                diagnostics.push(d);
+            }
+            configuration(plan, kind)
         };
         let page = &plan.styles.page;
         let v = &cfg["body"];

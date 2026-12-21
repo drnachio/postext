@@ -220,6 +220,7 @@ pub(super) fn all(
     let mut seen_notes = BTreeSet::new();
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
+    let boxes = inset::first_style(plan).is_some();
     for (chapter, c) in plan.chapters.iter().enumerate() {
         if chapter > 0 && !c.is_empty() {
             list.push(Item::control(
@@ -360,7 +361,7 @@ pub(super) fn all(
             let mut semantic = role(b);
             let mut generated = None;
             match &b.kind {
-                BlockKind::Begin(name) if inset::boxed(name) => {
+                BlockKind::Begin(name) if boxes && inset::boxed(name) => {
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
                     }
@@ -374,7 +375,7 @@ pub(super) fn all(
                     names.push(Passage::new(None));
                     continue;
                 }
-                BlockKind::End(name) if inset::boxed(name) => {
+                BlockKind::End(name) if boxes && inset::boxed(name) => {
                     names.pop();
                     if let Some((scope, outer)) = scopes.pop() {
                         scope.close(&mut list, Some(index));

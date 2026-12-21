@@ -239,3 +239,51 @@ fn parents_stop_at_missing_names_and_at_the_first_declaration_of_a_cycle() {
     );
     assert_eq!(codes(&first), codes(&next));
 }
+
+#[test]
+fn the_default_note_inherits_book_type_and_an_empty_catalog_unwraps_the_contents() {
+    let s = ":::callout\necho now beside the trees in the village.\n:::";
+    let view = |catalog: Value| {
+        let config = json!({"bodyText":{"fontSize":{"unit":"px","value":41},"lineHeight":{"unit":"px","value":56},
+            "firstLineIndent":{"unit":"px","value":0},"textAlign":"left"}});
+        engine().compose(&book(s, postext_engine::merge_config(&config, &catalog))).unwrap()
+    };
+    let default = view(json!({}));
+    let local = view(json!({"calloutStyles":[{"id":"note","name":"Note"}]}));
+    let a = default.page(0).unwrap();
+    let b = local.page(0).unwrap();
+    assert_eq!(a.fragments, b.fragments);
+    assert!(a.fragments[0].callout.is_some());
+    let line = &a.fragments[1].lines[0];
+    assert_eq!(line.line.height, 56.);
+    assert_eq!(line.line.runs[0].size, 41.);
+    assert_eq!(line.bounds.x - a.fragments[0].bounds.x, 41. * 0.75);
+    let bare = view(json!({"calloutStyles":[]}));
+    let page = bare.page(0).unwrap();
+    assert_eq!(page.fragments.len(), 1);
+    assert!(page.fragments[0].callout.is_none());
+    assert_eq!(page.fragments[0].lines[0].bounds.x, a.fragments[0].bounds.x);
+}
+
+#[test]
+fn unknown_or_absent_type_uses_the_first_public_style() {
+    let config = json!({"calloutStyles":[{"id":"__postext-embed"},{"id":"tip","body":{"fontSize":36}},
+        {"id":"note","body":{"fontSize":29}}]});
+    for (selector, size, warning) in [
+        ("", 36., false),
+        ("{type=missing}", 36., true),
+        ("{style=note}", 36., true),
+        ("{type=note}", 29., false),
+        ("{type=tip}", 36., false),
+    ] {
+        let text = format!(":::callout{selector}\nStudy.\n:::");
+        let v = engine().compose(&book(&text, config.clone())).unwrap();
+        let p = &v.page(0).unwrap().fragments[1];
+        assert_eq!(p.lines[0].line.runs[0].size, size, "{selector}");
+        let d = v.diagnostics().iter().find(|d| d.code == "unknownCalloutType");
+        assert_eq!(d.is_some(), warning, "{selector}");
+        if let Some(d) = d {
+            assert_eq!(d.source.unwrap().start.utf8, 0)
+        }
+    }
+}
