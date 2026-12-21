@@ -134,3 +134,34 @@ fn cjk_grid_break_rules_preserve_deliberate_overrides() {
     assert_eq!(s.body.cjk["ruby"]["overhang"], "kana");
     assert_eq!(s.body.cjk["ruby"]["align"], "start");
 }
+
+#[test]
+fn unknown_key_spelling_is_local_to_its_parent_and_uses_public_paths() {
+    let config = json!({
+        "$schema":"anything","variables":{"fontSzie":"a variable"},
+        "bodyText":{"FONTSize":false, "foñtSize":null,"fo🦉tSize":1},
+        "diagrams":{"types":{"flowchart":{"lineColor":"red"},"unknown":{"lineColor":false}}},
+        "htmlViewer":{"overrides":{"htmlViewer":{},"diagrams":{"classes":[{"lineColor":true}]}}},
+        "pageTemplates":[{"id":"spread","frames":[{"name":"body","a~/b":2}]}]
+    });
+    let items = postext_engine::config::unknown_keys(&config);
+    let details = items.iter().map(|w| (w.path.as_str(), w.key.as_str(), w.suggestion.as_deref())).collect::<Vec<_>>();
+    assert_eq!(
+        details,
+        [
+            ("htmlViewer.overrides.htmlViewer", "htmlViewer", None),
+            ("diagrams.types.unknown", "unknown", None),
+            ("diagrams.types.flowchart.lineColor", "lineColor", Some("edge.color")),
+            ("bodyText.FONTSize", "FONTSize", Some("fontSize")),
+            ("bodyText.foñtSize", "foñtSize", Some("fontSize")),
+            ("bodyText.fo🦉tSize", "fo🦉tSize", Some("fontSize")),
+            ("htmlViewer.overrides.diagrams.classes[0].lineColor", "lineColor", Some("edge.color")),
+            ("/pageTemplates/0/frames/0/a~0~1b", "a~/b", None),
+        ]
+    );
+    assert_eq!(
+        items[3].to_string(),
+        r#"bodyText.FONTSize: unknown setting "FONTSize" — ignored (did you mean "fontSize"?)"#
+    );
+    assert!(postext_engine::config::unknown_keys(&json!({"page": [1],"diagramThemes":[1,null],"links":23})).is_empty());
+}

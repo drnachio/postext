@@ -209,6 +209,7 @@ impl OpenOptions {
             },
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
+            unknown_keys: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
         Ok(Document::assemble(meta, chapters))
@@ -302,6 +303,7 @@ struct Project {
     manifest_modified: bool,
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
+    unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
     project_fonts: OnceLock<crate::FontLibrary>,
 }
 
@@ -387,6 +389,7 @@ impl Document {
             originals: None,
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
+            unknown_keys: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
         Ok(Self::assemble(project, chapters))
@@ -422,6 +425,11 @@ impl Document {
     /// Resolved settings including historical pins for the selected content.
     pub fn config(&self) -> &Value {
         &self.project.config
+    }
+    /// Unrecognized settings in the selected edition. Text revisions reuse
+    /// these findings. Replacing the configuration starts a new review.
+    pub fn unknown_config_keys(&self) -> &[crate::config::UnknownKey] {
+        self.project.unknown_keys.get_or_init(|| crate::config::unknown_keys(self.config()).into())
     }
     /// Resolve editorial settings once for this edition. Editing Markdown
     /// shares the same settings. An independent edition owns its own cache.

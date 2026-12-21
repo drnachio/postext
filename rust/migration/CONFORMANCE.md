@@ -7843,3 +7843,53 @@ failure policy it succeeds with the original warning. The native
 program in this record is still the baseline control. The
 [focused command tests](../../packages/postext-cli/src/__tests__/looseKeys.test.ts)
 also cover a settings file wrapped in a manifest and `$schema`.
+
+### Native key review in projects, sessions and commands (#2566)
+
+The [first native capture](results/config/keys-after.ndjson) matches
+the original 18 inputs and 157 ordered findings. The [command matrix](results/config/commands-after.json)
+matches on all 15 inputs including exit status, severity and message.
+Add `--require` to both Python invocations above. No expected page,
+line, horizontal position, advance or edit path changed. A bilingual
+[project test](../crates/engine/tests/project.rs) adds two typos to just
+the French edition and reopens its saved bytes. Editing retains the
+cached slice. Replacing the configuration clears the two warnings
+while preserving the previous snapshot.
+
+To run the [CI gate](config/verify.sh), set `POSTEXT_NATIVE_PATH`
+to the built addon and run `bash rust/migration/config/verify.sh`
+from the repository root with the public package built. This also
+checks the TypeScript tables against their Rust generator. Both 1.x
+kernels, direct native opening and adoption through `from_parts`
+agree on 602 archives, 11 project folders, 2,445 selected editions
+and 3,479 chapters. No selected edition has an unknown setting.
+The corpus supplies negative controls. The authored cases above
+supply known failures.
+
+The [session controls](config/session.mjs) require exactly the same
+typed fields, formatted messages, severity and order before and
+after a text replacement. They also check document-level locations,
+content preflight and rejection of a stale read. An early Chromium
+run lost the own key `__proto__` during injection of the test
+object. The browser runner now transmits JSON and decodes it in the
+page before dispatching to both clients. With that key still in the
+test, the addon, WASM, Python, Chromium and worker agree on all
+1,514 sessions, 13,829 replies and 3,615,693 binary output bytes.
+
+The first review covers top-level names, publication and diagram
+sections, HTML overrides and template fields. A comparison of 2,885
+layout projections with the previous native build changed only
+diagnostics on 983 inputs. The 61 graphical object projections
+have no diagnostic field. In the other 2,824 inputs both original
+hosts confirm 971 occurrences of `bodyText.snapToGrid`, 12 of
+`bodyText.letterSpacing` and six of `bodyText.indent`. Two further
+findings are missing in this pass, `paragraphStyles[0].spacing` on
+`insets/add-local` and `headings.h1` on `caps/heading`.
+
+The loose-line and word-cost inputs contained `bodyText.snapToGrid`,
+which the original checker rejects. Remove that ignored property from
+the isolated line tests and [cost input](composed/word-cost.json).
+The [dedicated regression](../crates/engine/tests/loose_lines.rs)
+retains the invalid spelling and a valid named style. It requires the
+same page geometry, all prior line findings and one additional
+document warning. The historical captures are unchanged.

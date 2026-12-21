@@ -42,6 +42,24 @@ balanced sequences. `Source::slice` can borrow a leaf. Calling `Source::text` on
 an edited chapter materializes just that chapter. Saving a full archive explicitly
 materializes the publication. `Document::file` reads original provider data.
 
+## Review settings in memory
+
+Call `postext_engine::config::unknown_keys(&settings)` on a JSON value
+before loading a font or opening a project. Through the public SDK the same
+entry is `postext::engine::config::unknown_keys`. Each `UnknownKey` owns the
+display path, the property as written and an optional suggested replacement.
+Display paths for page templates, frame looks and label styles use escaped
+JSON pointers. Most other sections use dots and bracketed list indices.
+Keep the original key when highlighting an arbitrary property name.
+
+After opening, `document.unknown_config_keys()` borrows the cached findings
+for the selected edition. Text edits share this result. A replacement
+configuration via `with_config` starts a fresh review. Composition includes
+the findings as document-level `unknownConfigKey` warnings. An ignored key
+does not by itself prevent layout. Callers decide when a warning should
+block publication. This query covers spelling, separately from validation
+of values, resource references, content and print requirements.
+
 ## Project rules and limits
 
 - Read a single Markdown source, multiple chapters, version 1 and version 2

@@ -26,6 +26,7 @@ pub use modules::Module;
 mod normalize;
 mod references;
 mod validate;
+pub(crate) use validate::authored_keys;
 pub(crate) use validate::string as warning_value;
 
 #[cfg(doc)]
@@ -91,6 +92,11 @@ pub struct Issue {
     pub resource_id: Option<String>,
 }
 impl Issue {
+    pub(crate) fn suggest(mut self, known: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
+        self.suggestion = crate::config::closest(&self.value, known);
+        self
+    }
+
     pub(crate) fn new(kind: &'static str, path: impl Into<String>, value: impl Into<String>, used: &str) -> Self {
         Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None, resource_id: None }
     }

@@ -273,6 +273,12 @@ class Session:
         """
         return self.request("export", format=format, **options)
 
+    def unknown_config_keys(self, config: Optional[Record] = None) -> list[Record]:
+        """Review settings before opening or read the selected edition's cached key findings."""
+        if config is not None:
+            return self.request("unknownConfigKeys", config=config)
+        return self.request("unknownConfigKeys", revision=self.revision)
+
     def diagnostics(self) -> list[Record]:
         """Return source-addressed editorial findings."""
         return self.request("diagnostics")

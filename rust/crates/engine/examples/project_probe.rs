@@ -5,7 +5,7 @@ use std::io::{self, BufRead};
 use std::path::Path;
 use std::time::Instant;
 
-fn project(case: &Value, adopt: bool) -> Result<Value> {
+fn project(case: &Value, adopt: bool, keys: bool) -> Result<Value> {
     let path = Path::new(case["file"].as_str().unwrap());
     let options = OpenOptions { locale: case["request"].as_str().map(str::to_owned), ..Default::default() };
     let bytes = (path.extension().is_some_and(|e| e == "postext")).then(|| std::fs::read(path).unwrap());
@@ -26,6 +26,15 @@ fn project(case: &Value, adopt: bool) -> Result<Value> {
     } else {
         (book, t.elapsed().as_secs_f64() * 1000.)
     };
+    if keys {
+        let fields = book
+            .unknown_config_keys()
+            .iter()
+            .map(|w| (&w.path, &w.key, &w.suggestion, w.to_string()))
+            .collect::<Vec<_>>();
+        return Ok(json!({"file":case["file"],"request":case["request"],"locale":book.locale(),
+            "chapters":book.chapters().count(),"fields":fields}));
+    }
     let chapters: Vec<_> = book
         .chapters()
         .map(|ch| {
@@ -43,9 +52,10 @@ fn project(case: &Value, adopt: bool) -> Result<Value> {
 
 fn main() {
     let adopt = std::env::args().skip(1).any(|s| s == "--adopt");
+    let keys = std::env::args().skip(1).any(|s| s == "--keys");
     for line in io::stdin().lock().lines() {
         let case: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        let row = project(&case, adopt)
+        let row = project(&case, adopt, keys)
             .unwrap_or_else(|e| json!({"file":case["file"],"request":case["request"],"error":e.to_string()}));
         println!("{row}");
     }

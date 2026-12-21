@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(new URL('../../packages/postext-cli/package.json', import.meta.url));
 const {openBundleZip, readBundle, pickBundleMeta} = await import(pathToFileURL(require.resolve('postext/bundle')).href);
 const input = readFileSync(0,'utf8').trim().split('\n').map(line => JSON.parse(line));
+const checker = process.argv.includes('--keys') ? await import(pathToFileURL(require.resolve('postext'))) : undefined;
+if (checker && checker.activeEngineKind() !== process.env.POSTEXT_ENGINE) throw new Error('unexpected kernel');
 for (const {file, request} of input) {
   const zip = file.endsWith('.postext') ? openBundleZip(readFileSync(file)) : {
     manifest: JSON.parse(readFileSync(file, 'utf8')),
@@ -16,6 +18,12 @@ for (const {file, request} of input) {
   const start = performance.now();
   const book = await readBundle(zip.manifest, zip.readFile, {locale:request ?? undefined, onWarning:w => warnings.push(w)});
   const elapsed = performance.now() - start;
+  if (checker) {
+    const keys = checker.collectConfigWarnings(book.config).filter(w => w.kind === 'unknownConfigKey');
+    const fields = keys.map(w => [w.path, w.value, w.suggestion ?? null, checker.formatWarning(w)]);
+    console.log(JSON.stringify({file, request, locale:book.locale, chapters:book.chapters.length, fields}));
+    continue;
+  }
   const meta = pickBundleMeta(zip.manifest, book.locale);
   const chapters = book.chapters.map(({title,file,markdown}) => ({title,file,markdown}));
   const resourceIds = book.resources.map(r => r.id);

@@ -431,3 +431,25 @@ fn individual_and_bulk_findings_resolve_from_interleaved_revisions_in_two_chapte
         }
     }
 }
+
+#[test]
+fn configuration_warnings_survive_paragraph_edits_without_changing_flow() {
+    let e = engine();
+    let clean = book("Sample.");
+    let mut config = clean.config().clone();
+    config["layout"]["guterWidth"] = json!(7);
+    let doc = clean.with_config(config).unwrap();
+    let mut session = e.session(doc).unwrap();
+    let original = session.compose().unwrap();
+    let change = session.edit(Edit::new(&original, 0, 0..1, "s")).unwrap();
+    assert_eq!(change.reflow, Reflow::Paragraph);
+    let corrected = clean.replace(0, 0..1, "s").unwrap();
+    for (view, control) in [(&original, &clean), (&change.snapshot, &corrected)] {
+        let warnings = view.diagnostics().iter().filter(|d| d.code == "unknownConfigKey").collect::<Vec<_>>();
+        let [issue] = warnings.as_slice() else { panic!("{warnings:?}") };
+        assert_eq!(issue.severity, postext_engine::Severity::Warning);
+        assert_eq!(issue.message, view.document().unknown_config_keys()[0].to_string());
+        assert!(view.pages().eq(e.compose(control).unwrap().pages()));
+        compare(&e, view);
+    }
+}

@@ -530,3 +530,27 @@ def test_a_word_finding_belongs_to_a_revision_and_is_separate_from_press_checks(
         report = s.preflight(include_content=True)
         assert report.pop("content") == s.diagnostics()
         assert report == s.preflight()
+
+
+def test_key_review_is_read_only_before_and_after_admission(library):
+    case = {"diagrams": {"fontFamily": "Roman"}, "bodyText": {"fontSzie": 17, "undefinedKey": 1}}
+    expected = [
+        {"path": "diagrams.fontFamily", "key": "fontFamily", "suggestion": "font.family"},
+        {"path": "bodyText.fontSzie", "key": "fontSzie", "suggestion": "fontSize"},
+        {"path": "bodyText.undefinedKey", "key": "undefinedKey", "suggestion": None},
+    ]
+    with library.session() as s:
+        assert s.capabilities()["unknownConfigKeys"]
+        assert s.unknown_config_keys(case) == expected
+        with pytest.raises(SessionError):
+            s.unknown_config_keys()
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Sample.", config=case)
+        assert s.unknown_config_keys() == expected
+        assert s.unknown_config_keys({}) == []
+        assert s.compose()["diagnostics"] == len(expected)
+        before = s.diagnostics()
+        assert all(w["code"] == "unknownConfigKey" for w in before)
+        s.edit(0, 0, 1, "s")
+        assert s.unknown_config_keys() == expected
+        assert s.preflight(include_content=True)["content"] == before

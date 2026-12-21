@@ -25,7 +25,10 @@ export async function inBrowser(suite,wasm,entry) {
       else void req.abort();
     });
     await page.goto(origin);
-    return await page.evaluate(async({script,fixture,wasm,suite})=>{
+    // Keep every authored own key on the trip into the page. A JavaScript
+    // object literal treats "__proto__" specially, unlike the JSON input.
+    return await page.evaluate(async({script,fixture,wasm,encoded})=>{
+      const suite=JSON.parse(encoded);
       const moduleUrl=text=>URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
       const api=moduleUrl(script);
       const runner=moduleUrl(fixture);
@@ -58,6 +61,6 @@ export async function inBrowser(suite,wasm,entry) {
         worker.terminate();
         for (const url of [api,runner,workerSource]) URL.revokeObjectURL(url);
       }
-    },{script,fixture,wasm:wasm.toString('base64'),suite});
+    },{script,fixture,wasm:wasm.toString('base64'),encoded:JSON.stringify(suite)});
   } finally {await browser.close();}
 }

@@ -73,6 +73,11 @@ describe('postext/session', () => {
     const session = new SessionLibrary(echo()).session();
     try {
       const send = vi.spyOn(session, 'request').mockReturnValue(null);
+      session.unknownConfigKeys();
+      expect(send).toHaveBeenLastCalledWith('unknownConfigKeys', { revision: 0 });
+      const config = { bodyText: { fontSzie: 15 } };
+      session.unknownConfigKeys(config);
+      expect(send).toHaveBeenLastCalledWith('unknownConfigKeys', { config });
       expect(session.diagnostic(8)).toBeNull();
       expect(send).toHaveBeenLastCalledWith('diagnostic', { index: 8, revision: 0 });
       session.diagnostic(2, 4);

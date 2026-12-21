@@ -16,7 +16,7 @@ fn cfg(width: f64) -> Value {
               "margins":{"top":pt(18.),"left":pt(18.),"bottom":pt(18.),"right":pt(18.)}},
            "layout":{"layoutType":"single"},"header":{"elements":[]},"footer":{"elements":[]},
            "bodyText":{"textAlign":"justify","fontSize":pt(12.),"lineHeight":pt(16.),"firstLineIndent":pt(0.),
-               "snapToGrid":false,"hyphenation":{"enabled":false}}})
+               "hyphenation":{"enabled":false}}})
 }
 fn book(s: &str, config: Value) -> Document {
     Document::book("Rivers", "en", vec![Chapter::new("one.md", "", s)], config).unwrap()
@@ -210,4 +210,21 @@ fn long_word_prefix_fitting_is_bounded_and_restarts_at_the_line_edge() {
         let all = v.pages().flat_map(|p| p.lines().map(|(_, l)| l.text())).collect::<String>();
         assert_eq!(all.replace(' ', ""), format!("echo{word}now."));
     }
+}
+
+#[test]
+fn a_grid_setting_only_for_named_styles_does_not_change_word_placement() {
+    let e = engine();
+    let mut config = cfg(60.);
+    config["paragraphStyles"] = json!([{"id":"normal","snapToGrid":false}]);
+    let clean = e.compose(&book(PHRASE, config.clone())).unwrap();
+    config["bodyText"]["snapToGrid"] = json!(false);
+    let with_typo = e.compose(&book(PHRASE, config)).unwrap();
+    assert!(clean.pages().eq(with_typo.pages()));
+    let (first, rest) = with_typo.diagnostics().split_first().unwrap();
+    assert_eq!(first.code, "unknownConfigKey");
+    assert_eq!(first.message, r#"bodyText.snapToGrid: unknown setting "snapToGrid" — ignored"#);
+    assert_eq!(with_typo.diagnostic_line(0), None);
+    assert_eq!(rest, clean.diagnostics());
+    assert_eq!(with_typo.diagnostic_line(1), clean.diagnostic_line(0));
 }

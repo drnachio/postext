@@ -11399,3 +11399,27 @@ interpret a missing check as a speed advantage.
 | Plus a frame | .070625 / .071834 | .162125/.173917/.203125 | 7,515 and 697,534 | .011708/.012791/.015458 |
 | Diagram layers | .084667 / .081541 | .157916/.176000/.180042 | 7,595 and 707,139 | .011459/.012250/.013125 |
 | Layers and viewer | .138041 / .135167 | .147834/.150917/.157500 | 7,628 and 709,736 | .011666/.011833/.014084 |
+
+The [native key review run](results/config/keys-after.ndjson) uses
+the same sample count and host. `review` measures the standalone
+key check, excluding message formatting. `cold` includes checking
+the selected settings, resolving styles and building the diagnostics.
+The 1.x host measurements still include the larger set of value and
+content checks. The two check timers cover different work.
+
+| Input | Review p50/p95/p99 | Fresh session p50/p95/p99 | Median requests and bytes | Edit p50/p95/p99 |
+|---|---|---|---|---|
+| Defaults | .000084/.000125/.000209 | .163917/.181542/.191000 | 7,489 and 695,895 | .011916/.014167/.019292 |
+| Correct spelling | .000292/.000375/.000584 | .142667/.170500/.177125 | 7,505 and 696,678 | .011792/.012209/.014792 |
+| Two typos | .001917/.001959/.002167 | .161250/.164542/.166709 | 7,534 and 698,615 | .011709/.012000/.012708 |
+| Plus a frame | .004041/.004125/.004167 | .165125/.166208/.170000 | 7,587 and 702,104 | .011750/.011875/.011959 |
+| Diagram layers | .008917/.009292/.010208 | .166250/.178000/.183916 | 7,922 and 729,044 | .011750/.012458/.015708 |
+| Layers and viewer | .011666/.014459/.020500 | .179292/.215625/.229542 | 7,988 and 733,551 | .012000/.015583/.019459 |
+
+All 606 measured replacements retained paragraph layout. The most
+complex settings now cost 360 extra allocation requests and 23,815
+extra requested bytes per fresh session. The largest measured warm
+session median was .004083 ms. The raw session module with the
+query and IDML support occupied 12,891,325 bytes and the arm64
+addon 12,407,088. These are local release artifacts. This sample
+measures small text replacements without pagination changes.

@@ -1040,3 +1040,31 @@ fn pronunciations_have_separate_source_and_glyph_coordinates() {
 
 #[path = "protocol/divisions.rs"]
 mod divisions;
+
+#[test]
+fn standalone_key_review_does_not_replace_the_open_document_or_require_fonts() {
+    let mut h = Host::default();
+    let config = json!({"bodyText":{"fontSzie":19}});
+    let review = json!({"op":"unknownConfigKeys","config":config});
+    let findings = json!([{"path":"bodyText.fontSzie","key":"fontSzie","suggestion":"fontSize"}]);
+    let current = json!({"op":"unknownConfigKeys","revision":0});
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), b"")["unknownConfigKeys"], true);
+    assert_eq!(json(&mut h, review.clone(), b""), findings);
+    err(call(&mut h, current.clone(), b""), "configuration");
+    err(call(&mut h, json!({"op":"unknownConfigKeys","config":[]}), b""), "configuration");
+    err(call(&mut h, json!({"op":"unknownConfigKeys","config":{},"revision":0}), b""), "configuration");
+    err(call(&mut h, review.clone(), b"unexpected"), "configuration");
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":config}), b"Text.");
+    assert_eq!(json(&mut h, current.clone(), b""), findings);
+    assert_eq!(json(&mut h, json!({"op":"unknownConfigKeys","config":{}}), b""), json!([]));
+    assert_eq!(json(&mut h, json!({"op":"compose"}), b"")["diagnostics"], 1);
+    let diagnostics = json(&mut h, json!({"op":"diagnostics"}), b"");
+    assert_eq!(diagnostics[0]["code"], "unknownConfigKey");
+    assert_eq!(diagnostics[0]["severity"], "warning");
+    assert_eq!(diagnostics[0]["source"], Value::Null);
+    json(&mut h, json!({"op":"edit","chapter":0,"start":0,"end":1,"unit":"utf8","revision":0}), b"t");
+    err(call(&mut h, current, b""), "stale-revision");
+    assert_eq!(json(&mut h, json!({"op":"unknownConfigKeys","revision":1}), b""), findings);
+    assert_eq!(json(&mut h, json!({"op":"preflight","includeContent":true}), b"")["content"], diagnostics);
+}

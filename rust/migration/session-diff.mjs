@@ -11,6 +11,7 @@ import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
 import {checkReadingApi} from './composed/session-readings.mjs';
+import {keyCases,checkKeyApi} from './config/session.mjs';
 import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 
@@ -208,6 +209,7 @@ for (const {key,markdown,config:settings,pages} of folios){
     ...pages.map((_,page)=>[{op:'page',page}]),[{op:'diagnostics'}]];
 }
 const checkCounters=counterCases(cases,data,fixture);
+const checkKeys=keyCases(cases,data,fixture);
 const checkFrames=frameCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
@@ -215,6 +217,7 @@ const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[
 const reference=replay(addon,suite);
 checkCounters(reference);
 checkFrames(reference);
+checkKeys(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);
@@ -408,6 +411,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
+    if (group.startsWith('keys-')&&i===8&&v?.failure==='stale-revision') continue;
     if (v?.failure && !(group.startsWith('reading-edit-')&&i===10&&v.failure==='stale-revision' || group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
@@ -448,6 +452,7 @@ for(const library of [web,addon]){
   checkFrameApi(library,face);
   checkReadingApi(library,fixture);
   checkDivisionApi(library,fixture);
+  checkKeyApi(library,face);
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

@@ -231,6 +231,12 @@ impl Engine {
             return Err(Error::Configuration("invalid composition budgets".into()));
         }
         let mut diagnostics = Vec::new();
+        diagnostics.extend(
+            document
+                .unknown_config_keys()
+                .iter()
+                .map(|issue| Diagnostic::warning("unknownConfigKey", issue.to_string())),
+        );
         for issue in styles.callout_issues() {
             let path = &issue.path;
             let name = &issue.value;

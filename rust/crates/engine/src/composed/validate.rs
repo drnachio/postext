@@ -2,7 +2,6 @@
 //! each side. Deduplicate inherited findings by original source location.
 mod fields;
 mod resolved;
-mod suggestions;
 use super::{Catalog, Issue, Side, array, nonempty};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -18,6 +17,14 @@ pub(crate) fn string(v: &Value) -> String {
 }
 fn written(v: &Value) -> String {
     if v.is_object() || v.is_array() { v.to_string() } else { string(v) }
+}
+
+/// Check fields in the original objects without resolving either page side.
+pub(crate) fn authored_keys(settings: &Value) -> impl Iterator<Item = Issue> {
+    let mut list = Findings::default();
+    list.authored(settings, None);
+    list.labels(settings);
+    list.issues.into_iter().filter(|w| w.kind == "unknownConfigKey")
 }
 
 #[derive(Default)]
@@ -65,8 +72,7 @@ impl Findings {
         false
     }
 
-    fn collect(&mut self, catalog: &Catalog, dpi: f64, em: f64) {
-        let config = &catalog.settings;
+    fn authored(&mut self, config: &Value, catalog: Option<&Catalog>) {
         let raw = array(&config["pageTemplates"]);
         for (i, t) in raw.iter().enumerate() {
             let path = format!("/pageTemplates/{i}");
@@ -74,7 +80,7 @@ impl Findings {
                 continue;
             }
             if let Some(id) = nonempty(&t["id"])
-                && catalog.ids.get(id) != Some(&i)
+                && catalog.is_some_and(|c| c.ids.get(id) != Some(&i))
             {
                 self.push(Issue::new("templateDuplicate", &path, id, ""));
             }
@@ -89,6 +95,12 @@ impl Findings {
                 }
             }
         }
+    }
+
+    fn collect(&mut self, catalog: &Catalog, dpi: f64, em: f64) {
+        let config = &catalog.settings;
+        let raw = array(&config["pageTemplates"]);
+        self.authored(config, Some(catalog));
         let cycles = catalog
             .issues()
             .iter()

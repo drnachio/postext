@@ -7,6 +7,17 @@ types. Each handle owns a document, its current composition and its caches. No
 layout rule lives in a binding. The session interface is opt-in during migration.
 The existing JavaScript exports, kernel WASM and Python command client are unchanged.
 
+With `capabilities().unknownConfigKeys`, call
+`session.unknownConfigKeys(config)` from TypeScript or
+`session.unknown_config_keys(config)` from Python to inspect a proposed
+configuration before loading fonts. Omit the argument after opening to
+query the selected edition. Both calls leave the current revision intact.
+The check is limited to keys with a known vocabulary. See
+[the Rust contract](../engine/README.md#review-settings-in-memory) for
+path formats. A composed document also reports these messages through
+`diagnostics` and content preflight. The isolated check does not alter
+either report.
+
 ## Build from this checkout
 
 From `rust/`, using the pinned toolchain and lockfile, build just the artifact
@@ -198,6 +209,7 @@ source geometry, including visual reordering.
 | `font`, `bundledFonts` | Register a font payload and optional family, style, face index and axes. Load bundled faces first if enabled |
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
+| `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
 | `readings` | With `rubyReadings`, supply `page`, `fragment`, `line` and optional `revision` to read [one line’s pronunciations](#reading-a-pronunciation) |

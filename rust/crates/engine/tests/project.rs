@@ -545,3 +545,36 @@ fn prepared_chapters_are_charged_at_admission_and_manifest_at_emission() -> Resu
     assert!(matches!(OpenOptions::default().from_parts_with(spec, chapters, files, &token), Err(Error::Cancelled)));
     Ok(())
 }
+
+#[test]
+fn unknown_keys_follow_the_selected_configuration_through_save_and_edit() -> Result<()> {
+    let source = files(
+        json!({
+            "version":1,"id":"edition","name":"Settings","locale":"en","configVersion":29,
+            "markdown":{"en":"en.md","fr":"fr.md"},
+            "config":{"$schema":"settings.json","layout":{"layoutType":"single"}},
+            "localized":{"fr":{"config":{"bodyText":{"fontSzie":17},"diagrams":{"fontFamily":"Sans"}}}}
+        }),
+        &[("en.md", "Hello."), ("fr.md", "Bonjour.")],
+    );
+    let files = Arc::new(source);
+    let english = OpenOptions::default().from_provider(files.clone())?;
+    assert!(english.unknown_config_keys().is_empty());
+    let options = OpenOptions { locale: Some("fr".into()), ..Default::default() };
+    let doc = options.from_provider(files)?;
+    let found = doc.unknown_config_keys();
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].path, "diagrams.fontFamily");
+    assert_eq!(found[0].suggestion.as_deref(), Some("font.family"));
+    assert_eq!(found[1].path, "bodyText.fontSzie");
+    assert_eq!(found[1].suggestion.as_deref(), Some("fontSize"));
+    let edited = doc.replace(0, 0..1, "b")?;
+    assert!(std::ptr::eq(edited.unknown_config_keys(), found));
+    let reopened = options.open(edited.to_bundle()?.into())?;
+    assert_eq!(reopened.unknown_config_keys(), found);
+    let fixed = edited.with_config(english.config().clone())?;
+    assert!(fixed.unknown_config_keys().is_empty());
+    assert_eq!(edited.unknown_config_keys(), found);
+    assert_eq!(doc.unknown_config_keys(), found);
+    Ok(())
+}

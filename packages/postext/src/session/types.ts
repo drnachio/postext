@@ -52,6 +52,8 @@ export interface Capabilities {
   rubyReadings?: boolean;
   /** Typed word cuts, indexed findings and opt-in content review. */
   wordDivisions?: boolean;
+  /** Inspect unrecognized settings before loading fonts or composing. */
+  unknownConfigKeys?: boolean;
   /** Insertion point inside an editable block. */
   caretAt?: boolean;
   version: number;
@@ -634,6 +636,13 @@ export interface Highlight {
   source: SourceRange;
   bounds: Rect;
   rtl: boolean;
+}
+/** Key review in declaration order. The display path uses a JSON pointer for
+ * templates and label styles, and dotted paths for publication sections. */
+export interface UnknownConfigKey {
+  path: string;
+  key: string;
+  suggestion: string | null;
 }
 export interface Diagnostic {
   code: string;

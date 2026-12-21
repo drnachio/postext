@@ -1,7 +1,11 @@
 //! Read public configuration-check controls and compare placement after a text edit.
+#[path = "support/key_types.rs"]
+mod key_types;
 mod support;
 #[path = "support/timings.rs"]
 mod timings;
+#[path = "../src/config/vocabulary.rs"]
+mod vocabulary;
 use postext_engine::{Chapter, Document, Edit, Engine, Result, Snapshot};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
@@ -31,6 +35,9 @@ fn run(engine: &Engine, input: &Value) -> Result<Value> {
     let book =
         |text: &str| Document::book("Sample", "en", vec![Chapter::new("one.md", "", text)], input["config"].clone());
     let control = book("Sample.")?;
+    let keys = postext_engine::config::unknown_keys(&input["config"]);
+    assert_eq!(control.unknown_config_keys(), keys.as_slice(), "{}", input["name"]);
+    let fields = keys.iter().map(|k| (&k.path, &k.key, &k.suggestion)).collect::<Vec<_>>();
     let alternative = book("sample.")?;
     let original = engine.compose(&control)?;
     let edited = engine.compose(&alternative)?;
@@ -46,6 +53,8 @@ fn run(engine: &Engine, input: &Value) -> Result<Value> {
             time = Recorder::default();
         }
         if !warm_only {
+            let reviewed = time.time("review", || postext_engine::config::unknown_keys(&input["config"]));
+            assert_eq!(reviewed, keys);
             let fresh = time.time("open", || book("Sample."))?;
             let _resolved = time.time("cold", || engine.session(fresh))?;
         }
@@ -61,7 +70,7 @@ fn run(engine: &Engine, input: &Value) -> Result<Value> {
         assert_eq!(change.snapshot.diagnostics(), edited.diagnostics());
         assert!(change.snapshot.pages().eq(edited.pages()));
     }
-    let mut row = json!({"name":input["name"],"initial":before,"edited":after,"local":retained});
+    let mut row = json!({"name":input["name"],"initial":before,"edited":after,"fields":fields,"local":retained});
     if timed {
         row["cost"] = json!({"times":time.samples,"requests":time.requests,"bytes":time.bytes});
     }
@@ -69,6 +78,10 @@ fn run(engine: &Engine, input: &Value) -> Result<Value> {
 }
 
 fn main() -> Result<()> {
+    if std::env::args().any(|a| a == "--typescript") {
+        key_types::write();
+        return Ok(());
+    }
     let engine = Engine::with_fonts(support::fonts()?);
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();

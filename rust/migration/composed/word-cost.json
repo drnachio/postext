@@ -74,7 +74,6 @@
         "unit": "pt"
       },
       "textAlign": "left",
-      "snapToGrid": false,
       "hyphenation": {
         "enabled": false,
         "ragged": true,

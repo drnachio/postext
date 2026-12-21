@@ -1,7 +1,6 @@
 //! Optimal string alignment on UTF-16 code units, with the same
 //! transposition and tie rules as config warnings in the public API.
 //! Only calculate the narrow band that can yield a useful suggestion.
-use super::Issue;
 
 fn distance(a: &[u16], b: &[u16], max: usize) -> usize {
     let too_far = max + 1;
@@ -36,23 +35,31 @@ fn distance(a: &[u16], b: &[u16], max: usize) -> usize {
     }
     prev[b.len() + 3 - a.len()].min(too_far)
 }
-impl Issue {
-    pub(crate) fn suggest(mut self, known: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
-        let max = if self.value.encode_utf16().count() >= 8 { 2 } else { 1 };
-        let lower = self.value.to_lowercase().encode_utf16().collect::<Vec<_>>();
-        let mut closest = max + 1;
-        for candidate in known {
-            let word = candidate.as_ref();
-            let text = word.to_lowercase().encode_utf16().collect::<Vec<_>>();
-            let cost = distance(&lower, &text, max);
-            if cost < closest {
-                closest = cost;
-                self.suggestion = Some(word.to_owned());
-                if cost == 0 {
-                    break;
-                }
+pub(crate) fn closest(key: &str, known: impl IntoIterator<Item = impl AsRef<str>>) -> Option<String> {
+    let max = if key.encode_utf16().count() >= 8 { 2 } else { 1 };
+    let lower = key.to_lowercase().encode_utf16().collect::<Vec<_>>();
+    let mut closest = max + 1;
+    let mut suggestion = None;
+    let mut text = Vec::new();
+    for candidate in known {
+        let word = candidate.as_ref();
+        text.clear();
+        if word.is_ascii() {
+            if lower.len().abs_diff(word.len()) > max {
+                continue;
+            }
+            text.extend(word.bytes().map(|b| u16::from(b.to_ascii_lowercase())));
+        } else {
+            text.extend(word.to_lowercase().encode_utf16());
+        }
+        let cost = distance(&lower, &text, max);
+        if cost < closest {
+            closest = cost;
+            suggestion = Some(word.to_owned());
+            if cost == 0 {
+                break;
             }
         }
-        self
     }
+    suggestion
 }

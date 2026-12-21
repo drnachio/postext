@@ -28,6 +28,7 @@ impl Document {
         let mut project = (*self.project).clone();
         project.config = config;
         project.styles = OnceLock::new();
+        project.unknown_keys = OnceLock::new();
         project.type_patches = OnceLock::new();
         Ok(Self {
             project: project.into(),

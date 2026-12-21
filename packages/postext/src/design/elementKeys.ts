@@ -21,7 +21,6 @@ import type {
   ElementBoxStyle,
   ElementPlacement,
   ElementSizeTo,
-  PostextConfig,
   TextDotsStyle,
 } from '../types.js';
 import type { DecorationRemoval, TemplateDecoration } from '../composed/types.js';
@@ -79,16 +78,7 @@ const DOTS_KEYS = { spacing: true, size: true } satisfies Record<keyof TextDotsS
 const REPEAT_KEYS = { gap: true, count: true } satisfies Record<keyof DesignTextRepeat, true>;
 
 /** Every top-level key of a config. */
-export const CONFIG_KEYS = {
-  page: true, layout: true, bodyText: true, headings: true, tableStyle: true, tableStyles: true, captionStyle: true,
-  diagramStyle: true, diagrams: true, diagramThemes: true, scoreStyle: true, scoreStyles: true, videoStyle: true, paragraphStyles: true, calloutStyles: true, chipStyles: true, characterStyles: true, markStyles: true,
-  parts: true, headingStyles: true, toc: true, index: true, unorderedLists: true, orderedLists: true, math: true,
-  footnotes: true, crossRefs: true, citations: true, links: true, markdown: true, typography: true, conditions: true, variables: true, glossary: true, cjk: true, lineNumbers: true, codeStyle: true, header: true,
-  footer: true, locale: true, direction: true, numerals: true, debug: true, htmlViewer: true, canvasViewer: true,
-  folio: true, production: true, cover: true, dieCuts: true, comics: true, pageTemplates: true, chapterStyles: true, labelStyles: true, frameLooks: true, composedViewerLeaf: true,
-  pdfGeneration: true, epubGeneration: true, braille: true, print: true, contrast: true, checks: true, colorPalette: true, customFonts: true, fontVariations: true, symbolFont: true,
-  resourceTypes: true, numbering: true, exerciseStyles: true, exercises: true,
-} satisfies Record<keyof PostextConfig, true>;
+export { CONFIG_KEYS } from '../checks/configWarnings/keyTables.js';
 
 const ELEMENT_KEYS: Record<string, Record<string, true>> = {
   text: DESIGN_TEXT_KEYS, rule: DESIGN_RULE_KEYS, box: DESIGN_BOX_KEYS, image: DESIGN_IMAGE_KEYS, path: DESIGN_PATH_KEYS,

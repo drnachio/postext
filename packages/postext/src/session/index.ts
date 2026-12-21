@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
-  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, Format, ExportOptions,
+  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
 
@@ -233,6 +233,11 @@ export class NativeSession {
     return this.request<Uint8Array>('source', { chapter, start, end });
   }
   bundle() { return this.request<Uint8Array>('bundle'); }
+  /** Check a settings object without a document, or read the current edition's
+   * cached findings after open(). This does not compose or change the session. */
+  unknownConfigKeys(config?: object) {
+    return this.request<UnknownConfigKey[]>('unknownConfigKeys', config === undefined ? { revision: this.revision } : { config });
+  }
   diagnostics() { return this.request<Diagnostic[]>('diagnostics'); }
   /** One zero-based finding or null past the end. Check capabilities().wordDivisions. */
   diagnostic(index: number, revision = this.revision) {

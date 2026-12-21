@@ -29,6 +29,12 @@ pub(crate) fn utf8(data: &[u8]) -> Result<&str> {
 pub(crate) fn view(session: &Session) -> Result<&postext_engine::Snapshot> {
     session.snapshot().ok_or_else(|| Error::Layout("compose before querying a snapshot".into()))
 }
+fn unknown_keys(items: &[postext_engine::config::UnknownKey]) -> Reply {
+    Reply::json(Value::Array(
+        items.iter().map(|w| json!({"path":w.path,"key":w.key,"suggestion":w.suggestion})).collect(),
+    ))
+}
+
 impl Host {
     fn font(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
         let index = integer(command, "index", 0)? as u32;
@@ -175,9 +181,17 @@ impl Host {
         ) {
             return self.archive.request(op, command);
         }
+        if op == "unknownConfigKeys"
+            && let Some(config) = command.get("config")
+        {
+            if !config.is_object() || command.get("revision").is_some() {
+                return Err(bad("supply a config object or a document revision"));
+            }
+            return Ok(unknown_keys(&postext_engine::config::unknown_keys(config)));
+        }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"wordDivisions":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"wordDivisions":true,"unknownConfigKeys":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));
@@ -205,6 +219,7 @@ impl Host {
             return Err(Error::StaleRevision);
         }
         match op {
+            "unknownConfigKeys" => Ok(unknown_keys(session.document().unknown_config_keys())),
             "compose" => Ok(Reply::json(inspect::summary(&session.compose()?))),
             "edit" | "preview" => {
                 let reply = interaction::edit(session, command, payload, op == "preview")?;
