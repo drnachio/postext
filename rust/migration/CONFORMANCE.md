@@ -6025,3 +6025,42 @@ and 288 dpi are unchanged from the 1.x artwork. Both profiles passed
 both relevant veraPDF checks in each orientation. This comparison
 leaves the recorded differences between native and 1.x vertical forms
 intact. It does not measure screen reader output.
+
+## Part opening bands and source queries (#2533)
+
+The [extended result](results/composed/part-extended.json) and
+[baseline](baseline/composed/part-extended.json) cover the same
+127 comparable documents and one deliberately invalid configuration.
+Run the part example from [the benchmark guide](BENCHMARKS.md)
+with `--extended` on both host calls and add `--check-reviewed` to
+the Python checker. Its `--require` flag continues to demand zero
+differences. The reviewed check requires the two specific unmodified
+1.x projections and pins every field of their Rust counterparts.
+All other documents must match within 1e-8. It also checks the
+unresolved glyph warning on the astral character and the invalid
+three-column spelling.
+
+125 complete matches, up from eight. All 127 agree on the part
+sequence, running text, folios, blanks and block sources. The
+`trim` case gives 1.x bare numbers for bleed and mark offset
+and gets nonfinite positions. Rust supplies finite dimensions.
+The typed `crop` case agrees. The `vertical-lr` case stays
+vertical in Rust. This release of 1.x falls back to horizontal.
+The corresponding right-to-left vertical case matches.
+
+`cargo test --locked --offline -p postext-engine --no-default-features
+--test parts` exercises opening headings outside column flow,
+attribute-relative source mapping, selective highlights, caret
+geometry, parity, numbering, links, style scope, body overrides,
+edits and painting. The projection gate also covers manual and
+automatic breaks. Boundaries introduced by a part preserve automatic
+balancing. An explicit authored separator uses the full column.
+The separate 459 controls across contents, columns, jumps, page
+marks, terminal frames, short columns, links and greedy layout
+remain green. The guide's two copies recover their special content
+height, with 225/225 same-face content areas. Inline ink and
+atlas differences keep the complete same-face score at 58/61.
+Native artwork coverage here includes text, solid panels, rules,
+anchors, offsets, relative leading, manual breaks, ellipses, palette
+overrides and numeric substitutions. Complex compositing, images
+and number words still need independent controls.

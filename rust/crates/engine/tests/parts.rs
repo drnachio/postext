@@ -198,3 +198,144 @@ fn a_divider_in_a_later_chapter_restores_the_original_body_and_list_style() {
         .collect();
     assert_eq!(h, [19., 19., 16.]);
 }
+
+#[test]
+fn a_visible_empty_divider_is_a_real_contents_destination_in_reading_order() {
+    let e = engine();
+    let mut cfg = settings();
+    cfg["layout"]["layoutType"] = "single".into();
+    let index = ":::toc{levels=\"1\"}";
+    let source = ":::numbering{startAt=13 format=upper-roman}\n\n:::part{number=\"III\" title=\"Upstream\"}\n:::\n\n# First\n\nBody.";
+    let d = Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("index.md", "Index", index), Chapter::new("one.md", "River", source)],
+        cfg,
+    )
+    .unwrap();
+    let v = e.compose(&d).unwrap();
+    let entry = v.reading_order().find(|r| r.first.contents_entry().is_some_and(|e| e.level == 0)).unwrap();
+    let record = entry.first.contents_entry().unwrap();
+    let dest = v.contents_destination(entry.first).unwrap();
+    let opening = v.page(dest.page).unwrap();
+    let band = opening.part_band.as_ref().unwrap();
+    let part = opening.part_opener().unwrap();
+    assert_eq!(record.target, part.block);
+    assert_eq!(record.destination, Some(part.block));
+    assert_eq!(record.label.as_deref(), Some("XIII"));
+    assert_eq!(&*opening.label, "XIII");
+    assert_eq!(dest.fragment, band.fragment);
+    assert_eq!(v.locations(part.block), [dest]);
+    assert!(opening.columns[0].fragments.is_empty());
+    let f = v.fragment(dest).unwrap();
+    assert_eq!(f.role, postext_engine::vdt::Role::Heading(1));
+    assert_eq!(opening.fragment_flow_box(dest.fragment), Some(f.bounds));
+    let printed: Vec<_> = v.reading_order().filter(|r| r.id == part.block).map(|r| &*r.text.unwrap().value).collect();
+    assert_eq!(printed, ["III Upstream"]);
+    assert_eq!(v.resolved_text(part.block), Some(&band.text));
+}
+
+#[test]
+fn title_ink_has_real_grapheme_stops_in_each_writing_mode() {
+    use postext_engine::{Affinity, LineId, Position, Selection, Target};
+    let e = engine();
+    let text = ":::part{number=\"VIII\" title=\"  Río fluye  \"}\n:::";
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let mut cfg = settings();
+        cfg["layout"] = json!({"layoutType":"single","writingMode":mode});
+        let v = e.compose(&Document::markdown(text).with_config(cfg).unwrap()).unwrap();
+        let p = v.page(0).unwrap();
+        let op = p.part_opener().unwrap();
+        let location = v.locations(op.block)[0];
+        let f = v.fragment(location).unwrap();
+        let line = &f.lines[0];
+        let source = v.part_title_source(0).unwrap();
+        assert_eq!(v.line_source(f, line), Some(source), "{mode}");
+        assert_eq!(line.text(), "VIII Río fluye");
+        assert!(line.line.glyphs.iter().take(4).all(|g| g.source().is_empty()));
+        let carets = v.carets(LineId { location, line: 0 }).unwrap();
+        let stops = carets.iter().map(|c| c.offset.utf8).collect::<std::collections::BTreeSet<_>>();
+        let mut expected = std::collections::BTreeSet::new();
+        for (byte, _) in text[source.bytes()].char_indices() {
+            let at = source.start.utf8 + byte;
+            expected.insert(at);
+            let caret = v.caret(Position::new(0, at), Affinity::Downstream).unwrap();
+            assert_eq!(caret.offset.utf8, at, "{mode}");
+            let back = v.caret_at(0, caret.center()).unwrap();
+            assert_eq!(back.offset.utf8, at, "{mode}");
+        }
+        expected.insert(source.end.utf8);
+        assert_eq!(stops, expected);
+        let selection = Selection::from(source);
+        let h = v.highlights(&[selection]).unwrap();
+        assert_eq!(h.len(), 1, "{mode}");
+        assert_eq!(h[0].location, location);
+        assert_eq!(h[0].source, source);
+        assert_eq!(v.selected_source(selection, "").unwrap(), "Río fluye");
+        let hit = v.hit_test(0, h[0].bounds.center()).unwrap();
+        assert_eq!(hit.source, source);
+        assert!(matches!(hit.target,Target::Text(c) if c.line.location==location));
+        assert!(p.bounds.contains(h[0].bounds.center()));
+    }
+}
+
+#[test]
+fn a_designed_title_shares_only_the_authored_letters_with_the_source() {
+    use postext_engine::{
+        Selection,
+        vdt::{DecorationSource, PartContent},
+    };
+    let mut cfg = settings();
+    cfg["parts"]["design"] = json!({"elements":[
+        {"id":"band","kind":"box","style":{"backgroundColor":{"paletteId":"accent","hex":"#abcdef"}},
+           "placement":{"anchor":{"to":"page","edge":"top-left"},"size":{"width":"fill","height":pt(40)}}},
+        {"id":"name","kind":"text","fontSize":pt(10),"content":"Book {numberDecimal} / {titleText}",
+            "placement":{"anchor":{"edge":"top"},"offset":{"y":pt(12)},"size":{"width":pt(145),"height":"auto"}},
+            "overflow":"wrap","align":"center"}]});
+    let source = ":::part{number=\"第十二部\" title=\"A chapter in the history of the green and high hills\" palette=\"accent=#445566\"}\n:::";
+    let v = engine().compose(&Document::markdown(source).with_config(cfg).unwrap()).unwrap();
+    let page = v.page(0).unwrap();
+    let band = page.part_band.as_ref().unwrap();
+    let f = &page.fragments[band.fragment];
+    assert_eq!(band.elements.len(), 2);
+    assert!(matches!(band.elements[0].content,PartContent::Box(c)if c==postext_engine::Color::rgb(68,85,102)));
+    assert!(page.decoration_sources.iter().any(|d| matches!(d,DecorationSource::Part(Some(id))if &**id=="band")));
+    assert_eq!(f.lines.len(), 2);
+    assert!(f.lines[0].text().starts_with("Book 12 / A chapter"));
+    let selection = Selection::from(v.part_title_source(0).unwrap());
+    let ranges = v.highlights(&[selection]).unwrap();
+    assert_eq!(ranges.len(), 2);
+    for (l, h) in f.lines.iter().zip(ranges) {
+        let s = v.line_source(f, l).unwrap();
+        assert_eq!(s, h.source);
+        assert!(l.text().ends_with(&source[s.bytes()]));
+    }
+    assert_eq!(v.reading_order().count(), 1);
+    assert_eq!(
+        v.reading_order().next().unwrap().text.unwrap().value.as_ref(),
+        "第十二部 A chapter in the history of the green and high hills"
+    );
+}
+
+#[test]
+fn a_text_slot_defaults_to_eight_points_centered_on_both_axes() {
+    let mut cfg = settings();
+    cfg["bodyText"]["fontFamily"] = json!("Open Sans");
+    cfg["bodyText"]["fontWeight"] = json!(700);
+    cfg["bodyText"]["italic"] = json!(true);
+    cfg["parts"]["design"] = json!({"elements":[{
+        "kind":"text","content":"{titleText}",
+        "placement":{"anchor":{"to":"page","edge":"top"},"size":{"width":pt(180),"height":pt(60)}}
+    }]});
+    let source = ":::part{title=\"Dawn\"}\n:::";
+    let view = engine().compose(&Document::markdown(source).with_config(cfg).unwrap()).unwrap();
+    let page = view.page(0).unwrap();
+    let band = page.part_band.as_ref().unwrap();
+    assert_eq!(band.elements[0].bounds, Rect::new(90., 0., 180., 60.));
+    let placed = &page.fragments[band.fragment].lines[0];
+    let l = &placed.line;
+    assert!((l.height - 9.6).abs() < 1e-8);
+    assert!((placed.bounds.y - 25.2).abs() < 1e-8);
+    assert!((placed.bounds.x + l.alignment + l.natural * 0.5 - 180.).abs() < 1e-8);
+    assert_eq!(placed.text(), "Dawn");
+}

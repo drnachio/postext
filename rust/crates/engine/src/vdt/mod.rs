@@ -15,8 +15,8 @@ mod reading;
 pub(crate) mod reference;
 pub use model::{
     BlankReason, Callout, Cell, Column, ContentsEntry, Decoration, DecorationSource, Fragment, Generated,
-    GeneratedKind, Image, LineRole, Location, NoteArea, Object, Page, PageRole, Part, PlacedLine, Role, Spread, Table,
-    TableRules, TaskBox,
+    GeneratedKind, Image, LineRole, Location, NoteArea, Object, Page, PageRole, Part, PartBand, PartContent,
+    PartElement, PlacedLine, Role, Spread, Table, TableRules, TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;

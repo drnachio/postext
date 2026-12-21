@@ -107,6 +107,7 @@ impl Pages {
             role: PageRole::Body,
             blank_reason: None,
             part: None,
+            part_band: None,
             composed: None,
             bounds: style.sheet(),
             trim: style.trim(),
@@ -152,6 +153,18 @@ impl Pages {
         }
         // A parity blank has no body but still belongs to the master.
         let mut pieces = self.cache.compose(plan, worker, &page, &self.heading, total.unwrap_or_default())?;
+        if let Some(band) = &page.part_band {
+            use crate::vdt::{Decoration, DecorationSource, PartContent};
+            let axes = page.fragments[band.fragment].transform;
+            for e in band.elements.iter() {
+                if let PartContent::Box(color) | PartContent::Rule(color) = &e.content
+                    && color.a > 0
+                {
+                    pieces
+                        .push((Decoration::Fill(axes.bounds(e.bounds), *color), DecorationSource::Part(e.id.clone())));
+                }
+            }
+        }
         for area in page.note_areas.iter() {
             if let Some((rect, color)) = area.rule {
                 pieces.push((crate::vdt::Decoration::Fill(rect, color), crate::vdt::DecorationSource::NoteRule));

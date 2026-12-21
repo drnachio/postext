@@ -57,7 +57,7 @@ pub(super) struct Cache {
     lines: BTreeMap<(bool, usize, String), Arc<Line>>,
     total: Option<(usize, String)>,
 }
-fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
+pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
     let x = if edge.contains("left") {
         container.x
     } else if edge.contains("right") {

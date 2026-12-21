@@ -49,7 +49,7 @@ pub(super) fn settings(doc: &Document, styles: &Styles, out: &mut Vec<Diagnostic
 
 // Positive canonical decimal and Roman literals can advance across a spread.
 // Abbreviations, leading zeros and mixed case are arbitrary literal labels.
-fn ordered(s: &str) -> Option<(i64, &'static str)> {
+pub(super) fn ordered(s: &str) -> Option<(i64, &'static str)> {
     if s.is_empty() || s.len() > 16 {
         return None;
     }

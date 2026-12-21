@@ -623,6 +623,8 @@ pub enum DecorationSource {
     Header(Option<Arc<str>>),
     /// Footer and optional design element identifier.
     Footer(Option<Arc<str>>),
+    /// Background or rule in the opening design.
+    Part(Option<Arc<str>>),
     /// Separator between consecutive columns.
     ColumnRule,
     /// Separator above the note area.
@@ -651,6 +653,47 @@ pub struct Part {
     pub style: Option<Arc<str>>,
 }
 
+/// Positioned divider artwork. Its heading lives in the page fragment
+/// array, outside column flow. Element geometry is in the same local
+/// coordinates as that fragment. Apply its transform once for the sheet.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PartBand {
+    /// Index of the heading in [Page::fragments].
+    pub fragment: usize,
+    /// Logical number and title, independent of decorative substitutions.
+    pub text: crate::markup::Text,
+    /// Author's element order, including empty title boxes.
+    pub elements: Arc<[PartElement]>,
+}
+
+/// A positioned element in an opening design.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PartElement {
+    /// Optional authored or synthesized identifier.
+    pub id: Option<Arc<str>>,
+    /// Full box before alignment of the text within it.
+    pub bounds: Rect,
+    /// Contents in the opening band.
+    pub content: PartContent,
+}
+
+/// Geometry and paint of an opening design.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum PartContent {
+    /// Range of lines in the heading, in logical order.
+    Text {
+        /// Half-open range into [Fragment::lines].
+        lines: Range<usize>,
+        /// The available space required shortening the label.
+        truncated: bool,
+    },
+    /// Solid background.
+    Box(Color),
+    /// Solid horizontal or vertical rule.
+    Rule(Color),
+}
+
 /// An immutable page. Page and fragment coordinates use the physical
 /// document DPI and are independent of zoom, raster backend or viewport.
 #[derive(Clone, Debug, PartialEq)]
@@ -670,6 +713,8 @@ pub struct Page {
     pub blank_reason: Option<BlankReason>,
     /// Current part, including inherited titles on following pages.
     pub part: Option<Arc<Part>>,
+    /// One heading and its physical elements on the divider sheet only.
+    pub part_band: Option<Arc<PartBand>>,
     /// Placed template, if this is a fixed page or part of a spread.
     pub composed: Option<Arc<super::ComposedPage>>,
     /// Full physical sheet. Its origin is the origin of page coordinates.

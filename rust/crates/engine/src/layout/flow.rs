@@ -782,6 +782,16 @@ pub(super) fn paginate(
         let style = opening.map_or(style, |(_, sheet)| sheet.as_ref());
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
+        let mut divider = None;
+        if let Some((id, _)) = opening {
+            let mut page = pages.build(style, Arc::default(), Arc::default());
+            parts.apply(plan, &mut page, Some((index, *id)))?;
+            let layout = super::parts::Opening { page: &page, total: count, chapter: &pages.heading, plan };
+            let (heading, band) = layout.compose(worker, diagnostics)?;
+            page.part_band = Some(band);
+            fragments.push(heading);
+            divider = Some(page);
+        }
         let content = style.content_area(index);
         let mut bands = bands::Bands::new(&placed, index, content, style.writing, frames);
         while from < placed.slices.len() && placed.slices[from].page == index {
@@ -828,14 +838,20 @@ pub(super) fn paginate(
         }
         let columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
-        let mut page = pages.build(style, columns, fragments.into());
+        let mut page = if let Some(mut page) = divider {
+            page.columns = columns;
+            page.fragments = fragments.into();
+            page
+        } else {
+            pages.build(style, columns, fragments.into())
+        };
         if !areas.is_empty() {
             page.note_areas = areas.into();
         }
         while padding.peek().is_some_and(|p| p.pages.end <= index) {
             padding.next();
         }
-        let mut mark = opening.map(|(id, _)| (index, *id));
+        let mut mark = None;
         if page.fragments.is_empty()
             && let Some(pad) = padding.peek().filter(|p| p.pages.contains(&index))
         {
@@ -851,7 +867,9 @@ pub(super) fn paginate(
                 pages.heading = chapter;
             }
         }
-        parts.apply(plan, &mut page, mark)?;
+        if opening.is_none() {
+            parts.apply(plan, &mut page, mark)?;
+        }
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
     Ok(pages.ready)

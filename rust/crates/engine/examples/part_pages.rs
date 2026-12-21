@@ -51,6 +51,38 @@ fn project(doc: &Snapshot) -> Value {
                 .collect::<serde_json::Map<_, _>>();
             add("parts", json!([n, part.number.as_ref(), part.title.as_ref(), palette, span.start, span.end]));
         }
+        if let Some(band) = &page.part_band {
+            use postext_engine::vdt::PartContent;
+            let f = &page.fragments[band.fragment];
+            for e in band.elements.iter() {
+                let (kind, color, lines) = match &e.content {
+                    PartContent::Text { lines, .. } => {
+                        let body = &f.lines[lines.clone()];
+                        let lines = body
+                            .iter()
+                            .map(|l| {
+                                let rect = axes.bounds(f.transform.bounds(l.advance_bounds()));
+                                let slot = axes.bounds(f.transform.bounds(e.bounds));
+                                json!([
+                                    l.text(),
+                                    rect.x - slot.x,
+                                    rect.y + l.exchange_baseline(doc.fonts()),
+                                    l.line.natural
+                                ])
+                            })
+                            .collect::<Vec<_>>();
+                        ("text", hex(body[0].line.base_color), lines)
+                    }
+                    PartContent::Box(c) => ("box", hex(*c), vec![]),
+                    PartContent::Rule(c) => ("rule", hex(*c), vec![]),
+                    _ => panic!("unrecognized part design"),
+                };
+                add(
+                    "design",
+                    json!([n, kind, e.id.as_deref(), area(axes.bounds(f.transform.bounds(e.bounds))), color, lines]),
+                );
+            }
+        }
         let mut footer = String::new();
         for (d, src) in page.decorations.iter().zip(page.decoration_sources.iter()) {
             if let (Decoration::Text(l), DecorationSource::Footer(_)) = (d, src) {
@@ -58,7 +90,10 @@ fn project(doc: &Snapshot) -> Value {
             }
         }
         add("footer", json!(footer));
-        for f in page.fragments.iter() {
+        for (index, f) in page.fragments.iter().enumerate() {
+            if page.part_band.as_ref().is_some_and(|band| band.fragment == index) {
+                continue;
+            }
             let span = doc.fragment_source(f).unwrap().utf16();
             add("source", json!([n, span.start, span.end]));
             for l in f.lines.iter() {

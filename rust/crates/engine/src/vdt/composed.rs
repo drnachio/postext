@@ -419,6 +419,9 @@ impl Page {
     /// the column extends further toward the outside of the page.
     pub fn fragment_flow_box(&self, index: usize) -> Option<Rect> {
         let f = self.fragments.get(index)?;
+        if self.part_band.as_ref().is_some_and(|band| band.fragment == index) {
+            return Some(f.bounds);
+        }
         if let Some(parent) = f.parent {
             return Some(self.fragments.get(parent)?.callout.as_ref()?.body);
         }

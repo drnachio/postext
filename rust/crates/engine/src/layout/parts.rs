@@ -1,7 +1,10 @@
 //! A part owns one physical opening. The running mark survives the
 //! end of its style scope and can start on a preceding parity blank.
+mod art;
+mod number;
 use super::Plan;
 use crate::{Block, BlockId, Error, Page, Part, Result, Styles};
+pub(super) use art::Opening;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

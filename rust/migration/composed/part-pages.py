@@ -72,6 +72,28 @@ def timings(control, addon, native):
     return selected
 
 
+def signature(row):
+    # Pin every measured field on known differences, tolerating only
+    # sub-micro-pixel arithmetic noise between native release targets.
+    def normalized(value):
+        if isinstance(value, list):
+            return [normalized(v) for v in value]
+        if isinstance(value, dict):
+            return {k: normalized(v) for k, v in value.items()}
+        if isinstance(value, float):
+            return round(value, 6) or 0
+        return value
+
+    return hashlib.sha256(json.dumps(normalized(row), sort_keys=True).encode()).hexdigest()
+
+DIFFERENCES = {
+    # Untyped bleed, nonfinite in the original. The typed crop case must match.
+    "trim": "694aab2675700d1168e981b4f22cc280c8f5abfde2647b02c3a89b2f42a1c101",
+    # The 1.x fallback is horizontal. Rust supports both vertical directions.
+    "vertical-lr": "0d78a9d7e7ef41f8097b64e549a2e86501ddae7d664fd4aa5bb654c005c6e8f8",
+}
+
+
 def main():
     parser = ArgumentParser()
     parser.add_argument("wasm", type=Path)
@@ -79,6 +101,7 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--check-reviewed", action="store_true", help="require the extended run and exact known differences")
     args = parser.parse_args()
     control = records(args.wasm, True)
     addon = records(args.addon, True)
@@ -122,6 +145,12 @@ def main():
     if args.report:
         with args.report.open("x") as f:
             print(json.dumps(report, ensure_ascii=False, indent=2), file=f)
+    if args.check_reviewed:
+        assert len(control) == 128
+        assert {k for k, *_ in mismatches} == DIFFERENCES.keys()
+        assert diagnostics == {"sources": ["missing-glyphs"]}, diagnostics
+        for key, digest in DIFFERENCES.items():
+            assert signature(native[key]["observed"]) == digest, key
     if args.require:
         assert not mismatches, mismatches[:3]
 

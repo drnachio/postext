@@ -2987,3 +2987,23 @@ page, including when it ends the book. A hidden divider
 blanks can inherit the next opener's mark. A forced separator
 keeps the previous title. Only `startAt` restarts a numbering
 sequence, including when the next occupied page is an empty part.
+
+A visible opening has a `page.part_band`. Its `fragment` is the
+one source heading, outside the body columns. `band.text` holds
+the logical number and title. Iterate `band.elements` for physical
+bounds. A `PartContent::Text` range selects the positioned lines
+of that fragment. Its `truncated` flag records shortening. A
+`Box` or `Rule` uses the decoration stream. Calling ordinary
+page painting already visits these elements. A consumer that
+paints them again will overprint them.
+
+Use `line_source`, `hit_test` and selection geometry for the authored
+letters. Inserted labels, synthetic numbers and ellipses have
+no editable length. A single title can occur in more than one
+element while the reading order visits it once. Element text
+uses its own style defaults. A bare text element centers an
+8 pt face in its frame. The default opening, with no designed
+elements, uses the edition's first heading style. Unrecognized
+element kinds produce a `part-element` diagnostic. See
+[the part tests](tests/parts.rs) for both vertical directions,
+a mixed label, an empty divider with an index link and edits.

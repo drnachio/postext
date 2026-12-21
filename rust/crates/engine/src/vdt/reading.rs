@@ -131,7 +131,12 @@ impl Snapshot {
     /// Text used by the paragraph composer, including generated labels.
     /// No string allocation or reconstruction from physical lines.
     pub fn resolved_text(&self, id: BlockId) -> Option<&Text> {
-        self.entry(id)?.measured.as_ref().map(|m| &m.text)
+        let entry = self.entry(id)?;
+        entry.measured.as_ref().map(|m| &m.text).or_else(|| {
+            let at = entry.locations.first()?;
+            let band = self.page(at.page)?.part_band.as_ref()?;
+            (band.fragment == at.fragment).then_some(&band.text)
+        })
     }
     /// Iterate over published content in document order. Hidden and
     /// nonprinting directives have no entry. A paragraph crossing pages
@@ -164,6 +169,11 @@ impl Snapshot {
                         }
                         let text = if let Some(g) = first.generated.as_deref() {
                             Some(&g.text)
+                        } else if matches!(block.kind, crate::BlockKind::Begin(_))
+                            && let Some(band) = self.page(location.page)?.part_band.as_ref()
+                            && band.fragment == location.fragment
+                        {
+                            Some(&band.text)
                         } else if first.object.is_some() {
                             None
                         } else if let Some(frame) = &first.callout {
