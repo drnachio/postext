@@ -11,6 +11,7 @@ PIN = "771b63120c006d50c207d0a19ce37435829837f3ddef0e3ec68478a80ea8996d"
 
 
 EXTRA = "8af307bba1ff0546f150268431c2290b5cd6ac66869683f59db01b7748b737c0"
+EXTENDED = "37fae9ce949fb7593be7961dd32c08dde5a9303f82d5d2bdb8082688c682d228"
 
 
 def records(path, check=False):
@@ -19,11 +20,13 @@ def records(path, check=False):
         # Keep the entire row except the measured time array at the end.
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
         rows = body.splitlines(keepends=True)
-        assert hashlib.sha256(b"".join(rows[:-1])).hexdigest() == PIN, path
-        assert hashlib.sha256(rows[-1]).hexdigest() == EXTRA, path
+        assert hashlib.sha256(b"".join(rows[:69])).hexdigest() == PIN, path
+        assert hashlib.sha256(rows[69]).hexdigest() == EXTRA, path
+        if len(rows) > 70:
+            assert hashlib.sha256(b"".join(rows[70:])).hexdigest() == EXTENDED, path
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    assert len(result) == len(rows) == 70
+    assert len(result) == len(rows) and len(rows) in {70, 128}
     return result
 
 
@@ -106,8 +109,12 @@ def main():
             complete.append(key)
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
-    assert counts == dict(area=215, columns=215, folio=215, blank=215, parts=64, design=65,
-                          footer=215, lines=290, markers=99, source=286)
+    expected = Counter(area=215, columns=215, folio=215, blank=215, parts=64, design=65,
+                       footer=215, lines=290, markers=99, source=286)
+    if len(control) == 128:
+        expected.update(area=161, columns=161, folio=161, blank=161, parts=41, design=41,
+                        footer=161, lines=346, markers=45, source=346)
+    assert counts == expected
     print("Fully matched", len(complete), "/", len(control) - 1, "plus 1 invalid input discrepancy, cases with findings", len(diagnostics))
     print("Cases matching each field", {k: matches[k] for k in counts})
     report = dict(invalid={"columns": native["columns"]["error"]}, controls=counts, matching=matches, complete=complete, firstByField=mismatches,

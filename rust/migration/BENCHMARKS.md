@@ -9165,3 +9165,32 @@ as well, reaching 15,390 / 14,956 bytes. The preview now returns
 the edit. A previous refusal cannot serve as a latency comparison.
 These are warm, synchronous session calls. Browser scheduling,
 painting and transport between threads are outside this sample.
+## Additional opening and manual break controls for #2533
+
+[Independent extension](baseline/composed/part-extended.json) on
+the same pre-migration binary. Add `--extended` to the two JS calls
+in the part opening recipe. The checker verifies the original 69
+rows, the three-column row and the 58 additional traces against
+three independent digests. Measurements still use the same six
+titles. Across both hosts 127 documents have a layout accepted
+by both engines, eight of them matching in full before migration.
+The 376 sheets include 105 openings, 106 design blocks, 636 lines,
+144 markers and 632 source intervals.
+
+The additional cases separate an authored page break from a break
+introduced by the book or a part. In a two-column frame of 210 px
+with 16 px leading, one to 25 short paragraphs followed by a manual
+break keep the entire height. With an automatic part boundary the
+same text balances, reaching 208 px for 25 rows. They also cover
+number restarts through parity blanks and empty dividers, first
+frames taller than ordinary columns, inherited and hidden marks,
+custom lists, an empty title, wrapped text, clipping, palettes,
+running text and substitutions in several numeral systems.
+
+The original `trim` input uses bare numbers for bleed and mark offset.
+The 1.x builder emits nonfinite positions, serialized as `null`.
+The new `crop` input specifies point dimensions and finite marks.
+The original `number` input has `start`, which 1.x ignores. The series
+cases use `startAt`. Both inputs remain in the comparison. The
+`vertical-lr` extension uses the horizontal fallback in 1.x, as in
+the earlier frame controls. Report these differences individually.

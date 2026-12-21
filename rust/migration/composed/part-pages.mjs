@@ -100,6 +100,52 @@ add('palette',pages(one,part('The body.',' palette="accent=#882234"'),after),{
 add('mirror-off',pages(one,short,after),{breakBefore:{parity:'even'},margins:{...plain.parts.margins,mirror:false}},
   {page:{...page,margins:{...margins(18,30,28,12),mirror:true}}});
 add('three',pages(one,short,after),{}, {layout:{layoutType:'multiple',columnCount:3}});
+if(process.argv.includes('--extended')){
+  add('crop',pages(short,after),{},{page:{...page,cutLines:{enabled:true,bleed:pt(9),markOffset:pt(6),markLength:pt(8)}}});
+  for(const n of [1,2,3,7,10,14,25]){
+    const first=Array.from({length:n},(_,i)=>'Verse '+(i+1)+'.').join('\n\n');
+    add('manual-'+n,pages(first,':::pagebreak',after));
+    add('auto-'+n,pages(first,short,after));
+    add('last-'+n,pages(first,':::pagebreak'));
+  }
+  for(const parity of breaks){
+    const settings={breakBefore:{parity}};
+    const number=':::numbering{startAt=13 format=upper-roman}';
+    add('series-'+parity,pages(one,number,part(),after),settings,marks);
+    add('force-marks-'+parity,pages(one,short,after),settings,marks);
+  }
+  add('series-at-start',pages(':::numbering{startAt=13}',part(),after),{},marks);
+  add('series-at-end',pages(part(), ':::numbering{startAt=42}',after),{},marks);
+  add('taller',pages(one,part(Array.from({length:24},(_,i)=>'Paragraph '+(i+1)+'.').join('\n\n')),after),
+    {margins:margins(10,12,10,12)},{page:{...page,margins:margins(55,18,55,18)}});
+  add('hidden-last',pages(one,part()),{page:false},marks);
+  add('hidden-next',pages(one,part('hidden',' page="false"'),':::pagebreak',after),{},marks);
+  add('hidden-two',pages(one,part('hidden'),part('other').replace('Foundations','Gorges'),after),{page:false},marks);
+  add('hidden-and-visible',pages(one,part('hidden',' page="false"'),short.replace('III','IX'),after),{},marks);
+  add('no-fields',pages(':::part\n:::',after));
+  add('quoted',pages('Introduction.',short.replace('"Foundations"',"'  Reading between the lines  '"),after),{},marks);
+  add('break-title',pages(one,short.replace('Foundations','High<br>Hills'),after),{},marks);
+  add('title-wrap',pages(short.replace('Foundations','A chapter in the history of the green and high hills'),after),{},marks);
+  add('title-auto',pages(short.replace('Foundations','A chapter in the history of the green and high hills'),after),
+    {design:{elements:[{...label('{number} and {titleText}'),overflow:'wrap',align:'center',
+      placement:{anchor:{to:'container',edge:'top'},offset:{y:pt(14)},size:{width:pt(145),height:'auto'}}}]}},marks);
+  add('title-end',pages(short,after),{design:{elements:[{...label('{number} and {titleText}'),align:'right',
+    placement:{anchor:{to:'container',edge:'top-right'},offset:{x:pt(-25),y:pt(12)},size:{width:pt(63),height:'auto'}}}]}},marks);
+  add('title-override',pages(one,short,after),{},{headings:{levels:[{level:1,fontSize:pt(21),
+    color:{model:'hex',hex:'#00aa77'},fontFamily:'EB Garamond',numberSeparator:' — ',lineHeight:{value:1.6,unit:'em'}}]}});
+  add('verso',pages(one,short,after),{versoDesign:{elements:[box,label('Book {number} {titleText}')]},design:{elements:[label('Book {number}')] }},marks);
+  for(const [key,n] of Object.entries({decimal:'14',roman:'xix',complex:'Part A',japanese:'第十二部',arabic:'٢١',persian:'۵',wide:'５',modern:'百一',zero:'0'})){
+    add('substitution-'+key,pages(part().replace('III',n),after),{
+      design:{elements:[label('{numberDecimal} / {numberRoman} / {titleText} / {pageNumber} / {totalPages}')]},
+    });
+  }
+  add('colour-list',pages(part('1. First\n2. Last\n\n- Water'),after),
+    {bodyStyle:{...styled.bodyStyle,orderedLists:{color:{hex:'#88221a',model:'hex'},separator:')',
+      levels:[{level:1,numberFormat:'upper-roman'}]},unorderedLists:{bulletChar:'*',color:{hex:'#117733',model:'hex'}}}});
+  add('palette-list',pages(one,part('', ' palette=" band=#EA2, bad=abcd ; ab-c : DDEEFF , skip=G00 white=#ffffff88"'),after),{
+    design:{elements:[{...label('Page {pageNumber} — {titleText}'),color:{model:'hex',paletteId:'ab-c',hex:'#142334'}}]},
+  });
+}
 assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
 
 // Preserve rectangles in the 1.x flow frame. The native adapter maps
