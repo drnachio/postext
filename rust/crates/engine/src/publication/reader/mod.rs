@@ -9,6 +9,7 @@ mod fixed;
 mod flow;
 mod inline;
 mod nav;
+mod objects;
 mod opening;
 mod section;
 

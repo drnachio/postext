@@ -1,0 +1,4 @@
+.pt-swatch{display:inline-block;width:0.8em;height:0.8em;border:1px solid currentColor;vertical-align:baseline}
+.pt-chip{display:inline-block;padding:0 0.3em;border-radius:0.2em;text-indent:0;line-height:1.2;white-space:nowrap;max-width:100%}
+.pt-chip-empty{height:1.2em;vertical-align:-0.25em}
+.pt-chip strong,.pt-chip b,.pt-chip em,.pt-chip i{color:inherit}

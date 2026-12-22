@@ -388,6 +388,18 @@ advance includes the gap. `Chip::placement` maps its local ink box
 into the line. Paint the supplied paths once and retain the original
 source interval for selection. A swatch has no text field or label.
 
+Use `Format::HtmlReflowable` or `Format::Epub` for a reading edition.
+A `:swatch{color=sea}` is an image named with the resolved display
+colour, or `?` for an unresolved key. A chip's CSS keeps its
+configured minimum width separate from the natural padding and
+scales with the reader's font. Each label has its own direction.
+A space in `:chip[ ]{field=answer}` stands for an unfilled box.
+Empty brackets in `:chip[]` remain literal. In a static reading
+edition, `data-pt-field` and `data-pt-kind` identify a field. Its
+accessible name comes from the tooltip or field name. The reader
+needs no script. A face used only inside a label is subject to the
+same embedding permission as the surrounding paragraph.
+
 `Languages::dictionary` gives raw Liang break positions in both text units.
 For full token and passage rules use `Languages::hyphenate`, with explicit
 `Hyphenation` limits, protected names and optional per-language exceptions.

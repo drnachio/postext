@@ -12171,3 +12171,34 @@ one private-use marker and no typed label or swatch elements. The
 session captures agree byte for byte with this incomplete output.
 Across SVG and XHTML the fixed EPUB has 24 and 26 leaked markers
 respectively by character type. Keep this archive record unchanged.
+
+### Retained colour keys and labels after the writer change
+
+Repeat the [same commands](#reading-editions-with-typed-inline-objects-2577-and-2578).
+The [second capture](results/composed/inline-reader-after.json)
+includes both the literal empty spelling and the reading elements.
+It precedes changes to the fixed projection. The three current
+engines return identical files. Times are milliseconds. The session
+measurements include a copy to a Node buffer.
+
+| Engine and format | Bytes | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: | ---: |
+| Rust HTML | 8,053 | 0.02583 | 0.05663 | 0.07346 |
+| WASM HTML | 8,053 | 0.13563 | 0.20263 | 0.33717 |
+| Native addon HTML | 8,053 | 0.03163 | 0.03367 | 0.04750 |
+| Rust EPUB | 4,445 | 0.11250 | 0.11754 | 0.18154 |
+| WASM EPUB | 4,445 | 0.16388 | 0.49288 | 0.61096 |
+| Native addon EPUB | 4,445 | 0.11850 | 0.33188 | 0.41017 |
+
+After the parser correction alone Rust used 106 allocations and
+21,108 requested bytes for HTML, 361 and 503,498 for EPUB. With
+styled elements and accessible labels these become 324 and 49,174,
+581 and 541,093. Additional work includes parsing formatted label
+words, formatting shape properties, style names and compressing
+more markup. Under `/usr/bin/time -l` one `--smoke` pass across
+all formats has a maximum resident set of 13,549,568, 13,402,112
+and 13,418,496 bytes for the initial, parsing and writer builds.
+The corresponding peak memory footprints are 8,438,144, 8,257,944
+and 8,208,768 bytes. These small differences and timings taken
+during concurrent compilation are descriptive. A single run does
+not isolate the cost of the transport.

@@ -375,6 +375,9 @@ mod fields;
 #[path = "reader/notes.rs"]
 mod notes;
 
+#[path = "reader/objects.rs"]
+mod objects;
+
 #[test]
 fn a_part_groups_chapters_across_files_in_the_publication_outline() {
     let v = compose(

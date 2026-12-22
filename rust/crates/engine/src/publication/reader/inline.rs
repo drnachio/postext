@@ -170,7 +170,9 @@ impl Reader<'_> {
                     } else {
                         start + super::opening::byte(&text[start..], limit - unit)?
                     };
-                    marked(out, span, &text[start..end], hard)?;
+                    if !self.inline_object(out, i, span)? {
+                        marked(out, span, &text[start..end], hard)?;
+                    }
                     if note {
                         out.push_str("</sup>")
                     }

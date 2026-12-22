@@ -4,10 +4,10 @@ use super::{Composer, Input, Measures};
 use crate::{
     Alignment, Color, Inline, ParagraphStyle, PlacedLine, Rect, Result, WritingMode,
     markup::{Attributes, Span, Text},
-    style::dim,
     vdt::LineRole,
 };
-use serde_json::Value;
+mod skin;
+pub(crate) use skin::{LabelStyle, pick};
 use std::sync::Arc;
 
 /// Semantic role of an atomic inline box.
@@ -101,18 +101,12 @@ pub(crate) fn label_text(label: &str) -> Text {
 
 impl Composer {
     fn chip(&mut self, span: &Span, label: &str, style: &ParagraphStyle) -> Result<Chip> {
-        let id = span.attrs.get("style").map_or("", String::as_str);
-        let styles = style.chip_styles.as_array().map_or(&[][..], |s| s.as_slice());
-        let v = styles.iter().find(|s| s["id"] == id).or_else(|| styles.first()).unwrap_or(&Value::Null);
+        let v = pick(span, style);
         let mut inner = style.clone();
-        let dpi = style.dpi;
-        let size = dim(&v["fontSize"], dpi, style.text.size, style.text.size).max(0.01);
-        let length = |key: &str, default: f64| if v.is_null() { 0. } else { dim(&v[key], dpi, size, default).max(0.) };
-        let border = length("borderWidth", dpi / 144.);
-        let y = length("paddingY", size * 0.1);
-        let pad = length("paddingX", size * 0.3);
-        let ascent = size * 0.8 + length("paddingTop", y) + border;
-        let descent = size * 0.25 + length("paddingBottom", y) + border;
+        let LabelStyle { size, border, top, bottom, pad, min_width, radius, gap, background, stroke } =
+            LabelStyle::new(v, style);
+        let ascent = size * 0.8 + top + border;
+        let descent = size * 0.25 + bottom + border;
         let field = span.attrs.get("field").map(|s| s.trim()).filter(|s| !s.is_empty()).map(Arc::from);
         let mut placed = None;
         let mut actual = 0.;
@@ -150,18 +144,12 @@ impl Composer {
                 });
             }
         }
-        let width = (actual + 2. * (pad + border)).max(length("minWidth", 0.));
+        let width = (actual + 2. * (pad + border)).max(min_width);
         let padding = (width - actual) * 0.5 - border;
         if let Some(line) = &mut placed {
             line.bounds.x = padding + border
         }
-        let radius = length("borderRadius", 0.3 * size).min((ascent + descent).min(width) * 0.5);
-        let background = if v.is_null() || v["backgroundEnabled"] == false {
-            Color::CLEAR
-        } else {
-            Color::read(&v["background"], Color::rgb(232, 238, 247))
-        };
-        let stroke = Color::read(&v["borderColor"], Color::rgb(41, 90, 163));
+        let radius = radius.min((ascent + descent).min(width) * 0.5);
         Ok(Chip {
             kind: InlineBoxKind::Label,
             plain_swatch: false,
@@ -187,7 +175,7 @@ impl Composer {
             radius,
             background,
             stroke,
-            gap: length("gap", 0.25 * size),
+            gap,
         })
     }
     pub(super) fn chips(&mut self, text: &Text, style: &ParagraphStyle) -> Result<Vec<(usize, Arc<Chip>)>> {

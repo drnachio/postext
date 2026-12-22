@@ -20,6 +20,7 @@ pub(super) struct Assets {
     pub has_pictures: bool,
     pub has_alt: bool,
     pub has_fields: bool,
+    pub labels: super::objects::Names,
 }
 pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
@@ -69,6 +70,8 @@ impl Assets {
         let mut has_pictures = false;
         let mut has_alt = true;
         let mut has_fields = false;
+        let mut has_objects = false;
+        let mut labels = super::objects::Names::default();
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
             if included.is_some_and(|set| !set.contains(&i)) {
@@ -76,6 +79,13 @@ impl Assets {
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
             let obj = item.read.first.object.as_deref();
+            if !fixed && !has_objects {
+                has_objects =
+                    [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()]
+                        .into_iter()
+                        .flatten()
+                        .any(super::objects::any);
+            }
             let mut add = |slot: Picture, picture: Option<&crate::vdt::Image>| -> Result<()> {
                 cancel.check()?;
                 has_pictures = true;
@@ -139,6 +149,9 @@ impl Assets {
                 Object::Vector { .. } => add(Picture::Block(i), None)?,
                 Object::Table(t) => {
                     for cell in t.cells.iter() {
+                        if !fixed && !has_objects {
+                            has_objects = cell.rich_text.as_deref().is_some_and(super::objects::any)
+                        }
                         if let Some(img) = cell.image.as_deref() {
                             add(Picture::Cell(i, cell.row, cell.column), Some(img))?;
                         }
@@ -156,7 +169,12 @@ impl Assets {
                 for page in book.view.pages() {
                     for f in page.fragments.iter() {
                         for l in f.lines.iter() {
-                            used.extend(l.line.runs.iter().map(|r| r.font))
+                            for run in l.line.runs.iter() {
+                                used.insert(run.font);
+                                if let Some(label) = run.chip.as_ref().and_then(|chip| chip.label.as_ref()) {
+                                    used.extend(label.line.runs.iter().map(|r| r.font));
+                                }
+                            }
                         }
                     }
                 }
@@ -198,6 +216,10 @@ impl Assets {
                 }
             }
             css.push_str(include_str!("flow.css"));
+            if has_objects {
+                labels.write(&mut css, &styles.body)?;
+                book.validate_size(css.len(), options)?;
+            }
             if has_fields {
                 css.push_str(include_str!("fields.css"));
             }
@@ -249,6 +271,6 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, has_pictures, has_alt, has_fields })
+        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels })
     }
 }

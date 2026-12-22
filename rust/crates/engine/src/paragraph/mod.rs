@@ -4,10 +4,10 @@
 mod address;
 mod capitals;
 pub(crate) use capitals::capitalized;
-mod chip;
+pub(crate) mod chip;
 mod code;
 pub use code::CodeBox;
-mod swatch;
+pub(crate) mod swatch;
 mod vertical;
 pub use chip::{Chip, InlineBoxKind};
 mod cjk;

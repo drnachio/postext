@@ -211,9 +211,11 @@ function inlinePredictions(cases,data,fixture,checks){
       }else if(key==='field'){
         for(const doc of [flow,html,pdf])assert.ok(doc.includes('107,50'),name);
         assert.ok(pdf.includes('row.price'),name);
+        assert.ok(flow.includes('data-pt-field="row.price"')&&!flow.includes('\ue1a0'),name);
         assert.equal(current.runs.find(r=>r.chip).chip.label.text,'107,50');
       }else{
         assert.ok(html.includes('a74120'),name);
+        assert.ok(flow.includes('aria-label="#a74120"')&&!flow.includes('\u2064'),name);
         assert.deepEqual(current.runs.find(r=>r.chip).chip.background,[167,65,32,255]);
       }
     });

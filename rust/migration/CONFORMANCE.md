@@ -9025,3 +9025,46 @@ SHA-256 digests separate the layout change from the export work.
 | Fixed EPUB | `6ef607eeae62c2eef30dd174c1a595355a37ad287e3274b32996851335064edf` |
 | UA-1 PDF | `3203a7fcb9289452ad533553d7b9dba2a30af203b14eaa7bb33d4a189999edb2` |
 | UA-2 PDF | `3536dca15a383b914be6217a323c7ec85b0b5245f933bad3abe9db54deb6ea63` |
+
+### Reflowable labels and colour keys (#2577)
+
+After the [three engine capture](BENCHMARKS.md#retained-colour-keys-and-labels-after-the-writer-change)
+run the following checks on the actual bytes. Both EPUBs validate
+with EPUBCheck 5.4.0. Validate the session exports independently of
+the fresh versus retained assertions.
+
+```sh
+python3 -B rust/migration/composed/reader-objects-check.py \
+  "$out/wasm" "$out/native" "$out/rust" "$out/sessions"
+epubcheck "$out/rust/ua1-flow.epub"
+epubcheck "$out/rust/ua1-fixed.epub"
+```
+
+All twelve HTML or XHTML readings pass. The original source has 12
+swatches and 24 labels per edition. Across 144 swatches and 288
+labels compare colour names, alpha, palette references, relative
+measurements, explicit and missing borders, corners, trailing gaps,
+style fallback, empty fields, Arabic text, escaped characters, marks
+and wrapping. Check all original declarations in the matching eight
+base and named rules. The two original kernels agree. The current
+Rust and session bytes agree for the source. WASM and the Node
+addon also agree after each of four successive edits to the price,
+colour, empty field and Arabic name. Each result matches a new
+session with the same manuscript.
+
+The original reading output drops two enclosing links and the field
+names. Native readings preserve 24 active links and 24 named fields
+across the twelve editions. No event handler or script is emitted.
+Direction uses `dir="auto"` on the label. An earlier CSS rule using
+`unicode-bidi` failed EPUBCheck CSS-001. A zero-radius style resets
+the inherited box radius. Ambiguous CSS identifiers are disambiguated
+in source order, including a literal `_2f` adjacent to a slash.
+The [unit controls](../crates/engine/tests/reader/objects.rs) check
+untrusted values and embedding permission for a face used exclusively
+inside a label. All fixed outputs match the [post-parse bytes](#reading-controls-after-parsing-2577)
+before the dedicated #2578 changes.
+
+In the complete [session comparison](session-diff.mjs) each host
+matches the native addon on 1,564 sessions, 14,314 replies and
+3,947,792 binary bytes. The field and colour checks now inspect the
+actual adaptive HTML as well as equality with a second build.

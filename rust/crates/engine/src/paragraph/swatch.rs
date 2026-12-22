@@ -37,7 +37,19 @@ fn dimension(s: &str, style: &ParagraphStyle) -> Option<f64> {
     length_px(raw, &unit.to_ascii_lowercase(), style.dpi, style.text.size).ok()
 }
 
-pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
+/// Author-specified paints and dimensions before print-only defaults.
+/// A missing colour is different from an explicitly transparent one.
+pub(crate) struct Sample {
+    pub side: f64,
+    pub radius: f64,
+    pub gap: f64,
+    pub border: Option<f64>,
+    pub stroke: Option<Color>,
+    pub fill: Option<Color>,
+    pub plain: bool,
+}
+
+pub(crate) fn resolve(span: &Span, style: &ParagraphStyle) -> Sample {
     let attr = |k: &str| span.attrs.get(k).map(|s| s.trim()).filter(|s| !s.is_empty());
     let size = style.text.size;
     let length = |v: &str| dimension(v, style);
@@ -45,18 +57,34 @@ pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
     let side = attr("size").and_then(length).filter(|&v| v > 0.).unwrap_or(size * 0.75).max(1.);
     let radius = attr("radius").and_then(length).unwrap_or_default().min(side * 0.5);
     let right = attr("gap").and_then(length).unwrap_or_default();
-    let mut border = (0.06 * side).max(0.5);
+    let mut border = None;
     let mut ink = None;
     if let Some(shorthand) = attr("border") {
         if shorthand.eq_ignore_ascii_case("none") {
-            border = 0.
+            border = Some(0.)
         } else {
             for field in shorthand.split_whitespace() {
-                if let Some(width) = length(field) { border = width } else { ink = Some(field) }
+                if let Some(width) = length(field) { border = Some(width) } else { ink = Some(field) }
             }
         }
     }
-    border = attr("borderWidth").and_then(length).unwrap_or(border).min(side * 0.5);
+    let border = attr("borderWidth").and_then(length).or(border).map(|w| w.min(side * 0.5));
+    Sample {
+        side,
+        radius,
+        gap: right,
+        border,
+        stroke: attr("borderColor").or(ink).and_then(resolve),
+        fill: attr("color").and_then(resolve),
+        plain: right == 0.
+            && ["size", "radius", "border", "borderColor", "borderWidth"].iter().all(|k| attr(k).is_none()),
+    }
+}
+
+pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
+    let Sample { side, radius, gap: right, border, stroke, fill, plain } = resolve(span, style);
+    let border = border.unwrap_or_else(|| (0.06 * side).max(0.5).min(side * 0.5));
+    let size = style.text.size;
     let text = &style.text;
     let fallback = if span.marks.bold {
         text.bold_color
@@ -65,14 +93,13 @@ pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
     } else {
         text.color
     };
-    let stroke = attr("borderColor").or(ink).and_then(resolve).unwrap_or(fallback);
-    let background = attr("color").and_then(resolve).unwrap_or(Color::CLEAR);
+    let stroke = stroke.unwrap_or(fallback);
+    let background = fill.unwrap_or(Color::CLEAR);
     Chip {
         kind: InlineBoxKind::Swatch,
         paths: crate::paint::FramePaths::new(Rect::new(0., 0., side, side), radius, border, background, stroke),
         // The default palette square uses a single filled and stroked rect.
-        plain_swatch: right == 0.
-            && ["size", "radius", "border", "borderColor", "borderWidth"].iter().all(|k| attr(k).is_none()),
+        plain_swatch: plain,
         style: "".into(),
         field: None,
         attrs: span.attrs.clone(),
