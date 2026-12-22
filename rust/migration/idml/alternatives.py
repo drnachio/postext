@@ -99,6 +99,25 @@ def evidence():
             check(digest(path.read_bytes()) == prior[host]["cases"][key]["sha256"], path, "archive changed")
 
 
+    # A running image and a trim plate follow distinct size calculations.
+    # Pin the restoration separately so the live --before comparison still
+    # requires every field and digest, including all unrounded VDT crops.
+    placed = json.loads((here.parent / "results/idml-alternatives-placed.json").read_text())["hosts"]
+    restored = json.loads((here.parent / "results/idml-alternatives-preserved.json").read_text())["hosts"]
+    check(prior.keys() == placed.keys() == restored.keys(), "plate hosts")
+    for host, group in placed.items():
+        current = restored[host]["cases"]
+        check(current.keys() == group["cases"].keys(), host, "plate coverage")
+        for key, before in group["cases"].items():
+            expected = {k: v for k, v in before.items() if k != "ms"}
+            if host in ("rust-wasm", "rust-native") and key in ("edge-embed", "edge-link"):
+                original = prior[host]["cases"][key]
+                check(original["input"] == before["input"] and original["view"] != before["view"],
+                      host, key, "negative crop control")
+                expected["view"] = original["view"]
+            check(expected == {k: v for k, v in current[key].items() if k != "ms"}, host, key, "plate recovery")
+
+
 def main(args):
     evidence()
     result = {}

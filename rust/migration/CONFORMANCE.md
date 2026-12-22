@@ -10063,3 +10063,127 @@ done
 
 Set `bin` to the absolute directory containing the Cargo example.
 Pillow, PyMuPDF, veraPDF and EPUBCheck are independent test tools.
+
+## Ordinary picture fitting in running flow (#2595)
+
+The [450 requests](../crates/engine/examples/support/stills.rs) vary the
+artwork, caption and note across nine positions, with and without
+`fitFiguresToPage`. Each includes two different source revisions. Both
+original builders agree on the complete [reference](results/composed/stills-before.json).
+They read exactly the same configuration, resource declarations and
+font data. [The comparison](composed/stills.py) requires the same case
+names and input and control digests. It compares visible line text,
+page assignments, page roles, labels, running elements, content areas,
+floats, frames, source crops, physical image sizes, effective resolution,
+descriptions, caption and note baselines, and caption bands. Geometry
+is recorded in 100,000ths of a layout unit.
+
+All 900 [native projections](results/composed/stills-after.json) agree,
+up from 340. All 900 page counts and ordered media reviews agree, up
+from 742 and 774. The 740 findings consist of 684 empty captions, 54
+moves and two warnings for widths below half the intended print size.
+These checks retain the extra native `frame-overflow` diagnostic in
+each of 112 states with fitting disabled. Sixteen bottom floats extend
+above the text area and 96 frames below it. The published body remains
+the size the author requested. No text overlaps an image, no placement
+exhausts the float iteration limit, and every retained edit and undo
+matches its independent composition.
+
+[Regression tests](../crates/engine/tests/stills.rs) cover the placed
+image command, the position of an inside caption, safe crops within an
+earlier crop, resolution metadata, a scale that would overflow either
+physical dimension, the minimum acceptable size for a local fit, and
+the grid reservation. The uncut 200 by 240 lamp now occupies 144 by
+172.8 layout pixels. The old 133⅓ by 160 restriction came from reserving
+two extra lines before the placement decision. [ADR 234](DECISIONS.md)
+records the measurement and rollback rules.
+
+A separate comparison against the native engine before this change
+kept all 2,885 composed projections and 3,446 resource states unchanged.
+These cover 920 break transitions, 848 review states, 694 posters,
+408 dedicated sheets, 252 upright and rotated figures, 192 named
+references and 132 anchors. Keeping the original multiplication order
+in the container and frame paths also retained all 120 files from the
+band and sheet captures, including unrounded page geometry.
+
+Of 14,457 replies across 1,579 retained sessions, exactly four differ
+from the older native library. In `book` the object height changes
+from 489.05019685039366 to 489.0501968503936. In `import-anchored`
+the frame and its object height change from 333.33333333333326 to
+333.3333333333333. Both changes follow the running builder's
+resolution and aspect-ratio calculation. In `import-magazine-pages`
+the diagnostic count falls from 51 to 50. Only the obsolete eight-pass
+`float-convergence` warning disappears, with the original
+`frame-overflow` still reported. An exact deep comparison after
+accounting for these fields finds no other change. These comparisons
+measure regressions relative to native Rust. The wider corpus retains
+known differences from 1.x.
+
+The [retained check](results/composed/stills-adapters-after.json)
+verifies both Rust bindings and the native command. The two session
+implementations report all 740 findings, including the same two
+print-width notices. The 40 archived command inputs match all page
+counts, non-media messages and ordered lists of 34 empty captions, six
+moves and two print-width warnings. See [measurements and
+reproduction](BENCHMARKS.md#picture-fitting-across-revisions-2595).
+
+## Editable poster geometry in IDML (#2600)
+
+The [placed comparison](results/idml-alternatives-placed.json) replays
+the [earlier controls](idml/evidence/README.md) in both link modes.
+The 108 valid packages reopen. The four missing-resource requests
+still fail. The [comparison](idml/alternatives.py) with
+`--require --require-placement` verifies 1.x and Rust frame and
+graphic placement separately. All match, including the uncut
+illustration in #2595 and the supplied video poster. Compared with
+the [intermediate SVG](results/idml-alternatives-combined.json),
+only the two poster variants in each of the two Rust hosts change.
+The 104 other successful archives keep their digests.
+
+The [new projection](../crates/engine/src/publication/idml/write/controls.rs)
+keeps the PNG, its editable crop and its custom description in the
+graphics frame. A linked poster retains `Links/lamp.png`. A single
+page-item hyperlink targets its watch address when allowed. The
+controls immediately follow the picture in paint order. The QR mark
+uses one editable compound polygon. Posterless output continues to
+use the fallback artwork. No script or helper process is part of
+the IDML writer.
+
+[An independent XML check](composed/poster_xml.py) inspects the
+frame, resource identity, graphic transform, polygons and control
+colours on 28 authored posters. It compares all 14,966 dark runs
+against original coordinates, including counter-rotation and the
+largest symbol. The new packages carry 24 enabled links. Both IDML
+readers recover one original bitmap and the description `Velero` from
+all packages. The [direct reader](idml/posters.py) also reopens the
+original packages for a total of 56 book conversions. The retained
+Rust and direct Rust archives agree byte for byte.
+
+Intentional differences from 1.x are the enabled watch link, the
+colour resource name for identical RGB, and separate fill and stroke
+opacity on the outlined play control. The original exporter does
+not attach that link. Requesting font embedding in Rust reports the
+two restricted fonts. There is no substituted-SVG warning. The
+resource-provider trace reads `preset.json`, `one.md` and `lamp.png`.
+The movie is never opened.
+
+All 70 [static publication files](results/composed/video-editable.json)
+remain identical through the allocation changes. The independent
+checks cover 60 publication requests, 25,230 raster samples, 10,143
+vector runs, 20 successful veraPDF validations and ten clean EPUBCheck
+reports. Both 1.x hosts also reopen 19 other native IDML
+exports with 6,618 pages, 3,394 stories and 13,287 paragraphs each.
+Opening the files in the desktop application remains a separate
+[verification step](https://github.com/drnachio/postext/issues/2471).
+
+A separate [restoration check](results/idml-alternatives-preserved.json)
+locks these archives and corrects one intermediate view change on the
+trim plate. Both Rust hosts and link modes recover the pre-fit crop
+coordinates. Its y component returns from 0.2 to 0.19999999999999996
+and its height from 0.49999999999999994 to 0.5. All 108 archive hashes
+stay fixed. The checker verifies the exact older view hash in these
+four positions, the exact intervening observation as a negative control
+and every other non-timing field. Repeat the earlier four-host capture
+and pass `--require --require-placement --before
+rust/migration/results/idml-alternatives-preserved.json` to
+`alternatives.py`.

@@ -14401,3 +14401,136 @@ interpretation, so it cannot establish a speedup. Input and output
 digests exclude timings. NDJSON, projection and comparisons are
 outside all timers. Raw dialogue and artwork remain in their original
 locations.
+
+## Picture fitting across revisions (#2595)
+
+Repeat the [ordinary picture](#ordinary-picture-sizing-baseline-2595)
+and [session](#retained-picture-and-command-baseline-2595) procedures
+without `--baseline`. Use the same input directory for the two 1.x
+controls and fresh destinations for all new outputs. The two final
+checks should read as follows.
+
+```sh
+results=rust/migration/results/composed
+python3 -B "$suite/stills.py" "$out/stills" "$out/wasm" "$out/native" "$out/rust" \
+  --before "$results/stills-before.json" --require --output "$out/checked-stills.json"
+python3 -B "$suite/media-adapters.py" "$out/stills" --stills \
+  --sessions "$out/retained-wasm" "$out/retained-node" \
+  --commands "$out/command-wasm" "$out/command-native" "$out/command-rust" \
+  --before "$results/stills-adapters-before.json" --require --output "$out/checked-apps.json"
+```
+
+The [direct run](results/composed/stills-after.json) uses the release
+build from `6fe83ac00` without default features. All 450 input hashes
+match the previous default-feature run. So do the physical projections
+and ordered findings in all 900 states. The [adapter run](results/composed/stills-adapters-after.json)
+uses the same session features as the original capture. The 900
+queries return 116,444 bytes in each host. Each case has five warmups
+and 101 measured calls. Entries below are medians of the per-case
+percentiles in milliseconds. Rust request and byte counts are
+cumulative allocator traffic for the measured call.
+
+| Operation | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct compose | 0.037667 | 0.048521 | 0.070229 | 470 | 91,088 |
+| Direct edit | 0.023771 | 0.028855 | 0.038000 | 272 | 33,776 |
+| Direct review | 0.000459 | 0.000583 | 0.000750 | 12 | 1,689 |
+| Review via Node | 0.003750 | 0.004416 | 0.005750 | — | — |
+| Review via WASM | 0.004375 | 0.005209 | 0.008250 | — | — |
+
+The edit median rose by 0.000396 ms against the original sample.
+It requests 2,832 fewer bytes. Review adds one request and 96 bytes
+for the print-size check. The measurements do not separate the effect
+of feature selection from the change to layout. Forty independent
+native commands give the same page counts and all 42 findings as the
+original commands. Their median wall time including startup was
+6.053 ms, previously 4.100 ms. Treat the command sample as a timing
+of the whole process under the recorded load.
+
+An independent release replay of `flow_edits` checks that enabling the
+new fit path leaves the size of the rescanned region bounded in a
+text-only book. Run `flow_edits tail-back 5000 101 --require` and
+`flow_edits folio-back 5000 101 --require`, also using 100, 500 and
+1,000 as the page count. Across 808 timed operations, both measured
+edit directions need three paragraphs and retain all but one page. No benchmark or compilation
+ran in parallel with these samples.
+
+| Pages | Continuous text p50 / p95 / p99 ms | With running folios p50 / p95 / p99 ms | Requests | Bytes |
+| ---: | --- | --- | ---: | ---: |
+| 100 | 0.014250 / 0.030042 / 0.086292 | 0.019667 / 0.024709 / 0.031833 | 169 | 28,551 |
+| 500 | 0.027084 / 0.090625 / 0.108458 | 0.050750 / 0.132375 / 0.161500 | 187 | 25,127 |
+| 1,000 | 0.039250 / 0.105000 / 0.128125 | 0.052208 / 0.112708 / 0.144167 | 194 | 27,991 |
+| 5,000 | 0.046209 / 0.111208 / 0.149500 | 0.050708 / 0.108083 / 0.120416 | 212 | 32,247 |
+
+The 5,000-page case adds 64 bytes to the earlier 32,183. The results
+cover a final paragraph with unchanged preceding flow. They do not
+predict the cost of changing page totals, moving an early float or
+renumbering cross-references throughout a publication.
+
+## Editable poster costs (#2600)
+
+Each run exports the same 28 documents in memory. All timers start
+after composition. Five warmups precede 101 exports per poster. The
+original JavaScript builders supply the bitmap from a callback. Native
+Rust and the retained adapters export the same typed layout with
+font embedding requested. The binding samples include moving the
+returned bytes across the boundary. Reopening, comparing hashes and
+checking individual paths are outside the timed operations.
+
+The [first editable capture](results/idml-posters-placed.json) used
+`ed754c2b5`. The [sequential replay](results/idml-posters-serial.json)
+and [optimized run](results/idml-posters-compact.json) run the two
+direct binaries consecutively on the same Apple M4 with no builds in
+progress. All rows use the same fixed 1.x control results. The earlier
+adapter times were captured under a different load. Report each
+independently. The table shows medians of per-case percentiles in ms.
+
+| Export | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x WASM | 2.873062 | 3.504438 | 4.280854 | — | — |
+| 1.x Node | 2.602563 | 3.117937 | 3.894250 | — | — |
+| Direct Rust, before | 1.711708 | 2.186687 | 2.462458 | 1,175 | 2,065,882 |
+| Direct Rust, after | 1.502896 | 1.887209 | 2.132917 | 1,159 | 962,915 |
+| Retained Rust, Node | 1.522813 | 1.957917 | 2.449521 | — | — |
+| Retained Rust, WASM | 1.889584 | 2.535542 | 3.100042 | — | — |
+
+The 177 by 177 symbol has 7,890 dark runs. The spread contains
+4,137,705 uncompressed bytes and the archive stays at 312,108 bytes.
+For this case the direct p50 / p95 / p99 change from 54.608333 /
+59.917417 / 65.040166 to 47.210708 / 50.183708 / 58.870250 ms.
+Cumulative requested bytes fall from 45,750,365 to 8,716,308, with
+3,141 requests instead of 3,162. These counters do not measure peak
+resident memory. Straight corners reuse their formatted anchors,
+images write directly into the page, the first linked frame updates
+its label in place, and the spread consumes its first page buffer.
+The XML and compressed package digests remain fixed.
+
+Use the same compiled session libraries and 1.x addon as above. Build
+`video_art`, `idml_replay` and `idml_write_probe` in release mode with
+`--features pdf,raster,course`. Set `bin` to the absolute directory
+containing the built examples. Use the JS and Rust readers and the Python
+checker. The writer under test runs with an empty executable path.
+
+```sh
+suite=rust/migration/composed
+idml=rust/migration/idml
+out=$(mktemp -d)
+node "$suite/video-art.mjs" --inputs --posters > "$out/inputs"
+mkdir "$out/original" "$out/sessions" "$out/direct"
+for host in wasm native
+do
+  case "$host" in native) file=postext-session.node ;; wasm) file=postext_session.wasm ;; esac
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$suite/video-art.mjs" --posters \
+    < "$out/inputs" > "$out/$host"
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$idml/posters.mjs" "$out/inputs" \
+    original "$out/original/$host"
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$idml/posters.mjs" "$out/inputs" \
+    "$lib/$file" "$out/sessions/rust-$host"
+done
+env PATH="" POSTEXT_VIDEO_CAPTURE="$out/direct" "$bin/video_art" --idml-only \
+  < "$out/inputs" > "$out/results"
+python3 -B "$idml/posters.py" "$out/inputs" "$out/wasm" "$out/native" \
+  "$out/original" "$out/direct" "$out/results" "$bin/idml_replay" \
+  --sessions "$out/sessions" --before rust/migration/results/idml-posters-placed.json \
+  --output "$out/summary.json"
+```
