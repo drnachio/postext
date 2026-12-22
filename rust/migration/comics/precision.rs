@@ -1,5 +1,8 @@
 // Compare identical inputs on the two Rust targets. The JS driver
 // also computes the original result using V8's Math functions.
+#[cfg(feature = "contours")]
+mod angle;
+
 #[unsafe(no_mangle)]
 pub extern "C" fn probe(mode: u32, x: f64, y: f64) -> f64 {
     match mode {
@@ -11,6 +14,12 @@ pub extern "C" fn probe(mode: u32, x: f64, y: f64) -> f64 {
         5 => libm::cos(x),
         6 => libm::pow(x, y),
         7 => libm::hypot(x, y),
+        #[cfg(feature = "contours")]
+        9 => angle::sin(x),
+        #[cfg(feature = "contours")]
+        10 => angle::cos(x),
+        #[cfg(feature = "contours")]
+        11 => pxfm::f_pow(x, y),
         _ => {
             let a = x.abs().max(y.abs());
             if a == 0.0 {
@@ -34,7 +43,12 @@ fn main() {
         let mode = next().parse::<u32>().unwrap();
         let x = next().parse().unwrap();
         let y = next().parse().unwrap();
-        writeln!(&mut buffer, "{} {} {}", probe(mode, x, y), probe(mode + 4, x, y), probe(8, x, y)).unwrap();
+        write!(&mut buffer, "{} {} {}", probe(mode, x, y), probe(mode + 4, x, y), probe(8, x, y)).unwrap();
+        #[cfg(feature = "contours")]
+        if mode < 3 {
+            write!(&mut buffer, " {}", probe(9 + mode, x, y)).unwrap();
+        }
+        buffer.push('\n');
     }
     print!("{buffer}");
 }

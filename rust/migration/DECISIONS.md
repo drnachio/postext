@@ -6374,3 +6374,46 @@ the aggregate lockfile source stamp and compare the optimized kernel
 bytes. Bitwise equality of a sample computation is independent of
 cross-host reproducibility of compiled artifacts. Keep the two gates
 separate. No graphics library or system math binding is required.
+## 241 — Preserve side selection at a sampled vertex (#2605, #2587)
+
+**Amendment to ADR 240.** Keep the geometric model, the shared generator
+and max-scaled distances. Replace the proposed `libm` dependency before
+shipping. Reuse [pxfm 0.2.2](https://docs.rs/crate/pxfm/0.2.2) for
+positive real powers, with default features disabled. This locks an
+existing raster dependency into the minimal graph as well. It is Rust,
+has no runtime imports or build script, and needs no GPU. Its use here
+is independent of the optional image decoder. Keep a small, bounded
+[angle reduction and evaluation](../crates/engine/src/comics/lettering/angle.rs)
+in Rust for lettering only. Preserve the operation order of the
+[reference trigonometry](https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/ieee754.cc)
+on the M4, including explicit fused products and a separately rounded
+residual. The largest argument comes from the eight-sample wave at
+2^20 vertices. Distribute the
+[original notices](../crates/engine/data/CONTOUR_NOTICES.txt)
+with the source and with binaries using this component.
+
+**Failure of the original proposal.** All 96 complete body cases agreed
+between the first native and bare module builds using `libm`. Against the
+frozen 1.x traces only 38 were exact. 15,443 fields differed, including
+four SVG strings. Two values near a half-centipixel crossed the rounding
+boundary in `electric/0` and `wavy/1`. In `electric/4`, sample 37 of 74
+fell on the other side of a core vertex. The chosen outward normal
+changed and the y displacement reached 0.6057796172116525 px in the
+original and translated contours. Enabling `libm/arch` as in the
+standalone SDK had no effect on either target. Using `pxfm` for all
+three functions left five SVG differences and moved a sample in
+`wavy/10` by 0.5106025163673316 px. A global tolerance on the earlier
+power or trig samples would have missed both defects.
+
+**Evidence.** The [extended arithmetic check](results/comics-arithmetic.json)
+keeps the [original experiment](results/comics-precision.json) intact.
+Node 24.22.1 on this arm64 machine has `--use-std-math-pow` enabled.
+Other host math libraries can select a different last bit. On this host
+the chosen sine and cosine agree with all 6,468 samples. The 20 recorded
+power disagreements in 20,223 samples have magnitude at most 1.12e-16.
+Independent decimal evaluations at 65 and 110 digits both round to the
+Rust result in those cases. The new policy produced zero native versus
+WASM differences on all 29,925 operations. Every geometry comparison
+still uses exact numbers and strings, including for the four affected
+paths. This is measured agreement on the recorded inputs. Keep testing
+the target-specific math paths in `pxfm` on new platforms.

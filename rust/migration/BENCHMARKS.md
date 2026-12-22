@@ -15163,6 +15163,8 @@ the two Rust targets.
 name = "math"
 version = "0.0.0"
 edition = "2024"
+[features]
+contours = []
 [dependencies]
 libm = { version = "=0.2.16", default-features = false }
 TOML
@@ -15172,5 +15174,45 @@ TOML
   cargo build --release --locked --target wasm32-unknown-unknown
   env PATH="" target/release/math < input > output
   node "$source_dir/precision.mjs"
+)
+```
+### Check contour math after the first shape replay (#2605)
+
+[ADR 241](DECISIONS.md#241--preserve-side-selection-at-a-sampled-vertex-2605-2587)
+records the four failing SVG paths that required a change of policy.
+Run from the root with the pinned Rust compiler in the path. The earlier
+command remains available to reproduce the unextended comparison.
+Here the separate test crate retains `libm` as a control and imports
+the implemented angle routines directly. Rust and bare WASM must agree.
+Python checks every recorded difference from Node against two independent
+precision settings. Neither command modifies a reference.
+
+```sh
+(
+  source_dir=$PWD/rust/migration/comics
+  d=$(mktemp -d)
+  cd "$d"
+  mkdir src
+  cp "$source_dir/precision.rs" src/main.rs
+  cp "$source_dir/../../crates/engine/src/comics/lettering/angle.rs" src/
+  cat > Cargo.toml <<'TOML'
+[package]
+name = "math"
+version = "0.0.0"
+edition = "2024"
+[features]
+contours = ["dep:pxfm"]
+[dependencies]
+libm = { version = "=0.2.16", default-features = false }
+pxfm = { version = "=0.2.2", default-features = false, optional = true }
+TOML
+  export CARGO_TARGET_DIR="$PWD/target"
+  node "$source_dir/precision.mjs" prepare
+  cargo build --release --features contours
+  cargo build --release --features contours --locked --target wasm32-unknown-unknown
+  env PATH="" target/release/math < input > output
+  node "$source_dir/precision.mjs" --contours > report.json
+  python3 -B "$source_dir/powers.py" report.json
+  cat report.json
 )
 ```
