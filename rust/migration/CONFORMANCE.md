@@ -10858,3 +10858,36 @@ to protruding ink which invalidates only the affected neighbouring
 panel. A view can translate positioned ink without allocating new
 paths or shifting the source. These checks cover isolated sheets.
 Book flow, full text panels and publication are distinct checks.
+
+### Repeated candidates in a lettering search (#2610)
+
+[ADR 250](DECISIONS.md#250--bound-repeated-geometry-tests-within-a-panel-search-2610)
+limits reuse to a single contest. Up to 256 ordered span and neighbour
+pairs may index at most 65,536 overlap records for the first 16
+neighbours. Counts of 255 or more are always computed in full.
+A pair keeps the two connector classifications separately. Every
+penalty still enters the score at its original place. Connector and
+scene tables grow in blocks of 128, to at most 2,048 origins per
+table. Each concession level has its own scene table. The height term
+still runs for each bias. Check the existing lower bound again if a
+hard penalty has increased before the next neighbour. Retain the
+source of each violation and the evaluation and cancellation budget.
+
+The 4, 72 and 96 edge tests translate vertices before subtracting,
+preserve the original near-zero rule and accumulate the two possible
+signs across all edges. Synthetic tests compare every tested point
+to the original predicate on reversed, warped, thin, translated,
+coincident and irregular contours. A joined shape counts a covered
+point once, including across 128-point batches. Tests also move and
+reorder neighbours, change the concession level and exceed the table
+capacity.
+
+Replay the [timed and broad inputs](BENCHMARKS.md#reuse-during-a-search-2610)
+and the existing solver, signed-weight, crossings, original panel,
+spare variant and paint checks. The two Rust targets match each other
+on all 562 jobs and both original hosts on all 24 timed originals
+and edits. The complete comparison retains the same twelve differing
+fields in two jobs. The 152 ordinary solves, 152 scan controls, 18
+crossing layouts, 152 selected panels, 769 draws and 5,884 glyphs
+remain equal to the original controls. The original unselected Arabic
+spare and two missing synthetic glyphs are still observable.

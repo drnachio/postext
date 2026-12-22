@@ -91,11 +91,20 @@ impl Search<'_> {
         for vi in variants.clone() {
             let penalty = if self.c.units[index].variants[vi].reshaped { 1.5 } else { 0. };
             let span = self.pool.span(self.c, index, vi)?;
+            let table = (self.evaluations >= 256 && !span.is_empty() && !layout.is_empty())
+                .then(|| self.cache.scan(span.clone(), neighbours()));
             for i in span {
                 let option = self.pool.points[i];
                 let pose = Pose { unit: index, variant: vi, at: option.at, level };
-                let footprint = self.c.placed(pose);
-                let scores = self.scores(footprint, layout, skip, super::BIASES, Some(picks.map(|p| p.cost)))?;
+                let footprint = if self.heavy() { self.cache.placed(self.c, pose, i) } else { self.c.placed(pose) };
+                let scores = self.scores(
+                    footprint,
+                    layout,
+                    skip,
+                    super::BIASES,
+                    Some(picks.map(|p| p.cost)),
+                    table.as_ref().map(|t| (t, i)),
+                )?;
                 met |= scores[0].violates(Reason::Avoid);
                 if !matches!(policy, Policy::Standard) && !keeps_order(scores[0]) {
                     continue;

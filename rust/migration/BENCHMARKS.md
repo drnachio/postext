@@ -16404,3 +16404,53 @@ measure the latter separately.
 | Focused | JS + Node | 0.2326045 | 0.382042 | 0.562021 |
 | Chapters | JS + WASM | 0.597083 | 0.769792 | 1.615666 |
 | Chapters | JS + Node | 0.593917 | 0.980208 | 1.753291 |
+
+### Reuse during a search (#2610)
+
+Replay [one utterance](#changing-one-utterance-2610) and [the full
+sheet](#native-illustrated-sheets-2608) using the published before
+records. Use separate output paths. The original measurements are at
+f1edf787e and dca919c19, respectively. The [edited](results/comics-edits-search.json)
+and [fresh](results/comics-illustrated-search.json) comparisons use
+the same JS results. The table shows the median of each of the 24
+scripts' percentiles after five warmups and 101 measured runs on the
+M4. Other checks were running on the computer.
+
+| Direct operation | p50 ms | p95 ms | p99 ms | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh before | 1.689333 | 1.723667 | 1.753583 | 1024.5 | 410228.5 |
+| Fresh after | 1.382125 | 1.405979 | 1.493354 | 1024.5 | 410228.5 |
+| Edit before | 1.438854 | 1.464521 | 1.560854 | 792 | 300211.5 |
+| Edit after | 1.195375 | 1.245354 | 1.3411875 | 792 | 341612.5 |
+| Undo before | 0.003437 | 0.003521 | 0.004063 | 64 | 13038 |
+| Undo after | 0.0034375 | 0.003542 | 0.0045 | 64 | 13038 |
+
+The fresh balloon-kinds p50 falls from 323.570250 to 32.320458 ms.
+Tebeo takes 20.885791 ms. Other fresh p50s are below 8 ms. For a
+change to a single utterance, the balloon-kinds p50 goes from
+288.240792 to 22.595625 ms and p99 from 308.182334 to 30.531083 ms.
+Tebeo and right-to-left manga move from 22.660250 and 21.378000 to
+9.394375 and 5.446833 ms. At p99 the counts below 4/8/16 ms move
+from 18/20/21 to 21/22/23. One script still exceeds the 16 ms target.
+These are per-script thresholds on standalone lettering after parsing.
+
+The additional storage is temporary. For the slowest edit the requested
+bytes increase from 812,954 to 1,500,153. Across the 24 edits the sum
+of per-script median allocation requests moves from 20,809 to 21,188
+and requested bytes from 8,680,137 to 10,606,133. Three short process
+runs per revision, using the edits input and the command below, give
+median maximum resident sizes of 82,526,208 and 83,066,880 bytes.
+Median Apple peak footprints were 78,807,496 and 79,446,496 bytes.
+These are process figures including the test adapter, 29 fonts, JSON
+and all 24 jobs. Scratch allocations expire with the panel search.
+Test executables including the edit harness change from 5,399,072
+to 5,399,904 bytes native and 5,303,535 to 5,317,579 bytes as a
+standalone WebAssembly module.
+
+```sh
+/usr/bin/time -l env PATH="" "$dir/release/examples/comic_dialogue" \
+  --illustrated "$POSTEXT_SHEET_FONTS" --smoke < "$infile" > /dev/null
+```
+
+The [geometry checks](CONFORMANCE.md#repeated-candidates-in-a-lettering-search-2610)
+also cover the full comparison corpus and directed repair cases.

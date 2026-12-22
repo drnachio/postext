@@ -222,6 +222,37 @@ pub struct Score {
     reasons: u8,
 }
 
+// Before the first neighbour, reading order and faces crossed by the
+// outgoing tail still contribute zero. Omit those fields in scratch.
+#[derive(Clone, Copy)]
+pub(super) struct Prefix {
+    hard: f64,
+    soft: f64,
+    cover: f64,
+    cover_art: f64,
+    reasons: u8,
+}
+
+impl From<Score> for Prefix {
+    fn from(s: Score) -> Self {
+        debug_assert_eq!(s.order, 0.);
+        debug_assert_eq!(s.other_face, 0.);
+        Self { hard: s.hard, soft: s.soft, cover: s.cover, cover_art: s.cover_art, reasons: s.reasons }
+    }
+}
+impl From<Prefix> for Score {
+    fn from(s: Prefix) -> Self {
+        Self {
+            hard: s.hard,
+            soft: s.soft,
+            cover: s.cover,
+            cover_art: s.cover_art,
+            reasons: s.reasons,
+            ..Self::default()
+        }
+    }
+}
+
 impl Score {
     /// Whether this placement violates a particular constraint.
     pub fn violates(&self, reason: Reason) -> bool {

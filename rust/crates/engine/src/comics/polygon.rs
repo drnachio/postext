@@ -34,7 +34,17 @@ pub(super) fn at(a: Point, b: Point, t: f64) -> Point {
 /// predicate, the empty set of constraints is true. Use
 /// [`super::Cell::contains`] for hit testing a physical panel.
 pub fn point_in_polygon(poly: &[Point], point: Point) -> bool {
+    if let &[a, b, c, d] = poly {
+        let side = |p, q| sign_mask(cross(p, q, point));
+        return side(a, b) | side(b, c) | side(c, d) | side(d, a) != 3;
+    }
     same_side(edges(poly), point)
+}
+
+/// Encode non-neutral positive and negative cross products separately.
+/// Interior points never see both bits set, independent of winding.
+pub(super) fn sign_mask(d: f64) -> u64 {
+    if d.abs() < EPS { 0 } else { 1u64 << (d.to_bits() >> 63) }
 }
 
 pub(super) fn same_side(segments: impl Iterator<Item = (Point, Point)>, point: Point) -> bool {

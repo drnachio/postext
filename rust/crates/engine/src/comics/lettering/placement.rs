@@ -4,6 +4,7 @@
 //! an origin. Applying that translation once gives its page geometry.
 //! Store a panel with its anchors and other art, then borrow a scene
 //! to plan any number of balloons against the same panel.
+mod cache;
 mod clip;
 mod cost;
 mod model;

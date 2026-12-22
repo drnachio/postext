@@ -57,7 +57,7 @@ impl Contest<'_> {
             self.validate(p)?
         }
         let others = layout.iter().filter(|p| p.unit != pose.unit).map(|p| self.placed(*p));
-        let result = self.evaluate(self.placed(pose), others, [1.], None, detail)[0];
+        let result = self.evaluate(self.placed(pose), others, [1.], None, detail, None)[0];
         if !result.cost().is_finite() {
             return Err(Error::Layout("invalid lettering cost".into()));
         }
@@ -71,6 +71,7 @@ impl Contest<'_> {
         biases: [f64; N],
         cutoffs: Option<[f64; N]>,
         mut detail: Option<&mut Terms>,
+        mut candidate: Option<super::cache::Candidate<'_>>,
     ) -> [Score; N] {
         debug_assert!(N == 1 || detail.is_none());
         let item = &self.units[here.pose.unit];
@@ -81,32 +82,49 @@ impl Contest<'_> {
             **t = Terms::default()
         }
         let mut total = Total { value: Score::default(), detail };
-        if shape.cost != 0. {
-            total.add(Term::Arrangement, shape.cost)
+        let prefix = candidate.as_mut().and_then(|c| c.prefix.take());
+        if let Some(score) = prefix.as_deref().copied().flatten() {
+            total.value = score.into();
+        } else {
+            if shape.cost != 0. {
+                total.add(Term::Arrangement, shape.cost)
+            }
+            probe.art(&mut total);
+            probe.margins(&mut total);
+            if let Some(p) = prefix {
+                *p = Some(total.value.into())
+            }
         }
-        probe.art(&mut total);
-        probe.margins(&mut total);
         // All avoid violations are now known, including absolute strips.
         // Foreign collisions, pair costs and tail preferences can only
         // increase the score. Height and leading-edge terms may be
         // negative, so include them in their original addition order.
         // Keep the entire scan when any bias can still improve.
-        if let Some(limits) = cutoffs {
+        let rejected = |total: &mut Total<'_>| {
+            let limits = cutoffs?;
             debug_assert!(total.detail.is_none());
             let prefix = total.value;
             let floor = biases.map(|bias| {
                 total.value = prefix;
-                probe.height(self.first, bias, &mut total);
+                probe.height(self.first, bias, total);
                 total.value
             });
-            if floor.iter().zip(limits).all(|(s, limit)| s.cost() >= limit - 1e-9) {
+            total.value = prefix;
+            floor.iter().zip(limits).all(|(s, limit)| s.cost() >= limit - 1e-9).then_some(floor)
+        };
+        if let Some(floor) = rejected(&mut total) {
+            return floor;
+        }
+        let mut hard = total.value.hard;
+        probe.foreign(&mut total);
+        for (index, other) in others.into_iter().enumerate() {
+            if total.value.hard > hard
+                && let Some(floor) = rejected(&mut total)
+            {
                 return floor;
             }
-            total.value = prefix;
-        }
-        probe.foreign(&mut total);
-        for other in others {
-            probe.pair(other, &self.units[other.pose.unit], &mut total);
+            hard = total.value.hard;
+            probe.pair(other, &self.units[other.pose.unit], &mut total, candidate.as_mut(), index);
         }
         probe.preferences(&mut total);
         // Only the final two terms depend on the height trial or
@@ -305,20 +323,23 @@ impl Probe<'_> {
         }
     }
 
-    fn pair(&self, other: Footprint, u: &Unit<'_>, total: &mut Total<'_>) {
+    fn pair(
+        &self,
+        other: Footprint,
+        u: &Unit<'_>,
+        total: &mut Total<'_>,
+        mut candidate: Option<&mut super::cache::Candidate<'_>>,
+        index: usize,
+    ) {
         let b = self.here.bounds;
         let v = &u.variants[other.pose.variant];
         let em = self.em;
         if overlaps(b, other.bounds, 0.5 * em) {
-            let inside = self
-                .shape
-                .samples
-                .iter()
-                .filter(|&&q| {
-                    let p = q + self.here.pose.at;
-                    v.bodies.iter().any(|body| contains(p, &body.core, other.pose.at))
-                })
-                .count();
+            let measure = || count_inside(self.shape, self.here.pose.at, v, other.pose.at);
+            let inside = match candidate.as_mut() {
+                Some(cache) => cache.count(index, measure),
+                None => measure(),
+            };
             if inside > 0 {
                 let ratio = inside as f64 / self.shape.samples.len() as f64;
                 total.add(Term::Balloon, BALLOON * ratio * self.area / self.em2 + BALLOON);
@@ -341,13 +362,34 @@ impl Probe<'_> {
                 total.add(Term::Cross, 0.4 * 15.)
             }
         }
-        for (connector, shape, at) in [(self.here.tail, v, other.pose.at), (other.tail, self.shape, self.here.pose.at)]
-        {
-            let Some(tail) = connector else { continue };
-            if through(tail.segment, shape, at) {
-                total.add(Term::TailConflict, BALLOON)
-            } else if shape.bodies.iter().any(|body| hits(tail.segment, shrink(body.bounds.translate(at), 0.12))) {
-                total.add(Term::TailThrough, 20.);
+        use super::cache::Contact;
+        let classify = || {
+            [(self.here.tail, v, other.pose.at), (other.tail, self.shape, self.here.pose.at)].map(
+                |(connector, shape, at)| {
+                    let Some(tail) = connector else { return Contact::Clear };
+                    if through(tail.segment, shape, at) {
+                        Contact::Core
+                    } else if shape
+                        .bodies
+                        .iter()
+                        .any(|body| hits(tail.segment, shrink(body.bounds.translate(at), 0.12)))
+                    {
+                        Contact::Inset
+                    } else {
+                        Contact::Clear
+                    }
+                },
+            )
+        };
+        let contacts = match candidate {
+            Some(cache) => cache.tails(index, classify),
+            None => classify(),
+        };
+        for contact in contacts {
+            match contact {
+                Contact::Clear => {}
+                Contact::Core => total.add(Term::TailConflict, BALLOON),
+                Contact::Inset => total.add(Term::TailThrough, 20.),
             }
         }
     }

@@ -152,7 +152,8 @@ impl Wobble {
 
 // Directions and the common 2.2 exponent are independent of text,
 // size and seed. Bound the cache to the two fixed sampling grids.
-pub(super) static OVAL: Ring<72> = Ring::new();
+pub(super) const N_OVAL: usize = 72;
+pub(super) static OVAL: Ring<N_OVAL> = Ring::new();
 pub(super) static DECORATED: Ring<{ super::geometry::N_CORE }> = Ring::new();
 pub(super) struct Ring<const N: usize> {
     unit: OnceLock<[Point; N]>,

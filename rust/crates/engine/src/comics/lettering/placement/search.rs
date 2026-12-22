@@ -103,6 +103,7 @@ struct Search<'a> {
     options: SearchOptions<'a>,
     pool: Pool,
     memo: Vec<choose::Record>,
+    cache: super::cache::Cache,
     bias: f64,
     expanded: bool,
     evaluations: usize,
@@ -213,7 +214,16 @@ impl<'a> Search<'a> {
             return Err(Error::Layout("invalid primary lettering alternatives".into()));
         }
         let pool = Pool::new(c)?;
-        Ok(Self { c, options, pool, memo: Vec::new(), bias: 1., expanded: false, evaluations: 0 })
+        Ok(Self {
+            c,
+            options,
+            pool,
+            memo: Vec::new(),
+            cache: super::cache::Cache::default(),
+            bias: 1.,
+            expanded: false,
+            evaluations: 0,
+        })
     }
 
     fn count(&self, index: usize) -> usize {
@@ -224,6 +234,12 @@ impl<'a> Search<'a> {
         }
         self.c.units[index].variants.len()
     }
+    // Three or more independent items lead to many combinations
+    // of the same neighbours. Keep small searches allocation-light.
+    fn heavy(&self) -> bool {
+        self.evaluations >= if self.c.units.len() >= 3 { 512 } else { 2048 }
+    }
+
     fn check(&self) -> Result<()> {
         if let Some(cancel) = self.options.cancel {
             cancel.check()?
@@ -232,7 +248,7 @@ impl<'a> Search<'a> {
     }
 
     fn score(&mut self, here: Footprint, layout: &[Entry], skip: Option<usize>) -> Result<Score> {
-        Ok(self.scores(here, layout, skip, [self.bias], None)?[0])
+        Ok(self.scores(here, layout, skip, [self.bias], None, None)?[0])
     }
 
     fn scores<const N: usize>(
@@ -242,6 +258,7 @@ impl<'a> Search<'a> {
         skip: Option<usize>,
         biases: [f64; N],
         cutoffs: Option<[f64; N]>,
+        scan: Option<(&super::cache::Scan, usize)>,
     ) -> Result<[Score; N]> {
         if self.evaluations >= self.options.max_evaluations {
             return Err(Error::Limit("lettering evaluations"));
@@ -252,7 +269,9 @@ impl<'a> Search<'a> {
         self.evaluations += 1;
         let others =
             layout.iter().filter(|e| e.index() != here.pose.unit && Some(e.index()) != skip).map(|p| p.footprint);
-        let score = self.c.evaluate(here, others, biases, cutoffs, None);
+        let heavy = self.heavy();
+        let candidate = scan.map(|(table, i)| self.cache.candidate(table, i, here.pose.level, heavy));
+        let score = self.c.evaluate(here, others, biases, cutoffs, None, candidate);
         if !score.iter().all(|s| s.cost().is_finite()) {
             return Err(Error::Layout("non-finite lettering cost".into()));
         }
