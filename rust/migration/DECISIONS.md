@@ -5277,3 +5277,30 @@ box. The outline and fill belong to one logical object even when
 painted with separate commands. Verify the annotations and parent
 tree, the intended names, drawing and validation independently.
 See #2578.
+
+## 210 — Keep code words and paragraph boundaries independent
+
+**Context.** #2579 exposes four failed compositions in a 254-document
+control. A soft hyphen or zero-width space is usually a potential
+paragraph break. An authored character inside a code word can be
+the only content of that word. Projecting it away changes source
+length and prevents the code frame from being attached. Conversely,
+the mere presence of a frame can suppress breaks in an unrelated
+quotation. The word can also have different logical and painted case.
+
+**Decision.** Preserve UTF-16 units for a literal example and shape
+even zero-advance text as part of its word. Resolve the visible
+case before measuring. Retain the source interval, the spelling
+required by the exchange format and the painted glyph sequence
+separately where necessary. Resolve word and hyphen opportunities
+inside a code frame with the code breaker. Outside it apply the
+paragraph's existing punctuation, cell and word rules. Do not copy
+a tokeniser into a host or replace a missing character in one font
+with another silently in the parity test.
+
+**Verification.** Compare logical lines, source pairs, boxes,
+typography and face intervals independently. Keep a rejected
+document in the results. Exercise both declared and registered
+fallback and compare fresh edits in both directions. The original
+host controls and their digests remain separate from any later
+changes to the compatibility layer.

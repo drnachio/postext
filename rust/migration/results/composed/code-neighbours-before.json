@@ -1,0 +1,4233 @@
+{
+  "controls": {
+    "words": 904,
+    "ranges": 904,
+    "ink": 904,
+    "chips": 279,
+    "faces": 279
+  },
+  "matching": {
+    "words": 176,
+    "ranges": 195,
+    "ink": 146,
+    "chips": 188,
+    "faces": 162
+  },
+  "complete": [
+    "jp-sibling-25",
+    "jp-sibling-37",
+    "jp-sibling-101",
+    "jp-sibling-113",
+    "jp-sibling-127",
+    "jp-sibling-162",
+    "jp-sibling-326",
+    "jp-before-25",
+    "jp-before-31",
+    "jp-before-37",
+    "jp-before-63",
+    "jp-before-67",
+    "jp-before-71",
+    "jp-before-79",
+    "jp-before-89",
+    "jp-before-101",
+    "jp-before-113",
+    "jp-before-162",
+    "jp-before-326",
+    "jp-direct-25",
+    "jp-direct-31",
+    "jp-direct-51",
+    "jp-direct-55",
+    "jp-direct-101",
+    "jp-direct-113",
+    "jp-direct-127",
+    "jp-direct-162",
+    "jp-direct-326",
+    "jp-after-25",
+    "jp-after-31",
+    "jp-after-37",
+    "jp-after-43",
+    "jp-after-47",
+    "jp-after-51",
+    "jp-after-55",
+    "jp-after-59",
+    "jp-after-63",
+    "jp-after-67",
+    "jp-after-101",
+    "jp-after-113",
+    "jp-after-127",
+    "jp-after-162",
+    "jp-after-326",
+    "jp-brackets-25",
+    "jp-brackets-31",
+    "jp-brackets-51",
+    "jp-brackets-55",
+    "jp-brackets-59",
+    "jp-brackets-113",
+    "jp-brackets-127",
+    "jp-brackets-162",
+    "jp-brackets-326",
+    "jp-double-37",
+    "jp-double-43",
+    "jp-double-47",
+    "jp-double-79",
+    "jp-double-89",
+    "jp-double-101",
+    "jp-double-113",
+    "jp-double-127",
+    "jp-double-162",
+    "jp-double-326",
+    "jp-internal-25",
+    "jp-internal-31",
+    "jp-internal-37",
+    "jp-internal-43",
+    "jp-internal-47",
+    "jp-internal-51",
+    "jp-internal-55",
+    "jp-internal-59",
+    "jp-internal-63",
+    "jp-internal-67",
+    "jp-internal-71",
+    "jp-internal-79",
+    "jp-internal-89",
+    "jp-internal-101",
+    "jp-internal-113",
+    "jp-internal-127",
+    "jp-internal-162",
+    "jp-internal-326",
+    "jp-cjk-25",
+    "jp-cjk-31",
+    "jp-joint-25",
+    "jp-joint-31",
+    "jp-joint-37",
+    "jp-joint-43",
+    "jp-joint-47",
+    "jp-joint-51",
+    "jp-joint-55",
+    "jp-joint-59",
+    "jp-joint-63",
+    "jp-joint-67",
+    "jp-joint-71",
+    "jp-joint-79",
+    "jp-joint-89",
+    "jp-joint-101",
+    "jp-joint-113",
+    "jp-joint-127",
+    "jp-joint-162",
+    "jp-joint-326",
+    "jp-plain-25",
+    "jp-plain-31",
+    "jp-plain-37",
+    "jp-plain-43",
+    "jp-plain-47",
+    "jp-plain-51",
+    "jp-plain-55",
+    "jp-plain-59",
+    "jp-plain-63",
+    "jp-plain-67",
+    "jp-plain-71",
+    "jp-plain-79",
+    "jp-plain-89",
+    "jp-plain-101",
+    "jp-plain-113",
+    "jp-plain-127",
+    "jp-plain-162",
+    "jp-plain-326",
+    "head-plain-basic-52",
+    "named-plain-basic-52",
+    "head-plain-basic-97",
+    "named-plain-basic-97",
+    "head-plain-basic-320",
+    "named-plain-basic-320",
+    "head-plain-token-52",
+    "named-plain-token-52",
+    "head-plain-token-97",
+    "named-plain-token-97",
+    "head-plain-token-320",
+    "named-plain-token-320",
+    "head-plain-multi-52",
+    "named-plain-multi-52",
+    "head-plain-multi-97",
+    "named-plain-multi-97",
+    "head-plain-multi-320",
+    "named-plain-multi-320",
+    "literal-blank-38",
+    "literal-blank-320",
+    "literal-tab-38",
+    "literal-tab-320",
+    "literal-nbsp-38",
+    "literal-nbsp-320",
+    "literal-wj-38",
+    "literal-wj-320",
+    "literal-nbsp-inner-38",
+    "literal-nbsp-inner-320"
+  ],
+  "firstByField": [
+    [
+      "jp-sibling-31",
+      "words/2/1",
+      "私",
+      "私の"
+    ],
+    [
+      "jp-sibling-31",
+      "ranges/2/1",
+      8,
+      9
+    ],
+    [
+      "jp-sibling-31",
+      "ink/2/2",
+      12,
+      24.0
+    ],
+    [
+      "jp-sibling-43",
+      "words/1/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-sibling-43",
+      "ranges/1/1",
+      9,
+      10
+    ],
+    [
+      "jp-sibling-43",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-sibling-47",
+      "words/1/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-sibling-47",
+      "ranges/1/1",
+      9,
+      10
+    ],
+    [
+      "jp-sibling-47",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-sibling-51",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-51",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-51",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-51",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-51",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-55",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-55",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-55",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-55",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-55",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-59",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-59",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-59",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-sibling-59",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-59",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-sibling-63",
+      "words/0/1",
+      "I read 私の",
+      "I read"
+    ],
+    [
+      "jp-sibling-63",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-sibling-63",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-sibling-63",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-sibling-67",
+      "words/0/1",
+      "I read 私の",
+      "I read"
+    ],
+    [
+      "jp-sibling-67",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-sibling-67",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-sibling-67",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-sibling-71",
+      "words/0/1",
+      "I read 私の",
+      "I read"
+    ],
+    [
+      "jp-sibling-71",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-sibling-71",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-sibling-71",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-sibling-79",
+      "words/0/1",
+      "I read 私の",
+      "I read 私の本"
+    ],
+    [
+      "jp-sibling-79",
+      "ranges/0/1",
+      9,
+      10
+    ],
+    [
+      "jp-sibling-79",
+      "ink/0/2",
+      61.092000000000006,
+      73.09200000000001
+    ],
+    [
+      "jp-sibling-79",
+      "chips/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-sibling-79",
+      "faces/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-sibling-89",
+      "words/0/1",
+      "I read 私の",
+      "I read 私の本"
+    ],
+    [
+      "jp-sibling-89",
+      "ranges/0/1",
+      9,
+      10
+    ],
+    [
+      "jp-sibling-89",
+      "ink/0/2",
+      61.092000000000006,
+      73.09200000000001
+    ],
+    [
+      "jp-sibling-89",
+      "chips/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-sibling-89",
+      "faces/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-before-43",
+      "words/4/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-before-43",
+      "ranges/4/1",
+      25,
+      26
+    ],
+    [
+      "jp-before-43",
+      "ink/4/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-before-47",
+      "words/4/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-before-47",
+      "ranges/4/1",
+      25,
+      26
+    ],
+    [
+      "jp-before-47",
+      "ink/4/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-before-51",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-51",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-51",
+      "ink/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-55",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-55",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-55",
+      "ink/length",
+      5,
+      6
+    ],
+    [
+      "jp-before-59",
+      "words/1/1",
+      "then",
+      "then read"
+    ],
+    [
+      "jp-before-59",
+      "ranges/1/1",
+      17,
+      22
+    ],
+    [
+      "jp-before-59",
+      "ink/1/2",
+      26.856,
+      56.016000000000005
+    ],
+    [
+      "jp-before-127",
+      "words/0/1",
+      "I try echo then read 私",
+      "I try echo then read"
+    ],
+    [
+      "jp-before-127",
+      "ranges/0/1",
+      24,
+      22
+    ],
+    [
+      "jp-before-127",
+      "ink/0/2",
+      123.43282031250001,
+      108.36082031250001
+    ],
+    [
+      "jp-direct-37",
+      "words/1/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-direct-37",
+      "ranges/1/1",
+      9,
+      11
+    ],
+    [
+      "jp-direct-37",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-direct-37",
+      "faces/0/1",
+      12,
+      0.0
+    ],
+    [
+      "jp-direct-43",
+      "words/1/1",
+      "私の",
+      "私の本"
+    ],
+    [
+      "jp-direct-43",
+      "ranges/1/1",
+      9,
+      11
+    ],
+    [
+      "jp-direct-43",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-direct-43",
+      "faces/0/1",
+      12,
+      0.0
+    ],
+    [
+      "jp-direct-47",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-direct-47",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-direct-47",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-direct-47",
+      "faces/0/1",
+      12,
+      0.0
+    ],
+    [
+      "jp-direct-59",
+      "words/0/1",
+      "I read 私",
+      "I read"
+    ],
+    [
+      "jp-direct-59",
+      "ranges/0/1",
+      8,
+      6
+    ],
+    [
+      "jp-direct-59",
+      "ink/0/2",
+      49.092000000000006,
+      34.02
+    ],
+    [
+      "jp-direct-59",
+      "faces/0/1",
+      24,
+      36.0
+    ],
+    [
+      "jp-direct-63",
+      "words/0/1",
+      "I read 私",
+      "I read"
+    ],
+    [
+      "jp-direct-63",
+      "ranges/0/1",
+      8,
+      6
+    ],
+    [
+      "jp-direct-63",
+      "ink/0/2",
+      49.092000000000006,
+      34.02
+    ],
+    [
+      "jp-direct-63",
+      "faces/0/1",
+      24,
+      36.0
+    ],
+    [
+      "jp-direct-67",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-67",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-67",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-67",
+      "chips/0/2",
+      21.0608203125,
+      21.540820312499996
+    ],
+    [
+      "jp-direct-67",
+      "faces/0/1",
+      11.879999999999999,
+      36.0
+    ],
+    [
+      "jp-direct-71",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-71",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-71",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-71",
+      "faces/0/1",
+      12,
+      36.0
+    ],
+    [
+      "jp-direct-79",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-79",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-79",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-direct-79",
+      "faces/0/1",
+      12,
+      36.0
+    ],
+    [
+      "jp-direct-89",
+      "words/0/1",
+      "I read 私の",
+      "I read"
+    ],
+    [
+      "jp-direct-89",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-direct-89",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-direct-89",
+      "faces/0/1",
+      12,
+      36.0
+    ],
+    [
+      "jp-after-71",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-71",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-71",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-71",
+      "chips/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-after-71",
+      "faces/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-after-79",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-79",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-79",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-after-79",
+      "chips/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-after-79",
+      "faces/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-after-89",
+      "words/0/1",
+      "I read echo私の",
+      "I read"
+    ],
+    [
+      "jp-after-89",
+      "ranges/0/1",
+      15,
+      6
+    ],
+    [
+      "jp-after-89",
+      "ink/0/2",
+      82.6328203125,
+      34.02
+    ],
+    [
+      "jp-after-89",
+      "chips/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-after-89",
+      "faces/0/0",
+      0,
+      1
+    ],
+    [
+      "jp-brackets-37",
+      "words/1/1",
+      "「私",
+      "「私の"
+    ],
+    [
+      "jp-brackets-37",
+      "ranges/1/1",
+      9,
+      10
+    ],
+    [
+      "jp-brackets-37",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-brackets-43",
+      "words/1/1",
+      "「私",
+      "「私の"
+    ],
+    [
+      "jp-brackets-43",
+      "ranges/1/1",
+      9,
+      10
+    ],
+    [
+      "jp-brackets-43",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-brackets-43",
+      "faces/0/1",
+      19.8,
+      0.0
+    ],
+    [
+      "jp-brackets-47",
+      "words/1/1",
+      "「私",
+      "「私の"
+    ],
+    [
+      "jp-brackets-47",
+      "ranges/1/1",
+      9,
+      10
+    ],
+    [
+      "jp-brackets-47",
+      "ink/1/2",
+      24,
+      36.0
+    ],
+    [
+      "jp-brackets-47",
+      "faces/0/1",
+      19.8,
+      0.0
+    ],
+    [
+      "jp-brackets-63",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-brackets-63",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-brackets-63",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-brackets-63",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-63",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-67",
+      "words/0/1",
+      "I read 「私",
+      "I read"
+    ],
+    [
+      "jp-brackets-67",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-brackets-67",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-brackets-67",
+      "faces/0/1",
+      19.8,
+      45.036
+    ],
+    [
+      "jp-brackets-71",
+      "words/0/1",
+      "I read 「私",
+      "I read"
+    ],
+    [
+      "jp-brackets-71",
+      "ranges/0/1",
+      9,
+      6
+    ],
+    [
+      "jp-brackets-71",
+      "ink/0/2",
+      61.092000000000006,
+      34.02
+    ],
+    [
+      "jp-brackets-71",
+      "faces/0/1",
+      19.8,
+      45.036
+    ],
+    [
+      "jp-brackets-79",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-79",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-79",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-79",
+      "faces/0/1",
+      0,
+      45.036
+    ],
+    [
+      "jp-brackets-89",
+      "words/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-89",
+      "ranges/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-89",
+      "ink/length",
+      3,
+      4
+    ],
+    [
+      "jp-brackets-89",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-brackets-101",
+      "words/0/1",
+      "I read 「私の",
+      "I read 「私の本」"
+    ],
+    [
+      "jp-brackets-101",
+      "ranges/0/1",
+      10,
+      12
+    ],
+    [
+      "jp-brackets-101",
+      "ink/0/2",
+      73.09200000000001,
+      97.09200000000001
+    ],
+    [
+      "jp-brackets-101",
+      "chips/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-brackets-101",
+      "faces/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-double-25",
+      "words/length",
+      15,
+      14
+    ],
+    [
+      "jp-double-25",
+      "ranges/length",
+      15,
+      14
+    ],
+    [
+      "jp-double-25",
+      "ink/length",
+      15,
+      14
+    ],
+    [
+      "jp-double-25",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-25",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-31",
+      "words/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-31",
+      "ranges/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-31",
+      "ink/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-31",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-31",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-51",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-51",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-51",
+      "ink/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-51",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-51",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-55",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-55",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-55",
+      "ink/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-55",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-55",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-59",
+      "words/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-59",
+      "ranges/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-59",
+      "ink/length",
+      5,
+      6
+    ],
+    [
+      "jp-double-59",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-59",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "jp-double-63",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-63",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-63",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-63",
+      "chips/length",
+      1,
+      2
+    ],
+    [
+      "jp-double-63",
+      "faces/length",
+      1,
+      2
+    ],
+    [
+      "jp-double-67",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-67",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-67",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-67",
+      "chips/length",
+      1,
+      2
+    ],
+    [
+      "jp-double-67",
+      "faces/length",
+      1,
+      2
+    ],
+    [
+      "jp-double-71",
+      "words/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-71",
+      "ranges/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-71",
+      "ink/length",
+      4,
+      5
+    ],
+    [
+      "jp-double-71",
+      "chips/length",
+      1,
+      2
+    ],
+    [
+      "jp-double-71",
+      "faces/length",
+      1,
+      2
+    ],
+    [
+      "jp-cjk-37",
+      "ink/2/2",
+      36.5408203125,
+      33.540820312499996
+    ],
+    [
+      "jp-cjk-43",
+      "ink/2/2",
+      36.5408203125,
+      33.540820312499996
+    ],
+    [
+      "jp-cjk-47",
+      "words/1/1",
+      "本に",
+      "本にecho"
+    ],
+    [
+      "jp-cjk-47",
+      "ranges/1/1",
+      6,
+      11
+    ],
+    [
+      "jp-cjk-47",
+      "ink/1/2",
+      24,
+      45.540820312499996
+    ],
+    [
+      "jp-cjk-47",
+      "chips/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-cjk-47",
+      "faces/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-cjk-51",
+      "words/1/1",
+      "にecho",
+      "にechoと"
+    ],
+    [
+      "jp-cjk-51",
+      "ranges/1/1",
+      11,
+      12
+    ],
+    [
+      "jp-cjk-51",
+      "ink/1/2",
+      36.5408203125,
+      45.540820312499996
+    ],
+    [
+      "jp-cjk-51",
+      "faces/0/1",
+      15,
+      12.0
+    ],
+    [
+      "jp-cjk-55",
+      "ink/1/2",
+      51.5408203125,
+      45.540820312499996
+    ],
+    [
+      "jp-cjk-55",
+      "faces/0/1",
+      15,
+      12.0
+    ],
+    [
+      "jp-cjk-59",
+      "words/1/1",
+      "にechoと",
+      "にechoと私"
+    ],
+    [
+      "jp-cjk-59",
+      "ranges/1/1",
+      12,
+      13
+    ],
+    [
+      "jp-cjk-59",
+      "ink/1/2",
+      51.5408203125,
+      57.540820312499996
+    ],
+    [
+      "jp-cjk-59",
+      "faces/0/1",
+      15,
+      12.0
+    ],
+    [
+      "jp-cjk-63",
+      "ink/1/2",
+      48.5408203125,
+      45.540820312499996
+    ],
+    [
+      "jp-cjk-67",
+      "ink/1/2",
+      48.5408203125,
+      45.540820312499996
+    ],
+    [
+      "jp-cjk-71",
+      "words/length",
+      3,
+      2
+    ],
+    [
+      "jp-cjk-71",
+      "ranges/length",
+      3,
+      2
+    ],
+    [
+      "jp-cjk-71",
+      "ink/length",
+      3,
+      2
+    ],
+    [
+      "jp-cjk-79",
+      "ink/1/2",
+      78.5408203125,
+      75.54082031249999
+    ],
+    [
+      "jp-cjk-89",
+      "ink/0/2",
+      84.5408203125,
+      81.54082031249999
+    ],
+    [
+      "jp-cjk-89",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "jp-cjk-101",
+      "ink/0/2",
+      99.5408203125,
+      93.54082031249999
+    ],
+    [
+      "jp-cjk-101",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "jp-cjk-113",
+      "ink/0/2",
+      111.5408203125,
+      105.54082031249999
+    ],
+    [
+      "jp-cjk-113",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "jp-cjk-127",
+      "ink/0/2",
+      111.5408203125,
+      105.54082031249999
+    ],
+    [
+      "jp-cjk-127",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "jp-cjk-162",
+      "ink/0/2",
+      147.5408203125,
+      141.5408203125
+    ],
+    [
+      "jp-cjk-162",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "jp-cjk-326",
+      "ink/0/2",
+      147.5408203125,
+      141.5408203125
+    ],
+    [
+      "jp-cjk-326",
+      "faces/0/1",
+      63,
+      60.0
+    ],
+    [
+      "head-upper-basic-52",
+      "ink/1/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-basic-52",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-basic-52",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-basic-52",
+      "ink/0/2",
+      50.425195312499994,
+      47.040820312499996
+    ],
+    [
+      "named-upper-basic-52",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-basic-52",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-basic-97",
+      "ink/0/2",
+      59.9870859375,
+      57.1222421875
+    ],
+    [
+      "head-upper-basic-97",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-basic-97",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-basic-97",
+      "words/length",
+      2,
+      1
+    ],
+    [
+      "named-upper-basic-97",
+      "ranges/length",
+      2,
+      1
+    ],
+    [
+      "named-upper-basic-97",
+      "ink/length",
+      2,
+      1
+    ],
+    [
+      "named-upper-basic-97",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-basic-97",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-basic-320",
+      "ink/0/2",
+      129.0270859375,
+      126.1622421875
+    ],
+    [
+      "head-upper-basic-320",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-basic-320",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-basic-320",
+      "ink/0/2",
+      99.3611953125,
+      95.9768203125
+    ],
+    [
+      "named-upper-basic-320",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-basic-320",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-token-52",
+      "ink/1/2",
+      47.5693359375,
+      44.704492187499994
+    ],
+    [
+      "head-upper-token-52",
+      "chips/0/2",
+      47.5693359375,
+      44.704492187499994
+    ],
+    [
+      "head-upper-token-52",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-token-52",
+      "ink/0/2",
+      50.425195312499994,
+      47.040820312499996
+    ],
+    [
+      "named-upper-token-52",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-token-52",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-token-97",
+      "ink/0/2",
+      82.1933359375,
+      79.32849218749999
+    ],
+    [
+      "head-upper-token-97",
+      "chips/0/2",
+      47.5693359375,
+      44.704492187499994
+    ],
+    [
+      "head-upper-token-97",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-token-97",
+      "ink/0/2",
+      96.11840625,
+      94.77403125000001
+    ],
+    [
+      "named-upper-token-97",
+      "chips/0/2",
+      45.10640624999999,
+      42.682031249999994
+    ],
+    [
+      "named-upper-token-97",
+      "faces/0/1",
+      25.020000000000003,
+      25.5
+    ],
+    [
+      "head-upper-token-320",
+      "ink/0/2",
+      119.6653359375,
+      116.8004921875
+    ],
+    [
+      "head-upper-token-320",
+      "chips/0/2",
+      47.5693359375,
+      44.704492187499994
+    ],
+    [
+      "head-upper-token-320",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-token-320",
+      "ink/0/2",
+      98.15840625000001,
+      94.77403125000001
+    ],
+    [
+      "named-upper-token-320",
+      "chips/0/2",
+      46.06640625,
+      42.682031249999994
+    ],
+    [
+      "named-upper-token-320",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-multi-52",
+      "ink/1/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-multi-52",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-multi-52",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-multi-52",
+      "ink/0/2",
+      48.52919531249999,
+      45.144820312499995
+    ],
+    [
+      "named-upper-multi-52",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-multi-52",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-multi-97",
+      "words/length",
+      3,
+      2
+    ],
+    [
+      "head-upper-multi-97",
+      "ranges/length",
+      3,
+      2
+    ],
+    [
+      "head-upper-multi-97",
+      "ink/length",
+      3,
+      2
+    ],
+    [
+      "head-upper-multi-97",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-multi-97",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-multi-97",
+      "ink/0/2",
+      77.7851953125,
+      74.4008203125
+    ],
+    [
+      "named-upper-multi-97",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-multi-97",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-upper-multi-320",
+      "ink/0/2",
+      171.42895312500002,
+      166.91645312500003
+    ],
+    [
+      "head-upper-multi-320",
+      "chips/0/2",
+      25.3630859375,
+      22.498242187499997
+    ],
+    [
+      "head-upper-multi-320",
+      "faces/0/2/0/5",
+      20.9630859375,
+      18.0982421875
+    ],
+    [
+      "named-upper-multi-320",
+      "ink/0/2",
+      135.5154765625,
+      130.227390625
+    ],
+    [
+      "named-upper-multi-320",
+      "chips/0/2",
+      24.925195312499998,
+      21.540820312499996
+    ],
+    [
+      "named-upper-multi-320",
+      "faces/0/2/0/5",
+      20.5251953125,
+      17.140820312499997
+    ],
+    [
+      "head-small-basic-52",
+      "words/length",
+      2,
+      3
+    ],
+    [
+      "head-small-basic-52",
+      "ranges/length",
+      2,
+      3
+    ],
+    [
+      "head-small-basic-52",
+      "ink/length",
+      2,
+      3
+    ],
+    [
+      "head-small-basic-52",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-basic-52",
+      "faces/0/1",
+      28.976,
+      28.1872
+    ],
+    [
+      "named-small-basic-52",
+      "words/0/1",
+      "LUZ echo",
+      "LUZ ECHO"
+    ],
+    [
+      "named-small-basic-52",
+      "ink/0/2",
+      39.440036718749994,
+      42.21322031249999
+    ],
+    [
+      "named-small-basic-52",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-basic-52",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-basic-97",
+      "words/0/1",
+      "Luz echo",
+      "LUZ ECHO"
+    ],
+    [
+      "head-small-basic-97",
+      "ink/0/2",
+      51.474242187499996,
+      50.685442187499994
+    ],
+    [
+      "head-small-basic-97",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-basic-97",
+      "faces/0/1",
+      28.976,
+      28.187199999999997
+    ],
+    [
+      "named-small-basic-97",
+      "words/0/1",
+      "LUZ echo STRAßE.",
+      "LUZ ECHO STRAßE."
+    ],
+    [
+      "named-small-basic-97",
+      "ink/0/2",
+      78.73163671875,
+      81.50482031249999
+    ],
+    [
+      "named-small-basic-97",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-basic-97",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-basic-320",
+      "words/0/1",
+      "Luz echo Straße.",
+      "LUZ ECHO STRAßE."
+    ],
+    [
+      "head-small-basic-320",
+      "ink/0/2",
+      102.7062421875,
+      106.4918421875
+    ],
+    [
+      "head-small-basic-320",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-basic-320",
+      "faces/0/1",
+      28.976,
+      28.187199999999997
+    ],
+    [
+      "named-small-basic-320",
+      "words/0/1",
+      "LUZ echo STRAßE.",
+      "LUZ ECHO STRAßE."
+    ],
+    [
+      "named-small-basic-320",
+      "ink/0/2",
+      78.73163671875,
+      81.50482031249999
+    ],
+    [
+      "named-small-basic-320",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-basic-320",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-token-52",
+      "words/0/1",
+      "Luz echo",
+      "LUZ"
+    ],
+    [
+      "head-small-token-52",
+      "ranges/0/1",
+      11,
+      5
+    ],
+    [
+      "head-small-token-52",
+      "ink/0/2",
+      51.474242187499996,
+      24.3952
+    ],
+    [
+      "head-small-token-52",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "head-small-token-52",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "named-small-token-52",
+      "words/length",
+      2,
+      3
+    ],
+    [
+      "named-small-token-52",
+      "ranges/length",
+      2,
+      3
+    ],
+    [
+      "named-small-token-52",
+      "ink/length",
+      2,
+      3
+    ],
+    [
+      "named-small-token-52",
+      "chips/length",
+      2,
+      1
+    ],
+    [
+      "named-small-token-52",
+      "faces/length",
+      2,
+      1
+    ],
+    [
+      "head-small-token-97",
+      "words/0/1",
+      "Luz echo PATH",
+      "LUZ ECHO PATH"
+    ],
+    [
+      "head-small-token-97",
+      "ink/0/2",
+      73.6804921875,
+      72.8916921875
+    ],
+    [
+      "head-small-token-97",
+      "chips/0/1",
+      "echo PATH",
+      "ECHO PATH"
+    ],
+    [
+      "head-small-token-97",
+      "faces/0/1",
+      28.976,
+      28.1872
+    ],
+    [
+      "named-small-token-97",
+      "words/0/1",
+      "LUZ echo PATH RÍO.",
+      "LUZ ECHO PATH RÍO."
+    ],
+    [
+      "named-small-token-97",
+      "ink/0/2",
+      83.56244765624999,
+      86.33563124999999
+    ],
+    [
+      "named-small-token-97",
+      "chips/0/1",
+      "echo PATH",
+      "ECHO PATH"
+    ],
+    [
+      "named-small-token-97",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-token-320",
+      "words/0/1",
+      "Luz echo PATH Río.",
+      "LUZ ECHO PATH RÍO."
+    ],
+    [
+      "head-small-token-320",
+      "ink/0/2",
+      106.14449218749999,
+      105.3844921875
+    ],
+    [
+      "head-small-token-320",
+      "chips/0/1",
+      "echo PATH",
+      "ECHO PATH"
+    ],
+    [
+      "head-small-token-320",
+      "faces/0/1",
+      28.976,
+      28.1872
+    ],
+    [
+      "named-small-token-320",
+      "words/0/1",
+      "LUZ echo PATH RÍO.",
+      "LUZ ECHO PATH RÍO."
+    ],
+    [
+      "named-small-token-320",
+      "ink/0/2",
+      83.56244765624999,
+      86.33563124999999
+    ],
+    [
+      "named-small-token-320",
+      "chips/0/1",
+      "echo PATH",
+      "ECHO PATH"
+    ],
+    [
+      "named-small-token-320",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-multi-52",
+      "words/0/1",
+      "Use echo",
+      "USE ECHO"
+    ],
+    [
+      "head-small-multi-52",
+      "ink/0/2",
+      50.1142421875,
+      50.1830421875
+    ],
+    [
+      "head-small-multi-52",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-multi-52",
+      "faces/0/1",
+      27.616,
+      27.684800000000003
+    ],
+    [
+      "named-small-multi-52",
+      "words/0/1",
+      "USE echo",
+      "USE ECHO"
+    ],
+    [
+      "named-small-multi-52",
+      "ink/0/2",
+      38.66723671875,
+      41.440420312499995
+    ],
+    [
+      "named-small-multi-52",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-multi-52",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-multi-97",
+      "words/0/1",
+      "Use echo and",
+      "USE ECHO AND"
+    ],
+    [
+      "head-small-multi-97",
+      "ink/0/2",
+      78.8182421875,
+      79.5446421875
+    ],
+    [
+      "head-small-multi-97",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-multi-97",
+      "faces/0/1",
+      27.616,
+      27.684800000000003
+    ],
+    [
+      "named-small-multi-97",
+      "words/0/1",
+      "USE echo AND Café",
+      "USE ECHO AND CAFÉ"
+    ],
+    [
+      "named-small-multi-97",
+      "ink/0/2",
+      80.51936640624999,
+      85.27419062499999
+    ],
+    [
+      "named-small-multi-97",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-multi-97",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "head-small-multi-320",
+      "words/0/1",
+      "Use echo and Café now.",
+      "USE ECHO AND CAFÉ NOW."
+    ],
+    [
+      "head-small-multi-320",
+      "ink/0/2",
+      139.39645312500002,
+      140.862053125
+    ],
+    [
+      "head-small-multi-320",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "head-small-multi-320",
+      "faces/0/1",
+      27.616,
+      27.684800000000003
+    ],
+    [
+      "named-small-multi-320",
+      "words/0/1",
+      "USE echo AND Café NOW.",
+      "USE ECHO AND CAFÉ NOW."
+    ],
+    [
+      "named-small-multi-320",
+      "ink/0/2",
+      106.14176640624999,
+      110.896590625
+    ],
+    [
+      "named-small-multi-320",
+      "chips/0/1",
+      "echo",
+      "ECHO"
+    ],
+    [
+      "named-small-multi-320",
+      "faces/0/2/0/4",
+      5.319999999999999,
+      7.6
+    ],
+    [
+      "literal-zws-38",
+      "compose",
+      "success",
+      "Error: Layout(\"empty inline example\")"
+    ],
+    [
+      "literal-zws-320",
+      "compose",
+      "success",
+      "Error: Layout(\"empty inline example\")"
+    ],
+    [
+      "literal-soft-38",
+      "compose",
+      "success",
+      "Error: Layout(\"empty inline example\")"
+    ],
+    [
+      "literal-soft-320",
+      "compose",
+      "success",
+      "Error: Layout(\"empty inline example\")"
+    ],
+    [
+      "literal-zws-inner-38",
+      "words/1/1",
+      "echo​test",
+      "echotest"
+    ],
+    [
+      "literal-zws-inner-38",
+      "ink/1/2",
+      34.8482421875,
+      37.656
+    ],
+    [
+      "literal-zws-inner-38",
+      "chips/length",
+      1,
+      0
+    ],
+    [
+      "literal-zws-inner-38",
+      "faces/length",
+      1,
+      0
+    ],
+    [
+      "literal-zws-inner-320",
+      "words/0/1",
+      "Do echo​test now.",
+      "Do echotest now."
+    ],
+    [
+      "literal-zws-inner-320",
+      "ink/0/2",
+      76.87224218749999,
+      79.67999999999999
+    ],
+    [
+      "literal-zws-inner-320",
+      "chips/length",
+      1,
+      0
+    ],
+    [
+      "literal-zws-inner-320",
+      "faces/length",
+      1,
+      0
+    ],
+    [
+      "literal-soft-inner-38",
+      "ink/1/2",
+      34.8482421875,
+      37.656
+    ],
+    [
+      "literal-soft-inner-38",
+      "chips/length",
+      1,
+      0
+    ],
+    [
+      "literal-soft-inner-38",
+      "faces/length",
+      1,
+      0
+    ],
+    [
+      "literal-soft-inner-320",
+      "ink/0/2",
+      76.87224218749999,
+      79.67999999999999
+    ],
+    [
+      "literal-soft-inner-320",
+      "chips/length",
+      1,
+      0
+    ],
+    [
+      "literal-soft-inner-320",
+      "faces/length",
+      1,
+      0
+    ],
+    [
+      "literal-mixed-38",
+      "words/0/1",
+      "Do a​b c",
+      "Do ab c"
+    ],
+    [
+      "literal-mixed-38",
+      "ink/0/2",
+      36.275499999999994,
+      35.64
+    ],
+    [
+      "literal-mixed-38",
+      "chips/length",
+      2,
+      0
+    ],
+    [
+      "literal-mixed-38",
+      "faces/length",
+      2,
+      0
+    ],
+    [
+      "literal-mixed-320",
+      "words/0/1",
+      "Do a​b c d now.",
+      "Do ab c d now."
+    ],
+    [
+      "literal-mixed-320",
+      "ink/0/2",
+      67.53552343749999,
+      68.748
+    ],
+    [
+      "literal-mixed-320",
+      "chips/length",
+      1,
+      0
+    ],
+    [
+      "literal-mixed-320",
+      "faces/length",
+      1,
+      0
+    ]
+  ],
+  "nativeDiagnostics": {
+    "jp-sibling-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-sibling-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-sibling-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-before-31": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-before-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-before-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-direct-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-direct-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-after-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-after-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-brackets-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-brackets-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-double-31": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-double-37": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-double-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-double-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-internal-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-internal-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-cjk-25": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-31": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-37": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-43": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-47": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-51": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-55": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-59": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-63": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-67": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-71": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-79": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-89": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-101": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-113": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-127": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-162": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-326": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-joint-31": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-joint-37": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter"
+    ],
+    "jp-joint-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-joint-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-25": [
+      "unknownConfigKey",
+      "missing-glyphs",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-plain-31": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-37": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-43": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-47": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-51": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-55": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-59": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-63": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-67": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-71": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-79": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-89": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-101": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-113": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-127": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-162": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "jp-plain-326": [
+      "unknownConfigKey",
+      "missing-glyphs"
+    ],
+    "head-upper-basic-52": [
+      "unknownConfigKey",
+      "wordDividedByCharacter"
+    ],
+    "named-upper-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-basic-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-basic-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-52": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-52": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-320": [
+      "unknownConfigKey"
+    ],
+    "literal-blank-38": [
+      "unknownConfigKey"
+    ],
+    "literal-blank-320": [
+      "unknownConfigKey"
+    ],
+    "literal-tab-38": [
+      "unknownConfigKey"
+    ],
+    "literal-tab-320": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-38": [
+      "Error: Layout(\"empty inline example\")"
+    ],
+    "literal-zws-320": [
+      "Error: Layout(\"empty inline example\")"
+    ],
+    "literal-soft-38": [
+      "Error: Layout(\"empty inline example\")"
+    ],
+    "literal-soft-320": [
+      "Error: Layout(\"empty inline example\")"
+    ],
+    "literal-nbsp-38": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-320": [
+      "unknownConfigKey"
+    ],
+    "literal-wj-38": [
+      "unknownConfigKey"
+    ],
+    "literal-wj-320": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-mixed-38": [
+      "unknownConfigKey"
+    ],
+    "literal-mixed-320": [
+      "unknownConfigKey"
+    ]
+  },
+  "costs": {
+    "jp-sibling-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.325375,
+          0.6545,
+          1.492833
+        ],
+        "addon": [
+          0.304208,
+          0.580833,
+          1.283458
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.196791,
+          0.209709,
+          0.263
+        ],
+        "edit": [
+          0.026083,
+          0.0275,
+          0.031542
+        ],
+        "first": [
+          0.194625,
+          0.207042,
+          0.259292
+        ],
+        "open": [
+          0.01075,
+          0.011125,
+          0.014209
+        ]
+      },
+      "requests": {
+        "compose": [
+          9292,
+          9292,
+          9292
+        ],
+        "edit": [
+          348,
+          348,
+          348
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          878311,
+          878311,
+          878311
+        ],
+        "edit": [
+          41407,
+          42025,
+          42025
+        ],
+        "open": [
+          53014,
+          53014,
+          53014
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "jp-double-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.323459,
+          0.81875,
+          2.46275
+        ],
+        "addon": [
+          0.280625,
+          0.342666,
+          0.438666
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.202458,
+          0.212875,
+          0.301666
+        ],
+        "edit": [
+          0.035834,
+          0.037125,
+          0.052417
+        ],
+        "first": [
+          0.200375,
+          0.210583,
+          0.298583
+        ],
+        "open": [
+          0.010542,
+          0.010959,
+          0.013959
+        ]
+      },
+      "requests": {
+        "compose": [
+          9483,
+          9483,
+          9483
+        ],
+        "edit": [
+          523,
+          523,
+          523
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          905752,
+          905752,
+          905752
+        ],
+        "edit": [
+          58660,
+          59288,
+          59288
+        ],
+        "open": [
+          53022,
+          53022,
+          53022
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "jp-cjk-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.191459,
+          0.419583,
+          0.709958
+        ],
+        "addon": [
+          0.187084,
+          0.278709,
+          0.632
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.16675,
+          0.176792,
+          0.202
+        ],
+        "edit": [
+          0.00875,
+          0.009083,
+          0.00975
+        ],
+        "first": [
+          0.165125,
+          0.175167,
+          0.199209
+        ],
+        "open": [
+          0.010334,
+          0.010875,
+          0.0155
+        ]
+      },
+      "requests": {
+        "compose": [
+          9031,
+          9031,
+          9031
+        ],
+        "edit": [
+          127,
+          127,
+          127
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          843136,
+          843136,
+          843136
+        ],
+        "edit": [
+          17826,
+          18056,
+          18056
+        ],
+        "open": [
+          53014,
+          53014,
+          53014
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "jp-plain-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.217125,
+          0.997584,
+          1.398708
+        ],
+        "addon": [
+          0.2015,
+          0.624792,
+          0.817083
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.180083,
+          0.190834,
+          0.202083
+        ],
+        "edit": [
+          0.021667,
+          0.02225,
+          0.028833
+        ],
+        "first": [
+          0.178583,
+          0.188625,
+          0.199667
+        ],
+        "open": [
+          0.01,
+          0.010209,
+          0.012584
+        ]
+      },
+      "requests": {
+        "compose": [
+          9109,
+          9109,
+          9109
+        ],
+        "edit": [
+          249,
+          249,
+          249
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          857263,
+          857263,
+          857263
+        ],
+        "edit": [
+          24797,
+          24918,
+          24918
+        ],
+        "open": [
+          53014,
+          53014,
+          53014
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "head-upper-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.149708,
+          0.404792,
+          1.353167
+        ],
+        "addon": [
+          0.170667,
+          0.28925,
+          0.377042
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.14875,
+          0.156333,
+          0.169
+        ],
+        "edit": [
+          0.008416,
+          0.008708,
+          0.010875
+        ],
+        "first": [
+          0.147292,
+          0.154875,
+          0.167125
+        ],
+        "open": [
+          0.009958,
+          0.0105,
+          0.014709
+        ]
+      },
+      "requests": {
+        "compose": [
+          8075,
+          8075,
+          8075
+        ],
+        "edit": [
+          182,
+          182,
+          182
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          818073,
+          818073,
+          818073
+        ],
+        "edit": [
+          21069,
+          21316,
+          21316
+        ],
+        "open": [
+          53162,
+          53162,
+          53162
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "named-upper-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.178042,
+          0.306084,
+          0.427166
+        ],
+        "addon": [
+          0.160666,
+          0.285084,
+          0.359541
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.155084,
+          0.162875,
+          0.18625
+        ],
+        "edit": [
+          0.006042,
+          0.006375,
+          0.008958
+        ],
+        "first": [
+          0.153459,
+          0.160917,
+          0.183583
+        ],
+        "open": [
+          0.011583,
+          0.011875,
+          0.016375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8151,
+          8151,
+          8151
+        ],
+        "edit": [
+          97,
+          97,
+          97
+        ],
+        "open": [
+          752,
+          752,
+          752
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          826617,
+          826617,
+          826617
+        ],
+        "edit": [
+          14828,
+          15056,
+          15056
+        ],
+        "open": [
+          61913,
+          61913,
+          61913
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "head-small-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.132208,
+          0.183209,
+          0.302458
+        ],
+        "addon": [
+          0.131125,
+          0.157667,
+          0.495875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.200792,
+          0.207458,
+          0.212792
+        ],
+        "edit": [
+          0.009125,
+          0.00925,
+          0.009333
+        ],
+        "first": [
+          0.199166,
+          0.20575,
+          0.211167
+        ],
+        "open": [
+          0.009708,
+          0.009833,
+          0.010833
+        ]
+      },
+      "requests": {
+        "compose": [
+          8235,
+          8235,
+          8235
+        ],
+        "edit": [
+          193,
+          193,
+          193
+        ],
+        "open": [
+          650,
+          650,
+          650
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          834898,
+          834898,
+          834898
+        ],
+        "edit": [
+          24560,
+          24807,
+          24807
+        ],
+        "open": [
+          53123,
+          53123,
+          53123
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "named-small-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.1365,
+          0.192667,
+          1.404208
+        ],
+        "addon": [
+          0.121583,
+          0.193458,
+          0.294542
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.20125,
+          0.205875,
+          0.21075
+        ],
+        "edit": [
+          0.006625,
+          0.00675,
+          0.008417
+        ],
+        "first": [
+          0.1995,
+          0.204041,
+          0.209
+        ],
+        "open": [
+          0.011209,
+          0.011334,
+          0.014125
+        ]
+      },
+      "requests": {
+        "compose": [
+          8289,
+          8289,
+          8289
+        ],
+        "edit": [
+          106,
+          106,
+          106
+        ],
+        "open": [
+          749,
+          749,
+          749
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          843489,
+          843489,
+          843489
+        ],
+        "edit": [
+          19197,
+          19425,
+          19425
+        ],
+        "open": [
+          61874,
+          61874,
+          61874
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "head-plain-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.114458,
+          0.183333,
+          0.457125
+        ],
+        "addon": [
+          0.100792,
+          0.169,
+          0.361333
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.149875,
+          0.164,
+          0.166
+        ],
+        "edit": [
+          0.008334,
+          0.008666,
+          0.010584
+        ],
+        "first": [
+          0.148458,
+          0.162041,
+          0.164625
+        ],
+        "open": [
+          0.009792,
+          0.009959,
+          0.012375
+        ]
+      },
+      "requests": {
+        "compose": [
+          8071,
+          8071,
+          8071
+        ],
+        "edit": [
+          182,
+          182,
+          182
+        ],
+        "open": [
+          647,
+          647,
+          647
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          835909,
+          835909,
+          835909
+        ],
+        "edit": [
+          21069,
+          21316,
+          21316
+        ],
+        "open": [
+          52992,
+          52992,
+          52992
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "named-plain-basic-97": {
+      "hostBuildMs": {
+        "wasm": [
+          0.101334,
+          0.326291,
+          0.573083
+        ],
+        "addon": [
+          0.087167,
+          0.12275,
+          0.244
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.150916,
+          0.158791,
+          0.169542
+        ],
+        "edit": [
+          0.005875,
+          0.00625,
+          0.00825
+        ],
+        "first": [
+          0.149334,
+          0.15725,
+          0.167958
+        ],
+        "open": [
+          0.011292,
+          0.011542,
+          0.011625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8149,
+          8149,
+          8149
+        ],
+        "edit": [
+          97,
+          97,
+          97
+        ],
+        "open": [
+          746,
+          746,
+          746
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          844515,
+          844515,
+          844515
+        ],
+        "edit": [
+          14828,
+          15056,
+          15056
+        ],
+        "open": [
+          61743,
+          61743,
+          61743
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

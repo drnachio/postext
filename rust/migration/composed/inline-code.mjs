@@ -369,6 +369,10 @@ function project(doc,source){
   }
   return {words,ranges,ink,chips,faces};
 }
+if(process.argv.includes('--neighbours')){
+  rows.length=0;
+  (await import('./code-neighbours.mjs')).neighbours(add,body,heading,code);
+}
 const mathReady=process.argv.includes('--math-ready');
 if(mathReady)await p.initMathEngine();
 for(const row of rows){

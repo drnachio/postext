@@ -20,6 +20,7 @@ def check(value, error):
         raise ValueError(error)
 
 
+NEIGHBOURS = "a02272ac3537e49ec3db7920d1e6da4254291a1f5f3c242d6c8d1c91fd99d867"
 TERMINAL = "33a1673d4587c9fe14f78cdb913b7cceb0ee37d1d914dd694a1608cc11262c72"
 SUFFIX = "36defdc9668a931d4af6f54263be32e67a070904d6483d30367a3b8b3e95131d"
 TRIMMED = "9c333c3738f45ec7db18f5fe8ccad5944957baf0f68e7569a1340b00eb8e201f"
@@ -147,7 +148,9 @@ def records(path, args, verify=False):
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
-        if args.terminal:
+        if args.neighbours:
+            check(hashlib.sha256(body).hexdigest() == NEIGHBOURS, path)
+        elif args.terminal:
             check(hashlib.sha256(body).hexdigest() == TERMINAL, path)
         elif args.suffix:
             original = prior_suffix(lines) if args.corrected_suffix else body
@@ -192,6 +195,8 @@ def records(path, args, verify=False):
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    if args.neighbours:
+        expected = 254
     if args.break_info:
         expected = 2790
     if args.joints:
@@ -240,6 +245,7 @@ def main():
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
+    mode.add_argument("--neighbours", action="store_true", help="CJK, case and invisible code words (#2579)")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     parser.add_argument("--suffix", action="store_true", help="probe both sides of visible suffix spaces")
     parser.add_argument("--corrected-suffix", action="store_true", help="prove the sixteen shared starts against the original pin")
@@ -283,6 +289,12 @@ def main():
     mismatches, complete, diagnostics = [], [], {}
     counts, matches = Counter(), Counter()
     for key, row in control.items():
+        if args.neighbours and "error" in native[key]:
+            check(row["observed"] == addon[key]["observed"], key)
+            counts.update({k: len(v) for k, v in row["observed"].items()})
+            mismatches.append([key, "compose", "success", native[key]["error"]])
+            diagnostics[key] = [native[key]["error"]]
+            continue
         old, new = row["observed"], native[key]["observed"]
         check(old == addon[key]["observed"] and old.keys() == new.keys(), key)
         initial = len(mismatches)
@@ -300,6 +312,8 @@ def main():
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
     expected = Counter(words=144, ranges=144, ink=144, chips=150, faces=150)
+    if args.neighbours:
+        expected = Counter(words=904, ranges=904, ink=904, chips=279, faces=279)
     if args.placement:
         expected = Counter(labels=439, spacing=439, paint=277, warnings=79)
     if args.forced:

@@ -12242,3 +12242,51 @@ their hashes. The detailed label prediction grows from 3,025 to
 3,080 bytes and the committed line from 3,225 to 3,280. The formula
 prediction grows from 4,353 to 4,396 and the line from 4,633 to
 4,676. The remaining eleven pairs retain their sizes.
+
+### Code inside multilingual and transformed text (#2579)
+
+Use the [inline code probe](composed/inline-code.mjs) with the
+existing native addon and the workspace's pinned JS packages. Set
+`POSTEXT_NATIVE_PATH` to the 1.149.1 addon. Build the release
+example with `cargo build --locked --release --no-default-features
+-p postext-engine --example inline_code` in `rust/`, then run from
+the repository root. Keep the two host captures for both passes.
+
+```sh
+out=$(mktemp -d)
+scripts=rust/migration/composed
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$scripts/inline-code.mjs" \
+    --neighbours --measure > "$out/$host"
+done
+python3 -B "$scripts/replay-code.py" rust/target/release/examples/inline_code \
+  "$out/wasm" --measure > "$out/rust"
+python3 -B "$scripts/inline-code.py" "$out/wasm" "$out/native" \
+  "$out/rust" --neighbours --report "$out/report.json"
+```
+
+The replay helper starts a separate process only to recover
+remaining rows from a historical build that exits at a rejected
+document. Each engine invocation has an empty `PATH`. Four explicit
+errors in the [a0442b118 baseline](results/composed/code-neighbours-before.json)
+remain in the comparison. The strict gate `--require` rejects them.
+Use `--fallback` on the replay helper to also allow fonts registered
+for other families. Keep the comparison policies separate.
+
+Ten small documents use 101 samples after five warm-ups. Each
+native sample opens a new document with the same font registry,
+reports the first page, completes layout, then alternates the
+word `echo` and `print` in an independent retained session. The
+checks compare every page and diagnostic with fresh builds after
+timing. Medians in milliseconds on the M4 are shown below. The full
+report includes p95 and p99, allocated bytes and calls, page reuse
+and the two 1.x build distributions.
+
+| Width in pt and content | Open | First page | Compose | Edit | Edit bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 59, short Japanese quotation | 0.01075 | 0.19462 | 0.19679 | 0.02608 | 41,407 |
+| 59, mixed code word | 0.01054 | 0.20037 | 0.20246 | 0.03583 | 58,660 |
+| 59, CJK body | 0.01033 | 0.16512 | 0.16675 | 0.00875 | 17,826 |
+| 97, uppercase title | 0.00996 | 0.14729 | 0.14875 | 0.00842 | 21,069 |
+| 97, small-cap paragraph | 0.01121 | 0.19950 | 0.20125 | 0.00662 | 19,197 |

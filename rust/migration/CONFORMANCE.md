@@ -9122,3 +9122,21 @@ label and swatch regression checks that actual TeX survives both
 inline and display projection. A typed replacement leaves the
 source, glyph and UTF-16 indices untouched. An authored scalar
 without such a run stays in the text.
+
+### Code in a neighbouring script or case before correction (#2579)
+
+The [254 controls](composed/code-neighbours.mjs) give the same
+904 lines, source intervals, ink measurements and 279 code box and
+face records in both 1.149.1 hosts. The digest covers every byte
+except the timing arrays. Of these, [146 documents](results/composed/code-neighbours-before.json)
+match a0442b118 using only declared faces. The remaining 108 include
+46 short-quotation cases, 16 cell layouts, 36 involving uppercase
+or small caps and ten containing a zero-width space or soft hyphen.
+Four of the ten cannot be composed at all.
+
+The Japanese fixture lacks U+002E. When unrestricted substitution
+is enabled Rust finds a period from another face, changing its
+advance by 9.24 pt at 12 pt. Only 28 entire documents then match.
+Do not disable fallback in the application to make that measurement
+green. The declared-face control deliberately preserves these 162
+missing-glyph diagnostics to isolate changes in paragraph layout.
