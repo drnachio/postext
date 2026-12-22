@@ -197,6 +197,8 @@ fn entry(origin: Point, dir: Point, rect: Rect) -> Option<f64> {
 
 fn taper(exit: Boundary, tip: Point, ctrl: Point, half: f64, inset: f64) -> Vec<PathElement> {
     const STEPS: usize = 10;
+    static PROFILE: std::sync::OnceLock<[f64; STEPS]> = std::sync::OnceLock::new();
+    let profile = PROFILE.get_or_init(|| std::array::from_fn(|i| pxfm::f_pow(1. - i as f64 / STEPS as f64, 0.9)));
     let base = exit.point;
     let mut left = [tip; STEPS + 1];
     let mut right = left;
@@ -205,7 +207,7 @@ fn taper(exit: Boundary, tip: Point, ctrl: Point, half: f64, inset: f64) -> Vec<
         let s = 1. - t;
         let c = scale(base, s * s) + scale(ctrl, 2. * t * s) + scale(tip, t * t);
         let side = perp(unit(scale(ctrl - base, 2. * s) + scale(tip - ctrl, 2. * t)));
-        let edge = scale(side, half * pxfm::f_pow(s, 0.9));
+        let edge = scale(side, half * profile[i]);
         left[i] = c + edge;
         right[i] = c - edge;
     }

@@ -15276,3 +15276,42 @@ adds one direct edge to `pxfm`. Two clean builds produced the original
 1,368,433-byte optimized legacy WASM module with SHA-256
 `7b17c9ff55cfe48c726737b8662a9e72d844920423386ab33a7db53e06058851`.
 The generated package changed only its aggregate source stamp.
+### Prune balloon clearance constraints (#2605)
+
+[Optimized replay](results/comics-contours-direct.json) with the same
+inputs, original host timings, runs and procedure as the first direct
+search. The two Rust targets agreed with all original numbers and strings.
+The table reports microseconds, taking the median of each percentile
+over the twelve cases for that kind. Timings use a fresh builder per
+call. The final two columns show median allocation requests and requested
+bytes after reusing only the builder's scratch space.
+
+| Body | 1.x WASM p50 | 1.x addon p50 | First Rust p50 | Rust p50 | Rust p95 | Rust p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Oval | 100.104 | 98.458 | 132.772 | 4.146 | 4.229 | 4.271 | 2 | 5,296 |
+| Rectangle | 0.583 | 0.562 | 0.042 | 0.042 | 0.042 | 0.063 | 2 | 344 |
+| Rounded | 0.562 | 0.542 | 0.042 | 0.042 | 0.083 | 0.084 | 2 | 624 |
+| Unpainted | 0.417 | 0.438 | 0.041 | 0.041 | 0.042 | 0.042 | 1 | 64 |
+| Cloud | 102.896 | 101.938 | 135.729 | 4.188 | 4.229 | 4.708 | 3 | 2,924 |
+| Burst | 126.688 | 125.708 | 165.229 | 5.229 | 5.313 | 6.396 | 3 | 3,464 |
+| Wavy | 109.688 | 108.604 | 136.438 | 5.729 | 5.792 | 5.813 | 3 | 10,864 |
+| Electric | 127.396 | 126.937 | 164.855 | 5.667 | 5.730 | 5.771 | 3 | 5,840 |
+
+The overall per-case median for the body went from 0.062854 to
+0.003022 ms. Five warmups exclude the first initialization of a bounded
+set of height, direction, standard exponent and taper samples. These
+tables store no user text or seeds. Project clearance samples to a
+single quadrant. A point dominated along both axes cannot increase
+the required width. The furthest horizontal distance is also a lower
+bound on that width for every later trial. Terminate on an area tie to
+retain the first winner. The unit test `pruning_preserves_the_exact_exhaustive_minimum`
+compares 128 generated cases to the unpruned search over all heights.
+
+SVG allocation is now estimated per command point. For one projection
+of all 96 rows, summing per-case median requests for 1,248 strings and
+their vectors gives 1,759 → 876 allocation calls and 1,441,408 → 688,204
+requested bytes. The median wall time per group of thirteen strings went
+from 0.008750 to 0.008459 ms. The combined dialogue probe grew by
+8,288 bytes natively to 3,436,000 and by 11,788 bytes in WASM to
+3,176,155. This experiment starts with measured ink and excludes
+line choice, speaker placement and whole-page output.

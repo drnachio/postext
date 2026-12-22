@@ -52,7 +52,19 @@ pub(super) fn translate(op: PathElement, by: Point) -> PathElement {
 /// Write one compact SVG path using the lettering exchange precision.
 /// The native control points retain their full precision.
 pub fn path_data(path: &[PathElement]) -> String {
-    let mut out = String::with_capacity(path.len() * 16);
+    // Reserve by point, including both controls of a cubic. Sixteen
+    // bytes cover a pair of signed three-digit positions with hundredths
+    // and their two separators. Larger coordinates grow normally.
+    let bytes = path
+        .iter()
+        .map(|op| match op {
+            Move(_) | Line(_) => 16,
+            Quad(..) => 32,
+            Cubic(..) => 48,
+            Close => 1,
+        })
+        .sum();
+    let mut out = String::with_capacity(bytes);
     append_path(&mut out, path);
     out
 }

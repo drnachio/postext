@@ -7,7 +7,7 @@ use super::{
         stroke::seeded,
     },
     BodyKind, Outline,
-    fit::{Axes, LIMIT, expand, fit_superellipse, sample},
+    fit::{Axes, DECORATED, LIMIT, OVAL, fit_ink},
     geometry::{
         self, Boundary, N_CORE, Perimeter, closed, dot, finite, perp, polygon, ray_exit, rounded, scale, unit,
         valid_path,
@@ -217,13 +217,12 @@ impl BodyBuilder {
             .checked();
         }
         let center = ib.center();
-        expand(&mut self.air, ink, outline.padding);
-        let axes = fit_superellipse(&self.air, center, n)?;
+        let axes = fit_ink(&mut self.air, ink, outline.padding, center, n)?;
         let (path, hull, core) = if outline.shape == Oval {
-            let points = sample::<72>(center, axes, n, seed, outline.wobble).to_vec();
+            let points = OVAL.sample(center, axes, n, seed, outline.wobble).to_vec();
             (closed(&points), points, Option::None)
         } else {
-            let core = Box::new(sample::<N_CORE>(center, axes, n, seed, 0.));
+            let core = Box::new(DECORATED.sample(center, axes, n, seed, 0.));
             let per = Perimeter::new(&core);
             if !per.length().is_finite() || per.length() <= 0. {
                 return Err(Error::Layout("invalid balloon perimeter".into()));
