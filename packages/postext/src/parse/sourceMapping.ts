@@ -2,7 +2,7 @@ import type { InlineSpan } from './types.js';
 import { spaceBreakAt } from './blockParser/spaceBreakAt.js';
 import { MATH_PLACEHOLDER } from './inlineMath.js';
 import { GAP_PLACEHOLDER, gapCloseAt } from './exerciseGaps.js';
-import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER, REF_PLACEHOLDER, SMALLCAPS_OPENER, SWATCH_PLACEHOLDER, TAB_PLACEHOLDER, UNDERLINE_OPENER, extractInlineRefs, readMarkAt, readUnderlineAt } from './inlineFormatting.js';
+import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER, REF_PLACEHOLDER, SMALLCAPS_OPENER, SWATCH_PLACEHOLDER, TAB_PLACEHOLDER, UNDERLINE_OPENER, extractInlineChips, extractInlineRefs, readMarkAt, readUnderlineAt } from './inlineFormatting.js';
 import { sliceSpan } from './links.js';
 import { pairPlaces } from './inlineFormatting/escapes.js';
 import { escapedAt, protectCodeSpans } from './inlineFormatting/markup.js';
@@ -62,6 +62,39 @@ function refOpenerAt(markdown: string, r: number): boolean {
   return false;
 }
 
+// Read chips before cross-references as in the snippet parser. The
+// fixed-width mask keeps all original offsets, including those after
+// a multi-unit label. A chip can immediately follow a bare ID (#2604).
+function sourceRefs(markdown: string, from: number, end: number, hasChips: boolean) {
+  let block = markdown.slice(from, end);
+  if (hasChips) {
+    const { chips } = extractInlineChips(block, 0);
+    let at = 0;
+    let masked = '';
+    for (const chip of chips) {
+      masked += block.slice(at, chip.sourceStart) + CHIP_PLACEHOLDER.repeat(chip.sourceEnd - chip.sourceStart);
+      at = chip.sourceEnd;
+    }
+    if (at) block = masked + block.slice(at);
+  }
+  return extractInlineRefs(block, from).refs;
+}
+
+// Closing markup followed by the same escaped punctuation must
+// leave the printed characters pointing at the escape payloads.
+// Preserve literal copies and visible backslashes in code.
+function afterClosers(source: string, start: number, end: number, text: string, p: number): number {
+  const ch = text[p]!;
+  let slash = start + 1;
+  while (slash < end && source[slash] === ch) slash++;
+  if (slash + 1 >= end || source[slash] !== '\\' || source[slash + 1] !== ch) return start;
+  let escaped = 1;
+  while (slash + 2 * escaped + 1 < end && source[slash + 2 * escaped] === '\\' && source[slash + 2 * escaped + 1] === ch) escaped++;
+  let visible = 1;
+  while (text[p + visible] === ch) visible++;
+  return text[p + visible] !== '\\' && visible <= escaped ? slash + 1 : start;
+}
+
 /** The characters that stand for markup in a block's plain text, by
  *  code, and the lowest of them. */
 const PLACEHOLDERS = new Set([MATH_PLACEHOLDER, REF_PLACEHOLDER, CITATION_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, SWATCH_PLACEHOLDER, GAP_PLACEHOLDER, CHIP_PLACEHOLDER, TAB_PLACEHOLDER, BREAK_PLACEHOLDER].map((c) => c.charCodeAt(0)));
@@ -98,7 +131,10 @@ export function computeSourceMap(
   const delimFlags = scanSkipDelimiters(markdown, blockSrcStart, blockSrcEnd);
   const code = (delimFlags & (HAS_BACKTICK | HAS_COLON)) === (HAS_BACKTICK | HAS_COLON) ? roleCodeSpans(markdown, blockSrcStart, blockSrcEnd) : [];
   let ci = 0;
-  const annotationSkips = (delimFlags & (HAS_COLON | HAS_BRACE)) !== 0 ? annotationSourceSkips(markdown, blockSrcStart, blockSrcEnd) : [];
+  const refs = plainText.includes(REF_PLACEHOLDER)
+    ? sourceRefs(markdown, blockSrcStart, blockSrcEnd, plainText.includes(CHIP_PLACEHOLDER))
+    : [];
+  const annotationSkips = (delimFlags & (HAS_COLON | HAS_BRACE)) !== 0 ? annotationSourceSkips(markdown, blockSrcStart, blockSrcEnd, refs) : [];
   const markSkips: Array<readonly [number, number]> = [
     ...((delimFlags & HAS_COLON) !== 0 ? markSourceSkips(markdown, blockSrcStart, blockSrcEnd, code) : []),
     ...((delimFlags & HAS_LINK_CLOSE) !== 0 ? linkDestinationSkips(markdown, blockSrcStart, blockSrcEnd) : []),
@@ -114,9 +150,6 @@ export function computeSourceMap(
   let cti = 0;
   // So are its references, whose cross-reference forms (`@sec:id`,
   // `[@fig:id]`) have no `:ref{` to look for.
-  const refs = plainText.includes(REF_PLACEHOLDER)
-    ? extractInlineRefs(markdown.slice(blockSrcStart, blockSrcEnd), blockSrcStart).refs
-    : [];
   let rfi = 0;
   // The pairs of backslashes the body reads as one (#1801).
   let pairs: Set<number> | undefined;
@@ -390,7 +423,13 @@ export function computeSourceMap(
           continue;
         }
       }
-      if (rc === cc) break;
+      if (rc === cc) {
+        if ((cc === 0x2a || cc === 0x5f || cc === 0x5e || cc === 0x7e) &&
+          r > blockSrcStart && markdown.charCodeAt(r - 1) !== cc && markdown.charCodeAt(r - 1) !== 0x5c) {
+          r = afterClosers(markdown, r, blockSrcEnd, plainText, p);
+        }
+        break;
+      }
       if (isSpace && (rc === 0x0a || rc === 0x09) && p >= lead) break;
       if ((quoteMark && (rc === 0x22 || rc === 0x27)) || (insideSpace && rc === 0x20)) break;
       r++;

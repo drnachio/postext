@@ -12,7 +12,12 @@ import { escapedAt } from '../inlineFormatting/markup.js';
  * plain space after `:ruby[紅]{rt="hóng lóu"}` never maps into the reading.
  * Inline code is left alone, as the parser leaves it.
  */
-export function annotationSourceSkips(markdown: string, from: number, end: number): Array<[number, number]> {
+export function annotationSourceSkips(
+  markdown: string,
+  from: number,
+  end: number,
+  refs: readonly { sourceStart: number; sourceEnd: number }[] = [],
+): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   const slice = markdown.slice(from, end);
   if (!/:(?:dots|name|book|ruby|warichu|ltr|rtl|sideline|kunten|span)\[|\{[^{}\n|]*\|/.test(slice)) return out;
@@ -22,10 +27,18 @@ export function annotationSourceSkips(markdown: string, from: number, end: numbe
   let m: RegExpExecArray | null;
   while ((m = codeRe.exec(slice)) !== null) code.push([from + m.index, from + m.index + m[0].length]);
   const inCode = (at: number): boolean => code.some(([s, e]) => at >= s && at < e);
+  let ref = 0;
   const walk = (at: number, stop: number): void => {
     for (;;) {
       const found = nextAnnotation(markdown, at, stop, true);
       if (!found) return;
+      // Bare cross-reference IDs may end with the name of a role.
+      // Its apparent brackets stay literal, with no closing skip (#2604).
+      while (ref < refs.length && refs[ref]!.sourceEnd <= found.start) ref++;
+      if (ref < refs.length && refs[ref]!.sourceStart <= found.start) {
+        at = refs[ref]!.sourceEnd;
+        continue;
+      }
       // One in inline code, or behind a backslash (#1801), is text.
       if (inCode(found.start) || escapedAt(markdown, found.start)) {
         at = found.start + 1;

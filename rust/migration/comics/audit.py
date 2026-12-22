@@ -192,6 +192,29 @@ PAIRS = {
 }
 
 
+# Only these eight raw maps and their two normalized projections
+# changed. Restore the complete old maps for the original digest.
+def before_reference_fix(key, value):
+    changes = {
+        "s/7/26": ([21, 22, 24, 27, 28, 29], [21, 22, 24, 25, 28, 29]),
+        "s/9/25": ([21, 22, 24, 27, 28, 29], [21, 22, 24, 25, 28, 29]),
+        "s/10/25": ([21, 22, 25, 29, 30, 31], [21, 22, 25, 26, 30, 31]),
+        "s/12/15": ([21, 22, *range(35, 40)], [21, 22] + [40] * 5),
+        "s/12/16": ([21, 22, *range(35, 40)], [21, 22] + [40] * 5),
+        "s/12/17": ([21, 22, *range(35, 42)], [21, 22] + [42] * 7),
+        "s/12/18": ([21, 22, *range(36, 56)], [21, 22] + [56] * 20),
+        "s/12/20": ([21, 22, 31, 31, 31, 43, 44], [21, 22] + [45] * 5),
+    }
+    if key not in changes:
+        return value
+    expected, old = changes[key]
+    original = deepcopy(value)
+    for item in (original["read"][0], *(v[0]["prepared"] for v in original["controls"])):
+        check(item["source"] == expected, key, "changed adjacent reference or escape map")
+        item["source"] = old
+    return original
+
+
 def before_separator_fix(control):
     """Reconstruct exactly the three incorrect arrays in the pinned 1.149.1 control."""
     raw = [40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60]
@@ -220,7 +243,10 @@ def audit(args, suite, old):
     if old:
         check(old.keys() == inputs.keys(), suite, "coverage")
     if args.pairs:
-        proof = digest([(req, wasm[k]["control"]) for k, req in inputs.items()])
+        def control_for_digest(key):
+            value = wasm[key]["control"]
+            return before_reference_fix(key, value) if args.reference_fix and suite == "dialogue" else value
+        proof = digest([(req, control_for_digest(k)) for k, req in inputs.items()])
         check(proof == PAIRS[args.pairs][suite], suite, "changed pair corpus", proof)
     counts = Counter()
     rows = {}
@@ -278,6 +304,8 @@ def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
     if args.pairs:
         check(args.letters and args.smoke and not previous, "use --letters --smoke for generated pairs")
+    if args.reference_fix:
+        check(args.pairs == "adjacent", "--reference-fix requires --pairs adjacent")
     if args.separator_fix:
         check(args.letters and "letter/18" in previous.get("dialogue", {}).get("rows", {}),
               "--separator-fix requires the original dialogue capture")
@@ -317,6 +345,7 @@ if __name__ == "__main__":
     p.add_argument("--before", type=Path)
     p.add_argument("--separator-fix", action="store_true", help="check the exact #2602 map correction")
     p.add_argument("--pairs", choices=PAIRS)
+    p.add_argument("--reference-fix", action="store_true", help="check the exact #2604 offset corrections")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--require", action="store_true")
     main(p.parse_args())

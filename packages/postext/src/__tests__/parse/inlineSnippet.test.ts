@@ -20,6 +20,32 @@ function assertRoundTrip(content: string): void {
 }
 
 describe('mapInlineSnippet', () => {
+  it('respects reference IDs that contain a role name and the priority of chips (#2604)', () => {
+    const role = mapInlineSnippet('A @fig:egg:rtl[x] Z');
+    expect(role.spans.find(s => s.ref)?.ref?.resourceId).toBe('fig:egg:rtl');
+    expect(role.text).toBe('A ' + REF_PLACEHOLDER + '[x] Z');
+    expect(role.sourceMap).toEqual([0, 1, 2, 14, 15, 16, 17, 18]);
+    const chip = mapInlineSnippet('A @fig:egg:chip[*sun*] Z');
+    expect(chip.spans.find(s => s.ref)?.ref?.resourceId).toBe('fig:egg');
+    expect(chip.sourceMap).toEqual([0, 1, 2, 10, 22, 23]);
+    const label = 'A @fig:egg:ruby[銀河]{rt=ぎんが group} Z';
+    const mapping = mapInlineSnippet(label);
+    expect(mapping.sourceMap).toEqual([0, 1, 2, ...Array.from({ length: 20 }, (_, i) => i + 15)]);
+    const combined = '@fig:egg :rtl[العربية] :chip[mark] @fig:egg:rtl[X]';
+    const line = mapInlineSnippet(combined);
+    expect(line.sourceMap.at(-2)).toBe(combined.lastIndexOf('X'));
+    expect(line.sourceMap[line.text.indexOf('ع')]).toBe(combined.indexOf('ع'));
+  });
+
+  it('maps visible escaped marks immediately after a closer to the escaped source (#2604)', () => {
+    expect(mapInlineSnippet('*hi*\\*\\* \\*').sourceMap).toEqual([1, 2, 5, 7, 8, 10]);
+    expect(mapInlineSnippet('**hi**\\*').sourceMap).toEqual([2, 3, 7]);
+    expect(mapInlineSnippet('^n^\\^').sourceMap).toEqual([1, 4]);
+    expect(mapInlineSnippet('*\\*').sourceMap).toEqual([0, 2]);
+    assertRoundTrip('\\**i*');
+    assertRoundTrip('`*hi*\\*`');
+  });
+
   it('maps a literal line separator before a later escaped break (#2602)', () => {
     const content = '🌘A\u2028B\\\r\nC';
     const { text, sourceMap } = mapInlineSnippet(content);

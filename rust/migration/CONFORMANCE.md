@@ -10373,7 +10373,12 @@ do
       'import subprocess,sys; subprocess.run(["node", *sys.argv[1:]], check=True, timeout=60)' \
       rust/migration/comics/dialogue.mjs "$pairs/$host" "--$cases" --smoke
   done
-  python3 -B rust/migration/comics/audit.py "$pairs" --letters --pairs "$cases" --smoke
+  set --
+  if test "$cases" = adjacent
+  then
+    set -- --reference-fix
+  fi
+  python3 -B rust/migration/comics/audit.py "$pairs" --letters --pairs "$cases" --smoke "$@"
 done
 ```
 
@@ -10384,3 +10389,22 @@ It assigned a letter cost after a supplementary letter where the
 reference assigned the neutral cost of its last UTF-16 unit. The
 first Markdown trial differed on 139 readings. These include the
 overlap of reference and annotation syntax tracked in #2604.
+
+### Overlapping reference and role syntax (#2604)
+
+In `s/12/15` through `s/12/18` the parser has already consumed a
+role name as the suffix of a reference ID. The bracketed text stays
+literal. The mapper now leaves those brackets and the rest of the
+line available to the cursor. In `s/12/20` the earlier chip pass owns
+its opener. A fixed-width mask prevents that chip from extending the
+ID in the source scan. In `s/7/26`, `s/9/25` and `s/10/25` escaped
+punctuation maps to the printed payload after a matching closer.
+
+Together these are 45 raw offsets and 90 corresponding prepared
+offsets. The `--reference-fix` check above requires exactly the three
+corrected arrays in each of the eight cases, undoes the corrections
+on private copies and verifies the previous SHA-256 across all
+1,305 inputs and outputs. No changes in wording, marks, break costs
+or segmentation. Omit the flag for data collected at `4d2aaafd9`.
+The 171 original chapters and 30 inline cases keep their previous
+proofs, including the separate #2602 check.
