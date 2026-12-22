@@ -18,7 +18,10 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 #[derive(Debug, PartialEq)]
-#[expect(clippy::large_enum_variant, reason = "avoid charging every single-page sample for a benchmark-only box")]
+#[cfg_attr(
+    target_pointer_width = "64",
+    expect(clippy::large_enum_variant, reason = "avoid charging every single-page sample for a benchmark-only box")
+)]
 enum Boards {
     Single(Sheet),
     Pair(Box<Spread>),
@@ -251,6 +254,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         Default::default(),
     )?;
     let engine = Engine::with_fonts(faces.fonts().clone());
+    if let Some(edit) = row.get("inspectGrowth") {
+        return super::float_growth::measure(&engine, doc, edit, rec);
+    }
     let mut session = engine.session(doc)?;
     if drawing {
         return super::comic_drawing::project(session.compose()?, rec);

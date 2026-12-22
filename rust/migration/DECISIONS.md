@@ -6920,3 +6920,37 @@ or JSON round trip is needed. A single physical page may now contain
 several disjoint sets of balanced columns. The print and interactive
 clients share the same rectangles. Picture resizing is a separate
 decision and has its own source-window controls in #2615.
+
+## 256 — Offer a float the spare whole rows in its own column (#2615)
+
+**Context.** For a cited picture with a protected area, the 1.x
+[gap scan](../../packages/postext/src/pipeline/columns/columnBalancing/columnGaps.ts)
+and [proposal](../../packages/postext/src/pipeline/columns/columnBalancing/proposal.ts)
+use different information from the first measurement. Only a settled
+page reveals the free rows, the text that must stay with the anchor,
+the other column bottoms and whether a forced break closed the page.
+The [original controls](BENCHMARKS.md#protected-floats-before-growth-2615)
+also include two unsettled 1.x inputs.
+
+**Decision.** Keep the natural display available during pagination.
+Reuse the existing source-window and picture measurement code, including
+the intersection with an author's crop. Keep protected regions in
+source coordinates. Use the actual placed body width, the protection
+limit, the page fit limit and the current frame to compute the
+candidate. Claim only complete lines at the body pitch. Resolve the
+claim before loosening ordinary paragraphs. Reuse the float reservation
+and placement paths for any retry. Keep an opportunity to cancel before
+committing the changed placement. Discard a trial that displaces the
+text the proposed gap was measured against.
+
+Check travel of the picture separately from its source, captions, notes,
+neighboring paragraphs, column capacities and convergence. Keep the
+display at the same position in reading order. Never mutate the
+published snapshot, scale a legend with its picture, or teach a
+binding to reinterpret the source window.
+
+**Consequences.** A taller destination at constant width can reveal
+less of the sides. The crop has to reach the native display list
+and publication backends, even when the file and intrinsic dimensions
+have not changed. The host can return an unsettled layout. Preserve that
+observation separately from a usable native result.

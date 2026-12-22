@@ -1,0 +1,3420 @@
+{
+  "reference": {
+    "inputs": "9a817dbcd3cf9bba11139f5bedb13bb61c3193c8f7926fd1cbccc9efb660c79d",
+    "hosts": "fc2252dbdf4e99ef9416fd92112c811e65c45cc15ad39f5a935f2dc50a52635d"
+  },
+  "native": "1736263505a42d204fa757f93047ed025210a18ce44cdb84ec41b703820a6838",
+  "counts": {
+    "states": 182,
+    "hostUnsettled": 2,
+    "nativeUnsettled": 0,
+    "matched": 2,
+    "figures": 184,
+    "sheets": 342,
+    "columns": 366,
+    "strips": 336,
+    "textBlocks": 386,
+    "legends": 190,
+    "matched_converged": 180,
+    "matched_body": 182,
+    "matched_pages": 93,
+    "matched_strips": 181,
+    "matched_figures": 6,
+    "matched_figure_page": 182,
+    "matched_figure_column": 182,
+    "matched_figure_frame": 102,
+    "matched_figure_picture": 102,
+    "matched_figure_source": 102,
+    "matched_figure_lines": 18,
+    "unequalFields": 731
+  },
+  "differences": {
+    "room/bottom/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/bottom/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/bottom/3/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/3/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/5/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/5/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/7/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/7/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/9/original": {
+      "mismatches": 7,
+      "maxDelta": 216.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "724.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "516.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "724.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "480.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/9/edit": {
+      "mismatches": 7,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "748.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "492.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "748.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "456.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/10/original": {
+      "mismatches": 7,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "772.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "468.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "772.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "432.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/10/edit": {
+      "mismatches": 7,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "796.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "444.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "796.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "408.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/11/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "820.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "420.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "820.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "384.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/11/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "844.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "396.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "844.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "360.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/12/original": {
+      "mismatches": 7,
+      "maxDelta": 48.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "892.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "348.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "892.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "312.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/bottom/12/edit": {
+      "mismatches": 7,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "324.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "288.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/left/original": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/left/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/right/original": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/right/edit": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/center/original": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/center/edit": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/none/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/author/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/nested/original": {
+      "mismatches": 9,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.frame.height",
+          "608.6614173228346",
+          "344.6614173228346"
+        ],
+        [
+          "figures.0.picture.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.picture.height",
+          "572.6614173228346",
+          "308.6614173228346"
+        ]
+      ]
+    },
+    "area/bottom/nested/edit": {
+      "mismatches": 9,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.frame.height",
+          "608.6614173228346",
+          "344.6614173228346"
+        ],
+        [
+          "figures.0.picture.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.picture.height",
+          "572.6614173228346",
+          "308.6614173228346"
+        ]
+      ]
+    },
+    "area/bottom/above/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "640.8188976377952",
+          "976.8188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/above/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "664.8188976377952",
+          "976.8188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/bar/original": {
+      "mismatches": 6,
+      "maxDelta": 336.00000000000006,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "599.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "647.7669291338583",
+          "311.76692913385824"
+        ],
+        [
+          "figures.0.picture.y",
+          "599.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/bar/edit": {
+      "mismatches": 6,
+      "maxDelta": 312.00000000000006,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "623.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "623.7669291338583",
+          "311.76692913385824"
+        ],
+        [
+          "figures.0.picture.y",
+          "623.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/note/original": {
+      "mismatches": 8,
+      "maxDelta": 312.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "602.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "637.7269291338582",
+          "325.7269291338582"
+        ],
+        [
+          "figures.0.picture.y",
+          "602.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/note/edit": {
+      "mismatches": 8,
+      "maxDelta": 288.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "626.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "613.7269291338582",
+          "325.7269291338582"
+        ],
+        [
+          "figures.0.picture.y",
+          "626.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "552.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/off/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/fit/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/fit/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/bottom/end/original": {
+      "mismatches": 6,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.frame.height",
+          "360.2834645669291",
+          "168.28346456692913"
+        ],
+        [
+          "figures.0.picture.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.picture.height",
+          "324.2834645669291",
+          "132.28346456692913"
+        ]
+      ]
+    },
+    "area/bottom/end/edit": {
+      "mismatches": 6,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.frame.height",
+          "360.2834645669291",
+          "168.28346456692913"
+        ],
+        [
+          "figures.0.picture.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.picture.height",
+          "324.2834645669291",
+          "132.28346456692913"
+        ]
+      ]
+    },
+    "closing/bottom/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/bottom/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "explicit/bottom/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/bottom/edit": {
+      "mismatches": 7,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "324.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "288.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "paragraphs/bottom/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "paragraphs/bottom/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "rewind/bottom/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "rewind/bottom/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "multi/bottom/original": {
+      "mismatches": 6,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.frame.height",
+          "329.19685039370074",
+          "161.19685039370077"
+        ],
+        [
+          "figures.0.picture.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.picture.height",
+          "293.19685039370074",
+          "125.19685039370077"
+        ]
+      ]
+    },
+    "multi/bottom/edit": {
+      "mismatches": 6,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.frame.height",
+          "329.19685039370074",
+          "161.19685039370077"
+        ],
+        [
+          "figures.0.picture.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.picture.height",
+          "293.19685039370074",
+          "125.19685039370077"
+        ]
+      ]
+    },
+    "multi-close/bottom/original": {
+      "mismatches": 3,
+      "maxDelta": 72.0,
+      "first": [
+        [
+          "converged",
+          "False",
+          "True"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "480",
+          "408.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "480",
+          "408.0"
+        ]
+      ]
+    },
+    "multi-close/bottom/edit": {
+      "mismatches": 2,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "pages.0.0.frame.height",
+          "408",
+          "432.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "408",
+          "432.0"
+        ]
+      ]
+    },
+    "multi-span/bottom/original": {
+      "mismatches": 3,
+      "maxDelta": 1085.8582677165355,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "48",
+          "1133.8582677165355"
+        ],
+        [
+          "pages.1.1.frame.height",
+          "48",
+          "1133.8582677165355"
+        ]
+      ]
+    },
+    "multi-span/bottom/edit": {
+      "mismatches": 3,
+      "maxDelta": 1085.8582677165355,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "48",
+          "1133.8582677165355"
+        ],
+        [
+          "pages.1.1.frame.height",
+          "48",
+          "1133.8582677165355"
+        ]
+      ]
+    },
+    "room/top/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/top/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/top/3/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/3/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/5/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/5/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/7/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/7/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/9/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/9/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/10/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/10/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/11/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/11/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/12/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/12/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/left/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/left/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/right/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/right/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/center/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/center/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/none/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/author/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/nested/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/nested/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/bar/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "414.7527559055118",
+          "414.75275590551183"
+        ]
+      ]
+    },
+    "area/top/bar/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "414.7527559055118",
+          "414.75275590551183"
+        ]
+      ]
+    },
+    "area/top/note/original": {
+      "mismatches": 2,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "435.03275590551175",
+          "435.0327559055118"
+        ]
+      ]
+    },
+    "area/top/note/edit": {
+      "mismatches": 2,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "435.03275590551175",
+          "435.0327559055118"
+        ]
+      ]
+    },
+    "area/top/off/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/fit/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/fit/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/end/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "276.8692913385827",
+          "276.8692913385826"
+        ]
+      ]
+    },
+    "area/top/end/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "276.8692913385827",
+          "276.8692913385826"
+        ]
+      ]
+    },
+    "closing/top/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/top/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "explicit/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "text/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "text/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "paragraphs/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "paragraphs/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "rewind/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "rewind/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "multi/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi-close/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi-close/top/edit": {
+      "mismatches": 8,
+      "maxDelta": 533.8582677165355,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ],
+        [
+          "strips.1.1",
+          "1",
+          "0"
+        ],
+        [
+          "strips.1.2.x",
+          "503.14960629921256",
+          "85.03937007874015"
+        ],
+        [
+          "strips.1.2.y",
+          "305.38582677165357",
+          "545.3858267716536"
+        ]
+      ]
+    },
+    "multi-span/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "multi-span/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/auto/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/auto/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/auto/3/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/3/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/5/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/5/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/7/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/7/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/9/original": {
+      "mismatches": 7,
+      "maxDelta": 216.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "724.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "516.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "724.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "480.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/9/edit": {
+      "mismatches": 7,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "748.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "492.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "748.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "456.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/10/original": {
+      "mismatches": 7,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "772.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "468.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "772.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "432.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/10/edit": {
+      "mismatches": 7,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "796.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "444.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "796.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "408.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/11/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "820.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "420.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "820.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "384.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/11/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "844.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "396.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "844.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "360.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/12/original": {
+      "mismatches": 7,
+      "maxDelta": 48.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "892.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "348.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "892.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "312.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "room/auto/12/edit": {
+      "mismatches": 7,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "324.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "288.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/left/original": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/left/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/right/original": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/right/edit": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/center/original": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/center/edit": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/none/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/author/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/nested/original": {
+      "mismatches": 9,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.frame.height",
+          "608.6614173228346",
+          "344.6614173228346"
+        ],
+        [
+          "figures.0.picture.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.picture.height",
+          "572.6614173228346",
+          "308.6614173228346"
+        ]
+      ]
+    },
+    "area/auto/nested/edit": {
+      "mismatches": 9,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.frame.height",
+          "608.6614173228346",
+          "344.6614173228346"
+        ],
+        [
+          "figures.0.picture.y",
+          "632.7244094488188",
+          "896.724409448819"
+        ],
+        [
+          "figures.0.picture.height",
+          "572.6614173228346",
+          "308.6614173228346"
+        ]
+      ]
+    },
+    "area/auto/above/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "640.8188976377952",
+          "976.8188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/above/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "664.8188976377952",
+          "976.8188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/bar/original": {
+      "mismatches": 6,
+      "maxDelta": 336.00000000000006,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "599.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "647.7669291338583",
+          "311.76692913385824"
+        ],
+        [
+          "figures.0.picture.y",
+          "599.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/bar/edit": {
+      "mismatches": 6,
+      "maxDelta": 312.00000000000006,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "623.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "623.7669291338583",
+          "311.76692913385824"
+        ],
+        [
+          "figures.0.picture.y",
+          "623.2188976377952",
+          "935.2188976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/note/original": {
+      "mismatches": 8,
+      "maxDelta": 312.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "602.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "637.7269291338582",
+          "325.7269291338582"
+        ],
+        [
+          "figures.0.picture.y",
+          "602.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/note/edit": {
+      "mismatches": 8,
+      "maxDelta": 288.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "626.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.frame.height",
+          "613.7269291338582",
+          "325.7269291338582"
+        ],
+        [
+          "figures.0.picture.y",
+          "626.9388976377952",
+          "914.9388976377952"
+        ],
+        [
+          "figures.0.picture.height",
+          "552.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/off/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/fit/original": {
+      "mismatches": 8,
+      "maxDelta": 336.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "636.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "604.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "600.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/fit/edit": {
+      "mismatches": 8,
+      "maxDelta": 312.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "612.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "628.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "576.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "area/auto/end/original": {
+      "mismatches": 6,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.frame.height",
+          "360.2834645669291",
+          "168.28346456692913"
+        ],
+        [
+          "figures.0.picture.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.picture.height",
+          "324.2834645669291",
+          "132.28346456692913"
+        ]
+      ]
+    },
+    "area/auto/end/edit": {
+      "mismatches": 6,
+      "maxDelta": 192.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.frame.height",
+          "360.2834645669291",
+          "168.28346456692913"
+        ],
+        [
+          "figures.0.picture.y",
+          "881.1023622047244",
+          "1073.1023622047244"
+        ],
+        [
+          "figures.0.picture.height",
+          "324.2834645669291",
+          "132.28346456692913"
+        ]
+      ]
+    },
+    "closing/auto/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/auto/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "explicit/auto/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/auto/edit": {
+      "mismatches": 7,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "324.56692913385825",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "916.8188976377953",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "288.56692913385825",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "paragraphs/auto/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "paragraphs/auto/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "rewind/auto/original": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "rewind/auto/edit": {
+      "mismatches": 8,
+      "maxDelta": 384.0000000000001,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.frame.height",
+          "684.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.0.picture.y",
+          "556.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.0.picture.height",
+          "648.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "multi/auto/original": {
+      "mismatches": 6,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.frame.height",
+          "329.19685039370074",
+          "161.19685039370077"
+        ],
+        [
+          "figures.0.picture.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.picture.height",
+          "293.19685039370074",
+          "125.19685039370077"
+        ]
+      ]
+    },
+    "multi/auto/edit": {
+      "mismatches": 6,
+      "maxDelta": 168.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.frame.height",
+          "329.19685039370074",
+          "161.19685039370077"
+        ],
+        [
+          "figures.0.picture.y",
+          "912.1889763779527",
+          "1080.1889763779527"
+        ],
+        [
+          "figures.0.picture.height",
+          "293.19685039370074",
+          "125.19685039370077"
+        ]
+      ]
+    },
+    "multi-close/auto/original": {
+      "mismatches": 3,
+      "maxDelta": 72.0,
+      "first": [
+        [
+          "converged",
+          "False",
+          "True"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "480",
+          "408.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "480",
+          "408.0"
+        ]
+      ]
+    },
+    "multi-close/auto/edit": {
+      "mismatches": 2,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "pages.0.0.frame.height",
+          "408",
+          "432.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "408",
+          "432.0"
+        ]
+      ]
+    },
+    "multi-span/auto/original": {
+      "mismatches": 3,
+      "maxDelta": 1085.8582677165355,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "48",
+          "1133.8582677165355"
+        ],
+        [
+          "pages.1.1.frame.height",
+          "48",
+          "1133.8582677165355"
+        ]
+      ]
+    },
+    "multi-span/auto/edit": {
+      "mismatches": 3,
+      "maxDelta": 1085.8582677165355,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "48",
+          "1133.8582677165355"
+        ],
+        [
+          "pages.1.1.frame.height",
+          "48",
+          "1133.8582677165355"
+        ]
+      ]
+    },
+    "strips/numbers/original": {
+      "mismatches": 8,
+      "maxDelta": 288.0000000000001,
+      "first": [
+        [
+          "figures.1.frame.y",
+          "652.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.1.frame.height",
+          "588.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.1.picture.y",
+          "652.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.1.picture.height",
+          "552.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    },
+    "strips/numbers/edit": {
+      "mismatches": 8,
+      "maxDelta": 264.0000000000001,
+      "first": [
+        [
+          "figures.1.frame.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.1.frame.height",
+          "564.5669291338583",
+          "300.56692913385825"
+        ],
+        [
+          "figures.1.picture.y",
+          "676.8188976377952",
+          "940.8188976377953"
+        ],
+        [
+          "figures.1.picture.height",
+          "528.5669291338583",
+          "264.56692913385825"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.173416,
+          0.202708,
+          0.470584
+        ],
+        "changed": [
+          0.263542,
+          0.296542,
+          0.568625
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.164875,
+          0.191667,
+          0.409292
+        ],
+        "changed": [
+          0.255459,
+          0.313959,
+          2.434042
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.09575,
+          0.098958,
+          0.102958
+        ],
+        "edit": [
+          0.059583,
+          0.060709,
+          0.065291
+        ]
+      },
+      "requests": {
+        "compose": [
+          993,
+          993,
+          993
+        ],
+        "edit": [
+          703,
+          703,
+          703
+        ]
+      },
+      "bytes": {
+        "compose": [
+          205490,
+          205490,
+          205490
+        ],
+        "edit": [
+          177372,
+          177372,
+          177372
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.121375,
+          0.128833,
+          0.133083
+        ],
+        "edit": [
+          0.084875,
+          0.088708,
+          0.092791
+        ]
+      }
+    }
+  }
+}

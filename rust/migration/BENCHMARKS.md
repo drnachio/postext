@@ -16767,3 +16767,105 @@ kernel each emitted 1,368,417 bytes (567,023 deflated) with SHA-256
 The packed pagination test exercises both heading rewind paths with
 and without capture. The 1.x suite passed 12,220 checks with 12
 skips on each of the embedded and Node backends.
+
+### Protected floats before growth (#2615)
+
+[The controls](composed/float-growth.mjs) use the same pinned
+[faces and book binaries](#native-book-flow-around-comic-pages-2611).
+For each input, compose the original book, add nine short phrases
+before the citation, and compare the retained result with a fresh
+composition. Time a new native composition with an initialized
+engine and, separately, replay the insertion on an existing session
+after undoing it outside the timer. The 1.x `changed` timing rebuilds
+the changed input. The bare module runs both states without imports. Its timer
+surrounds one synchronous export, after the complete input has
+been registered, including the boundary call and excluding
+projection. Every iteration checks the page count. Both direct
+probes also check the retained VDT and diagnostics against a fresh
+composition before timing.
+No line or coordinate is rounded for comparison.
+
+```sh
+src=rust/migration
+d="$work/float-growth"
+mkdir "$d"
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/composed/float-growth.mjs" \
+    "$d/$host" --illustrated
+done
+env PATH="" "$native" --illustrated "$POSTEXT_SHEET_FONTS" \
+  < "$d/wasm/growth-inputs.jsonl" > "$d/direct.jsonl"
+node "$src/comics/wasm.mjs" "$bare" --illustrated --bench-growth \
+  < "$d/wasm/growth-inputs.jsonl" > "$d/bare.jsonl"
+python3 -B "$src/composed/float-growth.py" "$d" "$d/direct.jsonl" "$d/bare.jsonl" \
+  --before "$src/results/composed/float-growth-before.json"
+```
+
+Add `--require` to fail on any recorded difference. The audit
+always checks the equality of the two 1.x hosts, the equality of
+the two direct targets, and the complete 91-input matrix. The
+optional `--output` argument takes a new file, never an existing
+reference. Supply `--smoke` on the two hosted runs, the native
+executable and the audit, and omit `--bench-growth`, to check
+geometry without reporting latency.
+
+Repeat with a new directory and `--chapters` on both hosted calls
+and on the audit. Use `float-growth-sections-before.json` as the
+reference. This takes the Spanish eight-section pattern and disabled
+spacing adjustments from [safeArea.test.ts](../../packages/postext/src/__tests__/pipeline/resources/safeArea.test.ts),
+uses the same registered Comic Neue face as the smaller controls
+and covers plain and protected images, each at the top, at the
+bottom, automatic and inline. The edit inserts two sentences before
+figure four. The request keeps the JS insertion point and the UTF-8
+byte offset checked against each other.
+
+[The original short controls](results/composed/float-growth-before.json)
+contain 182 states on 342 pages with 184 placed pictures. The hosted
+builds agree on every field. Native Rust and the direct module also
+agree, but only two states match the hosts in every field. The
+picture frame and fractional source each match in 102 states. In the
+other 80 states the 1.x body grows by between one and sixteen
+whole 24 px lines. All 386 text records still agree. There are also
+caption baseline and column differences. In `multi-close/bottom`
+and `multi-close/auto` before the edit both 1.x drivers report an
+unsettled layout after five passes. Retain the convergence bit.
+
+M4 medians of the per-input p50 / p95 / p99, 101 samples each, in ms
+
+| Driver | Compose | Rebuild changed input or apply edit |
+| --- | --- | --- |
+| 1.x JS with WASM | 0.173416 / 0.202708 / 0.470584 | 0.263542 / 0.296542 / 0.568625 |
+| 1.x JS with native add-on | 0.164875 / 0.191667 / 0.409292 | 0.255459 / 0.313959 / 2.434042 |
+| Rust in process | 0.09575 / 0.098958 / 0.102958 | 0.059583 / 0.060709 / 0.065291 |
+| Same direct API in bare WASM | 0.121375 / 0.128833 / 0.133083 | 0.084875 / 0.088708 / 0.092791 |
+
+Native composition requested 205,490 bytes in 993 allocations at
+the median. An edit requested 177,372 bytes in 703 allocations.
+With `/usr/bin/time -l` around the complete probe, native maximum
+RSS and peak memory footprint were 80,887,808 and 76,333,512 bytes.
+The module runner, including Node, used 325,566,464 and 281,955,232
+bytes respectively. The executable weighed 10,440,192 bytes and the
+module 11,190,146 bytes. These include the diagnostic projections.
+
+The [section series](results/composed/float-growth-sections-before.json)
+adds 16 converged states, 100 pages and 128 figures. All 16 states
+differ. The page assignments match on 12 and columns on eight.
+For the first plain top run, zero-based pages are 0, 1, 2, 3,
+3, 4, 5, 5 on both hosts and 0, 1, 1, 2, 3, 4, 4, 5 on both direct
+targets. This case has no safe area. Track placement in [#2616](https://github.com/drnachio/postext/issues/2616)
+independently of the height change. The 1.x protected inline
+control grows figures two, four, six and eight by three lines each.
+The bottom and automatic cases grow figures five and six by two
+and five lines respectively.
+
+| Section driver | Compose | Rebuild changed input or apply edit |
+| --- | --- | --- |
+| 1.x JS with WASM | 18.93175 / 20.1652085 / 21.2046665 | 15.986604 / 17.389333 / 17.800292 |
+| 1.x JS with native add-on | 15.185417 / 17.0405835 / 20.0655625 | 12.5930625 / 14.4500005 / 16.148979 |
+| Rust in process | 6.4518125 / 6.534292 / 6.6045625 | 3.6899585 / 3.744604 / 3.891792 |
+| Same direct API in bare WASM | 8.5022495 / 8.6913755 / 8.801708 | 4.919437 / 4.9851875 / 5.0597295 |
+
+The native section edit requests 4,178,811 bytes at the median.
+It inserts a paragraph and can change the remaining page flow.
+These numbers measure the cost before restoring placement. They
+are unsuitable for claiming an equivalent faster implementation.

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 const compiled=new WebAssembly.Module(readFileSync(process.argv[2]));
 assert.deepEqual(WebAssembly.Module.imports(compiled),[]);
-const {memory,fixture_buffer,fixture_run,fixture_result,fixture_face,fixture_display}=new WebAssembly.Instance(compiled).exports;
+const {memory,fixture_buffer,fixture_run,fixture_result,fixture_face,fixture_display,fixture_growth}=new WebAssembly.Instance(compiled).exports;
 const illustrated=process.argv.includes('--illustrated');
 const panels=illustrated?(process.argv.includes('--drawing')?7:6):process.argv.includes('--panel-paint')?5:process.argv.includes('--alternatives')?4:process.argv.includes('--lettered')?3:0;
 if(panels||process.argv.some(a=>['--widths','--typeset','--glyphs'].includes(a))){
@@ -34,6 +34,26 @@ for(const line of readFileSync(0,'utf8').split('\n')){
   const size=fixture_run(Number(process.argv.includes('--solve')));
   assert(size);
   const record=Buffer.from(memory.buffer,fixture_result(),size).toString('utf8');
+  if(process.argv.includes('--bench-growth')){
+    assert.equal(panels,6);
+    const states=JSON.parse(record).control;
+    const [normal,edited]=states.map(s=>s.pages.length);
+    assert(normal && edited);
+    const ms={compose:[],edit:[]};
+    for(const [label,op,pages] of [['compose',0,normal],['edit',2,edited]]){
+      for(let i=-5;i<101;i++){
+        if(op===2)assert.equal(fixture_growth(1),normal);
+        const t=process.hrtime.bigint();
+        const n=fixture_growth(op);
+        const ns=process.hrtime.bigint()-t;
+        assert.equal(n,pages);
+        if(i>=0)ms[label].push(Number(ns)/1e6);
+      }
+    }
+    assert(record.endsWith('}'));
+    console.log(record.slice(0,-1)+',"ms":'+JSON.stringify(ms)+'}');
+    continue;
+  }
   if(!process.argv.includes('--bench-display')){
     console.log(record);
     continue;

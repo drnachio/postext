@@ -7,6 +7,8 @@ mod catalogue;
 mod comic_drawing;
 #[path = "support/comic_strip.rs"]
 mod comic_strip;
+#[path = "support/float_growth.rs"]
+mod float_growth;
 #[path = "support/illustrated.rs"]
 mod illustrated;
 #[path = "support/illustrated_input.rs"]
