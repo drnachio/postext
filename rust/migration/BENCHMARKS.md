@@ -11736,3 +11736,21 @@ public rule with metadata and classifies 40 strings. After ten warmups,
 ms with the addon (p50 / p95 / p99). Both still execute this rule in
 TypeScript. Parsing, other checks, comparison and serialization are
 outside the timer.
+
+The [direct review](results/sections/content.json) uses the identical
+301 batches of 40 from `design/metadata` with an empty executable search
+path. It took 0.04313 / 0.04821 / 0.04921 ms with 666 allocation requests
+and 15,934 requested bytes per batch. For the [complete lesson book](results/sections/review.json),
+including the three messages, the existing warm document takes
+0.36813 / 0.37950 / 0.38129 ms and 2,462 requests for 565,747 bytes
+over 101 compositions. The earlier median without the warnings was
+0.36738 ms, with 21 fewer requests and 2,978 fewer bytes. Repeated
+composition reuses the typed review. No document opening, font discovery,
+rasterization or output time is included in that layout sample.
+
+```sh
+(cd rust && cargo build --offline --locked --release --no-default-features -p postext-engine --example design_review)
+PATH="" rust/target/release/examples/design_review < "$work/content-wasm" > "$work/content-rust"
+python3 rust/migration/config/verify-content.py "$work/content-wasm" "$work/content-native" \
+  --rust "$work/content-rust" --baseline rust/migration/results/sections/content-before.json
+```

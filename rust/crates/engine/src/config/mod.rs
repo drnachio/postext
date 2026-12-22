@@ -1,6 +1,9 @@
 //! Review original settings in memory before stripping defaults, resolving
 //! styles or loading any fonts. Paths follow the 1.x configuration checker.
 //! The ordered vocabulary also drives the TypeScript compatibility tables.
+mod content;
+pub(crate) use content::ContentReview;
+pub use content::{ContentInConfig, ContentRule, DesignTextVerdict, content_in_config, design_text_literal};
 mod styles;
 mod suggestion;
 mod vocabulary;

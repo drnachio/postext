@@ -210,6 +210,7 @@ impl OpenOptions {
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
+            content_review: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
         Ok(Document::assemble(meta, chapters))
@@ -304,6 +305,7 @@ struct Project {
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
+    content_review: OnceLock<Arc<crate::config::ContentReview>>,
     project_fonts: OnceLock<crate::FontLibrary>,
 }
 
@@ -404,6 +406,7 @@ impl Document {
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
+            content_review: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
         Ok(Self::assemble(project, chapters))
@@ -454,6 +457,21 @@ impl Document {
     pub fn unknown_config_keys(&self) -> &[crate::config::UnknownKey] {
         self.project.unknown_keys.get_or_init(|| crate::config::unknown_keys(self.config()).into())
     }
+    pub(crate) fn content_review(
+        &self,
+        front: &Value,
+        previous: Option<&crate::Snapshot>,
+    ) -> Arc<crate::config::ContentReview> {
+        let prior = previous.filter(|old| std::ptr::eq(old.document.config(), self.config()));
+        crate::config::ContentReview::resolve(
+            self.config(),
+            self.metadata(),
+            front,
+            &self.project.content_review,
+            prior.map(|s| &s.content_review),
+        )
+    }
+
     /// Resolve editorial settings once for this edition. Editing Markdown
     /// shares the same settings. An independent edition owns its own cache.
     pub fn resolved_styles(&self) -> Result<Arc<crate::Styles>> {

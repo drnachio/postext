@@ -8463,3 +8463,28 @@ facsimile and IDML story payloads contain the nine paragraphs in design
 order. These checks cover text and linkage. They do not prove an
 identical result in desktop Word or InDesign. `--require-reading` and
 `--require-warnings` make the two additional gates mandatory.
+
+### Configuration content review (#2571)
+
+The [direct review](results/sections/content.json) checks every verdict,
+ordered path, first sample, count, character total, owner ID and formatted
+message against both hosts. Original hashes cover the inputs as well.
+Direct hashes cover the returned fields only. The groups are compared
+field by field in [verify-content.py](config/verify-content.py).
+All 5,280 settings, 440 individual verdicts and 51 grouped messages
+agree. The 2,445 resolved edition configurations are checked with empty
+metadata to isolate the rule from project loading. The independent
+[layout run](results/sections/review.json) now agrees on all 64 groups
+of warnings as well as all 96 sheets. The CLI comparison with
+`--require-warnings` requires the three original messages, order,
+severity and kind on all four commands plus the native CLI's diagnostic
+`code` equal to the original kind. No additional properties may appear.
+
+`heading_sections` also changes the front matter, edits the body,
+undoes the title edit and replaces the preset. The title change can
+both introduce and suppress a warning. A body-only edit shares the
+original findings and old snapshots stay readable. Disabled checks
+still allow individual classification. Supplementary-plane samples
+count scalars, path lists stop at twenty and aggregation spans both
+template sides. The diagnostic flags potential authoring problems.
+It is independent of page semantics, font selection and text placement.

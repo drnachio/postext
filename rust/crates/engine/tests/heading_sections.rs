@@ -274,3 +274,61 @@ fn picture_card_and_title_paint_in_order_without_reading_the_file() {
     .unwrap();
     assert_eq!(order, ["picture", "card", "border", "title"]);
 }
+
+#[test]
+fn content_review_uses_first_front_matter_and_survives_undo_and_settings_changes() {
+    let e = engine();
+    let mut preset = config();
+    preset["headingStyles"][0]["header"] = slot("The Wide Sea {pageNumber}");
+    let src = "---\ntitle: The Wide Sea\n---\n\n# Ocean {style=blue}\n\nNotes.";
+    let mut session = e.session(document(src, preset.clone())).unwrap();
+    let original = session.compose().unwrap();
+    assert!(original.content_in_config().is_empty());
+    let title = src.find("Sea").unwrap();
+    let changed = session.edit(Edit::new(&original, 0, title..title + 3, "Sky")).unwrap().snapshot;
+    let [warning] = changed.content_in_config() else { panic!("expected one heading style") };
+    assert_eq!(warning.path, "headingStyles[0]");
+    assert_eq!(warning.owner_id.as_deref(), Some("blue"));
+    assert_eq!(warning.value, "The Wide Sea");
+    assert_eq!(warning.chars, 10);
+    assert_eq!(warning.elements, ["headingStyles[0].header.elements[0]"]);
+    let messages: Vec<_> =
+        changed.diagnostics().iter().filter(|d| d.code == "contentInConfig").map(|d| d.message.to_string()).collect();
+    assert_eq!(messages, [warning.to_string()]);
+    let at = src.find("Notes").unwrap();
+    let body = session.edit(Edit::new(&changed, 0, at..at + 5, "Story")).unwrap().snapshot;
+    assert!(std::ptr::eq(body.content_in_config(), changed.content_in_config()));
+    let updated = session.edit(Edit::new(&body, 0, title..title + 3, "Sea")).unwrap().snapshot;
+    assert!(updated.content_in_config().is_empty());
+    assert!(!updated.diagnostics().iter().any(|d| d.code == "contentInConfig"));
+    assert!(original.content_in_config().is_empty());
+    assert_eq!(e.compose(changed.document()).unwrap().content_in_config(), std::slice::from_ref(warning));
+    preset["checks"]["contentInConfig"]["allow"] = json!(["the wide sea"]);
+    let replacement = changed.document().with_config(preset).unwrap();
+    assert!(e.compose(&replacement).unwrap().content_in_config().is_empty());
+    assert_eq!(body.content_in_config().len(), 1);
+}
+
+#[test]
+fn label_review_preserves_scalar_boundaries_and_caps_paths_per_owner() {
+    use postext_engine::config::{ContentRule, content_in_config, design_text_literal};
+    let text = format!("{} 🌊 The next lesson", "𠮷".repeat(38));
+    let design = json!({"elements": vec![json!({"kind":"text","content":text}); 11]});
+    let mut preset = json!({"pageTemplates":[{"id":"art","variants":{
+        "verso":{"decoration":design},"recto":{"footer":design}
+    }}]});
+    let findings = content_in_config(&preset, &Value::Null);
+    let [w] = findings.as_slice() else { panic!("expected one template") };
+    assert_eq!(w.elements.len(), 20);
+    assert_eq!(w.count, 22);
+    assert_eq!(w.value, "𠮷".repeat(38) + "…");
+    assert_eq!(w.elements[0], "pageTemplates[0].variants.recto.footer.elements[0]");
+    assert_eq!(w.elements[19], "pageTemplates[0].variants.verso.decoration.elements[8]");
+    assert_eq!(design_text_literal("{{page}} x{label.y-z}y\\n{bad key}"), "{page} x y {bad key}");
+    preset["checks"]["contentInConfig"]["enabled"] = json!(false);
+    assert!(content_in_config(&preset, &Value::Null).is_empty());
+    let rule = ContentRule::new(&preset, &json!({"author":["李白","杜甫"]}));
+    assert_eq!(rule.evaluate("李白春杜甫").rest, "春");
+    assert!(!rule.evaluate("一二三四五六七八").content);
+    assert!(rule.evaluate("一二三四五六七八九").content);
+}

@@ -1,4 +1,6 @@
 //! Direct project, VDT and display comparisons for section opening pages.
+#[path = "support/design_warning.rs"]
+mod design_warning;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::paint::Command;
@@ -219,7 +221,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!(
             "{}",
             json!({"name":name,"pages":pages,"glyphs":glyphs,"images":images,
-            "warnings":view.diagnostics().iter().filter(|w|w.code=="contentInConfig").map(|w|w.code).collect::<Vec<_>>(),
+            "warnings":view.content_in_config().iter().map(design_warning::fields).collect::<Vec<_>>(),
             "diagnostics":view.diagnostics().iter().map(|w|w.code).collect::<Vec<_>>(),
             "ms":rec.samples.get("compose"),"requests":rec.requests.get("compose"),"bytes":rec.bytes.get("compose")})
         );

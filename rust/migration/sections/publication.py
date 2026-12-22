@@ -142,7 +142,13 @@ def main():
     if args.baseline:
         assert json.loads(args.baseline.read_text())["wasm"] == reports["wasm"], "1.x reference changed"
     if args.require_warnings:
-        assert reports["wasm"]["warnings"] == reports["rust"]["warnings"]
+        # The native report preserves the machine code of every diagnostic
+        # alongside the 1.x kind. Here the two values must be identical.
+        expected = {
+            name: [w | {"code": w["kind"]} for w in warnings]
+            for name, warnings in reports["wasm"]["warnings"].items()
+        }
+        assert reports["rust"]["warnings"] == expected
         assert all(len(v) == 3 for v in reports["rust"]["warnings"].values())
     costs = {}
     for r in json.loads((args.sdk / "report.json").read_text()):

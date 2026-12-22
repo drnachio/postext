@@ -60,6 +60,17 @@ does not by itself prevent layout. Callers decide when a warning should
 block publication. This query covers spelling, separately from validation
 of values, resource references, content and print requirements.
 
+Use `config::content_in_config(settings, metadata)` to check text embedded
+in page designs. After composition, `snapshot.content_in_config()`
+borrows the findings with the first chapter's front matter applied over
+the edition metadata. Each finding identifies the authoring path and
+owner, gives the total number of texts and characters and lists the first
+twenty element paths. `ContentRule::new(settings, metadata).evaluate(text)`
+also exposes the literal and the text remaining after allowed phrases.
+This single-text query remains available when the warning is disabled.
+`with_config` starts a new review. Body edits can reuse the previous one
+while title, subtitle, author and publisher remain unchanged.
+
 ## Project rules and limits
 
 - Read a single Markdown source, multiple chapters, version 1 and version 2

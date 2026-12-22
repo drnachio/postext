@@ -251,7 +251,12 @@ fn compose_reusing(
         chapters.push(chapter);
     }
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;
-    let mut work = Working::new(&chapters, revision.as_ref().map(|r| r.previous));
+    let front = chapters.first().map_or(&serde_json::Value::Null, |c| &c.front.metadata);
+    let previous = revision.as_ref().map(|r| r.previous);
+    let content_review = doc.content_review(front, previous);
+    initial
+        .extend(content_review.findings.iter().map(|w| crate::Diagnostic::warning("contentInConfig", w.to_string())));
+    let mut work = Working::new(&chapters, previous);
     if let Some((id, paragraph, measurements)) = revision.and_then(|r| r.seed) {
         stats.measured += measurements;
         work.measured[id.chapter][id.index] = Some(paragraph);
@@ -396,6 +401,7 @@ fn compose_reusing(
         legacy: outline.legacy,
         #[cfg(feature = "csl")]
         citations: outline.citations.into_inner(),
+        content_review,
         diagnostics,
         statistics: stats,
     })

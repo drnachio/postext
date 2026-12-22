@@ -96,6 +96,7 @@ pub struct VisualDocument {
     pub(crate) legacy: Arc<LegacyOrder>,
     #[cfg(feature = "csl")]
     pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
+    pub(crate) content_review: Arc<crate::config::ContentReview>,
     pub(crate) diagnostics: Findings,
     pub(crate) statistics: Statistics,
 }
@@ -103,6 +104,12 @@ pub struct VisualDocument {
 pub type Snapshot = VisualDocument;
 
 impl VisualDocument {
+    /// Design text findings in the selected edition, taking account of the
+    /// first chapter's front matter. The corresponding warning messages are
+    /// also available in the document diagnostics.
+    pub fn content_in_config(&self) -> &[crate::config::ContentInConfig] {
+        &self.content_review.findings
+    }
     /// Physical indices where an authored directive restarted numbering.
     /// A format change on its own does not restart the counter.
     pub fn page_number_restarts(&self) -> &[usize] {
