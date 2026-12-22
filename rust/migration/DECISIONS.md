@@ -6148,3 +6148,39 @@ crops, effective PPI, baselines, notes and bars. Exercise real IDML
 frames and transforms, individual display commands, repeated edits
 and all three existing special picture routes. Track layout, update
 and review costs separately.
+
+## 235 — Keep a placed video poster editable in IDML
+
+**Context.** #2600. The [first picture
+comparison](results/idml-alternatives-retained.json) preserves
+the linked or embedded still. It has no visible controls in Rust.
+The [next comparison](results/idml-alternatives-combined.json)
+preserves control geometry and activation, but substitutes a 22,656
+byte SVG for a PNG. Its raster is correct under the crop. Both
+readers now offer the author a different resource, the editable
+crop is gone and the writer warns about the synthesized SVG.
+[The eight earlier packages](idml/evidence/README.md) pin both
+sides of this change.
+
+**Decision.** A frame with a supplied poster owns the original
+image, crop, alternate text and optional page item link. A caller
+can relink or replace that image. Apply the same playback alias
+guard and resource limits as other publications. Keep a shared
+reference to the resolved controls and their local transform in
+the native projection. Draw them as unassigned page items in
+paint order immediately above the graphics frame. No duplicate
+image, hyperlink, text alternative or movie asset belongs to
+these decorations. Use a single compound polygon for the dark
+QR runs. Emit its corners from the packed matrix when writing
+the spread to avoid retaining commands for every run. Preserve
+play shape, curves, ink, opacity and quiet zone. Use the same
+reflection correction as the paint stream. A posterless video
+keeps the existing self-contained vector fallback.
+
+**Checks.** Preserve both readers' resource identity, graphic and
+frame transforms, links, warnings, authors' unedited bytes and
+the reference for every unaffected package. Compare visible
+anchors in spread coordinates, including a turned placement.
+Time retained and direct publication separately. A packaged
+round trip with the two code readers cannot certify Adobe's
+desktop importer. Keep that in #2471.

@@ -14297,3 +14297,41 @@ command invocations the original native command matches 23 page counts
 and 25 ordered warning lists. Median wall times including startup,
 archive read and checking were 249.441 ms for 1.x WASM, 222.966 ms
 for 1.x native and 4.100 ms for the Rust command.
+
+## IDML editable poster baseline (#2600)
+
+The [combined picture capture](results/idml-alternatives-combined.json)
+uses the binaries at `0291788df`. Repeat the [description
+procedure](#idml-picture-descriptions-before-2592) with that
+revision's binaries, the current capture scripts and
+`--combined-poster` on both the JavaScript and Python commands.
+Use `--require` on Python. This negative control requires the
+specific SVG digest, the embedded PNG at its expected crop, an
+SVG warning and exactly two changed transforms. The default
+procedure requires the PNG itself. No other case can opt out.
+
+101 exports after five warmups on the same Apple M4. Each entry
+contains p50, p95 and p99 milliseconds including transfer of the
+archive. Timers exclude reopening, link queries and checksums.
+The original builder cost includes composition. Rust exports
+one retained composition.
+
+| Writer | Embedded | Linked | Archive bytes, embedded / linked |
+| --- | --- | --- | ---: |
+| 1.x WASM | 2.559334 / 2.988792 / 3.409417 | 2.443208 / 2.762916 / 2.926708 | 16,339 / 15,464 |
+| 1.x Node | 2.590166 / 3.049791 / 3.361166 | 2.397834 / 2.715459 / 2.908750 | 16,339 / 15,464 |
+| Rust WASM, image only | 0.248875 / 0.288875 / 0.384625 | 0.251416 / 0.320084 / 0.440666 | 8,148 / 7,430 |
+| Rust Node, image only | 0.191708 / 0.227583 / 0.289875 | 0.185416 / 0.195250 / 0.199417 | 8,148 / 7,430 |
+| Rust WASM, combined | 0.783292 / 0.986834 / 1.073417 | 0.599958 / 0.641416 / 0.696291 | 11,780 / 7,615 |
+| Rust Node, combined | 0.607792 / 0.697625 / 0.732042 | 0.433458 / 0.470458 / 0.549541 | 11,780 / 7,615 |
+
+The earlier image-only measurements come from the [retained
+capture](results/idml-alternatives-retained.json). See [the
+static publication run](results/composed/video-art-compact.json)
+for direct Rust time and allocations in the five artwork cases.
+Archive sizes omit companion bytes. The two writers agree on
+the poster frame (`1 0 0 1 88 -10`). The intermediate Rust writer
+changes the graphic from `0.9 0 0 0.9 -90 -97.2` to
+`1.3333 0 0 1.3333 -72 -54`. The authors' still data and the
+Unicode description survive inside the SVG. The linked asset
+name and editable transform do not.

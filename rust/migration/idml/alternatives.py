@@ -28,7 +28,10 @@ def native(program, root, requests):
     return records
 
 
-def inspect(path, row, media):
+COMBINED = "794b0dc54a95340880a3cf169f7bdfdc346a5d7476e5ddf3f1cbe1e43fd143c9"
+
+
+def inspect(path, row, media, *, native_host, combined=False):
     # Hash every expanded member after removing just the single custom
     # export element. Any change to a picture, path, style or index fails.
     members = []
@@ -62,15 +65,42 @@ def inspect(path, row, media):
     if image is not None:
         embedded = row["images"] == "embed"
         check(image.find("Link").get("StoredState") == ("Embedded" if embedded else "Normal"), path, "link state")
+        asset = "Links/postext-vector-1.svg" if combined else "Links/lamp.png"
+        check(image.find("Link").get("LinkResourceURI") == "file:" + asset, path, "URI")
+        expected = COMBINED if combined else media
         if embedded:
-            check(digest(b64decode(image.findtext("Properties/Contents"))) == media, path, "encoded picture")
+            data = b64decode(image.findtext("Properties/Contents"))
+            check(digest(data) == expected, path, "encoded picture")
+            check(row["links"] == ([] if native_host else [[asset, expected]]), path, "embedded inventory")
         else:
-            check(row["links"] == [["Links/lamp.png", media]], path, row["links"])
+            check(row["links"] == [[asset, expected]], path, row["links"])
+            if combined:
+                data = (path.parent / "combined.svg").read_bytes()
+                check(digest(data) == expected, path, "combined link")
+        if combined:
+            vector = ET.fromstring(data)
+            lamp, = vector.findall("{*}image")
+            uri = lamp.get("{http://www.w3.org/1999/xlink}href")
+            check(uri.startswith("data:image/png;base64,") and digest(b64decode(uri.split(",")[1])) == media,
+                  path, "lamp in SVG")
+            check([lamp.get(k) for k in ("x", "y", "width", "height")] == ["-18", "-43.2", "180", "216"],
+                  path, "SVG crop")
+            check(len(vector.findall("{*}rect")) > 200, path, "QR artwork")
     return alternative, [frame.get("ItemTransform"), image.get("ItemTransform") if image is not None else None], \
         digest(json.dumps(members).encode())
 
 
+def evidence():
+    here = Path(__file__).resolve().parent
+    prior = json.loads((here.parent / "results/idml-alternatives-retained.json").read_text())["hosts"]
+    for folder, host in [("original", "native"), ("rust", "rust-native")]:
+        for key in ["named-embed", "named-link", "poster-embed", "poster-link"]:
+            path = here / "evidence" / folder / (key + ".idml")
+            check(digest(path.read_bytes()) == prior[host]["cases"][key]["sha256"], path, "archive changed")
+
+
 def main(args):
+    evidence()
     result = {}
     prev = json.loads(args.before.read_text())["hosts"] if args.before else {}
     for host in ["wasm", "native", "rust-wasm", "rust-native"]:
@@ -81,8 +111,10 @@ def main(args):
         media = digest(Path("packages/postext-idml/corpus/pictures/lamp.png").read_bytes())
         check(raw["media"] == media, host, "input media")
         links = [["lamp.png", "", str(Path("packages/postext-idml/corpus/pictures/lamp.png").resolve())]]
+        combined_keys = {"poster-embed", "poster-link"} if args.combined_poster and host.startswith("rust-") else set()
+        vector = [["postext-vector-1.svg", "", str((root / "poster-link/combined.svg").resolve())]]
         requests = [dict(key=r["name"], path=str((root/r["name"]/"book.idml").resolve()), policy={"layout": "pages"},
-                         links=links if r["images"] == "link" else [])
+                         links=(vector if r["name"] in combined_keys else links) if r["images"] == "link" else [])
                     for r in rows if not r.get("error")]
         books = native(args.reader, root, requests)
         counts, results = Counter(), {}
@@ -98,7 +130,8 @@ def main(args):
                 continue
             path = root/key/"book.idml"
             check(digest(path.read_bytes()) == r["sha256"], path, "archive digest")
-            alt, placement, parts = inspect(path, r, media)
+            combined = key in combined_keys
+            alt, placement, parts = inspect(path, r, media, native_host=host.startswith("rust-"), combined=combined)
             expected = r["alt"] if not r["decorative"] and (r["alt"] or "").strip() not in ("", "$ID/") else None
             expected_name = None if r["alt"] == "$ID/" else r["alt"] or "lamp.png"
             check(r["parsed"] == [[expected_name, alt]], host, key, "1.x reading", r["parsed"], alt)
@@ -106,11 +139,11 @@ def main(args):
             check("error" not in book, host, key, book.get("error"))
             values = [q.get("altText") for q in book["resources"]]
             check(values == r["descriptions"] == ([] if missing else [alt]), host, key, values, r["descriptions"], alt)
-            check(r["original"] == (["image.missing"] if missing else []), host, key, r["original"])
+            check(r["original"] == (["image.missing"] if missing else ["image.svg"] if combined else []), host, key, r["original"])
             if not missing:
                 check(not book["missingLinks"], host, key, book["missingLinks"])
-                name = book["resources"][0]["bitmap"]["fileId"]
-                check(digest(b64decode(dict(book["files"])[name])) == media, host, key, name)
+                name = book["resources"][0]["svg" if combined else "bitmap"]["fileId"]
+                check(digest(b64decode(dict(book["files"])[name])) == (COMBINED if combined else media), host, key, name)
             times = sorted(r["ms"])
             check(len(times) == 101 or args.smoke, host, key, len(times))
             item.update(altText=alt, frame=placement, parts=parts, files=r["links"], sha256=r["sha256"],
@@ -146,6 +179,10 @@ def main(args):
         check(other["input"] == row["input"], key)
         if not other.get("error") and other["frame"] != row["frame"]:
             frames.append(key)
+    if args.combined_poster:
+        check(frames == ["poster-embed", "poster-link"], frames, "negative control")
+    if args.require_placement:
+        check(not frames, frames, "frame or picture transform")
     print("Different frame or picture transforms", frames)
     if args.output:
         check(not args.smoke, "smoke measurements cannot be published")
@@ -161,5 +198,7 @@ if __name__ == "__main__":
     p.add_argument("--before", type=Path)
     p.add_argument("--require", action="store_true")
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--combined-poster", action="store_true", help="reproduce only the interim SVG defect in #2600")
+    p.add_argument("--require-placement", action="store_true")
     p.add_argument("--output", type=Path)
     main(p.parse_args())

@@ -8,13 +8,16 @@ import {asset,backend,hash,id,p,require,root} from './controls.mjs';
 import {families,inlineFace} from '../composed/inline-inputs.mjs';
 
 const [dest,binding,...args]=process.argv.slice(2);
-if(!binding)throw Error('Usage: alternatives.mjs FRESH-DIRECTORY original|SESSION [--smoke]');
+if(!binding)throw Error('Usage: alternatives.mjs FRESH-DIRECTORY original|SESSION [--smoke] [--combined-poster]');
 const bytes=readFileSync(inlineFace);
 const lamp=readFileSync(new URL('packages/postext-idml/corpus/pictures/lamp.png',root));
 const source='Amanecer.\n\n::resource{id="lamp"}\n\nEl museo.';
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
 const lib=binding==='original'?null:backend==='native'?new SessionLibrary(require(resolve(binding))):
   await SessionLibrary.fromWasm(readFileSync(binding));
+// Negative control for the intermediate #2594 writer, pinned to its
+// generated asset. Keep the ordinary companion assertion strict.
+const combined=args.includes('--combined-poster')&&!!lib;
 const host=(lib?'rust-':'')+backend;
 const shaping=await import(pathToFileURL(require.resolve('postext/shaping')));
 if(!lib){
@@ -102,12 +105,19 @@ for(const [key,alt]of cases)for(const images of ['embed','link']){
     }
     const links=readLinks(),original=readWarnings();
     for(const link of links){
+      if(combined&&key==='poster'){
+        assert.equal(link.path,'Links/postext-vector-1.svg');
+        assert.equal(hash(link.bytes),'794b0dc54a95340880a3cf169f7bdfdc346a5d7476e5ddf3f1cbe1e43fd143c9');
+        writeFileSync(join(path,'combined.svg'),link.bytes,{flag:'wx'});
+        continue;
+      }
       assert.equal(hash(link.bytes),hash(lamp),link.path);
       assert.equal(link.path,'Links/lamp.png');
     }
     const model=id.readIdml(packed);
     const frames=[...id.itemIndex(model).values()].map(q=>q.item).filter(q=>q.contentType==='GraphicType');
     const book=id.idmlToPostext(model,{layout:'pages',linkBytes:link=>links.find(q=>q.path==='Links/'+link.name)?.bytes});
+    if(key==='poster')assert.deepEqual(book.resources.map(r=>r.kind),[combined?'svg':'bitmap']);
     const descriptions=book.resources.map(r=>r.altText??null);
     const parsed=frames.map(f=>[f.name??null,f.altText??null]);
     writeFileSync(join(path,'book.idml'),packed,{flag:'wx'});
