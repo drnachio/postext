@@ -1,0 +1,75 @@
+{
+  "totals": {
+    "files": 60,
+    "pngModules": 4205,
+    "pdfModules": 12615,
+    "pdfLinks": 15,
+    "runs": 10143,
+    "wordModules": 8410,
+    "editable": 2
+  },
+  "rows": [
+    {
+      "key": "compact-empty-local",
+      "source": "0f2ecbde62fc7f8957bacab28ae4a94a3d1eb08532f1dec1bb04e04e5b30ca77",
+      "totals": {
+        "files": 12,
+        "pngModules": 841,
+        "pdfModules": 2523,
+        "pdfLinks": 3,
+        "runs": 1980,
+        "wordModules": 1682
+      }
+    },
+    {
+      "key": "compact-poster-local",
+      "source": "d9db379565fd79b733e53b64ada06cb55dee52e8acb93ca0aaf353d60314f3dc",
+      "totals": {
+        "files": 12,
+        "pngModules": 841,
+        "pdfModules": 2523,
+        "pdfLinks": 3,
+        "runs": 1980,
+        "wordModules": 1682,
+        "editable": 1
+      }
+    },
+    {
+      "key": "expanded-empty-watch",
+      "source": "a30b4875893da32866f8138d49f68e455747cb34c58ed903339c7ebb2fc7d1be",
+      "totals": {
+        "files": 12,
+        "pngModules": 841,
+        "pdfModules": 2523,
+        "pdfLinks": 3,
+        "runs": 2061,
+        "wordModules": 1682
+      }
+    },
+    {
+      "key": "expanded-poster-watch",
+      "source": "1465cd56aeb9b569e20626ec6583aae2baba2b45a4f6c629d4bff7c5b33b4230",
+      "totals": {
+        "files": 12,
+        "pngModules": 841,
+        "pdfModules": 2523,
+        "pdfLinks": 3,
+        "runs": 2061,
+        "wordModules": 1682,
+        "editable": 1
+      }
+    },
+    {
+      "key": "cw-empty",
+      "source": "f8bc78899c0faa3f3a8e24cb746367e535fd2cec76240c99c2e2598e590644be",
+      "totals": {
+        "files": 12,
+        "pngModules": 841,
+        "pdfModules": 2523,
+        "pdfLinks": 3,
+        "runs": 2061,
+        "wordModules": 1682
+      }
+    }
+  ]
+}

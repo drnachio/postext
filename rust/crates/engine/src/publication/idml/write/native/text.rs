@@ -1,5 +1,5 @@
 use super::{
-    page::{ink, key, tag},
+    page::{key, tag},
     *,
 };
 use crate::{

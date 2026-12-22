@@ -236,9 +236,10 @@ pub(super) struct Cell {
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Picture {
     pub rect: Rect,
-    /// Trusted publication link from a native poster.
+    /// Resolved native artwork and link policy. External display
+    /// traces already carry their own primitives.
     #[serde(skip)]
-    pub poster_link: Option<String>,
+    pub poster: Option<Box<Poster>>,
     pub file_id: String,
     pub pdf_file_id: Option<String>,
     pub original: Option<String>,
@@ -249,6 +250,12 @@ pub(super) struct Picture {
     pub crop: Option<Rect>,
     pub rotate: f64,
     pub flip_h: bool,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct Poster {
+    pub link: Option<String>,
+    pub controls: Option<(Arc<crate::vdt::Video>, crate::Transform)>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

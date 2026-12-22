@@ -1,4 +1,4 @@
-use super::{page::ink, *};
+use super::*;
 use crate::vdt::{self, Image, TableRules};
 
 // Some merged cells hide a whole row or column boundary. Fill only those
@@ -42,10 +42,34 @@ impl Projection<'_> {
     pub(super) fn image(&mut self, image: &Image, transform: Transform) -> Result<Picture> {
         let doc = self.view.document();
         if let Some(video) = &image.video {
-            let svg = crate::publication::svg::still(doc, image, video, self.limit)?;
-            let mut out = self.vector(&svg, image.alternative(doc), image.bounds, transform);
+            let mut poster = Poster { link: image.video_link().map(String::from), controls: None };
+            let alt = image.alternative(doc);
+            let mut out = if image.file.is_some() {
+                let id = image.artwork_file(doc)?;
+                let still = crate::publication::media::Asset::poster(doc, image)?;
+                if still.bytes.len() > self.limit {
+                    return Err(crate::Error::Limit("IDML image bytes"));
+                }
+                self.assets.entry(id.into()).or_insert(still.bytes);
+                if video.play_mark.is_some() || video.qr.is_some() {
+                    poster.controls = Some((video.clone(), image.control_transform(transform).then(transform)));
+                }
+                let (rect, rotate) = sheet_rect(image.bounds, transform);
+                Picture {
+                    file_id: id.into(),
+                    rect,
+                    rotate,
+                    image_kind: "bitmap".into(),
+                    alt: alt.into(),
+                    crop: image.crop,
+                    ..Default::default()
+                }
+            } else {
+                let svg = crate::publication::svg::still(doc, image, video, self.limit)?;
+                self.vector(&svg, alt, image.bounds, transform)
+            };
             out.alt_is_label = image.decorative;
-            out.poster_link = image.video_link().map(String::from);
+            out.poster = Some(Box::new(poster));
             return Ok(out);
         }
         let resource = doc.resource(&image.id);

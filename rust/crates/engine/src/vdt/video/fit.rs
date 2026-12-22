@@ -100,9 +100,13 @@ impl PlayMark {
         self.arrow = [Move(a), Line(b), Line(c), Close];
         self.plate = match self.shape {
             PlayShape::Circle => disc(self.rect),
-            PlayShape::Rounded => rounded(self.rect, self.rect.height * 0.24, 0.),
+            PlayShape::Rounded => rounded(self.rect, self.corner_radius(), 0.),
             PlayShape::Triangle => Arc::default(),
         };
+    }
+
+    pub(crate) fn corner_radius(&self) -> f64 {
+        self.rect.height * 0.24
     }
 }
 

@@ -40,6 +40,13 @@ impl Asset {
             Self::read(doc, image)
         }
     }
+    pub fn poster(doc: &Document, image: &Image) -> Result<Self> {
+        let poster = Self::read(doc, image)?;
+        if poster.mime == "image/svg+xml" {
+            return Err(Error::Unsupported("expected a video poster bitmap".into()));
+        }
+        Ok(poster)
+    }
     pub fn read(doc: &Document, image: &Image) -> Result<Self> {
         if let Some(svg) = image.svg.as_deref() {
             return Ok(Self::svg(svg));

@@ -1,9 +1,5 @@
 use super::*;
 
-pub(super) fn ink(c: Color) -> String {
-    if c.a == 255 { c.hex() } else { format!("{}{:02x}", c.hex(), c.a) }
-}
-
 pub(super) fn tag(f: &Fragment) -> &str {
     match &f.role {
         Role::Paragraph => "body",

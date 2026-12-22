@@ -145,3 +145,60 @@ fn repeated_stills_keep_their_own_watch_addresses() -> Result<()> {
     assert_ne!(svgs[0], svgs[1]);
     Ok(())
 }
+
+#[test]
+fn the_editable_graphic_owns_the_crop_and_the_only_link_on_turned_pages() -> Result<()> {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use postext_engine::{CancellationToken, ExportOptions, publication::idml};
+    for placement in [json!({"position":"here"}), json!({"rotate":"cw"}), json!({"rotate":"ccw"})] {
+        let v = compose(linked(), placement)?;
+        let picture = art(&v).1;
+        let runs = picture.video.as_deref().unwrap().qr.as_ref().unwrap().runs().count();
+        let wanted = picture.crop.unwrap();
+        for link in [false, true] {
+            let mut opts = ExportOptions::default();
+            opts.idml.link_images = link;
+            let out = v.export_with(Format::Idml, &opts, &CancellationToken::new(), |_| {})?;
+            assert!(!out.diagnostics.iter().any(|d| d.code == "image.svg"));
+            assert_eq!(out.files.len(), usize::from(link));
+            if link {
+                assert_eq!(out.files[0].name, "Links/lamp.png");
+                assert_eq!(out.files[0].bytes, PNG);
+            }
+            let doc = idml::Document::read(&out.bytes).unwrap();
+            assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
+            let index = doc.item_index();
+            let crops = index.iter().filter_map(|(_, item)| item.item.graphic_crop()).collect::<Vec<_>>();
+            assert_eq!(crops.len(), 1);
+            let crop = &crops[0];
+            for (a, b) in
+                [(crop.x, wanted.x), (crop.y, wanted.y), (crop.width, wanted.width), (crop.height, wanted.height)]
+            {
+                assert!((a - b).abs() < 0.0001, "{a} {b}");
+            }
+            let contents = files(&out.bytes);
+            let map = std::str::from_utf8(&contents["designmap.xml"]).unwrap();
+            assert_eq!(map.matches("<HyperlinkPageItemSource ").count(), 1);
+            let spreads = contents
+                .iter()
+                .filter(|(k, _)| k.starts_with("Spreads/"))
+                .map(|(_, data)| std::str::from_utf8(data).unwrap())
+                .collect::<String>();
+            assert_eq!(spreads.matches("CustomAltText=\"Lámpara al amanecer\"").count(), 1);
+            assert_eq!(spreads.matches("ContentType=\"GraphicType\"").count(), 1);
+            assert_eq!(spreads.matches("file:Links/lamp.png").count(), 1);
+            assert_eq!(spreads.contains(&STANDARD.encode(PNG)), !link);
+            assert!(!spreads.contains("vector-") && !spreads.contains("Reel.MP4"));
+            assert_eq!(
+                spreads
+                    .split("</Polygon>")
+                    .filter(|s| s
+                        .rsplit_once("<Polygon ")
+                        .is_some_and(|(_, v)| v.matches("<GeometryPathType ").count() == runs))
+                    .count(),
+                1
+            );
+        }
+    }
+    Ok(())
+}

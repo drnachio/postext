@@ -62,7 +62,7 @@ impl Writer<'_> {
             Item::Rule(r) => Ok(self.rule(r)),
             Item::Table(t) => self.table(t, index),
             Item::Image(img) => self.image(img, index),
-            Item::Path(path) => Ok(self.path(path)),
+            Item::Path(path) => self.path(path),
         }
     }
     fn linked(&mut self, out: &mut String, page: &Sheet, frames: &[&Frame], members: &HashMap<&str, Vec<&Text>>) {

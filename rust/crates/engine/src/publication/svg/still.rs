@@ -20,10 +20,7 @@ pub(crate) fn still(doc: &Document, img: &Image, video: &Video, limit: usize) ->
         write!(svg, "<title>{}</title>", Xml(alt))?;
     }
     if img.file.is_some() {
-        let poster = Asset::read(doc, img)?;
-        if poster.mime == "image/svg+xml" {
-            return Err(Error::Unsupported("expected a video poster bitmap".into()));
-        }
+        let poster = Asset::poster(doc, img)?;
         let dest = img.destination().translate(Point::new(-b.x, -b.y));
         write!(svg, r#"<image {} preserveAspectRatio="none" xlink:href=""#, BoxAttrs(dest))?;
         if poster.bytes.len().div_ceil(3).saturating_mul(4) > limit.saturating_sub(svg.len()) {

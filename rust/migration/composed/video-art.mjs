@@ -75,6 +75,18 @@ for(const [key,source,url,props] of [
 for(const rotate of ['cw','ccw'])for(const poster of [false,true])
   add(rotate+(poster?'-poster':'-empty'),'youtube',yt,{poster,placement:{position:'top',rotate}});
 
+// Additional editable-IDML controls. Keep the original 51 cases intact.
+if(args.has('--posters')){
+  const extra=new Set(['no-play','no-code','plain','unicode','long','overflow','overrides']);
+  const chosen=inputs.filter(({key,resource:r})=>r.poster||r.video.poster||key.startsWith('placement-')||extra.has(key));
+  inputs.splice(0,inputs.length,...chosen);
+  for(const row of inputs)if(!row.compact&&!row.resource.video.poster)
+    row.resource.video.poster={fileId:'lamp.png',format:'png',width:160,height:90};
+  add('size-40','file','https://example.org/'.padEnd(2953,'x'),
+    {local:false,poster:true,style:{qr:{errorCorrection:'L'}}});
+  assert.equal(inputs.length,28);
+}
+
 if(args.has('--inputs')){
   for(const row of inputs)console.log(JSON.stringify(row));
 }else{

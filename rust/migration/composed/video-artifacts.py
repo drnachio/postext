@@ -14,6 +14,7 @@ import pymupdf
 
 from anchor_checks import read, check, digest
 from video_bounds import bounds
+import poster_xml
 
 XLINK = "{http://www.w3.org/1999/xlink}href"
 REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -145,7 +146,7 @@ def reader_links(data, w, fixed):
         check(b'alt="Velero"' in data, (name, "flow alt"))
 
 
-def audit(base, w, req, movie):
+def audit(base, w, req, movie, *, combined):
     key = w["key"]
     files = {f.parent.name: f for f in base.glob("*/book")}
     check(files.keys() == NAMES and all(movie not in f.read_bytes() for f in files.values()), key)
@@ -180,6 +181,10 @@ def audit(base, w, req, movie):
         counts["runs"] += drawing(art, w)
     for name in ("docx", "facsimile", "idml"):
         parts = package(files[name], movie)
+        if name == "idml" and w["items"][0]["kind"] == "image" and not combined:
+            counts["runs"] += poster_xml.inspect(parts, w, STILL.read_bytes())
+            counts["editable"] += 1
+            continue
         art = (indesign if name == "idml" else word)(parts, w)
         if name != "idml":
             counts["wordModules"] += w["video"]["qr"]["size"]**2
@@ -198,9 +203,10 @@ def main(args):
     rows = []
     movie = MOVIE.read_bytes()
     for key in runs:
-        result = audit(args.directory/key, oracle[key], inputs[key], movie)
+        result = audit(args.directory/key, oracle[key], inputs[key], movie, combined=args.combined_poster)
         rows.append(dict(key=key, source=digest(inputs[key]), totals=result))
         counts.update(result)
+    check(counts["editable"] == (0 if args.combined_poster else 2), "editable frames")
     print(counts)
     if args.output:
         with args.output.open("x") as f:
@@ -211,5 +217,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("inputs", "reference", "directory"):
         p.add_argument(name, type=Path)
+    p.add_argument("--combined-poster", action="store_true", help="inspect prior SVG-only IDML from #2594")
     p.add_argument("--output", type=Path)
     main(p.parse_args())

@@ -6,42 +6,7 @@ from pathlib import Path
 from statistics import median
 
 from anchor_checks import read, digest, check, percentiles
-from video_bounds import bounds
-
-
-def records(items):
-    for item in items:
-        kind = item["kind"]
-        if kind == "image":
-            yield [kind, item["fileId"]]
-            continue
-        fill = item.get("fill", "").lower()
-        if kind == "rect":
-            yield ["rect", fill, bounds(item), item.get("radius", 0)]
-            continue
-        check(kind == "path", kind)
-        stroke = item.get("stroke")
-        if stroke:
-            stroke = [stroke["color"].lower(), stroke["widthPx"], stroke["join"]]
-        for sub in item["subpaths"]:
-            if [p["op"] for p in sub] == ["M", "L", "L", "L", "Z"]:
-                xs, ys = ([p[axis] for p in sub[:-1]] for axis in ("x", "y"))
-                yield ["rect", fill, [min(xs), min(ys), max(xs)-min(xs), max(ys)-min(ys)], 0]
-            else:
-                yield ["path", fill, sub, stroke]
-
-
-def fixed(value):
-    # Same 1e-5 layout pixel unit as the independent plate corpus.
-    if isinstance(value, float):
-        return round(value * 100000)
-    if type(value) is int:
-        return value * 100000
-    if isinstance(value, dict):
-        return {k: fixed(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [fixed(v) for v in value]
-    return value
+from video_bounds import bounds, fixed, records
 
 
 def difference(left, right, path=""):
@@ -58,7 +23,7 @@ def difference(left, right, path=""):
     return path, str(left)[:128], str(right)[:128]
 
 
-def check_replay(expanded, rows):
+def check_replay(expanded, rows, *, editable):
     previous = {r["key"]: r for r in json.loads(expanded.read_text())["rows"]}
     check(previous.keys() == {r["key"] for r in rows}, "expanded coverage")
     for row in rows:
@@ -67,6 +32,12 @@ def check_replay(expanded, rows):
         for field in ("controls", "model", "drawing"):
             check(baseline[field] == row[field], (key, field))
         for a, b in zip(baseline["exports"], row["exports"], strict=True):
+            if editable and key in ("compact-poster-local", "expanded-poster-watch") and a["format"] == "idml":
+                check(b["format"] == a["format"] and b["reads"] == a["reads"], (key, "publication reads"))
+                prev, current = a["result"], b["result"]
+                check(prev["files"] == current["files"] == 0 and prev["issues"] == ["image.svg", *current["issues"]]
+                      and current["bytes"] > 0, (key, "editable poster"))
+                continue
             for field in ("format", "result", "reads"):
                 check(a[field] == b[field], (key, a["format"], field))
         for field in ("requests", "bytes"):
@@ -143,7 +114,7 @@ def run(args):
                   median(r["requests"][field][0] for r in rows), median(r["bytes"][field][0] for r in rows))
     if args.expanded:
         check(not args.smoke and totals["exports"] == 60, "replay coverage")
-        check_replay(args.expanded, rows)
+        check_replay(args.expanded, rows, editable=args.editable)
     if args.output:
         check(not args.smoke and totals["exports"] == 60, "publication coverage")
         with args.output.open("x") as f:
@@ -157,6 +128,7 @@ if __name__ == "__main__":
         p.add_argument(name, type=Path)
     p.add_argument("--before", type=Path)
     p.add_argument("--expanded", type=Path)
+    p.add_argument("--editable", action="store_true", help="compare placed video stills to the #2594 package results")
     p.add_argument("--require", action="store_true")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--output", type=Path)

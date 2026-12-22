@@ -11,6 +11,10 @@ use crate::{
 };
 use std::{collections::HashMap, sync::Arc};
 
+pub(super) fn ink(c: Color) -> String {
+    if c.a == 255 { c.hex() } else { format!("{}{:02x}", c.hex(), c.a) }
+}
+
 impl Layout {
     /// Retain the placements of one immutable Rust composition for IDML.
     pub fn from_snapshot(view: &Snapshot) -> Result<Self> {

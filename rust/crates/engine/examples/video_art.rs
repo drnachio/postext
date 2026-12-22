@@ -91,7 +91,7 @@ fn review(view: &Snapshot) -> Result<Value> {
 mod video_export;
 
 #[cfg(feature = "publication")]
-fn publish(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
+fn publish(engine: &Engine, row: &Value, iterations: usize, idml_only: bool) -> Result<Value> {
     use postext_engine::Format;
     let mut output = vec![];
     for (name, format) in [
@@ -108,6 +108,9 @@ fn publish(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
         ("jats", Format::Jats),
         ("scorm", Format::Scorm),
     ] {
+        if idml_only && name != "idml" {
+            continue;
+        }
         let (doc, store) = source(row)?;
         let view = engine.compose(&doc)?;
         let mut rec = timings::Recorder::default();
@@ -171,7 +174,9 @@ fn probe(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
     let mut report =
         json!({"key":row["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes});
     #[cfg(feature = "publication")]
-    if matches!(
+    if std::env::args().any(|a| a == "--idml-only") {
+        report["exports"] = publish(engine, row, iterations, true)?;
+    } else if matches!(
         row["key"].as_str(),
         Some(
             "compact-empty-local"
@@ -182,7 +187,7 @@ fn probe(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
         )
     ) && std::env::args().any(|a| a == "--publish")
     {
-        report["exports"] = publish(engine, row, iterations)?;
+        report["exports"] = publish(engine, row, iterations, false)?;
     }
     Ok(report)
 }

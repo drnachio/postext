@@ -3,6 +3,7 @@
 //! The [Layout] adapter also accepts versioned migration traces for
 //! comparing the writer independently of pagination.
 mod colors;
+mod controls;
 mod defaults;
 mod fields;
 mod fonts;

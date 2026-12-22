@@ -6,7 +6,7 @@ use super::{
     input::{Command, Path, Rectangle, Rule},
     markup::{Attr, N, attr, numbers},
 };
-use crate::Point;
+use crate::{PathElement, Point, Transform};
 use std::fmt::Write;
 
 pub(super) fn frame_name(name: &str) -> &str {
@@ -82,30 +82,31 @@ impl Writer<'_> {
         out.push_str("</GraphicLine>");
         out
     }
-    fn subpath(&self, out: &mut String, path: &[Command]) {
+    pub(super) fn contour(&self, out: &mut String, mapping: Transform, path: impl Iterator<Item = PathElement>) {
+        use PathElement::*;
         let mut pts = Vec::<[Point; 3]>::new();
         let mut open = true;
-        let at = |x, y| self.space.to_spread(Point::new(x, y));
+        let at = |p| self.space.to_spread(mapping.apply(p));
         let handle = |a: Point, q: Point| Point::new(a.x + 2. / 3. * (q.x - a.x), a.y + 2. / 3. * (q.y - a.y));
         for cmd in path {
-            let a = at(cmd.x, cmd.y);
-            match cmd.op.as_str() {
-                "M" | "L" => pts.push([a; 3]),
-                "C" => {
+            match cmd {
+                Move(p) | Line(p) => pts.push([at(p); 3]),
+                Cubic(c1, c2, p) => {
                     if let Some(last) = pts.last_mut() {
-                        last[2] = at(cmd.x1, cmd.y1)
+                        last[2] = at(c1)
                     }
-                    pts.push([a, at(cmd.x2, cmd.y2), a]);
+                    let a = at(p);
+                    pts.push([a, at(c2), a]);
                 }
-                "Q" => {
-                    let q = at(cmd.x1, cmd.y1);
+                Quad(c, p) => {
+                    let q = at(c);
                     if let Some(last) = pts.last_mut() {
                         last[2] = handle(last[0], q)
                     }
+                    let a = at(p);
                     pts.push([a, handle(a, q), a]);
                 }
-                "Z" => open = false,
-                _ => {}
+                Close => open = false,
             }
         }
         if !open && pts.len() > 1 {
@@ -122,44 +123,76 @@ impl Writer<'_> {
         }
         out.push_str("</PathPointArray></GeometryPathType>");
     }
-    pub(super) fn path(&mut self, path: &Path) -> String {
+    pub(super) fn path(&mut self, path: &Path) -> crate::Result<String> {
+        let mut out = String::new();
+        if path.subpaths.iter().any(|p| p.len() > 1) {
+            self.polygon(&mut out, path, |writer, out| {
+                for cmds in &path.subpaths {
+                    if cmds.len() > 1 {
+                        writer.contour(out, Transform::IDENTITY, cmds.iter().filter_map(Command::element));
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        Ok(out)
+    }
+    pub(super) fn polygon(
+        &mut self,
+        out: &mut String,
+        path: &Path,
+        draw: impl FnOnce(&Self, &mut String) -> crate::Result<()>,
+    ) -> crate::Result<()> {
         let fill = path.fill.as_deref().and_then(|s| self.colors.paint(s));
         let stroke = path.stroke.as_ref().filter(|s| s.width_px > 0.).and_then(|s| self.colors.paint(&s.color));
-        if fill.is_none() && stroke.is_none() || !path.subpaths.iter().any(|p| p.len() > 1) {
-            return String::new();
+        if fill.is_none() && stroke.is_none() {
+            return Ok(());
         }
         let weight = if stroke.is_some() { path.stroke.as_ref().map_or(0., |s| s.width_px * self.k) } else { 0. };
-        let mut out = format!(
+        write!(
+            out,
             r#"<Polygon Self="{}" ContentType="Unassigned" ItemLayer="ulayer" ItemTransform="1 0 0 1 0 0" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="{}" StrokeColor="{}" StrokeWeight="{}""#,
             self.ids.next(),
             Attr(Paint::id(fill.as_ref())),
             Attr(Paint::id(stroke.as_ref())),
             N(weight)
-        );
+        )?;
         if let Some(s) = &path.stroke {
-            dash(&mut out, &s.dash, self.k);
+            dash(out, &s.dash, self.k);
             match s.cap.as_str() {
-                "round" => attr(&mut out, "EndCap", "RoundEndCap"),
-                "square" => attr(&mut out, "EndCap", "ProjectingEndCap"),
+                "round" => attr(out, "EndCap", "RoundEndCap"),
+                "square" => attr(out, "EndCap", "ProjectingEndCap"),
                 _ => {}
             }
             match s.join.as_str() {
-                "round" => attr(&mut out, "EndJoin", "RoundEndJoin"),
-                "bevel" => attr(&mut out, "EndJoin", "BevelEndJoin"),
+                "round" => attr(out, "EndJoin", "RoundEndJoin"),
+                "bevel" => attr(out, "EndJoin", "BevelEndJoin"),
                 _ => {}
             }
         }
-        Paint::overprint(&mut out, fill.as_ref(), stroke.as_ref());
+        Paint::overprint(out, fill.as_ref(), stroke.as_ref());
         out.push('>');
         out.push_str(BEFORE_PATH);
-        for cmds in &path.subpaths {
-            if cmds.len() > 1 {
-                self.subpath(&mut out, cmds)
-            }
-        }
+        draw(self, out)?;
         out.push_str(AFTER_PATH);
-        opacity(&mut out, fill.or(stroke).map_or(1., |p| p.opacity));
+        opacity(out, fill.or(stroke).map_or(1., |p| p.opacity));
         out.push_str("</Polygon>");
-        out
+        Ok(())
+    }
+}
+
+impl Command {
+    fn element(&self) -> Option<PathElement> {
+        use PathElement::*;
+        let a = Point::new(self.x, self.y);
+        let c = Point::new(self.x1, self.y1);
+        match self.op.as_str() {
+            "M" => Some(Move(a)),
+            "L" => Some(Line(a)),
+            "C" => Some(Cubic(c, Point::new(self.x2, self.y2), a)),
+            "Q" => Some(Quad(c, a)),
+            "Z" => Some(Close),
+            _ => None,
+        }
     }
 }
