@@ -12,9 +12,9 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def commands(paths, require):
+def commands(paths, require, size):
     first, second, current = [read(p) for p in paths]
-    check(len(first) == 30, "command coverage")
+    check(len(first) == size, "command coverage")
     matches, counts, result = 0, [Counter(), Counter()], []
     for a, b, c in zip(first, second, current, strict=True):
         check({k: v for k, v in a.items() if k != "ms"} == {k: v for k, v in b.items() if k != "ms"},
@@ -33,7 +33,7 @@ def commands(paths, require):
                 rows=result)
 
 
-def sessions(paths, require):
+def sessions(paths, require, size):
     both = [read(p) for p in paths]
     check(all(not x["smoke"] and x["legacy"] != require for x in both), "mode")
     rows = []
@@ -46,18 +46,18 @@ def sessions(paths, require):
                 check(x["reported"] == x["expected"], a["key"])
             rows.append(dict(key=a["key"], revision=rev, **{k: v for k, v in x.items() if k != "ms"},
                              wasm=x["ms"], node=y["ms"]))
-    check(len(rows) == 848 and len({r["key"] for r in rows}) == 424, "session coverage")
+    check(len(rows) == 2 * size and len({r["key"] for r in rows}) == size, "session coverage")
     return dict(expected=sum(r["expected"] for r in rows), reported=sum(r["reported"] for r in rows),
                 medianMs={k: [median(r[k][i] for r in rows) for i in range(3)] for k in ("wasm", "node")},
                 jsonBytes=sum(r["jsonBytes"] for r in rows), rows=rows)
 
 
 def main(a):
-    s = sessions(a.sessions, a.require)
-    c = commands(a.commands, a.require)
+    s = sessions(a.sessions, a.require, 98 if a.literal else 424)
+    c = commands(a.commands, a.require, 196 if a.literal else 30)
     print(s["expected"], s["reported"], s["medianMs"], s["jsonBytes"])
     print(c["exact"], c["records"], c["medianMs"])
-    result = dict(inputs=digest(list(map(json.loads, a.inputs.read_text().splitlines()))), samples=101,
+    result = dict(inputs=digest(list(map(json.loads, a.inputs.read_text(encoding="utf-8").rstrip("\n").split("\n")))), samples=101,
                   percentiles=[50, 95, 99], sessions=s, commands=c)
     if a.before:
         old = read(a.before)
@@ -81,4 +81,5 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--before", type=Path)
     p.add_argument("--require", action="store_true")
+    p.add_argument("--literal", action="store_true")
     main(p.parse_args())

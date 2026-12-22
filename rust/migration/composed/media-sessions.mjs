@@ -9,7 +9,8 @@ import {families,inlineFace} from './inline-inputs.mjs';
 import {quantiles} from './reflow-inputs.mjs';
 
 const [requests,wasm,native,binding,out,...args]=process.argv.slice(2);
-if(!out)throw Error('Usage: media-sessions.mjs INPUTS WASM NODE SESSION FRESH-FILE [--legacy] [--smoke]');
+if(!out)throw Error('Usage: media-sessions.mjs INPUTS WASM NODE SESSION FRESH-FILE [--legacy] [--smoke] [--literal]');
+const literal=args.includes('--literal'),operation=literal?'markupNotices':'mediaNotices';
 const legacy=args.includes('--legacy'),smoke=args.includes('--smoke');
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
@@ -17,7 +18,7 @@ const lib=binding.endsWith('.node')?new SessionLibrary(require(resolve(binding))
   await SessionLibrary.fromWasm(readFileSync(binding));
 const data=file=>readFileSync(file,'utf8').trim().split('\n').map(s=>JSON.parse(s));
 const input=data(requests),left=data(wasm),right=data(native);
-assert.equal(input.length,424);
+assert.equal(input.length,literal?98:424);
 assert.equal(left.length,input.length);
 assert.equal(right.length,input.length);
 const face=readFileSync(inlineFace);
@@ -27,7 +28,7 @@ function expected(text,{sourceStart,sourceEnd,pageIndex,...fields}){
 }
 
 const keys=new Set(),rows=[];
-const codes=new Set(['rotateIgnoredVertical','resourceMoved']);
+const codes=new Set(literal?['unknownDirective','malformedEmbed']:['rotateIgnoredVertical','resourceMoved']);
 for(const [i,row] of input.entries()){
   const {key,config,resources,markdown,changed,start,from,to}=row;
   const preset={name:'Puerto',id:'puerto',version:1,locale:'es',configVersion:29,
@@ -43,7 +44,7 @@ for(const [i,row] of input.entries()){
   const s=lib.session();
   const states=[];
   try{
-    assert.equal(s.capabilities().mediaNotices===true,!legacy);
+    assert.equal(s.capabilities()[operation]===true,!legacy);
     for(const family of families)s.registerFont(face,{family});
     s.openProject([['preset.json',Buffer.from(JSON.stringify(preset))],['one.md',bytes]]);
     s.compose();
@@ -51,14 +52,14 @@ for(const [i,row] of input.entries()){
       if(rev)s.edit({chapter:0,unit:'utf8',start,end,text:to});
       assert.equal(Buffer.from(s.source(0)).toString(),text);
       const ref=left[i].controls[rev].review.map(w=>expected(text,w));
-      const read=legacy?()=>s.diagnostics():()=>s.mediaNotices(rev);
+      const read=legacy?()=>s.diagnostics():()=>s[operation](rev);
       const check=read();
       const original=s.diagnostics().filter(d=>codes.has(d.code));
       if(!legacy){
         assert.deepEqual(check,ref,key+' revision '+rev);
         for(const d of original)assert(ref.some(v=>v.kind===d.code&&v.page===d.page&&
           v.source.start.utf8===d.source.start.utf8&&v.source.end.utf8===d.source.end.utf8),key+' '+d.code);
-        if(rev)assert.throws(()=>s.mediaNotices(0));
+        if(rev)assert.throws(()=>s[operation](0),e=>e.code==='stale-revision');
       }
       const samples=[];
       for(let j=-5;j<(smoke?2:101);j++){

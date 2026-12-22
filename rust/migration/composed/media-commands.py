@@ -9,6 +9,8 @@ import tempfile
 import time
 import zipfile
 
+from anchor_checks import read
+
 
 KEYS = (
     "1-content-middle", "1-upright-inline", "1-upright-ignored", "2-upright-ignored",
@@ -22,9 +24,9 @@ KINDS = {"emptyCaption", "videoWithoutPoster", "videoWithoutUrl", "videoUrlInval
 
 def declaration(resource):
     """Express an editor resource as a preset.json BundleResourceSpec."""
-    entry = {k: v for k, v in resource.items() if k not in ("createdAt", "updatedAt", "bitmap")}
-    if "bitmap" in resource:
-        b = resource["bitmap"]
+    entry = {k: v for k, v in resource.items() if k not in ("createdAt", "updatedAt", "bitmap", "svg")}
+    if "bitmap" in resource or "svg" in resource:
+        b = resource[resource["kind"]]
         entry.update(file=b["fileId"], width=b["width"], height=b["height"])
     if "video" in resource:
         v = resource["video"]
@@ -38,7 +40,8 @@ def declaration(resource):
 
 
 def run(a, base):
-    inputs = {r["key"]: r for r in map(json.loads, a.inputs.read_text().splitlines())}
+    inputs = read(a.inputs)
+    kinds = {"unknownDirective", "malformedEmbed"} if a.literal else KINDS
     fonts = base / "fonts"
     fonts.mkdir()
     shutil.copy("apps/web/public/fonts/Lora-Regular.ttf", fonts)
@@ -49,7 +52,7 @@ def run(a, base):
     else:
         cmd = ["packages/postext-cli/node_modules/.bin/bun", "packages/postext-cli/src/main.ts"]
         env["POSTEXT_ENGINE"] = a.engine
-    for key in KEYS:
+    for key in inputs if a.literal else KEYS:
         r = inputs[key]
         manifest = dict(name="Puerto", id="puerto", version=1, configVersion=29, locale="es",
                         config=r["config"], markdown="one.md", resources=r["resources"])
@@ -66,6 +69,10 @@ def run(a, base):
                         for name in ("file", "poster"):
                             if name not in obj:
                                 continue
+                            if obj[name].endswith(".svg"):
+                                archive.writestr(obj[name], '<svg xmlns="http://www.w3.org/2000/svg" '
+                                                 'width="100" height="14"><path d="M1 1L4 8H8Z"/></svg>')
+                                continue
                             data = ("cookbook/pendulum-lab-video-players/assets/pendulum-small.mp4"
                                     if obj[name].endswith(".mp4") else "packages/postext-idml/corpus/pictures/lamp.png")
                             archive.write(data, obj[name])
@@ -79,8 +86,8 @@ def run(a, base):
             if not report["ok"] or not report.get("pages"):
                 raise ValueError((key, report))
             yield dict(key=key, revision=rev, pages=report["pages"],
-                       warnings=[w for w in report["warnings"] if w["kind"] in KINDS],
-                       others=[w["kind"] for w in report["warnings"] if w["kind"] not in KINDS],
+                       warnings=[w for w in report["warnings"] if w["kind"] in kinds],
+                       others=[w["kind"] for w in report["warnings"] if w["kind"] not in kinds],
                        ms=elapsed)
 
 
@@ -90,6 +97,7 @@ if __name__ == "__main__":
     p.add_argument("inputs", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--binary", type=Path)
+    p.add_argument("--literal", action="store_true", help="check the literal directive suite")
     p.add_argument("--editor-shape", action="store_true", help="probe raw editor entries inside an archive")
     args = p.parse_args()
     if args.engine == "rust" and not args.binary:

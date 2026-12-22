@@ -13838,3 +13838,36 @@ python3 -B migration/composed/literal-source.py "$out/inputs" "$out/wasm" \
 
 Use `--before migration/results/composed/literal-source-before.json --require`
 on the reader after implementing [ADR 230](DECISIONS.md#230--review-literal-directive-lines-in-retained-source).
+
+### Literal command and session controls
+
+[Before](results/composed/literal-adapters-before.json) uses the
+same 98 pairs for two further consumers. Both 1.x commands produce
+144 warnings. The native command and both old session clients find
+none. The command matches only on 78 clean states. All 196 page
+counts agree. Run from the repository root with `out` from the
+previous section, `cli` set to the absolute native command path and
+`lib` the directory of the retained WASM and Node binaries.
+
+```sh
+suite=rust/migration/composed
+for host in wasm native rust
+do
+  python3 -B "$suite/media-commands.py" "$host" "$out/inputs" "$out/c-$host" \
+    --binary "$cli" --literal
+done
+for bin in postext_session.wasm postext-session.node
+do
+  node "$suite/media-sessions.mjs" "$out/inputs" "$out/wasm" "$out/native" \
+    "$lib/$bin" "$out/s-$bin" --literal --legacy
+done
+python3 -B "$suite/media-adapters.py" "$out/inputs" --literal \
+  --commands "$out/c-wasm" "$out/c-native" "$out/c-rust" \
+  --sessions "$out/s-postext_session.wasm" "$out/s-postext-session.node" \
+  --output "$out/clients.json"
+```
+
+The legacy query reads stored diagnostics. To check a build with
+`markupNotices`, omit `--legacy` and pass
+`--before rust/migration/results/composed/literal-adapters-before.json --require`
+to the final reader. Use fresh output names on each run.
