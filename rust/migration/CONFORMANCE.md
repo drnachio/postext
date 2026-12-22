@@ -9843,3 +9843,53 @@ Documentation, the separate UAX #9 runs and IDML marks pass.
 The scope here is a first text reference in the same chapter.
 Dedicated sheets, fixed frames, chapter transfers and the treatment
 of a reference inside a split paragraph require separate evidence.
+
+## Media notices across revisions and clients (#2589)
+
+[ADR 229](DECISIONS.md#229--one-media-review-for-direct-and-retained-clients)
+keeps media inspection in [Rust](../crates/engine/src/quality/media.rs).
+`Snapshot::resource_review_with` returns Markdown conversions
+and media separately. `media_notices_with` is the narrower
+query. Both are cancellable. A new snapshot resolves the two
+historical vertical layout codes before building the index
+that protects their source and page through later edits.
+Four of 18 historical reports already had the right location.
+All 18 now agree with the typed notices.
+
+The [direct replay](results/composed/resource-review-located.json)
+and [sessions](results/composed/media-adapters-after.json)
+agree with both original builders at all 848 states. There
+are 548 empty labels, 100 moves, 16 ignored rotations, 24
+missing posters, 44 missing addresses and 12 invalid service
+addresses. Each session reads both revisions and rejects the
+superseded one. All 920 separate heading and break projections
+retain their digests.
+
+The [protocol](../crates/session/README.md#media-notices) has
+one optional operation. WASM, Chromium, a Web Worker and Python
+each reproduce the Node addon's 14,427 replies across 1,576
+sessions, including 3,970,738 binary bytes. Against the previous
+native binary the only 22 differences are 20 capability objects
+with the added key and the two successful calls to the new
+operation. The new transcript also tests staleness and checks
+the exact UTF-8 and UTF-16 offsets after an edit with a non-BMP
+character.
+
+All 30 native command cases match both 1.x clients on page
+count, order and complete media records, including printed
+labels, file and line, message, severity, optional page and
+movement data. The separate four native frame overflows and
+two missing glyph reports remain. The original CLI gives two
+fallback messages per affected glyph state. These controls
+cover valid archive declarations. [#2598](https://github.com/drnachio/postext/issues/2598)
+tracks missing files and expanded editor metadata at the ZIP
+boundary. [#2599](https://github.com/drnachio/postext/issues/2599)
+tracks a malformed embed left in prose.
+
+The 20 native command tests run with an empty executable search
+path. Rust workspace, all features and minimal suites pass
+1,175, 988 and 721 tests, with rustdoc, separate Unicode and
+IDML checks. Python passes 63 tests. The TypeScript package
+builds, type checks and passes lint on the changed files.
+[Reproduction and costs](BENCHMARKS.md#located-media-queries-and-complete-command-output-2589)
+separate process startup from the retained query.

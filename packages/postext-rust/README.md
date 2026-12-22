@@ -99,6 +99,14 @@ native="$PWD/packages/postext-rust/target/release/postext-native"
 printf '# A story\n\nIt was raining.\n' | "$native" epub - --layout reflowable -o story.epub
 ```
 
+The native `check` command includes resource moves, empty captions,
+ignored vertical rotations and video address and poster warnings.
+An empty caption is informational. A move reports `data.resourceId`
+and `data.emptyMm` on the page the object left. A source at the end
+of a chapter can have an `at` reference without a page. Use the
+direct Rust `Snapshot::resource_review_with` method for typed
+findings in both source encodings.
+
 With a release containing this feature use
 `cargo install postext --no-default-features --features cli --bin postext-native`.
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.

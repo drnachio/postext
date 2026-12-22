@@ -27,6 +27,9 @@ impl Report {
         self.data["warnings"].as_array_mut().unwrap().push(record);
     }
     pub fn diagnostics(&mut self, list: &[Diagnostic]) {
+        self.add_diagnostics(list.iter());
+    }
+    fn add_diagnostics<'a>(&mut self, list: impl Iterator<Item = &'a Diagnostic>) {
         for d in list {
             let code = match d.code {
                 "font-resource" | "font-substitution" | "running-font" => "missingFont",
@@ -125,7 +128,13 @@ impl Report {
     }
     pub fn layout(&mut self, view: &Snapshot, book: &Book, args: &Args) -> Result<()> {
         self.data["pages"] = view.page_count().into();
-        self.diagnostics(view.diagnostics());
+        // The richer content pass below supplies these two historical
+        // codes with their original page and source exactly once.
+        self.add_diagnostics(
+            view.diagnostics()
+                .iter()
+                .filter(|d| args.command == "info" || !matches!(d.code, "resourceMoved" | "rotateIgnoredVertical")),
+        );
         if args.command == "info" {
             let mut counts = vec![0usize; view.document().chapter_count()];
             for page in selection::pages(view) {

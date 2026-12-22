@@ -307,6 +307,14 @@ class Session:
             return self.request("unknownConfigKeys", config=config)
         return self.request("unknownConfigKeys", revision=self.revision)
 
+    def media_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Review retained media without loading their files.
+
+        Check capabilities().get("mediaNotices") before use. A move
+        points to the vacated sheet. An unplaced mention can have no page.
+        """
+        return self.request("mediaNotices", revision=self.revision if revision is None else revision)
+
     def diagnostics(self) -> list[Record]:
         """Return source-addressed editorial findings."""
         return self.request("diagnostics")

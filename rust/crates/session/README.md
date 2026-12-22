@@ -211,6 +211,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
+| `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
@@ -310,6 +311,45 @@ Supply `revision` to reject stale lookups. A placed figure can share
 its block with a paragraph, so use the returned fragment for jumps.
 The [engine guide](../engine/README.md#following-a-reference)
 explains label selection and target priority.
+
+### Media notices
+
+When `capabilities().mediaNotices` is true, the revision-checked
+`mediaNotices` operation returns an ordered list. No media file,
+page JSON or full VDT is transferred. A missing capability means
+that a client cannot query the list on that build.
+
+~~~ts
+if (session.capabilities().mediaNotices) {
+  for (const item of session.mediaNotices()) {
+    if (item.kind === 'resourceMoved') {
+      const printed = session.target(item.resourceId, true)
+      console.log(item.page, item.emptyMm, printed?.location)
+    }
+  }
+}
+~~~
+
+Every record has `kind`, `resourceId`, `source` and `page`. The
+source has a zero-based chapter with half-open UTF-8 and UTF-16
+ranges. Page numbers here are zero-based. The first mention can
+be a reference or the resource line itself. A tail without a body
+destination can have a null page.
+
+| Kind | Where to inspect | Extra values |
+| --- | --- | --- |
+| `rotateIgnoredVertical` | First mention in vertical text | |
+| `videoWithoutPoster`, `videoWithoutUrl` | First mention | |
+| `videoUrlInvalid` | First mention | `url` preserves spelling |
+| `emptyCaption` | Printed caption | `label` |
+| `resourceMoved` | Column the inline object left | `emptyPx` and `emptyMm` |
+
+A single resource can have both an address problem and no poster.
+Use the media list once for all six kinds. Two of these kinds
+can also appear as vertical layout diagnostics. In Python the
+method is `session.media_notices(revision=...)`. The default
+revision in each client is the last one committed by the session.
+A stale revision fails with `stale-revision`.
 
 ### Word divisions and interactive review
 

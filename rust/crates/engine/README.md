@@ -1945,9 +1945,18 @@ Source checks use the first mention in each chapter. An unplaced
 mention can have no page. For a move, `page` identifies the sheet
 with the vacated column and the payload gives its unused depth in pixels and
 millimetres. Use `reference_location` to find the image itself. The
-empty captions also appear in `content_notices`. Choose one source
-when displaying them. A complete review and a local edit have
-separate costs.
+empty captions also appear in `content_notices`. When you need
+both, use `Snapshot::resource_review_with`. Its `conversions` list
+contains the Markdown conversions. The `media` list includes each
+empty label once, along with first uses and moves. A complete review
+and a local edit have separate costs.
+
+The two earlier layout codes `rotateIgnoredVertical` and
+`resourceMoved` remain available in `diagnostics` on the original
+vertical layout path. Their page and source follow the same rules as
+the typed review. Use the typed review to show media findings in an
+application. Suppress those two codes when displaying the diagnostic
+slice alongside it.
 
 For screen-only documents the default review needs no ICC profile.
 For print choose the `press-profiles` feature or provide a project

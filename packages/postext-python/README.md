@@ -80,6 +80,13 @@ with `glyphs=True` for positioned glyphs. With
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.
 
+With `session.capabilities().get("mediaNotices")`, call
+`session.media_notices()` for first uses, caption checks and
+inline moves in the current revision. A move gives the zero-based
+page the object left and its unused column depth in `emptyMm`.
+An unplaced first use can have `None` for its page. To reject a
+stale result, pass `revision=expected_revision`.
+
 `session.target("fig:map")` looks up a logical destination. With
 `session.capabilities().get("referencePlacement")`, pass
 `placement=True` to include `location` as a zero-based page and

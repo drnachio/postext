@@ -3,7 +3,7 @@
 mod content;
 mod media;
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
-pub use media::{MediaChange, MediaNotice};
+pub use media::{MediaChange, MediaNotice, ResourceReview};
 mod contrast;
 pub use contrast::{
     AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,

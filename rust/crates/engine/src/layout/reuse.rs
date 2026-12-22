@@ -49,6 +49,8 @@ pub(super) struct Working<'a> {
     pub tail: Option<super::Tail>,
     pub pages: Option<super::flow::Pages>,
     pub restarts: Vec<usize>,
+    // Indices of legacy media reports and their catalog keys for this pass.
+    pub media: Vec<(usize, Arc<str>)>,
     pub sheets: std::collections::BTreeMap<BlockId, super::SheetPlan>,
 }
 impl<'a> Working<'a> {
@@ -57,6 +59,7 @@ impl<'a> Working<'a> {
             previous,
             pages: None,
             restarts: Vec::new(),
+            media: Vec::new(),
             sheets: Default::default(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             sensitive: BTreeSet::new(),

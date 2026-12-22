@@ -48,6 +48,8 @@ export interface Capabilities {
   pageDesigns?: boolean;
   /** Review design text by configuration owner. */
   contentInConfig?: boolean;
+  /** First mentions, printed caption labels and the origin of moved resources. */
+  mediaNotices?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
@@ -804,6 +806,19 @@ export interface UnknownConfigKey {
   key: string;
   suggestion: string | null;
 }
+/** The page is the zero-based sheet of first use, the printed label or
+ * the column left behind. A final unplaced mention has no page. */
+export type MediaNotice = {
+  resourceId: string;
+  source: SourceRange;
+  page: number | null;
+} & (
+  | { kind: 'rotateIgnoredVertical' | 'videoWithoutPoster' | 'videoWithoutUrl' }
+  | { kind: 'videoUrlInvalid'; url: string }
+  | { kind: 'emptyCaption'; label: string }
+  | { kind: 'resourceMoved'; emptyPx: number; emptyMm: number }
+);
+
 export interface Diagnostic {
   code: string;
   severity: 'info' | 'warning' | 'error';

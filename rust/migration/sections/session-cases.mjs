@@ -77,7 +77,35 @@ export function designCases(cases, data) {
       [{ ...page, page: 1, revision: 1 }],
     ];
   }
+  data.reviewBook = JSON.stringify({
+    id: 'media', name: 'Media', version: 1, configVersion: 29, markdown: 'body.md', locale: 'es',
+    resources: [{ id: 'clip', typeId: 'figure', kind: 'video', caption: 'Luz.', placement: { position: 'top' },
+      video: { source: 'youtube', url: 'https://vimeo.com/12' } }],
+    config: book,
+  });
+  data.reviewText = 'Luz :ref{id=clip}.';
+  data.reviewEdit = 'Café 🦉';
+  const inspectMedia = { op: 'mediaNotices', revision: 0 };
+  cases['first-mention'] = [
+    [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'file', name: 'preset.json' }, 'reviewBook'], [{ op: 'file', name: 'body.md' }, 'reviewText'],
+    [{ op: 'open', kind: 'project' }], [{ op: 'compose' }], [inspectMedia],
+    [{ op: 'edit', chapter: 0, start: 0, end: 3, unit: 'utf8', revision: 0 }, 'reviewEdit'],
+    [inspectMedia], [{ ...inspectMedia, revision: 1 }],
+  ];
   return output => {
+    const media = output['first-mention'];
+    assert.equal(media[0].mediaNotices, true);
+    assert.equal(media[8].failure, 'stale-revision');
+    for (const [i, utf8, utf16] of [[6, 4, 4], [9, 11, 8]]) {
+      const common = { resourceId: 'clip', page: 0, source: {
+        chapter: 0, start: { utf8, utf16 }, end: { utf8: utf8 + 13, utf16: utf16 + 13 },
+      } };
+      assert.deepEqual(media[i], [
+        { ...common, kind: 'videoWithoutPoster' },
+        { ...common, kind: 'videoUrlInvalid', url: 'https://vimeo.com/12' },
+      ]);
+    }
     assert.equal(output['role-template'][4].plate, undefined);
     for (const area of ['content', 'trim', 'bleed']) {
       const row = output['photo-' + area];

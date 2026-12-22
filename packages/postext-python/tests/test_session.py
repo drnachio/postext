@@ -73,6 +73,31 @@ def test_edit_preview_hit_and_stale_request(library):
         assert s.edit(0, 0, 4, "Two", unit="utf16")["revision"] == 2
 
 
+def test_media_first_use_survives_an_edit_and_rejects_stale_queries(library):
+    with library.session() as s:
+        assert s.capabilities()["mediaNotices"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        preset = {
+            "id": "media", "name": "Media", "version": 1, "locale": "es",
+            "markdown": "body.md", "configVersion": 29,
+            "resources": [{
+                "id": "clip", "typeId": "figure", "kind": "video", "caption": "Luz.",
+                "placement": {"position": "top"}, "video": {"source": "file"},
+            }],
+        }
+        s.open_project({"preset.json": json.dumps(preset).encode(), "body.md": b"Luz :ref{id=clip}."})
+        s.compose()
+        initial = s.media_notices()
+        assert [x["kind"] for x in initial] == ["videoWithoutPoster", "videoWithoutUrl"]
+        assert all(x["resourceId"] == "clip" and x["page"] == 0 for x in initial)
+        s.edit(0, 0, 3, "Café 🦉")
+        with pytest.raises(SessionError) as error:
+            s.media_notices(revision=0)
+        assert error.value.code == "stale-revision"
+        assert initial[0]["source"]["start"] == {"utf8": 4, "utf16": 4}
+        assert s.media_notices()[0]["source"]["start"] == {"utf8": 11, "utf16": 8}
+
+
 def test_virtual_project_and_worker_isolation(library):
     with library.session() as main:
         main.register_font(FONT.read_bytes(), family="EB Garamond")

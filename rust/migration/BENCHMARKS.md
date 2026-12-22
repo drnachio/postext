@@ -13758,3 +13758,40 @@ poster identifiers, while the native reader preserves them.
 This changes four page counts. Omitting the named PNG from a
 standard declaration also reveals different missing-file
 handling. See [#2598](https://github.com/drnachio/postext/issues/2598).
+
+### Located media queries and complete command output (#2589)
+
+Repeat the media session commands above with the new session
+libraries and omit `--legacy`. Rebuild the native executable,
+retain the two original command runs and pass the additional
+options below to `media-adapters.py` with a fresh output name.
+
+~~~sh
+--before rust/migration/results/composed/media-adapters-before.json --require
+~~~
+
+The [new report](results/composed/media-adapters-after.json)
+checks 744 findings at 848 retained states. It compares all
+source and page fields on both bindings and rejects a stale
+query after every edit. Across these states, the returned lists
+encode to 119,290 UTF-8 bytes against 13,296 bytes for the old
+diagnostics query, which exposed only 18 of the 744 findings.
+
+| Query on M4 | Median p50 in ms | Median p95 in ms | Median p99 in ms |
+| --- | ---: | ---: | ---: |
+| Earlier session diagnostics, WASM | 0.000875 | 0.001041 | 0.001959 |
+| Media notices, WASM | 0.004271 | 0.004625 | 0.006917 |
+| Earlier session diagnostics, Node | 0.000833 | 0.001500 | 0.002625 |
+| Media notices, Node | 0.003833 | 0.004334 | 0.007354 |
+
+The session numbers include transferring and decoding the
+reply. [Direct Rust](results/composed/resource-review-located.json)
+keeps the previous median p50 inspection time of 0.000500 ms
+and the same allocation profile for all 424 inputs. Repeat the
+review command with `--before migration/results/composed/resource-review-after.json --require`.
+Static location correction preserves the composition allocation
+profile on 415 cases and edit profile on 416. Full composition
+of the other nine cases requests 1,104 to 1,328 additional bytes.
+Across the 30 separate process runs median Rust command time
+moves from 5.705 to 6.174 ms. The command now emits all 40 media
+records in order. Other tasks were active during these runs.

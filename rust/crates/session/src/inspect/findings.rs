@@ -12,6 +12,30 @@ fn diagnostic(d: &Diagnostic) -> Value {
     json!({"code":d.code,"severity":severity,"message":d.message,"source":d.source.map(source),"page":d.page})
 }
 
+pub(super) fn media(view: &Snapshot) -> Value {
+    use postext_engine::quality::MediaChange;
+
+    Value::Array(
+        view.media_notices()
+            .into_iter()
+            .map(|n| {
+                let mut item = json!({"kind":n.change.code(),"resourceId":n.resource,
+            "source":source(n.source),"page":n.page});
+                match n.change {
+                    MediaChange::VideoUrlInvalid { url } => item["url"] = json!(url),
+                    MediaChange::EmptyCaption { label } => item["label"] = label.into(),
+                    MediaChange::ResourceMoved { empty_px, empty_mm } => {
+                        item["emptyPx"] = empty_px.into();
+                        item["emptyMm"] = empty_mm.into();
+                    }
+                    _ => (),
+                }
+                item
+            })
+            .collect(),
+    )
+}
+
 pub(crate) fn diagnostics(items: &[Diagnostic]) -> Value {
     Value::Array(items.iter().map(diagnostic).collect())
 }

@@ -308,6 +308,7 @@ fn compose_reusing(
             max_continuations: session.continuations.limit(),
         };
         work.sheets.clear();
+        work.media.clear();
         let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
         job.send(Stage::Paginate, 0, Some(items.len()))?;
         let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, &mut work, job)?;
@@ -380,7 +381,7 @@ fn compose_reusing(
     }
     opening::findings(doc, &result, &chapters, &mut diagnostics);
     let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
-    let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
+    let media = std::mem::take(&mut work.media);
     let unreserved = work.unreserved && stats.passes == 1;
     let tail = work.tail.take().filter(|_| unreserved && stats.converged).map(|mut tail| {
         tail.running = running;
@@ -391,8 +392,7 @@ fn compose_reusing(
         let count = page.finding_lines().count();
         (page, count)
     }));
-    let diagnostics = diagnostics.for_revision(false, pages.extent());
-    Ok(Snapshot {
+    let mut snapshot = Snapshot {
         document: doc.clone(),
         exercises,
         styles: session.styles.clone(),
@@ -409,7 +409,12 @@ fn compose_reusing(
         #[cfg(feature = "csl")]
         citations: outline.citations.into_inner(),
         content_review,
-        diagnostics,
+        diagnostics: Default::default(),
         statistics: stats,
-    })
+    };
+    if !media.is_empty() {
+        snapshot.locate_media_reports(&mut diagnostics, &media, job.cancel)?;
+    }
+    snapshot.attach_findings(diagnostics);
+    Ok(snapshot)
 }

@@ -10,7 +10,7 @@ struct Anchor {
     original: Offset,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 struct Index {
     original: Vec<Diagnostic>,
     anchors: Vec<Anchor>,
@@ -20,14 +20,18 @@ struct Index {
     pages: Vec<usize>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Findings {
     index: Arc<Index>,
     resolved: Option<Arc<OnceLock<Vec<Diagnostic>>>>,
 }
 
 impl Findings {
-    pub(crate) fn new(original: Vec<Diagnostic>, chapters: &[Arc<ParsedChapter>]) -> Self {
+    #[cfg(test)]
+    fn new(original: Vec<Diagnostic>, chapters: &[Arc<ParsedChapter>]) -> Self {
+        Self { index: Arc::new(Self::build(original, |i| chapters.get(i).map(AsRef::as_ref))), resolved: None }
+    }
+    fn build<'a>(original: Vec<Diagnostic>, chapter: impl Fn(usize) -> Option<&'a ParsedChapter>) -> Index {
         let mut protected = vec![];
         let mut pages = vec![];
         let mut anchors = Vec::with_capacity(original.len());
@@ -37,7 +41,7 @@ impl Findings {
             }
             let mut anchor = Anchor::default();
             if let Some(s) = d.source
-                && let Some(chapter) = chapters.get(s.chapter)
+                && let Some(chapter) = chapter(s.chapter)
             {
                 anchor = index_span(chapter, s, &mut protected);
             }
@@ -56,7 +60,7 @@ impl Findings {
         }
         pages.sort_unstable();
         pages.dedup();
-        Self { index: Arc::new(Index { original, anchors, protected, pages }), resolved: None }
+        Index { original, anchors, protected, pages }
     }
 
     /// A newly appended sheet can add static page-only findings after
@@ -99,9 +103,12 @@ impl Findings {
     // either its source length or the number of findings. Never use a
     // previously materialized slice in that case.
     pub(crate) fn for_revision(mut self, moved: bool, lines: usize) -> Self {
+        self.reset(moved, lines);
+        self
+    }
+    fn reset(&mut self, moved: bool, lines: usize) {
         self.resolved = (lines > 0 || (!self.index.original.is_empty() && (moved || self.resolved.is_some())))
             .then(|| Arc::new(OnceLock::new()));
-        self
     }
 }
 
@@ -174,6 +181,14 @@ impl super::Page {
 }
 
 impl super::VisualDocument {
+    // Source and page corrections must precede the invalidation index.
+    // Reuse the new document's unique allocation and borrow its chapters.
+    pub(crate) fn attach_findings(&mut self, original: Vec<Diagnostic>) {
+        let index = Findings::build(original, |i| self.chapter(i));
+        *Arc::make_mut(&mut self.diagnostics.index) = index;
+        self.diagnostics.reset(false, self.pages.extent());
+    }
+
     fn resolve_finding(&self, i: usize, mut d: Diagnostic) -> Diagnostic {
         if let Some(s) = &mut d.source
             && let Some(parsed) = self.chapter(s.chapter)

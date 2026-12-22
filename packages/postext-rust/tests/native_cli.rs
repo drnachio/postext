@@ -788,3 +788,37 @@ fn importing_stdin_has_no_implicit_picture_root() {
         assert!(!dir.join("denied").exists());
     }
 }
+
+#[test]
+fn media_warnings_use_the_first_source_once_and_omit_an_unplaced_page() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    let input = d.join("book");
+    fs::create_dir(&input).unwrap();
+    let preset = serde_json::json!({"version":1,"id":"media","name":"Media","configVersion":29,
+        "locale":"es","markdown":"one.md","resources":[{"id":"clip","typeId":"figure",
+        "kind":"video","caption":"Luz.","placement":{"position":"top"},
+        "video":{"source":"youtube","url":"https://vimeo.com/12"}}]});
+    fs::write(input.join("preset.json"), preset.to_string()).unwrap();
+    for (text, at, offset, page) in [
+        ("Café 🦉 :ref{id=clip}.\n\n:::pagebreak\n\n::resource{id=\"clip\"}", "one.md:1", 8, Some("1")),
+        ("Isla.\n\n:::pagebreak\n\n::resource{id=\"clip\"}", "one.md:5", 21, None),
+    ] {
+        fs::write(input.join("one.md"), text).unwrap();
+        let report = json(run(d, &["check", "book", "--json", "--offline"], b""), 0);
+        let media = report["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|w| w["kind"].as_str().is_some_and(|s| s.starts_with("video")))
+            .collect::<Vec<_>>();
+        assert_eq!(media.len(), 2, "{report}");
+        for (warning, kind) in media.iter().zip(["videoWithoutPoster", "videoUrlInvalid"]) {
+            assert_eq!(warning["kind"], kind);
+            assert_eq!(warning["severity"], "warning");
+            assert_eq!(warning["at"], at);
+            assert_eq!(warning.get("page").and_then(Value::as_str), page);
+            assert!(warning["message"].as_str().unwrap().ends_with(&format!("offset {offset})")));
+        }
+    }
+}

@@ -175,7 +175,7 @@ impl Report {
 
 impl Report {
     pub(super) fn fonts_and_content(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
-        use postext::engine::quality::ContentChange;
+        use postext::engine::quality::{ContentChange, MediaChange};
         let mut places = Sources::new(view, book);
         let style = |italic: bool| if italic { "italic" } else { "normal" };
         let label = |n: usize| view.page(n).map(|p| p.label.as_ref());
@@ -244,18 +244,14 @@ impl Report {
             }
         }
         self.variants(args, variants);
-        for item in view.content_notices() {
+        let resources = view.resource_review_with(&postext::engine::CancellationToken::new())?;
+        for item in resources.conversions {
             let id = item.resource.as_ref();
             let page = label(item.page).unwrap_or_default();
             let at = places.at(item.source)?;
             let mut record = json!({"at":at,"page":page,"severity":"info"});
             let text = match item.change {
-                ContentChange::EmptyCaption { label } => {
-                    record["kind"] = "emptyCaption".into();
-                    format!(
-                        "The resource \"{id}\" has no caption, so its caption line prints \"{label}\" alone — write its caption, or leave it as a numbered label if that is meant"
-                    )
-                }
+                ContentChange::EmptyCaption { .. } => continue,
                 ContentChange::PipeTable | ContentChange::Image => {
                     let (key, what) = if item.change == ContentChange::PipeTable {
                         ("table", "A pipe table is set as the table")
@@ -268,6 +264,34 @@ impl Report {
                 }
             };
             record["message"] = format!("{text} (page {page}, offset {})", item.source.start.utf16).into();
+            self.warn(record);
+        }
+        for item in resources.media {
+            let id = item.resource.as_ref();
+            let kind = item.change.code();
+            let mut record = json!({"at":places.at(item.source)?,"kind":kind,"severity":"warning"});
+            if let Some(page) = item.page.and_then(label) {
+                record["page"] = page.into();
+            }
+            let text = match item.change {
+                MediaChange::EmptyCaption { label } => {
+                    record["severity"] = "info".into();
+                    format!(
+                        "The resource \"{id}\" has no caption, so its caption line prints \"{label}\" alone — write its caption, or leave it as a numbered label if that is meant"
+                    )
+                }
+                MediaChange::ResourceMoved { empty_mm, .. } => {
+                    record["data"] = json!({"resourceId":id,"emptyMm":empty_mm});
+                    format!(
+                        "The resource \"{id}\" set in the text is too tall for the room left in its column and moved on to the next, leaving {empty_mm} mm of the column empty — make it smaller, move its ::resource line, or float it (placement.position: 'auto')"
+                    )
+                }
+                // The public 1.x formatter has no extended prose for
+                // video or rotation warnings. Keep its exact spelling.
+                _ => format!("Warning \"{kind}\""),
+            };
+            let page = item.page.map(|i| format!("page {}, ", i + 1)).unwrap_or_default();
+            record["message"] = format!("{text} ({page}offset {})", item.source.start.utf16).into();
             self.warn(record);
         }
         Ok(())

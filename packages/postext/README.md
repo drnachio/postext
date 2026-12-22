@@ -64,6 +64,13 @@ review alongside the press checks. For an insertion point within
 a text block, check `session.capabilities().caretAt` and call
 `session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
 
+When `session.capabilities().mediaNotices` is true, call
+`session.mediaNotices()` after composition or an edit. Each item
+has a resource id and an exact source in both encodings. An inline
+move reports the sheet with space left behind and how much was
+unused. An unplaced mention can have a null page. See the
+[media query](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#media-notices).
+
 When `session.capabilities().referencePlacement` is true,
 `session.target('fig:map', true)` adds a `location` pair and
 `pageLabel` to the logical record. Use that page and fragment

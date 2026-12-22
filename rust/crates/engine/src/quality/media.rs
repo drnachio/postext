@@ -1,12 +1,12 @@
 //! First mentions and the space left by an inline object have different
 //! owners. Resolve both against this revision, even on a retained page.
-use super::ContentChange;
+use super::{ContentChange, ContentNotice};
 use crate::{
     BlockId, BlockKind, CancellationToken, Inline, Result, Snapshot, SourceRange,
     media::video,
     vdt::{Fragment, Page, reference},
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 /// One author-facing fact about a referenced or placed resource.
@@ -66,6 +66,16 @@ pub struct MediaNotice {
     pub page: Option<usize>,
 }
 
+/// Non-overlapping findings for clients that display both Markdown
+/// conversions and media notices. An empty caption appears once in media.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ResourceReview {
+    /// Table and image conversions in source chapter order.
+    pub conversions: Vec<ContentNotice>,
+    /// First uses, caption checks and moves in review order.
+    pub media: Vec<MediaNotice>,
+}
+
 impl Snapshot {
     /// Review pictures, videos and tables in source and placement order.
     /// Includes the empty captions also returned by [Snapshot::content_notices].
@@ -76,9 +86,16 @@ impl Snapshot {
 
     /// Cancellable form of [Snapshot::media_notices].
     pub fn media_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<MediaNotice>> {
+        Ok(self.resource_review_with(cancel)?.media)
+    }
+
+    /// Review conversions and media together without repeating the
+    /// caption scan. This query does not load image or movie bytes.
+    pub fn resource_review_with(&self, cancel: &CancellationToken) -> Result<ResourceReview> {
         cancel.check()?;
         let mut out = vec![];
-        self.media_sources(cancel, &mut out)?;
+        let mut conversions = vec![];
+        self.media_sources(cancel, &mut out, false)?;
         for notice in self.content_notices_with(cancel)? {
             if let ContentChange::EmptyCaption { label } = notice.change {
                 out.push(MediaNotice {
@@ -87,14 +104,50 @@ impl Snapshot {
                     source: notice.source,
                     page: Some(notice.page),
                 });
+            } else {
+                conversions.push(notice);
             }
         }
         self.media_moves(cancel, &mut out)?;
         out.sort_by_key(|notice| notice.source.chapter);
-        Ok(out)
+        Ok(ResourceReview { media: out, conversions })
     }
 
-    fn media_sources(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
+    // Only the two historical layout codes live in diagnostics. Their
+    // slot and resource key are retained by the final pagination pass.
+    // Reuse the same source and placement rules as the public review.
+    pub(crate) fn locate_media_reports(
+        &self,
+        records: &mut [crate::Diagnostic],
+        media: &[(usize, Arc<str>)],
+        cancel: &CancellationToken,
+    ) -> Result<()> {
+        let mut notices = Vec::new();
+        if media.iter().any(|&(i, _)| records[i].code == "rotateIgnoredVertical") {
+            self.media_sources(cancel, &mut notices, true)?;
+        }
+        if media.iter().any(|&(i, _)| records[i].code == "resourceMoved") {
+            self.media_moves(cancel, &mut notices)?;
+        }
+        // A resource can have several inline embeds, each with its own
+        // origin. A turn is reported only at the first mention.
+        let key =
+            |code: &str, source: SourceRange| (source.chapter, (code == "resourceMoved").then_some(source.start.utf8));
+        let locations: BTreeMap<_, _> =
+            notices.iter().map(|n| ((n.resource.as_ref(), key(n.change.code(), n.source)), n)).collect();
+        for (i, id) in media {
+            let record = &mut records[*i];
+            if let Some(source) = record.source
+                && let Some(n) = locations.get(&(id.as_ref(), key(record.code, source)))
+            {
+                record.source = Some(n.source);
+                record.page = n.page;
+            }
+        }
+        Ok(())
+    }
+
+    fn media_sources(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>, turns_only: bool) -> Result<()> {
         if self.document().resources().is_empty() {
             return Ok(());
         }
@@ -107,7 +160,7 @@ impl Snapshot {
             for (index, b) in c.parsed.blocks().enumerate() {
                 cancel.check()?;
                 let id = BlockId { chapter, index };
-                let mut first = |key: &Arc<str>, source: &dyn Fn() -> Option<SourceRange>| {
+                let mut first = |key: &Arc<str>, span: Option<&crate::markup::Span>| {
                     let resource = doc.resource(key).or_else(|| doc.resource(reference::unprefixed(key)?));
                     let Some(resource) = resource else { return };
                     let spec = resource.metadata();
@@ -115,11 +168,19 @@ impl Snapshot {
                     let ignored = vertical
                         && placement["rotate"].as_str().is_some_and(|s| !s.is_empty())
                         && !matches!(placement["position"].as_str(), Some("here" | "paragraph"));
-                    let movie = resource.video_declaration();
+                    let movie = if turns_only { None } else { resource.video_declaration() };
                     if !ignored && movie.is_none() || !seen.insert(resource.id()) {
                         return;
                     }
-                    let Some(source) = source() else { return };
+                    let range = match span {
+                        None => self.source(id),
+                        Some(span) => span
+                            .replacement
+                            .clone()
+                            .or_else(|| b.text.original_range(span.range.clone()))
+                            .and_then(|units| self.source_units(id, units)),
+                    };
+                    let Some(source) = range else { return };
                     let key = if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
                     let mut add = |change| out.push(MediaNotice { change, resource: key.clone(), source, page: None });
                     if ignored {
@@ -141,15 +202,11 @@ impl Snapshot {
                     }
                 };
                 if let BlockKind::Resource(key) = &b.kind {
-                    first(key, &|| self.source(id));
+                    first(key, None);
                 }
                 for span in b.text.spans.iter() {
                     if let Inline::Reference(key) = &span.role {
-                        first(key, &|| {
-                            let units =
-                                span.replacement.clone().or_else(|| b.text.original_range(span.range.clone()))?;
-                            self.source_units(id, units)
-                        });
+                        first(key, Some(span));
                     }
                 }
                 // A floating destination can lie on a different sheet from

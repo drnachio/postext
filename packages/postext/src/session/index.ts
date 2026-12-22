@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, MediaNotice,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -255,6 +255,10 @@ export class NativeSession {
     return this.request<UnknownConfigKey[]>('unknownConfigKeys', config === undefined ? { revision: this.revision } : { config });
   }
   diagnostics() { return this.request<Diagnostic[]>('diagnostics'); }
+  /** Review the retained revision without reading the media files. Check capabilities().mediaNotices. */
+  mediaNotices(revision = this.revision) {
+    return this.request<MediaNotice[]>('mediaNotices', { revision });
+  }
   /** One zero-based finding or null past the end. Check capabilities().wordDivisions. */
   diagnostic(index: number, revision = this.revision) {
     return this.request<IndexedDiagnostic | null>('diagnostic', { index, revision });

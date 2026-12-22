@@ -230,3 +230,29 @@ fn a_second_separator_skips_a_reserved_head_but_collapses_an_empty_page() -> Res
     }
     Ok(())
 }
+
+#[test]
+fn legacy_diagnostics_keep_their_codes_at_the_first_mention_or_vacated_column() -> Result<()> {
+    let mut turned = placed("auto");
+    turned["placement"]["rotate"] = "cw".into();
+    let mut session =
+        book(&format!("Isla.\n\nVéase :ref{{id=ship}}.\n\n:::pagebreak\n\n{ART}"), turned.clone(), 1, true)?;
+    let first = session.compose()?;
+    let changed = session.edit(Edit::new(&first, 0, 0..4, "Bahía 🌅"))?.snapshot;
+    let tail = book(&format!("Isla.\n\n:::pagebreak\n\n{ART}"), turned, 1, true)?.compose()?;
+    for (view, expected) in [(&first, Some(0)), (&changed, Some(0)), (&tail, None), (&first, Some(0))] {
+        let d = view.diagnostics().iter().filter(|d| d.code == "rotateIgnoredVertical").collect::<Vec<_>>();
+        let notices = view.media_notices();
+        assert_eq!((d.len(), notices.len()), (1, 1));
+        assert_eq!((d[0].source, d[0].page), (Some(notices[0].source), notices[0].page));
+        assert_eq!(d[0].page, expected);
+    }
+    let text = format!("{}{ART}\n\nSur.", "Ría.\n\n".repeat(6));
+    let inline = book(&text, picture(), 1, true)?.compose()?;
+    let moves = inline.media_notices();
+    let reports = inline.diagnostics().iter().filter(|d| d.code == "resourceMoved").collect::<Vec<_>>();
+    assert_eq!((moves.len(), reports.len()), (1, 1));
+    assert_eq!(reports[0].page, Some(0));
+    assert_eq!(reports[0].source, Some(moves[0].source));
+    Ok(())
+}

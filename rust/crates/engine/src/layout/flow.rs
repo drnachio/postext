@@ -912,6 +912,9 @@ pub(super) fn paginate(
                     let mut finding = Diagnostic::warning(code, message);
                     finding.source = plan.chapters[item.id.chapter].range(item.id.index);
                     finding.page = Some(index);
+                    if let Some(key) = &item.anchor {
+                        work.media.push((diagnostics.len(), key.clone()));
+                    }
                     diagnostics.push(finding);
                 }
             }
