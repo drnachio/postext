@@ -115,6 +115,28 @@ def fields(suite, control, req):
         return dict(catalogues=1, vertical=int(control["vertical"]), styles=len(styles), custom=len(styles)-9,
                     castChoices=len(control["selected"]), italic=sum(bool(s.get("italic")) for s in rows),
                     doubles=sum(bool(s.get("double")) for s in rows), stops=sum("dropFinalStop" in s for s in rows))
+    if suite == "book":
+        pages = control["pages"]
+        comics = [p for p in pages if "comic" in p]
+        panels = [c for p in comics for c in p["comic"]["panels"]]
+        text = req["markdown"].encode("utf-16-le")
+        check([p["index"] for p in pages] == list(range(len(pages))), req["key"], "page indices")
+        check(comics and all(p["columns"] == 1 for p in comics), req["key"], "page columns")
+        for p in comics:
+            c = p["comic"]
+            at = 2*c["sourceStart"]
+            check(text[at:at+14].decode("utf-16-le") == ":::page", req["key"], "script start")
+            if "spread" in c:
+                side = control["binding"] if p["index"] % 2 else ("left" if control["binding"] == "right" else "right")
+                check(c["spread"] == side, req["key"], "spread binding")
+        return dict(books=1, pages=len(pages), illustrated=len(comics), parity=sum(p["parity"] for p in pages),
+                    rightBound=int(control["binding"] == "right"), running=sum(p["footer"] for p in comics),
+                    double=sum(p["columns"] == 2 for p in pages), panels=len(panels),
+                    rtl=sum(p["comic"]["direction"] == "rtl" for p in comics),
+                    spreadSides=sum("spread" in p["comic"] for p in comics),
+                    dividers=sum(len(p["comic"]["splitters"]) for p in comics),
+                    balloons=sum(len(p["comic"]["balloons"]) for p in comics),
+                    pictured=sum("art" in c for c in panels))
     if suite == "illustrated":
         calls = control["requests"]
         pages = control["pages"]
@@ -596,6 +618,8 @@ def main(args):
         suites = (args.stage,) if args.stage else ("solve", "lettered")
     if args.catalogues:
         suites = ("catalogue",)
+    if args.volumes:
+        suites = ("book",)
     if args.books:
         suites = ("illustrated",)
     if args.painting or args.panel_paint:
@@ -628,6 +652,8 @@ if __name__ == "__main__":
     group.add_argument("--art", action="store_true")
     group.add_argument("--catalogues", action="store_true")
     group.add_argument("--books", action="store_true")
+    group.add_argument("--volumes", action="store_true")
+    p.add_argument("--book", type=Path)
     p.add_argument("--catalogue", type=Path)
     p.add_argument("--illustrated", type=Path)
     group.add_argument("--sheets", action="store_true")

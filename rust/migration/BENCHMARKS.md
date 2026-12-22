@@ -16328,3 +16328,61 @@ right-to-left manga. Source p50 was 0.061042 ms. JSON encoding alone
 cost 0.008521 ms. Verification includes both original and both Rust
 targets. The [decision](DECISIONS.md#250--bound-repeated-geometry-tests-within-a-panel-search-2610)
 records a separate sampling profile of the unedited page.
+
+### Original book flow around comic pages (#2611)
+
+Follow the [sheet setup](#native-illustrated-sheets-2608) through
+#2609. Use the same 29 physical faces and the unbundled index for
+both file measurement and the public `buildDocument` entry. Require
+the engine kind to agree and fail on an unregistered face. Build the
+entire book with the original Markdown, config and resource metadata.
+The new [driver](comics/book.mjs) obtains the physical page stream,
+dimensions, parity blanks, content rectangles, column counts, folios,
+presence of running content and the original full comic VDT on each
+sheet. It neither supplies a page number nor calls the sheet solver
+directly. The checker verifies the fence starts against the original
+UTF-16 text and checks physical sides independently of script order.
+
+```sh
+src=rust/migration/comics
+work=$(mktemp -d)
+for suite in flow chapters; do
+  set --
+  if test "$suite" = chapters; then set -- --chapters; fi
+  d="$work/$suite"
+  mkdir "$d"
+  for host in wasm native; do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/book.mjs" \
+      "$d/$host" --illustrated "$@"
+  done
+  python3 -B "$src/audit.py" "$d" --volumes \
+    --before "$src/../results/comics-book-$suite-before.json"
+done
+```
+
+At 93f5166fd the original hosts agree across the [24 focused books](results/comics-book-flow-before.json)
+and [23 chapters](results/comics-book-chapters-before.json). This
+includes 172 physical pages, 135 illustrated pages, 22 spread sides,
+six parity blanks, 402 physical panels, 372 pictures, 267 dividers
+and 373 balloons. Sixty-six comic pages have an active footer. The
+five two-column body pages and the one-column illustrated pages share
+the same physical folio stream. The collection includes 11 English
+cookbook chapters and 12 localized editions of the episode. The
+controls use a preamble, a supplementary character, consecutive
+fences, explicit breaks, missing art, malformed splits, asymmetric
+margins, a text insertion and both bindings.
+
+M4, 101 samples after five warmups. Each call rebuilds a book with
+the file inventory loaded and the original global lettering cache
+warm. Comparison and projection are outside the interval. Report
+the median of each book's percentiles in milliseconds. These costs
+exclude image decoding, output, rasterization, process startup and cold
+lettering. The [fresh and retained sheet data](#native-illustrated-sheets-2608)
+measure the latter separately.
+
+| Series | Host | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: |
+| Focused | JS + WASM | 0.2319375 | 0.416291 | 0.7694795 |
+| Focused | JS + Node | 0.2326045 | 0.382042 | 0.562021 |
+| Chapters | JS + WASM | 0.597083 | 0.769792 | 1.615666 |
+| Chapters | JS + Node | 0.593917 | 0.980208 | 1.753291 |
