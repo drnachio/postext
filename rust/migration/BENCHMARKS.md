@@ -11926,3 +11926,24 @@ to build in 1.x WASM, .22392 / .35971 / .66996 in the 1.x addon and
 .21004 / .31217 / .55250 to compose in Rust. Native edits take
 .00596 / .01242 / .01521 ms and 64 requests for 10,487 bytes.
 These samples include substantial tail variation.
+
+The [upright replay](results/composed/upright-after.json) and
+[companion replay](results/composed/upright-companions-after.json)
+repeat the same inputs after positioning. Native p50 / p95 / p99
+in ms follow.
+
+| Row | Compose | Edit | Compose requests / bytes | Edit requests / bytes |
+| --- | --- | --- | ---: | ---: |
+| Horizontal Noto Serif JP, kana | .20446 / .21121 / .21683 | .00600 / .00621 / .00646 | 8,805 / 912,618 | 63 / 10,707 |
+| Vertical Noto Serif JP, kana | .20504 / .21663 / .25950 | .00596 / .00617 / .00704 | 8,815 / 915,553 | 63 / 10,707 |
+| Vertical Klee One, 17.5 pt | .20004 / .21217 / .22438 | .00538 / .00554 / .00575 | 8,799 / 914,234 | 61 / 8,008 |
+| Vertical Noto Serif SC, explicit upright | .20425 / .21000 / .21525 | .00875 / .00900 / .01075 | 8,815 / 1,158,576 | 138 / 17,002 |
+| Vertical Noto Serif JP, fullwidth pair | .20275 / .22617 / .24513 | .00654 / .00763 / .01221 | 8,805 / 1,075,502 | 64 / 10,487 |
+
+Vertical Noto Serif JP kana requests 655,360 fewer bytes during full
+composition. The explicit upright edit needs two extra allocations
+and 122 more bytes. The median for composing vertical kana is close
+to its earlier value and p99 rose from .23242 to .25950 ms. The
+test measures one small document at a time. Allocation volume and
+resident memory are different metrics. This measurement does not
+establish a latency improvement.

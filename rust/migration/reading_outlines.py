@@ -36,7 +36,7 @@ def substitutions(font):
     return result
 
 
-def proof(host, native, vertical):
+def proof(host, native, vertical, from_vmtx=False):
     font = TTFont(SOURCE)
     letters = font.getBestCmap()
     em = font["head"].unitsPerEm
@@ -68,19 +68,23 @@ def proof(host, native, vertical):
         for i, (old, new) in enumerate(zip(a[size], rows, strict=True)):
             char, (x, y), shape = new
             nominal = letters[ord(char)]
-            expected = variants.get(nominal, nominal)
+            # Only brackets and Japanese stops in this book request a
+            # vertical alternate. Reproduce the earlier TTB-only experiment
+            # separately. Its wider set of substitutions is pinned in #2530.
+            alternate = from_vmtx or char in "「」。"
+            expected = variants.get(nominal, nominal) if alternate else nominal
             assert char == old[0] and shape == outline(font, expected), (size, i, char)
             if shape == old[2]:
                 drawn["same"] += 1
             else:
-                assert vertical and shape != outline(font, nominal)
+                assert from_vmtx and vertical and shape != outline(font, nominal)
                 assert old[2] == outline(font, nominal)
                 drawn["alternate"] += 1
             # This subset uses vmtx. Its vertical origin is the upper
             # bound of the outline plus the top side bearing.
             glyph = font["glyf"][expected]
             origin = glyph.yMax + font["vmtx"][expected][1]
-            dy = (origin - 880) * size / em if vertical else 0
+            dy = (origin - 880) * size / em if vertical and from_vmtx else 0
             ox, oy = old[1]
             assert abs(x - ox) < 0.0001 and abs(y - oy - dy) < 0.0001, (size, i, char, x - ox, y - oy, dy)
             if dy:

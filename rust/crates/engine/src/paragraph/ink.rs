@@ -1,5 +1,6 @@
 mod edges;
 mod marks;
+mod orientation;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -25,7 +26,9 @@ pub(super) struct Piece {
     pub hyphen: bool,
     pub kashida: Vec<u32>,
     pub rotation: u8,
-    pub vertical_form: bool,
+    form: Form,
+    paint_as: Option<char>,
+    cell_tail: bool,
     pub combined: bool,
     pub continuation: bool,
     pub shift: f64,
@@ -46,7 +49,9 @@ impl Piece {
             hyphen: false,
             kashida: vec![],
             rotation: 0,
-            vertical_form: false,
+            form: Form::Ordinary,
+            paint_as: None,
+            cell_tail: false,
             combined: false,
             continuation: false,
             shift: 0.0,
@@ -63,7 +68,9 @@ impl Piece {
             && self.level == piece.level
             && self.context_script == piece.context_script
             && self.rotation == piece.rotation
-            && self.vertical_form == piece.vertical_form
+            && self.form == piece.form
+            && self.paint_as.is_none()
+            && piece.paint_as.is_none()
             && self.units.end == piece.units.start
             && self.kashida.is_empty()
             && piece.kashida.is_empty()
@@ -135,6 +142,7 @@ struct Key {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Form {
     Ordinary,
+    Upright,
     FullWidth,
     Vertical,
 }
@@ -215,8 +223,19 @@ impl Ink {
         part: &Part,
         s: &str,
     ) -> Result<Arc<[ShapedGlyph]>> {
-        let form = if piece.vertical_form { Form::Vertical } else { Form::Ordinary };
-        self.form(worker, ctx, piece, part, s, form)
+        let mut buf = [0; 4];
+        let paint = match piece.paint_as {
+            Some(c) => c.encode_utf8(&mut buf) as &str,
+            None if piece.combined && super::cjk::region(ctx.style) == postext_measure::CjkRegion::Japan => {
+                orientation::narrow_pair(s)
+                    .filter(|pair| {
+                        worker.fonts().get(part.font).is_some_and(|face| pair.chars().all(|c| face.covers(c)))
+                    })
+                    .unwrap_or(s)
+            }
+            None => s,
+        };
+        self.form(worker, ctx, piece, part, paint, piece.form)
     }
 
     fn form(
@@ -255,7 +274,7 @@ impl Ink {
         if form == Form::Vertical {
             options.features.push((*b"vert", 1));
         }
-        if form != Form::Ordinary {
+        if matches!(form, Form::FullWidth | Form::Vertical) {
             options.features.push((*b"fwid", 1));
         }
         worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
@@ -413,7 +432,8 @@ impl Ink {
             .filter_map(|&i| ctx.text.original_range(i..i + 1))
             .collect();
         let mut glyphs = Vec::with_capacity(n);
-        let mut runs = Vec::with_capacity(spec.pieces.len());
+        let capacity = if vertical { spec.pieces.iter().filter(|p| !p.cell_tail).count() } else { spec.pieces.len() };
+        let mut runs = Vec::with_capacity(capacity);
         let mut pen = 0.0;
         let spaces = spec.pieces.iter().filter(|p| p.space).count();
         let word_width: f64 = spec.pieces.iter().filter(|p| !p.space).map(|p| p.width).sum();
@@ -454,6 +474,11 @@ impl Ink {
             }
             let logical = &word[bytes.clone()];
             let mut pieces = parts(worker, ctx.faces, p.slot, logical);
+            if let Some(ch) = p.paint_as
+                && let [part] = pieces.as_mut_slice()
+            {
+                part.font = ctx.faces.choose(worker, p.slot, ch.encode_utf8(&mut [0; 4]));
+            }
             if p.level & 1 == 1 {
                 pieces.reverse()
             }
@@ -551,8 +576,19 @@ impl Ink {
                     let b = p.units.start + to.min(p.units.len());
                     let range = ctx.input.plain(a..b.max(a));
                     let original = ctx.text.original_range(range).ok_or(Error::InvalidPosition)?;
+                    let upright = matches!(p.form, Form::Upright | Form::Vertical);
+                    let mut cell_x = if upright {
+                        -shaped[k..z].iter().map(|g| f64::from(g.x_advance)).sum::<f64>() * scale * 0.5
+                    } else {
+                        0.
+                    };
+                    let em = ctx.faces.specs[p.slot].px;
                     for (g_index, g) in shaped[k..z].iter().enumerate() {
-                        let mut width = advance(g, direction) * scale * horizontal;
+                        let mut width = if upright {
+                            if g_index + k + 1 == z { em } else { 0. }
+                        } else {
+                            advance(g, direction) * scale * horizontal
+                        };
                         if g_index + k + 1 == z {
                             // The solver charges spacing per grapheme, not per
                             // glyph. A single ligature can cover several advances.
@@ -577,16 +613,18 @@ impl Ink {
                         let y = -f64::from(g.y_offset) * scale;
                         let origin = if p.combined {
                             Point::new(
-                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal,
-                                piece_start + style.text.size * 0.85 + y,
+                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal + shift,
+                                piece_start + em * (0.5 + ctx.faces.central_em) + y + p.ink,
                             )
-                        } else if p.vertical_form {
-                            // A true vertical alternate is upright in its em.
-                            // The origin follows the family's central axis.
-                            Point::new(
-                                baseline - f64::from(g.x_advance) * scale / 2. + shift,
-                                pen + (0.5 + ctx.faces.central_em) * ctx.faces.specs[p.slot].px + p.ink,
-                            )
+                        } else if upright {
+                            // Each cluster advances once, even if an accent
+                            // needs several horizontally positioned glyphs.
+                            let point = Point::new(
+                                baseline + cell_x + x + shift,
+                                pen + (0.5 + ctx.faces.central_em) * em + y + p.ink,
+                            );
+                            cell_x += f64::from(g.x_advance) * scale;
+                            point
                         } else if vertical && p.rotation == 0 {
                             Point::new(baseline + x + shift, pen + y + p.ink)
                         } else if vertical {
@@ -684,7 +722,7 @@ impl Ink {
                         }
                     }
                 }
-                runs.push(run);
+                marks::append_cell(&mut runs, run, p.cell_tail && j == 0, pen);
             }
         }
         if runs.iter().any(|r| r.link_span.is_some()) {

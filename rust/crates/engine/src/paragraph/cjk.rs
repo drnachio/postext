@@ -537,6 +537,15 @@ pub(super) fn set(
                 .map_or(slot, |s| usize::from(s.font_slot));
             let mut piece = Piece::new(at..end, slot, 0, flags & CJK_SEG_FLAG_IS_SPACE != 0, f[0]);
             piece.combined = flags & CJK_SEG_FLAG_TCY != 0;
+            // Each isolated numeric segment is an eight-bit shaping
+            // request even when its neighbours stand in Han cells.
+            if p.script_context
+                && !p.text.host_shaping
+                && !p.rtl
+                && input.units[at..end].iter().all(|u| (0x30..=0x39).contains(u))
+            {
+                piece.context_script = u32::from_be_bytes(*b"Latn");
+            }
             if vertical {
                 piece.rotation = u8::from(turn_segment(flags, &input.units, at, end, composition.enclosed_as_cjk));
             }
@@ -555,11 +564,7 @@ pub(super) fn set(
                 }
             }
             piece.shift = f[4];
-            let explicit = CJK_SEG_FLAG_HAS_INK_SCALE
-                | CJK_SEG_FLAG_ORIENT_UPRIGHT
-                | CJK_SEG_FLAG_ORIENT_SIDEWAYS
-                | CJK_SEG_FLAG_TCY;
-            if flags & explicit != 0 || !ink.dash_cells(worker, ctx, &piece, &mut pieces)? {
+            if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)? {
                 pieces.push(piece);
             }
             at = end;

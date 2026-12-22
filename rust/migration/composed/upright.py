@@ -11,8 +11,6 @@ import runpy
 shared = runpy.run_path(str(Path(__file__).with_name("part-pages.py")))
 compare, timings = shared["compare"], shared["timings"]
 PIN = "7c7820f143c6644b6ac7e810bd55a4855eca17f461e95b6617a4112d45cc7cb2"
-
-
 COMPANIONS = "80a005d6c666805888ecabbe1a611074e50cffdd1bccab7698b7c4a2e7c665b0"
 
 
@@ -86,10 +84,61 @@ def near(a, b):
     return abs(a[0] - b[0]) < 0.0001 and abs(a[1] - b[1]) < 0.0001
 
 
-def pdf_report(paths, rows):
+def require_page(key, source, cell_text, before, after, flags):
+    # The PDF must still encode the authored Unicode, including the
+    # characters for which the drawing uses other outlines.
+    text = source["observed"]["text"][0][1]
+    check(cell_text == text + ("せんせい" if key.endswith("-ruby") else ""), key, cell_text, text)
+    vertical, family, region, example = key.split("-")
+    difference = set(flags)
+    if "encoded" in difference:
+        if example == "quotes":
+            check(vertical == "v" and region in {"mainland", "japan"}, key)
+        else:
+            check(vertical == "v" and region == "japan" and
+                  example in {"full", "reversed", "doubleBang", "doubleAsk", "explicit", "mixed"}, key)
+        difference.remove("encoded")
+    if "length" in difference:
+        check(example in {"accent", "combining", "decomposed", "two"}, key)
+        check(len(before) == len(after) + 1 and difference == {"length", "72", "144", "288"}, key, flags)
+        return
+    if "position" in difference:
+        # A WMode 1 reader can truncate half a unit of an odd CID width.
+        # Only accept that precise, positive x shift in the old host.
+        check(vertical == "v" and (family, example) in {
+            ("3", "forced"), ("0", "acute"), ("1", "acute"), ("2", "acute"),
+            ("0", "ligature"), ("3", "ligature")}, key)
+        shift = source["config"]["bodyText"]["fontSize"]["value"] / 2000
+        for a, b in zip(before, after, strict=True):
+            if not near(a, b):
+                check(abs(a[0] - b[0] - shift) < 0.0001 and abs(a[1] - b[1]) < 0.0001, key, a[:3], b[:3])
+        difference.remove("position")
+    check(not difference, key, flags)
+
+
+def equivalent(rows, hashes):
+    # Require the same physical cell for equivalent input spellings.
+    # Preserve the different authored source intervals on each side.
+    pairs = 0
+    for key, row in rows.items():
+        name = key.split("-")[-1]
+        other = {"decomposed": "acute", "two": "voiced"}.get(name)
+        if other is None:
+            continue
+        counterpart = key.removesuffix(name) + other
+        check(hashes[key] == hashes[counterpart], "canonical image", key)
+        for a, b in zip(row["cells"], rows[counterpart]["cells"], strict=True):
+            check(a[:5] == b[:5] and a[7] == b[7], "canonical geometry", key, a, b)
+        pairs += 1
+    check(pairs == 24, "equivalent pairs")
+    return pairs
+
+
+def pdf_report(paths, rows, control, require, companions):
     import fontTools
     import pymupdf
     counts, differences = Counter(), []
+    hashes = {}
     for key, row in rows.items():
         left = printed(paths[0], key)
         check(left == printed(paths[1], key), "1.x PDF", key)
@@ -118,8 +167,13 @@ def pdf_report(paths, rows):
                     counts[field] += equal
                     if not equal and field not in flags:
                         flags.append(field)
+        if require:
+            require_page(key, control[key], native_text, expected, actual, flags)
+            hashes[key] = pixels
         if flags:
             differences.append([key, *flags])
+    if require and companions:
+        counts["equivalentPairs"] = equivalent(rows, hashes)
     return {"reader": pymupdf.__version__, "fontTools": fontTools.__version__,
             "counts": dict(counts), "differences": differences}
 
@@ -133,9 +187,11 @@ def main():
     parser.add_argument("--pdf", nargs=3, type=Path, metavar=("WASM", "ADDON", "RUST"))
     parser.add_argument("--companions", action="store_true", help="compare the 304 cluster and number controls")
     parser.add_argument("--require-display", action="store_true", help="enforce every native PDF origin and turn")
+    parser.add_argument("--require", action="store_true", help="enforce all outlines, sources and recorded exceptions")
     args = parser.parse_args()
+    args.require_display |= args.require
     if args.require_display and not args.pdf:
-        parser.error("--require-display needs --pdf")
+        parser.error("physical checks need --pdf")
     count, pin = (304, COMPANIONS) if args.companions else (376, PIN)
     control, addon = records(args.wasm, count, pin), records(args.addon, count, pin)
     rows = records(args.rust, count)
@@ -155,12 +211,12 @@ def main():
               "matches": len(rows) - len({d[0] for d in differences}),
               "fields": counts, "differences": differences, "costs": timings(control, addon, rows)}
     if args.pdf:
-        result["pdf"] = pdf_report(args.pdf, rows)
+        result["pdf"] = pdf_report(args.pdf, rows, control, args.require, args.companions)
         print(result["pdf"]["counts"])
         if args.require_display:
             pdf = result["pdf"]["counts"]
             check(result["matches"] == count and pdf["hostGlyphZero"] == 0, "source or control change")
-            check(pdf["display"] == pdf["glyphs"] and pdf["glyphs"] >= (count if args.companions else 3794), "physical PDF origins", pdf)
+            check(pdf["display"] == pdf["glyphs"] and pdf["glyphs"] >= (2845 if args.companions else 3794), "physical PDF origins", pdf)
     print(result["matches"], "matching lines", dict(counts))
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

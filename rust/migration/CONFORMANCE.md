@@ -8810,3 +8810,88 @@ the original host draws fullwidth exclamation and question mark
 pairs with their narrow counterparts. The older Rust code scales
 the fullwidth outlines. Preserve the authored characters in the
 VDT and in accessible text regardless of the drawn marks.
+
+### Original upright forms, combined numbers and vertical alternates (#2574)
+
+Repeat both packets above with `--require` on `upright.py`. The
+[376 primary pages](results/composed/upright-after.json) and
+[304 additional pages](results/composed/upright-companions-after.json)
+keep their original line text, ranges, boxes, alphabetic baseline and
+physical anchor. The compositor shapes an upright cell horizontally,
+centres the cluster on the paragraph family's axis and advances once.
+A real vertical form must differ from the ordinary glyph and the
+fullwidth form. Small kana and punctuation follow their regional
+fallback. A combined number or a Japanese pair occupies one cell.
+The fullwidth punctuation draws with narrow outlines when present.
+Consecutive upright cells from the same measured segment can share
+a paint run after shaping. A link, substitution of face, change of
+style, turn, scale or different direction still separates the runs.
+
+| Observation | Before | After |
+| --- | ---: | ---: |
+| Identical RGB pages at 72 dpi | 273 | 650 |
+| Identical RGB pages at 144 dpi | 329 | 650 |
+| Identical RGB pages at 288 dpi | 273 | 650 |
+| Equal outlines on pages with equal glyph counts | 5,839 / 6,419 | 6,419 / 6,419 |
+| Equal rotations on those pages | 6,285 / 6,419 | 6,419 / 6,419 |
+| Matching physical origins on those pages | 5,407 / 6,419 | 6,401 / 6,419 |
+
+The comparison uses the pre-composition engine with the PDF metric
+fix for the second packet. All 6,639 native glyphs print at their
+display-list positions. No native or original host glyph is missing.
+veraPDF passes all 680 native files under PDF/UA-1. Three distinctions
+remain explicit.
+
+- On 30 pages with decomposed e and acute or ka and dakuten, 1.x
+  paints two glyphs. Rustybuzz composes the cluster into one.
+  The comparator rejects a lost source unit and checks both original
+  characters in the text trace. All 24 pairs of equivalent spellings
+  in the second packet match each other in native glyph IDs, origins,
+  scale, turn, advances and at each of the three raster densities.
+- On 18 other pages, the extracted host origin of z, é or i is half a
+  thousandth of an em to the right of the native one. The verifier
+  checks this signed difference for an odd CID width and requires
+  matching rasters at all three scales. See the explicit `W2` check.
+- On 31 pages with quotes or combined punctuation, the original
+  host's glyph trace gives the replacement characters. Rust preserves
+  the authored characters in its Unicode mapping. Both print the same
+  contours. The assertion checks the spelling against the input,
+  independently of the host trace.
+
+These are observed differences. None has an automatic parity waiver.
+The [dash controls](results/composed/dash-rules-upright.json) now match
+352 entire RGB pages at 144 dpi, resolving the 34 upright differences.
+The other 64 pages still have the missing host ideograph described
+in #2573. The 144 controls from #2572 keep the previous results.
+
+For the annotated Japanese book, run `reading-proof.py --require --require-host` with the current 1.x captures. The [new proof](results/reading-book-upright.json)
+checks 46 contours per page against both the original face and
+the host. Only the brackets and stops in this book request vertical
+alternates. All three raster densities now agree exactly, in both
+directions and both PDF profiles, including all 27 historical
+differences in kana and the four 0.018 pt shifts. The six
+base and reading associations, the link, pronunciation, language and extraction
+checks pass. All eight veraPDF checks pass across PDF/UA-1, PDF/A-2u,
+PDF/UA-2 and PDF/A-4. Use `--require-vmtx` with the historical files
+to reproduce the earlier top-to-bottom shaping proof. This produces
+the unchanged [historical report](results/reading-book.json) byte for
+byte.
+
+The 2,885 wider page projections retain their layout, diagnostics,
+coverage and source fields. Only two run counts in the named Japanese
+children's textbook change, from 960 to 933 and 46 to 44. Rejoining
+the positioned glyphs avoids 344 additional runs across the Japanese
+and Chinese books compared with the first split implementation.
+All 9,365 division and placement comparisons pass and 512 Arabic
+full or retained paragraph captures are unchanged.
+
+The [cross-runtime checks](composed/session-readings.mjs) now include
+the true glyph IDs of 本の！？本12本 in the repository face. The tests
+preview and commit a swap of the two marks in both column directions.
+Each of the eight UTF-16 intervals survives. The two upright groups
+each occupy one cell. The remaining bytes match the edited source.
+Across all 1,532 sessions the Node addon, standalone WASM, Python
+shared library, Chromium and Web Worker match on 14,009 responses
+and 3,645,154 binary bytes per host. The 58 Python checks pass.
+This exercises the retained-session ABI. The original host comparisons
+above use the separate 1.x document builders.

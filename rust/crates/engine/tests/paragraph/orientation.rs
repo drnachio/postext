@@ -233,3 +233,6 @@ fn composition_samples_the_axis_in_the_same_order_as_the_measurement_host() {
     let block = worker.plain("中", &style, 100.).unwrap();
     assert!((block.lines[0].alphabetic_baseline() - 12.56).abs() < 1e-8);
 }
+
+#[path = "orientation/cells.rs"]
+mod cells;

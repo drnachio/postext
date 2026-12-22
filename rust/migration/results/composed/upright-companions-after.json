@@ -1,0 +1,1606 @@
+{
+  "observations": "80a005d6c666805888ecabbe1a611074e50cffdd1bccab7698b7c4a2e7c665b0",
+  "cases": 304,
+  "matches": 304,
+  "fields": {
+    "text": 304,
+    "ranges": 304,
+    "boxes": 304,
+    "baselines": 304,
+    "origins": 304
+  },
+  "differences": [],
+  "costs": {
+    "v-0-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.225208,
+          0.379834,
+          0.527292
+        ],
+        "addon": [
+          0.217292,
+          0.303958,
+          0.338209
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.198458,
+          0.224334,
+          0.252667
+        ],
+        "edit": [
+          0.008833,
+          0.0095,
+          0.012667
+        ],
+        "first": [
+          0.196833,
+          0.222625,
+          0.249833
+        ],
+        "open": [
+          0.008167,
+          0.009333,
+          0.011042
+        ]
+      },
+      "requests": {
+        "compose": [
+          8810,
+          8810,
+          8810
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          917406,
+          917406,
+          917406
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.187917,
+          0.309125,
+          0.563833
+        ],
+        "addon": [
+          0.176,
+          0.221291,
+          0.307042
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.199209,
+          0.22175,
+          0.224917
+        ],
+        "edit": [
+          0.006333,
+          0.006584,
+          0.007708
+        ],
+        "first": [
+          0.197584,
+          0.219875,
+          0.22325
+        ],
+        "open": [
+          0.008208,
+          0.009167,
+          0.00925
+        ]
+      },
+      "requests": {
+        "compose": [
+          8810,
+          8810,
+          8810
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          917280,
+          917280,
+          917280
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.260541,
+          0.38225,
+          0.444291
+        ],
+        "addon": [
+          0.166042,
+          0.228708,
+          0.304875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.200083,
+          0.204375,
+          0.205042
+        ],
+        "edit": [
+          0.005959,
+          0.006125,
+          0.006208
+        ],
+        "first": [
+          0.1985,
+          0.20275,
+          0.203458
+        ],
+        "open": [
+          0.008125,
+          0.00825,
+          0.00825
+        ]
+      },
+      "requests": {
+        "compose": [
+          8809,
+          8809,
+          8809
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          917120,
+          917120,
+          917120
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.17275,
+          0.396625,
+          0.58975
+        ],
+        "addon": [
+          0.155,
+          0.175959,
+          0.470584
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.204209,
+          0.249209,
+          0.312667
+        ],
+        "edit": [
+          0.006125,
+          0.00775,
+          0.011667
+        ],
+        "first": [
+          0.2025,
+          0.247167,
+          0.309416
+        ],
+        "open": [
+          0.008417,
+          0.010208,
+          0.012334
+        ]
+      },
+      "requests": {
+        "compose": [
+          8816,
+          8816,
+          8816
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          919498,
+          919498,
+          919498
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.229208,
+          0.408375,
+          0.68325
+        ],
+        "addon": [
+          0.2335,
+          0.33225,
+          0.421958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.224791,
+          0.250292,
+          0.340583
+        ],
+        "edit": [
+          0.009291,
+          0.010542,
+          0.015
+        ],
+        "first": [
+          0.223083,
+          0.248292,
+          0.337792
+        ],
+        "open": [
+          0.009208,
+          0.00975,
+          0.012292
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          911788,
+          911788,
+          911788
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.223542,
+          0.356916,
+          0.500625
+        ],
+        "addon": [
+          0.223917,
+          0.359708,
+          0.669958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.20275,
+          0.226167,
+          0.245125
+        ],
+        "edit": [
+          0.006542,
+          0.007625,
+          0.012209
+        ],
+        "first": [
+          0.201083,
+          0.223125,
+          0.241125
+        ],
+        "open": [
+          0.008167,
+          0.009125,
+          0.011625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8805,
+          8805,
+          8805
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1075502,
+          1075502,
+          1075502
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.12075,
+          0.256834,
+          0.582042
+        ],
+        "addon": [
+          0.12725,
+          0.183333,
+          0.243458
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.197667,
+          0.250084,
+          0.555
+        ],
+        "edit": [
+          0.006125,
+          0.011333,
+          0.031791
+        ],
+        "first": [
+          0.196166,
+          0.247834,
+          0.548542
+        ],
+        "open": [
+          0.008042,
+          0.010791,
+          0.01775
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1075342,
+          1075342,
+          1075342
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.121375,
+          0.162416,
+          0.365375
+        ],
+        "addon": [
+          0.125875,
+          0.156875,
+          0.257666
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.20475,
+          0.211667,
+          0.242292
+        ],
+        "edit": [
+          0.006333,
+          0.007,
+          0.009209
+        ],
+        "first": [
+          0.203083,
+          0.209875,
+          0.237208
+        ],
+        "open": [
+          0.00825,
+          0.00875,
+          0.010541
+        ]
+      },
+      "requests": {
+        "compose": [
+          8811,
+          8811,
+          8811
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1077720,
+          1077720,
+          1077720
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.117584,
+          0.205375,
+          0.284667
+        ],
+        "addon": [
+          0.131709,
+          0.472,
+          0.543958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.198791,
+          0.202833,
+          0.203833
+        ],
+        "edit": [
+          0.008667,
+          0.008792,
+          0.008875
+        ],
+        "first": [
+          0.197167,
+          0.201208,
+          0.20225
+        ],
+        "open": [
+          0.007958,
+          0.008125,
+          0.00825
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1157584,
+          1157584,
+          1157584
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.108875,
+          0.1465,
+          0.26025
+        ],
+        "addon": [
+          0.137625,
+          0.451125,
+          0.495417
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.200125,
+          0.230292,
+          0.250041
+        ],
+        "edit": [
+          0.006292,
+          0.006708,
+          0.007959
+        ],
+        "first": [
+          0.1985,
+          0.228583,
+          0.24775
+        ],
+        "open": [
+          0.008,
+          0.009375,
+          0.011625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1157458,
+          1157458,
+          1157458
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.106458,
+          0.120334,
+          0.152042
+        ],
+        "addon": [
+          0.125583,
+          0.500083,
+          0.573542
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.204959,
+          0.231292,
+          0.283292
+        ],
+        "edit": [
+          0.006125,
+          0.006792,
+          0.01075
+        ],
+        "first": [
+          0.203333,
+          0.229583,
+          0.278958
+        ],
+        "open": [
+          0.008209,
+          0.009416,
+          0.012167
+        ]
+      },
+      "requests": {
+        "compose": [
+          8803,
+          8803,
+          8803
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1157298,
+          1157298,
+          1157298
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.112209,
+          0.287125,
+          0.485625
+        ],
+        "addon": [
+          0.130916,
+          0.533083,
+          0.743208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.231208,
+          0.246875,
+          0.254792
+        ],
+        "edit": [
+          0.00625,
+          0.007167,
+          0.009792
+        ],
+        "first": [
+          0.229292,
+          0.244458,
+          0.252333
+        ],
+        "open": [
+          0.008375,
+          0.009208,
+          0.010792
+        ]
+      },
+      "requests": {
+        "compose": [
+          8811,
+          8811,
+          8811
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1815036,
+          1815036,
+          1815036
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.191833,
+          0.241834,
+          0.314209
+        ],
+        "addon": [
+          0.197958,
+          0.267333,
+          0.336208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.201458,
+          0.232541,
+          0.259541
+        ],
+        "edit": [
+          0.008834,
+          0.010292,
+          0.016333
+        ],
+        "first": [
+          0.199834,
+          0.230666,
+          0.256916
+        ],
+        "open": [
+          0.008209,
+          0.00975,
+          0.012875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          983796,
+          983796,
+          983796
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.103667,
+          0.115583,
+          0.122708
+        ],
+        "addon": [
+          0.111459,
+          0.12125,
+          0.141375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.221958,
+          0.230333,
+          0.252209
+        ],
+        "edit": [
+          0.0065,
+          0.007875,
+          0.010291
+        ],
+        "first": [
+          0.220292,
+          0.228542,
+          0.250167
+        ],
+        "open": [
+          0.009167,
+          0.010042,
+          0.011666
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          983670,
+          983670,
+          983670
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.105084,
+          0.187417,
+          0.299041
+        ],
+        "addon": [
+          0.109625,
+          0.166208,
+          0.317291
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.201125,
+          0.247834,
+          0.40475
+        ],
+        "edit": [
+          0.006209,
+          0.007125,
+          0.009541
+        ],
+        "first": [
+          0.199458,
+          0.246084,
+          0.402042
+        ],
+        "open": [
+          0.008208,
+          0.010458,
+          0.011834
+        ]
+      },
+      "requests": {
+        "compose": [
+          8803,
+          8803,
+          8803
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          983510,
+          983510,
+          983510
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.105042,
+          0.148833,
+          0.204125
+        ],
+        "addon": [
+          0.192125,
+          0.209834,
+          0.327167
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.223125,
+          0.292708,
+          0.558791
+        ],
+        "edit": [
+          0.00625,
+          0.008125,
+          0.060375
+        ],
+        "first": [
+          0.221417,
+          0.28925,
+          0.55025
+        ],
+        "open": [
+          0.009166,
+          0.010584,
+          0.028459
+        ]
+      },
+      "requests": {
+        "compose": [
+          8810,
+          8810,
+          8810
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          985888,
+          985888,
+          985888
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "pdf": {
+    "reader": "1.27.2.3",
+    "fontTools": "4.63.0",
+    "counts": {
+      "hostGlyphZero": 0,
+      "identical72dpi": 280,
+      "identical144dpi": 280,
+      "identical288dpi": 280,
+      "glyphs": 2845,
+      "display": 2845,
+      "compared": 2669,
+      "position": 2654,
+      "turn": 2669,
+      "outline": 2669,
+      "equivalentPairs": 24
+    },
+    "differences": [
+      [
+        "h-0-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-japan-acute",
+        "position"
+      ],
+      [
+        "v-0-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-japan-ligature",
+        "position"
+      ],
+      [
+        "v-0-japan-full",
+        "encoded"
+      ],
+      [
+        "v-0-japan-reversed",
+        "encoded"
+      ],
+      [
+        "v-0-japan-doubleBang",
+        "encoded"
+      ],
+      [
+        "v-0-japan-doubleAsk",
+        "encoded"
+      ],
+      [
+        "v-0-japan-explicit",
+        "encoded"
+      ],
+      [
+        "v-0-japan-mixed",
+        "encoded"
+      ],
+      [
+        "v-0-mainland-acute",
+        "position"
+      ],
+      [
+        "v-0-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-mainland-ligature",
+        "position"
+      ],
+      [
+        "v-0-taiwan-acute",
+        "position"
+      ],
+      [
+        "v-0-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-taiwan-ligature",
+        "position"
+      ],
+      [
+        "h-1-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-1-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-japan-acute",
+        "position"
+      ],
+      [
+        "v-1-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-japan-full",
+        "encoded"
+      ],
+      [
+        "v-1-japan-reversed",
+        "encoded"
+      ],
+      [
+        "v-1-japan-doubleBang",
+        "encoded"
+      ],
+      [
+        "v-1-japan-doubleAsk",
+        "encoded"
+      ],
+      [
+        "v-1-japan-explicit",
+        "encoded"
+      ],
+      [
+        "v-1-japan-mixed",
+        "encoded"
+      ],
+      [
+        "v-1-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-mainland-acute",
+        "position"
+      ],
+      [
+        "v-1-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-mainland-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-taiwan-acute",
+        "position"
+      ],
+      [
+        "v-1-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-taiwan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-2-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-2-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-japan-acute",
+        "position"
+      ],
+      [
+        "v-2-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-japan-full",
+        "encoded"
+      ],
+      [
+        "v-2-japan-reversed",
+        "encoded"
+      ],
+      [
+        "v-2-japan-doubleBang",
+        "encoded"
+      ],
+      [
+        "v-2-japan-doubleAsk",
+        "encoded"
+      ],
+      [
+        "v-2-japan-explicit",
+        "encoded"
+      ],
+      [
+        "v-2-japan-mixed",
+        "encoded"
+      ],
+      [
+        "v-2-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-mainland-acute",
+        "position"
+      ],
+      [
+        "v-2-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-mainland-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-taiwan-acute",
+        "position"
+      ],
+      [
+        "v-2-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-taiwan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-3-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-japan-ligature",
+        "position"
+      ],
+      [
+        "v-3-japan-full",
+        "encoded"
+      ],
+      [
+        "v-3-japan-reversed",
+        "encoded"
+      ],
+      [
+        "v-3-japan-doubleBang",
+        "encoded"
+      ],
+      [
+        "v-3-japan-doubleAsk",
+        "encoded"
+      ],
+      [
+        "v-3-japan-explicit",
+        "encoded"
+      ],
+      [
+        "v-3-japan-mixed",
+        "encoded"
+      ],
+      [
+        "v-3-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-mainland-ligature",
+        "position"
+      ],
+      [
+        "v-3-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-taiwan-ligature",
+        "position"
+      ]
+    ]
+  }
+}

@@ -147,7 +147,9 @@ impl Cells {
             let width = ctx.faces.specs[word.slot].px * cell.ems + ctx.style.text.tracking;
             let mut part = Piece::new(cell.start..cell.end, word.slot, word.level, false, width);
             part.combined = cell.combined;
-            out.push(part);
+            if !ink.cell_pieces(worker, ctx, &mut part, out)? {
+                out.push(part);
+            }
             start = cell.end;
         }
         if found && (start < end || word.hyphen) {

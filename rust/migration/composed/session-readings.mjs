@@ -62,6 +62,7 @@ export function readingCases(cases,data,fixture,checks){
   assert.equal(refs.length,42);
   assert.deepEqual(refs.map(r=>r.key),inputs.map(r=>r.key));
   data.readingFace=fixture(jpFace);
+  uprightEdits(cases,data,inputs[0].config,checks);
   for(const [i,{key,pages,lines}] of refs.entries()){
     const {config,markdown}=inputs[i];
     const name='readings-'+key;
@@ -85,6 +86,50 @@ export function readingCases(cases,data,fixture,checks){
         assert.equal(line.text,text,at+' text');
         assert.equal(line.readings?.length??0,readings.length,at+' reading count');
         for(const [k,r] of readings.entries())check(line.readings[k],r,line,markdown,k,at+' pair '+k);
+      }
+    });
+  }
+}
+
+
+// Preserve the original characters through a switch between two
+// fullwidth pairs. Both the punctuation and the number use one cell.
+function uprightEdits(cases,data,config,checks){
+  const before='本の！？本12本', after='本の？！本12本';
+  data.uprightSource=before;
+  data.uprightReplacement='？！';
+  for(const writingMode of ['vertical-rl','vertical-lr']){
+    const settings=structuredClone(config);
+    settings.layout.writingMode=writingMode;
+    const name='upright-'+writingMode;
+    const line={op:'line',page:0,fragment:0,line:0,glyphs:true};
+    const edit={chapter:0,start:2,end:4,unit:'utf16',revision:0};
+    cases[name]=[[{op:'font',family:'Noto Serif JP'},'readingFace'],
+      [{op:'open',config:settings,locale:'ja'},'uprightSource'],[{op:'compose'}],
+      [line],[{op:'preview',...edit},'uprightReplacement'],[line],
+      [{op:'edit',...edit},'uprightReplacement'],[{...line,revision:1}],[{op:'source',chapter:0}]];
+    checks.push(reference=>{
+      const [,,,old,preview,same,update,current,source]=reference[name];
+      assert.equal(Buffer.from(source.base64,'base64').toString('utf8'),after,name);
+      assert.deepEqual(old,same,name);
+      assert.equal(preview.preservesFlow,true,name);
+      assert.equal(update.reflow,'paragraph',name);
+      assert.equal(update.damage.length,1,name);
+      for(const [row,text,ids] of [[old,before,[2,15]],[current,after,[15,2]]]){
+        assert.equal(row.writing,writingMode,name);
+        assert.equal(row.text,text,name);
+        assert.deepEqual(row.glyphs.map(g=>g[0]),[236,120,...ids,236,6,7,236],name);
+        const em=row.runs[0].size;
+        for(const [index,cell] of [0,1,2,2,3,4,4,5].entries()){
+          const g=row.glyphs[index];
+          assert.deepEqual(g.slice(1,5),[index,index+1,index,index+1],name);
+          assert.ok(Math.abs(g[6]-(cell+0.88)*em)<1e-8,name);
+        }
+        assert.ok(row.runs.every(r=>r.rotation===0),name);
+        const groups=row.runs.filter(r=>r.glyphs[1]-r.glyphs[0]===2);
+        assert.deepEqual(groups.map(r=>r.glyphs),[[2,4],[5,7]],name);
+        assert.equal(groups[0].scale[0],1,name);
+        assert.ok(groups[1].scale[0]<1,name);
       }
     });
   }

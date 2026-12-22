@@ -27,7 +27,10 @@ impl Seed {
                 // The interchange uses alphabetic baselines. Convert to
                 // physical central axes before applying the frame matrix.
                 let side = if line.writing == WritingMode::VerticalRl { -1. } else { 1. };
-                let center = line.baseline + side * (dy + CENTRAL * (em - rt));
+                let base_axis = line.alphabetic_baseline() - line.baseline;
+                let reading_axis =
+                    if g.writing.vertical() { g.alphabetic_baseline() - g.baseline } else { CENTRAL * rt };
+                let center = line.baseline + side * (dy + base_axis - reading_axis);
                 if upright {
                     Point::new(center - g.advance * 0.5, start + dx + (0.5 + CENTRAL) * rt)
                 } else {

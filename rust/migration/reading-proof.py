@@ -194,7 +194,7 @@ def compare_hosts(before, after):
                 "raster": pixels}
 
 
-def pdf(a, b, direction, require, require_host):
+def pdf(a, b, direction, require, require_host, from_vmtx):
     with fitz.open(a) as old, fitz.open(b) as new:
         assert len(old) == len(new) == 1
         left, right = old[0], new[0]
@@ -219,7 +219,7 @@ def pdf(a, b, direction, require, require_host):
         if require:
             from reading_outlines import proof
             assert result["pairs"] == len(LABELS) and not result["extraction"]["rust"]
-            result["verified"], changed = proof(left, right, direction == "v")
+            result["verified"], changed = proof(left, right, direction == "v", from_vmtx)
             result["verified"]["changedGlyphs"] = len(changed) // 2
         result["raster"] = {dpi: page_pixels(left, right, dpi, changed) for dpi in [72, 144, 288]}
         return result
@@ -246,9 +246,12 @@ def main():
     parser.add_argument("native", help="prefix of the two Rust output directories")
     parser.add_argument("report", type=Path)
     parser.add_argument("--require", action="store_true", help="check writing modes, contours, links and both readers")
+    parser.add_argument("--require-vmtx", action="store_true", help="replay the pre-#2574 TTB native result")
     parser.add_argument("--require-host", action="store_true", help="check the repaired 1.x line and Ruby order")
     parser.add_argument("--previous-host", help="prefix of the old 1.x files for a direct artwork comparison")
     opt = parser.parse_args()
+    if opt.require_vmtx:
+        opt.require = True
     if opt.previous_host:
         opt.require_host = True
     records = {}
@@ -271,7 +274,7 @@ def main():
                     assert item["colours"] >= 6, (k, item)
         for kind in ("ua1", "ua2"):
             f = kind + "-book.pdf"
-            info = pdf(a / f, n / f, d, opt.require, opt.require_host)
+            info = pdf(a / f, n / f, d, opt.require, opt.require_host, opt.require_vmtx)
             if opt.previous_host:
                 info["previousHost"] = compare_hosts(earlier / f, a / f)
             print(d, kind, "pairs", info["pairs"], "glyphs", info["label"]["placed"],

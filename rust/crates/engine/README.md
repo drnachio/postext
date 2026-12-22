@@ -441,6 +441,19 @@ the left. Use `PlacedLine::glyph_origin` or `Letters::placement` for
 drawing. They already include shaping offsets and the turn's placement.
 Apply the enclosing group transforms when mapping onto the final sheet.
 
+Read `GlyphRun::combined` to distinguish a short horizontal group
+(tate-chu-yoko) from adjacent upright cells. The glyphs of a group
+can share an inline position and have different cross-axis origins.
+Always use the recorded glyph ID in its selected face for drawing.
+For example, the Japanese text `本の！？本` retains both fullwidth
+characters in `Line::text`. A covering face can draw them with
+the narrow outlines of `!?` side by side in one em. Quotation marks
+can also have regional substitutions. Re-shaping the decoded source
+in top-to-bottom mode can select the wrong form of an ordinary kana
+and lose those substitutions. Copy and index the logical text and
+use the source intervals of its clusters for edits. See the [cell
+examples](tests/paragraph/orientation/cells.rs).
+
 ### Read and paint a pronunciation
 
 A Japanese base can pair its characters with separate readings as in
