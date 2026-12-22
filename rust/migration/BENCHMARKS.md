@@ -13159,3 +13159,47 @@ note placement. The bounded caption fit adds 13 requests and
 2,539 bytes to the first composition median relative to the
 pre-migration across controls. These are small, text-heavy inputs.
 Rasterization and file writing remain outside the samples.
+
+## Registration on archival and ordinary sheets before #2590
+
+At d1fc8f3e1 run [registration.mjs](registration.mjs) from the
+project root after building the 1.x packages and the release
+sessions with PDF and raster support. Use the same Node version,
+font, date and FOGRA39 input for all four paths. Set
+`POSTEXT_NATIVE_PATH` to the compiled addon used by the original
+builder. The probes only write new directories. Set `out` to a
+fresh directory and `wasm` and `addon` to the session binaries.
+
+~~~bash
+mkdir -p "$out/validation"
+for engine in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$engine" node rust/migration/registration.mjs "$out/$engine"
+done
+node rust/migration/registration.mjs "$out/rust-wasm" "$wasm"
+node rust/migration/registration.mjs "$out/rust-native" "$addon"
+for flavour in 1b 2u 3u 4; do
+  files=("$out"/*/*-"$flavour".pdf)
+  if [[ "$flavour" == 2u ]]; then files+=("$out"/*/*-no-marks.pdf); fi
+  verapdf --format xml --flavour "$flavour" "${files[@]}" > "$out/validation/$flavour.xml"
+done
+python3 -B rust/migration/registration.py "$out"/{validation,wasm,native,rust-wasm,rust-native}
+~~~
+
+The [first report](results/registration-before.json) holds 80
+PDF inspections, digests and 64 archive checks. Each writer and
+kernel fails eight of its 16 archive checks. Parts 2, 3 and 4
+report 6.2.4.3 test 3. Part 1 reports 6.2.3.3 test 2. Every
+failure has registration marks and an RGB archive intent.
+All 32 other archive checks pass. The independent Python reader
+checks the eight registration strokes per marked file, each
+0.25 pt wide and 5 mm long. It reads both profile digests in
+the combined PDF/X-4 and PDF/A-2u file. A PDF/A pass checks
+only the archival profile.
+
+Timing covers a PDF export from a composed page with 101 samples
+after five warmups. Each `ms` array is p50, p95 and p99 by
+nearest rank. For RGB with PDF/A-2u the first Rust session
+medians were 1.283 ms in WASM and 0.512 ms in the native addon.
+Concurrent jobs on this M4 raised even the native p99 to
+94.947 ms. Retain the results to reproduce the failures. Repeat
+both writers under comparable load before comparing latencies.

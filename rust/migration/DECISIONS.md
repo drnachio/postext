@@ -5718,3 +5718,34 @@ inline and ineligible controls. Re-run the previous plate and
 anchor matrices. Exercise typed hits on real caption text and
 check that a tier with a second column can use it without
 consuming every tier of a new sheet.
+
+## 222 — Select the registration alternate from the PDF output intent
+
+**Context.** #2590 and #452. In a PDF with cut marks the
+`/Separation /All` colourant must reach every plate. A reader
+without the actual separations needs a preview colour. The
+original and native writers give that preview four device
+channels even when the file declares sRGB as its archive intent.
+With no CMYK profile this fails veraPDF on every archive part
+in the [control set](results/registration-before.json). See
+the output profile resolution in `publication/pdf/inks.rs`.
+
+**Decision.** Keep full registration tint, the same stroke
+and all eight marks. With an sRGB PDF/A intent use `/DeviceRGB`
+and a linear tint from white at zero to black at one. Use the
+existing four-channel alternate for print, CMYK archives and
+ordinary non-archival files, including RGB and gray previews in
+the last group. Resolve after conformance conflicts and press
+overrides so a caller requesting both PDF/X and PDF/A keeps
+the CMYK transform and both intents. Never select an arbitrary
+printer profile to match registration. The legacy PDF writer
+uses the same decision while it remains in service. No new
+setting, colour conversion, dependency or PDF version is needed.
+
+**Verification.** Inspect the colour space actually selected by
+the stroking operators. Read the tint endpoints, geometry and
+ICC streams and check the archive and accessibility profiles
+independently. Compare files with no marks, regular output,
+CMYK and combined output against their original bytes for both
+Rust sessions. Keep failing files and the original measurements
+separate from any later run.
