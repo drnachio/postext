@@ -18,6 +18,13 @@ KEYS = (
     "review-source-embed", "review-source-both", "review-source-unused", "review-vertical-embed",
     "review-vertical-both", "review-vertical-unicode", "review-vertical-again",
 )
+STILLS = (
+    "natural-column-low", "fit-column-low", "natural-column-lamp", "fit-column-lamp",
+    "natural-here-lamp", "fit-here-lamp", "natural-here-crop", "fit-first-safezoom",
+    "natural-first-file", "natural-first-policy", "natural-first-header", "natural-first-conflict",
+    "fit-here-body", "fit-here-band", "natural-first-inside", "natural-break-lamp",
+    "fit-half-oversize", "fit-fixed-oversize", "natural-span-ppi", "fit-span-lamp",
+)
 KINDS = {"emptyCaption", "videoWithoutPoster", "videoWithoutUrl", "videoUrlInvalid",
          "rotateIgnoredVertical", "resourceMoved"}
 
@@ -28,6 +35,9 @@ def declaration(resource):
     if "bitmap" in resource or "svg" in resource:
         b = resource[resource["kind"]]
         entry.update(file=b["fileId"], width=b["width"], height=b["height"])
+        for name in ("resolution", "fileResolution"):
+            if name in b:
+                entry[name] = b[name]
     if "video" in resource:
         v = resource["video"]
         entry["video"] = {k: value for k, value in v.items() if k not in ("fileId", "poster")}
@@ -52,7 +62,11 @@ def run(a, base):
     else:
         cmd = ["packages/postext-cli/node_modules/.bin/bun", "packages/postext-cli/src/main.ts"]
         env["POSTEXT_ENGINE"] = a.engine
-    for key in inputs if a.literal else KEYS:
+    keys = inputs if a.literal else KEYS
+    if a.stills:
+        keys = ["still-" + name for name in STILLS]
+        kinds = KINDS | {"pictureBelowPrintSize"}
+    for key in keys:
         r = inputs[key]
         manifest = dict(name="Puerto", id="puerto", version=1, configVersion=29, locale="es",
                         config=r["config"], markdown="one.md", resources=r["resources"])
@@ -97,6 +111,7 @@ if __name__ == "__main__":
     p.add_argument("inputs", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--binary", type=Path)
+    p.add_argument("--stills", action="store_true", help="check the ordinary picture suite")
     p.add_argument("--literal", action="store_true", help="check the literal directive suite")
     p.add_argument("--editor-shape", action="store_true", help="probe raw editor entries inside an archive")
     args = p.parse_args()

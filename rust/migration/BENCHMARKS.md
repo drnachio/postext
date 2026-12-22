@@ -14253,3 +14253,47 @@ Use these 1.x timings for comparison. Median p50, p95 and p99 were
 0.071021, 0.155355 and 0.356459 ms on WASM and 0.071792, 0.155334 and
 0.351354 ms on the addon. The smaller file records only the two new
 timing triples by request key.
+
+### Retained picture and command baseline (#2595)
+
+Use the ordinary picture inputs and original builder captures above.
+The [original adapter observations](results/composed/stills-adapters-before.json)
+used the retained session from `f267dcffd` and native command from
+the preceding bundle-media run (`b9164a984`). Both precede the
+ordinary picture changes. The editor sends resolved entries in memory.
+The command receives the equivalent compact declarations and archived
+artwork. It uses the project loader, its own configuration pass, a local
+font directory, an empty cache and the offline option.
+
+Set `lib` to the two session binaries and `command` to the native
+executable as in the retained video test. Run the following from the
+repository root.
+
+```sh
+for host in wasm node
+do
+  case "$host" in node) file=postext-session.node ;; wasm) file=postext_session.wasm ;; esac
+  node "$suite/media-sessions.mjs" "$out/stills" "$out/wasm" "$out/native" \
+    "$lib/$file" "$out/retained-$host" --stills --baseline
+done
+for host in wasm native rust
+do
+  python3 -B "$suite/media-commands.py" "$host" "$out/stills" \
+    "$out/command-$host" --binary "$command" --stills
+done
+python3 -B "$suite/media-adapters.py" "$out/stills" --stills \
+  --sessions "$out/retained-wasm" "$out/retained-node" \
+  --commands "$out/command-wasm" "$out/command-native" "$out/command-rust" \
+  --output "$out/checked.json"
+```
+
+Both retained hosts agree. 340 of 900 placements and 774 ordered
+warning lists match the original builders. The 832 findings include
+extra moves and omit two print-width warnings. Median per-case p50,
+p95 and p99 media query times were 0.003625, 0.003792 and 0.003917 ms
+on Node and 0.004125, 0.004250 and 0.004375 ms on WASM. The fragment,
+page and source checks run outside that timer. Across 40 separate
+command invocations the original native command matches 23 page counts
+and 25 ordered warning lists. Median wall times including startup,
+archive read and checking were 249.441 ms for 1.x WASM, 222.966 ms
+for 1.x native and 4.100 ms for the Rust command.
