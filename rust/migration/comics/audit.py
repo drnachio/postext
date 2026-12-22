@@ -178,6 +178,20 @@ def fields(suite, control):
     return counts
 
 
+# Two larger generated sets get a single digest over ordered inputs
+# and complete outputs for each suite. Captured at 4d2aaafd9.
+PAIRS = {
+    "matrix": {
+        "dialogue": "3e510888b6d25062bcfabe28e6f3442d349690198c885a739698b86b1d631422",
+        "segments": "f3dc806c7c7967b642ce33dea9dba5f7db74ab0e1c1b93bb129d52eb45b1b58b",
+    },
+    "adjacent": {
+        "dialogue": "8066bfe327d113f77b907fc0a5509538d76be0c545f612ab697b032018dacd02",
+        "segments": "092004b046092dca2338f64cb417e5bc3dd8b2b410989b41e7ba603a93a973f2",
+    },
+}
+
+
 def before_separator_fix(control):
     """Reconstruct exactly the three incorrect arrays in the pinned 1.149.1 control."""
     raw = [40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60]
@@ -205,6 +219,9 @@ def audit(args, suite, old):
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
     if old:
         check(old.keys() == inputs.keys(), suite, "coverage")
+    if args.pairs:
+        proof = digest([(req, wasm[k]["control"]) for k, req in inputs.items()])
+        check(proof == PAIRS[args.pairs][suite], suite, "changed pair corpus", proof)
     counts = Counter()
     rows = {}
     for key, req in inputs.items():
@@ -259,6 +276,8 @@ def audit(args, suite, old):
 
 def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
+    if args.pairs:
+        check(args.letters and args.smoke and not previous, "use --letters --smoke for generated pairs")
     if args.separator_fix:
         check(args.letters and "letter/18" in previous.get("dialogue", {}).get("rows", {}),
               "--separator-fix requires the original dialogue capture")
@@ -297,6 +316,7 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path)
     p.add_argument("--before", type=Path)
     p.add_argument("--separator-fix", action="store_true", help="check the exact #2602 map correction")
+    p.add_argument("--pairs", choices=PAIRS)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--require", action="store_true")
     main(p.parse_args())

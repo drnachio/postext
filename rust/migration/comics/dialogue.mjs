@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {p,capture} from './capture.mjs';
 import {plates} from './art.mjs';
+import {matrix,adjacent} from './matrix.mjs';
 import {styled} from './styled.mjs';
 import {inline} from './inline.mjs';
 
@@ -51,8 +52,9 @@ function segmentation(value,japanese){
   const seg=new Intl.Segmenter(japanese?'ja':'zh',{granularity:'word'});
   return Array.from(seg.segment(value),s=>[s.index+s.segment.length,!!s.isWordLike]);
 }
-const explicit=process.argv.includes('--styled');
-const data=[...(explicit?styled():entries())];
+const pairs=process.argv.includes('--matrix');
+const explicit=process.argv.includes('--styled')||pairs;
+const data=pairs?[...matrix()]:process.argv.includes('--adjacent')?adjacent():[...(explicit?styled():entries())];
 function items(row){
   if(row.spans)return [row];
   return p.parseMarkdown(row.text).flatMap(b=>b.comic?b.comic.panels.flatMap(f=>f.items):[]);

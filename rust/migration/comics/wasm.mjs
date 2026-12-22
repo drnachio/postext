@@ -1,11 +1,13 @@
 // Differential replay of the Rust example without a WASI host or imports.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {createInterface} from 'node:readline';
 const compiled=new WebAssembly.Module(readFileSync(process.argv[2]));
 assert.deepEqual(WebAssembly.Module.imports(compiled),[]);
 const {memory,fixture_buffer,fixture_run,fixture_result}=new WebAssembly.Instance(compiled).exports;
-for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
+// Node readline also splits at U+2028 and U+2029, both legal inside
+// a fixture string. Only LF separates records on the Rust side.
+for(const line of readFileSync(0,'utf8').split('\n')){
+  if(!line)continue;
   const bytes=Buffer.from(line);
   const at=fixture_buffer(bytes.length);
   assert(at);

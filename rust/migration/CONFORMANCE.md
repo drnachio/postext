@@ -10352,3 +10352,35 @@ SHA-256. A changed input, mark, break or other field still fails.
 The live native projection always compares against the corrected
 host. The 30 extra inline controls, 145 base scripts, 40 boundary
 chapters and both sets of grid edits retain their original proofs.
+
+### Generated lettering pairs (#2587, #2601, #2604)
+
+The [pair generator](comics/matrix.mjs) and [full-output SHA-256
+checks](comics/audit.py) extend the timing corpus with adversarial
+combinations. These are conformance runs. The reference comes from
+the TypeScript parser at `4d2aaafd9` under both WASM and the Node
+addon. Use the same `POSTEXT_LETTER_DIST` setup as for the lettering
+baseline in [BENCHMARKS](BENCHMARKS.md). A bounded subprocess keeps
+a failure to advance in a synchronous parser from hanging the suite.
+
+```sh
+for cases in matrix adjacent
+do
+  pairs=$(mktemp -d)
+  for host in wasm native
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" python3 -B -c \
+      'import subprocess,sys; subprocess.run(["node", *sys.argv[1:]], check=True, timeout=60)' \
+      rust/migration/comics/dialogue.mjs "$pairs/$host" "--$cases" --smoke
+  done
+  python3 -B rust/migration/comics/audit.py "$pairs" --letters --pairs "$cases" --smoke
+done
+```
+
+Both hosts agree on 2,916 Unicode inputs (1,546 distinct lexical
+cases) and 1,305 Markdown inputs (175 lexical cases). The initial
+native trial disagreed on 272 penalty values in 68 Unicode cases.
+It assigned a letter cost after a supplementary letter where the
+reference assigned the neutral cost of its last UTF-16 unit. The
+first Markdown trial differed on 139 readings. These include the
+overlap of reference and annotation syntax tracked in #2604.
