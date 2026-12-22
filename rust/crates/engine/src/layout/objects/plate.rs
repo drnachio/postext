@@ -28,7 +28,8 @@ impl Display {
 impl Image {
     /// Recover the ratio to the originally fitted image from the two
     /// fractional sources without loading the asset or copying the VDT.
-    pub(crate) fn plate_scale(&self, resource: &Resource, width: f64, dpi: f64) -> f64 {
+    pub(crate) fn plate_scale(&self, resource: &Resource, width: f64, styles: &crate::Styles) -> f64 {
+        let dpi = styles.page.dpi;
         let spec = resource.metadata();
         let file = spec["file"].as_str();
         let movie = spec["kind"] == "video" || file.and_then(crate::project::video_format).is_some();
@@ -45,9 +46,17 @@ impl Image {
                     && file
                         .is_some_and(|s| !s.rsplit_once('.').is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("svg")))))
         {
-            let w = value(&bitmap["width"], self.intrinsic.map_or(width, |(w, _)| f64::from(w)));
-            let dpi0 = value(&bitmap["resolution"], value(&spec["resolution"], dpi));
-            (w * authored * dpi / dpi0).min(width)
+            let media = if bitmap.is_object() { bitmap } else { spec };
+            let Some((w, _)) = self.intrinsic.filter(|(w, h)| *w > 0 && *h > 0) else {
+                return self.destination().width * authored / width;
+            };
+            let w = value(&media["width"], f64::from(w));
+            let dpi0 = crate::project::resolution::layout_resolution(
+                media,
+                &styles.settings["layout"]["bitmapResolution"],
+                dpi,
+            );
+            (w * authored * (dpi / dpi0)).min(width)
         } else {
             width
         };

@@ -31,6 +31,21 @@ pub(super) struct Legend {
     note: Option<Field>,
 }
 
+/// Width and horizontal origin of the description and note. A side
+/// legend runs from the top of the object instead of adding to its depth.
+#[derive(Clone, Copy)]
+pub(super) struct Slot {
+    pub x: f64,
+    pub width: f64,
+    pub beside: bool,
+}
+
+impl Slot {
+    pub fn full(width: f64) -> Self {
+        Self { x: 0., width, beside: false }
+    }
+}
+
 pub(super) struct Measured {
     caption: Option<Paragraph>,
     note: Option<Paragraph>,
@@ -166,15 +181,23 @@ impl Legend {
     pub fn place(
         &self,
         measured: &Measured,
-        width: f64,
+        slot: Slot,
         object: &mut Object,
         depth: &mut f64,
         lines: &mut Vec<PlacedLine>,
     ) -> Option<Arc<(Rect, Color)>> {
+        let Slot { x, width, beside } = slot;
+        let picture_depth = *depth;
+        if beside {
+            *depth = 0.;
+        }
         let mut background = None;
         if let (Some(c), Some(p)) = (&self.caption, &measured.caption) {
             let height = p.depth + 2. * c.pad;
-            let top = if c.above {
+            let gap = if beside { 0. } else { c.field.gap };
+            let top = if beside {
+                0.
+            } else if c.above {
                 let by = Point::new(0., height + c.field.gap);
                 *object = translated(object, by);
                 for line in &mut *lines {
@@ -182,20 +205,23 @@ impl Legend {
                 }
                 0.
             } else {
-                *depth + c.field.gap
+                *depth + gap
             };
             if let Some(color) = c.background {
-                background = Some(Arc::new((Rect::new(0., top, width, height), color)));
+                background = Some(Arc::new((Rect::new(x, top, width, height), color)));
             }
-            paragraph_lines(p, c.pad, top + c.pad, LineRole::Caption, lines);
+            paragraph_lines(p, x + c.pad, top + c.pad, LineRole::Caption, lines);
             // Preserve the published association of additions. A grouped
             // caption and note depth can shift later frames by one ulp.
-            *depth += height + c.field.gap;
+            *depth += height + gap;
         }
         if let (Some(n), Some(p)) = (&self.note, &measured.note) {
             *depth += n.gap;
-            paragraph_lines(p, 0., *depth, LineRole::ResourceNote, lines);
+            paragraph_lines(p, x, *depth, LineRole::ResourceNote, lines);
             *depth += p.depth;
+        }
+        if beside {
+            *depth = depth.max(picture_depth);
         }
         background
     }

@@ -120,11 +120,18 @@ impl Space {
 }
 
 fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64) -> f64 {
+    // Only text below the picture owns its closing baseline.
+    // A description above or beside it leaves the picture as the foot.
+    let bottom = match d.object.as_deref() {
+        Some(crate::vdt::Object::Image(img)) => img.bounds.bottom(),
+        _ => f64::NEG_INFINITY,
+    };
     let baseline = d
         .lines
         .last()
         .filter(|l| {
             !matches!(d.frame, Some(Frame::Upright { .. }))
+                && l.bounds.y >= bottom - 0.5
                 && matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
         })
         .map(|l| l.baseline());
@@ -347,7 +354,13 @@ impl Floats {
                 for c in 0..cols {
                     space.bands.insert((page, c), Band { head: height, foot: 0. });
                 }
-                let y = if upright && entry.position == FloatPosition::Bottom { (height - depth).max(0.) } else { 0. };
+                let y = if upright && entry.position == FloatPosition::Bottom {
+                    (height - depth).max(0.)
+                } else if overheight && !dedicated && entry.position == FloatPosition::Bottom {
+                    at_foot(d, height, depth, grid)
+                } else {
+                    0.
+                };
                 space.placed.push(Slice {
                     item: entry.item,
                     page: page as usize,
@@ -374,6 +387,7 @@ impl Floats {
                 column = old.column as u32;
             }
             let mut closing = None;
+            let mut closing_band = None;
             if (wide || cols == 1 && !entry.before)
                 && entry.position == FloatPosition::Top
                 && let Some(span) = chapters.get(&item.id.chapter)
@@ -395,7 +409,12 @@ impl Floats {
                     // Offering the foot is conditional on the chapter ending
                     // here. Moving that final line invalidates the offer on
                     // the very next pass, even if the citation itself stays.
-                    if cols == 1 && !wide {
+                    if wide && !entry.before {
+                        // A closing page-wide float competes with the
+                        // deepest column. Never let it evict those rows
+                        // and then follow them on the next pass.
+                        closing_band = Some((page, span.bottom));
+                    } else if cols == 1 && !wide {
                         let after = flow.slices.partition_point(|s| s.page <= page as usize);
                         closing = flow.slices[at..after].iter().rfind(|s| items[s.item].id.chapter == item.id.chapter);
                     }
@@ -448,7 +467,10 @@ impl Floats {
                     .filter(|s| {
                         !entry.before && !wide && across == 1 && s.page == page as usize && s.column == column as usize
                     })
-                    .map_or(0., |s| s.y + s.depth - previous.offset(page, column, s.wide));
+                    .map_or_else(
+                        || closing_band.filter(|&(p, _)| p == page).map_or(0., |(_, y)| y),
+                        |s| s.y + s.depth - previous.offset(page, column, s.wide),
+                    );
                 // A second floating band must leave at least three rows
                 // for the text. A lone plate can fill an empty column.
                 let min_body = if head + foot > 0. { 3. * grid } else { grid };

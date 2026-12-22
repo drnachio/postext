@@ -28,10 +28,16 @@ pub(super) fn crop(parent: Option<Rect>, child: Rect) -> Rect {
     Rect::new(r.x + child.x * r.width, r.y + child.y * r.height, child.width * r.width, child.height * r.height)
 }
 pub(super) fn crop_rect(spec: &Value) -> Option<Rect> {
-    let x = spec["x"].as_f64()?;
-    let y = spec["y"].as_f64()?;
-    let right = (x + spec["width"].as_f64()?).clamp(0., 1.);
-    let bottom = (y + spec["height"].as_f64()?).clamp(0., 1.);
+    normalized_crop(Rect::new(
+        spec["x"].as_f64()?,
+        spec["y"].as_f64()?,
+        spec["width"].as_f64()?,
+        spec["height"].as_f64()?,
+    ))
+}
+fn normalized_crop(Rect { x, y, width, height }: Rect) -> Option<Rect> {
+    let right = (x + width).clamp(0., 1.);
+    let bottom = (y + height).clamp(0., 1.);
     let x = x.clamp(0., 1.);
     let y = y.clamp(0., 1.);
     let w = right - x;
@@ -43,7 +49,7 @@ pub(super) fn image(
     spec: &Value,
     width: f64,
     height: f64,
-    dpi: f64,
+    styles: &crate::Styles,
     align: Option<&str>,
     standalone: bool,
 ) -> (Image, f64) {
@@ -59,13 +65,27 @@ pub(super) fn image(
         spec
     };
     let crop = crop_rect(&spec["crop"]);
-    let w = value(&media["width"], width);
-    let h = value(&media["height"], w * if spec["svg"].is_object() { 0.75 } else { 0.65 });
+    let w = value(&media["width"], 0.);
+    let h = value(&media["height"], 0.);
+    let known = w > 0. && h > 0.;
     let sw = w * crop.map_or(1., |r| r.width);
     let sh = h * crop.map_or(1., |r| r.height);
-    let normal = if bitmap { sw * dpi / value(&media["resolution"], dpi) } else { width };
+    let dpi = styles.page.dpi;
+    let normal = if bitmap && known {
+        let ppi =
+            crate::project::resolution::layout_resolution(media, &styles.settings["layout"]["bitmapResolution"], dpi);
+        sw * (dpi / ppi)
+    } else {
+        width
+    };
     let mut dw = if standalone { value(&spec["displayWidth"], normal) } else { normal }.min(width);
-    let mut dh = dw * sh / sw;
+    let mut dh = if known {
+        dw * (sh / sw)
+    } else if bitmap || spec["svg"].is_object() {
+        dw * 0.75
+    } else {
+        dw * value(&media["height"], dw * 0.65) / value(&media["width"], dw)
+    };
     if dh > height && dh > 0.0 {
         dw *= height / dh;
         dh = height
@@ -98,7 +118,9 @@ pub(super) fn image(
 mod across;
 mod legend;
 mod plate;
+mod safe;
 mod sizing;
+mod still;
 mod table;
 mod video;
 use table::table;
@@ -226,8 +248,10 @@ pub(super) fn build(
         align
     };
     let is_table = spec["table"]["model"]["rows"].is_array();
-    let fit_across =
-        across && fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"));
+    let picture = fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"));
+    let fit_across = across && picture;
+    let ordinary = !across && picture && plate.is_none();
+    let inside = ordinary && placement("captionSide") == "inside";
     let mut frame = match plate {
         None if fit_across && !vertical && placement("width").is_object() => None,
         Some(area) => Some(Frame::Plate(area)),
@@ -239,6 +263,14 @@ pub(super) fn build(
             floating.is_some(),
             floating.is_none() && fixed.is_none() && !across && !is_table,
         ),
+    };
+    let side_width = if inside {
+        Some(match frame.take() {
+            Some(Frame::Narrow { width, .. }) => width,
+            _ => slot * 0.5,
+        })
+    } else {
+        None
     };
     let (offset, slot_width) = match frame {
         Some(Frame::Narrow { offset, width, .. }) => (offset, width),
@@ -264,10 +296,13 @@ pub(super) fn build(
             f64::MAX
         } else if across {
             slot_width.max(1.)
-        } else if fixed.is_some() || plate.is_some() {
-            // A composed frame can cross the gutter or occupy the trim.
-            // Applying the running text inset here changes the ladder's
-            // original size and its discrete 2.5% rungs.
+        } else if fixed.is_some()
+            || plate.is_some()
+            || matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"))
+        {
+            // An ordinary illustration has its natural height until the
+            // caption and note have been measured. Plates and composed
+            // frames also do their own fit.
             f64::MAX
         } else {
             (area.height - style.text.leading * 2.).max(1.)
@@ -283,7 +318,7 @@ pub(super) fn build(
                 width = width.min(limit);
             }
         }
-        let (img, h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none() && !fit_across);
+        let (img, h) = image(key, spec, width, max_height, plan.styles, align, plate.is_none() && !fit_across);
         if across && !fit_across {
             width = width.min(img.bounds.width.max(1.));
         }
@@ -301,12 +336,22 @@ pub(super) fn build(
         style.after = 0.;
     }
     let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;
+    let mut legend_slot = legend::Slot::full(width);
     let measured = if fit_across && let Object::Image(img) = &mut object {
         let fit = across::fit(worker, &legend, img.bounds, maximum, slot_width)?;
         img.bounds = fit.picture;
         width = fit.width;
+        legend_slot = legend::Slot::full(width);
         depth = fit.picture.height;
         fit.legend
+    } else if ordinary && let Object::Image(img) = &mut object {
+        let room = (plan.styles.settings["layout"]["fitFiguresToPage"] == true).then_some(area.height - grid);
+        let sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
+        let (body, slot, measured) = sizing.measure(worker, &legend, width)?;
+        sizing.set_picture(img, body);
+        depth = body.height;
+        legend_slot = slot;
+        measured
     } else {
         legend.measure(worker, width)?
     };
@@ -321,7 +366,7 @@ pub(super) fn build(
             img.bounds,
         ));
     }
-    let mut caption_background = legend.place(&measured, width, &mut object, &mut depth, &mut lines);
+    let mut caption_background = legend.place(&measured, legend_slot, &mut object, &mut depth, &mut lines);
     if vertical {
         let height = if fit_across {
             let share = match align {

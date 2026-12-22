@@ -72,7 +72,7 @@ impl Snapshot {
         let doc = self.document();
         let styles = self.styles();
         let (area, fragment, image, resource) = self.page(index)?.plate_entry(doc, styles)?;
-        let scale = image.plate_scale(resource, fragment.bounds.width, styles.page.dpi);
+        let scale = image.plate_scale(resource, fragment.bounds.width, styles);
         Some(Plate { area, fragment, image, scale })
     }
 }

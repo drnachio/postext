@@ -6,6 +6,7 @@ mod codes;
 mod directory;
 mod entries;
 mod files;
+pub(crate) mod resolution;
 pub(crate) use entries::{media_entry, video_format};
 mod layers;
 mod locale;

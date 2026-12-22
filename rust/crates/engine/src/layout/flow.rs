@@ -918,7 +918,7 @@ pub(super) fn paginate(
                     diagnostics.push(finding);
                 }
             }
-            if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
+            if (s.floating && s.y < -FIT_EPS) || s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);
                 d.source = plan.chapters[item.id.chapter].range(item.id.index);

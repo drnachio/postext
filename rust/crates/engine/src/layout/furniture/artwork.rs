@@ -25,14 +25,22 @@ impl Slot<'_> {
             &spec["svg"]
         };
         let dpi = plan.styles.page.dpi;
-        let mut img = objects::image(id, &spec, 1., 1., dpi, None, false).0;
+        let mut img = objects::image(id, &spec, 1., 1., plan.styles, None, false).0;
         if img.file.is_none() && img.svg.is_none() {
             return None;
         }
         if let Some(local) = objects::crop_rect(&v["crop"]) {
             img.crop = Some(crop(img.crop, local));
         }
-        let scale = if bitmap { dpi / objects::value(&data["resolution"], dpi) } else { 1. };
+        let scale = if bitmap {
+            dpi / crate::project::resolution::layout_resolution(
+                data,
+                &plan.styles.settings["layout"]["bitmapResolution"],
+                dpi,
+            )
+        } else {
+            1.
+        };
         let w = objects::value(&data["width"], 1.) * scale * img.crop.map_or(1., |r| r.width);
         let h = objects::value(&data["height"], 1.) * scale * img.crop.map_or(1., |r| r.height);
         let (width, height) = match (size.width, size.height) {
