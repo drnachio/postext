@@ -480,6 +480,24 @@ impl Styles {
             }
         };
         let mut result = Arc::clone(base);
+        if matches!(b.kind, BlockKind::Heading(_)) {
+            let hidden = match b.attrs.get("hidden").map(String::as_str) {
+                Some("true" | "yes" | "1") => true,
+                Some("false" | "no" | "0") => false,
+                _ => base.hidden,
+            };
+            if hidden || base.hidden {
+                let s = Arc::make_mut(&mut result);
+                s.hidden = hidden;
+                if hidden {
+                    // A structural destination has no display band.
+                    s.before = 0.;
+                    s.after = 0.;
+                    s.snap = false;
+                    s.span = false;
+                }
+            }
+        }
         if let Some(lang) = &b.language
             && lang != &base.text.language
         {

@@ -117,6 +117,7 @@ pub(crate) struct Outline {
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
+    pub(super) sections: BTreeMap<BlockId, Arc<crate::HeadingSection>>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
     pub(super) contents: Vec<super::contents::Target>,
     pub(super) parts: BTreeMap<BlockId, usize>,
@@ -231,7 +232,12 @@ impl Outline {
                             .as_array()
                             .and_then(|a| a.iter().find(|v| v["level"] == *level))
                             .unwrap_or(&Value::Null);
-                        let named = numbering::heading_style(b, &styles.settings).unwrap_or(&Value::Null);
+                        let named = if let Some((index, style)) = numbering::heading_style(b, &styles.settings) {
+                            out.section(id, *level, index, style);
+                            style
+                        } else {
+                            &Value::Null
+                        };
                         let prop = |key: &str| named[key].as_str().or_else(|| level_style[key].as_str());
                         let mut number: Arc<str> = "".into();
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {

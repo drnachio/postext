@@ -497,6 +497,9 @@ pub struct Generated {
 /// Blocks can have multiple fragments, including on different pages.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fragment {
+    /// Structural heading retained as a zero-depth destination. It has
+    /// no drawn lines. Resolve its logical title with [crate::Snapshot::block].
+    pub hidden: bool,
     /// Initial setting or fallback on the opening fragment only.
     pub opening: Option<Arc<crate::Opening>>,
     /// Index of the enclosing frame within this page, if any.
@@ -672,6 +675,80 @@ pub enum DecorationSource {
     NoteRule,
 }
 
+/// Source of a page's effective header or footer.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum RunningOwner {
+    /// Document defaults or authored top-level slot.
+    Document,
+    /// Zero-based index of the style overriding this slot.
+    Heading(usize),
+    /// JSON pointer to the slot, accounting for template inheritance.
+    Template(Arc<str>),
+}
+
+/// Kind of authored element. A rule stays distinct from a filled box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunningKind {
+    /// One or more positioned lines.
+    Text,
+    /// An embedded picture.
+    Image,
+    /// A filled rectangle.
+    Box,
+    /// A horizontal or vertical line.
+    Rule,
+}
+
+/// A single running design element in page coordinates. A wrapped
+/// paragraph owns all of its lines, including lines crossing a clip.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RunningElement {
+    /// Header or footer with the optional element ID.
+    pub source: DecorationSource,
+    /// Winning slot, independent of the page's chapter title.
+    pub owner: RunningOwner,
+    /// Index in the original slot, including disabled siblings.
+    pub ordinal: usize,
+    /// Authored design primitive.
+    pub kind: RunningKind,
+    /// Element box before horizontal text alignment.
+    pub bounds: Rect,
+    /// Clip this element's ink to its box.
+    pub clip: bool,
+    /// Half-open range into [Page::decorations] in paint order.
+    pub decorations: Range<usize>,
+}
+
+impl RunningElement {
+    /// JSON pointer in this edition's resolved configuration. The path
+    /// stays attached to the originating style or template on later pages.
+    pub fn config_path(&self) -> String {
+        let slot = if matches!(self.source, DecorationSource::Header(_)) { "header" } else { "footer" };
+        let i = self.ordinal;
+        match &self.owner {
+            RunningOwner::Document => format!("/{slot}/elements/{i}"),
+            RunningOwner::Heading(n) => format!("/headingStyles/{n}/{slot}/elements/{i}"),
+            RunningOwner::Template(path) => format!("{path}/elements/{i}"),
+        }
+    }
+}
+
+/// Styled heading responsible for the page's section settings.
+/// The chapter title can come from a different, higher-level heading.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HeadingSection {
+    /// Source heading, even when it takes no visible space.
+    pub block: BlockId,
+    /// Heading level of the opener.
+    pub level: u8,
+    /// Authored identifier in the heading style table.
+    pub style: Arc<str>,
+    /// Zero-based index in this snapshot's ordered heading styles.
+    pub index: usize,
+    /// A heading of any depth closes this section.
+    pub until_heading: bool,
+}
+
 /// The part in effect on a page. An opening and its running marks
 /// share the same record, including the identity of the source fence.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -764,6 +841,8 @@ pub struct Page {
     /// Cause of a blank inserted by pagination. A forced separator is
     /// distinct from an additional page needed to align the opening.
     pub blank_reason: Option<BlankReason>,
+    /// Heading section in force for this page's running elements.
+    pub section: Option<Arc<HeadingSection>>,
     /// Current part, including inherited titles on following pages.
     pub part: Option<Arc<Part>>,
     /// One heading and its physical elements on the divider sheet only.
@@ -792,6 +871,8 @@ pub struct Page {
     pub decorations: Arc<[Decoration]>,
     /// One source for every decoration, in the same order.
     pub decoration_sources: Arc<[DecorationSource]>,
+    /// Visible header and footer elements grouped in design order.
+    pub running: Arc<[RunningElement]>,
     /// Font changes or missing glyphs in the running heads and folios.
     pub running_font_issues: Arc<[crate::quality::RunningFontIssue]>,
 }

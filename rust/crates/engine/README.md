@@ -3188,3 +3188,24 @@ a cached index or line address. A non-text object may set
 `line.overfull` without a word division. Use the typed findings
 above for word review. The previous `emergency-break` code has
 been retired.
+
+## Hidden headings and running elements
+
+A `Fragment` with `hidden` set is a structural heading. It remains in
+`Snapshot::reading_order`, `Snapshot::locations` and the document
+outline. Inspect its title with `snapshot.block(fragment.block)` and
+its source with `snapshot.fragment_source(fragment)`. The zero-depth
+reservation can open a page by itself. It has no body glyphs or caret
+stops. An explicit `hidden` attribute accepts `true`, `yes`, `1`,
+`false`, `no` and `0`. Other spellings inherit the style or level.
+
+`page.section` identifies the heading responsible for running matter.
+The chapter field still comes from a running level-one heading.
+`page.running` contains the effective header and footer elements,
+in order. Look up `element.config_path()` to edit one, including an
+inherited template slot. The element's `decorations` range indexes
+`page.decorations`. The logical element and its placed lines can have
+different rectangles. Keep these addresses together with the immutable
+snapshot that supplied them. Editing an opener can affect a preceding
+parity blank as well as later pages. `RunningOwner::Document` includes
+factory defaults with no authored override.

@@ -17,6 +17,7 @@ mod opening;
 mod outline;
 mod parts;
 mod reuse;
+mod sections;
 pub(crate) use flow::fixed::SheetPlan;
 pub(crate) use reuse::Measured;
 use reuse::Working;
@@ -68,6 +69,8 @@ struct ListMarker {
 
 #[derive(Clone)]
 enum Content {
+    // One flow reservation with no ink. The source and outline own the title.
+    HeadingAnchor,
     Text {
         paragraph: Paragraph,
         kind: LineRole,
@@ -105,12 +108,13 @@ impl Item {
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),
-            Content::Display(_) | Content::Inset(_) => 1,
+            Content::HeadingAnchor | Content::Display(_) | Content::Inset(_) => 1,
             Content::Control(_) => 0,
         }
     }
     fn height(&self) -> f64 {
         match &self.content {
+            Content::HeadingAnchor => 0.,
             Content::Display(d) => d.depth,
             Content::Text { paragraph, .. } if matches!(self.role, Role::Formula) && paragraph.lines.len() == 1 => {
                 paragraph.depth

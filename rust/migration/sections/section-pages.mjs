@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const root = new URL('../../../', import.meta.url);
 const require = createRequire(new URL('packages/postext-cli/package.json', root));

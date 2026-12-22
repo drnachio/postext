@@ -332,6 +332,7 @@ impl Opening<'_> {
         let transform = Transform::IDENTITY;
         let b = self.plan.chapters[part.block.chapter].block(part.block.index).unwrap();
         let fragment = Fragment {
+            hidden: false,
             block: part.block,
             role: Role::Heading(1),
             column: 0,

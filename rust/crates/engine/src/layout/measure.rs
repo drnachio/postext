@@ -482,6 +482,15 @@ pub(super) fn all(
                 }
             }
             if style.hidden {
+                if matches!(b.kind, BlockKind::Heading(_)) {
+                    list.push(Item {
+                        id,
+                        role: semantic,
+                        anchor: b.attrs.get("id").map(|s| s.as_str().into()),
+                        style,
+                        content: Content::HeadingAnchor,
+                    });
+                }
                 continue;
             }
             if matches!(b.kind, BlockKind::Math(_)) {

@@ -93,33 +93,39 @@ impl Pagination {
         }
     }
 
-    fn chapter_on(
+    // Only headings can propagate state backwards onto parity leaves.
+    // Preview the next page without building or emitting that page twice.
+    fn inherit_on(
         &self,
-        page: usize,
+        page: &mut Page,
+        next: usize,
         from: usize,
         items: &[Item],
         plan: &Plan<'_>,
-    ) -> Option<furniture::RunningChapter> {
-        if let Some(&(i, n)) = self.fixed.get(&page)
+        chapter: &mut furniture::RunningChapter,
+    ) {
+        let mut visit = |id, role: &Role| {
+            if let Role::Heading(level) = *role {
+                if level == 1
+                    && let Some(value) = plan.outline.chapters.get(&id)
+                {
+                    *chapter = value.clone();
+                }
+                plan.outline.transition(&mut page.section, id, level);
+            }
+        };
+        if let Some(&(i, n)) = self.fixed.get(&next)
             && let Content::Control(Control::Sheets(set)) = &items[i].content
         {
-            return set.pages[n]
-                .fragments
-                .iter()
-                .rev()
-                .filter(|f| matches!(f.role, Role::Heading(1)))
-                .find_map(|f| plan.outline.chapters.get(&f.block))
-                .cloned();
+            for f in set.pages[n].fragments.iter() {
+                visit(f.block, &f.role);
+            }
+        } else {
+            for s in self.slices[from..].iter().take_while(|s| s.page == next) {
+                let item = &items[s.item];
+                visit(item.id, &item.role);
+            }
         }
-        let rest = &self.slices[from..];
-        let count = rest.partition_point(|s| s.page == page);
-        rest[..count]
-            .iter()
-            .rev()
-            .map(|s| &items[s.item])
-            .filter(|item| matches!(item.role, Role::Heading(1)))
-            .find_map(|item| plan.outline.chapters.get(&item.id))
-            .cloned()
     }
 }
 
@@ -204,6 +210,7 @@ impl Flow {
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
                     match &item.content {
+                        Content::HeadingAnchor => false,
                         Content::Inset(frame) => frame.snap_top,
                         _ if matches!(item.role, Role::Formula) => {
                             plan.styles.settings["math"]["snapTopToGrid"] == true
@@ -236,7 +243,7 @@ impl Flow {
                 minimum as u32,
                 0,
             ]);
-            let height = item.height().max(0.01);
+            let height = if matches!(item.content, Content::HeadingAnchor) { 0. } else { item.height().max(0.01) };
             // The grid absorbs part of the gap below an inline resource.
             // Carry the rest to the next item so it collapses at a column
             // break and with the next item's own top margin.
@@ -633,9 +640,11 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         Content::Inset(frame) => {
             callout = Some(Arc::new(frame.placed(writing, bounds, slice.lines.clone())));
         }
+        Content::HeadingAnchor => (),
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
+        hidden: matches!(item.content, Content::HeadingAnchor),
         opening,
         parent: None,
         callout,
@@ -775,6 +784,7 @@ pub(super) fn paginate(
                 notes::on_sheet(&geometry, &mut page, &items, &placed.slices[begin..from], &placed.space)?;
             }
             parts.apply(plan, &mut page, None)?;
+            super::sections::apply(plan, &mut page);
             super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
             pages.deliver(plan, worker, page, Some(count), job)?;
             continue;
@@ -861,16 +871,14 @@ pub(super) fn paginate(
             if pad.reason == BlankReason::Parity {
                 mark = placed.parts.get(&pad.pages.end).map(|(id, _)| (pad.pages.end, *id));
             }
-            if pad.reason == BlankReason::Parity
-                && index == pad.pages.start
-                && let Some(chapter) = placed.chapter_on(pad.pages.end, from, &items, plan)
-            {
-                pages.heading = chapter;
+            if pad.reason == BlankReason::Parity && index == pad.pages.start {
+                placed.inherit_on(&mut page, pad.pages.end, from, &items, plan, &mut pages.heading);
             }
         }
         if opening.is_none() {
             parts.apply(plan, &mut page, mark)?;
         }
+        super::sections::apply(plan, &mut page);
         super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }

@@ -8393,3 +8393,25 @@ heading fields and 13/29 on the body. The originals produced 61 pages
 and Rust 42. The archived book `our-world-before.postext` accounted
 for three original pages with three pictures and three review findings.
 The native painter emitted ten glyphs and zero images on a single page.
+
+The first flow pass after ADR 200 restored 61 pages and 29/29 matches
+for labels, blank reasons, headings, ordinary body and contents rows,
+and the entire footer. Header geometry matched 28/29. The real book
+still needed design elements and warnings. Two corrections to the
+native probe count a contents row as a paragraph and distinguish the
+source of a part divider from a Markdown heading. The baseline file
+retains the first projection. Neither correction changes the 1.x inputs
+or trees. The independent contents suite still matches 67/67. Both
+`flow-collapsed` and `frame-collapsed` retain the structural heading
+but no longer report an ink line for `# First {hidden="true"}`.
+
+Two books in the 2,885 layout controls dropped one spurious
+`missing-glyphs` finding each under substituted fonts. Imported
+`idml-cjk-rtl-0` also dropped one `glyphFallback` with named fonts.
+Both page templates in that import turn off both slots. The Arabic
+`children-textbook-pages` edition suppresses the header in `saberes`
+and both slots in `unidad`. Removing only those explicit false values
+from in-memory inputs reproduced both prior projections byte for byte
+with each font profile. The fixed-template regression exercises a
+strict missing glyph in a disabled slot and an independently replaced
+footer.

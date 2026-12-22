@@ -17,55 +17,77 @@ fn rect(r: Rect) -> [f64; 4] {
 }
 
 fn running(page: &Page, top: bool) -> Vec<Value> {
+    use postext_engine::vdt::RunningKind;
     let mut result = Vec::new();
-    for (item, source) in page.decorations.iter().zip(page.decoration_sources.iter()) {
-        let id = match source {
+    for element in page.running.iter() {
+        let id = match &element.source {
             DecorationSource::Header(id) if top => id,
             DecorationSource::Footer(id) if !top => id,
             _ => continue,
         };
         let mut lines = vec![];
-        let (kind, bounds, file) = match item {
-            Decoration::Text(l) => {
-                lines.push(json!([l.line.text.as_ref(), l.origin().x, l.baseline(), l.line.natural]));
-                ("text", l.bounds, None)
+        let mut file = None;
+        for item in &page.decorations[element.decorations.clone()] {
+            match item {
+                Decoration::Text(l) => {
+                    lines.push(json!([l.line.text.as_ref(), l.origin().x, l.baseline(), l.line.natural]))
+                }
+                Decoration::Image(img) => file = img.file.as_deref(),
+                _ => (),
             }
-            Decoration::Fill(b, _) => ("box", *b, None),
-            Decoration::Image(img) => ("image", img.bounds, img.file.as_deref()),
-            _ => continue,
+        }
+        let kind = match element.kind {
+            RunningKind::Text => "text",
+            RunningKind::Image => "image",
+            RunningKind::Box => "box",
+            RunningKind::Rule => "rule",
         };
-        result.push(json!({"id":id.as_deref(),"kind":kind,"bounds":rect(bounds),"path":null,"lines":lines,"image":file,"clip":false}));
+        result.push(json!({
+            "id":id.as_deref(),"kind":kind,"bounds":rect(element.bounds),
+            "path":element.config_path(),"lines":lines,"image":file,"clip":element.clip
+        }));
     }
     result
 }
 
-fn project(view: &Snapshot) -> Vec<Value> {
-    view.pages().map(|p|{
-        let mut headings=vec![];
-        let mut body=vec![];
-        for f in p.fragments.iter(){
-            let b=view.block(f.block).unwrap();
-            let source=view.source(f.block).unwrap();
-            let x=f.bounds.x;
-            let y=f.bounds.y;
-            if let Role::Heading(n)=f.role{
-                headings.push(json!({"level":n,"style":b.attrs.get("style"),"id":b.attrs.get("id"),"hidden":f.bounds.height==0.,
-                    "text":b.text.value.as_ref(),"position":[x,y,f.bounds.height],"source":[source.start.utf16,source.end.utf16]}));
-            }
-            if f.role==Role::Paragraph && f.generated.is_none(){
-                for l in f.lines.iter(){
-                    body.push(json!([l.line.text.as_ref(),l.bounds.x,l.bounds.y]));
-                }
+fn projection(view: &Snapshot, page: &Page) -> Value {
+    let mut headings = vec![];
+    let mut body = vec![];
+    for f in page.fragments.iter() {
+        let b = view.block(f.block).unwrap();
+        if let postext_engine::BlockKind::Heading(n) = b.kind {
+            let source = view.source(f.block).unwrap();
+            headings.push(json!({
+                "level": n,
+                "style": b.attrs.get("style"),
+                "id": b.attrs.get("id"),
+                "hidden": f.hidden,
+                "text": b.text.value.as_ref(),
+                "position": [f.bounds.x, f.bounds.y, f.bounds.height],
+                "source": [source.start.utf16, source.end.utf16]
+            }));
+        }
+        // In the original flow projection a contents entry is a paragraph,
+        // and a part opener has its own block type.
+        if (f.role == Role::Paragraph && f.generated.is_none()) || f.contents_entry().is_some() {
+            for l in f.lines.iter() {
+                body.push(json!([l.line.text.as_ref(), l.bounds.x, l.bounds.y]));
             }
         }
-        let blank=match p.blank_reason{
-            Some(BlankReason::Parity)=>Some("parity"),
-            Some(BlankReason::Forced)=>Some("force"),
-            _=>None,
-        };
-        json!({"label":p.label.as_ref(),"blank":blank,"headings":headings,"body":body,
-            "header":running(p,true),"footer":running(p,false)})
-    }).collect()
+    }
+    let blank = match page.blank_reason {
+        Some(BlankReason::Parity) => Some("parity"),
+        Some(BlankReason::Forced) => Some("force"),
+        _ => None,
+    };
+    json!({
+        "label": page.label.as_ref(), "blank": blank, "headings": headings, "body": body,
+        "header": running(page,true), "footer": running(page,false)
+    })
+}
+
+fn project(view: &Snapshot) -> Vec<Value> {
+    view.pages().map(|p| projection(view, p)).collect()
 }
 
 fn setup(dir: &Path) -> Result<Engine, Box<dyn std::error::Error>> {

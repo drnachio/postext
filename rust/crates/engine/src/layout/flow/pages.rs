@@ -79,7 +79,8 @@ impl Pages {
         if index >= plan.max_pages {
             return Err(Error::Limit("pages"));
         }
-        let page = self.sheet(leaf);
+        let mut page = self.sheet(leaf);
+        crate::layout::sections::apply(plan, &mut page);
         if !plan.outline.parts.is_empty()
             && page.fragments.iter().any(|f| f.contents_entry().is_some_and(|e| e.level == 0))
         {
@@ -113,6 +114,7 @@ impl Pages {
             blank_reason: None,
             part: None,
             part_band: None,
+            section: self.ready.last().and_then(|p| p.section.clone()),
             composed: None,
             bounds: style.sheet(),
             trim: style.trim(),
@@ -125,6 +127,7 @@ impl Pages {
             note_areas: Arc::default(),
             decorations: Arc::default(),
             decoration_sources: Arc::default(),
+            running: Arc::default(),
             running_font_issues: Arc::default(),
         }
     }

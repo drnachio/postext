@@ -4,7 +4,7 @@ use super::Plan;
 use crate::{
     Alignment, Color, Composer, Line, Page, Rect, Result, WritingMode,
     style::dim,
-    vdt::{Decoration, DecorationSource, LineRole, PlacedLine},
+    vdt::{Decoration, DecorationSource, LineRole, PlacedLine, RunningElement, RunningKind, RunningOwner},
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -96,7 +96,7 @@ struct RunningLine {
 
 #[derive(Default)]
 pub(super) struct Cache {
-    lines: BTreeMap<(bool, usize, String), RunningLine>,
+    lines: BTreeMap<(bool, usize, String, RunningOwner), RunningLine>,
     total: Option<(usize, String)>,
 }
 pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
@@ -124,23 +124,69 @@ pub(crate) struct Slot<'a> {
     pub definition: &'a serde_json::Value,
     pub source: DecorationSource,
     pub ordinal: usize,
+    owner: RunningOwner,
     container: Rect,
     x: f64,
     y: f64,
 }
 impl Slot<'_> {
+    fn element(&self, kind: RunningKind, bounds: Rect, decorations: std::ops::Range<usize>) -> RunningElement {
+        RunningElement {
+            source: self.source.clone(),
+            owner: self.owner.clone(),
+            ordinal: self.ordinal,
+            kind,
+            bounds,
+            decorations,
+            clip: false,
+        }
+    }
     pub fn bounds(&self, width: f64, height: f64) -> Rect {
         let edge = self.definition["placement"]["anchor"]["edge"].as_str().unwrap_or("center");
         anchor(self.container, edge, width, height, self.x, self.y)
     }
 }
+fn slot_settings<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> (&'a serde_json::Value, RunningOwner) {
+    use crate::composed::Side;
+    let key = if header { "header" } else { "footer" };
+    if let Some(info) = &page.composed {
+        let side = if info.half.is_some() {
+            Side::Base
+        } else if page.index.is_multiple_of(2) {
+            Side::Recto
+        } else {
+            Side::Verso
+        };
+        if let Some(template) = styles.templates().resolve(&info.template, side) {
+            let t = template.settings();
+            if t[key] == false {
+                return (&t[key], RunningOwner::Document);
+            }
+            if t[key].is_object() {
+                let origin = t[if header { "headerPath" } else { "footerPath" }]
+                    .as_str()
+                    .map(Arc::from)
+                    .unwrap_or_else(|| format!("{}/{key}", template.path()).into());
+                return (&t[key], RunningOwner::Template(origin));
+            }
+        }
+    }
+    if let Some(s) = &page.section {
+        let local = &styles.settings["headingStyles"][s.index][key];
+        if local.is_object() {
+            return (local, RunningOwner::Heading(s.index));
+        }
+    }
+    (&styles.settings[key], RunningOwner::Document)
+}
+
 pub(crate) fn slots<'a>(
     styles: &'a crate::Styles,
     page: &Page,
     header: bool,
 ) -> impl Iterator<Item = Slot<'a>> + use<'a> {
     let area = page.content;
-    let section = &styles.settings[if header { "header" } else { "footer" }];
+    let (section, owner) = slot_settings(styles, page, header);
     let odd = page.index.is_multiple_of(2);
     let first = page.index == 0;
     let container = if header {
@@ -161,7 +207,15 @@ pub(crate) fn slots<'a>(
         let source = if header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) };
         let offset = &v["placement"]["offset"];
         let px = |v: &serde_json::Value| dim(v, styles.page.dpi, styles.body.text.size, 0.);
-        Some(Slot { definition: v, source, ordinal, container, x: px(&offset["x"]), y: px(&offset["y"]) })
+        Some(Slot {
+            definition: v,
+            source,
+            owner: owner.clone(),
+            ordinal,
+            container,
+            x: px(&offset["x"]),
+            y: px(&offset["y"]),
+        })
     })
 }
 
@@ -181,6 +235,7 @@ impl Cache {
         total: usize,
     ) -> Result<Vec<(Decoration, DecorationSource)>> {
         let mut out = vec![];
+        let mut running = vec![];
         let mut extra = Vec::new();
         let styles = plan.styles;
         let dpi = styles.page.dpi;
@@ -215,6 +270,7 @@ impl Cache {
                     let h = px(&v["thickness"]);
                     let b = slot.bounds(w, h);
                     if b.is_valid() {
+                        running.push(slot.element(RunningKind::Rule, b, out.len()..out.len() + 1));
                         out.push((Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)), slot.source))
                     }
                     continue;
@@ -237,15 +293,20 @@ impl Cache {
                     plan.doc.metadata()["author"].as_str().unwrap_or_default(),
                     page.part.as_deref(),
                 );
+                let mut content = content;
+                if v["overflow"] == "wrap" {
+                    content.truncate(content.trim_end().len());
+                }
                 if content.is_empty() {
                     continue;
                 }
-                let key = (header, i, content);
+                let key = (header, i, content, slot.owner.clone());
                 let entry = if let Some(line) = self.lines.get(&key) {
                     line.clone()
                 } else {
                     let mut style = styles.body.overlay(v, &styles.page)?;
-                    let authored = !plan.doc.config()[if header { "header" } else { "footer" }].is_null();
+                    let authored = slot.owner != RunningOwner::Document
+                        || !plan.doc.config()[if header { "header" } else { "footer" }].is_null();
                     if !authored {
                         inherit(worker, styles, &mut style.text, &key.2)?;
                     }
@@ -292,12 +353,14 @@ impl Cache {
                 }
                 let line = entry.line;
                 let bounds = slot.bounds(line.natural, line.height);
+                running.push(slot.element(RunningKind::Text, bounds, out.len()..out.len() + 1));
                 out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), slot.source));
             }
         }
         if !extra.is_empty() {
             page.running_font_issues = extra.into();
         }
+        page.running = running.into();
         Ok(out)
     }
 }

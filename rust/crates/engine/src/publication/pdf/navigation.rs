@@ -84,7 +84,7 @@ impl Output<'_> {
             let read = item.read;
             let Some(level) = item.outline_level() else { continue };
             if level == 1
-                && let Some(s) = heading_style(read.block, styles)
+                && let Some((_, s)) = heading_style(read.block, styles)
                 && s["runningChapter"] == false
                 && s["toc"] == false
             {

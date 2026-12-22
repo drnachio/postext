@@ -3,9 +3,9 @@
 use crate::{Block, Styles, parse_number_format};
 use serde_json::Value;
 
-pub(crate) fn heading_style<'a>(block: &Block, settings: &'a Value) -> Option<&'a Value> {
+pub(crate) fn heading_style<'a>(block: &Block, settings: &'a Value) -> Option<(usize, &'a Value)> {
     let id = block.attrs.get("style")?;
-    settings["headingStyles"].as_array()?.iter().find(|x| x["id"] == id.as_str())
+    settings["headingStyles"].as_array()?.iter().enumerate().find(|(_, x)| x["id"] == id.as_str())
 }
 fn positive(s: &str) -> Option<u32> {
     let mut n = 0u32;
@@ -18,7 +18,7 @@ fn positive(s: &str) -> Option<u32> {
     (n != 0).then_some(n)
 }
 pub(crate) fn advance_heading(state: &mut [u32; 6], level: u8, b: &Block, settings: &Value) -> bool {
-    if heading_style(b, settings).is_some_and(|v| v["numbered"] == false) {
+    if heading_style(b, settings).is_some_and(|(_, v)| v["numbered"] == false) {
         return false;
     }
     let i = level.saturating_sub(1).min(5) as usize;
