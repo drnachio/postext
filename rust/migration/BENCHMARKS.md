@@ -16604,3 +16604,50 @@ bytes to 3 and 12,440, with identical projected and uncut controls.
 The native and bare release replay executables were 10,215,488 and
 10,923,544 bytes respectively. Both include the other lettering
 experiments. Neither is the distributed line-breaker module.
+
+### Original in-flow strip books (#2613)
+
+Use the verified `sheet-faces.json` and `POSTEXT_LETTER_DIST` setup
+from the [illustrated sheet capture](#project-lettering-and-complete-sheet-baseline-2608).
+The [driver](comics/strips.mjs) measures the original `buildDocument`
+with the real script, prose, font files, art metadata and caption
+settings. It saves the local comic with the block and its absolute
+frame, slot, caption metadata, lines, adjacent body lines, float
+status, column, source positions and letterbox notices. It also
+checks convergence, an empty unmeasured family set and agreement with
+the initial projection on repeat composition.
+
+```sh
+src=rust/migration/comics
+for suite in flow newspapers; do
+  d="$work/strip-$suite"
+  mkdir "$d"
+  mode=""
+  if [ "$suite" = newspapers ]; then mode=--chapters; fi
+  for host in wasm native; do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/strips.mjs" \
+      "$d/$host" --illustrated $mode
+  done
+  python3 -B "$src/audit.py" "$d" --strips \
+    --before "rust/migration/results/comics-strip-$suite-before.json"
+done
+```
+
+Both 1.x hosts agree across two captures. The M4 figures below are
+medians of per-book percentiles in ms, from a dedicated sequential
+repeat with five warm-ups and 101 samples per input. The first run
+overlapped the workspace test suite. Its controls matched the isolated
+repeat and its timings are excluded.
+
+| Original operation | JS with WASM p50 / p95 / p99 | JS with Node add-on p50 / p95 / p99 |
+| --- | --- | --- |
+| [42 flow controls](results/comics-strip-flow-before.json) | 0.2163545 / 0.2610415 / 0.4049795 | 0.2119585 / 0.244979 / 0.351063 |
+| [10 newspaper pairs](results/comics-strip-newspapers-before.json) | 2.805687 / 3.752167 / 4.0467505 | 2.8425205 / 3.8236875 / 4.082125 |
+
+The 42 controls include 54 pages, 47 strips, 11 floats, 15 captions,
+five numbered captions, 109 panels, 12 balloons, 303 body or heading
+fragments, two vertical books and one letterboxed panel. The separate
+series retains both newspaper strips in source order for each of ten
+locales with a controlled two-column measure, 20 sheets, 70 panels
+and 140 balloons. It isolates the authored fences from the surrounding
+newspaper articles. Across the two series eight strips resolve RTL.

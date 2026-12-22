@@ -6857,3 +6857,34 @@ transforms, all stroke passes, article order, regions and actual
 clipping in publication outputs. Prevent an unsupported operation
 from making a consumer silently omit an authored picture or line.
 Check accessible text and image descriptions separately from pixels.
+
+## 254 — Reserve a strip in the ordinary flow (#2613, #2444)
+
+**Context.** The [original flow controls](BENCHMARKS.md#original-in-flow-strip-books-2613)
+show an atomic resource in an ordinary column, spanning band or float.
+The entire block occupies the measure. Art may occupy less, with a
+caption above or below. In vertical and mirrored flows the block's
+advance and the directions in the artwork are distinct. A caption
+can participate in resource numbering even when there is no image
+identifier for the strip itself.
+
+**Decision.** Reuse the native atomic display reservation, reference
+counters, caption composer and existing strip sizing. Derive the
+artwork from the original comic fence and compose the local grid and
+balloons once at the measured size. Retain the local placement inside
+the slot. Move it onto the sheet with the actual placed block.
+Expose the artwork from the fragment and distinguish in-flow strips
+from dedicated comic pages. A strip must not suppress ordinary
+running furniture, reserve a parity page or acquire the role of a
+whole-page comic. Its lettering follows the same paint and reading
+contracts as a full board. Retain caption text separately from the
+placeholder used by 1.x to carry an inline height.
+
+A known type with nonempty caption participates at the script's
+logical position. An earlier reference cannot advance the counter
+for that strip. Preserve resource precedence and the first named
+strip when identifiers collide. Keep anonymous numbering separate
+from user identifiers. Check transitions with and without a title,
+body text, a caption, floats, neighbouring strips and page breaks.
+Compare actual placed geometry and source fields. Do not copy
+expected positions or solved art into the input.

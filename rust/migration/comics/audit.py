@@ -115,6 +115,26 @@ def fields(suite, control, req):
         return dict(catalogues=1, vertical=int(control["vertical"]), styles=len(styles), custom=len(styles)-9,
                     castChoices=len(control["selected"]), italic=sum(bool(s.get("italic")) for s in rows),
                     doubles=sum(bool(s.get("double")) for s in rows), stops=sum("dropFinalStop" in s for s in rows))
+    if suite == "strip":
+        strips = control["sections"]
+        text = req["markdown"].encode("utf-16-le")
+        panels = [p for v in strips for p in v["comic"]["panels"]]
+        check(strips and len(strips) == req["markdown"].count(":::strip"), req["key"], "strip count")
+        for v in strips:
+            c = v["comic"]
+            at = 2*c["sourceStart"]
+            check(text[at:at+16].decode("utf-16-le") == ":::strip", req["key"], "strip origin")
+            check(v["sourceStart"] == c["sourceStart"] and v["sourceEnd"] == c["sourceEnd"], req["key"], "range")
+            check(sum(line["text"] == "" for line in v["lines"]) == int(not v["floating"]), req["key"], "placeholder")
+            check(c["frame"]["width"] == v["frame"]["width"] and c["frame"]["height"] == v["frame"]["height"],
+                  req["key"], "physical width or height")
+        return dict(books=1, pages=len(control["pages"]), body=len(control["body"]), strips=len(strips),
+                    floats=sum(v["floating"] for v in strips), captions=sum("stripCaption" in v for v in strips),
+                    numbered=sum("number" in v.get("stripCaption", {}) for v in strips),
+                    panels=len(panels), balloons=sum(len(v["comic"]["balloons"]) for v in strips),
+                    rtl=sum(v["comic"]["direction"] == "rtl" for v in strips),
+                    vertical=int(req["config"]["layout"].get("writingMode", "").startswith("vertical")),
+                    letterbox=len(control["letters"]))
     if suite == "drawing":
         commands = [op for page in control for op in page["ops"]]
         kinds = Counter(op[0] for op in commands)
@@ -684,6 +704,8 @@ def main(args):
         suites = (args.stage,) if args.stage else ("solve", "lettered")
     if args.catalogues:
         suites = ("catalogue",)
+    if args.strips:
+        suites = ("strip",)
     if args.volumes:
         suites = ("book",)
     if args.drawings:
@@ -721,6 +743,8 @@ if __name__ == "__main__":
     group.add_argument("--catalogues", action="store_true")
     group.add_argument("--books", action="store_true")
     group.add_argument("--volumes", action="store_true")
+    group.add_argument("--strips", action="store_true")
+    p.add_argument("--strip", type=Path)
     p.add_argument("--book", type=Path)
     group.add_argument("--drawings", action="store_true")
     p.add_argument("--drawing", type=Path)
