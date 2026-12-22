@@ -11700,3 +11700,39 @@ iteration. Direct PDF takes 3.0509/3.5394/4.1998 ms, fixed HTML
 Those outputs have complete page ink but incomplete accessibility
 information. The 0.0043 and 0.0632 ms medians for flow HTML and EPUB
 measure only the opening headings. Treat them as incomplete controls.
+
+### Design text kept in configuration (#2571, #849)
+
+At `2a65e59df` the Rust SDK and command paint the three lesson pages
+of *Our World* but omit all three configuration findings. Preserve
+[the original results](results/sections/content-before.json) separately
+from page and print checks. From the repository root with the usual
+1.x builds, the native addon path exported and `POSTEXT_THREADS=1`,
+use the following in a fresh scratch directory. Pass the original
+`inputs.ndjson` paths after `--flows` in the order used by the
+[configuration key review](CONFORMANCE.md). Omit that option for the
+standalone and project checks. The object suite has no input file.
+
+```sh
+python3 rust/migration/project-cases.py > "$work/editions"
+for mode in wasm native; do
+  export POSTEXT_ENGINE="$mode"
+  node rust/migration/project-host.mjs < "$work/editions" > "$work/books-$mode"
+  node rust/migration/config/content.mjs --measure --editions "$work/books-$mode" \
+    > "$work/content-$mode"
+done
+python3 rust/migration/config/verify-content.py "$work/content-wasm" "$work/content-native" \
+  --baseline rust/migration/results/sections/content-before.json
+```
+
+Both 1.x hosts agree on 440 verdicts and 32 owner warnings in 11
+focused configurations. Reviewing the resolved settings alone, without
+front matter, yields 19 warnings for 35 texts across 15 of 2,445
+editions and zero for 2,824 layout inputs. The hashes include inputs,
+order, all warning fields and messages. The timed unit builds the
+public rule with metadata and classifies 40 strings. After ten warmups,
+301 samples on the same M4 and Node 24.22.1 took 0.16354 / 0.21263 /
+0.25692 ms with the WebAssembly kernel and 0.16454 / 0.21971 / 0.28571
+ms with the addon (p50 / p95 / p99). Both still execute this rule in
+TypeScript. Parsing, other checks, comparison and serialization are
+outside the timer.

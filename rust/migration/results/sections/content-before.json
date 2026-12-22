@@ -1,0 +1,44 @@
+{
+  "control": {
+    "design": {
+      "documents": 11,
+      "flagged": 9,
+      "findings": 32,
+      "texts": 325,
+      "verdicts": 440,
+      "sha256": "8ef4f925ef27d198dc02b552482647cc7ce79308406c74f1c02c0ccc4dc168c5"
+    },
+    "edition": {
+      "documents": 2445,
+      "flagged": 15,
+      "findings": 19,
+      "texts": 35,
+      "verdicts": 0,
+      "sha256": "bfdee8d8553fb5101e3ca1ee8527ac50395f237dd2c6e2c3df1ac2e01ff6bd45"
+    },
+    "flow": {
+      "documents": 2824,
+      "flagged": 0,
+      "findings": 0,
+      "texts": 0,
+      "verdicts": 0,
+      "sha256": "54fb402ca1a7bb5761c81160a18424cd87070913e55e6e4bccb7c9914fe3b02b"
+    }
+  },
+  "wasm": {
+    "count": 301,
+    "milliseconds": [
+      0.16354200000000674,
+      0.21262500000000273,
+      0.2569170000000156
+    ]
+  },
+  "addon": {
+    "count": 301,
+    "milliseconds": [
+      0.1645419999999831,
+      0.21970799999999713,
+      0.2857089999999971
+    ]
+  }
+}
