@@ -5070,3 +5070,25 @@ All three native file validations pass even with this loss. Check the
 association graph, actual words and order separately from validator
 results and bitmap equality. Never use these legacy omissions as the
 expected output of a new accessible publication.
+
+## 202 — Keep page design details local and optional
+
+**Decision for #2450, #2494, #2533 and #2571.** Keep the version-one
+session responses for page, fragment and line stable by default.
+Add a capability-discovered `pageDesign` operation and an explicit
+`designs` flag on the existing page request. The latter nests the same
+payload so a worker can cross the boundary once. Both accept the page
+index, the usual optional revision guard and glyph detail switch.
+A direct Rust client continues to borrow the VDT and drawing instructions.
+
+Use page-local fragment and decoration indexes into that same revision.
+Reference line ranges already on the page. Return new lines only where
+the visible contents artwork differs from the reserved navigation row.
+Keep local transforms, source title ranges, paint clips and each
+element's identity. Carry logical reading content separately from
+visual lines, preserving their distinction when a heading has zero
+height. Screen readers can consume the authored order without guessing
+from coordinates. A consumer interested only in design identity or
+the origin of a configuration warning need not transfer body glyphs.
+Expose typed `contentInConfig` findings for a supplied configuration or
+the composed revision. Keep both review and classification in Rust.
