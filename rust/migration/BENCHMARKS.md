@@ -14052,3 +14052,37 @@ python3 -B "$suite/video-checks.py" "$out/video-art-inputs" "$out/video-art-wasm
 The [decision](DECISIONS.md#232--retain-print-artwork-and-playback-metadata-separately)
 requires target, module, play control and physical drawing checks
 in addition to keeping sizes and placement stable.
+
+### Native QR symbols at byte-mode boundaries (#2594)
+
+Run the three QR input and host captures above, then
+
+```sh
+(
+  cd rust
+  cargo build --offline --locked --release -p postext-engine --example qr_symbols
+  env PATH="" "${CARGO_TARGET_DIR:-target}/release/examples/qr_symbols" \
+    < "$out/qr-symbols-inputs" > "$out/qr-symbols-rust"
+)
+python3 -B "$suite/qr-checks.py" "$out/qr-symbols-inputs" "$out/qr-symbols-wasm" \
+  "$out/qr-symbols-native" --rust "$out/qr-symbols-rust" \
+  --before rust/migration/results/composed/qr-symbols-before.json \
+  --output "$out/qr-checked.json"
+```
+
+The [native run](results/composed/qr-symbols-after.json) reproduced
+3,832,596 modules across 340 symbols plus the four overflow responses.
+Each size, UTF-8 payload and row digest matched the locked run. Five
+warmups and 101 independent encodes per request on the same M4.
+Measurements exclude comparison, row strings, JSON and output.
+
+Across all 344 inputs, medians of the individual native p50, p95 and
+p99 times were 0.196792, 0.214625 and 0.231208 ms. First calls to
+the JavaScript encoder under the two 1.x hosts took median 6.376833
+and 6.690125 ms. Their repeated p50 of 0.000771 ms includes a cache
+hit and shallow row copy. Native measurements include a complete
+encode on every iteration. Across valid symbols alone the median p50
+was 0.199980 ms, with 0.008438 ms at version 1 and 0.708646 ms at
+version 40. Each valid call made four allocation requests, up to
+41,908 bytes together. The largest completed matrix retains 3,917
+bytes of packed modules. Measure reuse at the document level separately.

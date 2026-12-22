@@ -31,6 +31,7 @@ def run(args):
         if direct:
             hit = direct[key]
             check(hit["matrix"] == symbol, key)
+            check(all(len(hit[k]) == 101 for k in ("ms", "requests", "bytes")), (key, "sample count"))
             row.update(rust={k: percentiles(hit[k]) for k in ("ms", "requests", "bytes")})
         rows.append(row)
     check(set(versions) == set(range(1, 41)) and min(versions.values()) >= 8, "all versions")

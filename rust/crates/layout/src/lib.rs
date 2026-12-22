@@ -6,6 +6,7 @@
 
 pub mod finish;
 pub mod paginate;
+pub mod qr;
 pub mod vdt;
 
 pub use finish::{compute_block_source_ranges, orient_mirrored_orders, reposition_lines_f64};
