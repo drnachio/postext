@@ -1,0 +1,503 @@
+{
+  "rows": {
+    "content": {
+      "initial": {
+        "sheet": "35f3903ce271fe33e7cb2ee36c3bda91220ef9b63c70740926c43ce92e6cc1be",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "2acd79456e4bcfd7213d4aedbe2f58ffbc558fe08972d6f852f5a997213fd43e",
+          "book.idml": "d818f627477d1900208c18aed4f2655492f8d13d145309d8466cbf6852100c1a"
+        }
+      },
+      "edit": {
+        "sheet": "2b02a5cd258563869300d180b4da167c5d37507c101ff7e605896299f6c6abc7",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "ec2067c2fa87f5eab637d8b50de53198c7d2fd444162deb594460e65575c46bc",
+          "book.idml": "edd6db4b6a452a92f6d2aa7ed9f2c84685f1e10775156f64b91cbca153aee59e"
+        }
+      }
+    },
+    "trim": {
+      "initial": {
+        "sheet": "d85f4f5b622af42fe6af5a8d02fa3dab318705b6a66afce2e63e925549e5a635",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "1f24edd324adc6029c288a40e69770076dd42a1416e77e3c2d2ee76b647c8843",
+          "book.idml": "67885c2b3ffe2e1c9d6e5eeb27af99c5eb312e2e21f977fe76ed8f0e617821d0"
+        }
+      },
+      "edit": {
+        "sheet": "d50bc53e384f3915c579174e42bb5327fa07d207843fd02c2be762663d1fb45a",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "eba9e1fb03aae540f9a6ee9cf6862b9448a587d49b604179ed35afae3b6751ec",
+          "book.idml": "fd367f25d88466e43317d2d7bb195293535b04a83c55a8b92a6cfc7e16d35ca3"
+        }
+      }
+    },
+    "bleed": {
+      "initial": {
+        "sheet": "4a34d8f8a1f52b606dfbeaa06f22122524512eff7bc8d45aeb0875c614ae03b6",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "2a05e4804cc4fca250f80add7bb2d2bce03676be77c8f2ea94c054642c92f1d5",
+          "book.idml": "15f8f391df56c8b69357193cd222f2b640c9076e8cc93db0e09e28e0813f9e69"
+        }
+      },
+      "edit": {
+        "sheet": "0cc107d7da5aad18906681625dbd7623829c6682a7b9bd742d8e9ce55447b687",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "9ccfa1492343a5f07e1e87dd6d7568c0c4f3ff786bb0bbbc9df65e31ac069ee5",
+          "book.idml": "2449d4eb0b30854e3e77efd7cf2e852b5c9581a02fb97f3bf96e97fc591978d4"
+        }
+      }
+    },
+    "content-color": {
+      "initial": {
+        "sheet": "00f517a58f00678a2110599eb43422e0790c3c3ccb3c767895eaf62dca73c268",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            158.18110236220468,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "49e27800997c7842163060848ba13051e0a363506afa77050103dc357c93f26e",
+          "book.idml": "d627f0aa69a6b9e1f2fabf4a96f13cf70ad99d509d2bf076fd05353916a4f026"
+        }
+      },
+      "edit": {
+        "sheet": "95fd1e1434b6e72e7918f2438daba9b779a05b83871c316214cbb1c341cce642",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            158.18110236220468,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "7cae075f61842dac95ede882d42e991f62a7c8c48c10c04cec13619475a0bb0c",
+          "book.idml": "7d7f885d2299455af05547c1248985055ea973084b4f067aace3faaf897dc571"
+        }
+      }
+    },
+    "trim-color": {
+      "initial": {
+        "sheet": "38b8883f07233ebabbde20ca5a2393af6216abdad76effb6a7b9074014dd229d",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "5d163f930f7bd7aa5a17cba470b086f0af9170297ea0f9953f5003993a05797e",
+          "book.idml": "6a4712ed25e500c140044c01ea38002c10bba6b9682dd11b1144c6370ead26ba"
+        }
+      },
+      "edit": {
+        "sheet": "c16a672946bc25275d341539ad8efe763712d0e8e28397f1d4ac11f56256413f",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "63f5a2901dbc0e5a3c2ce892d9914275e9f89882af50400bc0fd8c97ff3b4673",
+          "book.idml": "12001c55e758e25977b6740b14872bcc30edc4a24b5cad66291f01a91b740970"
+        }
+      }
+    },
+    "bleed-color": {
+      "initial": {
+        "sheet": "140ea00875665e9eb990496c9fa09c46ea51a92b9cfdefd0c3ac956df972075e",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "6735cbd1a83dc331ab03c9f6d43c335b3f06c2a7b1e9d503401de8829104cf3a",
+          "book.idml": "d15107956942ca52f014733d3d41f02690aa632df6283c033067f62e9c5fa7ac"
+        }
+      },
+      "edit": {
+        "sheet": "67b1e32af18544e918c6571cc95d0fef793dc81995d0df89fa6006777c57f5bb",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "95d43cb5b93cc8005f68845507db69769c1919cd1bbe11ac5225832c3775dd87",
+          "book.idml": "dc6181dbc2cb055d4d172c800dc6d0ef459a3cf5bcb73a9f4c31fa6f7b8146ca"
+        }
+      }
+    },
+    "trim-plain": {
+      "initial": {
+        "sheet": "b48f6bc985dc41cb1b4532d03e9cbf5d56f2df7faaec56ac444592079d5230d2",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 0,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "b195224679547cb3c049f3080c14e721339a6c74a8a96987436b225c7fded756",
+          "book.idml": "3948a747cc8b9002b0a9ae5a7b9d749109fe0f4f86f575d033f8917adf6272c3"
+        }
+      },
+      "edit": {
+        "sheet": "dbe2ab72285c558469ce8183901b9a52b4a0f8799f6533b0150663bb5458a95b",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 0,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "6272bf1923f20a96a5ca28bcb77747c6cfc4002cdd8c88153f7af1b7f3a38925",
+          "book.idml": "321bb62d58aa814948571904b9a752f588d5d48b0c6800c11f69bc7808124af0"
+        }
+      }
+    },
+    "trim-above": {
+      "initial": {
+        "sheet": "aed8bf5ce960d233ffb8e298dc012bc345fb5c8d6ecd1873f984dda9c7a6efdf",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            98.5118110236221,
+            155.33858267716536,
+            146.3385826771653
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "9150920699b5df7ea656d8e2b85b6b08f469c37844ff5536d00cb970865a16c6",
+          "book.idml": "b689595b7911fb14ee606177d983767ee561f8b4337cc4d654adfcbafc65faa8"
+        }
+      },
+      "edit": {
+        "sheet": "08d253013553a54b893019e209fb665a1c49f08802d4f6e842648134a75cf829",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            98.5118110236221,
+            155.33858267716536,
+            146.3385826771653
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "9de271811e8567b4e14b53632f3e838b7d6279413fb4ce4f5927e49efca36dd1",
+          "book.idml": "588863f1cb85121364e051aa2de51149ab29a4519aa5704d3506a3a79f727995"
+        }
+      }
+    },
+    "bleed-note": {
+      "initial": {
+        "sheet": "6778dcb0525186f1e6cb06d41d4e4dec84191406c147c70cb97b7d561daefffc",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            223.51181102362207,
+            155.33858267716536,
+            21.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 1,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "a4d07cb284faba6f4b6bec39b948013537d25198c309621b96447c6f26e145b6",
+          "book.idml": "c8aa18e99275f411c70641e552107fc6dd9fe7a4faf84e5f6ffe7d15923f5221"
+        }
+      },
+      "edit": {
+        "sheet": "efadf79656fc6a2bfac83d5c3cfd5bf785ec1c92fabe7b0ed516bff6a29e81ec",
+        "word": false,
+        "idml": false,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            223.51181102362207,
+            155.33858267716536,
+            21.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 1,
+        "idmlExportOptions": false,
+        "files": {
+          "fixed.docx": "b9fc7f70bd68f29e4ebd8a1ef15105bfa05b0df10c8145197148f27a1f8b11e9",
+          "book.idml": "edafe91c903475ae90217a0be76b714010f730d5f0ba146d0700046704b65b37"
+        }
+      }
+    }
+  },
+  "copies": 54,
+  "timing": {
+    "node": {
+      "bleed": {
+        "docx-facsimile": [
+          0.991042,
+          65.591375,
+          127.746458
+        ],
+        "idml": [
+          2.1345,
+          32.970458,
+          66.7005
+        ]
+      },
+      "trim-color": {
+        "docx-facsimile": [
+          1.003458,
+          2.648292,
+          5.600584
+        ],
+        "idml": [
+          1.227083,
+          31.276542,
+          160.789375
+        ]
+      },
+      "trim-plain": {
+        "docx-facsimile": [
+          1.042292,
+          25.475375,
+          308.11225
+        ],
+        "idml": [
+          0.995166,
+          8.617542,
+          135.090375
+        ]
+      }
+    },
+    "wasm": {
+      "bleed": {
+        "docx-facsimile": [
+          1.571791,
+          24.267458,
+          112.272583
+        ],
+        "idml": [
+          1.767875,
+          19.583916,
+          118.197667
+        ]
+      },
+      "trim-color": {
+        "docx-facsimile": [
+          1.192458,
+          13.711125,
+          76.128083
+        ],
+        "idml": [
+          2.045709,
+          22.666,
+          64.078833
+        ]
+      },
+      "trim-plain": {
+        "docx-facsimile": [
+          1.442334,
+          30.212375,
+          125.361083
+        ],
+        "idml": [
+          1.113625,
+          25.278792,
+          68.659875
+        ]
+      }
+    }
+  },
+  "matches": {
+    "word": 4,
+    "idml": 4
+  }
+}

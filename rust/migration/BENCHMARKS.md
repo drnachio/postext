@@ -13203,3 +13203,35 @@ medians were 1.283 ms in WASM and 0.512 ms in the native addon.
 Concurrent jobs on this M4 raised even the native p99 to
 94.947 ms. Retain the results to reproduce the failures. Repeat
 both writers under comparable load before comparing latencies.
+
+## Picture packages before #2591
+
+The original controls use the Rust sessions at d1fc8f3e1 with
+the raster and IDML features. Run from the repository root with
+the built TypeScript session package. The harness requires an
+unused destination for each set. PyMuPDF and Pillow are readers
+used by the checks. Neither is needed by the Rust publications.
+
+~~~sh
+node rust/migration/composed/plate-sessions.mjs "$wasm" "$addon" "$out/prints"
+python3 -B rust/migration/composed/plate-exports.py "$out/prints"
+node rust/migration/composed/plate-sessions.mjs "$wasm" "$addon" "$out/bands" --bands
+python3 -B rust/migration/composed/plate-exports.py "$out/bands" --bands
+~~~
+
+The [six pictures](results/composed/picture-prints-before.json)
+produce 60 export pairs. Each pair is byte-identical across
+bindings. The [nine band controls](results/composed/picture-bands-before.json)
+produce 18 initial and edited states. Both fixed Word and IDML
+omit all 14 required rectangles. They agree with the VDT only
+on the four controls without backgrounds. On [replay](results/composed/picture-bands-replay.json)
+every document, geometry response and edit was byte-identical.
+
+The separate `--bands` timings start with a composed session.
+Each of 101 samples after five warmups writes a complete package
+to memory, checked for determinism after the clock stops. The
+first bleed sheet took 1.003083 ms at the median in the Node
+session for fixed Word and 1.363208 ms for IDML. The corresponding
+WASM medians were 1.215459 and 2.241375 ms. Other jobs on the M4
+lifted some tails above 100 ms. Keep both runs to show the
+variation. The JSON arrays give nearest-rank p50, p95 and p99.

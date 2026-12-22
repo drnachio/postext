@@ -5749,3 +5749,30 @@ independently. Compare files with no marks, regular output,
 CMYK and combined output against their original bytes for both
 Rust sessions. Keep failing files and the original measurements
 separate from any later run.
+
+## 223 — Paint the caption background between illustration and text
+
+**Context.** #2591. The native fragment already contains an
+optional `caption_background` in the same local coordinate
+system as the picture and the text. An edge plate can generate
+a paper rectangle. The author can supply another colour and
+padding. Both fixed Word and the native IDML projection omit
+this information even when the VDT, SVG and PDF contain it.
+A frame name in IDML is separate from its export alternative.
+
+**Decision.** Consume the rectangle in the fixed projection
+between the object and its caption and note. Use the same
+sheet transform as the picture. Keep the existing colour and
+opacity path for each format, including editable geometry and
+the two drawing planes in Word. A background carries no story,
+alt text or duplicate drawing data for the image. Keep the
+other two Word designs reflowable. No text or picture changes
+are needed to express a rectangle. Retain the current IDML
+frame name and report whether an explicit alternative exists.
+
+**Verification.** Before and after the edit, read the actual
+ZIPs, locate the drawing and compare frame placement, paragraph
+origins, image bytes, transform, crop, background, fill, stacking
+order and target page. Retain independent controls with no
+background. Inspect both rotated directions separately. Keep
+the original reader evidence and desktop application gates.
