@@ -12462,3 +12462,59 @@ the second page takes 2,812.947 / 3,510.531 / 5,711.615 ms and
 1.x full document return and exclude construction of the input string.
 The host ran both builders concurrently. These observations cannot
 isolate the cost of crossing a binding or rank the two kernels.
+
+## Height changes in ordinary flow after #2580
+
+Repeat the [baseline protocol](#height-changes-in-ordinary-flow-before-2580)
+at 8b25d17f1 with `--require` after `101` in the native loop. The
+baseline can be built at 708ed483e. Use a fresh output directory,
+the same pinned 1.x captures and the new session binaries. Replace
+the last two commands with the following.
+
+~~~sh
+prior=rust/migration/results/composed/reflow-session-before.json
+pinned=rust/migration/results/composed/reflow-builder
+node "$c/reflow-sessions.mjs" "$wasm" "$addon" "$out/session.json" "$prior"
+python3 -B "$c/reflow-report.py" "$out/native" "$out/session.json" "$out/rust.json" \
+  --prior "$prior" --hosts "$pinned-wasm.json" "$pinned-native.json"
+~~~
+
+The [in-process recording](results/composed/reflow-native-after.json)
+and [session recording](results/composed/reflow-session-after.json)
+include 100, 500, 1,000 and 5,000 pages. Times below are milliseconds
+at 5,000 pages on the same Apple M4. The three timed paths ran in
+separate intervals. All use five warmups and 101 timed changes per
+case and size. Times exclude the independent snapshot comparison.
+Requested memory counts allocation and reallocation requests during
+the operation. It is separate from the process peak resident set.
+
+| Ordinary Rust edit | First changed p50 | Commit p50 | p95 | p99 | Requests p50 | Bytes p50 | Revisited paragraphs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| One page | 0.020542 | 0.021792 | 0.031000 | 0.036000 | 240 | 34,457 | 3 |
+| Two pages | 0.027750 | 0.029708 | 0.041709 | 0.084625 | 436 | 52,775 | 7 |
+| Two columns | 0.022833 | 0.024000 | 0.030667 | 0.038625 | 272 | 43,059 | 7 |
+| Changing page count | 11.484250 | 19.149875 | 20.950583 | 22.053292 | 225,487 | 37,875,906 | 20,000 |
+
+| Session edit | WASM p50 / p95 / p99 | Node native p50 / p95 / p99 |
+| --- | ---: | ---: |
+| One page | 0.035250 / 0.038875 / 0.052459 | 0.027125 / 0.030750 / 0.041958 |
+| Two pages | 0.042750 / 0.046167 / 0.050000 | 0.033791 / 0.036208 / 0.050083 |
+| Two columns | 0.035083 / 0.037875 / 0.041875 | 0.027167 / 0.029292 / 0.030750 |
+| Changing page count | 30.164875 / 31.186916 / 31.610667 | 22.941417 / 23.951958 / 24.882917 |
+
+The three bounded changes met the 4 ms hypothesis through p99
+on these short paragraphs. Each replaces exactly the damaged pages,
+reports only those pages and updates the reverse fragment addresses.
+All 1,616 timed operations per implementation use the expected path.
+Both directions in every cell preserve the original projected
+lines, geometry, baselines and source intervals on both 1.x hosts.
+The native probe also compares complete pages to a clean build.
+
+The fourth case moves text through the second half of the book.
+An extra page appears or disappears, so there is no unchanged
+successor. This case still visits the whole flow and exceeds the
+16 ms hypothesis at the median. The failed local attempt adds 74,656
+requested bytes at 5,000 pages. Variation in full pass time does
+not establish an improvement on this path. These figures are for
+the engine and retained session calls. Resource IO, UI paint and
+unrelated background tasks fall outside the timed interval.

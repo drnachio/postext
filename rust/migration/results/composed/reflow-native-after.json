@@ -1,0 +1,1074 @@
+[
+  {
+    "key": "one",
+    "pages": 100,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 3,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 99,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.012584,
+      0.013667,
+      0.014833
+    ],
+    "ms": {
+      "compose": 8.415833,
+      "edit": [
+        0.013084,
+        0.01425,
+        0.015459
+      ],
+      "preview": [
+        0.008834,
+        0.01025,
+        0.010416
+      ]
+    },
+    "requests": {
+      "compose": 26599,
+      "edit": [
+        169,
+        188,
+        188
+      ],
+      "preview": [
+        80,
+        99,
+        99
+      ]
+    },
+    "bytes": {
+      "compose": 7118769,
+      "edit": [
+        27171,
+        34896,
+        34896
+      ],
+      "preview": [
+        16583,
+        24244,
+        24244
+      ]
+    },
+    "peakResidentBytesMacOS": 15351808
+  },
+  {
+    "key": "two",
+    "pages": 100,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 2,
+        "composed": 2,
+        "shared": 98,
+        "damage": 2,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.016166,
+      0.019,
+      0.023584
+    ],
+    "ms": {
+      "compose": 4.341125,
+      "edit": [
+        0.016834,
+        0.019875,
+        0.025125
+      ],
+      "preview": [
+        0.008959,
+        0.010208,
+        0.0165
+      ]
+    },
+    "requests": {
+      "compose": 28557,
+      "edit": [
+        300,
+        324,
+        324
+      ],
+      "preview": [
+        80,
+        99,
+        99
+      ]
+    },
+    "bytes": {
+      "compose": 7511319,
+      "edit": [
+        44095,
+        53388,
+        53388
+      ],
+      "preview": [
+        17783,
+        25444,
+        25444
+      ]
+    },
+    "peakResidentBytesMacOS": 16007168
+  },
+  {
+    "key": "columns",
+    "pages": 100,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 99,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.013625,
+      0.015791,
+      0.017042
+    ],
+    "ms": {
+      "compose": 8.245042,
+      "edit": [
+        0.014208,
+        0.016459,
+        0.017667
+      ],
+      "preview": [
+        0.009583,
+        0.01175,
+        0.013666
+      ]
+    },
+    "requests": {
+      "compose": 55017,
+      "edit": [
+        203,
+        222,
+        222
+      ],
+      "preview": [
+        90,
+        109,
+        109
+      ]
+    },
+    "bytes": {
+      "compose": 14896471,
+      "edit": [
+        34915,
+        42640,
+        42640
+      ],
+      "preview": [
+        16887,
+        24548,
+        24548
+      ]
+    },
+    "peakResidentBytesMacOS": 22790144
+  },
+  {
+    "key": "tail",
+    "pages": 100,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 400,
+        "passes": 1,
+        "events": 100,
+        "composed": 50,
+        "shared": 50,
+        "damage": 50,
+        "removed": 1
+      },
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 400,
+        "passes": 1,
+        "events": 101,
+        "composed": 51,
+        "shared": 50,
+        "damage": 51,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.212334,
+      0.238625,
+      0.330667
+    ],
+    "ms": {
+      "compose": 5.276917,
+      "edit": [
+        0.317458,
+        0.348833,
+        0.489125
+      ],
+      "preview": [
+        0.010875,
+        0.014875,
+        0.031542
+      ]
+    },
+    "requests": {
+      "compose": 30511,
+      "edit": [
+        4908,
+        4965,
+        4965
+      ],
+      "preview": [
+        80,
+        99,
+        99
+      ]
+    },
+    "bytes": {
+      "compose": 7903975,
+      "edit": [
+        944965,
+        988949,
+        988949
+      ],
+      "preview": [
+        18983,
+        26644,
+        26644
+      ]
+    },
+    "peakResidentBytesMacOS": 17137664
+  },
+  {
+    "key": "one",
+    "pages": 500,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 3,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 499,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.013542,
+      0.016583,
+      0.02525
+    ],
+    "ms": {
+      "compose": 20.220083,
+      "edit": [
+        0.014166,
+        0.0175,
+        0.026583
+      ],
+      "preview": [
+        0.011,
+        0.014125,
+        0.03
+      ]
+    },
+    "requests": {
+      "compose": 130218,
+      "edit": [
+        201,
+        220,
+        220
+      ],
+      "preview": [
+        96,
+        115,
+        115
+      ]
+    },
+    "bytes": {
+      "compose": 34479825,
+      "edit": [
+        30243,
+        37968,
+        37968
+      ],
+      "preview": [
+        18695,
+        26356,
+        26356
+      ]
+    },
+    "peakResidentBytesMacOS": 40992768
+  },
+  {
+    "key": "two",
+    "pages": 500,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 2,
+        "composed": 2,
+        "shared": 498,
+        "damage": 2,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.020375,
+      0.031,
+      0.036291
+    ],
+    "ms": {
+      "compose": 20.475833,
+      "edit": [
+        0.0215,
+        0.033125,
+        0.038917
+      ],
+      "preview": [
+        0.012958,
+        0.0295,
+        0.039625
+      ]
+    },
+    "requests": {
+      "compose": 139978,
+      "edit": [
+        351,
+        375,
+        375
+      ],
+      "preview": [
+        94,
+        113,
+        113
+      ]
+    },
+    "bytes": {
+      "compose": 36442135,
+      "edit": [
+        47015,
+        56308,
+        56308
+      ],
+      "preview": [
+        18455,
+        26116,
+        26116
+      ]
+    },
+    "peakResidentBytesMacOS": 43876352
+  },
+  {
+    "key": "columns",
+    "pages": 500,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 499,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.016334,
+      0.025209,
+      0.031375
+    ],
+    "ms": {
+      "compose": 42.849541,
+      "edit": [
+        0.017292,
+        0.02625,
+        0.032917
+      ],
+      "preview": [
+        0.014042,
+        0.024792,
+        0.039667
+      ]
+    },
+    "requests": {
+      "compose": 272238,
+      "edit": [
+        226,
+        245,
+        245
+      ],
+      "preview": [
+        101,
+        120,
+        120
+      ]
+    },
+    "bytes": {
+      "compose": 72945751,
+      "edit": [
+        38659,
+        46384,
+        46384
+      ],
+      "preview": [
+        19927,
+        27588,
+        27588
+      ]
+    },
+    "peakResidentBytesMacOS": 77348864
+  },
+  {
+    "key": "tail",
+    "pages": 500,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 2000,
+        "passes": 1,
+        "events": 500,
+        "composed": 250,
+        "shared": 250,
+        "damage": 250,
+        "removed": 1
+      },
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 2000,
+        "passes": 1,
+        "events": 501,
+        "composed": 251,
+        "shared": 250,
+        "damage": 251,
+        "removed": 0
+      }
+    ],
+    "first": [
+      1.074542,
+      1.201666,
+      1.260292
+    ],
+    "ms": {
+      "compose": 21.647208,
+      "edit": [
+        1.631459,
+        1.836625,
+        1.91125
+      ],
+      "preview": [
+        0.015583,
+        0.0355,
+        0.041625
+      ]
+    },
+    "requests": {
+      "compose": 149730,
+      "edit": [
+        22939,
+        22996,
+        22996
+      ],
+      "preview": [
+        96,
+        115,
+        115
+      ]
+    },
+    "bytes": {
+      "compose": 38404231,
+      "edit": [
+        4129069,
+        4173053,
+        4173053
+      ],
+      "preview": [
+        18407,
+        26068,
+        26068
+      ]
+    },
+    "peakResidentBytesMacOS": 48529408
+  },
+  {
+    "key": "one",
+    "pages": 1000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 3,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 999,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.014,
+      0.017209,
+      0.024083
+    ],
+    "ms": {
+      "compose": 38.83,
+      "edit": [
+        0.014791,
+        0.018334,
+        0.025584
+      ],
+      "preview": [
+        0.012834,
+        0.0235,
+        0.027708
+      ]
+    },
+    "requests": {
+      "compose": 259729,
+      "edit": [
+        214,
+        233,
+        233
+      ],
+      "preview": [
+        105,
+        124,
+        124
+      ]
+    },
+    "bytes": {
+      "compose": 68786878,
+      "edit": [
+        32675,
+        40400,
+        40400
+      ],
+      "preview": [
+        20887,
+        28548,
+        28548
+      ]
+    },
+    "peakResidentBytesMacOS": 72646656
+  },
+  {
+    "key": "two",
+    "pages": 1000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 2,
+        "composed": 2,
+        "shared": 998,
+        "damage": 2,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.018833,
+      0.024583,
+      0.037291
+    ],
+    "ms": {
+      "compose": 40.967917,
+      "edit": [
+        0.019959,
+        0.026291,
+        0.039916
+      ],
+      "preview": [
+        0.012292,
+        0.020292,
+        0.028542
+      ]
+    },
+    "requests": {
+      "compose": 279239,
+      "edit": [
+        378,
+        402,
+        402
+      ],
+      "preview": [
+        101,
+        120,
+        120
+      ]
+    },
+    "bytes": {
+      "compose": 72711188,
+      "edit": [
+        49735,
+        59028,
+        59028
+      ],
+      "preview": [
+        19927,
+        27588,
+        27588
+      ]
+    },
+    "peakResidentBytesMacOS": 78462976
+  },
+  {
+    "key": "columns",
+    "pages": 1000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 999,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.017291,
+      0.024833,
+      0.028917
+    ],
+    "ms": {
+      "compose": 81.362041,
+      "edit": [
+        0.018125,
+        0.026709,
+        0.03075
+      ],
+      "preview": [
+        0.015416,
+        0.02725,
+        0.036875
+      ]
+    },
+    "requests": {
+      "compose": 543745,
+      "edit": [
+        231,
+        250,
+        250
+      ],
+      "preview": [
+        102,
+        121,
+        121
+      ]
+    },
+    "bytes": {
+      "compose": 144637012,
+      "edit": [
+        38067,
+        45792,
+        45792
+      ],
+      "preview": [
+        19095,
+        26756,
+        26756
+      ]
+    },
+    "peakResidentBytesMacOS": 144900096
+  },
+  {
+    "key": "tail",
+    "pages": 1000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 4000,
+        "passes": 1,
+        "events": 1000,
+        "composed": 500,
+        "shared": 500,
+        "damage": 500,
+        "removed": 1
+      },
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 4000,
+        "passes": 1,
+        "events": 1001,
+        "composed": 501,
+        "shared": 500,
+        "damage": 501,
+        "removed": 0
+      }
+    ],
+    "first": [
+      2.120291,
+      2.260959,
+      2.313375
+    ],
+    "ms": {
+      "compose": 42.122041,
+      "edit": [
+        3.268833,
+        3.509042,
+        3.628958
+      ],
+      "preview": [
+        0.025417,
+        0.0375,
+        0.044583
+      ]
+    },
+    "requests": {
+      "compose": 298741,
+      "edit": [
+        45460,
+        45518,
+        45518
+      ],
+      "preview": [
+        109,
+        128,
+        128
+      ]
+    },
+    "bytes": {
+      "compose": 76635284,
+      "edit": [
+        8163578,
+        8207627,
+        8207627
+      ],
+      "preview": [
+        19831,
+        27492,
+        27492
+      ]
+    },
+    "peakResidentBytesMacOS": 87932928
+  },
+  {
+    "key": "one",
+    "pages": 5000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 3,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 4999,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.020542,
+      0.028375,
+      0.031458
+    ],
+    "ms": {
+      "compose": 195.723083,
+      "edit": [
+        0.021792,
+        0.031,
+        0.036
+      ],
+      "preview": [
+        0.025041,
+        0.038167,
+        0.041875
+      ]
+    },
+    "requests": {
+      "compose": 1295749,
+      "edit": [
+        240,
+        260,
+        260
+      ],
+      "preview": [
+        118,
+        139,
+        139
+      ]
+    },
+    "bytes": {
+      "compose": 336628518,
+      "edit": [
+        34457,
+        42235,
+        42235
+      ],
+      "preview": [
+        21922,
+        29679,
+        29679
+      ]
+    },
+    "peakResidentBytesMacOS": 324124672
+  },
+  {
+    "key": "two",
+    "pages": 5000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 2,
+        "composed": 2,
+        "shared": 4998,
+        "damage": 2,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.02775,
+      0.038792,
+      0.079417
+    ],
+    "ms": {
+      "compose": 201.479041,
+      "edit": [
+        0.029708,
+        0.041709,
+        0.084625
+      ],
+      "preview": [
+        0.027333,
+        0.041958,
+        0.047042
+      ]
+    },
+    "requests": {
+      "compose": 1393271,
+      "edit": [
+        436,
+        460,
+        460
+      ],
+      "preview": [
+        118,
+        137,
+        137
+      ]
+    },
+    "bytes": {
+      "compose": 365424284,
+      "edit": [
+        52775,
+        62068,
+        62068
+      ],
+      "preview": [
+        20439,
+        28100,
+        28100
+      ]
+    },
+    "peakResidentBytesMacOS": 357875712
+  },
+  {
+    "key": "columns",
+    "pages": 5000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "region",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 7,
+        "passes": 1,
+        "events": 1,
+        "composed": 1,
+        "shared": 4999,
+        "damage": 1,
+        "removed": 0
+      }
+    ],
+    "first": [
+      0.022833,
+      0.028542,
+      0.035708
+    ],
+    "ms": {
+      "compose": 402.39075,
+      "edit": [
+        0.024,
+        0.030667,
+        0.038625
+      ],
+      "preview": [
+        0.027792,
+        0.038208,
+        0.043917
+      ]
+    },
+    "requests": {
+      "compose": 2715777,
+      "edit": [
+        272,
+        291,
+        291
+      ],
+      "preview": [
+        125,
+        144,
+        144
+      ]
+    },
+    "bytes": {
+      "compose": 731934428,
+      "edit": [
+        43059,
+        50784,
+        50784
+      ],
+      "preview": [
+        22999,
+        30660,
+        30660
+      ]
+    },
+    "peakResidentBytesMacOS": 693305344
+  },
+  {
+    "key": "tail",
+    "pages": 5000,
+    "samples": 101,
+    "work": [
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 20000,
+        "passes": 1,
+        "events": 5000,
+        "composed": 2500,
+        "shared": 2500,
+        "damage": 2500,
+        "removed": 1
+      },
+      {
+        "reflow": "publication",
+        "parse": 1,
+        "measured": 1,
+        "paragraphs": 20000,
+        "passes": 1,
+        "events": 5001,
+        "composed": 2501,
+        "shared": 2500,
+        "damage": 2501,
+        "removed": 0
+      }
+    ],
+    "first": [
+      11.48425,
+      12.10875,
+      12.692833
+    ],
+    "ms": {
+      "compose": 210.61225,
+      "edit": [
+        19.149875,
+        20.950583,
+        22.053292
+      ],
+      "preview": [
+        0.04,
+        0.054375,
+        0.057458
+      ]
+    },
+    "requests": {
+      "compose": 1490771,
+      "edit": [
+        225487,
+        225545,
+        225545
+      ],
+      "preview": [
+        118,
+        137,
+        137
+      ]
+    },
+    "bytes": {
+      "compose": 385044252,
+      "edit": [
+        37875906,
+        37919955,
+        37919955
+      ],
+      "preview": [
+        18967,
+        26628,
+        26628
+      ]
+    },
+    "peakResidentBytesMacOS": 405553152
+  }
+]
