@@ -6751,3 +6751,46 @@ fields, diagnostics, downstream solver inputs and projected sheets.
 Run both targets over the broad set. Retain the twelve existing
 coordinate differences with the interpreted hosts and investigate any
 additional change separately.
+
+## 251 — Reserve comic leaves before resolving the board (#2611, #2587)
+
+**Context.** A template with the role `comic` controls the design
+rules of a normal composed page. A `:::page` script has its own split,
+artwork, typography and constraints. The [original book comparison](BENCHMARKS.md#original-book-flow-around-comic-pages-2611)
+also shows why measuring such a fence as an ordinary atomic paragraph
+is insufficient. A spread opens on an even physical leaf. A leading
+parity blank, the binding edge, asymmetric margins and preceding
+body columns determine what each side sees. A soft trailing break
+must not add an extra body page.
+
+**Decision.** Add a source-addressed control to the existing book
+flow. Reserve one or two consecutive physical entries in the fixed
+page stream. Use the same break, parity, limit, numbering, running
+title and page delivery machinery as the rest of the book. Hold off
+on geometry until physical indexes are known. Supply the actual trim,
+bleed and mirrored content to the existing frame and lettering APIs.
+Solve an uncut spread once, then use its physical left and right
+projections in binding order. Do not copy the full board into both
+sides. A real parity page has its own folio and ordinary master.
+
+Represent one physical projection with an immutable VDT object inside
+a source-bearing fragment. Provide borrowed access on the fragment and
+a convenience lookup on a dedicated page. Use the ordinary block index
+to relocate a page after source changes. Keep all script-local offsets
+relative to the opening fence. The source index, page instance,
+physical side and original panel number are distinct. A running
+element filter can use the existing `Comic` design role. The switch
+for running content on a script page must not change template pages.
+Reserve the same object for the later inline strip path, where the
+fragment transform locates the fitted rectangle in body flow.
+
+**Consequences.** Keep mutable shaping buffers and bounded lettering
+reuse on a worker. The immutable object can share a solved board and
+its positioned glyphs. No dependency on a renderer, JSON projection
+or host font registration callback enters pagination. Reading a page
+or hit-testing a panel must not reshape its text. A text frame, image
+or export path that cannot yet consume part of the object needs an
+explicit diagnostic. Check both kinds of page independently, including
+ordinary prose, a following heading, a relocated fence, right binding
+and a missing picture. Test cancellation before publishing either half
+and retain the old snapshot on failure.
