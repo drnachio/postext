@@ -306,6 +306,9 @@ impl Ink {
                 let height = style.text.leading;
                 (height, height * if vertical { 0.5 } else { 0.8 })
             };
+        let alphabetic_offset = ctx.faces.central_em * style.text.size;
+        // A clockwise turn maps positive logical y to decreasing sheet x.
+        let sideways_baseline = baseline - alphabetic_offset;
         let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
         let last = spec.pieces.last().unwrap();
         let end = last.units.end;
@@ -395,15 +398,6 @@ impl Ink {
                 // The center of a vertical line is its ideographic axis.
                 // Turn the horizontal label around the body's alphabetic
                 // baseline, including the frame, glyphs and link rectangle.
-                let label_baseline = if vertical {
-                    let center = worker
-                        .fonts
-                        .get(ctx.faces.ids[0][0])
-                        .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
-                    baseline - center * style.text.size
-                } else {
-                    baseline
-                };
                 code.push(example.place(
                     ctx,
                     super::code::Placement {
@@ -411,7 +405,7 @@ impl Ink {
                         bytes,
                         unit,
                         natural_start,
-                        baseline: label_baseline,
+                        baseline: sideways_baseline,
                         start: pen,
                         width: p.width,
                         runs: &mut runs,
@@ -553,7 +547,7 @@ impl Ink {
                         } else if vertical && p.rotation == 0 {
                             Point::new(baseline + x + shift, pen + y + p.ink)
                         } else if vertical {
-                            Point::new(height * 0.2 - y, pen + x)
+                            Point::new(sideways_baseline - y - shift, pen + x + p.ink)
                         } else {
                             Point::new(pen + x + p.ink, baseline + y + shift)
                         };
@@ -710,6 +704,7 @@ impl Ink {
             advance: pen,
             height,
             baseline,
+            alphabetic_offset,
             space_ratio: spec.ratio,
             ragged_space_ratio,
             letter_spacing: style.text.tracking,

@@ -186,7 +186,7 @@ impl Layout<'_, '_, '_> {
                     let align = (level.width - line.natural).max(0.);
                     Arc::make_mut(&mut line).offset = indent + align;
                     indent += level.width + level.gap;
-                    ListMarker { shift: -line.exchange_baseline(self.worker.fonts()), line, column: level.width, align }
+                    ListMarker { shift: -line.alphabetic_baseline(), line, column: level.width, align }
                 });
                 style.first_indent = indent;
                 style.indent = indent;
@@ -202,7 +202,7 @@ impl Layout<'_, '_, '_> {
             };
             self.stats.measured += 1;
             measure::check(self.plan, id, &paragraph, &style, self.diagnostics)?;
-            let marker = marker.map(|m| m.place(&paragraph, self.worker));
+            let marker = marker.map(|m| m.place(&paragraph));
             let text =
                 if n == 0 { title } else { title.contents_text(entry.label.as_deref(), entry.subtitle.as_deref()) };
             let generated = Generated {

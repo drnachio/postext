@@ -531,7 +531,7 @@ impl Trials<'_, '_> {
                     record.reflow(self.worker, &item.style, &Measures::uniform(&width))?
                 };
                 if list && receiver.is_some() {
-                    *marker = placed.map(|label| label.place(paragraph, self.worker));
+                    *marker = placed.map(|label| label.place(paragraph));
                 }
                 continue;
             }

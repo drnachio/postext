@@ -8616,3 +8616,36 @@ in 96 and A origins in 44. PDF confirmed 24 upright A glyphs among the
 hosts emit a zero glyph for 中 in 12 EB Garamond cases. Rust uses a
 covering face throughout. That changes the measured ideograph width
 and following A origin on four horizontal sheets.
+
+The [corrected run](results/composed/vertical-axis-after.json) checks
+the same input and host bytes. Add `--require` to the last command to
+enforce the 140 agreements and the four specific horizontal fallback
+differences. All 144 lines now agree on the baseline, turn, text and
+source. A leading label keeps its own em while using the paragraph's
+axis. The earlier paragraph test assumed a quarter turn about the
+horizontal 80% line baseline. That gives 3.2 px for a 16 px pitch
+regardless of font size. The original host commands and PDF give
+3.44 px at 12 px with EB Garamond. The test now independently rotates
+the shaping offset about the measured family axis, retaining its
+glyph, source and advance checks.
+
+In the 132-face [named run](#coverage-past-four-families-2483),
+`vertical` and the Japanese children's textbook now agree on every
+projected field. All 481 previously recovered glyphs remain. Of 2,885
+captured layouts only these two change. The small frame has two
+corrected line offsets. The book has 17 and also moves 12 markers
+by 0.025 px. The latter positions are native observations outside the
+named host projection. No warning changes. This leaves 49/61 complete
+named matches and 305 reported differences on 12 documents. The
+same-face control remains at 61/61. All 9,365 inline checks and the
+512 Arabic records are unchanged.
+
+veraPDF passes UA-1 for 144/144 native PDFs. The maximum difference
+between a native PDF A origin and its own display command is below
+0.000006 pt. Of 144 pages, 123 now match the full 144 dpi RGB raster.
+The 12 .notdef controls remain different. Nine horizontal code panels
+have the same raster as the original native run at 72, 144 and 288 dpi.
+Against 1.x they differ in 0, 1,076 and 2,099 channel samples with a
+maximum delta of 2/255, along the panel edge. All nine remain visible
+in the comparison. A passing placement check does not assert pixel
+identity.

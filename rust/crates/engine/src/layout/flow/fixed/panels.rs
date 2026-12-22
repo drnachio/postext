@@ -194,7 +194,7 @@ pub(super) fn prepare(
                     offset,
                     inset: dim(&lb["inset"], dpi, em, 0.),
                     pad,
-                    baseline: size * 0.36 - line.exchange_baseline(trials.worker.fonts()),
+                    baseline: size * 0.36 - line.alphabetic_baseline(),
                     right,
                     foot,
                     fill: if lb["joined"] == true {

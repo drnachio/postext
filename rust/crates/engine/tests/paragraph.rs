@@ -535,7 +535,11 @@ fn latin_words_turn_as_shaped_runs_and_keep_optimal_breaks() {
                         );
                         assert!((a.advance - b.advance).abs() < 1e-6);
                         assert!((a.origin.y - b.origin.x).abs() < 1e-6);
-                        assert!((a.origin.x - (h.height - b.origin.y)).abs() < 1e-6);
+                        // Turn the OpenType offset about the family's
+                        // alphabetic axis. Horizontal leading does not
+                        // determine that axis on a vertical sheet (#2572).
+                        let turned = v.height / 2. - p.text.size * 0.38;
+                        assert!((a.origin.x - (turned - (b.origin.y - h.baseline))).abs() < 1e-6);
                     }
                 }
             }

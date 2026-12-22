@@ -159,6 +159,8 @@ pub(super) struct Stacks {
 
 pub(super) struct Faces<'a> {
     pub specs: [FontSpec<'a>; NATIVE_FONT_SLOTS],
+    /// The family's perpendicular distance in ems, before emphasis or fallback.
+    pub central_em: f64,
     pub ids: [[FontId; MAX_FONT_STACK]; 4],
     stacks: &'a Stacks,
     pub substituted: bool,
@@ -199,7 +201,8 @@ fn stack(
 }
 
 impl<'a> Faces<'a> {
-    pub fn new(worker: &mut Typesetter, style: &TextStyle, stacks: &'a mut Stacks) -> Result<Self> {
+    pub fn new(worker: &mut Typesetter, paragraph: &crate::ParagraphStyle, stacks: &'a mut Stacks) -> Result<Self> {
+        let style = &paragraph.text;
         let first =
             worker.fonts.iter().next().map(|(id, _)| id).ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
         let mut ids = [[first; MAX_FONT_STACK]; 4];
@@ -253,7 +256,22 @@ impl<'a> Faces<'a> {
             .measure(&mut worker.registry, &specs[0], &[32], false, false)
             .ok_or_else(|| Error::Layout("cannot measure the word space".into()))?;
         let space = (m.advance + style.tracking + style.word_spacing).max(0.5);
-        Ok(Self { specs, ids, stacks, substituted, space })
+        let central_em = if paragraph.writing.vertical() {
+            // Match the regular family measurement of 中. Resolve it once
+            // per paragraph, even when the first run uses a different face.
+            let fonts = &worker.fonts;
+            let base = fonts.get(ids[0][0]).expect("resolved face");
+            let d = base.descriptor();
+            let regular = if d.weight == 400 && !d.italic {
+                base
+            } else {
+                fonts.select(&d.family, 400, false).and_then(|id| fonts.get(id)).unwrap_or(base)
+            };
+            regular.central_baseline()
+        } else {
+            0.
+        };
+        Ok(Self { specs, ids, stacks, substituted, space, central_em })
     }
 
     pub fn choose(&self, worker: &Typesetter, slot: usize, text: &str) -> FontId {

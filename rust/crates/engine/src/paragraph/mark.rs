@@ -34,7 +34,7 @@ impl Composer {
         }
         let text = Text::plain(raw, 0);
         let mut stacks = faces::Stacks::default();
-        let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
+        let faces = Faces::new(&mut self.worker, style, &mut stacks)?;
         self.input.prepare(&mut self.languages, &text, raw, 0, style)?;
         if self.input.units.is_empty() {
             return Ok(None);

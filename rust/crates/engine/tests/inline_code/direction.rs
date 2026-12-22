@@ -75,14 +75,21 @@ fn the_sideways_label_uses_the_body_baseline_in_both_column_directions() {
             cfg["layout"]["writingMode"] = json!(mode);
             cfg["bodyText"]["fontSize"]["value"] = json!(size);
             cfg["bodyText"]["lineHeight"]["value"] = json!(height);
-            let doc = engine().compose(&book("Write `echo` here.", cfg)).unwrap();
+            let doc = engine().compose(&book("Write `echo` here.", cfg.clone())).unwrap();
             let l = doc.page(0).unwrap().lines().next().unwrap().1;
             let c = &l.line.code_boxes()[0];
             let b = l.code_bounds(0).unwrap();
             let expected = l.baseline() - size * 0.38;
+            let first = &l.line.runs[0];
+            assert!((l.glyph_origin(first.glyphs.start).unwrap().x - expected).abs() < 0.00001);
+            assert!((l.exchange_baseline(doc.fonts()) - (height / 2. + size * 0.38)).abs() < 0.00001);
             assert!((b.x + c.frame.descent - expected).abs() < 0.00001, "{mode} {size} {height}");
             let g = &l.line.runs[c.runs.clone()][0];
             assert!((l.glyph_origin(g.glyphs.start).unwrap().x - expected).abs() < 0.00001);
+
+            let lead = engine().compose(&book("`echo` here.", cfg)).unwrap();
+            let lead = lead.page(0).unwrap().lines().next().unwrap().1;
+            assert_eq!(l.line.alphabetic_baseline(), lead.line.alphabetic_baseline());
         }
     }
 }

@@ -27,6 +27,18 @@ pub(super) fn needs_cells(text: &str, style: &ParagraphStyle) -> bool {
         || region == CjkRegion::Japan && (0..units.len()).any(|i| is_upright_mark_pair_u16(&units, i, region))
 }
 
+// Shared by the word and CJK breakers. A western word can contain
+// marks that would otherwise stand upright in their own cells.
+pub(super) fn stands_upright(cp: u32, text: &[u16], at: usize, end: usize, enclosed: bool) -> bool {
+    is_vertical_cell(cp)
+        && !is_word_inner_mark(
+            cp,
+            at.checked_sub(1).map(|p| u32::from(text[p])),
+            text.get(end).copied().map(u32::from),
+            enclosed,
+        )
+}
+
 struct Cell {
     start: usize,
     end: usize,
@@ -83,13 +95,7 @@ impl Cells {
             };
             if combined {
                 cells.push(Cell { start: at, end, ems: 1., combined });
-            } else if is_vertical_cell(cp)
-                && !is_word_inner_mark(
-                    cp,
-                    at.checked_sub(1).map(|p| u32::from(s[p])),
-                    s.get(end).copied().map(u32::from),
-                    enclosed,
-                )
+            } else if stands_upright(cp, s, at, end, enclosed)
                 && input.advances.binary_search_by_key(&(at as u32), |v| v.0).is_err()
             {
                 let ems = vertical_cell_ems(region, cjk_class_of(cp, enclosed));

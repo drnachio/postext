@@ -320,7 +320,7 @@ impl Composer {
         let chips = self.chips(text, style)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
-        let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
+        let faces = Faces::new(&mut self.worker, style, &mut stacks)?;
         let equations = equation::measure(
             text,
             style,

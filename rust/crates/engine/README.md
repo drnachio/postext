@@ -430,6 +430,17 @@ block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
 A missing primary family sets `substituted`. Check `Line::missing_glyphs`
 when supplying fonts for many scripts.
 
+For a vertical line, `Line::baseline` is the central axis measured
+from the left of the local box. `Line::alphabetic_baseline()` is the
+flow-coordinate offset used by the exchange VDT. It includes the
+regular family's central metric at paragraph size even when the line
+starts with code, emphasis or fallback. A 12 px face with a 0.38 em
+centre on a 16 px pitch has axis 8 px and flow baseline 12.56 px.
+After a clockwise turn a sideways word's baseline is 3.44 px from
+the left. Use `PlacedLine::glyph_origin` or `Letters::placement` for
+drawing. They already include shaping offsets and the turn's placement.
+Apply the enclosing group transforms when mapping onto the final sheet.
+
 ### Read and paint a pronunciation
 
 A Japanese base can pair its characters with separate readings as in

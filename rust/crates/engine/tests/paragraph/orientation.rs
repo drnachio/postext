@@ -114,3 +114,44 @@ fn tcy_has_a_single_scale_across_script_runs() {
         }
     }
 }
+
+#[test]
+fn the_first_ideograph_can_use_a_different_face_without_moving_the_axis() {
+    use postext_engine::{FontDescriptor, FontLibrary};
+    const SC: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-sc-language.ttf");
+    for bold in [false, true] {
+        let mut fonts = FontLibrary::new();
+        // One stack resolves 中 through fallback. The other chooses
+        // a heavy instance of the same family. Only the regular face
+        // supplies the family's 0.380 em axis. SC would give 0.381.
+        fonts.register("Test", super::LATIN).unwrap();
+        let other = if bold { FontDescriptor::new("Test").style(700, false) } else { FontDescriptor::new("SC") };
+        let face = fonts.register(other, SC).unwrap();
+        let mut worker = Composer::new(fonts);
+        let source = if bold { "**中**ABC" } else { "中ABC" };
+        let parsed = Document::markdown(source.to_owned()).parse(0).unwrap();
+        let styles = Styles::resolve(
+            &json!({"bodyText":{
+                "fontFamily":"Test","fontSize":{"unit":"px","value":12},"lineHeight":{"unit":"px","value":16}
+            }}),
+            "en",
+        )
+        .unwrap();
+        let mut style = (*styles.body).clone();
+        for mode in [WritingMode::VerticalRl, WritingMode::VerticalLr] {
+            style.writing = mode;
+            let block = worker.paragraph(parsed.block(0).unwrap(), &style, 300.).unwrap();
+            let line = &block.lines[0];
+            assert_eq!(line.missing_glyphs(), 0);
+            let first = &line.runs[0];
+            assert_eq!(first.font, face);
+            assert_eq!(first.rotation, 0);
+            let latin = line.runs.iter().find(|r| line.run_text(r) == Some("ABC")).unwrap();
+            assert_eq!(latin.rotation, 1);
+            // 12 pt / 16 pt, y=18 on the published control, x=326 after rotation.
+            assert!((line.alphabetic_baseline() - 12.56).abs() < 1e-8);
+            assert!((line.glyphs[latin.glyphs.start].origin.x - 3.44).abs() < 1e-8);
+        }
+    }
+}

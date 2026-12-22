@@ -609,7 +609,7 @@ pub(super) fn all(
             if paragraph.lines.is_empty() {
                 continue;
             }
-            let marker = marker.map(|m| m.place(&paragraph, worker));
+            let marker = marker.map(|m| m.place(&paragraph));
             check(plan, id, &paragraph, &style, diagnostics)?;
             list.push(Item {
                 id,

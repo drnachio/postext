@@ -11849,3 +11849,17 @@ output and validation are separate. Times are p50 / p95 / p99 in ms.
 For the last row, full composition initially requests 1,135,160 bytes
 in 8,703 allocations. The retained operation requests 6,529 in 64.
 The initial run measures an incorrectly upright ABC on this line.
+
+The [corrected run](results/composed/vertical-axis-after.json) repeats
+the same native operations. The 1.x observations above are reused.
+
+| 12 pt on 16 pt, vertical | Native compose | Native edit | Compose allocations and bytes |
+| --- | --- | --- | --- |
+| EB Garamond ABC | .1605 / .1720 / .1905 | .00371 / .00400 / .00471 | 7,831 and 732,988 |
+| Klee One after code | .1919 / .2012 / .2220 | .00746 / .00779 / .00821 | 8,726 and 810,874 |
+| Zen Maru Gothic after bold 中 | .1943 / .2023 / .2107 | .00608 / .00638 / .00717 | 8,690 and 1,131,838 |
+
+The family offset costs eight bytes per materialized line, including
+the extra line inside a code label. The Zen Maru Gothic edit requests
+6,537 bytes in 64 allocations. This fixes placement without a measured
+speed gain. These one-line edits do not exercise downstream page flow.

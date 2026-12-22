@@ -161,6 +161,14 @@ impl TaskMark {
 }
 
 impl Line {
+    /// Alphabetic baseline measured from the start of the logical line
+    /// box in the block direction. In vertical text this includes the
+    /// distance from the central axis to the regular family's baseline.
+    /// Units are the same as [Self::height].
+    pub fn alphabetic_baseline(&self) -> f64 {
+        self.baseline + self.alphabetic_offset
+    }
+
     pub(super) fn loose_ratio(align: crate::Alignment, last: bool, ratio: Option<f64>) -> Option<f64> {
         ratio.filter(|&r| align == crate::Alignment::Justify && !last && r > 3.0)
     }
@@ -196,6 +204,7 @@ impl Line {
             advance: width,
             height,
             baseline,
+            alphabetic_offset: 0.,
             space_ratio: None,
             ragged_space_ratio: None,
             letter_spacing: 0.,
@@ -274,6 +283,7 @@ pub struct Line {
     pub height: f64,
     /// Baseline distance from the top or left edge of the line.
     pub baseline: f64,
+    pub(crate) alphabetic_offset: f64,
     /// Effective ratio to the default word space.
     pub space_ratio: Option<f64>,
     /// Ratio that would have been needed to justify this line. When

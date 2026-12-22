@@ -227,6 +227,20 @@ pub(super) fn quoted_width(
     Ok(Some(width))
 }
 
+// The solver flags explicit orientations and combined cells. Its
+// ordinary western words still need horizontal shaping and a quarter
+// turn. A solver segment is one word or a sequence of like cells.
+fn turn_segment(flags: u32, text: &[u16], at: usize, end: usize, enclosed: bool) -> bool {
+    if flags & (CJK_SEG_FLAG_ORIENT_UPRIGHT | CJK_SEG_FLAG_TCY) != 0 {
+        return false;
+    }
+    if flags & CJK_SEG_FLAG_ORIENT_SIDEWAYS != 0 {
+        return true;
+    }
+    let Some(Ok(c)) = char::decode_utf16(text[at..end].iter().copied()).next() else { return false };
+    !super::vertical::stands_upright(u32::from(c), text, at, at + c.len_utf16(), enclosed)
+}
+
 fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkDashMetrics {
     let spec = &ctx.faces.specs[slot];
     let face = spec.faces[0];
@@ -499,8 +513,10 @@ pub(super) fn set(
                 .get(input.spans.partition_point(|s| (s.start + s.len) as usize <= at))
                 .map_or(slot, |s| usize::from(s.font_slot));
             let mut piece = Piece::new(at..end, slot, 0, flags & CJK_SEG_FLAG_IS_SPACE != 0, f[0]);
-            piece.rotation = u8::from(vertical && flags & CJK_SEG_FLAG_ORIENT_SIDEWAYS != 0);
             piece.combined = flags & CJK_SEG_FLAG_TCY != 0;
+            if vertical {
+                piece.rotation = u8::from(turn_segment(flags, &input.units, at, end, composition.enclosed_as_cjk));
+            }
             piece.extra_tracking = f[1];
             piece.ink = f[2];
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 {

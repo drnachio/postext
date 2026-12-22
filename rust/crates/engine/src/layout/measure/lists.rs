@@ -160,9 +160,9 @@ pub(in crate::layout) struct Lists {
 }
 
 impl crate::layout::ListMarker {
-    pub(in crate::layout) fn place(mut self, body: &crate::Paragraph, worker: &Composer) -> Arc<Self> {
+    pub(in crate::layout) fn place(mut self, body: &crate::Paragraph) -> Arc<Self> {
         if let Some(first) = body.lines.first() {
-            self.shift += first.exchange_baseline(worker.fonts());
+            self.shift += first.alphabetic_baseline();
         }
         Arc::new(self)
     }
@@ -361,7 +361,7 @@ impl Lists {
         let midpoint = if placed.task.is_some() {
             placed.height / 2.
         } else {
-            placed.exchange_baseline(worker.fonts()) - 0.3 * marker.text.size
+            placed.alphabetic_baseline() - 0.3 * marker.text.size
         };
         let shift = px(&level_style["verticalOffset"]) - 0.3 * em - midpoint;
         Ok(Some(crate::layout::ListMarker { line: placed, shift, column: width, align }))
