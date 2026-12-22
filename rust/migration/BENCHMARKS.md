@@ -12985,3 +12985,48 @@ additional bytes. The two-column median increased by 1.08%.
 The printed-total p99 increased by 25.98 ms even though the
 allocation counts and volume were unchanged. The retained edit
 savings do not establish an improvement on first composition.
+
+## Selecting running elements by page role after #2585
+
+Keep both 1.x captures from [the original protocol](#selecting-running-elements-by-page-role-before-2585)
+in `original`. Use a fresh directory for `out`. Rebuild the
+package and repeat that protocol through the launch of the
+Rust executable. Run the following comparison.
+
+~~~sh
+r=rust/migration/results/composed
+cmp "$out/input-wasm.json" "$original/input-wasm.json"
+python3 -B "$c/role-slots.py" "$out/input-wasm.json" "$out/wasm.json" \
+  "$out/native.json" "$out/rust.json" "$out/result.json" \
+  --original "$original/wasm.json" "$original/native.json" \
+  --prior "$r/role-slots-before.json" --require
+~~~
+
+[The first correction](results/composed/role-slots-original-hosts.json)
+reaches 79/80 pages with the original 1.x input and controls.
+The remaining difference is exactly one header, covered by
+[ADR 219](DECISIONS.md#219--read-the-existing-native-first-page-option-in-older-adapters).
+[The second comparison](results/composed/role-slots-after.json)
+verifies both original control hashes, then checks that the only
+change in the two current builders is the removal of `R 1` on
+the first page of `legacy-key`. It requires the same 80 roles,
+80 labels, 80 headers, 80 footers and 505 printed lines in Rust
+and the two builders. Changing a footer in both new captures
+fails the comparison even if the captures agree with each other.
+
+| Median across case medians | Before | After |
+| --- | ---: | ---: |
+| Rust composition, ms | 0.164000 | 0.081167 |
+| Rust composition requests | 1,838 | 916 |
+| Rust composition bytes | 259,643 | 127,773 |
+| Display and ordered text check, ms | 0.006458 | 0.002375 |
+| Display and ordered text check, bytes | 151,072 | 36,640 |
+| 1.x WASM builder, ms | 0.539584 | 0.670417 |
+| 1.x native addon builder, ms | 0.698208 | 0.657917 |
+
+The direct process reached 14,729,216 bytes peak RSS with an
+empty `PATH` on the M4. Some builds and tests overlapped these
+short measurements. The composition does less work on purpose.
+Before filtering, Rust measured and painted 1,483 lines.
+The small timing samples do not establish a general speedup
+or a regression in the host adapters.

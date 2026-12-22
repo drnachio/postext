@@ -9464,3 +9464,50 @@ The WASM build with raster and IDML was 15,485,255 bytes with
 no imports. The Rust client from the workspace, a separate
 path consumer and a consumer of the extracted Cargo archive
 produced the same 6,682,734 checked bytes with an empty `PATH`.
+
+### Selecting and exposing page design roles (#2585)
+
+At d0cae1b5e the [native classifier](../crates/engine/src/vdt/design_role.rs)
+is used when assembling and inspecting each sheet. See
+[the ordered slot comparison](BENCHMARKS.md#selecting-running-elements-by-page-role-after-2585)
+for independent role and output checks. A physically empty leaf
+can have a different padding reason from another with the same
+design. An opener can start with a hidden, level-specific or
+named heading. A later heading leaves the earlier body in place.
+
+The [Rust tests](../crates/engine/tests/design_roles.rs) cover
+these differences, inherited template role names, a verso slot
+and original element ordinals after filtering. A skipped total
+does not defer the early template offer. The offered page equals
+the final page. The [edit case](../crates/engine/tests/edits/rejoin/running.rs)
+gains a second side and loses it three times. Inactive headings
+with missing characters cannot abort strict composition or leak
+a warning. The old snapshot remains independently queryable.
+Both Word writers omit unmatched elements. The editable Word test
+reads the header references of five sections and their actual
+stories. It checks an ordinary first paragraph followed by a
+title, a later opening title, a named level, a part divider and a
+non-opening heading.
+
+The [cross-host replay](sections/session-cases.mjs) now covers
+1,572 sessions, 14,384 replies and 3,970,746 binary bytes.
+The new cases remove a heading and parity leaf in one edit and
+select a custom template followed by a plate. WASM, Chrome,
+a worker and Python matched Node. All 62 Python tests passed.
+The WASM module with raster and IDML was 15,490,458 bytes.
+All three Rust SDK consumers produced the same 6,682,734 checked
+bytes. Packaging included 751 files. The archive was 6.0 MiB.
+
+The 1,143 workspace checks, 955 all-feature engine checks, 694
+minimal engine checks and the separate Unicode and IDML data
+runs passed. The larger checks preserve all 2,885 projections
+and their diagnostics, all 11,287 inline cases, 512 full and
+retained Arabic paragraphs, 132 float states and 192 resource
+destination states. Both retained adapters reproduced the same
+99 exports from nine described examples. The earlier twelve
+open named-family comparisons remain open.
+
+Real edge placement is tracked in [#2586](https://github.com/drnachio/postext/issues/2586).
+A [comic script](https://github.com/drnachio/postext/issues/2587)
+also needs separate evidence. The three instances of each label
+in the ordered slot test use explicit template names.
