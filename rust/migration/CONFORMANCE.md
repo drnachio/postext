@@ -9068,3 +9068,17 @@ In the complete [session comparison](session-diff.mjs) each host
 matches the native addon on 1,564 sessions, 14,314 replies and
 3,947,792 binary bytes. The field and colour checks now inspect the
 actual adaptive HTML as well as equality with a second build.
+
+### Fixed objects before projection (#2578)
+
+Use the [17f7a7787 measurement](results/composed/inline-reader-after.json)
+and the [same source](inline-reader.json) after the correction to
+literal brackets. The [fixed verifier](composed/fixed-objects-check.py)
+fails on an SVG placeholder. Fixed HTML and the EPUB each expose
+24 swatch and 24 label markers across the three pages including
+the SVG art. The original 1.149.1 editions contain neither. An
+unfilled named field has no accessible name in that original
+overlay. The two corrected PDF forms are present in Rust, but
+both URIs are absent from page annotations and the colour squares
+are artifacts. EPUBCheck 5.4.0 reports no errors or warnings and
+veraPDF passes UA-1, 2u, UA-2 and 4 even in this state.

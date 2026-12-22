@@ -5249,3 +5249,31 @@ Inspect extracted XHTML, CSS and page art alongside the public 1.x
 controls and the retained versus fresh checks. Record any changes to
 geometry caused by correcting parsing before comparing writers.
 See #2577, #2578 and #2576.
+
+## 209 — Name an inline object once for each reading surface
+
+**Context.** After #2577 the fixed book still exposes U+E1A0 and
+U+2064 in SVG names and sometimes in selectable text. Both PDF
+profiles pass structural validation with zero links for the two
+enclosing destinations and zero figures for the twelve keys. A
+validator cannot infer what the author intended to publish.
+
+**Decision.** Preserve the line's raw string and every byte, UTF-16,
+glyph and source range. Offer a separate logical string for speech
+and a label on each typed box. Keep the resolved status of a swatch
+through shaping. Transparent black and a colour lookup failure
+have distinct names. In a separate accessible layer use the typed
+field name or tooltip on the control, its words as the selectable
+value and an inline image for a swatch. Retain the glyph origin of
+each selectable part on a line containing boxes. Reuse the original
+paint as the only visible layer.
+
+For a linked object in a PDF, apply the existing link policy to
+the containing run before entering its label. Use the transformed
+border box as the hit area. Decoration and spacing outside the box
+stay outside the annotation. An active form widget owns its own
+area. Tag the colour sample with a named figure and its true page
+box. The outline and fill belong to one logical object even when
+painted with separate commands. Verify the annotations and parent
+tree, the intended names, drawing and validation independently.
+See #2578.
