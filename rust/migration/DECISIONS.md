@@ -6888,3 +6888,35 @@ from user identifiers. Check transitions with and without a title,
 body text, a caption, floats, neighbouring strips and page breaks.
 Compare actual placed geometry and source fields. Do not copy
 expected positions or solved art into the input.
+
+## 255 — Track column cuts and spacing at their point of origin (#2613)
+
+**Context.** The [column probe](BENCHMARKS.md#column-capacities-around-strips-2613-2615)
+found a discrepancy in the usable area of 122 columns even with
+identical content positions. A single cut per page cannot represent
+the columns before and after a spanning item. Replaying a heading
+keep in the VDT builder would duplicate the kernel's decisions about
+minimum lines, heading groups and available height.
+
+**Decision.** Address cuts by page and band. Consume head reservations
+against the same cut in every column. Keep logical row positions in
+pagination until the VDT builder resolves a physical frame. Retain the
+flow depth of a span separately from the extent of its transformed
+rectangle. After a successful strip placement the grid snap determines
+the remaining height afresh.
+
+Have the kernel report an optional `HeadingRewind` as it returns the
+boxes of a trailing heading group. The connecting spaces still count
+against the old column in the current layout contract. Store only
+nonzero events from the selected trial. Keep them outside both the
+packed slices and the fragments. The existing public pagination entry
+points keep their signatures, flag meanings and buffer sizes. A caller
+that records trial events must discard the observations of rejected
+cuts.
+
+**Consequences.** A cursor can report occupied depth beyond the last
+visible glyph or paragraph. No synthetic text, extra heading fragment
+or JSON round trip is needed. A single physical page may now contain
+several disjoint sets of balanced columns. The print and interactive
+clients share the same rectangles. Picture resizing is a separate
+decision and has its own source-window controls in #2615.

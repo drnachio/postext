@@ -120,6 +120,44 @@ fn a_span_can_follow_a_successful_cut_but_never_skips_an_uneven_band() -> Result
     Ok(())
 }
 
+fn prose(n: usize, prefix: &str) -> String {
+    (0..n).map(|i| format!("{prefix} {i} lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.")).collect::<Vec<_>>().join("\n\n")
+}
+
+#[test]
+fn closing_the_upper_band_leaves_the_columns_below_the_strip_available() -> Result<()> {
+    let raw =
+        format!("{}\n\n:::strip{{span=page}}\n::panel\n::panel\n:::\n\n{}", prose(3, "Paragraph"), prose(40, "After"));
+    let view = engine().compose(&book(&raw, true)?)?;
+    let p = view.page(0).unwrap();
+    let cols = &p.columns;
+    assert_eq!(cols.len(), 5);
+    assert_eq!((cols[0].used, cols[1].used), (144., 72.));
+    assert_eq!((cols[2].band, cols[2].used), (0, 456.));
+    for col in &cols[3..] {
+        assert_eq!((col.band, col.used), (1, 504.));
+        assert_eq!(col.flow_bounds.y, cols[2].flow_bounds.bottom());
+        assert_eq!(col.flow_bounds.bottom(), p.content.bottom());
+        assert!(col.used <= col.flow_bounds.height);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_moved_heading_returns_its_box_and_keeps_the_before_space() -> Result<()> {
+    let raw = format!(
+        "{}\n\n## Comic\n\n:::strip{{height=9cm}}\n::panel\n::panel\n:::\n\n{}",
+        prose(11, "Paragraph"),
+        prose(4, "After")
+    );
+    let view = engine().compose(&book(&raw, true)?)?;
+    let p = view.page(0).unwrap();
+    assert_eq!(p.columns[0].fragments.len(), 11);
+    assert_eq!(p.columns[0].used, 11. * 72. + 45.);
+    assert_eq!(p.strips().next().unwrap().0.column, 1);
+    Ok(())
+}
+
 fn illustration(raw: &str) -> Result<Document> {
     let spec = json!({"name":"Coast","version":1,"id":"coast","configVersion":postext_engine::CONFIG_VERSION,
        "locale":"en","markdown":"one.md","config":settings(false),

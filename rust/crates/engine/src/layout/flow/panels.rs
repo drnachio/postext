@@ -106,6 +106,7 @@ impl Flow {
                 self.page(PageBreak::Column, false, cols, out)
             } else if wide {
                 self.top += bottom;
+                self.band += 1;
                 self.cursor = FlowCursor { page_index: cursor.page_index, ..FlowCursor::default() };
             }
             start = end;
@@ -130,7 +131,7 @@ pub(super) fn balance_tails(plan: &Geometry<'_>, items: &[Item], out: &mut Pagin
         {
             continue;
         }
-        let bottom = out.caps.get(&s.page).copied().unwrap_or_else(|| (config.col_height / grid).floor() * grid);
+        let bottom = out.last_cut(s.page).unwrap_or_else(|| (config.col_height / grid).floor() * grid);
         let height = frame.depth(s.lines.clone());
         let delta = bottom - s.y - height;
         if delta < -FIT_EPS {

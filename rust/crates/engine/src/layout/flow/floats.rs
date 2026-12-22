@@ -21,6 +21,7 @@ pub(super) struct Reservations {
     pub extra: f64,
     pub min_height: f64,
     pub free_start: bool,
+    pub opening: bool,
 }
 #[derive(Default)]
 pub(super) struct Space {
@@ -146,7 +147,8 @@ fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64, origi
                 && matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
         })
         .map(|l| l.baseline());
-    floor - baseline.map_or(depth, |v| v + 0.2 * grid)
+    let edge = origin + floor;
+    baseline.map_or(edge - depth, |v| edge - 0.2 * grid - v) - origin
 }
 
 pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig, origin: f64) -> Option<f64> {
@@ -171,6 +173,7 @@ struct Pending {
 }
 pub(super) struct Floats {
     queue: Vec<Pending>,
+    isolated: bool,
     notes: Vec<notes::Citation>,
     regular: usize,
 }
@@ -261,7 +264,7 @@ impl Floats {
             f.item += regular;
         }
         items.extend(extra);
-        Self { queue, regular, notes }
+        Self { queue, regular, notes, isolated: !isolated.is_empty() }
     }
 
     fn reserve(
@@ -412,15 +415,14 @@ impl Floats {
                 // top float waits for the next sheet if prose continues.
                 // The chapter barrier can still offer the current foot.
                 let at = flow.slices.partition_point(|s| s.page < page as usize);
-                let only_row = flow.caps.contains_key(&(page as usize))
+                let only_row = flow.last_cut(page as usize).is_some()
                     && flow.slices.get(at).is_some_and(|s| s.depth <= grid + 0.01)
                     && flow.slices.get(at + 1).is_none_or(|s| s.page != page as usize);
                 if page < span.end || only_row {
                     page += 1;
                     first = false;
                 } else {
-                    if !item.is_strip()
-                        && (flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page))
+                    if !item.is_strip() && (flow.last_cut(page as usize).is_some() || previous.deferred.contains(&page))
                     {
                         space.deferred.insert(page);
                     }
@@ -503,7 +505,10 @@ impl Floats {
                     if !entry.before && anchor.is_some_and(|s| s.page < page as usize) {
                         space.released.entry(page).or_insert(entry.anchor);
                     }
-                    if top && !wide && item.is_strip() {
+                    if top && !wide && item.is_strip() && entry.before {
+                        space.heads.entry(page).or_default().opening = true;
+                    }
+                    if top && !wide && item.is_strip() && !entry.before {
                         // A cut must expose a line below a strip in
                         // the destination column, even if it is empty.
                         let heads = space.heads.entry(page).or_default();
@@ -552,6 +557,28 @@ impl Floats {
         Ok(space)
     }
 
+    // A group containing only floats keeps the first one in the
+    // paginator, so it can observe an explicit page separator. Expose
+    // the same column reservation as for an ordinary released float.
+    fn isolated(&self, plan: &Geometry<'_>, items: &[Item], body: &mut Pagination, space: &mut Space) {
+        if !self.isolated {
+            return;
+        }
+        let grid = plan.styles.body.text.leading;
+        let style = &plan.styles.page;
+        let depth = style.writing.depth(style.content_area(0));
+        for s in body.slices.iter().filter(|s| s.floating && items[s.item].is_strip()) {
+            let Content::Display(d) = &items[s.item].content else { continue };
+            let band = space.bands.entry((s.page as u32, s.column as u32)).or_default();
+            if d.floating == Some(FloatPosition::Bottom) {
+                band.foot = band.foot.max(depth - (s.y - grid));
+            } else {
+                band.head = band.head.max(s.y + ((s.depth + grid - 0.01) / grid).ceil() * grid);
+            }
+            body.caps.remove(&(s.page, 0));
+        }
+    }
+
     pub fn place(
         &self,
         plan: &Geometry<'_>,
@@ -571,6 +598,8 @@ impl Floats {
         };
         let mut body = placement_with(plan, regular, &space, job)?;
         if self.is_empty() {
+            self.isolated(plan, items, &mut body, &mut space);
+            body.space = space;
             return Ok(body);
         }
         let mut stable = false;
@@ -596,6 +625,7 @@ impl Floats {
                 "figure or note anchors did not settle in eight passes",
             ));
         }
+        self.isolated(plan, items, &mut body, &mut space);
         body.slices.append(&mut space.placed);
         body.space = space;
         body.slices.sort_by_key(|s| s.page);

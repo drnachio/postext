@@ -16746,3 +16746,24 @@ per book were 0.113604 / 0.140896 / 0.268208 for JS via WASM,
 0.0243545 / 0.0246665 / 0.0263335 for native Rust, with 412.5
 allocation requests and 61,811.5 bytes at the median. The timed
 operation excludes the extra geometry projection in the driver.
+
+The [first corrected run](results/comics-strip-columns-direct.json)
+matches 153 of the 154 original projections, with one remaining
+[protected picture](CONFORMANCE.md#column-geometry-around-atomic-strips-2613-2615).
+The direct native and bare outputs agree field for field. On the
+same M4 the native p50 / p95 / p99 medians in ms for three runs
+of 101 repeat compositions per book were 0.024042 / 0.0245005 /
+0.025937, 0.024313 / 0.0247295 / 0.027646 and 0.024334 / 0.024667 /
+0.026896. The new band and spacing records add 208 requested bytes
+at the median, to 62,019.5 bytes, with the same 412.5 requests.
+Process maximum RSS was 86,409,216 bytes and peak memory footprint
+80,019,888 bytes at the median of the three runs, including fonts
+and driver. Treat the small timing movement as run variation.
+
+The standalone driver weighed 10,284,208 bytes, the zero-import
+module 11,001,282 bytes. Two clean builds of the embedded 1.x
+kernel each emitted 1,368,417 bytes (567,023 deflated) with SHA-256
+`22aefbfc6d1dcb2cee6470ac15600dad54c347d7f2189ad4a9bbfc1701331bec`.
+The packed pagination test exercises both heading rewind paths with
+and without capture. The 1.x suite passed 12,220 checks with 12
+skips on each of the embedded and Node backends.

@@ -325,7 +325,62 @@ pub fn paginate_with_fitting(
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
 ) -> u32 {
+    paginate_observed(
+        FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 },
+        pages,
+        initial,
+        out,
+        trial,
+        |_| {},
+    )
+}
+
+/// Parallel, borrowed staging buffers for one flow run.
+#[derive(Clone, Copy)]
+pub struct FlowBlocks<'a> {
+    /// Number of initialized block records.
+    pub count: usize,
+    /// Integer records of stride [BLOCK_U32_STRIDE].
+    pub ints: &'a [u32],
+    /// Measurements of stride [BLOCK_F64_STRIDE].
+    pub dimensions: &'a [f64],
+}
+
+/// A heading group moved out of a previously occupied column.
+/// The refunded boxes exclude their collapsed preceding spaces.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeadingRewind {
+    /// Page from which the headings were removed.
+    pub page: u32,
+    /// Column from which the headings were removed.
+    pub column: u32,
+    /// Total before-space left behind by the removed boxes.
+    pub spacing: f64,
+}
+
+/// Like [paginate_with_fitting], reporting heading refunds in the
+/// current trial only. Discard these events with a rejected trial.
+/// The regular slice buffers and their wire strides are unchanged.
+pub fn paginate_observed(
+    blocks: FlowBlocks<'_>,
+    pages: FlowPages,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    trial: FlowTrial<'_>,
+    mut rewind: impl FnMut(HeadingRewind),
+) -> u32 {
+    let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
     let FlowLimits { frames, openings } = trial.limits;
+    let mut remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor| {
+        let n = out.slices_u32.len() / SLICE_U32_STRIDE - cursor.trailing_headings as usize;
+        let first = out.slices_u32[n * SLICE_U32_STRIDE] as usize;
+        let removed = &out.slices_f64[n * SLICE_F64_STRIDE..];
+        let spacing = removed.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1]).sum();
+        rewind(HeadingRewind { page: cursor.page_index, column: cursor.col_index, spacing });
+        out.slices_u32.truncate(n * SLICE_U32_STRIDE);
+        out.slices_f64.truncate(n * SLICE_F64_STRIDE);
+        first
+    };
     out.slices_u32.clear();
     out.slices_f64.clear();
     let mut cursor = initial;
@@ -455,11 +510,7 @@ pub fn paginate_with_fitting(
                                 need_host_yield = true;
                                 break;
                             }
-                            let roll_n = cursor.trailing_headings as usize;
-                            let new_slice_count = (out.slices_u32.len() / SLICE_U32_STRIDE) - roll_n;
-                            let first_block = out.slices_u32[new_slice_count * SLICE_U32_STRIDE] as usize;
-                            out.slices_u32.truncate(new_slice_count * SLICE_U32_STRIDE);
-                            out.slices_f64.truncate(new_slice_count * SLICE_F64_STRIDE);
+                            let first_block = remove_headings(out, cursor);
                             advance_col(&mut cursor, cfg.cols_per_page);
                             run_trailing_headings = 0;
                             rewound_to = Some(first_block);
@@ -610,11 +661,7 @@ pub fn paginate_with_fitting(
                         need_host_yield = true;
                         break;
                     }
-                    let roll_n = cursor.trailing_headings as usize;
-                    let new_slice_count = (out.slices_u32.len() / SLICE_U32_STRIDE) - roll_n;
-                    let first_block = out.slices_u32[new_slice_count * SLICE_U32_STRIDE] as usize;
-                    out.slices_u32.truncate(new_slice_count * SLICE_U32_STRIDE);
-                    out.slices_f64.truncate(new_slice_count * SLICE_F64_STRIDE);
+                    let first_block = remove_headings(out, cursor);
                     advance_col(&mut cursor, cfg.cols_per_page);
                     run_trailing_headings = 0;
                     rewound_to = Some(first_block);
@@ -778,6 +825,60 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+    #[test]
+    fn observing_a_heading_refund_never_changes_the_packed_slices() {
+        let pages = FlowPages::uniform(FlowRunConfig {
+            col_height: 100.,
+            baseline_grid: 10.,
+            body_line_height: 10.,
+            cols_per_page: 2,
+        });
+        let initial = FlowCursor { used_height: 50., blocks_in_col: 1, page_index: 3, ..FlowCursor::default() };
+        let title = BLK_FLAG_IS_HEADING | BLK_FLAG_NEXT_IS_HEADING;
+        for lookahead in [false, true] {
+            let last = BLK_FLAG_KEEP_WITH_NEXT | if lookahead { BLK_FLAG_IS_HEADING | BLK_FLAG_HAS_NEXT } else { 0 };
+            let ints = [1, title, 1, 1, 0, 0, 1, title, 1, 1, 0, 0, 1, last, 1, 1, 2, 0];
+            let dimensions = [
+                10.,
+                7.,
+                2.,
+                0.,
+                0.,
+                0.,
+                10.,
+                3.,
+                0.,
+                0.,
+                0.,
+                0.,
+                if lookahead { 10. } else { 30. },
+                0.,
+                0.,
+                0.,
+                0.,
+                0.,
+            ];
+            let mut plain = FlowRunOutput::default();
+            let mut traced = FlowRunOutput::default();
+            let mut refunds = Vec::new();
+            paginate_flow_run(3, &ints, &dimensions, pages.first, initial, &mut plain);
+            paginate_observed(
+                FlowBlocks { count: 3, ints: &ints, dimensions: &dimensions },
+                pages,
+                initial,
+                &mut traced,
+                FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+                |e| refunds.push(e),
+            );
+            assert_eq!(refunds, [HeadingRewind { page: 3, column: 0, spacing: 10. }]);
+            assert_eq!(traced.slices_u32, plain.slices_u32);
+            assert_eq!(traced.slices_f64, plain.slices_f64);
+            assert_eq!(traced.cursor, plain.cursor);
+            assert_eq!((traced.blocks_consumed, traced.cursor.col_index), (3, 1));
+            assert_eq!(traced.slices_f64[1], 0.);
+        }
+    }
+
     #[test]
     fn only_a_valid_local_fit_replaces_the_natural_measure() {
         let pages = FlowPages::uniform(FlowRunConfig {

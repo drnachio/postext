@@ -631,7 +631,9 @@ pub struct Column {
     pub bounds: Rect,
     /// Text area after reservations and final-column balancing.
     pub flow_bounds: Rect,
-    /// Depth occupied by the main text, relative to the flow origin.
+    /// Depth consumed from the flow origin, including collapsed
+    /// spaces retained when a heading moves to the next column.
+    /// A grid snap can consume more than the last visible line.
     pub used: f64,
     /// Indices in the owning page's fragment array.
     pub fragments: Arc<[usize]>,

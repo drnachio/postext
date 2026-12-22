@@ -11107,3 +11107,25 @@ compares physical text positions on four exports. All eight veraPDF
 1.28.2 profile checks passed. Extraction in content-stream order may
 still encounter speech before an upper caption. The physical draw
 order and the logical reading order are distinct.
+
+### Column geometry around atomic strips (#2613, #2615)
+
+Use the [unrounded frame capture](BENCHMARKS.md#column-capacities-around-strips-2613-2615)
+to check the reading-order column index, band, span flag, physical
+flow rectangle and used depth, including columns with no text. The
+first correction matches 361 of 362 columns on 213 pages. All 429
+surrounding text records and 175 strip records still agree. In
+`strip/here` the 144 px cut ends before the full-width strip. The
+columns below now have 533.8582677165354 px available for 504 px of
+body text. In `strip/heading` eleven three-line paragraphs retain
+45 px of before-space when a keep moves the heading to column two.
+The old column reports 837 px consumed. A heading group test exercises
+both kernel rewind sites and compares every packed slice with the
+unobserved entry point.
+
+The one remaining difference in [this run](results/comics-strip-columns-direct.json)
+is page index 1 of `strip/numbers`. The column above an ordinary picture
+retains 803.4330708661417 px in Rust. Both 1.x hosts report
+515.4330708661416 px after growing the picture by twelve grid rows.
+The strict comparison fails on that field. Keep this checkpoint when
+testing the independent picture change.

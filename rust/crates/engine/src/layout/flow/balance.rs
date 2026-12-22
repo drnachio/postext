@@ -83,6 +83,9 @@ pub(super) fn cap(
         // Include asymmetric reservations in the first closing-band cut.
         // A tighter trial is kept only when it holds all source slices.
         let mut lines = lo.max((((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize);
+        // A trailing cut under an already occupied column head
+        // has the same retry budget as any other proposed band.
+        let max = if reservations.opening { max.min(lines.saturating_add(3)) } else { max };
         let mut fits = |trial: usize, buf: &mut FlowRunOutput| {
             let cap = trial as f64 * grid;
             solve(cap, buf);

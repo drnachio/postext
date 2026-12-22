@@ -47,7 +47,12 @@ struct Pagination {
     // every line slice larger for the sake of these sparse objects.
     fitted: BTreeMap<usize, Box<Item>>,
     numbers: BTreeMap<usize, Numbering>,
-    caps: BTreeMap<usize, f64>,
+    // Each closing row belongs to one column band. A spanning
+    // item can leave several differently capped bands on one page.
+    caps: BTreeMap<(usize, usize), f64>,
+    // A heading refund returns the box height, keeping any collapsed
+    // space in that column without stretching its last text fragment.
+    heading_space: BTreeMap<(usize, usize, usize), f64>,
     blanks: Vec<Padding>,
     requested_pages: usize,
     fixed: BTreeMap<usize, (usize, usize)>,
@@ -63,6 +68,9 @@ struct Padding {
 }
 
 impl Pagination {
+    fn last_cut(&self, page: usize) -> Option<f64> {
+        self.caps.range((page, 0)..=(page, usize::MAX)).next_back().map(|(_, h)| *h)
+    }
     // A numbering directive waits through parity blanks. When a
     // composed fence emits several pages, the 1.x boundary is the
     // page the fence leaves occupied after placing all its transfers.
@@ -147,6 +155,7 @@ struct Geometry<'a> {
 struct Flow {
     cursor: FlowCursor,
     top: f64,
+    band: usize,
     balance: bool,
     manual_end: bool,
     ints: Vec<u32>,
@@ -199,6 +208,7 @@ impl Flow {
         }
         self.cursor = FlowCursor { page_index: p, ..FlowCursor::default() };
         self.top = 0.0;
+        self.band = 0;
         // An opening heading or directive has nothing to separate. A
         // spread can still require a first recto before its left sheet.
         if p > 0 {
@@ -346,7 +356,11 @@ impl Flow {
         // A spanning opener reserves only the top band of its own page.
         let limits = space.limits(section, self.top, config, wide);
         let mut trials = fitting::Trials::default();
-        let mut solve = |cap: f64, buf: &mut FlowRunOutput| {
+        let mut rewinds = Vec::new();
+        let mut solve = |cap: f64, buf: &mut FlowRunOutput, record: bool| {
+            if record {
+                rewinds.clear();
+            }
             // A trial closing band is measured from the top of each
             // column. A top float spends part of that trial height.
             let mut probe = std::borrow::Cow::Borrowed(limits.as_ref());
@@ -361,10 +375,8 @@ impl Flow {
             let following = FlowRunConfig { col_height: cap, ..cfg };
             let first =
                 opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
-            paginate_with_fitting(
-                items.len(),
-                &self.ints,
-                &self.dimensions,
+            paginate_observed(
+                FlowBlocks { count: items.len(), ints: &self.ints, dimensions: &self.dimensions },
                 FlowPages { first, following },
                 begins,
                 buf,
@@ -372,9 +384,14 @@ impl Flow {
                     limits: FlowLimits { frames: &probe, openings: &self.openings },
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
+                |event| {
+                    if record && event.spacing > 0. {
+                        rewinds.push(event);
+                    }
+                },
             )
         };
-        solve(cfg.col_height, &mut self.output);
+        solve(cfg.col_height, &mut self.output, true);
         if self.output.blocks_consumed == 0 {
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
@@ -389,25 +406,19 @@ impl Flow {
             && !items.is_empty()
         {
             let reserved = space.occupancy(section, cfg.cols_per_page);
-            let target = balance::cap(&self.output, cfg, items, &mut solve, reserved);
+            let target = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), reserved);
             if let Some(cap) = target {
-                solve(cap, &mut self.output);
-                out.caps.insert(section as usize, cap + self.top);
+                solve(cap, &mut self.output, true);
+                out.caps.insert((section as usize, self.band), cap + self.top);
             }
         }
         trials.check()?;
+        for event in rewinds {
+            let band = if event.page == section { self.band } else { 0 };
+            out.heading_space.insert((event.page as usize, band, event.column as usize), event.spacing);
+        }
         let consumed = self.output.blocks_consumed as usize;
         let mut last_page = section as usize;
-        let page_style = &plan.styles.page;
-        let base = page_style.page_to_flow(page_style.trim()).bounds(page_style.content_area(section as usize)).y;
-        // A capped column spends the cut by subtracting it from the
-        // remaining height. Preserve that order of operations, including
-        // when a short cut loses a fraction of a pixel to rounding.
-        let cut = out.caps.get(&(section as usize)).filter(|_| !wide).map_or(0., |&cap| {
-            let h = (base + cap) - (base + self.top);
-            let full = cfg.col_height - self.top;
-            h - (full - (full - h))
-        });
         for (loc, geo) in self
             .output
             .slices_u32
@@ -436,6 +447,7 @@ impl Flow {
             {
                 self.cursor = FlowCursor { page_index: loc[2], ..FlowCursor::default() };
                 self.top = 0.;
+                self.band = 0;
                 return Ok(index);
             }
             if loc[6] & SLICE_FLAG_FITTED != 0 {
@@ -456,11 +468,7 @@ impl Flow {
                     _ => start..loc[5] as usize,
                 },
                 y: {
-                    let head = top + space.offset(loc[2], loc[3], wide);
-                    let row = if !isolated && p == section as usize { geo[0] + cut } else { geo[0] };
-                    // Positions below a span or a head float start at
-                    // the physical top of the new column band.
-                    let origin = if head == 0. { row } else { (base + head + row) - base };
+                    let origin = top + geo[0] + space.offset(loc[2], loc[3], wide);
                     if isolated {
                         floats::isolated_foot(&items[index], cfg, plan.styles.page.content_area(p).y)
                             .map_or(origin, |foot| origin.max(foot))
@@ -476,9 +484,11 @@ impl Flow {
         }
         self.cursor = self.output.cursor;
         if last_page != section as usize {
-            self.top = 0.0
+            self.top = 0.0;
+            self.band = 0;
         }
         if wide {
+            self.band += 1;
             self.top += self.cursor.used_height;
             // A spanning embed ends its own flow run. The ordinary
             // before-space collapse in pack() cannot see across runs.
@@ -607,7 +617,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         let wide = item.style.span && columns > 1;
         if wide
             && item.is_strip()
-            && !out.caps.contains_key(&(flow.cursor.page_index as usize))
+            && !out.caps.contains_key(&(flow.cursor.page_index as usize, flow.band))
             && !flow.level(&out, columns, space)
         {
             // A full-width strip follows a level band or a successful
@@ -987,7 +997,7 @@ pub(super) fn paginate(
                 pages.heading = chapter.clone();
             }
             let frame = bands.rect(s, item);
-            let mut piece = fragment(&geometry, item, s, frame);
+            let mut piece = bands.fragment(&geometry, item, s, frame);
             if let Content::Display(d) = &item.content
                 && let Some(objects::Frame::Plate(area)) = d.frame
             {
