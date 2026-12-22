@@ -1,0 +1,8 @@
+[
+  {"family": "Comic Relief", "weight": 700, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicRelief-Bold.woff2", "sha256": "805d9557b14d75c5748ccb2cb7fc44b084c853cec98a1df17b2abf8172a99a42"},
+  {"family": "Comic Relief", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicRelief-Regular.woff2", "sha256": "aa6f3833673af9553bf2901cb1137229e12fde15175def12acabd66840600cfd"},
+  {"family": "Dela Gothic One", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/DelaGothicOne-Regular.woff2", "sha256": "ae7435ecfc5c97e5e63498b07a88e22d86755d942ed09bf6a63f021c5109568c"},
+  {"family": "Lalezar", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/Lalezar-Regular.woff2", "sha256": "d7dba1c18c6d03139071409d5316d73a959f43fd05116be12d69cbe26658f4c5"},
+  {"family": "ZCOOL KuaiLe", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ZCOOLKuaiLe-Regular.woff2", "sha256": "cb175ecfacea9e1b9068d189dcec28078a90d8ac48cd1fecee4614194c5bfa5d"},
+  {"family": "Zen Antique", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ZenAntique-Regular.woff2", "sha256": "ccfda3db9b90ef5b0ffadc363491b0497fc2e22cb04283f05e74d430eddd5a96"}
+]

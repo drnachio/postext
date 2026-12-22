@@ -6496,3 +6496,48 @@ The [reference](results/comics-glyphs-before.json) is bound to the
 exact [1.x blocks](results/comics-lines-before.json). Preserve both
 digests. No original host, projection or serialization is required
 to consume the native data.
+
+## 244 — Keep the panel, shape choices and search separate (#2607, #2587)
+
+**Decision.** Build a typed lettering scene once for each panel. Use a
+common page coordinate space for panel edges, speaker anchors, faces,
+soft and protected zones, overlaps, neighbouring art and previously
+placed lettering. Keep the uncut polygon, live polygon, visible inset
+and border inset distinct. Reuse the grid's distances and predicates.
+A lettering half-plane uses exact inside tests with a point-relative
+dot product and retains coincident intersections. The panel divider
+uses its own tolerance and merges vertices. Changing either policy can
+alter candidate positions.
+
+Retain a typed target. A borrowed head or mouth identifies a specific
+anchor. An authored point at the same coordinates is a distinct
+request. The original implementation relies on object identity for
+the speaker exclusion in the tail cost. Exchange the anchor index
+and feature explicitly. The Rust API must not depend on heap addresses,
+strings of rounded coordinates or a serialization round trip.
+
+Generate possible origins once per unit and variant in their original
+order. Quantize only the deduplication key to half a pixel. Preserve
+the first representative's actual coordinates. Bound grid work and
+reject invalid scales or a step that cannot advance. The exhaustive
+search considers cheap primary shapes first and only requests spare
+shapes after the original threshold. Retain separate hard and soft
+scores, reasons and fallback levels. Keep tie-breaking deterministic
+including UTF-16 ordering of equal-rank identifiers. A diagnostic
+observes the chosen layout, never a transient failed attempt.
+
+Keep scoring data separate from text and painted outlines. Select
+by indices and render selected options only. Never copy every glyph
+array when comparing two positions. A source-only displacement can
+share layout and adjust local offsets. A change to a prior panel's
+obstacles invalidates dependent later positions. Key any reusable
+result on the actual inputs, including faces and measurement policy.
+Do not cache based on the panel index alone.
+
+**Proof.** [The geometric probes](results/comics-placement-before.json)
+preserve scene derivation, all candidate origins, both border policies,
+the original chosen positions and evaluations with named terms.
+Check those independently of the complete search. Separately time
+the search and the full panel, including a public cache hit and an
+uncached panel. Keep display, annotation, publication and whole-page
+acceptance in #2587.

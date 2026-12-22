@@ -14,10 +14,13 @@ const fonts=await read('shaping/index');
 const missing=new Set();
 await fonts.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
 const manifest=JSON.parse(readFileSync(new URL('./rank-faces.json',import.meta.url)));
-for(const {family,weight,italic,path,sha256} of manifest){
+export async function registerFaces(records){
+ for(const {family,weight,italic,path,sha256} of records){
   const packed=readFileSync(new URL('../../../'+path,import.meta.url));
   assert.equal(createHash('sha256').update(packed).digest('hex'),sha256,path);
   const bytes=path.endsWith('.woff2')?await fonts.decompressWoff2(packed):packed;
   assert(fonts.noteMeasuredFace(family,weight,italic?'italic':'normal',bytes),path);
+ }
 }
+await registerFaces(manifest);
 export {fonts,manifest,missing,read};

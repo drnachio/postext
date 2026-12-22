@@ -107,6 +107,38 @@ def shape_fields(req, control):
 
 
 def fields(suite, control, req):
+    if suite in ("placement", "solve", "origins", "scoring"):
+        units = req["units"]
+        panel = req["panel"]
+        pick = control if suite == "solve" else control["pick"]
+        variants = [v for u in units for v in u["variants"]]
+        check(len(units) == len(req["main"]) == len(req["identityOfTarget"]) == len(pick["placed"]), req["key"])
+        for u, n, link in zip(units, req["main"], req["identityOfTarget"]):
+            check(0 < n <= len(u["variants"]), req["key"], "deferred variants")
+            if link:
+                index, attr = link
+                check(u["target"]["point"] == panel["anchors"][index][attr], req["key"], "anchor identity")
+        counts = dict(scenes=1, units=len(units), variants=len(variants),
+                      deferred=len(variants) - sum(req["main"]), retries=int(pick["extended"]),
+                      joins=sum(len(v["bodies"]) > 1 for v in variants),
+                      pins=sum("pin" in u for u in units), edgeRequests=sum("position" in u for u in units),
+                      linked=sum(link is not None for link in req["identityOfTarget"]),
+                      samples=sum(len(v["samples"]) for v in variants), diagnostics=len(pick["diagnostics"]),
+                      rtl=int(panel["direction"] == "rtl"), vertical=int(panel["writingMode"] == "vertical"))
+        if suite != "solve":
+            origins = [points for group in control["options"] for points in group]
+            check(len(origins) == len(variants) and all(origins), req["key"], "candidate count")
+            evaluations = [v for u in control["scoring"] for v in [u["winner"], *[v for g in u["samples"] for v in g]]]
+            counts.update(origins=sum(map(len, origins)), anchors=sum(len(r) for u in control["edges"] for r in u),
+                          scores=len(evaluations), terms=sum(len(v["terms"]) for v in evaluations))
+        return counts
+    if suite == "lettered":
+        balloons = control["balloons"]
+        texts = [t for b in balloons for t in b["text"]]
+        return dict(scenes=1, items=len(req["items"]), balloons=len(balloons), groups=len({b["group"] for b in balloons}),
+                    tails=sum("tailTip" in b for b in balloons), paths=sum("shape" in b for b in balloons),
+                    lines=sum(len(t["lines"]) for t in texts), sourceUnits=sum(len(t.get("sourceMap", [])) for t in texts),
+                    diagnostics=len(control["diagnostics"]))
     if suite == "glyphs":
         check(len(control) == len(req["control"]), req["key"], "alternatives")
         blocks = [b for choice in control for b in choice]
@@ -307,7 +339,7 @@ def before_separator_fix(control):
 
 def audit(args, suite, old):
     captures = {}
-    source = "ranking" if suite == "widths" else suite
+    source = {"widths": "ranking", "origins": "placement", "scoring": "placement"}.get(suite, suite)
     for host in ("wasm", "native"):
         base = args.controls / host
         captures[host] = [read(base / f"{source}-{kind}.jsonl") for kind in ("inputs", "results")]
@@ -347,6 +379,10 @@ def audit(args, suite, old):
                           units=len(req["prepared"]["source"]))
         else:
             counts.update(fields(suite, control, req))
+        if suite == "origins":
+            control = {f: control[f] for f in ("view", "options", "edges")}
+        if suite == "scoring":
+            control = control["scoring"]
         row = rows[key] = dict(proof=ref)
         if suite != "widths":
             row.update(wasm=w["ms"], node=n["ms"])
@@ -410,6 +446,14 @@ def main(args):
         suites = ("ranking", "typeset")
         if args.widths:
             suites += ("widths",)
+    if args.probes:
+        suites = ("placement",)
+        if args.origins:
+            suites += ("origins",)
+        if args.scoring:
+            suites += ("scoring",)
+    if args.solved:
+        suites = ("solve", "lettered")
     if args.painting:
         suites = ("glyphs",)
         pinned = Path(__file__).parent.parent / "results" / "comics-lines-before.json"
@@ -423,7 +467,7 @@ def main(args):
     if args.sheets:
         suites = ("spreads", "transfers", "outlines", "strokes")
     for suite in suites:
-        source = "ranking" if suite == "widths" else suite
+        source = {"widths": "ranking", "origins": "placement", "scoring": "placement"}.get(suite, suite)
         result[suite] = audit(args, suite, previous[source]["rows"] if previous else {})
     if args.output:
         check(not args.smoke, "a smoke check has no timings")
@@ -440,6 +484,13 @@ if __name__ == "__main__":
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
     group.add_argument("--lines", action="store_true")
+    group.add_argument("--probes", action="store_true")
+    group.add_argument("--solved", action="store_true")
+    p.add_argument("--placement", type=Path)
+    p.add_argument("--origins", type=Path)
+    p.add_argument("--scoring", type=Path)
+    p.add_argument("--solve", type=Path)
+    p.add_argument("--lettered", type=Path)
     group.add_argument("--painting", action="store_true")
     p.add_argument("--glyphs", type=Path)
     p.add_argument("--widths", type=Path)

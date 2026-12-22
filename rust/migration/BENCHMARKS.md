@@ -15574,3 +15574,62 @@ their glyphs. It includes a JS recorder and omits the native ink
 and original-source data. The release executable is 4,699,520 bytes
 and the import-free WASM replay 4,527,587 bytes. The latter was
 checked for correctness without a wall-time claim.
+
+### Panel placement probes (#2607)
+
+Use the build and environment from the
+[dialogue baseline](#dialogue-line-ranking-and-setting-baseline-2606)
+with Node 24.22.1 and the same machine. The test only loads the
+repository's own compiled modules. [The observer](comics/observe-placement.mjs)
+intercepts one known local file in memory and checks the expected
+call sites before measuring. It unregisters the hook before running
+layout. It compares the result before and after recording the
+intermediate geometry on each original host. Never run this fixture
+loader on downloaded code. Use the original 15 SHA-256 verified
+faces plus [six additional files](comics/panel-faces.json) for the
+actual episode styles. An unmeasured face fails the run.
+
+```sh
+probes=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/placement.mjs \
+    "$probes/$host" --probes
+done
+python3 -B rust/migration/comics/audit.py "$probes" --probes \
+  --before rust/migration/results/comics-placement-before.json \
+  --output "$probes/report.json"
+```
+
+There are 132 populated panel inputs from the twelve translations
+and [20 focused controls](comics/placement-cases.mjs), including an
+empty result, a hand-set point equal to the speaker's head, a borrowed
+head, a pinned balloon, contacts, occlusion, turns, skew, multilingual
+lettering, strict placement and deferred shapes. The input to these
+probes includes the original shape alternatives. The observer retains
+the original count before extension and the anchor identity. The
+driver checks that a replay from these values recovers the original
+decisions. Fonts, panel parsing, shaping and input reconstruction
+are outside these three timers.
+
+[Baseline](results/comics-placement-before.json). Median per-panel
+percentiles in ms, five warmups then 101 samples. Scene construction
+includes clipping and soft-zone contacts. Origin enumeration uses
+a new unit identity so the original WeakMap cannot answer a previous
+call. Scores use the winning placement and three probes per variant
+(first, middle and last at successively less restrictive levels).
+Named terms are collected for all probes. Exact edge position checks
+are outside the timers.
+
+| Stage | Host | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: |
+| Scene | WASM | 0.001292 | 0.0014165 | 0.001625 |
+| Scene | Node | 0.0012295 | 0.001334 | 0.001583 |
+| Origins | WASM | 0.024500 | 0.0265415 | 0.032083 |
+| Origins | Node | 0.0248125 | 0.026021 | 0.030604 |
+| Scores | WASM | 0.0667285 | 0.0718545 | 0.083250 |
+| Scores | Node | 0.0669995 | 0.071146 | 0.076125 |
+
+The two original hosts agree on 205 placement units with 764
+alternatives, 68 deferred alternatives, 45,408 interior samples,
+62,578 origins, 9,168 edge anchors, 2,497 evaluations, 17,525 named
+terms and 36 overflow diagnostics. See [ADR 244](DECISIONS.md#244--keep-the-panel-shape-choices-and-search-separate-2607-2587).
