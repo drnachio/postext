@@ -6574,3 +6574,41 @@ includes the winning variant, level and position of every unit.
 exercise pair repair without providing the expected positions to
 the search. Keep the separate whole-panel timings and body, text,
 paint and source checks in #2607 and #2587.
+## 246 — Compose lettering from text and retain source-local panels (#2607, #2587)
+
+**Decision.** Accept styled logical text, panel geometry and explicit
+measurement policy. Reuse the dialogue worker and the caller's
+typefaces. A primary set of shapes for each text is deduplicated
+by actual line boundaries. Join compatible adjacent speakers before
+forming alternatives. Use the same placement API for primary and
+deferred shapes. Fit and score in local coordinates. Translate the
+chosen bodies first into the group and then into page space, in that
+order. Move the typeset block by the combined displacement. Preserve
+this arithmetic for reproducibility. Paint once for the group and
+keep a semantic item and logical text per constituent utterance.
+
+Retain a complete typed result by shared ownership. Each result
+carries the source base separately. Preserve the correspondence for
+both UTF-16 units of a supplementary character. Emit a printed-text
+map only when the printed lines agree with the prepared slices after
+stripping isolate controls, and every printed position has a source.
+Unmapped text still has its declared source range. A uniform change
+of source origin may borrow the same composition. A relative map
+change, new style, new obstacle, changed policy or different font
+inventory requires a fresh result.
+
+Keep the bounded panel cache on the worker. Compare the typed inputs
+and the actual font library. A retained copy of the font catalog
+detects copy-on-write registration even if the worker has been
+replaced with one having the same face count. Keep work budgets,
+cancellation and immutable output separate from presentation. Return
+a cancelled job without inserting a partial result. Do not retain
+the alternative bank in a cached final panel.
+
+**Evidence.** [The full-panel baseline](results/comics-panels-before.json)
+starts from styled utterances and registered font data. The separate
+[shape inputs](results/comics-solve-before.json) allow checking every
+alternative before choosing a placement. Verify a fresh composition,
+an exact cache hit, uniform source relocation, real invalidations and
+selected paint. Project-level style interpretation, physical panel
+order, export and page interaction stay in #2587.
