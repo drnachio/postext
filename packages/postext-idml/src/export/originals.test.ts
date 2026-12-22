@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import type { Resource } from 'postext';
 import { build, config } from '../testing/kit.test-helper.js';
+import { readIdml } from '../read/index.js';
+import { itemIndex } from '../resolve/geometry.js';
 import { idmlDocument } from './index.js';
 import type { IdmlOptions } from './writer.js';
 
@@ -93,6 +95,41 @@ function placed(resource: Resource, bytes: Record<string, Uint8Array>, opts: Par
   const uri = /LinkResourceURI="file:([^"]+)"/.exec(spreads)?.[1];
   return { frame, image, bounds, uri, links: result.links.map((l) => l.path), warnings };
 }
+
+describe('authored picture descriptions (#2592)', () => {
+  it('distinguishes a caption and an alternative on the same graphic in two cells', () => {
+    const table: Resource = {
+      id: 'tab', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+      table: { model: { rows: [
+        [{ content: 'Site', isHeader: true }, { content: 'Photo', isHeader: true }],
+        [{ content: 'A', image: { resourceId: 'one' } }, { content: 'B', image: { resourceId: 'two' } }],
+      ] } },
+    };
+    const pics = [picture({ id: 'one', caption: 'Caption' }), picture({ id: 'two', altText: 'At dawn' })];
+    const doc = build('::resource{id="tab"}', config(), [table, ...pics]);
+    const { bytes } = idmlDocument({ docs: [doc], images: 'embed', resourceBytes: () => jpeg() });
+    const frames = [...itemIndex(readIdml(bytes)).values()].map((f) => f.item).filter((i) => i.contentType === 'GraphicType');
+    expect(frames.map((f) => [f.name, f.altText])).toEqual([['Caption', undefined], ['At dawn', 'At dawn']]);
+  });
+
+  for (const [name, altText, decorative, custom] of [
+    ['escaped', '  A &amp; B\t<灯>\n"Sea" ', false, true],
+    ['empty', '', false, false],
+    ['space', '  ', false, false],
+    ['sentinel', '$ID/', false, false],
+    ['decorative', 'Sea', true, false],
+  ] as const) {
+    it(`separates the ${name} frame label from custom alternative text`, () => {
+      const resource = picture({ altText, decorative, caption: 'An evening.' });
+      const doc = build('::resource{id="pic"}', config(), [resource]);
+      const { bytes } = idmlDocument({ docs: [doc], images: 'embed', resourceBytes: () => jpeg() });
+      const frames = [...itemIndex(readIdml(bytes)).values()].map((f) => f.item).filter((i) => i.contentType === 'GraphicType');
+      expect(frames).toHaveLength(1);
+      expect(frames[0]!.name).toBe(altText === '$ID/' ? undefined : altText || 'f-pic');
+      expect(frames[0]!.altText).toBe(custom ? altText : undefined);
+    });
+  }
+});
 
 describe('print originals in the InDesign export (#1690)', () => {
   const reference = placed(picture(), { 'f-pic': jpeg() });

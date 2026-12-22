@@ -71,6 +71,7 @@ describe('design images carry alternative text (#213)', () => {
   it('takes the resource’s alt text, else its caption as plain text', () => {
     const doc = buildDocument({ markdown: md, resources }, config([plate(), title]));
     expect(plates(doc).map((p) => p.altText)).toEqual(['A log on a riverbank', 'A powdered wig, worn at court', undefined]);
+    expect(plates(doc).map((p) => p.altIsLabel)).toEqual([undefined, true, undefined]);
     // No text: no field at all.
     expect('altText' in plates(doc)[2]!).toBe(false);
   });

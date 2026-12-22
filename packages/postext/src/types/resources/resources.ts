@@ -220,6 +220,8 @@ export interface Resource {
   note?: string;
   /** Accessibility alt text. */
   altText?: string;
+  /** Keep an illustration's frame label out of IDML custom alternative text. */
+  decorative?: boolean;
   /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making a
    *  bitmap or SVG picture clickable in HTML, EPUB, PDF, and interactive
    *  viewers (#1948). Ignored for tables, scores, and videos (which use

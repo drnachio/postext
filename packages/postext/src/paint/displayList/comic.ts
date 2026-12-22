@@ -68,7 +68,9 @@ function panelItems(panel: VDTComicPanel): DisplayItem[] {
   const shape = outline(comicPanelPathData(panel));
   if (panel.background && shape) items.push({ kind: 'path', ...shape, fill: panel.background });
   if (panel.art) {
-    const art = artItem(panel.art, panel.bbox, panel.altText?.trim() || `Panel ${panel.index + 1}`);
+    const alt = panel.altText?.trim();
+    const art = artItem(panel.art, panel.bbox, alt || `Panel ${panel.index + 1}`);
+    if (art && !alt) art.altIsLabel = true;
     if (art) items.push(art);
   }
   const { border } = panel;

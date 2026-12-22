@@ -9734,3 +9734,41 @@ do
     src/word/integration/corpus.test.ts || exit 1
 done
 ~~~
+
+### Picture names and custom descriptions in IDML (#2592)
+
+Both writers now emit an explicit description on the graphic
+rectangle. [ADR 226](DECISIONS.md#226--separate-the-picture-name-from-its-accessible-description)
+describes the distinction from a frame label. The [package
+checks](BENCHMARKS.md#idml-picture-descriptions-after-2592) restore
+64 of 64 authored descriptions across both book importers, up
+from zero. There are also four 1.x placeholders with the original
+missing-image warning. Their descriptions survive on empty
+rectangles. They correctly supply no book image. Both Rust hosts
+retain their two resource errors. The 40 archives without a custom
+description are byte-identical.
+
+The [Rust tests](../crates/engine/tests/idml_write.rs) and the
+[adapter tests](../../packages/postext-idml/src/export/originals.test.ts)
+also read a table with two instances of the same image. Both
+receivers see two names, one authored alternative and no custom
+text for the caption-only label. The display list marks generated
+labels, including panel numbers. Existing design captions remain
+available for HTML. No description is inferred by comparing
+label strings.
+
+The previous 19 writer controls retain all 3,394 stories,
+6,618 pages, 13,287 paragraphs and 33,997,384 model bytes on
+both readers. The package suites pass 407 tests per host and
+the broader public package checks pass 6,695 per host with
+seven optional cases skipped. Both packages build and pass
+type checking and targeted lint. The Rust workspace passes
+1,164 tests, the engine passes 977 with all features and 710
+with minimal features, and the documentation, full Unicode
+and separate captured IDML checks pass.
+
+This verifies Postext import and archive structure. The
+[desktop verification](https://github.com/drnachio/postext/issues/2471)
+still requires an actual InDesign result. The ordinary
+uncropped frame still has the two transform differences in
+[#2595](https://github.com/drnachio/postext/issues/2595).

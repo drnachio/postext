@@ -97,6 +97,14 @@ impl Writer<'_> {
         }
         out.push('>');
         out.push_str(&path);
+        // Keep Name for the Layers panel. Custom text is read from the
+        // frame, including when a legacy display has lost its image bytes.
+        let alt = p.alt.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace() && c != '\u{85}');
+        if !p.alt_is_label && !matches!(alt, "" | "$ID/") {
+            out.push_str(r#"<ObjectExportOption AltTextSourceType="SourceCustom""#);
+            attr(&mut out, "CustomAltText", Attr(&p.alt));
+            out.push_str("/>");
+        }
         let page = index.saturating_add(1);
         let short = file.chars().take(80).collect::<String>();
         let Some(data) = self.resources.get(file).cloned() else {

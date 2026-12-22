@@ -252,6 +252,8 @@ export type DisplayItem = DisplayItemCommon & (
       crop?: { x: number; y: number; width: number; height: number };
       tint?: string;
       alt?: string;
+      /** A frame label only, such as a decorative name or a generated panel number. */
+      altIsLabel?: boolean;
       rotate?: number;
       /** Drawn flipped left to right inside `rect` (`crop` is told in the
        *  picture as stored, unflipped): comic art set mirrored. */

@@ -324,6 +324,8 @@ export interface VDTDesignImageBlock extends VDTDesignBlockOrigin {
    *  text, and for callout icons: such a picture is decoration (`alt=""`,
    *  an artifact). */
   altText?: string;
+  /** True when a frame label must stay distinct from an authored description. */
+  altIsLabel?: boolean;
   /** The part of the picture shown in `bbox` (fractions of the picture as
    *  stored), for a `fit: 'cover'` element (#923) or a picture with a
    *  manual crop (`Resource.crop`, #1494): renderers draw the whole

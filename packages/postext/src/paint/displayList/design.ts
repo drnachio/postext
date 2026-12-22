@@ -175,6 +175,7 @@ export function slotItems(slot: VDTDesignSlot, ctx: SlotContext): DisplayItem[] 
         if (block.crop) image.crop = { ...block.crop };
         if (block.tint) image.tint = block.tint;
         if (block.altText) image.alt = block.altText;
+        if (block.altIsLabel) image.altIsLabel = true;
         // Down a vertical page a picture stands upright on the sheet.
         items.push(ctx.uprightPictures ? { ...image, rect: mapRect(ctx.frame, image.rect) } : placeImage(ctx.frame, image));
         break;

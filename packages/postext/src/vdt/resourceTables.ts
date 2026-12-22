@@ -29,6 +29,8 @@ export interface VDTResourceTableCellImage {
   /** Alternative text of the image (the resource's `altText`, else its
    *  caption), for accessible output. */
   altText?: string;
+  /** True when a frame label must stay distinct from an authored description. */
+  altIsLabel?: boolean;
   /** For an SVG with a print master (`Resource.svg.pdfFileId`): the
    *  master's id, which the PDF backend embeds in place of the SVG. */
   pdfFileId?: string;

@@ -241,6 +241,8 @@ pub(super) struct Picture {
     pub original: Option<String>,
     pub image_kind: String,
     pub alt: String,
+    /// Decorative or synthesized text belongs only in the frame name.
+    pub alt_is_label: bool,
     pub crop: Option<Rect>,
     pub rotate: f64,
     pub flip_h: bool,

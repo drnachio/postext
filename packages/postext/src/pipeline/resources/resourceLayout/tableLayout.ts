@@ -179,6 +179,7 @@ interface FittedCellImage {
   format?: string;
   pdfFileId?: string;
   altText?: string;
+  altIsLabel?: boolean;
   /** The resource's manual crop (`Resource.crop`): the part shown. */
   crop?: ResourceSafeArea;
   /** Validated link target from `Resource.link` (#1948). */
@@ -242,8 +243,9 @@ function fitCellImage(
   if (!fileId) return null;
   const x = align === 'center' ? (innerWidth - width) / 2 : align === 'right' ? innerWidth - width : 0;
   const altText = resource.altText ?? resource.caption;
+  const altIsLabel = !!altText && (resource.altText == null || resource.decorative === true);
   const href = resource.link !== undefined ? linkHref(resource.link) : undefined;
-  return { resourceId: resource.id, kind, fileId, format, pdfFileId, altText, ...(crop ? { crop } : {}), ...(href ? { href } : {}), x: Math.max(0, x), width, height };
+  return { resourceId: resource.id, kind, fileId, format, pdfFileId, altText, altIsLabel, ...(crop ? { crop } : {}), ...(href ? { href } : {}), x: Math.max(0, x), width, height };
 }
 
 /**
@@ -496,6 +498,7 @@ function layoutTableIn(
           fileId: m.image.fileId,
           ...(m.image.format !== undefined ? { format: m.image.format } : {}),
           ...(m.image.altText !== undefined ? { altText: m.image.altText } : {}),
+          ...(m.image.altIsLabel ? { altIsLabel: true } : {}),
           ...(m.image.pdfFileId ? { pdfFileId: m.image.pdfFileId } : {}),
           ...(m.image.crop ? { crop: { ...m.image.crop } } : {}),
           ...(m.image.href ? { href: m.image.href } : {}),

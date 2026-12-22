@@ -1,0 +1,539 @@
+{
+  "rows": {
+    "content": {
+      "initial": {
+        "sheet": "35f3903ce271fe33e7cb2ee36c3bda91220ef9b63c70740926c43ce92e6cc1be",
+        "originalIdml": "d818f627477d1900208c18aed4f2655492f8d13d145309d8466cbf6852100c1a",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "2acd79456e4bcfd7213d4aedbe2f58ffbc558fe08972d6f852f5a997213fd43e",
+          "book.idml": "6450b2ad9fada54dc449c53982574da8373e92f3657dcf8d2823e1d99d6afa63"
+        }
+      },
+      "edit": {
+        "sheet": "2b02a5cd258563869300d180b4da167c5d37507c101ff7e605896299f6c6abc7",
+        "originalIdml": "edd6db4b6a452a92f6d2aa7ed9f2c84685f1e10775156f64b91cbca153aee59e",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "ec2067c2fa87f5eab637d8b50de53198c7d2fd444162deb594460e65575c46bc",
+          "book.idml": "77e7a0550ff49c9c7b6f4fb7acac00f8b34523ea797adb6b1ac44b5c2f8779fb"
+        }
+      }
+    },
+    "trim": {
+      "initial": {
+        "sheet": "d85f4f5b622af42fe6af5a8d02fa3dab318705b6a66afce2e63e925549e5a635",
+        "originalIdml": "32f95ab0fa3fab2f8f22c6655c3f009284cd6a768a5795e41ed9cd97f6c76813",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "787724e5ca862a1fc75b199c4282a6a5a568054422c6df67db0957e07e6ef7e9",
+          "book.idml": "00b402cc33d591c65ea6109695a5843f030058c623ebad87909fad1a2a435be1"
+        }
+      },
+      "edit": {
+        "sheet": "d50bc53e384f3915c579174e42bb5327fa07d207843fd02c2be762663d1fb45a",
+        "originalIdml": "80106bbcc1bfbbfc849fc855ef07933a4e9525ecfa73d0920bf0c330a0f215e5",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "f70cc4e47cb068954a54b2a8a4cc1336aede0d1e2b534cbd91750d27970d7848",
+          "book.idml": "5fcd5f028df68caf0504cb6f6f7d89cfb204d79c8c91440cfde32e6f1ac8d4e1"
+        }
+      }
+    },
+    "bleed": {
+      "initial": {
+        "sheet": "4a34d8f8a1f52b606dfbeaa06f22122524512eff7bc8d45aeb0875c614ae03b6",
+        "originalIdml": "25556b0f8c2f1210c86b43785631b0f8b5e2d26bae6abbbcdc7223153f962bb4",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "6622df68df4df4f2439f08024b5df17315f52d31f7eacdba95adc9a3d4dbb001",
+          "book.idml": "d86328169a94a93b9b56693ebc8019bbcafbd5a8c77604e0fc37c1c70397c0a7"
+        }
+      },
+      "edit": {
+        "sheet": "0cc107d7da5aad18906681625dbd7623829c6682a7b9bd742d8e9ce55447b687",
+        "originalIdml": "264f72d74d2da696a51df24b1b35969fd452aa76d3fa6a21cdb3369651c683b1",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            209.51181102362207,
+            155.33858267716536,
+            35.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "f46af9d8483407ed3cf704fd2b32df4368ffced2fdd6fd7dc1f8c9642359546a",
+          "book.idml": "0d64f3340b1f7ce1cc76a448af1e4651c0595e877f67f049efc132f55e3d7067"
+        }
+      }
+    },
+    "content-color": {
+      "initial": {
+        "sheet": "00f517a58f00678a2110599eb43422e0790c3c3ccb3c767895eaf62dca73c268",
+        "originalIdml": "47ab10243938a8d23f955e1124ac6ffe340511412bed4a0d6819423db4c7ab1a",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            158.18110236220468,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "cacfc20a844b9d247ea4062b435b8c8bd0d6d0947fee97c90c31bc02d38a5221",
+          "book.idml": "87b76cfdfc2be41b3bb551f701ef8f28506f0107cb7cca952ecc110cfbd62b92"
+        }
+      },
+      "edit": {
+        "sheet": "95fd1e1434b6e72e7918f2438daba9b779a05b83871c316214cbb1c341cce642",
+        "originalIdml": "ab622d64d6c92f64d5bdf4cb410dd21a26a41ad3d43aaf19d2d4adcb4b701565",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            158.18110236220468,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "4667b4bb8199017a9cded49584ae47688c93b15e8fbe0bfecfd62ff96925f85e",
+          "book.idml": "c3a66c8b4bb09c771783a75064c9220f388ce5068b0ef5af6e2a278b0f66adaf"
+        }
+      }
+    },
+    "trim-color": {
+      "initial": {
+        "sheet": "38b8883f07233ebabbde20ca5a2393af6216abdad76effb6a7b9074014dd229d",
+        "originalIdml": "76b601a60310449baf0f267375fc23feded4d6f8b061d507dee4c447ce93d3e5",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "bf68ab4734deb912e34d50ec8ebaf838ca1d4372b26de1ca7c5da2bae747675a",
+          "book.idml": "a0cd9dc11ededb0ce26291855d4f331364bdb1512ecf9963ff2b5ab856814354"
+        }
+      },
+      "edit": {
+        "sheet": "c16a672946bc25275d341539ad8efe763712d0e8e28397f1d4ac11f56256413f",
+        "originalIdml": "f8b4954111e7d52231daa10ff3b314d45b02606ad23d92b32d8b03f7766873d0",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "d9393d2d9be356e1227ff1da378c40f6b2ac8e58c5245908406d27db416a0454",
+          "book.idml": "97028bc619e6dfb4d32fb756f8e5d9e4b23109d32ca4bcbe3bdb26a9733976d2"
+        }
+      }
+    },
+    "bleed-color": {
+      "initial": {
+        "sheet": "140ea00875665e9eb990496c9fa09c46ea51a92b9cfdefd0c3ac956df972075e",
+        "originalIdml": "4491610e7cf536698f7a430391051fb29f75893b0c956f3f813da9602604ed62",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "3d4d3a18d14082f265341225f24e780a3cd8dd82d3688eeb4cd4bde63cc63df6",
+          "book.idml": "0f4f7621c68d3679b5b60faf2c76f45db0cc252b8ef52e08f68cbdd52590f5bc"
+        }
+      },
+      "edit": {
+        "sheet": "67b1e32af18544e918c6571cc95d0fef793dc81995d0df89fa6006777c57f5bb",
+        "originalIdml": "d972cfbcbcdfdfbc28a9e25e55b4ce0c751757846a35f9dccf4cc58f41fa14f8",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            47.181102362204726,
+            209.18110236220474,
+            144,
+            18
+          ],
+          "color": [
+            238,
+            221,
+            204,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "9b91ce3ae92f59d07dc05809468fee163bf0f7e0adc641c2b41604a2fd96a90e",
+          "book.idml": "d017f99786f24ebddde7df855066e84f1372f20db869469a1704d867fbc03adb"
+        }
+      }
+    },
+    "trim-plain": {
+      "initial": {
+        "sheet": "b48f6bc985dc41cb1b4532d03e9cbf5d56f2df7faaec56ac444592079d5230d2",
+        "originalIdml": "3948a747cc8b9002b0a9ae5a7b9d749109fe0f4f86f575d033f8917adf6272c3",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 0,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "b195224679547cb3c049f3080c14e721339a6c74a8a96987436b225c7fded756",
+          "book.idml": "db1b7b40fd3aac8265e0ddc4dfa7aadee89ea51118eb2f77a505c0f66f50f250"
+        }
+      },
+      "edit": {
+        "sheet": "dbe2ab72285c558469ce8183901b9a52b4a0f8799f6533b0150663bb5458a95b",
+        "originalIdml": "321bb62d58aa814948571904b9a752f588d5d48b0c6800c11f69bc7808124af0",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": null,
+        "lines": 0,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "6272bf1923f20a96a5ca28bcb77747c6cfc4002cdd8c88153f7af1b7f3a38925",
+          "book.idml": "e88f242c94fafe3ea56438d02a155ebe5d0e135782052b28516103921364716f"
+        }
+      }
+    },
+    "trim-above": {
+      "initial": {
+        "sheet": "aed8bf5ce960d233ffb8e298dc012bc345fb5c8d6ecd1873f984dda9c7a6efdf",
+        "originalIdml": "db7c870a9168327a2c38b9db56cd889ad0b0ec742a8ede29f9a1d72d34a21d8c",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            98.5118110236221,
+            155.33858267716536,
+            146.3385826771653
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "a36b7efc84553037c2fa36b055a3453cd49419e84c9526ae5c63c24b55cde1a8",
+          "book.idml": "3de94a96499cd92b608fd951250e28732ddef38b2a827d753859cc609fe06fc6"
+        }
+      },
+      "edit": {
+        "sheet": "08d253013553a54b893019e209fb665a1c49f08802d4f6e842648134a75cf829",
+        "originalIdml": "0a43173ed79147ea74384036201cfce7c50d49d7096705cd67baf0a265567a2f",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            98.5118110236221,
+            155.33858267716536,
+            146.3385826771653
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 2,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "26b4699eeb7f9b56b64ee0063cb9ff401b4dc09b8c3a4b920f55b3ceff251b19",
+          "book.idml": "25f8f4c244065a02c4cfb246efaa005732ec3b468977781d16c45510de385236"
+        }
+      }
+    },
+    "bleed-note": {
+      "initial": {
+        "sheet": "6778dcb0525186f1e6cb06d41d4e4dec84191406c147c70cb97b7d561daefffc",
+        "originalIdml": "6345eb962be6c4a99abb253d8ee7cd6b597e898a53751e698487d157ce41a01e",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            223.51181102362207,
+            155.33858267716536,
+            21.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 1,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "586852c134eec29b837db8aed25266359e614aad531ccf0fb51897db95316d0c",
+          "book.idml": "d251223b4567161821c91cacc23ba33bdc75ed47432723f74e0d25e69291c148"
+        }
+      },
+      "edit": {
+        "sheet": "efadf79656fc6a2bfac83d5c3cfd5bf785ec1c92fabe7b0ed516bff6a29e81ec",
+        "originalIdml": "701e9a843347cb4071ff7a5829833114f5a25da435279c017aad4125a5e28e31",
+        "customAltText": "Lámpara al amanecer",
+        "word": true,
+        "idml": true,
+        "expected": {
+          "bounds": [
+            41.511811023622045,
+            223.51181102362207,
+            155.33858267716536,
+            21.338582677165334
+          ],
+          "color": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "lines": 1,
+        "idmlExportOptions": true,
+        "files": {
+          "fixed.docx": "6ef38830774b0af4a33f1603852a05506a4d40b1be31ab80d827c11cdf9542ad",
+          "book.idml": "9882054ebadf2c3be2825c62e184d6d55cda826dcff43e621b3a5a56e3d60d33"
+        }
+      }
+    }
+  },
+  "copies": 54,
+  "timing": {
+    "node": {
+      "bleed": {
+        "docx-facsimile": [
+          0.285833,
+          0.514667,
+          0.741292
+        ],
+        "idml": [
+          0.252458,
+          0.375583,
+          0.458167
+        ]
+      },
+      "trim-color": {
+        "docx-facsimile": [
+          0.273167,
+          0.468,
+          0.687417
+        ],
+        "idml": [
+          0.249167,
+          0.63525,
+          0.696875
+        ]
+      },
+      "trim-plain": {
+        "docx-facsimile": [
+          0.224292,
+          0.600625,
+          0.709833
+        ],
+        "idml": [
+          0.178291,
+          0.30475,
+          0.509208
+        ]
+      }
+    },
+    "wasm": {
+      "bleed": {
+        "docx-facsimile": [
+          0.344209,
+          0.821375,
+          1.051
+        ],
+        "idml": [
+          0.379042,
+          1.0785,
+          1.190792
+        ]
+      },
+      "trim-color": {
+        "docx-facsimile": [
+          0.315833,
+          0.548834,
+          0.898333
+        ],
+        "idml": [
+          0.345833,
+          0.575208,
+          0.935125
+        ]
+      },
+      "trim-plain": {
+        "docx-facsimile": [
+          0.272958,
+          0.443125,
+          0.597791
+        ],
+        "idml": [
+          0.248375,
+          0.402333,
+          0.630375
+        ]
+      }
+    }
+  },
+  "matches": {
+    "word": 18,
+    "idml": 18
+  }
+}

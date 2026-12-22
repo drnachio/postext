@@ -1,0 +1,197 @@
+{
+  "rows": {
+    "content": {
+      "initial": {
+        "sheet": "0440ce6586f2b84246e04b24fce60ad14515395d8177378ef5306243d2d55a18",
+        "originalIdml": "d818f627477d1900208c18aed4f2655492f8d13d145309d8466cbf6852100c1a",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          180.0,
+          0.0,
+          0.0,
+          216.0,
+          29.181102,
+          3.981102
+        ],
+        "ua2.pdf": [
+          180.0,
+          0.0,
+          0.0,
+          216.0,
+          29.181102,
+          3.981102
+        ],
+        "print.pdf": [
+          180.0,
+          0.0,
+          0.0,
+          216.0,
+          29.181102,
+          3.981102
+        ],
+        "samples": 357
+      }
+    },
+    "trim": {
+      "initial": {
+        "sheet": "7b348af73a1186deaf7d5e797c2817a6e94b8a3d588353b0dc545911d1f8958d",
+        "originalIdml": "32f95ab0fa3fab2f8f22c6655c3f009284cd6a768a5795e41ed9cd97f6c76813",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          373.333333,
+          0.0,
+          0.0,
+          448.0,
+          -67.485564,
+          -58.418898
+        ],
+        "ua2.pdf": [
+          373.333333,
+          0.0,
+          0.0,
+          448.0,
+          -67.485564,
+          -58.418898
+        ],
+        "print.pdf": [
+          373.333333,
+          0.0,
+          0.0,
+          448.0,
+          -67.485564,
+          -58.418898
+        ],
+        "samples": 268
+      }
+    },
+    "bleed": {
+      "initial": {
+        "sheet": "a59a9b38367929d700881610b093a88b2dbb1ab3446c62db95f75afb94ed05e0",
+        "originalIdml": "25556b0f8c2f1210c86b43785631b0f8b5e2d26bae6abbbcdc7223153f962bb4",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          401.67979,
+          0.0,
+          0.0,
+          482.015748,
+          -81.658793,
+          -73.725984
+        ],
+        "ua2.pdf": [
+          401.67979,
+          0.0,
+          0.0,
+          482.015748,
+          -81.658793,
+          -73.725984
+        ],
+        "print.pdf": [
+          401.67979,
+          0.0,
+          0.0,
+          482.015748,
+          -81.658793,
+          -73.725984
+        ],
+        "samples": 261
+      }
+    },
+    "cw": {
+      "initial": {
+        "sheet": "8ba9f009516fc8b2bfa3fb634ece8a4b850d3b2ace668e19d4c7592ccb98fbb5",
+        "originalIdml": "acbccff97f8dcaa4def4bfe27c216e4bece75d789a48a7a16bd46cca8a2ee6fd",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          0.0,
+          195.0,
+          -234.0,
+          0.0,
+          237.981102,
+          27.681102
+        ],
+        "ua2.pdf": [
+          0.0,
+          195.0,
+          -234.0,
+          0.0,
+          237.981102,
+          27.681102
+        ],
+        "print.pdf": [
+          0.0,
+          195.0,
+          -234.0,
+          0.0,
+          237.981102,
+          27.681102
+        ],
+        "samples": 356
+      }
+    },
+    "ccw": {
+      "initial": {
+        "sheet": "1bf72082dcd47233bb9d788cc0702ad5b1182430bb57cc317f2dd5474fa960bd",
+        "originalIdml": "bb431887edf788facbbe600711afcbc625e1cf8326710081f66a6dc5f0fa0262",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          0.0,
+          -195.0,
+          234.0,
+          0.0,
+          0.381102,
+          222.681102
+        ],
+        "ua2.pdf": [
+          0.0,
+          -195.0,
+          234.0,
+          0.0,
+          0.381102,
+          222.681102
+        ],
+        "print.pdf": [
+          0.0,
+          -195.0,
+          234.0,
+          0.0,
+          0.381102,
+          222.681102
+        ],
+        "samples": 356
+      }
+    },
+    "upright": {
+      "initial": {
+        "sheet": "83fc1a2ca0557e85275006a443a9125a0a65a6068af372afe1d1b888859b8074",
+        "originalIdml": "8be0b310edfcb257616d7356858b86ed445ae62709643001561b9c724ac31583",
+        "customAltText": "Lámpara al amanecer",
+        "ua1.pdf": [
+          160.0,
+          0.0,
+          0.0,
+          192.0,
+          47.181102,
+          8.781102
+        ],
+        "ua2.pdf": [
+          160.0,
+          0.0,
+          0.0,
+          192.0,
+          47.181102,
+          8.781102
+        ],
+        "print.pdf": [
+          160.0,
+          0.0,
+          0.0,
+          192.0,
+          47.181102,
+          8.781102
+        ],
+        "samples": 356
+      }
+    }
+  },
+  "copies": 66
+}

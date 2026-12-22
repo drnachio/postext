@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { comicPanelItems } from '../../paint/displayList/comic.js';
 import { buildDocument, renderToHtml, renderToHtmlIndexed, comicPanelSvg, comicBalloonText, comicBalloonKind, comicViewerLeaf, resolvedComics } from '../../index.js';
 import type { Resource, VDTComicBalloon, VDTDesignTextBlock, VDTDocument, VDTPage } from '../../index.js';
 
@@ -67,6 +68,14 @@ describe('HTML output of comic pages', () => {
     expect(html).toContain('id="pt-a-opening"');
     expect(html).toMatch(/role="img" aria-label="A street at night"/);
     expect(html).toMatch(/role="img" aria-label="Ana at the door"/);
+  });
+
+  it('keeps generated panel numbers out of authored alternatives', () => {
+    const plain = buildDocument({ markdown: MD, resources: resources.map((r) => ({ ...r, altText: '' })) }, {});
+    const images = comicPanelItems(plain.pages.find((p) => p.comic)!.comic!).filter((i) => i.kind === 'image');
+    expect(images.map((i) => [i.alt, i.altIsLabel])).toEqual([
+      ['Panel 1', true], ['Ana at the door', undefined], ['Panel 3', true], [undefined, undefined],
+    ]);
   });
 
   it('clips the picture to the panel outline and draws the whole picture at its box, flipped when mirrored', () => {

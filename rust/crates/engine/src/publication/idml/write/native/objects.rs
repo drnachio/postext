@@ -70,6 +70,7 @@ impl Projection<'_> {
                 ..Default::default()
             }
         };
+        out.alt_is_label = image.decorative;
         out.crop = image.crop;
         out.pdf_file_id = pdf_file_id;
         out.original = original;
@@ -130,7 +131,17 @@ impl Projection<'_> {
             } else {
                 Some(self.text(lines, c.rich_text.as_deref(), "cell", Transform::IDENTITY, Some(c.alignment))?)
             };
-            let image = c.image.as_deref().map(|img| self.image(img, f.transform)).transpose()?;
+            let image = if let Some(img) = c.image.as_deref() {
+                let mut picture = self.image(img, f.transform)?;
+                // A table cell can use the caption as a fallback display label.
+                if let Some(resource) = self.view.document().resource(&img.id) {
+                    let spec = resource.metadata();
+                    picture.alt_is_label |= spec["altText"].is_null() && spec["alt"].is_null();
+                }
+                Some(picture)
+            } else {
+                None
+            };
             out.cells.push(Cell {
                 row: c.row,
                 col: c.column,

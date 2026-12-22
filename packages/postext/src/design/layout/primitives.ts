@@ -177,6 +177,8 @@ export interface ResolvedImagePrimitive extends ResolvedElementGeometry {
    *  caption as plain text; absent for a `decorative` element or a
    *  resource with neither. */
   altText?: string;
+  /** True when a frame label must stay distinct from an authored description. */
+  altIsLabel?: boolean;
   /** The part of the picture shown (a `fit: 'cover'` crop, #923, or the
    *  resource's manual crop, #1494). */
   crop?: { x: number; y: number; width: number; height: number };

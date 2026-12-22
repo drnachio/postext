@@ -13527,3 +13527,53 @@ descriptions in the 64 eligible delivered images. Only
 across the two implementations. The [separate
 check](https://github.com/drnachio/postext/issues/2595)
 tracks their height.
+
+## IDML picture descriptions after #2592
+
+Repeat the [earlier procedure](#idml-picture-descriptions-before-2592)
+in a clean directory, using the following comparison for the
+last command. For the independent print comparison retain the
+two original directories from #2591 in `older`. Produce both
+sets in `out` with the [existing print
+procedure](#picture-packages-before-2591).
+
+~~~sh
+m=rust/migration
+python3 -B "$m/idml/alternatives.py" "$directory" "$reader" --require \
+  --before "$m/results/idml-alternatives-video.json" --output "$directory/results.json"
+python3 -B "$m/composed/plate-exports.py" "$out/prints" --pre-alternatives "$older/prints"
+python3 -B "$m/composed/plate-exports.py" "$out/bands" --bands --require \
+  --before "$m/results/composed/picture-bands-after.json" --pre-alternatives "$older/bands"
+~~~
+
+The [new packages](results/idml-alternatives-after.json) and
+the [repetition](results/idml-alternatives-retained.json)
+agree on every digest. For the latter, pass the former as
+`--before`. The next table uses the repeated `named-embed` case
+and the same M4 and sample counts as before.
+
+| Writer | Package bytes | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 1.x with WASM | 9,873 | 1.019583 | 1.780833 | 2.169542 |
+| 1.x with addon | 9,873 | 0.818833 | 1.130000 | 1.197125 |
+| Rust via WASM | 9,789 | 0.345083 | 0.911375 | 0.988834 |
+| Rust via addon | 9,789 | 0.225583 | 0.289375 | 0.374750 |
+
+The extra option costs 38 or 42 compressed bytes here. Timing
+variance between runs is larger than the difference in the
+native median. No speed claim follows. Every placement, unrelated
+member, warning and saved image is unchanged. For the [six
+printed editions](results/composed/picture-prints-descriptions.json)
+and [eighteen caption states](results/composed/picture-bands-descriptions.json),
+the new check requires exactly one insertion in a single spread
+and identical bytes in every other expanded member. Every other
+file in these editions stays byte-identical across the change
+and both Rust bindings. The image check still samples 1,954
+points over three densities. Both writers retain all 14
+requested bands and the four unpainted controls.
+
+The WASM session with raster and import features grows by
+1,495 bytes to 15,511,411. All 14,417 earlier replies retain
+their bytes and values in the Node comparison. Both WASM hosts,
+a browser worker and Python agree with the new Node session.
+The standalone Python suite passes 62 tests.

@@ -120,6 +120,7 @@ function tableItem(rb: ResolvedResourceBlock, bx: number, by: number, ctx: Block
       const img: ImageItem = { kind: 'image', rect: { ...cell.image.rect }, fileId: cell.image.fileId, imageKind: cell.image.kind };
       if (cell.image.pdfFileId) img.pdfFileId = cell.image.pdfFileId;
       if (cell.image.altText) img.alt = cell.image.altText;
+      if (cell.image.altIsLabel) img.altIsLabel = true;
       if (cell.image.crop) img.crop = { ...cell.image.crop };
       out.image = img;
     }
@@ -172,6 +173,7 @@ export function resourceItems(block: VDTBlock, ctx: BlockContext): DisplayItem[]
     if (pdf) image.pdfFileId = pdf;
     if (rb.bodySource) image.crop = { x: rb.bodySource.x, y: rb.bodySource.y, width: rb.bodySource.width, height: rb.bodySource.height };
     if (rb.resource.altText) image.alt = rb.resource.altText;
+    if (image.alt && rb.resource.decorative === true) image.altIsLabel = true;
     // Down a vertical page an upright picture stands upright on the sheet.
     items.push(!rot && ctx.vertical ? { ...image, rect: mapRect(frame, image.rect) } : placeImage(frame, image));
   }

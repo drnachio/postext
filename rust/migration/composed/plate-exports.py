@@ -133,6 +133,24 @@ def read_idml(folder, sheet, image, transform, prefix):
     return spread, frame, offset
 
 
+def description_only(before, current, frame):
+    """The only added bytes must be the custom description of this image."""
+    option, = frame.findall("ObjectExportOption")
+    check(option.attrib == {"AltTextSourceType": "SourceCustom", "CustomAltText": ALT}, current)
+    expected = f'<ObjectExportOption AltTextSourceType="SourceCustom" CustomAltText="{ALT}"/>'.encode()
+    differences = []
+    with ZipFile(before) as a, ZipFile(current) as b:
+        check(a.namelist() == b.namelist(), current, "file order")
+        for path in a.namelist():
+            left, right = a.read(path), b.read(path)
+            if left == right:
+                continue
+            check(path.startswith("Spreads/") and right.count(expected) == 1, current, path)
+            check(left == right.replace(expected, b"", 1), current, "other XML changes")
+            differences.append(path)
+    check(len(differences) == 1, current, differences)
+
+
 def read_pdf(path, page, sheet, image, transform):
     with fitz.open(path) as doc:
         p = doc[page]
@@ -270,6 +288,13 @@ def main(args):
     check(assets == sorted(p.relative_to(b) for p in b.glob("*/*")), "copy inventory")
     for path in assets:
         check((a/path).read_bytes() == (b/path).read_bytes(), path, "bindings")
+    if args.pre_alternatives:
+        check(args.before or not args.bands, "supply the earlier band report")
+        old = args.pre_alternatives/"wasm"
+        check(assets == sorted(p.relative_to(old) for p in old.glob("*/*")), "baseline inventory")
+        for path in assets:
+            if path.suffix != ".idml":
+                check((old/path).read_bytes() == (a/path).read_bytes(), path, "unrelated change")
     rows = {}
     cases = ["content", "trim", "bleed"]
     cases += (["content-color", "trim-color", "bleed-color", "trim-plain", "trim-above", "bleed-note"]
@@ -290,6 +315,12 @@ def main(args):
             spread, frame, offset = read_idml(folder, sheet, image, transform, prefix)
             row = dict(sheet=sha256(control.read_bytes()).hexdigest())
             entries["edit" if prefix else "initial"] = row
+            if args.pre_alternatives:
+                filename = prefix+"book.idml"
+                original = args.pre_alternatives/"wasm"/key/filename
+                description_only(original, folder/filename, frame)
+                row["originalIdml"] = sha256(original.read_bytes()).hexdigest()
+                row["customAltText"] = ALT
             if args.bands:
                 row.update(check_background(folder, prefix, sheet, fragment, picture, anchors,
                                             spread, frame, offset))
@@ -317,7 +348,10 @@ def main(args):
                     old = before[key][state]
                     for prop in ("sheet", "expected", "lines"):
                         check(old[prop] == item[prop], key, state, prop)
-                    if old["expected"] is None:
+                    if args.pre_alternatives:
+                        check(old["files"]["book.idml"] == item["originalIdml"], key, state, "IDML baseline")
+                        check(old["files"]["fixed.docx"] == item["files"]["fixed.docx"], key, state, "Word baseline")
+                    elif old["expected"] is None:
                         check(old["files"] == item["files"], key, state, "unchanged controls")
     else:
         print(len(states), "pages", sum(q["samples"] for q in states), "points at three densities")
@@ -332,5 +366,6 @@ if __name__ == "__main__":
     p.add_argument("--bands", action="store_true")
     p.add_argument("--require", action="store_true")
     p.add_argument("--before", type=Path)
+    p.add_argument("--pre-alternatives", type=Path, help="frozen edition directory before #2592")
     p.add_argument("--output", type=Path)
     main(p.parse_args())

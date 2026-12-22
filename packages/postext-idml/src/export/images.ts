@@ -29,7 +29,13 @@ export function imageXml(w: Writer, item: Extract<DisplayItem, { kind: 'image' }
   const fileId = usePdf ? item.pdfFileId! : item.imageKind === 'svg' ? item.fileId : printOriginal(w.opts, item.fileId) ?? item.fileId;
   const bytes = w.opts.resourceBytes?.(fileId);
   const g = boxGeometry(w, item.rect, item.rotate);
-  const frameOpen = `<Rectangle${attr('Self', w.next())} ContentType="GraphicType" ItemLayer="ulayer"${attr('ItemTransform', g.transform)} AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0"${attr('Name', item.alt || (fileId.startsWith('data:') ? undefined : fileId))}>${g.geometry}`;
+  // A Layers panel label may be synthetic. Only an author's description
+  // goes on the frame, including an empty frame for a missing graphic.
+  const text = item.alt?.trim();
+  const option = text && text !== '$ID/' && !item.altIsLabel
+    ? `<ObjectExportOption AltTextSourceType="SourceCustom"${attr('CustomAltText', item.alt)}/>`
+    : '';
+  const frameOpen = `<Rectangle${attr('Self', w.next())} ContentType="GraphicType" ItemLayer="ulayer"${attr('ItemTransform', g.transform)} AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0"${attr('Name', item.alt || (fileId.startsWith('data:') ? undefined : fileId))}>${g.geometry}${option}`;
   if (!bytes) {
     w.warn('image.missing', `Page ${pageIndex + 1}: no bytes for picture ${fileId.slice(0, 80)}; an empty graphics frame stands in its place`);
     return `${frameOpen}</Rectangle>`;

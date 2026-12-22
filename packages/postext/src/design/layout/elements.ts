@@ -407,10 +407,11 @@ export function layoutImageElement(
 
 /** The `altText` field of an image primitive: none for a decorative
  *  element (see `DesignImageElement.decorative`). */
-function altTextOf(el: ResolvedDesignImageElement, resource: Resource | undefined): { altText?: string } {
+function altTextOf(el: ResolvedDesignImageElement, resource: Resource | undefined): { altText?: string; altIsLabel?: boolean } {
   if (el.decorative) return {};
   const altText = designImageAltText(resource);
-  return altText ? { altText } : {};
+  if (!altText) return {};
+  return !resource?.altText?.trim() || resource.decorative === true ? { altText, altIsLabel: true } : { altText };
 }
 
 /** The black of a path that sets neither a fill nor an outline (an SVG

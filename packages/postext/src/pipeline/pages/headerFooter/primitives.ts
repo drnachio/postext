@@ -123,6 +123,7 @@ function imagePrimitiveToBlock(prim: ResolvedImagePrimitive): VDTDesignImageBloc
     ...(prim.pdfFileId ? { pdfFileId: prim.pdfFileId } : {}),
     ...(prim.upright ? { upright: true } : {}),
     ...(prim.altText ? { altText: prim.altText } : {}),
+    ...(prim.altIsLabel ? { altIsLabel: true } : {}),
     ...(prim.crop ? { crop: { ...prim.crop } } : {}),
     ...(prim.slices ? { slices: prim.slices.map((s) => ({ src: { ...s.src }, dst: { ...s.dst } })) } : {}),
     ...(prim.sliceClamped ? { sliceClamped: { ...prim.sliceClamped } } : {}),

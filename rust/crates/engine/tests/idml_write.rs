@@ -195,7 +195,12 @@ fn linked_and_embedded_images_are_deduplicated_and_keep_their_crop() {
             assert_eq!(p.files[0].bytes, PNG);
         }
         let markup = xml(&p.bytes);
-        assert_eq!(markup.matches("blue &amp; green").count(), 2);
+        assert_eq!(markup.matches(r#"Name="blue &amp; green""#).count(), 2);
+        assert_eq!(markup.matches(r#"CustomAltText="blue &amp; green""#).count(), 2);
+        assert_eq!(
+            d.item_index().iter().filter(|(_, i)| i.item.alt_text.as_deref() == Some("blue & green")).count(),
+            2
+        );
         assert_eq!(markup.contains("StoredState=\"Embedded\""), !linked);
         assert!(words(&d).contains("A detail."));
         let index = d.item_index();
@@ -203,6 +208,71 @@ fn linked_and_embedded_images_are_deduplicated_and_keep_their_crop() {
         assert_eq!(crops.len(), 2);
     }
 }
+#[test]
+fn picture_names_and_authored_descriptions_are_independent() {
+    for (alt, decorative, description) in [
+        (" Q &amp; ☀\n\t<sea>\" ", false, true),
+        ("", false, false),
+        (" \n ", false, false),
+        ("$ID/", false, false),
+        ("A label", true, false),
+    ] {
+        let project = json!({"id":"plate","version":1,"name":"Art","locale":"en",
+            "configVersion":postext_engine::CONFIG_VERSION, "config":{},"markdown":"art.md","resources":[
+              {"id":"p","kind":"bitmap","typeId":"figure","altText":alt,"decorative":decorative,
+               "placement":{"position":"here"},"caption":"A detail.",
+               "bitmap":{"width":20,"height":10,"fileId":"page.png","format":"png"}}]});
+        let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+        files.insert("preset.json".into(), serde_json::to_vec(&project).unwrap().into());
+        files.insert("page.png".into(), PNG.into());
+        files.insert("art.md".into(), b"::resource{id=\"p\"}".as_slice().into());
+        let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+        let v = engine().compose(&doc).unwrap();
+        let p = v.export(Format::Idml).unwrap();
+        let d = check(&p.bytes, v.page_count());
+        let index = d.item_index();
+        let item = &index.iter().find(|(_, i)| i.item.graphic_crop().is_some()).unwrap().1.item;
+        assert_eq!(item.alt_text.as_deref(), description.then_some(alt));
+        let spread = xml(&p.bytes);
+        assert_eq!(spread.matches("<ObjectExportOption ").count(), usize::from(description));
+        if decorative {
+            assert!(spread.contains(r#"Name="A label""#));
+        }
+        if alt.is_empty() {
+            assert!(spread.contains(r#"Name="page.png""#));
+        }
+    }
+}
+
+#[test]
+fn the_same_table_picture_keeps_only_the_authored_alternative() {
+    let spot = |id: &str| {
+        json!({"id":id,"kind":"bitmap","typeId":"figure","caption":"Caption",
+        "bitmap":{"width":20,"height":10,"fileId":"page.png","format":"png"}})
+    };
+    let mut described = spot("described");
+    described["altText"] = "At dawn".into();
+    let table = json!({"id":"t","kind":"table","typeId":"table","caption":"Hours",
+        "table":{"model":{"headerRowCount":1,"rows":[[{"content":"Site"},{"content":"Photo"}],
+        [{"content":"A","image":{"resourceId":"one"}},{"content":"B","image":{"resourceId":"described"}}]]}}});
+    let preset = json!({"id":"book","version":1,"name":"Art","locale":"en",
+        "configVersion":postext_engine::CONFIG_VERSION, "config":{},"markdown":"art.md",
+        "resources":[table,spot("one"),described]});
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+    files.insert("page.png".into(), PNG.into());
+    files.insert("art.md".into(), br#"::resource{id="t"}"#.as_slice().into());
+    let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let v = engine().compose(&doc).unwrap();
+    let p = v.export(Format::Idml).unwrap();
+    let spread = xml(&p.bytes);
+    assert!(spread.contains(r#"Name="Caption""#));
+    assert!(spread.contains(r#"Name="At dawn""#));
+    assert!(spread.contains(r#"CustomAltText="At dawn""#));
+    assert_eq!(spread.matches("<ObjectExportOption ").count(), 1);
+    check(&p.bytes, v.page_count());
+}
+
 #[test]
 fn math_and_table_content_survive_the_writer_and_reader() {
     let v = view("Inline $x$.\n\n$$x^2$$\n\n| Item | Term |\n| --- | --- |\n| Summer | 17:00 |", "en", json!({}));

@@ -3091,6 +3091,16 @@ installs fonts or follows file names from the archive. The byte limit
 includes the archive and all returned companion files. A cancelled
 operation returns no publication.
 
+In an exported picture the frame name and its accessible
+description are independent. Postext preserves an explicit
+nonblank description as custom text on the graphic frame.
+Whitespace inside an authored description survives import.
+Filename fallbacks and the default InDesign sentinel never
+become descriptions. A decorative picture can keep its panel
+name. A missing file in a native snapshot still returns a
+resource error. Supplying a name or description cannot replace
+the asset.
+
 ### Preview an IDML conversion
 
 Choose a reading order and inspect a proposed conversion before loading
