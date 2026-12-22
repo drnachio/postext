@@ -14816,3 +14816,84 @@ The untouched spread operation moved from 0.005958 to 0.007875 in
 the first pair and ranged from 0.004583 to 0.004791 in the repeats.
 Use repeated comparisons at this scale. The numbers are isolated
 operation timings and cannot predict whole-book latency.
+
+## Comic dialogue preparation and word baseline (#2601, #2587)
+
+The [stage captures](results/comics-dialogue-before.json) use the
+original 1.x public parser and its private lettering modules compiled
+with the package build configuration, before bundling. Both hosts
+run on the M4, Node 24.22.1, ICU 78.3 and Unicode 17.0. Use the same
+built package and addon as the other comic controls. The throwaway
+TypeScript output makes the internal functions accessible without
+patching the published entry.
+
+```sh
+out=$(mktemp -d)
+export POSTEXT_LETTER_DIST="$out/dist"
+cp packages/postext/package.json "$out/"
+ln -s "$PWD/packages/postext/node_modules" "$out/node_modules"
+packages/postext/node_modules/.bin/tsc -p packages/postext/tsconfig.build.json --outDir "$POSTEXT_LETTER_DIST"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/dialogue.mjs "$out/$host"
+done
+python3 -B rust/migration/comics/audit.py "$out" --letters \
+  --before rust/migration/results/comics-dialogue-before.json --output "$out/letters.json"
+```
+
+Both hosts agree on 1,825 instructions, 3,650 variants with 89,457
+prepared UTF-16 units, 22,072 candidate line ends and 1,206 in-word
+flags. This includes scripts without words. The 323 distinct inputs
+to the word segmenter contain 2,445 segments, 1,889 word-like. The
+test selects the built-in ellipsis fallback without a registered
+font, varies orientation and casing, and runs all candidates again
+with the optional host word interface temporarily absent. This is
+a preparation test, before measuring any fitted text.
+
+Median of per-case p50 / p95 / p99 in ms, five warmups then 101
+samples. The segment timer processes one string and includes
+segmenter construction. Other operations take one chapter each.
+Both hosts use the same JavaScript rules for these stages.
+
+| Operation | WASM host | Node addon host |
+| --- | --- | --- |
+| Read | 0.004959 / 0.005417 / 0.006083 | 0.004875 / 0.005458 / 0.006209 |
+| Prepare two variants | 0.096625 / 0.103708 / 0.111250 | 0.097792 / 0.105542 / 0.110666 |
+| Breaks | 0.058416 / 0.060292 / 0.068458 | 0.056750 / 0.062542 / 0.072917 |
+| Without word hints | 0.050917 / 0.054084 / 0.059500 | 0.050000 / 0.053875 / 0.058375 |
+| Markup | 0.003042 / 0.003208 / 0.003459 | 0.003250 / 0.003416 / 0.003625 |
+| Segment | 0.008958 / 0.010166 / 0.011709 | 0.009334 / 0.012334 / 0.020375 |
+
+### Alternative dictionary experiment
+
+A standalone [ICU4X 2.4.0](https://docs.rs/icu_segmenter/2.4.0/icu_segmenter/struct.WordSegmenter.html)
+trial records [all 70 differences](results/comics-icu4x.json) over
+the frozen inputs, including 46 using Japanese and 24 using Chinese
+segmentation. The 3,423,488-byte stripped arm64 trial executable
+includes JSON and the Rust standard library. That is a complete
+test binary, so it cannot be subtracted directly from SDK sizes.
+
+```sh
+testdir=$(mktemp -d)
+mkdir "$testdir/src"
+cp rust/migration/comics/icu_trial.rs "$testdir/src/main.rs"
+cat > "$testdir/Cargo.toml" <<'TOML'
+[package]
+name = "segment-trial"
+version = "0.0.1"
+edition = "2024"
+publish = false
+[dependencies]
+icu_segmenter = { version = "=2.4.0", default-features = false, features = ["compiled_data"] }
+serde_json = "=1.0.157"
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+TOML
+cargo build --manifest-path "$testdir/Cargo.toml" --target-dir "$testdir/target" --release
+python3 -B rust/migration/comics/compare_icu.py "$out/wasm" \
+  "$testdir/target/release/segment-trial" --output "$out/alternative.json"
+```

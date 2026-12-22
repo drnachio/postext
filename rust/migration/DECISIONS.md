@@ -6296,3 +6296,39 @@ join, flow placement, the exact rough vertices and each path separately.
 Check inline and standalone XML, including accessibility attributes,
 broken links, escaping and foreground art. These controls exclude
 dialogue and do not establish parity for the lettering pass.
+
+## 239 — Make comic word hints independent of the host (#2601, #2587)
+
+**Context.** In 1.x, the comic breaker consults the current host's
+word segmenter for text containing CJK characters. Those interior
+word positions increase the line-break penalty and sometimes set the
+Chinese in-word flag. The [frozen controls](results/comics-dialogue-before.json)
+show that the no-segmenter fallback changes 706 of 3,650 prepared
+variants. The [ICU4X dictionary trial](results/comics-icu4x.json) differs
+on 70 of 323 inputs at the word-boundary level. The [Rust segmenter](https://docs.rs/icu_segmenter/2.4.0/icu_segmenter/struct.WordSegmenter.html#method.new_dictionary)
+has a useful public API but would still require tailoring for this use.
+
+**Decision.** Pin the lexical costs from the [ICU 78.3 CJK dictionary](https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/data/brkitr/dictionaries/cjdict.txt)
+matching the reference host. Use a small native minimum-cost path
+over candidate words. Follow the [ICU break engine](https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/common/dictbe.cpp)
+for normalization, unknown characters and Katakana run costs. Reuse
+the existing Unicode crates for script, normalization and ordinary
+word boundaries. Keep the optional ICU4X trial outside the workspace.
+Store the original [license and dictionary notices](https://github.com/unicode-org/icu/blob/release-78.3/LICENSE)
+alongside derived data. Require a reproducible packer with exact input
+digests. No runtime download, system ICU or locale-dependent initialization.
+
+Use a sorted read-only index of word suffixes grouped by initial
+character and length. Measure binary growth explicitly. Avoid building
+an in-memory trie on first use. Restrict dictionary effects to comic
+word hints. Ordinary CJK typography and the SEA dictionary keep their
+own rules. A UTF-16 position in prepared lettering still addresses the
+original script after replacement, expansion, direction controls,
+vertical grouping or emphasis. Break scoring must respect ruby and
+oriented spans before consulting any linguistic hint.
+
+**Verification.** Retain word status separately from candidate scores,
+the no-hint controls, all prepared units and their style/source records.
+Use the same sequence of tests against direct Rust and compiled WASM.
+A passing word dump alone does not establish parity for the lines or
+their final balloon placement.

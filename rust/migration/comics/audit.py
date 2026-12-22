@@ -66,6 +66,33 @@ def samples(record):
 
 
 def fields(suite, control):
+    if suite == "segments":
+        previous = 0
+        counts = Counter(strings=1)
+        for end, word in control:
+            check(end > previous and isinstance(word, bool), "bad boundary", end)
+            previous = end
+            counts["segments"] += 1
+            counts["words"] += word
+        counts["units"] += previous
+        return counts
+    if suite == "dialogue":
+        counts = Counter(chapters=1, items=len(control["read"]))
+        check(len(control["controls"]) == 2, "orientation")
+        for group in control["controls"]:
+            check(len(group) == len(control["read"]), "coverage")
+            for item in group:
+                p = item["prepared"]
+                n = len(p["text"].encode("utf-16-le")) // 2
+                check(n == len(p["source"]) == len(p["style"]), "positions")
+                check(item["breaks"][-1]["end"] == n, "missing final break")
+                counts["variants"] += 1
+                counts["units"] += n
+                counts["marked"] += item["marked"]
+                counts["breaks"] += len(item["breaks"])
+                counts["affected"] += item["breaks"] != item["simple"]
+                counts["inWord"] += sum(bool(b.get("inWord")) for b in item["breaks"])
+        return counts
     if suite == "spreads":
         counts = Counter(chapters=1)
         for group in control:
@@ -216,6 +243,8 @@ def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
     result = {"samples": 101, "percentiles": [50, 95, 99]}
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
+    if args.letters:
+        suites = ("segments", "dialogue")
     if args.sheets:
         suites = ("spreads", "transfers", "outlines", "strokes")
     for suite in suites:
@@ -232,6 +261,9 @@ if __name__ == "__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--art", action="store_true")
     group.add_argument("--sheets", action="store_true")
+    group.add_argument("--letters", action="store_true")
+    p.add_argument("--dialogue", type=Path)
+    p.add_argument("--segments", type=Path)
     p.add_argument("--spreads", type=Path)
     p.add_argument("--transfers", type=Path)
     p.add_argument("--outlines", type=Path)
