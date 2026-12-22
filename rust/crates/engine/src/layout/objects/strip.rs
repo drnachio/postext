@@ -52,14 +52,14 @@ pub(in crate::layout) fn build(
     let legend = Legend::strip(plan, id, caption, kind, &style)?;
     let measured = legend.measure(worker, width)?;
     let gaps = if floating.is_some() { 2. * style.text.leading } else { 0. };
-    let max = (writing.depth(area) - gaps - measured.depth).max(1.);
+    let max = (writing.depth(area) - gaps - measured.depths.total(0.)).max(1.);
     let extent = spec.extent(&script.split.tree, width, page.dpi, vertical, max)?;
     let mut depth = extent;
     let mut lines = vec![];
     let band = Slot { x: dx, width, beside: false };
     let caption_background = legend.place(&measured, band, None, &mut depth, &mut lines);
-    let above = legend.above() && measured.depth > 0.;
-    let slot = Rect::new(dx, if above { measured.depth } else { 0. }, width, extent);
+    let above = legend.above() && measured.depths.total(0.) > 0.;
+    let slot = Rect::new(dx, if above { measured.depths.total(0.) } else { 0. }, width, extent);
     let map = page.flow_to_page(page.trim());
     let origin = map.bounds(Rect::new(0., 0., measure, depth)).origin();
     let local = map.bounds(slot).origin() - origin;
@@ -72,7 +72,7 @@ pub(in crate::layout) fn build(
         caption: legend.caption(),
         caption_background,
         resource_note: None,
-        inline_fit: None,
+        picture_fit: None,
         floating,
         object: None,
         lines: lines.into(),

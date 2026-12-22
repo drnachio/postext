@@ -4619,3 +4619,71 @@ role. `display_list` includes both the figure and caption. Use the
 caller-provided resource service for picture data as in the full-page
 example. The public native types remain on the experimental SDK's
 version line.
+
+## Query a protected picture after reflow
+
+A placed picture has two useful rectangles. `Image::bounds` is the
+visible frame. Clip to that rectangle and draw the original image
+at `Image::destination()`. The optional `crop` is expressed as a
+fraction of the original source, including the authored crop. The
+display list, CPU rasterizer, SVG and PDF paths already use that
+mapping. A changed destination and crop can share the same file key.
+
+For an ordinary illustration with `safeArea`, a whole-row height
+change at fixed width can reduce the visible source. The protected
+part stays visible. A natural picture without this permission
+retains its original height. Resizing does not scale the figure
+legend. Use `Fragment::lines` for its real caption and note text.
+
+```rust
+use postext_engine::{Chapter, Edit, Engine, OpenOptions, Result, Snapshot, vdt::Object};
+use serde_json::json;
+
+fn inspect(view: &Snapshot) {
+    for page in view.pages() {
+        for f in page.fragments.iter() {
+            if let Some(Object::Image(pic)) = f.object.as_deref() {
+                println!("{} {:?} {:?} {:?}", page.index,
+                         pic.bounds, pic.destination(), pic.crop);
+            }
+        }
+    }
+}
+
+fn main() -> Result<()> {
+    let mut engine = Engine::new();
+    let font = std::fs::read(std::env::args_os().nth(1).expect("font")).unwrap();
+    engine.register_font("Comic Neue", font)?;
+    let source = "Look :ref{id=\"wide\"}.\n\n:::strip{height=7cm}\n::panel\n::panel\n:::\n\n:::strip{height=11cm}\n::panel\n::panel\n:::";
+    let config = json!({
+        "page":{"sizePreset":"17x24","dpi":144},
+        "bodyText":{"fontFamily":"Comic Neue","hyphenation":{"enabled":false}},
+        "comics":{"lettering":{"fontFamily":"Comic Neue"}},
+        "captionStyle":{"fontFamily":"Comic Neue"},"layout":{"layoutType":"single"}
+    });
+    let manifest = json!({"id":"view","name":"View","version":1,"locale":"en",
+        "configVersion":postext_engine::CONFIG_VERSION,"markdown":"book.md","config":config,
+        "resources":[{"id":"wide","kind":"bitmap","typeId":"figure",
+            "createdAt":0,"updatedAt":0,"altText":"Shoreline",
+            "bitmap":{"fileId":"coast.png","format":"png","width":3000,"height":1000},
+            "safeArea":{"x":0.3,"y":0,"width":0.4,"height":1},
+            "placement":{"position":"bottom"}}]});
+    let doc = OpenOptions::default().from_parts(manifest,
+        vec![Chapter::new("book.md", "", source)], Default::default())?;
+    let mut session = engine.session(doc)?;
+    let first = session.compose()?;
+    let at = source.find(":ref").unwrap();
+    let prefix = "Look at the coastline. ".repeat(9);
+    let next = session.edit(Edit::new(&first, 0, at..at, &prefix))?.snapshot;
+    inspect(&first);
+    inspect(&next);
+    Ok(())
+}
+```
+
+With the repository's Comic Neue Regular, the body changes from
+600.5669291338583 to 576.5669291338583 px. Layout only needs the
+declared dimensions in this example. For rendering, supply
+`coast.png` in the file map or through the configured resource
+provider. The [in-memory publication test](tests/picture_growth.rs)
+checks the protected subject in actual pixels.

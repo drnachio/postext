@@ -47,10 +47,23 @@ impl Slot {
     }
 }
 
+/// Keep each measured band separate. A resize changes the body
+/// before the caption and the note are added in reading order.
+#[derive(Clone, Copy)]
+pub(super) struct Depths {
+    caption: f64,
+    note: f64,
+}
+impl Depths {
+    pub fn total(self, body: f64) -> f64 {
+        body + self.caption + self.note
+    }
+}
+
 pub(super) struct Measured {
     caption: Option<Paragraph>,
     note: Option<Paragraph>,
-    pub depth: f64,
+    pub depths: Depths,
 }
 
 enum Source<'a> {
@@ -182,7 +195,7 @@ impl Legend {
     }
 
     pub fn measure(&self, worker: &mut Composer, width: f64) -> Result<Measured> {
-        let mut depth = 0.;
+        let mut depths = Depths { caption: 0., note: 0. };
         let caption = if let Some(c) = &self.caption {
             let f = &c.field;
             let measure = (width - 2. * c.pad).max(1.);
@@ -191,7 +204,7 @@ impl Legend {
             } else {
                 worker.legend(&f.source, f.length, &f.style, measure, c.label)?
             };
-            depth += p.depth + 2. * c.pad + f.gap;
+            depths.caption = p.depth + 2. * c.pad + f.gap;
             Some(p)
         } else {
             None
@@ -201,13 +214,13 @@ impl Legend {
             if p.lines.is_empty() {
                 None
             } else {
-                depth += f.gap + p.depth;
+                depths.note = f.gap + p.depth;
                 Some(p)
             }
         } else {
             None
         };
-        Ok(Measured { caption, note, depth })
+        Ok(Measured { caption, note, depths })
     }
 
     pub(super) fn strip_lines(&self, lines: &[PlacedLine], extent: f64) -> Arc<[crate::StripLine]> {

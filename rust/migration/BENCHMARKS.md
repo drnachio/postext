@@ -16869,3 +16869,65 @@ The native section edit requests 4,178,811 bytes at the median.
 It inserts a paragraph and can change the remaining page flow.
 These numbers measure the cost before restoring placement. They
 are unsuitable for claiming an equivalent faster implementation.
+
+### Protected picture and release costs (#2615, #2616)
+
+Same M4, binaries built with the pinned Rust compiler, fonts, inputs
+and 101 samples per case as in [the baseline](#protected-floats-before-growth-2615).
+The two original host measurements are unchanged. Compare the
+hashes with `--before`. Include `--explain-legends` on the short run
+to check the two orders of baseline addition separately. The [short
+results](results/composed/float-growth-direct.json) and [eight-section
+results](results/composed/float-growth-sections-direct.json) keep
+the raw differences. The numbers below are medians of individual
+p50 / p95 / p99 values in ms. Inputs and fonts are resident.
+The edit inserts text through a retained session. The 1.x changed
+book is a fresh build of the resulting Markdown.
+
+| Workload and direct target | Compose | Edit |
+| --- | --- | --- |
+| 91 short, Rust | 0.095625 / 0.098417 / 0.102083 | 0.059416 / 0.060292 / 0.064875 |
+| 91 short, bare WASM | 0.121708 / 0.128750 / 0.132750 | 0.085166 / 0.089166 / 0.092542 |
+| Eight sections, Rust | 6.491771 / 6.632792 / 6.699167 | 3.724979 / 3.7996455 / 3.881479 |
+| Eight sections, bare WASM | 8.5970205 / 8.810333 / 8.8909375 | 4.950521 / 5.067604 / 5.2254795 |
+
+An isolated footer within a settled, uncapped column updates its own
+reservation when the new edge stays clear of every line. A column with
+another float, a note or an inline resize can still require trial
+pagination. The placement pass searches the ordered body slices at
+the first or last edge of the anchor instead of allocating two
+pointers per input item on every float pass.
+
+Short native composition requests 206,034 bytes in 993 allocations.
+The edit requests 178,010 in 705, up 638 bytes and two requests from
+the pre-growth result. The eight-section edit requests 4,228,679
+bytes in 33,407.5 calls at the median, up 49,868 bytes. This is a
+larger flow change. Its native median p99 is below 4 ms and the
+module's is above it. A median of case percentiles does not bound
+each case. The [independent strip run](results/comics-strip-columns-grown.json)
+now agrees for every book with 0.0239375 / 0.0242705 / 0.0258545 ms,
+411 requests and 62,003.5 bytes at the median. Small timing changes
+relative to the old incorrect result are within ordinary run variation.
+
+Process maximum RSS / peak memory footprint from `/usr/bin/time -l`
+in bytes, with fonts and driver, were 80,936,960 / 76,300,720
+for native short cases and 90,537,984 / 86,049,224 for the sections.
+The bare runner with Node reached 353,288,192 / 309,611,328 and
+333,594,624 / 292,752,144 respectively. The short runner RSS is
+27,721,728 bytes above the earlier observation. It includes the
+host heap. The driver binaries measure 10,458,560 bytes native and
+11,212,483 bytes for the uncompressed module. No runtime, ABI or
+codec dependency changed.
+
+A separate [retained tail check](#running-matter-during-a-height-change-after-2584)
+shares every earlier page, including 4,999 pages in the largest case.
+These controls have ordinary paragraphs, with or without a running
+folio. They measure a different edit from the illustrated eight-section
+test. Reported values are native p50 / p95 / p99 in ms, 101 edits.
+
+| Pages | Plain | Running folio | Requests | Requested bytes |
+| --- | --- | --- | ---: | ---: |
+| 100 | 0.018250 / 0.021959 / 0.026708 | 0.013208 / 0.020541 / 0.022334 | 169 | 28,591 |
+| 500 | 0.012666 / 0.014791 / 0.020125 | 0.015084 / 0.021667 / 0.025458 | 187 | 25,167 |
+| 1,000 | 0.013375 / 0.015917 / 0.018875 | 0.020875 / 0.026959 / 0.035333 | 194 | 28,031 |
+| 5,000 | 0.020625 / 0.031500 / 0.040375 | 0.031208 / 0.039375 / 0.049250 | 212 | 32,287 |

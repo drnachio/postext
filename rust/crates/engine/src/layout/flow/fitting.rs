@@ -17,7 +17,7 @@ impl Trials {
         }
         let item = items.get(index)?;
         let Content::Display(d) = &item.content else { return None };
-        let fitted = match d.inline_fit.as_ref()?.trial(d, room) {
+        let fitted = match d.picture_fit.as_ref()?.trial(d, room) {
             Ok(Some(fit)) => fit,
             Ok(None) => return None,
             Err(error) => {

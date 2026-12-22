@@ -82,7 +82,7 @@ impl Measure {
     pub fn measure(self, worker: &mut Composer, legend: &Legend, cap: f64) -> Result<(Rect, Slot, Measured)> {
         let mut slot = self.beside.unwrap_or(Slot::full(self.width));
         let mut measured = legend.measure(worker, slot.width)?;
-        let mut picture = self.picture(cap, measured.depth);
+        let mut picture = self.picture(cap, measured.depths.total(0.));
         // A body-width legend can wrap again after a resize. The original
         // builder follows the width down for at most three retries.
         if self.body {
@@ -92,7 +92,7 @@ impl Measure {
                 }
                 slot = Slot { x: picture.x, width: picture.width, beside: false };
                 measured = legend.measure(worker, slot.width)?;
-                picture = self.picture(cap, measured.depth);
+                picture = self.picture(cap, measured.depths.total(0.));
             }
         }
         Ok((picture, slot, measured))
@@ -109,7 +109,7 @@ impl Measure {
     }
 }
 
-// Only ordinary inline images with an applicable lever retain this.
+// Only ordinary pictures with a local fit or a protected crop retain this.
 // A body-width legend needs its own text and fonts during a local trial.
 // All other paths reuse the existing measured lines.
 use super::Display;
@@ -122,15 +122,22 @@ struct Variable {
     languages: Languages,
 }
 
-pub(in crate::layout) struct InlineFit {
+pub(in crate::layout) struct PictureFit {
     sizing: Measure,
     side_depth: f64,
+    depths: super::legend::Depths,
     variable: Option<Box<Variable>>,
 }
 
 impl Measure {
-    pub fn retain(self, legend: Legend, worker: &mut Composer, display: &Display) -> Option<Arc<InlineFit>> {
-        if self.safe.is_none() && self.page.is_none() {
+    pub fn retain(
+        self,
+        legend: Legend,
+        measured: &Measured,
+        worker: &mut Composer,
+        display: &Display,
+    ) -> Option<Arc<PictureFit>> {
+        if self.safe.is_none() && (self.page.is_none() || display.floating.is_some()) {
             return None;
         }
         let side_depth = if self.beside.is_some() {
@@ -139,14 +146,43 @@ impl Measure {
         } else {
             0.
         };
-        let variable = (self.page.is_some() && self.body).then(|| {
+        let variable = (display.floating.is_none() && self.page.is_some() && self.body).then(|| {
             Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
         });
-        Some(Arc::new(InlineFit { sizing: self, side_depth, variable }))
+        Some(Arc::new(PictureFit { sizing: self, side_depth, depths: measured.depths, variable }))
     }
 }
 
-impl InlineFit {
+impl PictureFit {
+    pub(in crate::layout) fn flexible(&self) -> bool {
+        self.sizing.safe.is_some()
+    }
+
+    /// The caller offers spare rows after placement. Grow at the
+    /// resolved width and derive the crop from the authored window,
+    /// never from a previous trial's narrower source.
+    pub(in crate::layout) fn grow(&self, original: &Display, spare: f64, pitch: f64) -> Option<(Display, f64)> {
+        let safe = self.sizing.safe?;
+        let Object::Image(img) = original.object.as_deref()? else { return None };
+        let body = img.bounds;
+        let mut limit = safe.max_height(body.width);
+        if let Some(page) = self.sizing.page {
+            let other = if self.sizing.beside.is_some() { 0. } else { original.depth - body.height };
+            limit = limit.min(page - other);
+        }
+        let room = limit - body.height;
+        if pitch <= 0. || room < pitch - EPS || spare < pitch - EPS {
+            return None;
+        }
+        let rows = ((room / pitch + EPS).floor()).min(((spare + EPS) / pitch).floor());
+        if rows < 1. {
+            return None;
+        }
+        let delta = rows * pitch;
+        let changed = self.resized(original, Rect { height: (body.height + delta).min(limit), ..body });
+        Some((changed, delta))
+    }
+
     /// Keep a safe area visible at full width first. The ordinary inline
     /// lever then has three attempts and a half-width floor. Every attempt
     /// starts with the original object, even on a second balance pass.
@@ -218,6 +254,7 @@ impl InlineFit {
             next.depth = body.height.max(self.side_depth);
         } else {
             next.shift_below(old, body.height - old.height);
+            next.depth = self.depths.total(body.height);
         }
         next
     }

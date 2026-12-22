@@ -19,6 +19,7 @@ struct Band {
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
 pub(super) struct Reservations {
     pub extra: f64,
+    pub foot: f64,
     pub min_height: f64,
     pub free_start: bool,
     pub opening: bool,
@@ -107,14 +108,17 @@ impl Space {
             return Reservations::default();
         }
         let mut shared = f64::INFINITY;
+        let mut foot = 0_f64;
         let mut total = 0.;
         for c in 0..columns {
             let b = self.slot(page, c);
             shared = shared.min(b.foot);
+            foot = foot.max(b.foot);
             total += b.foot + b.head;
         }
         Reservations {
             extra: (total - shared * f64::from(columns)).max(0.),
+            foot,
             ..self.heads.get(&page).copied().unwrap_or_default()
         }
     }
@@ -157,6 +161,59 @@ pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig, origin: f64) -> Opt
         .then(|| at_foot(d, cfg.col_height, item.height(), cfg.baseline_grid, origin).max(0.))
 }
 
+/// One footer moving within its own column. Other floats, moved
+/// closing stacks and note reservations require a new placement pass.
+pub(super) struct FootMove {
+    index: usize,
+    y: f64,
+    depth: f64,
+    foot: f64,
+}
+
+impl Space {
+    pub(super) fn grow_foot(
+        &self,
+        plan: &Geometry<'_>,
+        slice: &Slice,
+        display: &crate::layout::Display,
+        used: f64,
+    ) -> Option<FootMove> {
+        let key = (slice.page as u32, slice.column as u32);
+        let band = self.bands.get(&key)?;
+        if band.head != 0. || self.notes.limits.contains_key(&key) {
+            return None;
+        }
+        let style = &plan.styles.page;
+        let height = style.writing.depth(style.content_area(slice.page));
+        let grid = plan.styles.body.text.leading;
+        if (height - band.foot + grid - slice.y).abs() > 0.01 {
+            return None;
+        }
+        let origin = style.page_to_flow(style.trim()).bounds(style.content_area(slice.page)).y;
+        let y = at_foot(display, height, display.depth, grid, origin);
+        let foot = height - y + grid;
+        // The entire change is in empty space. The citation and all
+        // subsequent lines keep their slots, including the next column.
+        if height - foot < used - 0.01
+            || foot <= band.foot
+            || (y + display.depth - (slice.y + slice.depth)).abs() > 0.01
+        {
+            return None;
+        }
+        let index = self.frames.binary_search_by_key(&key, |f| (f.page, f.column)).ok()?;
+        Some(FootMove { index, y, depth: display.depth, foot })
+    }
+
+    pub(super) fn commit_foot(&mut self, slice: &mut Slice, change: FootMove) {
+        let frame = &mut self.frames[change.index];
+        let band = self.bands.get_mut(&(frame.page, frame.column)).expect("reserved foot");
+        slice.y = change.y;
+        slice.depth = change.depth;
+        frame.height -= change.foot - band.foot;
+        band.foot = change.foot;
+    }
+}
+
 struct Chapter {
     start: (u32, u32),
     end: u32,
@@ -171,9 +228,24 @@ struct Pending {
     before: bool,
     mention: usize,
 }
+impl Pending {
+    // At this point only regular slices have been placed, in source
+    // order. A reference can release a picture on its citing page.
+    // A standalone declaration follows the entire preceding paragraph,
+    // including continuations in another column.
+    fn release<'a>(&self, body: &'a [Slice]) -> Option<&'a Slice> {
+        let edge = if self.before || self.mention != usize::MAX {
+            body.partition_point(|s| s.item < self.anchor)
+        } else {
+            body.partition_point(|s| s.item <= self.anchor).checked_sub(1)?
+        };
+        body.get(edge).filter(|s| s.item == self.anchor)
+    }
+}
 pub(super) struct Floats {
     queue: Vec<Pending>,
     isolated: bool,
+    pub(super) growth: bool,
     notes: Vec<notes::Citation>,
     regular: usize,
 }
@@ -227,7 +299,10 @@ impl Floats {
         // reservation moves to the earlier text reference. The outline
         // has already resolved aliases and the order within a paragraph.
         let mut earlier = BTreeMap::new();
+        let mut growth = false;
         items.retain_mut(|item| {
+            growth |=
+                matches!(&item.content,Content::Display(d) if d.picture_fit.as_ref().is_some_and(|fit|fit.flexible()));
             if let Content::Text { .. } = item.content
                 && let Some(declarations) = plan.outline.cited_declarations.get(&item.id)
             {
@@ -264,7 +339,7 @@ impl Floats {
             f.item += regular;
         }
         items.extend(extra);
-        Self { queue, regular, notes, isolated: !isolated.is_empty() }
+        Self { queue, regular, notes, isolated: !isolated.is_empty(), growth }
     }
 
     fn reserve(
@@ -283,11 +358,10 @@ impl Floats {
         let origin = style.page_to_flow(style.trim()).bounds(style.content_area(0)).y;
         let cols = if style.flow { frames.len() as u32 } else { 1 };
         let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
-        let mut locations = vec![None; self.regular];
+        debug_assert!(flow.slices.is_sorted_by_key(|s| s.item));
         let mut chapters = BTreeMap::new();
         for s in &flow.slices {
             let start = (s.page as u32, s.column as u32);
-            locations[s.item].get_or_insert(s);
             let chapter = items[s.item].id.chapter;
             let span =
                 chapters.entry(chapter).or_insert(Chapter { start, end: start.0, last_item: s.item, bottom: 0. });
@@ -323,11 +397,7 @@ impl Floats {
         for (index, entry) in self.queue.iter().enumerate() {
             job.cancel.check()?;
             let item = &items[entry.item];
-            let anchor = locations
-                .get(entry.anchor)
-                .copied()
-                .flatten()
-                .filter(|_| items[entry.anchor].id.chapter == item.id.chapter);
+            let anchor = entry.release(&flow.slices).filter(|s| items[s.item].id.chapter == item.id.chapter);
             let anchored = anchor
                 .map(|s| (s.page as u32, s.column as u32))
                 .or_else(|| chapters.get(&item.id.chapter).map(|span| span.start));
@@ -440,9 +510,18 @@ impl Floats {
                     }
                 }
             }
-            if !entry.before && entry.position == FloatPosition::Top && !wide && column + across < cols {
-                column += 1;
-                first = false;
+            if !entry.before && entry.position == FloatPosition::Top && !wide && cols > 1 {
+                // A head slot needs an empty column. At the end of a
+                // row defer to the next sheet while the chapter continues.
+                // Its closing barrier can still offer the current foot.
+                if column + across < cols {
+                    column += 1;
+                    first = false;
+                } else if chapters.get(&item.id.chapter).is_some_and(|span| page < span.end) {
+                    page += 1;
+                    column = 0;
+                    first = false;
+                }
             }
             if column + across > cols {
                 page += 1;

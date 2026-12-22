@@ -6,6 +6,7 @@ pub(super) mod comic;
 mod fitting;
 pub(super) mod fixed;
 mod floats;
+mod growth;
 mod notes;
 mod pages;
 mod panels;
@@ -239,7 +240,10 @@ impl Flow {
             let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
             for (on, bit) in [
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
-                (matches!(&item.content,Content::Display(d) if d.inline_fit.is_some()), BLK_FLAG_TRY_FIT),
+                (
+                    matches!(&item.content,Content::Display(d) if d.floating.is_none() && d.picture_fit.is_some()),
+                    BLK_FLAG_TRY_FIT,
+                ),
                 (style.orphans > 1, BLK_FLAG_AVOID_ORPHANS),
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
@@ -321,7 +325,7 @@ impl Flow {
         &mut self,
         plan: &Geometry<'_>,
         items: &[Item],
-        offset: usize,
+        (offset, continuation): (usize, usize),
         config: FlowRunConfig,
         space: &floats::Space,
         out: &mut Pagination,
@@ -331,6 +335,17 @@ impl Flow {
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
         let wide = items[0].style.span && config.cols_per_page > 1 && opening.is_none();
         self.pack(plan, items, config.baseline_grid);
+        if continuation > 0 {
+            self.ints[0] -= continuation as u32;
+            // Do not invoke the kernel's emergency first-block split
+            // when only an indivisible widow/orphan tail remains.
+            let first = &items[0].style;
+            if (self.ints[0] as usize) < first.orphans.max(1) + first.widows.max(1) {
+                self.ints[1] &= !BLK_FLAG_CAN_SPLIT;
+            }
+            self.dimensions[1] = 0.;
+            self.openings.retain(|cap| cap.block != 0);
+        }
         let mut cfg = config;
         let mut begins = self.cursor;
         if wide {
@@ -405,8 +420,7 @@ impl Flow {
             && self.output.cursor.page_index == section
             && !items.is_empty()
         {
-            let reserved = space.occupancy(section, cfg.cols_per_page);
-            let target = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), reserved);
+            let target = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), space);
             if let Some(cap) = target {
                 solve(cap, &mut self.output, true);
                 out.caps.insert((section as usize, self.band), cap + self.top);
@@ -433,22 +447,30 @@ impl Flow {
             }
             let start = loc[4] as usize;
             let index = loc[0] as usize;
-            // A whole-block tail on the last ordinary sheet can go
-            // through the normal closing-column balancer. A split
-            // paragraph already committed its first lines on the
-            // previous page, so retain the kernel's complete result.
+            // Re-enter only the last sheet. A paragraph crossing its
+            // boundary keeps the already committed lines and drop cap
+            // on the previous sheet. Reconstruct the tail's source
+            // ordinals after solving the closing band.
             if !wide
                 && self.balance
+                && continuation == 0
                 && cfg.cols_per_page > 1
                 && p != last_page
                 && loc[2] == self.output.cursor.page_index
-                && index > 0
-                && start == 0
+                && (index > 0 || start > 0)
             {
                 self.cursor = FlowCursor { page_index: loc[2], ..FlowCursor::default() };
                 self.top = 0.;
                 self.band = 0;
-                return Ok(index);
+                // Discard observations for the sheet being replayed.
+                for c in 0..cfg.cols_per_page {
+                    out.heading_space.remove(&(p, 0, c as usize));
+                }
+                if start == 0 {
+                    return Ok(index);
+                }
+                let count = self.run(plan, &items[index..], (offset + index, start), config, space, out)?;
+                return Ok(index + count);
             }
             if loc[6] & SLICE_FLAG_FITTED != 0 {
                 out.fitted.insert(offset + index, trials.take(index, geo[2])?);
@@ -465,7 +487,10 @@ impl Flow {
                 column: loc[3] as usize,
                 lines: match &items[index].content {
                     Content::Inset(frame) => 0..frame.rows(),
-                    _ => start..loc[5] as usize,
+                    _ => {
+                        let base = if index == 0 { continuation } else { 0 };
+                        start + base..loc[5] as usize + base
+                    }
                 },
                 y: {
                     let origin = top + geo[0] + space.offset(loc[2], loc[3], wide);
@@ -660,7 +685,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
             });
-        i += flow.run(plan, &items[i..end], i, config, space, &mut out)?;
+        i += flow.run(plan, &items[i..end], (i, 0), config, space, &mut out)?;
     }
     panels::balance_tails(plan, items, &mut out, config);
     Ok(out)
@@ -890,6 +915,9 @@ pub(super) fn paginate(
     let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
+    if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {
+        growth::fill(&geometry, &floats, &mut items, &mut placed, job)?;
+    }
     work.unreserved = floats.is_empty();
     work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false

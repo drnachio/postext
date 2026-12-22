@@ -124,7 +124,7 @@ mod plate;
 mod safe;
 mod sizing;
 mod still;
-pub(super) use still::InlineFit;
+pub(super) use still::PictureFit;
 mod table;
 mod video;
 use table::table;
@@ -366,9 +366,7 @@ pub(super) fn build(
         let room = (plan.styles.settings["layout"]["fitFiguresToPage"] == true).then_some(area.height - grid);
         let sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
         let (body, slot, measured) = sizing.measure(worker, &legend, width)?;
-        if floating.is_none() {
-            sizing_plan = Some(sizing);
-        }
+        sizing_plan = Some(sizing);
         sizing.set_picture(img, body);
         depth = body.height;
         legend_slot = slot;
@@ -423,14 +421,14 @@ pub(super) fn build(
         caption: legend.caption(),
         caption_background,
         resource_note: legend.note(),
-        inline_fit: None,
+        picture_fit: None,
         floating,
         object: Some(Arc::new(object)),
         lines: lines.into(),
         depth: depth.max(0.01),
     };
     if let Some(sizing) = sizing_plan {
-        display.inline_fit = sizing.retain(legend, worker, &display);
+        display.picture_fit = sizing.retain(legend, &measured, worker, &display);
     } else if plate.is_some() {
         display.fit_plate(plan.doc, width, band, page.mirrored_flow);
     } else if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {

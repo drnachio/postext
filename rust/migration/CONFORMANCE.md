@@ -11129,3 +11129,87 @@ retains 803.4330708661417 px in Rust. Both 1.x hosts report
 515.4330708661416 px after growing the picture by twelve grid rows.
 The strict comparison fails on that field. Keep this checkpoint when
 testing the independent picture change.
+
+### Protected picture and column flow (#2615, #2616)
+
+Run the [protected-picture matrix](BENCHMARKS.md#protected-floats-before-growth-2615).
+The two 1.x hosts agree. Direct Rust and the same public Rust API
+compiled to a zero-import module also agree, before and after each
+edit. The retained revision must match a fresh composition in pages
+and diagnostics. No image bytes are needed to lay out the probes.
+
+- [Short controls](results/composed/float-growth-direct.json) cover
+  91 books before and after the edit. The original source windows,
+  destination rectangles, occupied frames, column capacities, text
+  records and strip placements now match in all 182 states. All 80
+  missing growths are restored. [The broader strip projection](results/comics-strip-columns-grown.json)
+  agrees in all 154 cases, including all 362 column frames. The
+  protected image in `strip/numbers` now occupies 552.5669291338583 px
+  and leaves 515.4330708661416 px of column height.
+- The strict full projection matches 62/182. Use `--explain-legends`
+  with [the checker](composed/float-growth.py) to recover both exact
+  coordinates of each of the 188 lines attached to the main image.
+  [The 1.x builder](../../packages/postext/src/pipeline/resources/resourceLayout/resourceBlock.ts)
+  shifts an already measured baseline with the caption and then moves
+  the resource to the sheet. Twelve closing stacks receive an extra
+  [translation](../../packages/postext/src/pipeline/build/pass/breaks.ts).
+  [PlacedLine::baseline](../crates/engine/src/vdt/model.rs) adds the
+  shaped offset to the physical line origin. The two orders explain
+  all 124 unequal baselines and six unequal origins. The other image's
+  two lines agree exactly. In `area/top/left` the first baseline is
+  409.15275590551175 versus 409.1527559055118. The native
+  line and its glyphs share the same frame.
+- The last two differences are convergence flags. In the unedited
+  `multi-close/bottom` and `multi-close/auto` both hosted runs
+  stop after five passes without reporting convergence. Rust reaches
+  a stable placement. Both hosts and both direct builds report the
+  same 480 px cut. The edited versions converge on all four paths.
+- [Eight sections](results/composed/float-growth-sections-direct.json)
+  cover 100 pages and 128 figures. All 16 states agree on page and
+  column assignment, text, line partition and visible source. A
+  standalone declaration follows the last slice of its preceding
+  paragraph. A citing reference can release a picture earlier. A
+  head float whose row has no more empty columns waits for the next
+  sheet while the chapter continues. A closing cut must leave the
+  entire reservation at the foot below it. A continued paragraph
+  can now enter the closing cut with its original line indices
+  and without a second drop cap.
+- The 16 section projections all still fail strict equality. The
+  remaining numeric differences are in physical origins, heights
+  and occupied column depth. The kernel advances a used-height
+  cursor. [1.x placement](../../packages/postext/src/pipeline/blocks/placement.ts)
+  subtracts each space and block from the remaining capacity, then
+  derives the next origin from the difference. At 300 dpi the grid
+  pitch itself is 49.99999999999999 px. The first changed heading
+  in `sections/bottom/plain` has y 1379.9704724409448 versus
+  1379.9704724409446. Retain every raw comparison, including the
+  422 differing body fields, 58 column fields and 64 inline picture
+  fields. The maximum absolute difference is 4.547473508864641e-13 px.
+
+[The native tests](../crates/engine/tests/picture_growth.rs) exercise
+cancellation at the resize boundary, undo, a protected subwindow of
+an authored crop, forced breaks and the changed six-page tail. The
+publication test creates a three-color PNG in memory. Compare the
+wide view to a protected green center by sampling the same seven
+page coordinates in the CPU, SVG and two PDF views of each state.
+The PDF resource retains all 900 × 300 source pixels. The alt text,
+marked content and caption belong to the same figure.
+
+```sh
+# From the repository root, with the CLI's resvg test dependency
+# and the PDF inspection tools used by the comic publication tests.
+dir=$(mktemp -d)
+export POSTEXT_PROTECTED_CAPTURE="$dir"
+cargo test --manifest-path rust/Cargo.toml --locked --all-features -p postext-engine --test picture_growth
+node rust/migration/comics/drawing-svg.mjs "$dir" --protected
+python3 -B rust/migration/composed/protected-publication.py "$dir"
+for f in ua1 2u ua2 4
+do
+  case "$f" in ua1|2u) name=ua1 ;; *) name=ua2 ;; esac
+  verapdf --format text --flavour "$f" "$dir"/*/"$name.pdf"
+done
+```
+
+All 56 pixel probes, four caption and alternative checks and eight
+veraPDF inspections passed. The probes check the crop and semantic
+ownership. They do not compare whole-page rasterization.

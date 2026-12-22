@@ -168,7 +168,7 @@ impl Sheet {
                 caption: None,
                 caption_background: None,
                 resource_note: None,
-                inline_fit: None,
+                picture_fit: None,
                 floating: None,
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),

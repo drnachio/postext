@@ -155,6 +155,10 @@ A middle edit with two columns takes 6.130 ms in Rust and
   twelve vertical-extension cases kept separate. The [SDK example](../crates/engine/README.md#find-a-strip-in-running-text)
   distinguishes local, flow and physical coordinates. A [column
   check](CONFORMANCE.md#column-geometry-around-atomic-strips-2613-2615)
-  now matches 361 of 362 physical slots, including the space released
-  under a span. Protected picture growth, rich text panels, interactive
-  integration and complete publication and preflight support remain open.
+  now matches all 362 physical slots, including the space released
+  under a span. [Protected pictures](CONFORMANCE.md#protected-picture-and-column-flow-2615-2616)
+  use available whole rows and keep the authored safe area. Across
+  198 states the visible source and figure assignments agree. Caption
+  and body arithmetic and two host convergence flags remain visible
+  in the strict comparisons. Rich text panels, interactive integration
+  and complete publication and preflight support remain open.

@@ -54,6 +54,56 @@ def evidence(a, b, counts):
     return diff
 
 
+
+def explain_legends(host, rust):
+    """Reconstruct geometry both ways. Never replace a compared scalar."""
+    data = Counter()
+    for key in host:
+        for index, (a, b) in enumerate(zip(host[key]["control"], rust[key]["control"], strict=True)):
+            check(b["converged"], (key, index, "native convergence"))
+            unsettled = key in ("multi-close/bottom", "multi-close/auto") and index == 0
+            check(a["converged"] != unsettled, (key, index, "1.x convergence"))
+            for group in ("pages", "body", "strips"):
+                check(a[group] == b[group], (key, index, group))
+            for left, right in zip(a["figures"], b["figures"], strict=True):
+                if left["id"] != "wide":
+                    check(left == right, (key, index, "other art"))
+                    continue
+                for field in ("id", "page", "column", "frame", "picture", "source"):
+                    check(left[field] == right[field], (key, index, field))
+                page_y = left["frame"]["y"]
+                at = page_y
+                # A short closing stack is translated after the legend
+                # has been placed at the default foot. Observe that foot in
+                # the uncropped control with the same picture and style.
+                if key.startswith("closing/") or key.startswith("room/") and key.endswith("/1"):
+                    at = host["area/bottom/none"]["control"][index]["figures"][0]["frame"]["y"]
+                shift = page_y - at
+                if shift:
+                    data["closingShifts"] += 1
+                for row, (s, t) in enumerate(zip(left["lines"], right["lines"], strict=True)):
+                    # The pinned 144 dpi controls use a 24 px figure
+                    # line, half a line of space and an optional 5.6 px pad.
+                    # Its note is separated by 0.35 em at 13.6 px.
+                    text, bounds, baseline = s
+                    label, native, axis = t
+                    check(text == label and all(bounds[k] == native[k] for k in ("x", "width", "height")), key)
+                    local = 0 if key.endswith("/above") else left["picture"]["height"] + 12
+                    if key.endswith("/bar"):
+                        local += 5.6
+                    if row:
+                        local = left["picture"]["height"] + 36 + 4.76
+                    offset = bounds["height"] * 0.8
+                    check(bounds["y"] == (at + local) + shift and baseline == (at + (local + offset)) + shift,
+                          (key, index, row, "1.x translated field"))
+                    check(native["y"] == page_y + local and axis == native["y"] + offset,
+                          (key, index, row, "native line"))
+                    data["rows"] += 1
+                    data["differentOrigins"] += bounds["y"] != native["y"]
+                    data["differentBaselines"] += baseline != axis
+    check(data["rows"] == 188, "missing picture fields")
+    return dict(data)
+
 def run(args):
     def source(host, suffix):
         return read(args.folder / host / ("growth-" + suffix + ".jsonl"))
@@ -90,6 +140,10 @@ def run(args):
         check(reference == original["reference"], "changed 1.x input or geometry")
     print(dict(counts))
     out = dict(reference=reference, native=digest(after), counts=counts, differences=differences)
+    if args.explain_legends:
+        check(not args.chapters, "use the short controls for the legend proof")
+        out["legendArithmetic"] = explain_legends(hosts[0], direct)
+        print(out["legendArithmetic"])
     if not args.smoke:
         out["medians"] = {name: timed(src) for name, src in
                           zip(("wasm", "node", "direct", "bare"), [*hosts, direct, bare])}
@@ -110,6 +164,7 @@ if __name__ == "__main__":
     parser.add_argument("--chapters", action="store_true")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--explain-legends", action="store_true")
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     run(parser.parse_args())

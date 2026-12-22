@@ -31,6 +31,10 @@ impl Safe {
         width * self.aspect * self.area.height
     }
 
+    pub fn max_height(self, width: f64) -> f64 {
+        width * self.aspect / self.area.width
+    }
+
     pub fn source(self, body: Rect) -> Option<Rect> {
         let natural = body.width * self.aspect;
         if body.width <= 0. || body.height <= 0. || (body.height - natural).abs() < 0.01 {
