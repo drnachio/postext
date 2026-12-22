@@ -11997,3 +11997,76 @@ The interactive field still returns the four bytes of JSON null.
 The test records both the commit and the first line read even when
 that line is a separate hanging quote. Do not use the latter as a
 measure of the entire paragraph.
+
+### Isolated fields, colours and link targets before #2576
+
+The [native packet](results/composed/inline-edits-before.json) and
+[session packet](results/composed/inline-session-before.json) use
+f812c02dd on the same M4. One chapter repeats a row with an explicit
+page break between copies. Alternate the middle row's price 52,5 and
+107,50, an eight-point colour sample or the destination of the
+Café link in [the tabbed menu](fields-book.json). Use that book's
+Lora Regular as in the aligned-field comparison. Each change alters
+the length of the source. Each edition has 2n − 1 blocks. Keep both
+originals and fresh compositions alive for comparisons. Five warmups
+precede 101 alternating measurements, including the retained edit
+but excluding the checks and the separate preview. The returned
+counters distinguish parsing a whole chapter from measuring a
+paragraph and replacing a physical page.
+
+Use a new empty directory `out`. From `rust` run the native example.
+On macOS the optional `/usr/bin/time -l` log reports peak resident
+bytes of the entire comparison process, including controls and the
+font bytes. On another platform omit that prefix. Allocation counts
+and cumulative requested bytes are specific to each operation.
+For the new implementation append `--require` to the example and
+remove `--before` from the report command.
+
+```sh
+cargo build --offline --locked --release --no-default-features \
+  -p postext-engine --example inline_edits
+for n in 100 500 1000 5000
+do
+  for k in field swatch link
+  do
+    /usr/bin/time -l env PATH="" target/release/examples/inline_edits "$k" "$n" 101 \
+      >"$out/$k-$n.json" 2>"$out/$k-$n.log"
+  done
+done
+python3 -B migration/composed/inline-edits.py "$out" --before
+```
+
+From the repository root run the original public builder with its
+actual cache and layout tapes on each host. Supply `POSTEXT_NATIVE_PATH`
+for the 1.x native kernel. The other script uses the two release
+session artifacts. Use the recorded session packet as the final
+argument in place of `--before` for a new run.
+
+```sh
+for backend in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$backend" \
+    node rust/migration/composed/inline-builder.mjs "$out/builder-$backend.json"
+done
+node rust/migration/composed/inline-timing.mjs "$wasm" "$addon" "$out/session.json" --before
+node rust/migration/composed/inline-check.mjs "$wasm" "$addon" \
+  "$out/builder-wasm.json" "$out/builder-native.json" "$out/check.json" --before
+```
+
+Every native baseline change preserves the other n − 1 physical pages
+and measures one paragraph, yet all 2n − 1 blocks are parsed. The
+fast null return on preview means the operation is unavailable.
+The 5,000-page case gives the following edit p50 / p95 / p99 in ms.
+
+| Row | Direct Rust | Session WASM | Session Node | Native median requests / bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Field | 14.846 / 15.264 / 15.357 | 20.025 / 20.759 / 20.870 | 16.735 / 19.030 / 20.738 | 320,213 / 38,180,559 |
+| Swatch | 13.287 / 14.181 / 14.564 | 17.935 / 22.411 / 24.494 | 15.333 / 17.074 / 18.030 | 320,187 / 37,793,406 |
+| Link | 12.113 / 12.508 / 12.838 | 17.100 / 17.899 / 18.024 | 13.629 / 14.196 / 14.616 | 245,245 / 31,109,518 |
+
+Each session edit receives only the replacement plus offsets. The
+1.x builder is given an already assembled string for the changed
+chapter. Check every row outside the timer. The comparison reads
+text, source offsets, placement, field paint and link destinations.
+The baseline session has no link destination field. Preserve this
+difference in the report.

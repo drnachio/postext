@@ -5185,3 +5185,32 @@ existing coordinates. Expose the vertical alphabetic baseline in the
 same coordinates as the central axis. A consumer continues to apply
 the fragment transform after line placement. Thin bindings select
 the projection, never reshape or reconstruct it.
+
+## 207 — Require local ownership of bracketed inline content
+
+**Decision for #2576.** A bracket can belong to a self-contained
+label, a link using a chapter definition, an anchor, a note, a
+citation, table syntax or just text. A visual line of equal length
+cannot establish that its dependencies are local. Use the existing
+parser and its original offsets in both revisions. Only use the
+isolated path if every candidate delimiter belongs to an eligible
+object, reading or simple inline link. Preserve chapter parsing for
+unresolved syntax and publication-wide dependencies. Retain the
+existing placement and warning checks, including the test for an
+unchanged line reservation. A locally parsed change can still need
+a wider layout.
+
+The field identifier and its attributes are editorial data. Keep
+them with the shaped object. Exporters read the updated snapshot
+and apply their own publication checks, including duplicate or
+calculated field rules. A colour or link change can leave all glyph
+origins unchanged and still needs damage and new semantic data.
+
+For positioned predictions give the caller access to the paragraph's
+typed text as well as the line metrics. Keep `Session::preview` and
+the existing public `Preview` record usable. Associate an authored
+destination with the span selected by `GlyphRun::hyperlink_span`,
+including punctuation carried by that run. Use the same method for
+committed runs and speculative text. Return authored data. Consumers
+must apply their own link activation policy. No runtime performs URL
+fetches during composition or preview.
