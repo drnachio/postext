@@ -12449,3 +12449,16 @@ All four cases parse one paragraph and measure it once. Each emits
 median for this size. In the first case retained WASM takes
 27.567208 / 30.728792 / 35.132916 ms and Node takes
 22.072167 / 32.022333 / 40.847709 ms.
+
+The [1.x WASM builder](results/composed/reflow-builder-wasm.json) and
+[1.x Node native builder](results/composed/reflow-builder-native.json)
+completed the same 16 cells at 1.149.1. The two directions of every
+cell match the retained sessions on the projected fields. For example
+the 5,000-page case with one changed sheet takes 867.265 /
+1,213.158 / 1,855.958 ms with the WASM kernel and 834.108 /
+1,074.123 / 1,672.692 ms with the native kernel. Moving a paragraph to
+the second page takes 2,812.947 / 3,510.531 / 5,711.615 ms and
+2,621.700 / 3,334.068 / 3,867.096 ms respectively. These include the
+1.x full document return and exclude construction of the input string.
+The host ran both builders concurrently. These observations cannot
+isolate the cost of crossing a binding or rank the two kernels.
