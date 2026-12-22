@@ -58,6 +58,13 @@ review alongside the press checks. For an insertion point within
 a text block, check `session.capabilities().caretAt` and call
 `session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
 
+When `session.capabilities().previewGlyphs` is true,
+`session.preview(edit, true)` requests the proposed lines' runs and
+glyphs before a commit. Keep the second argument omitted for the
+lighter metric response. Either call can return null. See the
+[coordinate guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#preview-positioned-glyphs)
+for vertical cells, baselines, inline code and proposed source ranges.
+
 When `session.capabilities().rubyReadings` is true,
 `session.readings(page, fragment, line, revision)` returns the
 [line’s ruby annotations](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-a-pronunciation)

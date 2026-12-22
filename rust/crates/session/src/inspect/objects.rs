@@ -3,26 +3,25 @@
 use super::{color, line_id, rect, source};
 use crate::commands::index;
 use postext_engine::{
-    Alignment, Equation, Error, Fragment, GlyphRun, PlacedLine, Result, Snapshot, Transform,
+    Alignment, Equation, Error, Fragment, GlyphRun, Line, Result, Snapshot, Transform,
     vdt::{Image, LineRole, Object, TableRules},
 };
 use serde_json::{Value, json};
 
 pub(super) fn equation(
     view: &Snapshot,
-    owner: Option<&Fragment>,
-    line: &PlacedLine,
+    owner: Option<(&Fragment, LineRole)>,
+    line: &Line,
+    placement: Transform,
     run: &GlyphRun,
     eq: &Equation,
 ) -> Value {
     let area = &eq.layout;
-    let transform = eq
-        .placement(run.start, line.line.baseline, line.line.writing.vertical())
-        .then(Transform::translation(line.origin()));
+    let transform = eq.placement(run.start, line.baseline, line.writing.vertical()).then(placement);
     // A caption or table cell has its own field-relative offsets. Never
     // use them as offsets into the Markdown of the enclosing paragraph.
-    let range = owner.filter(|f| f.generated.is_none() && line.role == LineRole::Body).and_then(|f| {
-        let g = line.line.run_glyphs(run)?.first()?;
+    let range = owner.filter(|(f, role)| f.generated.is_none() && *role == LineRole::Body).and_then(|(f, _)| {
+        let g = line.run_glyphs(run)?.first()?;
         view.source_units(f.block, g.source())
     });
     json!({
@@ -39,7 +38,14 @@ pub(super) fn semantic(view: &Snapshot, v: &Value) -> Result<Value> {
     let line = view.line(id).ok_or(Error::InvalidPosition)?;
     let run = line.line.runs.get(index(v, "run")?).ok_or(Error::InvalidPosition)?;
     let eq = run.equation.as_deref().ok_or(Error::InvalidPosition)?;
-    let mut value = equation(view, view.fragment(id.location), line, run, eq);
+    let mut value = equation(
+        view,
+        view.fragment(id.location).map(|f| (f, line.role)),
+        &line.line,
+        Transform::translation(line.origin()),
+        run,
+        eq,
+    );
     value["mathml"] = Value::String(eq.formula.mathml());
     Ok(value)
 }

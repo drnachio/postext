@@ -1,0 +1,158 @@
+// Compare the speculation, retained update and independent layout using
+// public requests. The same calls are replayed in every session host.
+import {strict as assert} from 'node:assert';
+import {previewInputs} from './preview-inputs.mjs';
+
+function near(a,b,name){
+  assert.ok(Math.abs(a-b)<1e-8,name+' '+a+' vs '+b);
+}
+
+// Translation changes an absolute rectangle's last bits. Compare all
+// corners and all six transform components, then check the other fields.
+function drawing(local,placed,origin,name){
+  const {transform:t,bounds:b,...rest}=local;
+  const {transform:p,bounds:q,...other}=placed;
+  assert.equal(p.length,6,name);
+  assert.equal(q.length,4,name);
+  for(let i=0;i<6;i++)near(p[i],t[i]+(i<4?0:origin[i-4]),name+' transform');
+  for(let i=0;i<4;i++)near(q[i],b[i]+(i<2?origin[i]:0),name+' bounds');
+  if('source' in rest){
+    assert.equal(rest.source,null,name);
+    assert.ok(other.source?.end.utf8>other.source?.start.utf8,name);
+    other.source=null;
+  }
+  assert.deepEqual(rest,other,name);
+}
+
+function line(a,b,key){
+  const vertical=a.writing.startsWith('vertical');
+  const axis=vertical?0:1,inline=1-axis;
+  for(const field of ['text','writing','rtl','advance','hyphenated','glyphs'])
+    assert.deepEqual(a[field],b[field],key+' '+field);
+  near(a.alignment,b.origin[inline]-b.bounds[inline],key+' alignment');
+  near(a.baseline,b.baseline-b.origin[axis],key+' baseline');
+  if(vertical){
+    near(a.alphabeticBaseline,b.alphabeticBaseline-b.origin[axis],key+' alphabetic');
+    near(a.alphabeticBaseline-a.baseline,13.68,key+' JP baseline offset');
+  }else assert.ok(!('alphabeticBaseline' in a)&&!('alphabeticBaseline' in b),key);
+  for(const field of ['readings','tabs']){
+    assert.deepEqual(a[field],b[field]?.map(r=>({...r,source:null})),key+' '+field);
+  }
+  assert.equal(a.runs.length,b.runs.length,key);
+  for(const [i,r] of a.runs.entries()){
+    const {equation,...run}=r,{equation:placed,...full}=b.runs[i];
+    assert.deepEqual(run,full,key+' run '+i);
+    if(equation||placed)drawing(equation,placed,b.origin,key);
+  }
+  assert.equal(a.codeBoxes?.length,b.codeBoxes?.length,key);
+  for(const [i,{frame,...box}] of (a.codeBoxes??[]).entries()){
+    const {frame:placed,...other}=b.codeBoxes[i];
+    assert.deepEqual(box,other,key+' code span');
+    drawing(frame,placed,b.origin,key);
+    assert.equal(frame.label,null,key);
+    assert.equal(frame.borderWidth,0.5,key);
+    assert.deepEqual(frame.background,[236,234,228,255],key);
+    const utf8=Buffer.from(a.text);
+    const text=range=>utf8.subarray(...range).toString('utf8');
+    assert.equal(a.runs.slice(...box.runs).map(r=>text(r.bytes)).join(''),text(box.bytes),key+' covered text');
+  }
+}
+
+function predicted(key,p,page){
+  assert.equal(p.revision,0,key);
+  const rows=page.fragments.filter(f=>f.block?.every((n,i)=>n===p.block[i])).flatMap(f=>f.lines);
+  const body=rows.filter(l=>l.role==='body');
+  assert.equal(body.length,p.lines.length,key);
+  for(const [i,l] of p.lines.entries())line(l,body[i],key);
+  const first=p.lines[0];
+  if(key==='opening'){
+    assert.equal(p.opening.initial.source,null);
+    for(const [role,id] of [['letter','initial'],['hanging','hanging']])
+      line(p.opening.initial[role],rows.find(l=>l.role===id),key+' '+role);
+  }
+  if(key==='leader')assert.ok(first.runs.some(r=>r.leader),key);
+  if(key==='rtl')assert.equal(first.rtl,true,key);
+  if(key==='math')assert.equal(first.runs.find(r=>r.equation).equation.tex,'x+1',key);
+  if(key.startsWith('code')){
+    const parts=p.lines.flatMap(l=>(l.codeBoxes??[]).map(b=>Buffer.from(l.text).subarray(...b.bytes).toString()));
+    if(key==='code')assert.deepEqual(parts,['echo cacao','exit'],key);
+    else{
+      assert.equal(parts.length,key==='code-wrap'?1:4,key);
+      assert.equal(parts.join(' '),'echo cacao and watch all the news',key);
+    }
+  }
+  if(key.startsWith('cells-')){
+    assert.deepEqual(first.runs.filter(r=>r.combined).map(r=>r.glyphs),[[2,4],[5,7]],key);
+    assert.equal(first.runs.find(r=>r.combined).scale[0],1,key);
+    assert.deepEqual(first.glyphs.map(g=>g[0]),[236,120,15,2,236,6,7,236],key);
+  }
+  if(key.startsWith('ruby-')){
+    assert.equal(first.readings.length,3,key);
+    assert.ok(first.runs.some(r=>r.readingIndex===0),key);
+  }
+}
+
+export function previewCases(cases,data,fixture){
+  const checks=[];
+  for(const row of previewInputs(fixture)){
+    const {key,fonts,markdown,changed,edit,config,locale}=row;
+    const name='prediction-'+key,fresh=name+'-fresh';
+    const faces=fonts.map(([family,path])=>{
+      const id='predictionFace-'+family;
+      data[id]??=fixture(path);
+      return [{op:'font',family},id];
+    });
+    data[name]=markdown;
+    data[fresh]=changed;
+    data[name+'-edit']=edit.text;
+    const open={op:'open',config,locale},compose=[{op:'compose'}],page=[{op:'page',page:0,glyphs:true}];
+    const {text,...range}=edit;
+    const propose={op:'preview',revision:0,...range};
+    const payload=name+'-edit',source=[{op:'source',chapter:0}];
+    cases[name]=[...faces,[open,name],compose,[{op:'capabilities'}],page,
+      [propose,payload],[{...propose,glyphs:false},payload],[{...propose,glyphs:true},payload],
+      source,page,[{...propose,op:'edit'},payload],page,source];
+    cases[fresh]=[...faces,[open,fresh],compose,page];
+    checks.push(reference=>{
+      const [,summary,caps,before,plain,light,full,src,same,u,after,updated]=reference[name].slice(faces.length);
+      assert.equal(summary.revision,0,key);
+      assert.equal(caps.previewGlyphs,true,key);
+      assert.deepEqual(before,same,key+' page changed during preview');
+      assert.deepEqual(plain,light,key+' default');
+      assert.equal(Buffer.from(src.base64,'base64').toString(),markdown,key);
+      assert.equal(Buffer.from(updated.base64,'base64').toString(),changed,key);
+      assert.equal(u.revision,1,key);
+      assert.equal(after.revision,1,key);
+      assert.deepEqual({...after,revision:0},reference[fresh].at(-1),key+' independent layout');
+      if(key==='chip'){
+        assert.equal(plain,null);
+        assert.equal(full,null);
+        assert.equal(u.reflow,'publication');
+      }else{
+        assert.ok(plain.lines.every(l=>!l.runs&&!l.glyphs&&!l.codeBoxes),key+' lightweight');
+        predicted(key,full,after);
+      }
+    });
+  }
+  return reference=>{for(const check of checks)check(reference);};
+}
+
+export function checkPredictionApi(library,fixture){
+  const s=library.session();
+  try{
+    const row=previewInputs(fixture).find(r=>r.key==='cells-vertical-rl');
+    assert.equal(s.capabilities().previewGlyphs,true);
+    for(const [family,path] of row.fonts)s.registerFont(fixture(path),{family});
+    s.open(row.markdown,{config:row.config,locale:row.locale});
+    s.compose();
+    const before=s.line(0,0,0,true),edit={...row.edit,revision:0};
+    assert.equal(s.preview(edit).lines[0].runs,undefined);
+    assert.throws(()=>s.preview({...edit,end:999},true),e=>e.code==='invalid-position');
+    assert.throws(()=>s.preview(edit,'yes'),e=>e.code==='configuration');
+    const full=s.preview(edit,true);
+    assert.deepEqual(s.line(0,0,0,true),before);
+    s.edit(edit);
+    assert.throws(()=>s.preview(edit,true),e=>e.code==='stale-revision');
+    line(full.lines[0],s.line(0,0,0,true),row.key);
+  }finally{s.close();}
+}

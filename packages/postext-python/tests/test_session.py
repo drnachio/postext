@@ -614,3 +614,34 @@ def test_section_designs_are_optional_and_current_after_a_source_edit(library):
         assert error.value.code == "stale-revision"
         assert s.page_design(0)["hidden"][0]["title"] == "Rain"
         assert not any(r["content"] for r in s.page_design(0)["running"])
+
+
+@pytest.mark.parametrize("writing", ["vertical-rl", "vertical-lr"])
+def test_predicted_glyphs_stay_local_until_commit(library, writing):
+    source = "本の！？本12本"
+    settings = json.loads((ROOT / "rust/migration/reading-book.json").read_text(encoding="utf-8"))["config"]
+    settings["layout"]["writingMode"] = writing
+    face = ROOT / "packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf"
+    with library.session() as s:
+        assert s.capabilities()["previewGlyphs"]
+        s.register_font(face.read_bytes(), family="Noto Serif JP")
+        s.open(source, config=settings, locale="ja")
+        s.compose()
+        before = s.line(0, 0, 0, glyphs=True)
+        light = s.preview(0, 6, 12, "？！")
+        assert "runs" not in light["lines"][0]
+        trial = s.preview(0, 2, 4, "？！", unit="utf16", glyphs=True)["lines"][0]
+        assert [r["glyphs"] for r in trial["runs"] if r.get("combined")] == [[2, 4], [5, 7]]
+        assert trial["writing"] == writing
+        assert trial["alphabeticBaseline"] == pytest.approx(47.68)
+        assert s.revision == 0 and s.line(0, 0, 0, glyphs=True) == before
+        with pytest.raises(SessionError) as error:
+            s.preview(0, 7, 12, "？！", glyphs=True)
+        assert error.value.code == "invalid-position"
+        assert s.edit(0, 6, 12, "？！")["reflow"] == "paragraph"
+        after = s.line(0, 0, 0, glyphs=True)
+        assert after["alphabeticBaseline"] - after["origin"][0] == pytest.approx(trial["alphabeticBaseline"])
+        assert after["runs"] == trial["runs"] and after["glyphs"] == trial["glyphs"]
+        with pytest.raises(SessionError) as error:
+            s.preview(0, 6, 12, "！？", glyphs=True, revision=0)
+        assert error.value.code == "stale-revision"

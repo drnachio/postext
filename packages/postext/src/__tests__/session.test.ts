@@ -59,6 +59,19 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('tabs', { page: 0, fragment: 7, line: 2, revision: 9 });
     } finally { session.close(); }
   });
+  it('only requests glyph detail for a prediction when selected', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      const send = vi.spyOn(session, 'request').mockReturnValue(null);
+      const edit = { chapter: 1, start: 2, end: 4, text: '？！' };
+      const bytes = new TextEncoder().encode(edit.text);
+      const fields = { chapter: 1, start: 2, end: 4, revision: 0, unit: 'utf16' };
+      expect(session.preview(edit)).toBeNull();
+      expect(send).toHaveBeenLastCalledWith('preview', fields, bytes);
+      session.preview({ ...edit, unit: 'utf8', revision: 7 }, true);
+      expect(send).toHaveBeenLastCalledWith('preview', { ...fields, glyphs: true, unit: 'utf8', revision: 7 }, bytes);
+    } finally { session.close(); }
+  });
   it('checks the revision of an individual ruby request', () => {
     const session = new SessionLibrary(echo()).session();
     try {

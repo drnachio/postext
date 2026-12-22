@@ -11,6 +11,7 @@ import {designCases} from './sections/session-cases.mjs';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
+import {previewCases,checkPredictionApi} from './composed/session-previews.mjs';
 import {checkReadingApi} from './composed/session-readings.mjs';
 import {keyCases,checkKeyApi} from './config/session.mjs';
 import {checkDivisionApi} from './composed/session-word-cuts.mjs';
@@ -223,6 +224,7 @@ for (const mode of ['default','nearest','css']) {
 const checkKeys=keyCases(cases,data,fixture);
 const checkDesigns=designCases(cases,data);
 const checkFrames=frameCases(cases,data,fixture);
+const checkPredictions=previewCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
@@ -230,6 +232,7 @@ const reference=replay(addon,suite);
 checkCounters(reference);
 checkDesigns(reference);
 checkFrames(reference);
+checkPredictions(reference);
 checkKeys(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
@@ -474,6 +477,7 @@ for(const library of [web,addon]){
   admission?.checkImportApi(library,data);
   checkFrameApi(library,face);
   checkReadingApi(library,fixture);
+  checkPredictionApi(library,fixture);
   checkDivisionApi(library,fixture);
   checkKeyApi(library,face);
   for(const [mode,expected] of [['nearest',0],['css',1]]) {

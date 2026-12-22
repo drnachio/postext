@@ -1,6 +1,6 @@
 //! Pronunciations keep their own glyph indices and their own shaped
 //! lines. A base remains addressable in both source coordinate systems.
-use super::{Fragment, PlacedLine, Snapshot, lettering, mode, point, rect, source};
+use super::{Fragment, PlacedLine, Snapshot, lettering::lettering, mode, point, rect, source};
 use postext_engine::{Line, Point, Rect, RubyPosition};
 use serde_json::{Value, json};
 

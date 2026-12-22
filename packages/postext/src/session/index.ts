@@ -232,9 +232,10 @@ export class NativeSession {
     return this.request<Highlight[]>('select', { selections, fromPage, toPage });
   }
 
-  /** Measure an isolated paragraph without modifying the current snapshot. */
-  preview({ text, unit = 'utf16', revision = this.revision, ...rest }: Edit) {
-    return this.request<Preview | null>('preview', { ...rest, unit, revision }, utf8(text));
+  /** Predict an edit without committing. Request local glyphs when capabilities().previewGlyphs. */
+  preview({ text, unit = 'utf16', revision = this.revision, ...rest }: Edit, glyphs = false) {
+    const fields = glyphs ? { ...rest, unit, revision, glyphs } : { ...rest, unit, revision };
+    return this.request<Preview | null>('preview', fields, utf8(text));
   }
   /** Commit one replacement. Validation failures retain the previous revision. */
   edit({ text, unit = 'utf16', revision = this.revision, ...rest }: Edit) {

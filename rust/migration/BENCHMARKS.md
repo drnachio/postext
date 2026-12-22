@@ -11976,3 +11976,24 @@ Before adding glyphs, the vertical-rl punctuation prediction takes
 .010125 / .01150 / .012292 ms through the addon. The prediction is
 184 bytes and the committed detailed line is 2,229 bytes. There is
 no typed indication that the two pairs are combined.
+
+The [positioned replay](results/composed/preview-after.json)
+verifies the original 13 digests. The unoptimized release WASM file
+grows by 3,780 bytes and the Node addon grows by 17,280 bytes. Values
+in ms below include receiving all lines. The last column gives the
+metrics-only and positioned JSON response sizes.
+
+| Edit | WASM p50 / p95 / p99 | Native Node p50 / p95 / p99 | Bytes |
+| --- | ---: | ---: | ---: |
+| Vertical punctuation, metrics only | .01608 / .01750 / .02504 | .00921 / .01017 / .01029 | 184 |
+| Vertical punctuation | .04883 / .05188 / .07871 | .03463 / .03538 / .04383 | 184 / 2,177 |
+| Vertical reading | .10071 / .10779 / .11733 | .07446 / .07667 / .08488 | 2,452 / 5,152 |
+| Two code frames | .10850 / .11983 / .18863 | .07667 / .08142 / .11108 | 223 / 6,829 |
+| Four parts of a code example | .15496 / .16442 / .17996 | .10675 / .11596 / .13763 | 706 / 9,242 |
+
+These are isolated edit and transfer costs. The opening example
+predicts a possible line but reports that its neighbours may move.
+The interactive field still returns the four bytes of JSON null.
+The test records both the commit and the first line read even when
+that line is a separate hanging quote. Do not use the latter as a
+measure of the entire paragraph.

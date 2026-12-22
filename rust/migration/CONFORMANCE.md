@@ -8906,3 +8906,36 @@ The native example with an empty executable search path reports one
 page, 48 glyphs, one highlight, one changed region and the existing
 small process text finding. It returns 21,484 bytes of PDF and
 256,097 bytes of EPUB in memory.
+
+### Positioned predictions and committed lines (#2575)
+
+Repeat the [session replay](session-diff.mjs) including `--browser`
+and `--idml-import`. The [prediction checks](composed/session-previews.mjs)
+open 13 original sources and 13 independently edited copies. Every
+edited page agrees with the fresh page including its fragments,
+decoration, metrics and glyphs after checking the revision counters
+separately. The metrics-only prediction retains its previous digest
+for every case. The inline interactive field still requires a document
+pass. Both requests return null on that control.
+
+On the other twelve, check all predicted runs and glyphs, including
+the hanging quote and initial, against the committed lines. Translate
+the local bounds and the six matrix components of each code box or
+equation. Require equality within 1e-8 px for the translation. A
+four-part code example exercises the distinct visual run intervals
+and byte ranges after line breaking. Ruby and tab projections retain
+their local values and gain committed source positions. Both vertical
+directions expose the 13.68 px baseline offset and the two combined
+groups at glyph intervals [2, 4) and [5, 7). The first group keeps a
+unit scale. Tests reject a partial UTF-8 character, an invalid detail
+flag and a stale revision. Re-reading the source and page before
+commit shows no change.
+
+The session run checks 1,558 sessions, 14,236 responses and 3,647,042
+binary bytes per environment. WASM, Python, Chromium and the browser
+worker agree with the native Node module. The Rust session tests
+pass with all features (32) and with defaults disabled (29). Both
+TypeScript runs pass eight tests. The Python package passes 60 tests,
+including direct vertical predictions with subprocess creation blocked.
+See the [session coordinates](../crates/session/README.md#preview-positioned-glyphs)
+and [timing packet](results/composed/preview-after.json).

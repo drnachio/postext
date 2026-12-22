@@ -56,6 +56,8 @@ export interface Capabilities {
   tabStops?: boolean;
   /** Ruby bases, shaped pronunciations and speculative reading geometry. */
   rubyReadings?: boolean;
+  /** Positioned predictions, code frames and vertical typography on detailed lines. */
+  previewGlyphs?: boolean;
   /** Typed word cuts, indexed findings and opt-in content review. */
   wordDivisions?: boolean;
   /** Inspect unrecognized settings before loading fonts or composing. */
@@ -249,7 +251,20 @@ export interface WordBreakInfo {
   numberOverflow?: boolean;
   hardHyphen?: boolean;
 }
-export interface PreviewLine extends WordBreakInfo {
+/** Extra properties when glyphs are requested. All indices are zero-based. */
+export interface LineDetail {
+  glyphs?: Glyph[];
+  runs?: Run[];
+  /** Vertical lines only. Same coordinate space as baseline, which remains the central axis. */
+  alphabeticBaseline?: number;
+  /** One decoration per visible part of a backtick span, in paint order. */
+  codeBoxes?: CodeBox[];
+}
+export interface PreviewLine extends WordBreakInfo, LineDetail {
+  /** Physical displacement after indentation, before positioning the local glyphs. */
+  alignment?: number;
+  /** Present with glyph detail. */
+  writing?: Writing;
   /** Local to the proposed paragraph. Source is null until committed. */
   readings?: RubyReading[];
   text: string;
@@ -337,7 +352,22 @@ export interface Equation {
   transform: readonly [number,number,number,number,number,number];
   bounds: Rect;
 }
+/** One code frame. Its text belongs to the enclosing line, including spaces. */
+export interface CodeBox {
+  /** Half-open UTF-8 byte interval in the line text. */
+  bytes: readonly [number, number];
+  /** Half-open interval of visual runs in that line. */
+  runs: readonly [number, number];
+  /** Painted inline distance from the aligned origin. */
+  start: number;
+  /** Logical prefix before justification and reordering. */
+  naturalStart: number;
+  /** Relative to the aligned line for predictions, in fragment coordinates after placement. */
+  frame: InlineBox;
+}
 export interface Run {
+  /** Horizontal group within one upright vertical cell (tate-chu-yoko). */
+  combined?: true;
   /** Index into the enclosing line's readings. Fallback runs can share one base. */
   readingIndex?: number;
   /** A painted leader has a zero-length byte range in the logical line. */
@@ -370,7 +400,7 @@ export interface TaskBox {
   outline: Rect;
   tick: readonly [Point, Point, Point] | null;
 }
-export interface Line extends WordBreakInfo {
+export interface Line extends WordBreakInfo, LineDetail {
   role: string;
   /** Present on a drawn task label even if glyphs were not requested. */
   taskBox?: TaskBox;
@@ -390,12 +420,10 @@ export interface Line extends WordBreakInfo {
   letterSpacing?: number;
   tracking: number;
   glyphCount: number;
-  glyphs?: Glyph[];
   /** Present with glyph detail on lines containing ruby. */
   readings?: RubyReading[];
   /** Present with glyph detail on lines containing aligned fields. */
   tabs?: TabPlacement[];
-  runs?: Run[];
 }
 export interface Image {
   kind: 'image';

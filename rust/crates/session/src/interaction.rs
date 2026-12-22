@@ -1,6 +1,6 @@
 //! Positions select a single chapter and a scalar boundary in either
 //! native UTF-8 bytes or the UTF-16 code units used by JavaScript.
-use crate::commands::{bad, index, integer, number, text, utf8, view};
+use crate::commands::{bad, flag, index, integer, number, text, utf8, view};
 use crate::inspect::{address, block, line_id, line_role, mode, offset, point, rect, source, summary};
 use postext_engine::{
     Affinity, Caret, Edit, Error, FrameText, Motion, Navigation, Point, Position, Reflow, Result, Selection, Session,
@@ -172,16 +172,19 @@ pub fn edit(session: &mut Session, v: &Value, bytes: &[u8], preview: bool) -> Re
         _ => return Err(bad("unit")),
     };
     if preview {
-        return Ok(session.preview(edit)?.map_or(Value::Null, |p| {
-            use crate::inspect::opening;
-            let mut item = json!({"revision":p.revision,"block":block(p.block),
-                "preservesFlow":p.preserves_flow,"depth":p.paragraph.depth,
-                "lines":p.paragraph.lines.iter().map(|l|opening::preview_line(l)).collect::<Vec<_>>()});
-            if let Some(o) = &p.paragraph.opening {
-                item["opening"] = opening::preview(o);
-            }
-            item
-        }));
+        let glyphs = flag(v, "glyphs", false)?;
+        let Some(p) = session.preview(edit)? else {
+            return Ok(Value::Null);
+        };
+        let detail = if glyphs { Some(view(session)?) } else { None };
+        use crate::inspect::opening;
+        let mut item = json!({"revision":p.revision,"block":block(p.block),
+            "preservesFlow":p.preserves_flow,"depth":p.paragraph.depth,
+            "lines":p.paragraph.lines.iter().map(|l|opening::preview_line(l,detail)).collect::<Vec<_>>()});
+        if let Some(o) = &p.paragraph.opening {
+            item["opening"] = opening::preview(o, detail);
+        }
+        return Ok(item);
     }
     let change = session.edit(edit)?;
     let mut reply = summary(&change.snapshot);

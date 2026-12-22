@@ -3,6 +3,7 @@ mod composed;
 pub(crate) mod design;
 mod findings;
 pub(crate) use findings::diagnostics;
+mod lettering;
 mod objects;
 pub(crate) mod opening;
 mod readings;
@@ -121,64 +122,9 @@ fn projected_line(
         if !l.readings().is_empty() {
             value["readings"] = readings::project(l, owner.map(|f| (view, f, placed)), scale);
         }
-        lettering(&mut value, l, scale);
-        for (i, run) in l.runs.iter().enumerate() {
-            if let Some(index) = l.reading_index(run) {
-                value["runs"][i]["readingIndex"] = json!(index);
-            }
-            if run.is_leader() {
-                value["runs"][i]["leader"] = Value::Bool(true);
-            }
-            if let Some(eq) = &run.equation {
-                value["runs"][i]["equation"] = objects::equation(view, owner, placed, run, eq);
-            }
-            if let Some(chip) = &run.chip {
-                let map = chip
-                    .placement(run.start, l.baseline, l.writing.vertical())
-                    .then(postext_engine::Transform::translation(placed.origin()));
-                value["runs"][i]["chip"] = json!({
-                    "kind":match chip.kind {
-                        postext_engine::InlineBoxKind::Label=>"label",
-                        postext_engine::InlineBoxKind::Swatch=>"swatch",
-                        _=>"other"
-                    },
-                    "style":chip.style.as_ref(),"field":chip.field.as_deref(),"attributes":chip.attrs,
-                    "bounds":rect(map.bounds(chip.bounds())),"transform":map.0,
-                    "size":chip.size,"width":chip.width,"ascent":chip.ascent,"descent":chip.descent,
-                    "marginLeft":chip.left,"marginRight":chip.right,"paddingX":chip.padding,"borderWidth":chip.border,"borderRadius":chip.radius,
-                    "background":color(chip.background),"borderColor":color(chip.stroke),
-                    "label":chip.label.as_ref().map(|l|line(view,None,l,true))
-                });
-            }
-        }
+        lettering::detail(&mut value, view, owner.map(|f| (f, placed.role)), l, origin, scale);
     }
     value
-}
-fn lettering(value: &mut Value, l: &postext_engine::Line, scale: f64) {
-    value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
-        "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
-        "size":run.size*scale,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
-        "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance*scale,"start":run.start*scale,
-        "underline":run.underline,"strike":run.strike,"ink":run.ink.map(|r|rect(Rect::new(r.x*scale,r.y*scale,r.width*scale,r.height*scale)))
-    })).collect());
-    value["glyphs"] = Value::Array(
-        l.glyphs
-            .iter()
-            .map(|g| {
-                json!([
-                    g.id,
-                    g.cluster,
-                    g.cluster_end,
-                    g.source_start,
-                    g.source_end,
-                    g.origin.x * scale,
-                    g.origin.y * scale,
-                    g.advance * scale,
-                    g.pen * scale
-                ])
-            })
-            .collect(),
-    );
 }
 fn role(r: &Role) -> &str {
     match r {

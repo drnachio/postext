@@ -4,7 +4,7 @@ use super::{Fragment, LineRole, Snapshot, source};
 use postext_engine::{InitialNotice, Line, Opening};
 use serde_json::{Value, json};
 
-pub(crate) fn preview_line(line: &Line) -> Value {
+pub(crate) fn preview_line(line: &Line, detail: Option<&Snapshot>) -> Value {
     let mut value = json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
         "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated});
     super::findings::word_fields(&mut value, line);
@@ -14,10 +14,15 @@ pub(crate) fn preview_line(line: &Line) -> Value {
     if !line.tabs().is_empty() {
         value["tabs"] = super::tabs::project(line, None, 1.);
     }
+    if let Some(view) = detail {
+        value["alignment"] = json!(line.alignment);
+        value["writing"] = json!(super::mode(line.writing));
+        super::lettering::detail(&mut value, view, None, line, postext_engine::Point::ZERO, 1.);
+    }
     value
 }
 
-fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>) -> Value {
+fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>, detail: Option<&Snapshot>) -> Value {
     let notice = opening.notice.map(|n| {
         let lines = if let InitialNotice::Shrink(lines) = n { Some(lines) } else { None };
         json!({"reason":n.reason(),"handling":n.handling(),"lines":lines})
@@ -25,7 +30,7 @@ fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>) -> Value {
     let initial = opening.initial.as_ref().map(|cap| {
         let reference = |line: &Line, role| match placed {
             Some((_, f)) => json!(f.lines.iter().position(|l| l.role == role)),
-            None => preview_line(line),
+            None => preview_line(line, detail),
         };
         let consumed = placed.and_then(|(view, f)| view.source_units(f.block, cap.exchange_source.clone()));
         json!({
@@ -40,9 +45,9 @@ fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>) -> Value {
 }
 
 pub(super) fn placed(view: &Snapshot, f: &Fragment) -> Value {
-    f.opening.as_deref().map_or(Value::Null, |o| project(o, Some((view, f))))
+    f.opening.as_deref().map_or(Value::Null, |o| project(o, Some((view, f)), None))
 }
 
-pub(crate) fn preview(opening: &Opening) -> Value {
-    project(opening, None)
+pub(crate) fn preview(opening: &Opening, detail: Option<&Snapshot>) -> Value {
+    project(opening, None, detail)
 }

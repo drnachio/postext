@@ -275,11 +275,17 @@ class Session:
         *,
         unit: str = "utf8",
         revision: Optional[int] = None,
+        glyphs: bool = False,
     ) -> Optional[Record]:
-        """Measure an isolated edit without committing. Return None if wider context is needed."""
+        """Predict without committing. Return None when the edit needs wider context.
+
+        With the previewGlyphs capability, glyphs=True includes positioned
+        runs relative to each proposed line's aligned origin.
+        """
         return self.request(
             "preview", replacement.encode(), chapter=chapter, start=start, end=end, unit=unit,
             revision=self.revision if revision is None else revision,
+            **({"glyphs": True} if glyphs else {}),
         )
 
     def export(self, format: str, **options: Any) -> bytes:

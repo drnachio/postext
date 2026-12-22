@@ -224,7 +224,7 @@ source geometry, including visual reordering.
 | `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
 | `offset`, `caret`, `carets`, `move` | Convert a position, get a caret with optional `affinity`, list a line's stops or navigate with `motion` and an optional goal |
 | `select`, `annotation` | Supply up to 4,096 `selections` with `anchor` and `focus`, or `chapter`, `block` and `annotation`. Use `fromPage` and `toPage` to restrict visible geometry |
-| `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. An edit returns a new summary, affected rectangles, removed pages and source changes |
+| `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. Select [positioned glyphs](#preview-positioned-glyphs) with `glyphs: true`. An edit returns a new summary, affected rectangles, removed pages and source changes |
 | `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
 | `diagnostic` | Read one finding by zero-based `index`, optionally checking `revision`. Requires `wordDivisions` |
 | `caretAt` | Read a text insertion point at `page`, `x`, `y`, optionally checking `revision`. Requires `caretAt` |
@@ -796,3 +796,67 @@ read the cached results for that revision. The metadata argument belongs
 to the explicit configuration only. A record includes the original
 1.x kind, owner path, optional owner ID, sample, counts and up to
 twenty flagged paths. No binding implements the editorial test.
+
+### Preview positioned glyphs
+
+Applications using protocol 1 can test `capabilities().previewGlyphs`.
+Call `session.preview(change, true)` in TypeScript or
+`session.preview(chapter, start, end, replacement, unit="utf8", glyphs=True)`
+in Python. In a raw `preview` request send `glyphs: true` with the normal
+revision and edit coordinates. Older hosts may ignore an unfamiliar
+option. The unadorned call still returns metrics and text. Both calls
+can return null when a change needs a wider document pass.
+
+```ts
+const edit = {chapter: 0, start: 2, end: 4, text: '？！'};
+// The session contains 本の！？本12本 in vertical text.
+if (session.capabilities().previewGlyphs) {
+  const trial = session.preview(edit, true);
+  if (trial) {
+    for (const line of trial.lines) {
+      for (const run of line.runs ?? []) {
+        if (run.combined) {
+          const [start, end] = run.glyphs;
+          const cell = line.glyphs!.slice(start, end);
+          console.log(run.bytes, cell);
+        }
+      }
+    }
+  }
+}
+```
+
+The prediction leaves the current page, source and revision intact.
+Use `preservesFlow` to decide whether surrounding content can stay in
+place. Re-read the committed line after the edit. The current frame
+may have moved, and an initial or hanging punctuation mark can occupy
+a separate line. A preview of such a mark carries its own local detail
+under `opening.initial`.
+
+* In a prediction, `offset` starts the line before alignment. Add
+  `alignment` along its inline axis to position its glyphs. In a
+  committed line, `origin` already includes that displacement.
+* Each glyph's position is relative to the aligned line origin. Its
+  cluster indices are UTF-16 offsets in the displayed line. Its source
+  indices are UTF-16 offsets in the logical block. Run `bytes` address
+  the line's UTF-8 text. All ranges have exclusive ends. Do not combine
+  the proposed offsets with a previous revision's chapter positions.
+* Vertical `baseline` is the central axis. With glyph detail,
+  `alphabeticBaseline` gives the regular family's alphabetic baseline.
+  Both are local offsets on a prediction and x coordinates in a placed
+  fragment. A run with `combined: true` groups horizontal ink in one
+  upright cell. Its horizontal scale can equal one.
+* `codeBoxes` gives each visible part of inline code in paint order.
+  Its `runs` interval includes the spaces. The frame carries the
+  background, border and transform. Draw its lettering once from the
+  line's runs. A wrapped example has a separate frame on each line.
+* The transforms and bounds for code frames and math are local to the
+  proposed aligned line. The committed versions already include the
+  line translation. Apply the owning fragment's transform to obtain
+  page geometry. Source ranges on proposed formulas, tabs, initial
+  letters and readings are null.
+
+Only the committed revision has a page index and a stable link to the
+chapter. A preview does not grant permission to apply an edit to a
+later revision. Pass the original revision on both calls when work
+can overlap.

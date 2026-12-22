@@ -74,6 +74,14 @@ Combine it with `glyphs=True` for positioned glyphs. With
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.
 
+With `session.capabilities().get("previewGlyphs")`, call
+`session.preview(0, start, end, replacement, glyphs=True)` for the
+positioned lines of an isolated paragraph before committing. The
+default uses UTF-8 byte offsets. Pass `unit="utf16"` for code units.
+The method returns `None` if a broader pass is needed. See the
+[coordinate guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#preview-positioned-glyphs)
+for local glyphs, upright cells and code frames.
+
 When `session.capabilities().get("wordDivisions")` is true, read
 a single finding with `session.diagnostic(index, revision=revision)`.
 Use `session.preflight(include_content=True)` to include content

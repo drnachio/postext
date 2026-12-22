@@ -1040,6 +1040,8 @@ fn pronunciations_have_separate_source_and_glyph_coordinates() {
 
 #[path = "protocol/divisions.rs"]
 mod divisions;
+#[path = "protocol/predictions.rs"]
+mod predictions;
 
 #[test]
 fn standalone_key_review_does_not_replace_the_open_document_or_require_fonts() {
