@@ -32,7 +32,12 @@ def main(args):
     kinds = """middle move after-break adjacent video left right poster plain paper
         small wide tall large svg cropped resolution caption note bar above inherited
         disabled inline turn mirror rtl start end pair repeat reference footnote vertical""".split()
-    check(set(inputs) == {f"{c}-{a}-{k}" for c in (1, 2) for a in ("content", "trim", "bleed")
+    directions = ("content", "trim", "bleed")
+    if args.across:
+        directions = ("upright", "cw", "ccw")
+        kinds = """small wide tall large caption wrapped note bar above plain left center right inline
+            cropped opening resolution svg narrow shallow ignored""".split()
+    check(set(inputs) == {f"{c}-{a}-{k}" for c in (1, 2) for a in directions
                           for k in kinds}, "case matrix")
     counts, warnings, diagnostics = Counter(), Counter(), Counter()
     rows = []
@@ -67,7 +72,8 @@ def main(args):
             for name in ("ms", "requests", "bytes")}
         rows.append(dict(key=key, inputs=digest(req), controls=controls, wasm=w["ms"], node=n["ms"], **perf))
     print(dict(counts), dict(diagnostics), dict(warnings))
-    check(counts["plates"] == 384 and counts["edge"] == 256, "builder coverage")
+    expected = (0, 0) if args.across else (384, 256)
+    check((counts["plates"], counts["edge"]) == expected, "builder coverage")
     if args.before:
         prior = json.loads(args.before.read_text())
         for a, b in zip(prior["rows"], rows, strict=True):
@@ -95,4 +101,5 @@ if __name__ == "__main__":
     parser.add_argument("--before", type=Path)
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--across", action="store_true")
     main(parser.parse_args())

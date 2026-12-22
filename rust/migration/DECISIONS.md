@@ -5676,3 +5676,45 @@ and pixels with real asset bytes. Keep independent evidence for
 ineligible and adjacent pictures, resource warnings and earlier
 float controls. Ordinary inline and vertical geometry differences
 are already visible before this change.
+
+## 221 — Keep the full slot around a fitted cross-axis picture
+
+**Context.** #2588. A 192-unit vertical column can contain
+a 64 by 84 picture and a 15-unit legend. The slot is 64 by
+192. In the native VDT at 3ee08c2da the same painted picture
+and legend have a 64 by 99 slot. In a 90-unit tier the legend
+is already outside that tier. Shrinking the picture can wrap
+the legend, which then consumes more of the available space.
+See the [original inputs](composed/plates.py) and the existing
+reference algorithm in
+`packages/postext/src/pipeline/resources/resourceLayout/resourceBlock/upright.ts`.
+
+**Decision.** Share one bounded fit for upright pictures in
+vertical text and quarter turns on a horizontal sheet. Keep
+the authored width constraint on its original axis. Lay out
+the caption and note including their padding, then scale only
+the picture to any remaining cross-axis room. Try narrowing
+to the resulting picture width up to four times. If that loses
+too much picture or wraps the caption outside the tier, bisect
+for at most twelve steps to find the smallest fitting width,
+retaining at least three quarters of the first fitted picture.
+Keep 1.x's half-pixel tolerance, including for a long caption.
+Expose unresolved overflow to the reader.
+
+Keep the slot in `Fragment::bounds` and the visible picture
+in `Image::bounds`, both in fragment coordinates before the
+single physical transform. Use the actual image, text and
+background origins for painting, hits and source carets. A
+turned figure's local slot can start above local zero if its
+picture stack is shorter than the physical band. The transform
+continues to map the artwork to the same edge. Inline grid
+air, table row breaking, page templates and the content and
+edge plate path remain separate.
+
+**Verification.** Keep the original hosts, projected physical
+rectangles, labels, warnings, body text and timing samples.
+Compare both turns and vertical tiers, and keep ordinary,
+inline and ineligible controls. Re-run the previous plate and
+anchor matrices. Exercise typed hits on real caption text and
+check that a tier with a second column can use it without
+consuming every tier of a new sheet.

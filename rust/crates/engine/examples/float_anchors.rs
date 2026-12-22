@@ -1,5 +1,7 @@
 //! Inspect real figure slots before timing a fresh solve and a retained
 //! edit. --inputs prints the exact host requests without building a book.
+#[path = "support/across.rs"]
+mod across;
 #[path = "support/plates.rs"]
 mod plates;
 #[path = "support/resource_refs.rs"]
@@ -184,7 +186,9 @@ fn main() -> Result<()> {
     for name in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(name, &bytes[..])?;
     }
-    let inputs_to_measure = if std::env::args().any(|a| a == "--plates") {
+    let inputs_to_measure = if std::env::args().any(|a| a == "--across") {
+        across::cases()
+    } else if std::env::args().any(|a| a == "--plates") {
         plates::cases()
     } else if std::env::args().any(|a| a == "--references") {
         resource_refs::cases()

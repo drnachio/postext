@@ -13102,3 +13102,31 @@ edit deltas are three requests and 855.5 bytes. The two 1.x rows
 are the original measurements. A Word corpus pass and other
 compilation shared this M4. Do not infer a production latency
 distribution from these small illustrations.
+
+## Upright and quarter-turned figures before #2588
+
+Use the [dedicated sheet protocol](#dedicated-picture-sheets-before-2586)
+at 3ee08c2da with the new
+[case generator](../crates/engine/examples/support/across.rs).
+Replace both `--plates` arguments with `--across` and append
+`--across` to the Python comparison. The JS builder detects
+the original projection in the input. Its physical boxes
+and the native boxes already include each frame's transform.
+
+The [126 pairs](results/composed/across-before.json) cover 21
+variants in one and two columns, on vertical sheets and with
+both quarter turns. Both 1.x hosts agree across all 252 states.
+Direct Rust agrees on 244 page counts, 246 complete prose line
+sequences and only 8 sets of picture geometry. The figures
+include author crops, a 56 pt width, legends, notes, a short
+tier and an explicitly inline picture. No state places a plate.
+
+| Median across case percentiles | p50 ms | p95 ms | p99 ms | Requests p50 | Bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x WASM | 0.199333 | 0.300459 | 0.520104 | | |
+| 1.x native addon | 0.182667 | 0.265479 | 0.455334 | | |
+| Direct compose | 0.175083 | 0.181584 | 0.200396 | 1,303 | 280,627 |
+| Alternating edit | 0.029062 | 0.032771 | 0.036875 | 397 | 58,918 |
+
+The 101-sample release run used the same M4 during the separate
+Word corpus pass. Reuse both host files for the comparison.
