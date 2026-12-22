@@ -307,7 +307,7 @@ impl<'a> Output<'a> {
                 }
             }
             Owner::Registration => p.state.marks = true,
-            Owner::Page(_) | Owner::Bleed | Owner::ImageCrop => (),
+            Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::Video(_) | Owner::VideoOverlay => (),
         }
         Ok(())
     }

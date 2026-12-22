@@ -3562,3 +3562,35 @@ Clipped labels, shortened text, automatic folios, repeated page
 furniture and decorative artwork do not add reading items. If the
 title is missing or ambiguous, the structural heading remains the
 source of truth. This test never depends on warning thresholds.
+
+## Inspect video artwork
+
+`vdt::Image::file` refers to the visible still. The optional
+`video` field supplies the separate playback asset, computed
+service and landing URLs, range, player policy, play mark and
+printable QR. Native callers can query one image directly. Use
+`Video::exchange` with the publication feature for the established
+JSON representation of that single entry. Code constructing the
+unreleased native `Image` type by literal should add `video: None`
+for an ordinary picture.
+
+```rust
+use postext_engine::{Rect, vdt::Image};
+
+fn visit_code(img: &Image, mut fill: impl FnMut(Rect)) {
+    let Some(code) = img.video.as_ref().and_then(|v| v.qr.as_ref()) else { return };
+    let origin = img.bounds.origin() + code.rect.origin();
+    for rect in code.runs() {
+        fill(rect.translate(origin));
+    }
+}
+```
+
+This example uses the unturned body frame. For page coordinates,
+apply the containing fragment transform. The display list already
+places the poster and controls, including the counter-reflection
+of printed codes. A cropped poster clips its picture only. The
+`Owner::Video` group also occurs for posterless videos. Native
+applications can use `Video::poster_link` to respect link policy
+and decide locally whether to offer a player. Layout, inspection and
+drawing never access a video service.

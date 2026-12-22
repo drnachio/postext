@@ -23,6 +23,7 @@ pub(super) fn poster(id: &str, spec: &Value, width: f64) -> (Image, f64) {
         alt: text(spec.get("alt").unwrap_or(&spec["altText"])).into(),
         decorative: spec["decorative"] == true,
         crop,
+        video: None,
         intrinsic: (pixels.0 > 0. && pixels.1 > 0.).then(|| (pixels.0.round() as u32, pixels.1.round() as u32)),
     };
     (image, height)

@@ -241,6 +241,8 @@ pub struct Image {
     pub id: Arc<str>,
     /// File key supplied to the resource resolver, if present.
     pub file: Option<Arc<str>>,
+    /// Static video artwork and playback data. The file above is always a poster for this variant.
+    pub video: Option<Arc<super::Video>>,
     /// Optional embedded vector source.
     pub svg: Option<Arc<str>>,
     /// Physical destination.

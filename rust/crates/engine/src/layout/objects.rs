@@ -85,6 +85,7 @@ pub(super) fn image(
         alt: text(spec.get("alt").unwrap_or(&spec["altText"])).into(),
         decorative: spec["decorative"] == true,
         crop,
+        video: None,
         intrinsic: if media["width"].is_number() && media["height"].is_number() {
             Some((w.round() as u32, h.round() as u32))
         } else {
@@ -309,6 +310,17 @@ pub(super) fn build(
     } else {
         legend.measure(worker, width)?
     };
+    if spec["kind"] == "video"
+        && let Object::Image(img) = &mut object
+    {
+        img.video = Some(crate::vdt::Video::build(
+            spec,
+            &plan.styles.settings["videoStyle"],
+            page.dpi,
+            plan.doc.resource(key),
+            img.bounds,
+        ));
+    }
     let mut caption_background = legend.place(&measured, width, &mut object, &mut depth, &mut lines);
     if vertical {
         let height = if fit_across {

@@ -165,7 +165,8 @@ pub(super) fn resources(manifest: &Value, wording: &Value, diagnostics: &mut Vec
         } else {
             first.insert(id.to_owned(), out.len());
         }
-        out.push(Resource { spec: localized });
+        let codes = localized["video"]["url"].is_string().then(Default::default);
+        out.push(Resource { spec: localized, codes });
     }
     out
 }

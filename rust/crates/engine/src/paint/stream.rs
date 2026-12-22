@@ -4,6 +4,7 @@ use crate::{
     vdt::{Decoration, Fragment, Object, Table, TableRules},
 };
 
+mod video;
 struct Stream<'a, 'b> {
     view: &'a Snapshot,
     visible: Rect,
@@ -233,13 +234,16 @@ impl<'a> Stream<'a, '_> {
         for cell in table.cells.iter() {
             if let Some(img) = cell.image.as_deref() {
                 (self.send)(Command::Push(Group::new(Owner::CellImage(cell.row, cell.column))))?;
-                self.image(img)?;
+                self.image(img, Transform::IDENTITY)?;
                 (self.send)(Command::Pop)?;
             }
         }
         Ok(())
     }
-    fn image(&mut self, img: &'a crate::vdt::Image) -> Result<()> {
+    fn image(&mut self, img: &'a crate::vdt::Image, mapping: Transform) -> Result<()> {
+        if let Some(video) = &img.video { self.video(img, video, mapping) } else { self.poster(img) }
+    }
+    fn poster(&mut self, img: &'a crate::vdt::Image) -> Result<()> {
         if img.crop.is_none() {
             return (self.send)(Command::Image(img));
         }
@@ -309,7 +313,7 @@ impl<'a> Stream<'a, '_> {
             }
         }
         match f.object.as_deref() {
-            Some(Object::Image(img)) => self.image(img)?,
+            Some(Object::Image(img)) => self.image(img, mapping)?,
             Some(Object::Table(table)) => self.table(table)?,
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
             None => (),
@@ -375,7 +379,7 @@ impl<'a> Stream<'a, '_> {
                 }
             }
             Decoration::Text(l) => self.text(l, None, Transform::IDENTITY)?,
-            Decoration::Image(img) => self.image(img)?,
+            Decoration::Image(img) => self.image(img, Transform::IDENTITY)?,
         }
         (self.send)(Command::Pop)
     }

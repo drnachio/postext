@@ -72,6 +72,9 @@ impl Fragment {
         let h = edge.height / (b.height * k);
         img.crop = Some(super::crop(img.crop, Rect::new((1. - w) / 2., (1. - h) / 2., w, h)));
         img.bounds = edge;
+        if let Some(video) = &mut img.video {
+            Arc::make_mut(video).fit(img.bounds);
+        }
 
         if self.lines.is_empty() {
             return;

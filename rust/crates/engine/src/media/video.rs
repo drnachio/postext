@@ -1,5 +1,6 @@
 //! Recognition of a video reference never resolves the host or loads a player.
 //! Accept a conventional watch, embed or short link, with or without a scheme.
+mod targets;
 use std::borrow::Cow;
 
 pub(crate) fn file_url(s: &str) -> Option<&str> {
@@ -22,6 +23,7 @@ pub(crate) struct Address<'s> {
     pub provider: &'static str,
     pub id: Cow<'s, str>,
     pub query: &'s str,
+    pub short: bool,
     pub fragment: &'s str,
     pub suffix: Option<&'s str>,
 }
@@ -75,12 +77,13 @@ pub(crate) fn parse(s: &str) -> Option<Address<'_>> {
     } else if is("vimeo.com") || is("player.vimeo.com") {
         let id = parts.find(|s| s.bytes().all(|c| c.is_ascii_digit()))?;
         let suffix = parts.next().filter(|s| s.len() >= 6 && s.bytes().all(|c| c.is_ascii_hexdigit()));
-        return Some(Address { provider: "vimeo", id: Cow::Borrowed(id), query, fragment, suffix });
+        return Some(Address { provider: "vimeo", id: Cow::Borrowed(id), query, fragment, suffix, short: false });
     } else {
         return None;
     };
     (id.len() == 11 && id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))).then_some(Address {
         provider: "youtube",
+        short: is("youtu.be"),
         id,
         query,
         fragment,

@@ -261,6 +261,7 @@ impl PageWriter<'_, '_> {
                     alt: alt.clone(),
                     decorative: false,
                     crop: None,
+                    video: None,
                     intrinsic: None,
                 },
                 false,

@@ -1,6 +1,7 @@
 //! Immutable publications, edition selection and explicit resource access.
 mod bundle_media;
 mod catalog;
+mod codes;
 #[cfg(not(target_arch = "wasm32"))]
 mod directory;
 mod entries;
@@ -259,6 +260,7 @@ pub struct FontVariant {
 #[derive(Clone, Debug)]
 pub struct Resource {
     spec: Value,
+    codes: Option<Arc<codes::Codes>>,
 }
 
 impl Resource {

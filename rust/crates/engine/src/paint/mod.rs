@@ -52,6 +52,10 @@ pub enum Owner<'a> {
     Chip(&'a crate::Chip, &'a GlyphRun),
     /// An image owned by a primary cell at zero-based row and column.
     CellImage(usize, usize),
+    /// A video poster or fallback, followed by its printable controls.
+    Video(&'a Image),
+    /// Controls in unmirrored poster-relative coordinates.
+    VideoOverlay,
     /// Clip to the visible part of a cropped image.
     ImageCrop,
     /// An editorial element of a standalone section design. The index is

@@ -2,7 +2,7 @@
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{
-    Command, Document, Engine, OpenOptions, Rect, ResourceProvider, Result, Snapshot,
+    Document, Engine, OpenOptions, Rect, ResourceProvider, Result, Snapshot,
     vdt::{Image, Object},
 };
 use serde_json::{Value, json};
@@ -59,16 +59,9 @@ fn artwork(view: &Snapshot) -> (usize, &Image, Rect) {
 fn box_value(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
-fn items(list: &postext_engine::DisplayList<'_>) -> Vec<Value> {
-    list.commands
-        .iter()
-        .filter_map(|command| match command {
-            Command::Image(i) => Some(json!({"kind":"image","fileId":i.file})),
-            Command::Path(..) => Some(json!({"kind":"path"})),
-            _ => None,
-        })
-        .collect()
-}
+#[path = "support/video_ink.rs"]
+mod video_ink;
+use video_ink::items;
 fn review(view: &Snapshot) -> Result<Value> {
     let (page, img, rect) = artwork(view);
     let list = view.display_list(page)?;
@@ -78,8 +71,19 @@ fn review(view: &Snapshot) -> Result<Value> {
     let drawings = items(&list);
     assert_eq!(items(&clipped), drawings);
     let body = box_value(Rect::new(0., 0., img.bounds.width, img.bounds.height));
+    let video = img.video.as_ref().unwrap();
+    let triangle = video.play_mark.as_ref().map(|m| m.triangle().map(|p| [p.x, p.y]).to_vec()).unwrap_or_default();
+    let runs = video
+        .qr
+        .as_ref()
+        .map(|q| q.runs().map(|r| json!({"x":r.x,"y":r.y,"w":r.width,"h":r.height})).collect::<Vec<_>>())
+        .unwrap_or_default();
+    #[cfg(feature = "publication")]
+    let data = video.exchange();
+    #[cfg(not(feature = "publication"))]
+    let data = Value::Null;
     Ok(json!({"page":page,"pages":view.page_count(),"body":body,"placed":box_value(rect),
-        "file":img.file,"alt":img.alt,"video":null,"items":drawings}))
+        "file":img.file,"alt":img.alt,"video":data,"triangle":triangle,"runs":runs,"items":drawings}))
 }
 
 #[cfg(feature = "publication")]

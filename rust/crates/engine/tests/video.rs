@@ -6,6 +6,9 @@ use postext_engine::{
 use serde_json::{Value, json};
 use std::sync::Arc;
 
+#[path = "video/controls.rs"]
+mod controls;
+
 const ROMAN: &[u8] = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
 const PNG: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
 

@@ -32,6 +32,7 @@ impl PageWriter<'_, '_> {
             alt: ink.equation.formula.tex().into(),
             decorative: false,
             crop: None,
+            video: None,
             intrinsic: None,
         };
         let picture = self

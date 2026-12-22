@@ -38,6 +38,9 @@ impl Display {
         img.bounds.width *= scale;
         img.bounds.x = (width - img.bounds.width) * edge;
         img.bounds.height *= scale;
+        if let Some(video) = &mut img.video {
+            Arc::make_mut(video).fit(img.bounds);
+        }
         let dy = img.bounds.height - old.height;
         self.depth += dy;
         if let Some(bg) = self.caption_background.as_mut()

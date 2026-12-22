@@ -13,6 +13,8 @@ pub use composed::{
 };
 pub(crate) use findings::Findings;
 mod model;
+mod video;
+pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};
 mod plate;
 pub use plate::{Plate, PlateArea};
 mod reading;

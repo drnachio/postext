@@ -71,6 +71,7 @@ impl Slot {
             alt: spec["altText"].as_str().or_else(|| spec["alt"].as_str()).unwrap_or("").into(),
             decorative: spec["decorative"] == true,
             crop: None,
+            video: None,
             intrinsic: None,
             bounds,
         };
