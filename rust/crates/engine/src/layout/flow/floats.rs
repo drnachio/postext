@@ -211,7 +211,7 @@ impl Floats {
         let mut chapters = BTreeMap::new();
         for s in &flow.slices {
             let start = (s.page as u32, s.column as u32);
-            locations[s.item].get_or_insert(start);
+            locations[s.item].get_or_insert(s);
             let chapter = items[s.item].id.chapter;
             chapters.entry(chapter).or_insert((start, start.0)).1 = start.0;
         }
@@ -223,11 +223,13 @@ impl Floats {
         for (index, entry) in self.queue.iter().enumerate() {
             job.cancel.check()?;
             let item = &items[entry.item];
-            let anchored = locations
+            let anchor = locations
                 .get(entry.anchor)
                 .copied()
                 .flatten()
-                .filter(|_| items[entry.anchor].id.chapter == item.id.chapter)
+                .filter(|_| items[entry.anchor].id.chapter == item.id.chapter);
+            let anchored = anchor
+                .map(|s| (s.page as u32, s.column as u32))
                 .or_else(|| chapters.get(&item.id.chapter).map(|&(start, _)| start));
             let (mut page, mut column) = anchored.unwrap_or((0, 0));
             let wide = item.style.span && cols > 1;
@@ -355,8 +357,20 @@ impl Floats {
                     let at = bottom - baseline.map_or(depth, |v| v + 0.2 * grid);
                     (at, Band { head, foot: height - at + grid })
                 };
-                if (band.head + band.foot + grid <= height + 0.01)
-                    || (head + foot == 0.0 && at >= 0.0 && at + depth <= height + 0.01)
+                // The queue was released by an already placed paragraph.
+                // Its own figure cannot evict that anchor to find room.
+                // Measure from the previous head, as the trial includes
+                // the entire new reservation at both ends of the column.
+                let through_anchor = anchor
+                    .filter(|s| {
+                        !entry.before && !wide && across == 1 && s.page == page as usize && s.column == column as usize
+                    })
+                    .map_or(0., |s| s.y + s.depth - previous.offset(page, column, s.wide));
+                // A second floating band must leave at least three rows
+                // for the text. A lone plate can fill an empty column.
+                let min_body = if head + foot > 0. { 3. * grid } else { grid };
+                if (band.head + band.foot + min_body.max(through_anchor) <= height + 0.01)
+                    || (through_anchor == 0. && head + foot == 0.0 && at >= 0.0 && at + depth <= height + 0.01)
                 {
                     for c in range {
                         space.bands.insert((page, c), band);

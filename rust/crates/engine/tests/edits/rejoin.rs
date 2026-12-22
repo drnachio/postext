@@ -8,7 +8,7 @@ const LONG: &str = "Vuelve el último tren por la vía cercana.";
 const SUN: &str = "Vuelve el sol.";
 const DAWN: &str = "Por la mañana.";
 
-fn setup() -> (Engine, Value) {
+pub(super) fn setup() -> (Engine, Value) {
     let mut engine = Engine::new();
     let font = include_bytes!("../../../../../apps/web/public/fonts/Lora-Regular.ttf");
     for name in ["Lora", "EB Garamond", "Open Sans"] {
@@ -292,7 +292,7 @@ fn float_reservations_and_loose_paragraphs_require_global_placement() {
     let mut manifest = json!({"name":"Puerto","version":1,"id":"puerto","configVersion":29,
         "locale":"es","markdown":"one.md","config":config,
         "resources":[{"id":"ship","kind":"svg","typeId":"figure","file":"ship.svg",
-            "width":100,"height":14,"placement":{"position":"top"}}]});
+            "svg":{"fileId":"ship.svg","width":100,"height":14},"placement":{"position":"top"}}]});
     // Leave room for a top float, its grid gaps and a body line.
     manifest["config"]["page"]["height"]["value"] = json!(176);
     let map = std::collections::BTreeMap::from([

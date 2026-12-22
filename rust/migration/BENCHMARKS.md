@@ -12569,3 +12569,29 @@ one column and eight groups, the top case takes 0.415875 ms p50,
 control takes 0.347708 ms, 2,487 requests and 626,772 bytes.
 The initial controls include 12 uses of a resource page number
 where the host prints an abbreviated label, and 12 note cases.
+
+## Reserving figure space after the anchor (#2581)
+
+Run the [same commands](#figure-slots-before-2581) and append
+`--before rust/migration/results/composed/float-anchors-before.json`
+to the report command. The checker freezes both input and 1.x
+digests, including old discrepancies. All timing samples use the
+same protocol. [Results with ADR 214](results/composed/float-anchors-after.json)
+are in milliseconds, with allocator requests counted separately.
+
+| Control | Fresh p50 / p95 / p99 | Edit p50 / p95 / p99 | Fresh requests p50 | Fresh bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| 1-top-steady | 0.345000 / 0.363458 / 0.373834 | 0.037042 / 0.039250 / 0.041250 | 2,487 | 626,596 |
+| 1-top-edge | 0.388625 / 0.427250 / 0.454167 | 0.039792 / 0.043750 / 0.045792 | 2,746 | 691,281 |
+| 1-bottom-note | 0.486000 / 0.518542 / 0.533292 | 0.046709 / 0.049917 / 0.071666 | 3,013 | 752,983 |
+| 2-top-pair | 0.395209 / 0.404334 / 0.414792 | 0.042708 / 0.043292 / 0.048917 | 2,792 | 699,882 |
+
+At the single-column threshold, edit p50 fell from 0.065500 to
+0.039792 ms. The fresh p99 rose from 0.439000 to 0.454167 ms.
+The main result is correct termination. Every case now settles
+without exhausting the reservation loop and the 132 placements
+have no overlapping figure rectangles. All 132 page counts
+and figure sets match both 1.x hosts. Body projections agree
+in 120 states. In each remaining state a resource reference
+prints a folio in Rust and an abbreviated figure label in 1.x.
+Track the distinction in #2582.

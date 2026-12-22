@@ -9272,3 +9272,25 @@ uses the same 1.x input on both kernels. It checks projected lines,
 UTF-16 spans, geometry and baselines. Only the Rust comparisons
 use the entire native page and direct block locations. No interchange
 hash can establish that an unchanged page shares its storage.
+
+## Float anchors and a second band (#2581)
+
+A [reserved figure](DECISIONS.md#214--preserve-the-text-anchor-when-reserving-a-figure-slot)
+can occupy the head of the next page without pushing its source
+anchor onto that page. Run `cargo test --locked --offline -p postext-engine --no-default-features --test edits figures::`
+from `rust/`. The [direct checks](../crates/engine/tests/edits/figures.rs)
+assert physical coordinates, order, the VDT destination and the
+absence of overlaps in a fresh document. Each edit also checks a
+clean build. Cancelling when the figure page is delivered keeps
+the previous revision and the subsequent retry usable.
+
+In the [132-state comparison](BENCHMARKS.md#reserving-figure-space-after-the-anchor-2581)
+all 42 previous reservation failures now converge. The paired
+case needs the first and second columns of the same sheet or two
+sheets for a single column. A note consumes space before the
+illustration. Its own text is checked directly in Rust. Heading
+and explicit page breaks have separate controls. The 2,885
+earlier publication projections and diagnostics remain unchanged.
+The 12 resource label differences are tracked in #2582. The
+reservation ceiling still applies to new cases including complex
+notes and page-wide groups.
