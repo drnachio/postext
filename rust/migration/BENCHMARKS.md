@@ -11882,3 +11882,18 @@ PDF output, disk I/O and checks are outside the timer.
 Values are p50 / p95 / p99 in ms. Both native edits request 8,884
 bytes in 66 allocations. Initial full composition uses 894,260 and
 896,849 bytes respectively. Both native results misplace the rule.
+
+The [corrected run](results/composed/dash-rules-after.json) repeats
+the same control and hosts. Native p50 / p95 / p99 in ms follow.
+
+| Direction | Compose | Edit | Compose requests / bytes | Edit requests / bytes |
+| --- | --- | --- | ---: | ---: |
+| Horizontal | .19354 / .20729 / .21746 | .00563 / .00583 / .00592 | 8,682 / 894,260 | 66 / 8,884 |
+| Vertical | .19154 / .20138 / .20588 | .00554 / .00588 / .00725 | 8,696 / 897,305 | 66 / 8,884 |
+
+Vertical composition requests 456 additional bytes and one more
+allocation. The retained edits use the same space. The horizontal
+1.x full build is still faster. The two corrected runs match across
+416 PDF byte streams. Timings vary between runs. This one-line
+measurement isolates placement and a retained change to the text.
+It does not measure continuous typing or repagination.

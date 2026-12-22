@@ -1,4 +1,5 @@
 mod edges;
+mod marks;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -24,6 +25,7 @@ pub(super) struct Piece {
     pub hyphen: bool,
     pub kashida: Vec<u32>,
     pub rotation: u8,
+    pub vertical_form: bool,
     pub combined: bool,
     pub continuation: bool,
     pub shift: f64,
@@ -44,6 +46,7 @@ impl Piece {
             hyphen: false,
             kashida: vec![],
             rotation: 0,
+            vertical_form: false,
             combined: false,
             continuation: false,
             shift: 0.0,
@@ -60,6 +63,7 @@ impl Piece {
             && self.level == piece.level
             && self.context_script == piece.context_script
             && self.rotation == piece.rotation
+            && self.vertical_form == piece.vertical_form
             && self.units.end == piece.units.start
             && self.kashida.is_empty()
             && piece.kashida.is_empty()
@@ -125,6 +129,14 @@ struct Key {
     feature: u32,
     direction: u8,
     script: u32,
+    form: Form,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Form {
+    Ordinary,
+    FullWidth,
+    Vertical,
 }
 
 #[derive(Default)]
@@ -203,8 +215,25 @@ impl Ink {
         part: &Part,
         s: &str,
     ) -> Result<Arc<[ShapedGlyph]>> {
+        let form = if piece.vertical_form { Form::Vertical } else { Form::Ordinary };
+        self.form(worker, ctx, piece, part, s, form)
+    }
+
+    fn form(
+        &mut self,
+        worker: &mut Typesetter,
+        ctx: &Context<'_>,
+        piece: &Piece,
+        part: &Part,
+        s: &str,
+        form: Form,
+    ) -> Result<Arc<[ShapedGlyph]>> {
         let spec = &ctx.faces.specs[piece.slot];
-        let direction = piece.direction(ctx.style.writing.vertical());
+        let direction = if form == Form::Ordinary {
+            piece.direction(ctx.style.writing.vertical())
+        } else {
+            RunDirection::LeftToRight
+        };
         let script = if part.script == 0 { piece.context_script } else { part.script };
         let key = Key {
             font: part.font,
@@ -212,16 +241,23 @@ impl Ink {
             feature: spec.faces[0].feat_id,
             direction: direction as u8,
             script,
+            form,
         };
         if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)) {
             return Ok(g.clone());
         }
-        let options = ShapeOptions {
+        let mut options = ShapeOptions {
             direction,
             language: ctx.style.text.shaping_language().to_string(),
             features: ctx.style.text.features.to_vec(),
             script: (script != 0).then(|| script.to_be_bytes()),
         };
+        if form == Form::Vertical {
+            options.features.push((*b"vert", 1));
+        }
+        if form != Form::Ordinary {
+            options.features.push((*b"fwid", 1));
+        }
         worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
         let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);
         if self.count >= 32_768 {
@@ -543,6 +579,13 @@ impl Ink {
                             Point::new(
                                 baseline - unscaled * horizontal / 2.0 + pen - piece_start + x * horizontal,
                                 piece_start + style.text.size * 0.85 + y,
+                            )
+                        } else if p.vertical_form {
+                            // A true vertical alternate is upright in its em.
+                            // The origin follows the family's central axis.
+                            Point::new(
+                                baseline - f64::from(g.x_advance) * scale / 2. + shift,
+                                pen + (0.5 + ctx.faces.central_em) * ctx.faces.specs[p.slot].px + p.ink,
                             )
                         } else if vertical && p.rotation == 0 {
                             Point::new(baseline + x + shift, pen + y + p.ink)

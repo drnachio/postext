@@ -234,14 +234,39 @@ fn turn_segment(flags: u32, text: &[u16], at: usize, end: usize, enclosed: bool)
     if flags & (CJK_SEG_FLAG_ORIENT_UPRIGHT | CJK_SEG_FLAG_TCY) != 0 {
         return false;
     }
-    if flags & CJK_SEG_FLAG_ORIENT_SIDEWAYS != 0 {
+    if flags & (CJK_SEG_FLAG_ORIENT_SIDEWAYS | CJK_SEG_FLAG_HAS_INK_SCALE) != 0 {
         return true;
     }
     let Some(Ok(c)) = char::decode_utf16(text[at..end].iter().copied()).next() else { return false };
     !super::vertical::stands_upright(u32::from(c), text, at, at + c.len_utf16(), enclosed)
 }
 
-fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkDashMetrics {
+// The language policy and punctuation region can disagree. A Korean
+// paragraph keeps proportional marks even in a Japanese page template.
+fn mark_routing(language: &str, units: &[u16]) -> CjkRouteMode {
+    let tag = language.trim().split(['-', '_']).next().unwrap_or_default();
+    if tag.eq_ignore_ascii_case("zh") {
+        return CjkRouteMode::Chinese;
+    }
+    if tag.eq_ignore_ascii_case("ja") {
+        return CjkRouteMode::Dashes;
+    }
+    if tag.eq_ignore_ascii_case("ko") {
+        return CjkRouteMode::None;
+    }
+    let mut mode = CjkRouteMode::Chinese;
+    for &unit in units {
+        match unit {
+            // Kana take precedence in a paragraph with both scripts.
+            0x3040..=0x30ff | 0x31f0..=0x31ff | 0xff66..=0xff9f => return CjkRouteMode::Dashes,
+            0x1100..=0x11ff | 0x3130..=0x318f | 0xa960..=0xa97f | 0xac00..=0xd7ff => mode = CjkRouteMode::None,
+            _ => {}
+        }
+    }
+    mode
+}
+
+fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize, center: f64) -> CjkDashMetrics {
     let spec = &ctx.faces.specs[slot];
     let face = spec.faces[0];
     let scale = spec.px / f64::from(face.upem);
@@ -267,11 +292,8 @@ fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkD
     let bar_valid = bar.ink_left.is_finite();
     CjkDashMetrics {
         em: spec.px,
-        central_baseline: spec.px
-            * worker
-                .fonts
-                .get(ctx.faces.ids[slot & 3][0])
-                .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline),
+        // compute_dash_rule applies the actual em once.
+        central_baseline: center,
         em_has_ink: valid,
         em_ink_start: dash.ink_left * scale,
         em_ink_end: dash.ink_right * scale,
@@ -358,9 +380,10 @@ pub(super) fn set(
     for span in &input.spans {
         present |= 1u16 << span.font_slot;
     }
+    let center = if vertical { ctx.faces.central_em } else { worker.fonts.family_center(ctx.faces.ids[0][0]) };
     for (i, metric) in metrics.iter_mut().enumerate() {
         if present & (1u16 << i) != 0 {
-            *metric = dash_metrics(worker, ctx, i);
+            *metric = dash_metrics(worker, ctx, i, center);
         }
     }
     let params = CjkParams {
@@ -373,7 +396,7 @@ pub(super) fn set(
         level,
         vert_region: region,
         upright_digits: upright_digits(p),
-        route: if region == CjkRegion::Japan { CjkRouteMode::Dashes } else { CjkRouteMode::Chinese },
+        route: mark_routing(&p.text.language, &input.units),
         justify: p.align == Alignment::Justify,
         letter_spacing_px: p.text.tracking,
         em,
@@ -532,7 +555,13 @@ pub(super) fn set(
                 }
             }
             piece.shift = f[4];
-            pieces.push(piece);
+            let explicit = CJK_SEG_FLAG_HAS_INK_SCALE
+                | CJK_SEG_FLAG_ORIENT_UPRIGHT
+                | CJK_SEG_FLAG_ORIENT_SIDEWAYS
+                | CJK_SEG_FLAG_TCY;
+            if flags & explicit != 0 || !ink.dash_cells(worker, ctx, &piece, &mut pieces)? {
+                pieces.push(piece);
+            }
             at = end;
         }
         if pieces.is_empty() {
@@ -569,4 +598,22 @@ pub(super) fn set(
         lines.push(line);
     }
     Ok(Some(false))
+}
+
+#[test]
+fn paragraph_language_routes_shared_strokes_ahead_of_script_heuristics() {
+    use CjkRouteMode::{Chinese, Dashes, None};
+    for (language, text, expected) in [
+        (" Zh_Hant ", "の―", Chinese),
+        ("ja-JP", "한―", Dashes),
+        ("KO_kr", "の―", None),
+        ("en", "漢—", Chinese),
+        ("en", "カ한—", Dashes),
+        ("en", "한ﾉ—", Dashes),
+        ("en", "ᄀ—", None),
+        ("en", "한—", None),
+        ("en", "ㄱ—", None),
+    ] {
+        assert_eq!(mark_routing(language, &text.encode_utf16().collect::<Vec<_>>()), expected, "{language} {text}");
+    }
 }

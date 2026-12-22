@@ -141,6 +141,9 @@ pub struct FontFace {
     bytes: Arc<[u8]>,
     metrics: FontMetrics,
     central_baseline: f64,
+    // The editorial metric uses the same fixed-size measurement as
+    // an edition's exchange VDT. Keep the physical measurement public.
+    composition_center: f64,
     embedding: Embedding,
     postscript: Option<Arc<str>>,
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
@@ -228,14 +231,32 @@ impl FontFace {
         // repertoires. Neither a missing character nor a small substitute
         // should determine the central axis of the face.
         let upem = f64::from(metrics.units_per_em);
-        let central_baseline = font
-            .glyph_index('中')
-            .and_then(|id| font.glyph_bounding_box(id))
+        let ideograph = font.glyph_index('中').and_then(|id| font.glyph_bounding_box(id));
+        let central_baseline = ideograph
             .filter(|b| f64::from(b.y_max) - f64::from(b.y_min) > upem * 0.6)
             .map(|b| (f64::from(b.y_max) + f64::from(b.y_min)) / (2. * upem))
             .filter(|y| (0.25..=0.5).contains(y))
             .map_or(Self::DEFAULT_CENTRAL_BASELINE, |y| (y * 1000.).round() / 1000.);
-        Ok(Self { descriptor, bytes, metrics, central_baseline, embedding, postscript, prepared: Arc::default() })
+        // Match measureCentralBaseline's order of operations at 100 px.
+        // For example, 840 and -79 at 1000 upem give an exact 0.3805
+        // in design units but a value just below the tie at 100 px.
+        let scale = 100. / upem;
+        let composition_center = ideograph
+            .map(|b| (f64::from(b.y_max) * scale, f64::from(b.y_min) * scale))
+            .filter(|(top, bottom)| top - bottom > 60.)
+            .map(|(top, bottom)| (top + bottom) / 2. / 100.)
+            .filter(|y| (0.25..=0.5).contains(y))
+            .map_or(Self::DEFAULT_CENTRAL_BASELINE, |y| (y * 1000.).round() / 1000.);
+        Ok(Self {
+            descriptor,
+            bytes,
+            metrics,
+            central_baseline,
+            composition_center,
+            embedding,
+            postscript,
+            prepared: Arc::default(),
+        })
     }
 
     // The registration fixes the bytes, index and axes. Copy-on-write
@@ -421,6 +442,18 @@ impl FontLibrary {
     pub fn is_empty(&self) -> bool {
         self.faces.is_empty()
     }
+    /// Vertical centre in ems derived from the regular cut of a resolved family.
+    pub(crate) fn family_center(&self, id: FontId) -> f64 {
+        let Some(base) = self.get(id) else { return FontFace::DEFAULT_CENTRAL_BASELINE };
+        let d = base.descriptor();
+        let regular = if d.weight == 400 && !d.italic {
+            base
+        } else {
+            self.select(&d.family, 400, false).and_then(|id| self.get(id)).unwrap_or(base)
+        };
+        regular.composition_center
+    }
+
     /// Match a named family. Prefer the requested slant and then apply
     /// [Self::matching]. A tie is resolved by registration order.
     pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {

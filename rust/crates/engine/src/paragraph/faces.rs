@@ -256,21 +256,7 @@ impl<'a> Faces<'a> {
             .measure(&mut worker.registry, &specs[0], &[32], false, false)
             .ok_or_else(|| Error::Layout("cannot measure the word space".into()))?;
         let space = (m.advance + style.tracking + style.word_spacing).max(0.5);
-        let central_em = if paragraph.writing.vertical() {
-            // Match the regular family measurement of 中. Resolve it once
-            // per paragraph, even when the first run uses a different face.
-            let fonts = &worker.fonts;
-            let base = fonts.get(ids[0][0]).expect("resolved face");
-            let d = base.descriptor();
-            let regular = if d.weight == 400 && !d.italic {
-                base
-            } else {
-                fonts.select(&d.family, 400, false).and_then(|id| fonts.get(id)).unwrap_or(base)
-            };
-            regular.central_baseline()
-        } else {
-            0.
-        };
+        let central_em = if paragraph.writing.vertical() { worker.fonts.family_center(ids[0][0]) } else { 0. };
         Ok(Self { specs, ids, stacks, substituted, space, central_em })
     }
 

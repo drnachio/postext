@@ -480,3 +480,53 @@ fn the_two_sides_of_a_mirrored_han_boundary_keep_distinct_source_positions() {
     assert!((boxes[1].width - 8.175).abs() < 1e-8);
     assert!(boxes[1].x < boxes[0].x);
 }
+
+#[test]
+fn editing_a_rule_preserves_each_caret_and_the_previewed_ink() {
+    use postext_engine::Reflow;
+    for writing in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let engine = engine();
+        let style = json!({
+            "locale":"en", "cjk":{"region":"japan"}, "layout":{"layoutType":"single","writingMode":writing},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":{"unit":"px","value":12},
+                "lineHeight":{"unit":"px","value":16},"textAlign":"left","hyphenation":{"enabled":false}}
+        });
+        let source = "先生\n\n先—生\n\n先生";
+        let document = Document::book("Test", "en", vec![Chapter::new("x.md", "Chapter", source)], style).unwrap();
+        let mut session = engine.session(document).unwrap();
+        let mut snapshot = session.compose().unwrap();
+        let at = source.find('—').unwrap();
+        let mut old = "—";
+        for strokes in ["——", "———", "——", "—"] {
+            let edit = Edit::new(&snapshot, 0, at..at + old.len(), strokes);
+            let preview = session.preview(edit.clone()).unwrap().expect("local preview");
+            assert!(preview.preserves_flow, "{writing} {strokes}");
+            let update = session.edit(edit).unwrap();
+            assert_eq!(update.reflow, Reflow::Paragraph);
+            let view = &update.snapshot;
+            let fragment = view.fragment(view.locations(preview.block)[0]).unwrap();
+            assert!(fragment.lines.iter().map(|l| &l.line).eq(preview.paragraph.lines.iter()));
+            assert!(engine.compose(session.document()).unwrap().pages().eq(view.pages()));
+            assert_eq!(view.statistics().measured, 1);
+            let line = &fragment.lines[0].line;
+            assert_eq!(line.glyphs.len(), 2 + strokes.chars().count());
+            for i in 0..=strokes.chars().count() {
+                let position = pos(at + i * '—'.len_utf8());
+                let caret = view.caret(position, Affinity::Downstream).unwrap();
+                assert_eq!(view.caret_at(0, caret.center()).unwrap().position(), position);
+                if i < strokes.chars().count() {
+                    let end = pos(position.byte + '—'.len_utf8());
+                    let regions = view.highlights(&[Selection::new(position, end)]).unwrap();
+                    assert_eq!(regions.len(), 1);
+                    assert_eq!(regions[0].source.bytes(), position.byte..end.byte);
+                }
+            }
+            assert_eq!(
+                snapshot.caret(pos(at + old.len()), Affinity::Downstream).unwrap().position(),
+                pos(at + old.len())
+            );
+            snapshot = update.snapshot;
+            old = strokes;
+        }
+    }
+}

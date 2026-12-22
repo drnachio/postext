@@ -8692,3 +8692,40 @@ trim. In `h-2-mainland-em-16-two`, Noto Serif JP's first dash at
 with a −1.35 pt shift. The reference position is 29.45 pt.
 All Rust samples have actual glyphs. Both old hosts emit glyph zero
 for 中 in 64 EB Garamond samples.
+
+Run the same comparison with `--require` to enforce the corrected
+[positions](results/composed/dash-rules-after.json). Native Rust
+matches the full text, UTF-16 ranges and baselines on 416/416 pages
+and the entire line projection on 384/416. All 1,360 strokes turn as
+the hosts intend, lie on the sheet and match the native display list.
+1,248 origins coincide with 1.x within 0.0001 pt. The other 112
+follow an uncovered 中 on the 32 horizontal EB Garamond pages.
+Both old hosts emit glyph zero there. Using an actual covering face
+adds 12 or 17.5 pt per ideograph. The 32 vertical pages reserve an
+em even with the missing host glyph. Preserve native coverage and
+keep the comparison red for the affected fields.
+
+Noto Serif JP now prints the first stroke of `h-2-mainland-em-16-two`
+at y = 29.45 pt. The layout resolves proportional versus em rules
+from the paragraph language and text and keeps that decision through
+painting. The family measurement follows the 100 px sampling order
+of `measureCentralBaseline`. A public face's design-unit metric
+continues to describe the actual outline. Both PDFs and Rust account
+for nine extra source units on real ligatures. MuPDF reports their
+Unicode continuations at the same origin with glyph index −1.
+A proportional pair splits only if its separate widths recover the
+measured advance. The per-stroke tests cover navigation, retained
+previews and selection in three writing modes, including the
+transition from one to two to three strokes and back.
+
+318/416 entire RGB pages match at 144 dpi. The 64 missing-glyph
+pages and [34 differences in upright characters](https://github.com/drnachio/postext/issues/2574)
+remain visible. veraPDF passes all 416 Rust files under PDF/UA-1.
+The preceding 144 vertical baseline controls still have 140
+matching line projections and 123 identical rasters. All 2,885
+wider layout projections keep their previous values, including the
+remaining 12 named-family differences. All 9,365 division and
+placement controls pass. The 512 full and retained Arabic line
+captures are unchanged. These results cover ordinary flow and named
+text frames. Test separate title, balloon and running-element paths
+before extending the claim to them.

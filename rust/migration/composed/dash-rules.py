@@ -35,7 +35,7 @@ def page(path, key):
     with pymupdf.open(path / (key + ".pdf")) as file:
         check(len(file) == 1, key)
         trace = file[0].get_texttrace()
-        marks = [(c[0], *c[2], int(s["dir"][1])) for s in trace for c in s["chars"] if c[0] in (8212, 8213)]
+        marks = [(c[0], *c[2], int(s["dir"][1]), c[1] == -1) for s in trace for c in s["chars"] if c[0] in (8212, 8213)]
         missing = sum(c[1] == 0 for s in trace for c in s["chars"])
         rgb = file[0].get_pixmap(dpi=144)
         return marks, missing, hashlib.sha256(rgb.samples).hexdigest()
@@ -68,7 +68,15 @@ def pdf_report(paths, host, rows):
             flags.append("fallback")
         if pixels != raster:
             flags.append("raster")
-        for a, b, cmd in zip(reference, actual, row["marks"], strict=True):
+        # A true ligature carries both UTF-16 units. MuPDF exposes its
+        # extra Unicode values at the same origin with glyph index -1.
+        commands = [(cmd, n > 0) for cmd in row["marks"] for n in range(cmd[6] - cmd[5])]
+        for a, b, (cmd, joined) in zip(reference, actual, commands, strict=True):
+            check(b[4] == joined, "cluster width", key)
+            counts["hostJoinedUnits"] += a[4]
+            counts["nativeJoinedUnits"] += b[4]
+            if a[4] != b[4] and "cluster" not in flags:
+                flags.append("cluster")
             check(a[0] == b[0] == cmd[0] and b[3] == cmd[3], "lost glyph or turn", key)
             counts["glyphs"] += 1
             counts["turns"] += a[3] == b[3]
@@ -84,6 +92,27 @@ def pdf_report(paths, host, rows):
     return {"reader": pymupdf.__version__, "counts": dict(counts), "differences": differences}
 
 
+def require(result, control):
+    uncovered = [k for k in control if k.startswith("h-0-")]
+    check(len(uncovered) == 32, "horizontal uncovered controls")
+    check([(k, f) for k, f, *_ in result["differences"]] ==
+          [(k, f) for k in uncovered for f in ("boxes/0/2", "origins/0/1")], "line differences")
+    if "pdf" not in result:
+        return
+    report = result["pdf"]
+    totals = report["counts"]
+    check(all(totals[f] == 1360 for f in ("glyphs", "turns", "inSheet", "nativeOrigin")), totals)
+    check(totals["hostJoinedUnits"] == totals["nativeJoinedUnits"] == 9, totals)
+    check(totals["positions"] == 1248 and totals["hostGlyphZeroPages"] == 64, totals)
+    for k, *flags in report["differences"]:
+        check(set(flags) <= {"raster", "fallback", "position"}, k, flags)
+        check(("position" in flags) == (k in uncovered), k, flags)
+        check(("fallback" in flags) == k.startswith(("v-0-", "h-0-")), k, flags)
+        if "fallback" not in flags:
+            check(k.startswith(("v-autoja-", "v-zhkana-", "v-jakana-")) or
+                  k.startswith("v-1-") and "-26-" in k, "unexpected raster", k)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("wasm", type=Path)
@@ -91,6 +120,7 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pdf", nargs=3, type=Path, metavar=("WASM", "ADDON", "RUST"))
+    parser.add_argument("--require", action="store_true", help="reject new line and physical discrepancies")
     args = parser.parse_args()
     control, addon = records(args.wasm, True), records(args.addon, True)
     rows = records(args.rust)
@@ -99,7 +129,8 @@ def main():
     for key, row in control.items():
         found = rows[key]
         check(found["missing"] == 0, key)
-        check(source_marks(row) == [[m[0], m[5], m[6]] for m in found["marks"]], "source", key)
+        spans = [[m[0], i, i+1] for m in found["marks"] for i in range(m[5], m[6])]
+        check(source_marks(row) == spans, "source", key)
         check(set(row["observed"]) == set(found["observed"]), key)
         for field, value in row["observed"].items():
             match = compare(value, found["observed"][field], field)
@@ -113,6 +144,8 @@ def main():
         result["pdf"] = pdf_report(args.pdf, control, rows)
         print(result["pdf"]["counts"])
     print(result["matches"], "matching lines", dict(counts))
+    if args.require:
+        require(result, control)
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

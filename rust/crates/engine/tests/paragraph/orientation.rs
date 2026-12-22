@@ -155,3 +155,81 @@ fn the_first_ideograph_can_use_a_different_face_without_moving_the_axis() {
         }
     }
 }
+
+fn stroke_style(family: &str, language: &str) -> Styles {
+    Styles::resolve(
+        &json!({
+            "cjk":{"region":"japan"},
+            "bodyText":{"textAlign":"left","fontFamily":family,"fontSize":{"unit":"px","value":12},
+              "lineHeight":{"unit":"px","value":16},"firstLineIndent":{"unit":"px","value":0}}
+        }),
+        language,
+    )
+    .unwrap()
+}
+
+#[test]
+fn the_joined_rule_uses_em_units_once_and_turns_with_the_frame() {
+    let mut worker = composer();
+    let mut style = (*stroke_style("EB Garamond", "en").body).clone();
+    for mode in [WritingMode::Horizontal, WritingMode::VerticalRl, WritingMode::VerticalLr] {
+        style.writing = mode;
+        let block = worker.plain("先——生", &style, 300.).unwrap();
+        let line = &block.lines[0];
+        assert_eq!(line.missing_glyphs(), 0);
+        let mut strokes = 0;
+        for run in line.runs.iter() {
+            if !line.run_text(run).unwrap().contains('—') {
+                continue;
+            }
+            assert_eq!(run.rotation, u8::from(mode.vertical()));
+            assert!((run.scale.x - 1.141176470588235).abs() < 1e-8, "{run:?}");
+            for g in line.run_glyphs(run).unwrap() {
+                let (along, cross) = if mode.vertical() { (g.origin.y, g.origin.x) } else { (g.origin.x, g.origin.y) };
+                assert_eq!(g.source(), 1 + strokes..2 + strokes);
+                assert!((g.advance - 12.).abs() < 1e-8);
+                assert!((along - (11.915294117647058 + strokes as f64 * 11.16)).abs() < 1e-8, "{g:?}");
+                let expected = if mode.vertical() { 8. - 4.56 + 2.016 } else { 12.8 - 2.016 };
+                assert!((cross - expected).abs() < 1e-8, "{mode:?} {g:?}");
+                strokes += 1;
+            }
+        }
+        assert_eq!(strokes, 2);
+    }
+}
+
+#[test]
+fn a_single_stroke_can_turn_or_use_a_real_vertical_alternate() {
+    let mut worker = composer();
+    for (family, mark, turn, scale) in [("EB Garamond", '—', 1, 12. / 11.4), ("Noto", '―', 0, 1.)] {
+        let mut style = (*stroke_style(family, "ja").body).clone();
+        let text = format!("先{mark}生");
+        for mode in [WritingMode::VerticalLr, WritingMode::Horizontal, WritingMode::VerticalRl] {
+            style.writing = mode;
+            let block = worker.plain(&text, &style, 300.).unwrap();
+            let line = &block.lines[0];
+            let run = line.runs.iter().find(|r| line.run_text(r).unwrap().contains(mark)).unwrap();
+            assert_eq!(run.rotation, if mode.vertical() { turn } else { 0 }, "{family} {mode:?}");
+            assert!((run.scale.x - if mode.vertical() { scale } else { 1. }).abs() < 1e-8, "{run:?}");
+            let g = line.glyphs.iter().find(|g| g.source() == (1..2)).unwrap();
+            assert_ne!(g.id, 0);
+            if mode.vertical() {
+                let (x, y) = if turn == 1 { (5.456, 12.) } else { (2., 22.56) };
+                assert!((g.origin.x - x).abs() < 1e-8 && (g.origin.y - y).abs() < 1e-8, "{family} {g:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn composition_samples_the_axis_in_the_same_order_as_the_measurement_host() {
+    const SC: &[u8] =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-sc-language.ttf");
+    let mut fonts = postext_engine::FontLibrary::new();
+    fonts.register("SC", SC).unwrap();
+    let mut worker = Composer::new(fonts);
+    let mut style = (*stroke_style("SC", "zh").body).clone();
+    style.writing = WritingMode::VerticalRl;
+    let block = worker.plain("中", &style, 100.).unwrap();
+    assert!((block.lines[0].alphabetic_baseline() - 12.56).abs() < 1e-8);
+}
