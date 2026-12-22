@@ -136,7 +136,7 @@ pub(super) fn project(view: &Snapshot) -> Value {
     view.markup_notices()
         .into_iter()
         .map(|n| {
-            let mut value = json!({"kind":n.kind.code(),"name":n.name,
+            let mut value = json!({"kind":n.kind.code(),"name":n.name.as_ref(),
             "sourceStart":n.source.start.utf16,"sourceEnd":n.source.end.utf16,
             "startByte":n.source.start.utf8,"endByte":n.source.end.utf8});
             if let Some(page) = n.page {

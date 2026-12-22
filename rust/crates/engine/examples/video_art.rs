@@ -83,7 +83,7 @@ fn review(view: &Snapshot) -> Result<Value> {
     #[cfg(not(feature = "publication"))]
     let data = Value::Null;
     Ok(json!({"page":page,"pages":view.page_count(),"body":body,"placed":box_value(rect),
-        "file":img.file,"alt":img.alt,"video":data,"triangle":triangle,"runs":runs,"items":drawings}))
+        "file":img.file.as_deref(),"alt":img.alt.as_ref(),"video":data,"triangle":triangle,"runs":runs,"items":drawings}))
 }
 
 #[cfg(feature = "publication")]
@@ -171,8 +171,9 @@ fn probe(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
     }
     let reads = store.reads.lock().unwrap().clone();
     assert_eq!(reads, ["preset.json", "one.md"]);
-    let mut report =
-        json!({"key":row["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes});
+    let report = json!({"key":row["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes});
+    #[cfg(feature = "publication")]
+    let mut report = report;
     #[cfg(feature = "publication")]
     if std::env::args().any(|a| a == "--idml-only") {
         report["exports"] = publish(engine, row, iterations, true)?;
@@ -193,6 +194,10 @@ fn probe(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
 }
 
 fn main() -> Result<()> {
+    #[cfg(not(feature = "publication"))]
+    if std::env::args().any(|flag| matches!(flag.as_str(), "--idml-only" | "--publish")) {
+        return Err(postext_engine::Error::Unsupported("publication feature required".into()));
+    }
     let mut engine = Engine::new();
     for family in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(family, &include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf")[..])?;

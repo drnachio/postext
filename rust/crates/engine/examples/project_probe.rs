@@ -29,7 +29,7 @@ fn project(case: &Value, adopt: bool, keys: bool, languages: bool) -> Result<Val
     if languages {
         let styles = book.resolved_styles()?;
         return Ok(json!({"file":case["file"],"request":case["request"],"locale":book.locale(),
-            "chapters":book.chapter_count(),"tag":styles.locale,"language":styles.body.text.shaping_language(),
+            "chapters":book.chapter_count(),"tag":styles.locale.as_ref(),"language":styles.body.text.shaping_language(),
             "keep":styles.body.cjk["wordBreak"] == "keep-all"}));
     }
     if keys {

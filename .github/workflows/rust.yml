@@ -146,6 +146,9 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Build the TypeScript entry
         run: pnpm --dir packages/postext build
+      - name: Check standalone engine targets without optional features
+        working-directory: rust
+        run: cargo clippy --locked -p postext-engine --no-default-features --all-targets -- -D warnings
       - name: Check and build the in-process adapters
         working-directory: rust
         run: |

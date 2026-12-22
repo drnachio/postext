@@ -80,7 +80,7 @@ pub(super) fn items(list: &DisplayList<'_>) -> Vec<Value> {
             Command::Pop => {
                 (map, active) = stack.pop().unwrap();
             }
-            Command::Image(i) if active => result.push(json!({"kind":"image","fileId":i.file})),
+            Command::Image(i) if active => result.push(json!({"kind":"image","fileId":i.file.as_deref()})),
             Command::Path(path, Brush::Fill(c, _)) if active => {
                 let mut out = shape(path, map);
                 out["fill"] = ink(c).into();
