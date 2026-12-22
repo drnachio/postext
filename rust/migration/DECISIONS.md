@@ -5597,3 +5597,37 @@ design schema. Include the difference in the report. Resolving a
 template whose author supplied `comic` or `plate` tests the filter
 only. A real panel document or a picture placed all the way to
 the edge needs its own layout evidence.
+
+## 219 — Read the existing native first-page option in older adapters
+
+**Context.** #2585. After selecting decorations by role, 79 of the
+80 pages in the [original comparison](results/composed/role-slots-before.json)
+match. On the first page of `legacy-key` both 1.x builders draw
+`R 1`. The Rust [streaming tests](../crates/engine/tests/fixed_pages.rs)
+already require the JSON member `hideOnFirstPage: true` to suppress
+that element and to permit early delivery when it carries a total.
+The 1.x design schema never advertised that member.
+
+**Decision.** Preserve Rust's behavior. Treat the boolean as a
+compatibility input when resolving an existing header or footer.
+Keep the raw authoring schema unchanged. This option concerns
+physical sheet zero. It has no effect on a later recto, a chapter
+restart with a printed 1, an element outside a running slot or
+a string that happens to say "true". The compatibility reader
+must preserve the value through slot resolution and avoid
+reusing a cached first-page selection on the third sheet.
+The native, WASM and session clients share the Rust selector.
+The 1.x reader can go away with its legacy slot layout code.
+
+An editable Word section uses a first-page override for the
+initial sheet when needed, even for an ordinary first paragraph.
+A new chapter with its own first-page override still prints that
+element. Identify a heading or divider from the leading block of
+the section. A later heading cannot turn earlier prose into a
+chapter opening. Physical facsimiles use the composed sheet.
+
+**Verification.** Keep the original hosts and their explicit
+single difference with Rust. Record fresh captures for both
+adapters and prove their only change is the missing first-page
+element on that one case. Compare every page again with Rust
+and fail on any remaining difference.
