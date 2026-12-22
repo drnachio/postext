@@ -1,0 +1,177 @@
+{
+  "title": "Keys and answers",
+  "identifier": "urn:uuid:e040e0e9-2cb8-4c31-bbc1-edf3c0925bb6",
+  "date": "2026-01-01T00:00:00Z",
+  "language": "en",
+  "config": {
+    "page": {
+      "width": {
+        "value": 280,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 220,
+        "unit": "pt"
+      },
+      "margins": {
+        "top": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 22,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "textAlign": "left",
+      "hyphenation": {
+        "enabled": false
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      }
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    },
+    "colorPalette": [
+      {
+        "id": "sea",
+        "name": "sea",
+        "value": {
+          "model": "hex",
+          "hex": "#1582c5"
+        }
+      },
+      {
+        "id": "ink",
+        "name": "ink",
+        "value": {
+          "model": "hex",
+          "hex": "#092132"
+        }
+      }
+    ],
+    "chipStyles": [
+      {
+        "id": "amount",
+        "minWidth": {
+          "value": 55,
+          "unit": "pt"
+        }
+      },
+      {
+        "id": "field",
+        "backgroundEnabled": false,
+        "borderColor": {
+          "model": "hex",
+          "hex": "#999999"
+        },
+        "borderRadius": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "minWidth": {
+          "value": 60,
+          "unit": "pt"
+        },
+        "underline": "dashed"
+      },
+      {
+        "id": "badge",
+        "fontSize": {
+          "value": 9,
+          "unit": "pt"
+        },
+        "bold": true,
+        "italic": true,
+        "paddingX": {
+          "value": 6,
+          "unit": "pt"
+        },
+        "paddingTop": {
+          "value": 2,
+          "unit": "pt"
+        },
+        "paddingBottom": {
+          "value": 1,
+          "unit": "pt"
+        },
+        "color": {
+          "model": "hex",
+          "hex": "#30201a"
+        },
+        "background": {
+          "model": "hex",
+          "hex": "#eeeebb"
+        },
+        "borderRadius": {
+          "value": 4,
+          "unit": "pt"
+        },
+        "borderWidth": {
+          "value": 0,
+          "unit": "pt"
+        }
+      },
+      {
+        "id": "total/€",
+        "paddingX": {
+          "value": 0.7,
+          "unit": "em"
+        },
+        "background": {
+          "model": "hex",
+          "hex": "#e1e2d3"
+        }
+      },
+      {
+        "id": "ar",
+        "fontFamily": "IBM Plex Sans Arabic",
+        "fontSize": {
+          "value": 12,
+          "unit": "pt"
+        },
+        "backgroundEnabled": false,
+        "borderWidth": {
+          "value": 1,
+          "unit": "pt"
+        }
+      }
+    ]
+  },
+  "markdown": "Key :swatch{color=\"#e8b04a\" size=1em border=\"0.1em #334455\" radius=0.2em gap=0.3em}Farmland and :swatch{color=\"#7fb2d9\"} water.\n\nCafé :swatch{color=#18ac size=8pt border=none}.\n\n:swatch{color=sea gap=4px}Rivers :swatch{color=#c13a size=1.5em border=\"2px ink\" radius=3px gap=4px}Roads.\n\nLabels :swatch{color=#abc borderWidth=1pt borderColor=ink} and :swatch{color=\"unknown\" gap=0.5em}.\n\n:swatch{color=#8c3904}:swatch{color=#117799cc} adjacent.\n\nCafé :chip[52,5]{style=\"amount\" field=\"row.price\" format=\"currency\"}.\n\nAnswer :chip[ ]{style=\"field\" field=\"answer\"} or :chip[]{style=\"field\" field=\"second\"}.\n\nOne :chip[**hot** & *cold*] then :chip[<5 & 7>]{style=\"badge\"}.\n\nNames :chip[paid]{style=\"total/€\"} and :chip[free]{style=\"other\"}.\n\nCity :chip[بغداد]{style=\"ar\"} or :chip[مصر 21]{style=\"ar\"}.\n\nFollow [:chip[here]{style=badge}](https://example.org/here) for [:swatch{color=sea}](https://example.org/sea).\n\nRead :chip[number 1]{style=badge} then Read :chip[number 2]{style=badge} then Read :chip[number 3]{style=badge} then Read :chip[number 4]{style=badge} then Read :chip[number 5]{style=badge} then Read :chip[number 6]{style=badge} then Read :chip[number 7]{style=badge} then Read :chip[number 8]{style=badge} then Read :chip[number 9]{style=badge} then Read :chip[number 10]{style=badge} then Read :chip[number 11]{style=badge} then Read :chip[number 12]{style=badge} then Read :chip[number 13]{style=badge} then stop.\n\n| Code | Value |\n| --- | --- |\n| :swatch{color=ink} | :chip[Black]{style=badge} |\n\n- :swatch{color=#059} Water\n- :chip[land] only"
+}

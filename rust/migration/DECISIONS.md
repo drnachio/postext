@@ -5214,3 +5214,38 @@ including punctuation carried by that run. Use the same method for
 committed runs and speculative text. Return authored data. Consumers
 must apply their own link activation policy. No runtime performs URL
 fetches during composition or preview.
+
+## 208 — Keep atomic inline layout separate from the words a reader receives
+
+**Context.** In [the reader control](inline-reader.json) a colour
+sample is one U+2064 and a field is one U+E1A0 during line breaking.
+Both are implementation details. Copying the logical slice into
+XHTML or a label can discard an entire editorial object and a field
+name. Replaying a second composition can confirm the same defect.
+
+**Decision.** Preserve atomic offsets for breaking, hits, predictions
+and edits. Recognise an object by its typed span and source owner.
+Project each logical object once in a reflowable paragraph, including
+the text owned by a table cell. Use the same native resolver as the
+composer for palette keys, dimensions, the style fallback, emphasis
+and label parsing. The style's horizontal padding precedes minimum
+width centring. CSS must describe that authored padding, even when
+the compositor used a wider centred box. Resolve shape dimensions
+against the text em and express them in reader units. Never interpolate
+authored CSS, selectors, colour expressions or URL schemes unchecked.
+
+Follow the 1.x grammar for a literal `:chip[]` and an unfilled
+`:chip[ ]`. Keep a field name distinct from its current value. An
+empty control needs a name in an accessible projection. Preserve
+logical text order for mixed scripts and retain the enclosing link
+when the author supplies one. A nested object in a label must not
+recursively compose its own inline content.
+
+Keep fixed artwork, its semantic overlay and SVG labels independently
+testable. Accessible names must come from the logical projection,
+without painting another label. No general character substitution
+is allowed. An author may have intentionally typed either scalar.
+Inspect extracted XHTML, CSS and page art alongside the public 1.x
+controls and the retained versus fresh checks. Record any changes to
+geometry caused by correcting parsing before comparing writers.
+See #2577, #2578 and #2576.

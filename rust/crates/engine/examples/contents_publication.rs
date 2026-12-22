@@ -1,7 +1,8 @@
 //! Measure publication from one retained edition with two generated
 //! lists (default), detached initials (--initials), aligned fields (--fields)
 //! part dividers (--parts), Japanese readings (--readings, optionally with
-//! --vertical), hanging spaces (--word-ends) or inline examples (--code-labels).
+//! --vertical), hanging spaces (--word-ends) inline examples (--code-labels),
+//! or palette keys and labels (--inline-reader).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -25,7 +26,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let parts = env::args_os().any(|a| a == "--parts");
     let words = env::args_os().any(|a| a == "--word-ends");
     let labels = env::args_os().any(|a| a == "--code-labels");
-    let v: Value = serde_json::from_str(if words {
+    let keys = env::args_os().any(|a| a == "--inline-reader");
+    let v: Value = serde_json::from_str(if keys {
+        include_str!("../../../migration/inline-reader.json")
+    } else if words {
         include_str!("../../../migration/word-ends.json")
     } else if labels {
         include_str!("../../../migration/code-labels.json")
@@ -62,7 +66,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let (path, name) =
             if readings { (japanese, "Noto Serif JP") } else { ("apps/web/public/fonts/Lora-Regular.ttf", "Lora") };
         let families = [name, "EB Garamond", "Open Sans", "serif", "monospace"];
-        register(path, &families[..if readings || parts { 5 } else { 3 }])?;
+        register(path, &families[..if readings || parts || keys { 5 } else { 3 }])?;
+    }
+    if keys {
+        register(
+            "packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf",
+            &["IBM Plex Sans Arabic"],
+        )?;
     }
     let mut options = ExportOptions {
         embed_fonts: false,
@@ -100,7 +110,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Some(json!([r.location.page, &*e.title, view.contents_destination(r.first).map(|p| p.page)]))
             })
             .collect::<Vec<_>>();
-        if (words || labels || readings) && profile == "ua1" {
+        if (words || labels || readings || keys) && profile == "ua1" {
             if readings {
                 let count = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.readings().len()).sum::<usize>();
                 assert_eq!(count, 6);

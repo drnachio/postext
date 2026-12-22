@@ -12122,3 +12122,52 @@ The isolated price case that returned null in #2575 now returns
 195 bytes of metrics or 3,025 bytes of positioned data.
 The earlier null is verified separately. The other twelve default
 hashes remain unchanged.
+
+### Reading editions with typed inline objects (#2577 and #2578)
+
+The [before capture](results/composed/inline-reader-before.json)
+uses fcf710a6e and the unchanged laboratory session binaries from
+7e274c319. Run on the same M4 and Node 24.22.1 as the preceding
+experiment. Both public 1.149.1 kernels must be available. Set
+`POSTEXT_NATIVE_PATH` to the corresponding 1.x addon and `session`
+to the directory of the session release artifacts. Use a new folder
+for every run.
+
+```sh
+set -eC
+out=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$backend" \
+    node rust/migration/composed/inline-reader.mjs "$out/$backend" \
+    > "$out/$backend.json"
+done
+(cd rust && cargo build --release --locked --offline \
+  --features pdf,raster -p postext-engine --example contents_publication)
+PATH="" rust/target/release/examples/contents_publication "$out/rust" \
+  --inline-reader > "$out/rust.json"
+node rust/migration/composed/reader-objects.mjs \
+  "$session/postext_session.wasm" "$session/postext-session.node" \
+  "$out/sessions" > "$out/sessions.json"
+python3 -B rust/migration/composed/reader-objects.py \
+  "$out/wasm" "$out/native" "$out/rust" "$out/sessions" > "$out/check.json"
+```
+
+Pass `--before` after the session output directory only for the old
+revision. Every timed export uses a retained three-page view with the
+same five warm-ups, 101 samples and a repeatability check outside the
+timer. Adaptive and fixed reading editions omit font files. PDF embeds
+them. The Rust executable records the requested allocation counts
+and bytes. The two session clocks include the call and result copy.
+Their additional opening measurement uses a new session and excludes
+font registration. The legacy package has no matching public adaptive
+HTML operation in this control.
+
+Both original engines write identical packages, including the 6,648
+byte reflowable EPUB with 12 swatches and 24 labels. The initial Rust
+HTML takes 0.00846 / 0.00854 / 0.00858 ms, the EPUB 0.07242 / 0.07496 /
+0.11425 ms at p50 / p95 / p99. They contain 12 invisible markers,
+one private-use marker and no typed label or swatch elements. The
+session captures agree byte for byte with this incomplete output.
+Across SVG and XHTML the fixed EPUB has 24 and 26 leaked markers
+respectively by character type. Keep this archive record unchanged.
