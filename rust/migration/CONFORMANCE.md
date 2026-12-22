@@ -8895,3 +8895,14 @@ shared library, Chromium and Web Worker match on 14,009 responses
 and 3,645,154 binary bytes per host. The 58 Python checks pass.
 This exercises the retained-session ABI. The original host comparisons
 above use the separate 1.x document builders.
+
+### Package check after upright composition
+
+The b5dafbe9d archive includes 740 files, 13.3 MiB and 6.0 MiB
+compressed. The offline workspace, checkout SDK and extracted Cargo
+archive return the same 6,669,586 checked bytes. SHA-256 is
+`c2be905945d4ba54b5089023d2bdf03337966e3acff710e1f4b3e28fa3e6e0e2`.
+The native example with an empty executable search path reports one
+page, 48 glyphs, one highlight, one changed region and the existing
+small process text finding. It returns 21,484 bytes of PDF and
+256,097 bytes of EPUB in memory.

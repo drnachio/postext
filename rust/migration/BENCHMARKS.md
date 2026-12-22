@@ -11947,3 +11947,32 @@ to its earlier value and p99 rose from .23242 to .25950 ms. The
 test measures one small document at a time. Allocation volume and
 resident memory are different metrics. This measurement does not
 establish a latency improvement.
+
+### Positioned edit predictions (#2575)
+
+Use a release session WASM module and native Node addon from the same
+revision. Run from the repository root with the workspace TypeScript
+client built. The [before packet](results/composed/preview-before.json)
+uses b5dafbe9d, Node 24.22.1 and the M4 host above.
+
+```sh
+node rust/migration/composed/preview-timing.mjs "$wasm" "$addon" "$new" --before
+```
+
+Run the new version with `rust/migration/results/composed/preview-before.json`
+in place of `--before`. The tool creates a new file exclusively. It
+compares both engines and the default prediction hashes. The 13 edits
+include a detached initial and hanging quote, Arabic, a tab leader,
+wrapped inline code, a formula and punctuation and ruby in each
+vertical direction. The interactive field needs a document pass and
+has a null prediction. Keep that control distinct from a measured
+paragraph. Each timing includes the public JS call and decoding,
+with 10 warmups and 301 forward observations. Reverse the committed
+edit outside the timer. Read the first placed line separately.
+Response sizes are bytes of compact UTF-8 JSON after decoding.
+
+Before adding glyphs, the vertical-rl punctuation prediction takes
+.015708 / .018083 / .025167 ms at p50 / p95 / p99 through WASM and
+.010125 / .01150 / .012292 ms through the addon. The prediction is
+184 bytes and the committed detailed line is 2,229 bytes. There is
+no typed indication that the two pairs are combined.

@@ -5159,3 +5159,29 @@ component. For such glyphs prefer a declared integral `W2` origin
 and compensate it in the matrix so a reader that truncates half
 units sees the same origin. Leave the horizontal width, outline
 and default displacement alone. Test subset and full-font CIDs.
+
+## 206 — Request positioned predictions on the current session
+
+**Decision for #2575.** The revision, edit, source unit and replacement
+already identify a proposed paragraph. Extend that request with an
+optional `glyphs` flag and advertise `previewGlyphs` in protocol 1.
+Keep the existing preview by default. An unsupported or context-dependent
+edit can still return null. Do not copy the full book, allocate a second
+public revision or infer placement from a previous page.
+
+Borrow the shaped lines in `Preview`. Use the same projection of runs,
+glyphs, combined cells, alphabetic baseline, inline objects and code
+frames that a detailed committed line uses. A cell can have a unit
+scale and two glyphs even when its neighbours do too. Only the shaper
+knows whether the group occupies one em. Carry that bit explicitly.
+
+A prediction has no committed frame. Give glyphs and local drawing
+operations an aligned line origin of zero. Report alignment separately
+so a consumer can position the line after indentation. Preserve the
+block-local UTF-16 indices in glyphs and the line-local UTF-8 bytes
+in runs. Absolute source fields for readings, formulas, initials and
+tab stops remain null until layout. Keep committed baselines in their
+existing coordinates. Expose the vertical alphabetic baseline in the
+same coordinates as the central axis. A consumer continues to apply
+the fragment transform after line placement. Thin bindings select
+the projection, never reshape or reconstruct it.
