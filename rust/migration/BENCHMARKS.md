@@ -12333,3 +12333,41 @@ full inner run and source projection. Eight position witnesses have
 compose p50, p95 and p99 were 0.199959, 0.215417 and 0.222667 ms.
 The edit took 0.009875, 0.010750 and 0.012542 ms. These measurements
 include an incorrect line choice and cannot demonstrate a speedup.
+
+### Measured code and label joins after #2579
+
+Use the same commands and the three original timed control pairs
+from [the multilingual input](#code-inside-multilingual-and-transformed-text-2579),
+[the cell placements](#labels-and-code-inside-cell-composition-2579)
+and [the two word views](#interior-code-spaces-and-hyphens-in-cjk-2579).
+Require equality with `--require`. The [neighbour](results/composed/code-neighbours-after.json),
+[object](results/composed/code-cells-after.json) and
+[join](results/composed/code-joins-after.json) reports contain all
+24 witnesses with 101 samples per timing, including the original
+two host builds, initial opening, first page, composition, edits
+and allocation counts. The table uses elapsed milliseconds and
+median requested bytes per edit. Same Apple M4 with 32 GiB.
+Captured after the workspace tests completed.
+
+| Example | Compose p50 | p95 | p99 | Edit p50 | p95 | p99 | Bytes before → now |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 59 pt quotation with a two-word example | 0.251791 | 0.256917 | 0.270917 | 0.043791 | 0.044542 | 0.048459 | 58,660 → 64,257 |
+| 97 pt small capitals | 0.244167 | 0.283958 | 0.318125 | 0.007416 | 0.009291 | 0.012750 | 19,197 → 19,261 |
+| 59 pt single word | 0.226667 | 0.266375 | 0.535833 | 0.009917 | 0.016666 | 0.045583 | 17,826 → 18,700 |
+| 59 pt two words | 0.228625 | 0.287583 | 0.607959 | 0.012500 | 0.017250 | 0.029125 | 23,876 → 27,273 |
+| 59 pt hyphen | 0.239583 | 0.261583 | 0.285917 | 0.011250 | 0.014125 | 0.023000 | 22,082 → 23,007 |
+| 59 pt vertical, three words | 0.226583 | 0.251417 | 0.304167 | 0.014750 | 0.015625 | 0.018959 | 30,695 → 34,262 |
+| 59 pt vertical, mixed | 0.233250 | 0.272542 | 0.455375 | 0.015708 | 0.019667 | 0.025209 | 29,226 → 32,612 |
+
+These results show the cost of retaining the additional boundaries.
+The two-word composition previously took 0.167541 ms at the median
+and placed the wrong box. It now takes 0.228625 ms. The edit requests
+3,397 more bytes. All 24 native edit p99s remain below 0.102 ms for
+these small inputs. None exercises long reflow.
+
+For [session previews](results/composed/preview-code-joins.json)
+pass `--code-breaks` after the before file to `preview-timing.mjs`.
+The code-wrap response grows from 473 to 1,182 bytes with all nine
+lines. Its median WASM request takes 0.058375 ms and the native Node
+call takes 0.040542 ms. The positioned response uses 9,868 bytes.
+The other twelve metric-only digests match the earlier packet.

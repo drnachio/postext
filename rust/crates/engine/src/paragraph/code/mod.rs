@@ -72,6 +72,8 @@ impl Line {
 }
 
 struct Part {
+    // Measured advance, independent of the face used to paint a gap.
+    width: f64,
     at: usize,
     byte: usize,
     line: Arc<Line>,
@@ -139,6 +141,20 @@ impl Composer {
 }
 
 impl Example {
+    pub(super) fn spacing(
+        &self,
+        range: Range<usize>,
+        c: &postext_measure::CjkCompositionCfg,
+    ) -> postext_measure::cjk::LabelSpacing {
+        use unicode_segmentation::UnicodeSegmentation;
+        let begin = range.start - self.units.start;
+        let end = range.end - self.units.start;
+        let parts = &self.label.parts;
+        let selected = &parts[parts.partition_point(|p| p.at < begin)..parts.partition_point(|p| p.at < end)];
+        let letters = selected.iter().flat_map(|p| p.line.text.graphemes(true));
+        postext_measure::cjk::LabelSpacing::new(range.start as u32, letters, c)
+    }
+
     pub(super) fn words(&self) -> impl Iterator<Item = (Range<usize>, f64)> + '_ {
         self.label.words.iter().map(|word| {
             let at = self.units.start + word.start as usize;

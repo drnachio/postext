@@ -76,9 +76,17 @@ export function previewRows(rows,inputs){
   }
 }
 
-export function joinedCells(add,body,code,pt){
+export function joinedCells(add,body,code,pt,scripts=false){
   const jp={...body,fontFamily:'Noto Serif JP'};
-  for(const [name,word] of [
+  const mixed=[
+    ['hyphen','echo-本'],['pair','本-echo'],['chips','echo-本-echo'],['two','本-echo-本'],
+    ['wide','本-本'],['han','本-本 echo'],['mixed','echo 本-echo'],['joined','echo本 私達ok'],
+    ['abc','echo-αβ'],['arabic','echo-بغداد'],['arabic-gap','echo بغداد'],['mixed2','echo بغداد test'],
+    ['alternating','本 abc 本'],['digit','123-本'],['greek','héllo βηπ'],['accent','e\u0301 éè A'],
+    ['dash','先生の本に-\u200b本'],['controls','echo \u00ad'],['control','echo \u200b'],
+    ['several','a-b-c-d-e-f-g'],['alpha','本1 西x 0本'],['two-controls','\u200b 本 \u200b'],
+  ];
+  for(const [name,word] of scripts?mixed:[
     ['hyphen','echo-test'],['split','echo-test hi'],['both','echo test-me'],
     ['multi','echo test echo'],['mixed','echo 本 echo'],['leading',' echo '],
     ['han','本 echo 本'],['digit','echo 12'],['double','echo  test'],

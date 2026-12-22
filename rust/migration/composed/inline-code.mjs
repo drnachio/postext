@@ -382,7 +382,7 @@ if(process.argv.includes('--object-cells')){
 }
 if(process.argv.includes('--cell-joins')||process.argv.includes('--cell-runs')){
   rows.length=0;
-  (await import('./code-neighbours.mjs')).joinedCells(add,body,code,pt);
+  (await import('./code-neighbours.mjs')).joinedCells(add,body,code,pt,process.argv.includes('--script-joins'));
 }
 const mathReady=process.argv.includes('--math-ready');
 if(mathReady)await p.initMathEngine();

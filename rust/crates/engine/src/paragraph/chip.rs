@@ -135,7 +135,9 @@ impl Composer {
                 inner.text.italic_color = c;
             }
             let input = label_text(label);
-            let paragraph = self.text(&input, input.units(), &inner, &Measures::uniform(&1.0e8))?;
+            let paragraph = self
+                .setting(&input, input.units(), &inner, &Measures::uniform(&1.0e8), super::Setting::InlineLabel)?
+                .ok_or_else(|| crate::Error::Layout("inline label declined".into()))?;
             if let Some(line) = paragraph.lines.first() {
                 actual = line.advance;
                 placed = Some(PlacedLine {

@@ -197,3 +197,30 @@ describe('a character space at a forced word split (#2540)', () => {
     }
   }
 });
+
+describe('the first space of an inline code box (#2579)', () => {
+  for (const outside of ['', ' ']) {
+    it('counts the literal space once with separator ' + JSON.stringify(outside), () => {
+      const prefix = '先生の本に' + outside + '`';
+      const markdown = prefix + ' echo `と私の名。';
+      const pt = (value: number) => ({ value, unit: 'pt' as const });
+      const lines = buildDocument({ markdown }, {
+        locale: 'ja',
+        page: { width: pt(68), height: pt(340), dpi: 72,
+          margins: { top: pt(18), right: pt(18), bottom: pt(18), left: pt(18) } },
+        layout: { layoutType: 'single' },
+        bodyText: { textAlign: 'left', firstLineIndent: pt(0), fontSize: pt(12), lineHeight: pt(16) },
+        codeStyle: { fontFamily: 'Open Sans', inline: { fontSize: pt(7.6) } },
+        header: { elements: [] }, footer: { elements: [] },
+      }).blocks.flatMap(b => b.lines);
+      const code = lines.findIndex(l => l.text.startsWith(outside ? 'echo ' : ' echo '));
+      expect(code).toBeGreaterThan(0);
+      expect(lines[code]!.sourceStart).toBe(prefix.length + outside.length);
+      expect(lines[code]!.plainStart).toBe(prefix.length - 1);
+      expect(lines[code - 1]!.sourceEnd).toBe(outside ? '先生の本に'.length : prefix.length);
+      for (const line of lines.slice(code + 1)) {
+        expect(markdown.slice(line.sourceStart, line.sourceEnd)).toBe(line.text);
+      }
+    });
+  }
+});

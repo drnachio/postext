@@ -103,6 +103,7 @@ fn mostly_joining(value: &str) -> bool {
 type Label = (crate::Color, Option<crate::Alignment>);
 
 enum Setting<'a> {
+    InlineLabel,
     Normal { split_words: bool, label: Option<Label> },
     Shorter(shorten::Profile, Option<&'a mut shorten::Inputs>),
 }
@@ -297,7 +298,9 @@ impl Composer {
         measures: &Measures<'_>,
         setting: Setting<'_>,
     ) -> Result<Option<Paragraph>> {
+        let inline_label = matches!(setting, Setting::InlineLabel);
         let (split_words, label, target, mut inputs) = match setting {
+            Setting::InlineLabel => (false, None, None, None),
             Setting::Normal { split_words, label } => (split_words, label, None, None),
             Setting::Shorter(goal, cache) => (true, None, Some(goal), cache),
         };
@@ -368,7 +371,15 @@ impl Composer {
                 let a = readings.partition_point(|s| s.base.end <= offset);
                 let annotated =
                     readings.get(a).is_some_and(|s| s.base.start < *self.input.map.last().unwrap() as usize);
-                let route = if annotated { cjk::Route::Cells } else { cjk::route(raw, style, plain) };
+                let route = if annotated {
+                    cjk::Route::Cells
+                } else if inline_label {
+                    // A chip shapes its own words as one label. Automatic
+                    // spacing applies at its edges in the outer paragraph.
+                    cjk::Route::Words
+                } else {
+                    cjk::route(raw, style, plain)
+                };
                 let wide_spaces = raw.contains('\u{3000}');
                 self.input.hang_spaces = route == cjk::Route::Words
                     && wide_spaces

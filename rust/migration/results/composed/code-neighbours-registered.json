@@ -1,0 +1,2710 @@
+{
+  "controls": {
+    "words": 904,
+    "ranges": 904,
+    "ink": 904,
+    "chips": 279,
+    "faces": 279
+  },
+  "matching": {
+    "words": 200,
+    "ranges": 200,
+    "chips": 242,
+    "faces": 235,
+    "ink": 92
+  },
+  "complete": [
+    "jp-cjk-25",
+    "jp-cjk-31",
+    "jp-cjk-37",
+    "jp-cjk-43",
+    "jp-cjk-47",
+    "jp-cjk-51",
+    "jp-cjk-55",
+    "jp-cjk-59",
+    "jp-cjk-63",
+    "jp-cjk-67",
+    "jp-cjk-71",
+    "jp-cjk-79",
+    "jp-cjk-89",
+    "jp-cjk-101",
+    "jp-cjk-113",
+    "jp-cjk-127",
+    "jp-cjk-162",
+    "jp-cjk-326",
+    "head-upper-basic-52",
+    "named-upper-basic-52",
+    "head-upper-basic-97",
+    "named-upper-basic-97",
+    "head-upper-basic-320",
+    "named-upper-basic-320",
+    "head-upper-token-52",
+    "named-upper-token-52",
+    "head-upper-token-97",
+    "named-upper-token-97",
+    "head-upper-token-320",
+    "named-upper-token-320",
+    "head-upper-multi-52",
+    "named-upper-multi-52",
+    "head-upper-multi-97",
+    "named-upper-multi-97",
+    "head-upper-multi-320",
+    "named-upper-multi-320",
+    "head-small-basic-52",
+    "named-small-basic-52",
+    "head-small-basic-97",
+    "named-small-basic-97",
+    "head-small-basic-320",
+    "named-small-basic-320",
+    "head-small-token-52",
+    "named-small-token-52",
+    "head-small-token-97",
+    "named-small-token-97",
+    "head-small-token-320",
+    "named-small-token-320",
+    "head-small-multi-52",
+    "named-small-multi-52",
+    "head-small-multi-97",
+    "named-small-multi-97",
+    "head-small-multi-320",
+    "named-small-multi-320",
+    "head-plain-basic-52",
+    "named-plain-basic-52",
+    "head-plain-basic-97",
+    "named-plain-basic-97",
+    "head-plain-basic-320",
+    "named-plain-basic-320",
+    "head-plain-token-52",
+    "named-plain-token-52",
+    "head-plain-token-97",
+    "named-plain-token-97",
+    "head-plain-token-320",
+    "named-plain-token-320",
+    "head-plain-multi-52",
+    "named-plain-multi-52",
+    "head-plain-multi-97",
+    "named-plain-multi-97",
+    "head-plain-multi-320",
+    "named-plain-multi-320",
+    "literal-blank-38",
+    "literal-blank-320",
+    "literal-tab-38",
+    "literal-tab-320",
+    "literal-zws-38",
+    "literal-zws-320",
+    "literal-soft-38",
+    "literal-soft-320",
+    "literal-nbsp-38",
+    "literal-nbsp-320",
+    "literal-zws-inner-38",
+    "literal-zws-inner-320",
+    "literal-soft-inner-38",
+    "literal-soft-inner-320",
+    "literal-nbsp-inner-38",
+    "literal-nbsp-inner-320",
+    "literal-mixed-38",
+    "literal-mixed-320"
+  ],
+  "firstByField": [
+    [
+      "jp-sibling-25",
+      "words/length",
+      11,
+      9
+    ],
+    [
+      "jp-sibling-25",
+      "ranges/length",
+      11,
+      9
+    ],
+    [
+      "jp-sibling-25",
+      "ink/length",
+      11,
+      9
+    ],
+    [
+      "jp-sibling-25",
+      "chips/0/0",
+      7,
+      6
+    ],
+    [
+      "jp-sibling-25",
+      "faces/0/0",
+      7,
+      6
+    ],
+    [
+      "jp-sibling-31",
+      "ink/8/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-sibling-37",
+      "ink/6/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-sibling-43",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-43",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-43",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-47",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-47",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-47",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-sibling-51",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-sibling-55",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-sibling-59",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-sibling-63",
+      "ink/3/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-sibling-67",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-67",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-67",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-71",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-71",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-71",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-sibling-79",
+      "ink/2/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-sibling-89",
+      "ink/2/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-sibling-101",
+      "ink/1/2",
+      94.27282031250002,
+      85.03282031250001
+    ],
+    [
+      "jp-sibling-113",
+      "ink/1/2",
+      94.27282031250002,
+      85.03282031250001
+    ],
+    [
+      "jp-sibling-127",
+      "ink/1/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-sibling-162",
+      "ink/1/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-sibling-326",
+      "ink/0/2",
+      195.67282031250002,
+      186.4328203125
+    ],
+    [
+      "jp-before-25",
+      "words/length",
+      12,
+      10
+    ],
+    [
+      "jp-before-25",
+      "ranges/length",
+      12,
+      10
+    ],
+    [
+      "jp-before-25",
+      "ink/length",
+      12,
+      10
+    ],
+    [
+      "jp-before-31",
+      "words/length",
+      9,
+      8
+    ],
+    [
+      "jp-before-31",
+      "ranges/length",
+      9,
+      8
+    ],
+    [
+      "jp-before-31",
+      "ink/length",
+      9,
+      8
+    ],
+    [
+      "jp-before-37",
+      "ink/6/2",
+      36.816,
+      27.576
+    ],
+    [
+      "jp-before-43",
+      "ink/6/2",
+      36.816,
+      27.576
+    ],
+    [
+      "jp-before-47",
+      "ink/6/2",
+      36.816,
+      27.576
+    ],
+    [
+      "jp-before-51",
+      "ink/4/2",
+      36.816,
+      27.576
+    ],
+    [
+      "jp-before-55",
+      "ink/4/2",
+      36.816,
+      27.576
+    ],
+    [
+      "jp-before-59",
+      "words/length",
+      5,
+      4
+    ],
+    [
+      "jp-before-59",
+      "ranges/length",
+      5,
+      4
+    ],
+    [
+      "jp-before-59",
+      "ink/length",
+      5,
+      4
+    ],
+    [
+      "jp-before-63",
+      "words/2/1",
+      "私の本",
+      "私の本 and"
+    ],
+    [
+      "jp-before-63",
+      "ranges/2/1",
+      26,
+      30
+    ],
+    [
+      "jp-before-63",
+      "ink/2/2",
+      36,
+      61.236000000000004
+    ],
+    [
+      "jp-before-67",
+      "words/2/1",
+      "私の本",
+      "私の本 and"
+    ],
+    [
+      "jp-before-67",
+      "ranges/2/1",
+      26,
+      30
+    ],
+    [
+      "jp-before-67",
+      "ink/2/2",
+      36,
+      61.236000000000004
+    ],
+    [
+      "jp-before-71",
+      "words/2/1",
+      "私の本",
+      "私の本 and"
+    ],
+    [
+      "jp-before-71",
+      "ranges/2/1",
+      26,
+      30
+    ],
+    [
+      "jp-before-71",
+      "ink/2/2",
+      36,
+      61.236000000000004
+    ],
+    [
+      "jp-before-79",
+      "words/1/1",
+      "read 私の本",
+      "read 私の"
+    ],
+    [
+      "jp-before-79",
+      "ranges/1/1",
+      26,
+      25
+    ],
+    [
+      "jp-before-79",
+      "ink/1/2",
+      64.68,
+      52.74
+    ],
+    [
+      "jp-before-89",
+      "words/1/1",
+      "read 私の本",
+      "read 私の"
+    ],
+    [
+      "jp-before-89",
+      "ranges/1/1",
+      26,
+      25
+    ],
+    [
+      "jp-before-89",
+      "ink/1/2",
+      65.16,
+      53.16
+    ],
+    [
+      "jp-before-101",
+      "words/1/1",
+      "read 私の本",
+      "read 私の本 and"
+    ],
+    [
+      "jp-before-101",
+      "ranges/1/1",
+      26,
+      30
+    ],
+    [
+      "jp-before-101",
+      "ink/1/2",
+      65.16,
+      90.396
+    ],
+    [
+      "jp-before-113",
+      "ink/1/2",
+      101.12400000000001,
+      91.88400000000001
+    ],
+    [
+      "jp-before-127",
+      "ink/1/2",
+      89.12400000000001,
+      79.88400000000001
+    ],
+    [
+      "jp-before-162",
+      "words/0/1",
+      "I try echo then read 私の本",
+      "I try echo then read 私の"
+    ],
+    [
+      "jp-before-162",
+      "ranges/0/1",
+      26,
+      25
+    ],
+    [
+      "jp-before-162",
+      "ink/0/2",
+      147.4328203125,
+      135.4328203125
+    ],
+    [
+      "jp-before-326",
+      "ink/0/2",
+      212.55682031250004,
+      203.31682031250003
+    ],
+    [
+      "jp-direct-25",
+      "words/length",
+      10,
+      9
+    ],
+    [
+      "jp-direct-25",
+      "ranges/length",
+      10,
+      9
+    ],
+    [
+      "jp-direct-25",
+      "ink/length",
+      10,
+      9
+    ],
+    [
+      "jp-direct-25",
+      "chips/0/0",
+      5,
+      4
+    ],
+    [
+      "jp-direct-25",
+      "faces/0/0",
+      5,
+      4
+    ],
+    [
+      "jp-direct-31",
+      "ink/8/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-direct-37",
+      "words/length",
+      7,
+      6
+    ],
+    [
+      "jp-direct-37",
+      "ranges/length",
+      7,
+      6
+    ],
+    [
+      "jp-direct-37",
+      "ink/length",
+      7,
+      6
+    ],
+    [
+      "jp-direct-43",
+      "ink/5/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-direct-47",
+      "ink/5/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-direct-51",
+      "ink/3/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-direct-55",
+      "ink/3/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-direct-59",
+      "ink/3/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-direct-63",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-direct-63",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-direct-63",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-direct-63",
+      "faces/0/1",
+      24,
+      12.0
+    ],
+    [
+      "jp-direct-67",
+      "ink/0/2",
+      60.012,
+      61.092000000000006
+    ],
+    [
+      "jp-direct-67",
+      "chips/0/2",
+      21.0608203125,
+      21.540820312499996
+    ],
+    [
+      "jp-direct-67",
+      "faces/0/1",
+      11.879999999999999,
+      12.0
+    ],
+    [
+      "jp-direct-71",
+      "ink/2/2",
+      67.72800000000001,
+      58.48800000000001
+    ],
+    [
+      "jp-direct-79",
+      "ink/2/2",
+      67.72800000000001,
+      58.48800000000001
+    ],
+    [
+      "jp-direct-89",
+      "words/1/1",
+      "本echo and",
+      "本echo and will"
+    ],
+    [
+      "jp-direct-89",
+      "ranges/1/1",
+      20,
+      25
+    ],
+    [
+      "jp-direct-89",
+      "ink/1/2",
+      58.77682031250001,
+      83.90482031250001
+    ],
+    [
+      "jp-direct-101",
+      "ink/1/2",
+      92.96400000000001,
+      83.724
+    ],
+    [
+      "jp-direct-113",
+      "ink/1/2",
+      92.96400000000001,
+      83.724
+    ],
+    [
+      "jp-direct-127",
+      "words/0/1",
+      "I read 私の本echo and",
+      "I read 私の本echo"
+    ],
+    [
+      "jp-direct-127",
+      "ranges/0/1",
+      20,
+      16
+    ],
+    [
+      "jp-direct-127",
+      "ink/0/2",
+      119.86882031250002,
+      94.6328203125
+    ],
+    [
+      "jp-direct-162",
+      "ink/1/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-direct-326",
+      "ink/0/2",
+      190.66882031250003,
+      181.4288203125
+    ],
+    [
+      "jp-after-25",
+      "words/1/1",
+      "re-",
+      "rea-"
+    ],
+    [
+      "jp-after-25",
+      "ranges/1/1",
+      4,
+      5
+    ],
+    [
+      "jp-after-25",
+      "ink/1/2",
+      23.880000000000003,
+      21.828
+    ],
+    [
+      "jp-after-31",
+      "ink/8/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-37",
+      "words/length",
+      7,
+      6
+    ],
+    [
+      "jp-after-37",
+      "ranges/length",
+      7,
+      6
+    ],
+    [
+      "jp-after-37",
+      "ink/length",
+      7,
+      6
+    ],
+    [
+      "jp-after-43",
+      "ink/5/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-47",
+      "ink/4/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-51",
+      "ink/4/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-55",
+      "ink/4/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-59",
+      "ink/3/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-after-63",
+      "ink/3/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-after-67",
+      "ink/3/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-71",
+      "ink/2/2",
+      67.72800000000001,
+      58.48800000000001
+    ],
+    [
+      "jp-after-79",
+      "words/1/1",
+      "の本 and",
+      "の本 and will"
+    ],
+    [
+      "jp-after-79",
+      "ranges/1/1",
+      20,
+      25
+    ],
+    [
+      "jp-after-79",
+      "ink/1/2",
+      49.236000000000004,
+      74.364
+    ],
+    [
+      "jp-after-89",
+      "ink/2/2",
+      24.828,
+      15.588
+    ],
+    [
+      "jp-after-101",
+      "ink/1/2",
+      92.96400000000001,
+      83.724
+    ],
+    [
+      "jp-after-113",
+      "ink/1/2",
+      92.96400000000001,
+      83.724
+    ],
+    [
+      "jp-after-127",
+      "words/0/1",
+      "I read echo私の本 and",
+      "I read echo私の本"
+    ],
+    [
+      "jp-after-127",
+      "ranges/0/1",
+      20,
+      16
+    ],
+    [
+      "jp-after-127",
+      "ink/0/2",
+      119.8688203125,
+      94.6328203125
+    ],
+    [
+      "jp-after-162",
+      "ink/1/2",
+      42.599999999999994,
+      33.36
+    ],
+    [
+      "jp-after-326",
+      "ink/0/2",
+      190.6688203125,
+      181.4288203125
+    ],
+    [
+      "jp-brackets-25",
+      "words/length",
+      12,
+      11
+    ],
+    [
+      "jp-brackets-25",
+      "ranges/length",
+      12,
+      11
+    ],
+    [
+      "jp-brackets-25",
+      "ink/length",
+      12,
+      11
+    ],
+    [
+      "jp-brackets-31",
+      "ink/9/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-brackets-37",
+      "ink/7/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-brackets-43",
+      "words/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-43",
+      "ranges/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-43",
+      "ink/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-47",
+      "words/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-47",
+      "ranges/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-47",
+      "ink/length",
+      7,
+      6
+    ],
+    [
+      "jp-brackets-51",
+      "ink/4/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-brackets-55",
+      "ink/4/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-brackets-59",
+      "ink/4/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-brackets-63",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-brackets-67",
+      "words/1/1",
+      "の本」 and",
+      "の本」"
+    ],
+    [
+      "jp-brackets-67",
+      "ranges/1/1",
+      16,
+      12
+    ],
+    [
+      "jp-brackets-67",
+      "ink/1/2",
+      61.236000000000004,
+      36.0
+    ],
+    [
+      "jp-brackets-67",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-67",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-71",
+      "words/1/1",
+      "の本」 and",
+      "の本」"
+    ],
+    [
+      "jp-brackets-71",
+      "ranges/1/1",
+      16,
+      12
+    ],
+    [
+      "jp-brackets-71",
+      "ink/1/2",
+      61.236000000000004,
+      36.0
+    ],
+    [
+      "jp-brackets-71",
+      "chips/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-71",
+      "faces/0/0",
+      2,
+      3
+    ],
+    [
+      "jp-brackets-79",
+      "ink/2/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-brackets-89",
+      "ink/2/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-brackets-101",
+      "ink/2/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-brackets-113",
+      "words/length",
+      3,
+      2
+    ],
+    [
+      "jp-brackets-113",
+      "ranges/length",
+      3,
+      2
+    ],
+    [
+      "jp-brackets-113",
+      "ink/length",
+      3,
+      2
+    ],
+    [
+      "jp-brackets-127",
+      "ink/1/2",
+      94.27282031250002,
+      85.03282031250001
+    ],
+    [
+      "jp-brackets-162",
+      "ink/1/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-brackets-326",
+      "ink/0/2",
+      219.67282031250002,
+      210.4328203125
+    ],
+    [
+      "jp-double-25",
+      "words/length",
+      15,
+      12
+    ],
+    [
+      "jp-double-25",
+      "ranges/length",
+      15,
+      12
+    ],
+    [
+      "jp-double-25",
+      "ink/length",
+      15,
+      12
+    ],
+    [
+      "jp-double-25",
+      "chips/0/0",
+      7,
+      6
+    ],
+    [
+      "jp-double-25",
+      "faces/0/0",
+      7,
+      6
+    ],
+    [
+      "jp-double-31",
+      "words/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-31",
+      "ranges/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-31",
+      "ink/length",
+      12,
+      11
+    ],
+    [
+      "jp-double-37",
+      "words/length",
+      9,
+      8
+    ],
+    [
+      "jp-double-37",
+      "ranges/length",
+      9,
+      8
+    ],
+    [
+      "jp-double-37",
+      "ink/length",
+      9,
+      8
+    ],
+    [
+      "jp-double-43",
+      "ink/5/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-double-47",
+      "ink/5/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-double-51",
+      "ink/4/2",
+      48.588,
+      39.348
+    ],
+    [
+      "jp-double-55",
+      "ink/4/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-double-59",
+      "ink/4/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-double-63",
+      "ink/3/2",
+      48.588,
+      39.348
+    ],
+    [
+      "jp-double-67",
+      "ink/3/2",
+      48.588,
+      39.348
+    ],
+    [
+      "jp-double-71",
+      "words/0/1",
+      "I read 私の",
+      "I read 私"
+    ],
+    [
+      "jp-double-71",
+      "ranges/0/1",
+      9,
+      8
+    ],
+    [
+      "jp-double-71",
+      "ink/0/2",
+      61.092000000000006,
+      49.092000000000006
+    ],
+    [
+      "jp-double-71",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-double-79",
+      "ink/2/2",
+      78.06,
+      68.82
+    ],
+    [
+      "jp-double-89",
+      "ink/2/2",
+      78.06,
+      68.82
+    ],
+    [
+      "jp-double-101",
+      "ink/2/2",
+      78.06,
+      68.82
+    ],
+    [
+      "jp-double-113",
+      "ink/2/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-double-127",
+      "ink/1/2",
+      112.24703906250001,
+      103.00703906250001
+    ],
+    [
+      "jp-double-162",
+      "ink/1/2",
+      78.06,
+      68.82
+    ],
+    [
+      "jp-double-326",
+      "ink/0/2",
+      233.44703906250004,
+      224.20703906250003
+    ],
+    [
+      "jp-internal-25",
+      "words/length",
+      10,
+      9
+    ],
+    [
+      "jp-internal-25",
+      "ranges/length",
+      10,
+      9
+    ],
+    [
+      "jp-internal-25",
+      "ink/length",
+      10,
+      9
+    ],
+    [
+      "jp-internal-31",
+      "ink/7/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-internal-37",
+      "ink/6/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-internal-43",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-43",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-43",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-47",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-47",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-47",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-internal-51",
+      "ink/4/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-55",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-59",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-63",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-67",
+      "words/1/1",
+      "and try echo",
+      "and try"
+    ],
+    [
+      "jp-internal-67",
+      "ranges/1/1",
+      27,
+      20
+    ],
+    [
+      "jp-internal-67",
+      "ink/1/2",
+      66.5768203125,
+      41.964
+    ],
+    [
+      "jp-internal-67",
+      "chips/1/0",
+      1,
+      2
+    ],
+    [
+      "jp-internal-67",
+      "faces/1/0",
+      1,
+      2
+    ],
+    [
+      "jp-internal-71",
+      "words/1/1",
+      "and try echo",
+      "and try"
+    ],
+    [
+      "jp-internal-71",
+      "ranges/1/1",
+      27,
+      20
+    ],
+    [
+      "jp-internal-71",
+      "ink/1/2",
+      66.5768203125,
+      41.964
+    ],
+    [
+      "jp-internal-71",
+      "chips/1/0",
+      1,
+      2
+    ],
+    [
+      "jp-internal-71",
+      "faces/1/0",
+      1,
+      2
+    ],
+    [
+      "jp-internal-79",
+      "ink/2/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-89",
+      "words/length",
+      3,
+      2
+    ],
+    [
+      "jp-internal-89",
+      "ranges/length",
+      3,
+      2
+    ],
+    [
+      "jp-internal-89",
+      "ink/length",
+      3,
+      2
+    ],
+    [
+      "jp-internal-89",
+      "chips/0/2",
+      27.199999999999996,
+      27.019999999999996
+    ],
+    [
+      "jp-internal-89",
+      "faces/0/1",
+      37.092000000000006,
+      36.672000000000004
+    ],
+    [
+      "jp-internal-101",
+      "ink/1/2",
+      94.27282031250002,
+      85.03282031250001
+    ],
+    [
+      "jp-internal-113",
+      "ink/1/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-internal-127",
+      "ink/1/2",
+      74.4728203125,
+      65.2328203125
+    ],
+    [
+      "jp-internal-162",
+      "ink/1/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-internal-326",
+      "ink/0/2",
+      186.8728203125,
+      177.6328203125
+    ],
+    [
+      "jp-joint-25",
+      "words/length",
+      10,
+      8
+    ],
+    [
+      "jp-joint-25",
+      "ranges/length",
+      10,
+      8
+    ],
+    [
+      "jp-joint-25",
+      "ink/length",
+      10,
+      8
+    ],
+    [
+      "jp-joint-25",
+      "chips/0/0",
+      6,
+      5
+    ],
+    [
+      "jp-joint-25",
+      "faces/0/0",
+      6,
+      5
+    ],
+    [
+      "jp-joint-31",
+      "words/length",
+      8,
+      7
+    ],
+    [
+      "jp-joint-31",
+      "ranges/length",
+      8,
+      7
+    ],
+    [
+      "jp-joint-31",
+      "ink/length",
+      8,
+      7
+    ],
+    [
+      "jp-joint-37",
+      "words/length",
+      7,
+      6
+    ],
+    [
+      "jp-joint-37",
+      "ranges/length",
+      7,
+      6
+    ],
+    [
+      "jp-joint-37",
+      "ink/length",
+      7,
+      6
+    ],
+    [
+      "jp-joint-43",
+      "ink/4/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-joint-47",
+      "ink/3/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-joint-51",
+      "ink/3/2",
+      37.128,
+      27.887999999999998
+    ],
+    [
+      "jp-joint-55",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-55",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-55",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-55",
+      "faces/0/1",
+      19.8,
+      0.0
+    ],
+    [
+      "jp-joint-59",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-59",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-59",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-joint-59",
+      "faces/0/1",
+      19.8,
+      0.0
+    ],
+    [
+      "jp-joint-63",
+      "ink/2/2",
+      61.7408203125,
+      52.5008203125
+    ],
+    [
+      "jp-joint-67",
+      "ink/2/2",
+      61.7408203125,
+      52.5008203125
+    ],
+    [
+      "jp-joint-71",
+      "ink/2/2",
+      61.7408203125,
+      52.5008203125
+    ],
+    [
+      "jp-joint-79",
+      "words/length",
+      3,
+      2
+    ],
+    [
+      "jp-joint-79",
+      "ranges/length",
+      3,
+      2
+    ],
+    [
+      "jp-joint-79",
+      "ink/length",
+      3,
+      2
+    ],
+    [
+      "jp-joint-79",
+      "chips/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-joint-79",
+      "faces/0/0",
+      2,
+      1
+    ],
+    [
+      "jp-joint-89",
+      "ink/1/2",
+      81.5408203125,
+      72.30082031250001
+    ],
+    [
+      "jp-joint-101",
+      "ink/1/2",
+      81.5408203125,
+      72.30082031250001
+    ],
+    [
+      "jp-joint-113",
+      "words/0/1",
+      "I read 本 and I try",
+      "I read 本 and I"
+    ],
+    [
+      "jp-joint-113",
+      "ranges/0/1",
+      18,
+      14
+    ],
+    [
+      "jp-joint-113",
+      "ink/0/2",
+      102.06,
+      82.26
+    ],
+    [
+      "jp-joint-113",
+      "faces/0/1",
+      0,
+      19.8
+    ],
+    [
+      "jp-joint-127",
+      "words/0/1",
+      "I read 本 and I try",
+      "I read 本 and I try echo"
+    ],
+    [
+      "jp-joint-127",
+      "ranges/0/1",
+      18,
+      25
+    ],
+    [
+      "jp-joint-127",
+      "ink/0/2",
+      102.06,
+      126.6728203125
+    ],
+    [
+      "jp-joint-127",
+      "chips/0/0",
+      1,
+      0
+    ],
+    [
+      "jp-joint-127",
+      "faces/0/0",
+      1,
+      0
+    ],
+    [
+      "jp-joint-162",
+      "words/length",
+      2,
+      1
+    ],
+    [
+      "jp-joint-162",
+      "ranges/length",
+      2,
+      1
+    ],
+    [
+      "jp-joint-162",
+      "ink/length",
+      2,
+      1
+    ],
+    [
+      "jp-joint-326",
+      "ink/0/2",
+      166.87282031249998,
+      157.6328203125
+    ],
+    [
+      "jp-plain-25",
+      "words/length",
+      12,
+      10
+    ],
+    [
+      "jp-plain-25",
+      "ranges/length",
+      12,
+      10
+    ],
+    [
+      "jp-plain-25",
+      "ink/length",
+      12,
+      10
+    ],
+    [
+      "jp-plain-31",
+      "ink/8/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-plain-37",
+      "ink/6/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-plain-43",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-43",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-43",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-47",
+      "words/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-47",
+      "ranges/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-47",
+      "ink/length",
+      6,
+      5
+    ],
+    [
+      "jp-plain-51",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-plain-55",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-plain-59",
+      "ink/3/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-plain-63",
+      "ink/3/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-plain-67",
+      "ink/3/2",
+      20.388,
+      11.148
+    ],
+    [
+      "jp-plain-71",
+      "words/length",
+      4,
+      3
+    ],
+    [
+      "jp-plain-71",
+      "ranges/length",
+      4,
+      3
+    ],
+    [
+      "jp-plain-71",
+      "ink/length",
+      4,
+      3
+    ],
+    [
+      "jp-plain-79",
+      "words/0/1",
+      "I read 私の本",
+      "I read 私の"
+    ],
+    [
+      "jp-plain-79",
+      "ranges/0/1",
+      10,
+      9
+    ],
+    [
+      "jp-plain-79",
+      "ink/0/2",
+      73.09200000000001,
+      61.092000000000006
+    ],
+    [
+      "jp-plain-89",
+      "ink/2/2",
+      80.89200000000001,
+      71.652
+    ],
+    [
+      "jp-plain-101",
+      "ink/1/2",
+      100.69200000000001,
+      91.452
+    ],
+    [
+      "jp-plain-113",
+      "ink/1/2",
+      100.69200000000001,
+      91.452
+    ],
+    [
+      "jp-plain-127",
+      "ink/1/2",
+      80.89200000000001,
+      71.652
+    ],
+    [
+      "jp-plain-162",
+      "ink/1/2",
+      49.86,
+      40.62
+    ],
+    [
+      "jp-plain-326",
+      "ink/0/2",
+      202.09200000000004,
+      192.85200000000003
+    ],
+    [
+      "literal-wj-38",
+      "faces/0/2/0/1",
+      "Open Sans",
+      "EB Garamond"
+    ],
+    [
+      "literal-wj-320",
+      "faces/0/2/0/1",
+      "Open Sans",
+      "EB Garamond"
+    ]
+  ],
+  "nativeDiagnostics": {
+    "jp-sibling-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-sibling-31": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-37": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-43": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-47": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-51": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-55": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-59": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-63": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-67": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-71": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-79": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-89": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-101": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-113": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-127": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-162": [
+      "unknownConfigKey"
+    ],
+    "jp-sibling-326": [
+      "unknownConfigKey"
+    ],
+    "jp-before-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-before-31": [
+      "unknownConfigKey"
+    ],
+    "jp-before-37": [
+      "unknownConfigKey"
+    ],
+    "jp-before-43": [
+      "unknownConfigKey"
+    ],
+    "jp-before-47": [
+      "unknownConfigKey"
+    ],
+    "jp-before-51": [
+      "unknownConfigKey"
+    ],
+    "jp-before-55": [
+      "unknownConfigKey"
+    ],
+    "jp-before-59": [
+      "unknownConfigKey"
+    ],
+    "jp-before-63": [
+      "unknownConfigKey"
+    ],
+    "jp-before-67": [
+      "unknownConfigKey"
+    ],
+    "jp-before-71": [
+      "unknownConfigKey"
+    ],
+    "jp-before-79": [
+      "unknownConfigKey"
+    ],
+    "jp-before-89": [
+      "unknownConfigKey"
+    ],
+    "jp-before-101": [
+      "unknownConfigKey"
+    ],
+    "jp-before-113": [
+      "unknownConfigKey"
+    ],
+    "jp-before-127": [
+      "unknownConfigKey"
+    ],
+    "jp-before-162": [
+      "unknownConfigKey"
+    ],
+    "jp-before-326": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter"
+    ],
+    "jp-direct-31": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-37": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-43": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-47": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-51": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-55": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-59": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-63": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-67": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-71": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-79": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-89": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-101": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-113": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-127": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-162": [
+      "unknownConfigKey"
+    ],
+    "jp-direct-326": [
+      "unknownConfigKey"
+    ],
+    "jp-after-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter"
+    ],
+    "jp-after-31": [
+      "unknownConfigKey"
+    ],
+    "jp-after-37": [
+      "unknownConfigKey"
+    ],
+    "jp-after-43": [
+      "unknownConfigKey"
+    ],
+    "jp-after-47": [
+      "unknownConfigKey"
+    ],
+    "jp-after-51": [
+      "unknownConfigKey"
+    ],
+    "jp-after-55": [
+      "unknownConfigKey"
+    ],
+    "jp-after-59": [
+      "unknownConfigKey"
+    ],
+    "jp-after-63": [
+      "unknownConfigKey"
+    ],
+    "jp-after-67": [
+      "unknownConfigKey"
+    ],
+    "jp-after-71": [
+      "unknownConfigKey"
+    ],
+    "jp-after-79": [
+      "unknownConfigKey"
+    ],
+    "jp-after-89": [
+      "unknownConfigKey"
+    ],
+    "jp-after-101": [
+      "unknownConfigKey"
+    ],
+    "jp-after-113": [
+      "unknownConfigKey"
+    ],
+    "jp-after-127": [
+      "unknownConfigKey"
+    ],
+    "jp-after-162": [
+      "unknownConfigKey"
+    ],
+    "jp-after-326": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-brackets-31": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-37": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-43": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-47": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-51": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-55": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-59": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-63": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-67": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-71": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-79": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-89": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-101": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-113": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-127": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-162": [
+      "unknownConfigKey"
+    ],
+    "jp-brackets-326": [
+      "unknownConfigKey"
+    ],
+    "jp-double-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-double-31": [
+      "unknownConfigKey"
+    ],
+    "jp-double-37": [
+      "unknownConfigKey"
+    ],
+    "jp-double-43": [
+      "unknownConfigKey"
+    ],
+    "jp-double-47": [
+      "unknownConfigKey"
+    ],
+    "jp-double-51": [
+      "unknownConfigKey"
+    ],
+    "jp-double-55": [
+      "unknownConfigKey"
+    ],
+    "jp-double-59": [
+      "unknownConfigKey"
+    ],
+    "jp-double-63": [
+      "unknownConfigKey"
+    ],
+    "jp-double-67": [
+      "unknownConfigKey"
+    ],
+    "jp-double-71": [
+      "unknownConfigKey"
+    ],
+    "jp-double-79": [
+      "unknownConfigKey"
+    ],
+    "jp-double-89": [
+      "unknownConfigKey"
+    ],
+    "jp-double-101": [
+      "unknownConfigKey"
+    ],
+    "jp-double-113": [
+      "unknownConfigKey"
+    ],
+    "jp-double-127": [
+      "unknownConfigKey"
+    ],
+    "jp-double-162": [
+      "unknownConfigKey"
+    ],
+    "jp-double-326": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-internal-31": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-37": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-43": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-47": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-51": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-55": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-59": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-63": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-67": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-71": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-79": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-89": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-101": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-113": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-127": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-162": [
+      "unknownConfigKey"
+    ],
+    "jp-internal-326": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-25": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-31": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-37": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-43": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-47": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-51": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-55": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-59": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-63": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-67": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-71": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-79": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-89": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-101": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-113": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-127": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-162": [
+      "unknownConfigKey"
+    ],
+    "jp-cjk-326": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-joint-31": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-37": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-43": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-47": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-51": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-55": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-59": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-63": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-67": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-71": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-79": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-89": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-101": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-113": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-127": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-162": [
+      "unknownConfigKey"
+    ],
+    "jp-joint-326": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-25": [
+      "unknownConfigKey",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter",
+      "wordDividedByCharacter"
+    ],
+    "jp-plain-31": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-37": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-43": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-47": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-51": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-55": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-59": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-63": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-67": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-71": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-79": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-89": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-101": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-113": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-127": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-162": [
+      "unknownConfigKey"
+    ],
+    "jp-plain-326": [
+      "unknownConfigKey"
+    ],
+    "head-upper-basic-52": [
+      "unknownConfigKey",
+      "wordDividedByCharacter"
+    ],
+    "named-upper-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-basic-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-basic-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-52": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-token-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-52": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-97": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-upper-multi-320": [
+      "unknownConfigKey"
+    ],
+    "named-upper-multi-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-basic-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-token-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-52": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-97": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-small-multi-320": [
+      "unknownConfigKey",
+      "unknownConfigKey"
+    ],
+    "named-small-multi-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-basic-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-basic-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-token-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-token-320": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-52": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-52": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-97": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-97": [
+      "unknownConfigKey"
+    ],
+    "head-plain-multi-320": [
+      "unknownConfigKey"
+    ],
+    "named-plain-multi-320": [
+      "unknownConfigKey"
+    ],
+    "literal-blank-38": [
+      "unknownConfigKey"
+    ],
+    "literal-blank-320": [
+      "unknownConfigKey"
+    ],
+    "literal-tab-38": [
+      "unknownConfigKey"
+    ],
+    "literal-tab-320": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-38": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-320": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-38": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-320": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-38": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-320": [
+      "unknownConfigKey"
+    ],
+    "literal-wj-38": [
+      "unknownConfigKey"
+    ],
+    "literal-wj-320": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-zws-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-soft-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-inner-38": [
+      "unknownConfigKey"
+    ],
+    "literal-nbsp-inner-320": [
+      "unknownConfigKey"
+    ],
+    "literal-mixed-38": [
+      "unknownConfigKey"
+    ],
+    "literal-mixed-320": [
+      "unknownConfigKey"
+    ]
+  },
+  "costs": {}
+}

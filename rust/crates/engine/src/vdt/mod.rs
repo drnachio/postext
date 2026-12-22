@@ -261,7 +261,7 @@ impl VisualDocument {
     /// consume one collapsed separator. It has no glyph or caret stop
     /// and is outside [Self::line_source]. [PlacedLine::text] borrows
     /// the native text, including soft hyphens in code. The exchange
-    /// spelling follows [crate::Line::exchange_code_text].
+    /// spelling follows [Line::exchange_code_text](super::Line::exchange_code_text).
     pub fn exchange_line_text<'a>(&self, fragment: &Fragment, placed: &'a PlacedLine) -> std::borrow::Cow<'a, str> {
         let line = &placed.line;
         let mut out = std::borrow::Cow::Borrowed(line.text.as_ref());

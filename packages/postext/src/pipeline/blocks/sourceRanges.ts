@@ -6,6 +6,7 @@ import type { MeasuredBlock } from '../../measure/index.js';
 import { writtenText } from '../../measure/rtl/kashida.js';
 import { GEMINATE_DOT, endsInsideGeminate } from '../../measure/geminate.js';
 import { editingSeparator } from './editingLines.js';
+import { INLINE_CODE_CHIP_STYLE } from '../../vdt/segments.js';
 
 const SOFT_HYPHEN_CODE = 0xad;
 const ZERO_WIDTH_SPACE_CODE = 0x200b;
@@ -273,19 +274,25 @@ export function stampSourceRanges(
     else if (line.unprinted) delete line.unprinted;
     // Advance past the separator the break consumed.
     let skipSeparator = 0;
-    let insideLabel = false;
+    let keepsNextUnit = false;
     if (li !== lastLineIdx) {
       const nextSegs = lines[li + 1]!.segments;
       if (nextSegs) {
         for (let s = 0; s < nextSegs.length; s++) {
           const seg = nextSegs[s]!;
           if (!seg.inserted && !seg.leader) {
-            insideLabel = seg.refContinues === true;
+            // A literal leading space in a code box travels with the box.
+            // Skipping it here would count it again on the next line and
+            // shift every subsequent source range (#2579). An outside
+            // separator is still consumed when it precedes the box.
+            keepsNextUnit = seg.refContinues === true ||
+              (seg.chip?.styleId === INLINE_CODE_CHIP_STYLE && seg.text[0] === ' ' &&
+                plain[i] === ' ' && plain[i + 1] !== ' ');
             break;
           }
         }
       }
-      if (!insideLabel && i < plainLen) {
+      if (!keepsNextUnit && i < plainLen) {
         const afterCode = plain.charCodeAt(i);
         if (isSkipSeparatorCode(afterCode)) {
           if (afterCode === ZERO_WIDTH_SPACE_CODE || afterCode === SOFT_HYPHEN_CODE) {
@@ -307,7 +314,7 @@ export function stampSourceRanges(
     // A block of the editing layout (#1788) keeps every space typed: the
     // ones after a line, and the forced break after them, are not the
     // next line's.
-    const typed = rawBlock.editing && li !== lastLineIdx && !insideLabel ? editingSeparator(plain, line.plainEnd) : undefined;
+    const typed = rawBlock.editing && li !== lastLineIdx && !keepsNextUnit ? editingSeparator(plain, line.plainEnd) : undefined;
     cumPlain = line.plainEnd + (typed ?? skipSeparator);
     line.sourceStart = plainToSrcStart(line.plainStart);
     line.sourceEnd = plainToSrcStart(line.plainEnd);

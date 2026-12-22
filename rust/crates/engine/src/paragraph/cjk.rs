@@ -1,6 +1,7 @@
 //! CJK punctuation, kinsoku, grid and vertical runs. The shared solver
 //! already computes the final inline advance including automatic gaps.
 mod division;
+mod labels;
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, ParagraphStyle, Result, Typesetter};
@@ -330,7 +331,7 @@ pub(super) fn set(
     let input = ctx.input;
     let vertical = p.writing.vertical();
     let em = p.text.size;
-    let spans: Vec<_> = input
+    let mut spans: Vec<_> = input
         .spans
         .iter()
         .enumerate()
@@ -477,21 +478,23 @@ pub(super) fn set(
         words.sort_unstable_by_key(|w| w.start);
     }
     let readings = super::ruby::measures(worker, ink, ctx, seeds)?;
+    let labels = labels::prepare(input, &mut spans, &params.composition);
     let mut divisions = division::Divisions::default();
     let count = loop {
-        let n = cjk.compose_prepared(
+        let n = cjk.compose_with_labels(
             &mut worker.registry,
             &mut worker.words,
             &input.units,
             &spans,
             &params,
             postext_measure::cjk::Prepared {
-                objects: &input.advances,
+                objects: &labels.advances,
                 words: &words,
                 clusters: &input.clusters,
                 readings: &readings,
                 divisions: &divisions.parts,
             },
+            &labels.edges,
         );
         if n != 0 {
             break n;
@@ -576,6 +579,7 @@ pub(super) fn set(
         if pieces.is_empty() {
             continue;
         }
+        let adjustment = labels::join(input, &mut pieces);
         let cut = divisions.at(at);
         if cut == Some(false)
             && let Some(last) = pieces.last_mut()
@@ -592,7 +596,7 @@ pub(super) fn set(
                 pieces: &pieces,
                 width: widths.at(i).0,
                 indent: dim[0],
-                natural: dim[1],
+                natural: dim[1] + adjustment,
                 ratio: None,
                 tracking: 0.0,
                 hyphenated: cut.is_some(),

@@ -3236,6 +3236,15 @@ from `line.code_segments(i)` exposes its logical `text`, its byte
 range and the spelling used for shaping via `segment.cased_text()`.
 The UTF-8 lengths can differ after capitalisation.
 
+In CJK layout the spacing on each side follows the visible edge of
+the word or label. Use the actual frame width for painting and the
+glyph runs for cursor positions. For example, in `echo-本` the
+composer can reserve a Han–Latin gap in the box without inserting a
+space in the source or a run for that gap. A typed interior space
+does have its own advance and uses the preceding word's face.
+Breaking between words creates one border on each line. These rules
+also apply when horizontal examples are turned in a vertical line.
+
 `PlacedLine::code_bounds(i)` includes the border in the containing
 fragment. Apply `fragment.transform` to reach page space. Paint
 through `Snapshot::paint` to receive both the decoration and the

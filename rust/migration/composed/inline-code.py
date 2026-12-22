@@ -20,6 +20,8 @@ def check(value, error):
         raise ValueError(error)
 
 
+SCRIPT_RUNS = "99d207e3e428e6d22ec171b13cfe14555a0ae8e3eb77b858f3b336c1defa2eee"
+SCRIPT_JOINS = "80f6aeb93ef70a859e812d103ba0968a29706cb61d70aa3b83795e021236d1a7"
 CELL_RUNS = "fff44842da40f17149c4c8b12de801955a7df199519b5722bc0f5c915d707731"
 CELL_JOINS = "13045db02142c868074eac10e94753a593097e1fa5ea2529af08af4153896039"
 OBJECT_CELLS = "8d2ce31f8d5d7929c155e417dffde7d4a066f96baebcf5e0078f896cb4914fc6"
@@ -117,6 +119,40 @@ def prior_suffix(lines):
     return b"".join(result)
 
 
+def prior_code_space(lines):
+    """Prove the old 1.x digest after undoing just the twelve shifted ranges."""
+    expected = {f"{mode}-leading-{w}" for mode in ("horizontal-tb", "vertical-rl")
+                for w in (25, 31, 37, 43, 68, 85)}
+    restored = []
+    for line in lines:
+        row = json.loads(line)
+        if row["key"] in expected:
+            key = row["key"]
+            expected.remove(key)
+            text = row["markdown"]
+            old = row["observed"]
+            check(text == "先生の本に` echo `と私の名。", key)
+            ranges = old["ranges"]
+            check(len(ranges) == len(old["words"]), key)
+            anchor = text.index(" ")
+            check(any(a == anchor for a, _ in ranges), key)
+            end, before = 0, []
+            for (a, b), (_, word) in zip(ranges, old["words"]):
+                check(a == end and text[a:b].replace("`", "") == word, (key, a, b))
+                end = b
+                # The old scanner skipped a separator after the preceding
+                # line, counted it a second time and clipped at block end.
+                before.append([a + 1, min(len(text), b + 1)] if a >= anchor else [a, b])
+            check(end == len(text), key)
+            def encoded(items):
+                return b'"ranges":' + json.dumps(items, separators=(",", ":")).encode()
+            check(line.count(encoded(ranges)) == 1, key)
+            line = line.replace(encoded(ranges), encoded(before))
+        restored.append(line)
+    check(not expected, sorted(expected))
+    return b"".join(restored)
+
+
 def prior_math(lines, placement):
     """Only the previously unloaded formula may change in a ready host."""
     rows = {json.loads(line)["key"]: line for line in lines}
@@ -151,7 +187,11 @@ def records(path, args, verify=False):
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
-        if args.cell_runs:
+        if args.script_joins:
+            check(hashlib.sha256(body).hexdigest() == (SCRIPT_RUNS if args.cell_runs else SCRIPT_JOINS), path)
+        elif args.cell_runs:
+            if args.corrected_code_space:
+                body = prior_code_space(lines)
             check(hashlib.sha256(body).hexdigest() == CELL_RUNS, path)
         elif args.cell_joins:
             check(hashlib.sha256(body).hexdigest() == CELL_JOINS, path)
@@ -205,7 +245,7 @@ def records(path, args, verify=False):
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
     if args.cell_joins or args.cell_runs:
-        expected = 264
+        expected = 484 if args.script_joins else 264
     if args.object_cells:
         expected = 172
     if args.neighbours:
@@ -264,10 +304,16 @@ def main():
     mode.add_argument("--neighbours", action="store_true", help="CJK, case and invisible code words (#2579)")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
     parser.add_argument("--suffix", action="store_true", help="probe both sides of visible suffix spaces")
+    parser.add_argument("--script-joins", action="store_true", help="CJK examples with changes of script at a joint")
+    parser.add_argument("--corrected-code-space", action="store_true", help="prove each leading space against the 1.x ranges")
     parser.add_argument("--corrected-suffix", action="store_true", help="prove the sixteen shared starts against the original pin")
     args = parser.parse_args()
     if args.suffix and not args.trimmed:
         parser.error("--suffix requires --trimmed")
+    if args.script_joins and not (args.cell_runs or args.cell_joins):
+        parser.error("--script-joins requires --cell-runs or --cell-joins")
+    if args.corrected_code_space and (not args.cell_runs or args.script_joins):
+        parser.error("--corrected-code-space requires the original --cell-runs series")
     if args.corrected_suffix and not args.suffix:
         parser.error("--corrected-suffix requires --suffix")
     if args.math_ready and any((args.terminal, args.trimmed, args.directions, args.hanging, args.joints, args.numbers, args.forced)):
@@ -328,10 +374,10 @@ def main():
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
     expected = Counter(words=144, ranges=144, ink=144, chips=150, faces=150)
-    if args.cell_runs:
-        expected = Counter(words=1002, ranges=1002, ink=1002, chips=414, faces=414)
-    if args.cell_joins:
-        expected = Counter(labels=1002, spacing=1002, paint=414, warnings=0)
+    if args.cell_runs or args.cell_joins:
+        lines, boxes = (1834, 788) if args.script_joins else (1002, 414)
+        expected = (Counter(words=lines, ranges=lines, ink=lines, chips=boxes, faces=boxes)
+                    if args.cell_runs else Counter(labels=lines, spacing=lines, paint=boxes, warnings=0))
     if args.object_cells:
         expected = Counter(labels=484, spacing=484, paint=132, warnings=0)
     if args.neighbours:

@@ -164,3 +164,122 @@ fn small_caps_change_the_glyphs_without_changing_the_logical_code_word() {
     assert_eq!(segments.len(), 1);
     assert_eq!(segments[0].cased_text(), "E\u{301}D");
 }
+
+fn cell_book(mode: &str, width: f64, source: &str) -> (Engine, Document) {
+    let mut config = settings(width);
+    config["layout"]["writingMode"] = json!(mode);
+    if mode != "horizontal-tb" {
+        config["page"]["height"]["value"] = json!(width + 36.);
+        config["page"]["width"]["value"] = json!(364.);
+    }
+    config["locale"] = json!("ja");
+    config["bodyText"]["fontFamily"] = json!("Noto Serif JP");
+    let mut e = engine();
+    e.register_font("Noto Serif JP", JAPANESE).unwrap();
+    e.set_font_fallback(postext_engine::FontFallback::Declared);
+    (e, book(source, config))
+}
+
+#[test]
+fn a_mixed_example_keeps_one_frame_and_the_measured_space_after_each_word() {
+    let source = "先生の本に`echo 本 echo`と私の名。";
+    for mode in ["horizontal-tb", "vertical-rl", "vertical-lr"] {
+        let (e, d) = cell_book(mode, 326., source);
+        let v = e.compose(&d).unwrap();
+        let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+        let [c] = l.line.code_boxes() else { panic!("{mode}") };
+        assert_eq!(&l.text()[c.text.clone()], "echo 本 echo");
+        assert!((c.start - 63.).abs() < 1e-8);
+        let runs = &l.line.runs[c.runs.clone()];
+        assert_eq!(runs.len(), 5);
+        assert_ne!(runs[0].font, runs[2].font);
+        let mut x = c.start + 2.2;
+        for (i, r) in runs.iter().enumerate() {
+            assert_eq!(r.rotation, u8::from(mode != "horizontal-tb"));
+            assert!((x - r.start).abs() < 1e-8);
+            let glyphs = &l.line.glyphs[r.glyphs.clone()];
+            assert!((glyphs.iter().map(|g| g.advance).sum::<f64>() - r.advance).abs() < 1e-8);
+            assert!((glyphs[0].pen - x).abs() < 1e-8);
+            if i == 1 || i == 3 {
+                assert_eq!(r.font, runs[i - 1].font);
+                assert_eq!(&l.text()[r.text.clone()], " ");
+                assert!((r.advance - 7.4).abs() < 1e-8);
+                let start = if i == 1 { 10 } else { 12 };
+                assert_eq!(glyphs[0].source(), start..start + 1);
+            }
+            x += r.advance;
+        }
+        assert!((x + 2.2 - c.start - c.frame.width).abs() < 1e-8);
+    }
+}
+
+#[test]
+fn only_words_sharing_a_line_can_lose_their_inner_border() {
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        let raw = "先生の本に`echo-a-b-c`と私の名。";
+        let (e, d) = cell_book(mode, 51., raw);
+        let mut session = e.session(d).unwrap();
+        let v = session.compose().unwrap();
+        let pieces = v.page(0).unwrap().lines().map(|(_, l)| l.text()).collect::<Vec<_>>();
+        assert_eq!(pieces, ["先生の本", "にecho-a-", "b-cと私", "の名。"]);
+        for (_, line) in v.page(0).unwrap().lines() {
+            for c in line.line.code_boxes() {
+                let advance = line.line.runs[c.runs.clone()].iter().map(|r| r.advance).sum::<f64>();
+                assert!((c.frame.width - 4.4 - advance).abs() < 1e-8);
+            }
+        }
+        let start = raw.find("a-b-c").unwrap();
+        let edit = Edit::new(&v, 0, start..start + 5, "test 本");
+        let changed = session.edit(edit).unwrap();
+        let (_, fresh) = cell_book(mode, 51., &raw.replace("a-b-c", "test 本"));
+        let target = e.compose(&fresh).unwrap();
+        assert!(changed.snapshot.pages().eq(target.pages()));
+        assert_eq!(changed.snapshot.diagnostics(), target.diagnostics());
+        assert_eq!(v.page(0).unwrap().lines().count(), 4);
+    }
+}
+
+#[test]
+fn a_printed_leading_space_keeps_its_own_offset_after_wrapping() {
+    let source = "先生の本に` echo `と私の名。";
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        let (e, d) = cell_book(mode, 31., source);
+        let v = e.compose(&d).unwrap();
+        let mut end = 0;
+        for (f, l) in v.page(0).unwrap().lines() {
+            let at = v.line_source(f, l).unwrap();
+            assert_eq!(v.exchange_line_source(f, l).unwrap(), at);
+            assert_eq!(at.bytes().start, end);
+            assert_eq!(source[at.bytes()].replace('`', ""), l.text());
+            if l.text().starts_with(' ') {
+                assert_eq!(at.utf16(), 6..13);
+            }
+            end = at.bytes().end;
+        }
+        assert_eq!(end, source.len());
+    }
+}
+
+#[test]
+fn an_automatic_gap_after_a_hyphen_has_no_source_or_glyph() {
+    let source = "先生の本に`echo-本`と私の名。";
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        let (e, d) = cell_book(mode, 326., source);
+        let v = e.compose(&d).unwrap();
+        let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+        let [c] = l.line.code_boxes() else { panic!("{mode}") };
+        assert_eq!(&l.text()[c.text.clone()], "echo-本");
+        let runs = &l.line.runs[c.runs.clone()];
+        assert_eq!(runs.len(), 2);
+        let a = &runs[0];
+        let b = &runs[1];
+        assert!((b.start - a.start - a.advance).abs() < 1e-8);
+        assert!((c.frame.width - a.advance - b.advance - 4.4 - 7.4).abs() < 1e-8);
+        let end = l.line.glyphs[a.glyphs.end - 1];
+        let next = l.line.glyphs[b.glyphs.start];
+        assert_eq!(end.source(), 10..11);
+        assert_eq!(next.source(), 11..12);
+        assert_eq!(end.cluster_end, next.cluster);
+        assert_eq!(a.glyphs.end, b.glyphs.start);
+    }
+}

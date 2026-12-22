@@ -9168,3 +9168,76 @@ the first column contains `Write`, `echo`, `cacao`, `and` and
 Keeping the code break opportunities in the Unicode fallback fixes
 this overflow. Check the original and revised hashes separately.
 The 275 px control still uses four boxes.
+
+### Word and label edges in cell composition (#2579)
+
+[ADR 211](DECISIONS.md#211--resolve-spacing-on-both-sides-of-an-inline-label)
+separates the break class from the two edges used for Han–Latin
+spacing. The sparse labels leave the existing host ABI intact.
+The independent JS composers use the original chip rules. The
+native solver now sees the individual framed words. Placement joins
+the survivors on each line. A typed space inherits the preceding
+font and the width assigned by that solver. At 12 pt in the mixed
+Japanese control the inner advance is 7.4 pt, including the 4.4 pt
+released by the two hidden edges. With a bare hyphen those edges
+disappear. If the solver actually inserts a gap at the change of
+script it contributes to the box width and has no glyph or source
+unit. The vertical controls check the advances before rotating the
+complete box.
+
+| Input | Cases | Lines | Code boxes | Complete before | Complete now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Neighbours, case and controls](results/composed/code-neighbours-after.json) | 254 | 904 | 279 | 146 | 254 |
+| [Object placement and previews](results/composed/code-cells-after.json) | 172 | 484 | 132 | 62 | 172 |
+| [Space and hyphen placement](results/composed/code-joins-after.json) | 264 | 1,002 | 414 | 12 | 264 |
+| [Same examples, source and face runs](results/composed/code-runs-after.json) | 264 | 1,002 | 414 | 6 | 264 |
+| Changes of script, placement | 484 | 1,834 | 788 | 38 | 484 |
+| Same changes, source and face runs | 484 | 1,834 | 788 | 38 | 484 |
+
+The first four baselines are from a0442b118. The last two use
+32f30c6c1 with the literal fix already in place. The script controls
+are additional probes of the same solver. An intermediate build
+matched 430 of 484 in each projection. All 54 remaining cases had
+dropped the synthetic gap in examples such as `echo-本`. No change
+of line text, source or measured face run was needed for those.
+
+For the third and fourth rows see [the original captures](BENCHMARKS.md#interior-code-spaces-and-hyphens-in-cjk-2579).
+One source error belongs to the 1.x scanner. After a wrap just
+before the opening backtick in `` 先生の本に` echo `と私の名。 ``,
+the scanner consumed the first space twice. At 31 pt the standalone
+example occupied [7,14) in its old source projection instead of
+[6,13). The latter includes the painted space and stops just before
+the following kana. Both producers now count it once. For
+`--cell-runs` add `--corrected-code-space` to the comparator.
+It checks each literal slice and its contiguity, reverses only those
+12 cases in memory, then requires the original SHA-256. Changing
+any one of the twelve starts back by one failed the check.
+The historical files remain unchanged.
+
+Add `--script-joins` to the JS and Python commands in either mode
+for the last two rows. Omit timing and the range correction for
+that series. The [CI runner](composed/verify-inline.py) requires all
+six rows in addition to the 9,365 existing checks. On Node 22.23.4
+both rebuilt kernels and the empty-PATH Rust executable pass all
+11,287 comparisons. This counts projections, including two views of
+some inputs. Chrome, a Web Worker, standalone WASM and Python agree
+with the Node session on 1,570 sessions, 14,371 replies and 3,950,338
+binary bytes each. The two retained JS sessions also check 38
+predictions, including the corrected seven-box wrap.
+
+**Scope.** The short Japanese fixture has deliberately incomplete
+coverage. Using [all registered faces](results/composed/code-neighbours-registered.json)
+matches 90 of 254 complete cases, up from 28. In 162 Japanese inputs
+a different period changes the measured advance. In two other cases
+the zero-advance U+2060 is supplied by EB Garamond instead of Open
+Sans. The declared-face comparison retains 162 missing-glyph
+findings. The sample configuration also carries `bodyText.snapToGrid`,
+reported as an unknown key. The placement columns above test ragged
+warnings separately from the native diagnostics in each report.
+
+The 2,885 publication projections preserve layout and diagnostics.
+The two copies of `postext-guide.postext` chapter 10 move a single
+space from face ordinal 50 to 54, with both run and glyph counters
+changing by one. The 61 same-face checks still pass and 49 of 61
+named-family results still match. All 512 full and retained Arabic
+line checks are byte-identical to their prior captures.

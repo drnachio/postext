@@ -10,6 +10,8 @@ pub use division::Overflow;
 pub mod layout;
 pub mod punct;
 pub mod ruby;
+mod spacing;
+pub use spacing::LabelSpacing;
 pub mod units;
 
 use crate::word_measure::{FontSpec, WordMeasureCache};
@@ -21,7 +23,9 @@ use self::layout::{
     keep_all_breaks, paragraph_start_indent, title_breaks,
 };
 use self::punct::CjkCompositionCfg;
-use self::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_with_objects, prepare_units};
+use self::units::{
+    CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_with_objects, prepare_with_labels,
+};
 
 /// Sentinel returned when a paragraph has no non-space units (empty result).
 pub const CJK_EMPTY_SENTINEL: u32 = 0xFFFF_FFFF;
@@ -146,6 +150,24 @@ impl CjkComposer {
         params: &CjkParams<'_>,
         prepared: Prepared<'_>,
     ) -> u32 {
+        self.compose_with_labels(reg, word_cache, text, spans, params, prepared, &[])
+    }
+
+    /// Compose a prepared paragraph with text labels on atomic spans.
+    /// The sparse list is sorted by UTF-16 start, like the objects.
+    /// A box without a label (for example a swatch) takes no automatic
+    /// Han–Latin spacing of its own.
+    #[allow(clippy::too_many_arguments)]
+    pub fn compose_with_labels(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        text: &[u16],
+        spans: &[CjkSpanIn],
+        params: &CjkParams<'_>,
+        prepared: Prepared<'_>,
+        labels: &[LabelSpacing],
+    ) -> u32 {
         self.overflow = None;
         let c = &params.composition;
         let ok = build_with_objects(
@@ -168,7 +190,7 @@ impl CjkComposer {
             return 0;
         }
 
-        prepare_units(
+        prepare_with_labels(
             &mut self.units,
             &mut self.scratch_units,
             text,
@@ -176,6 +198,7 @@ impl CjkComposer {
             c,
             params.letter_spacing_px,
             params.label_length,
+            labels,
         );
 
         if !self.apply_divisions(prepared.divisions, text, c.enclosed_as_cjk) {
@@ -476,6 +499,34 @@ mod tests {
             latin_spacing_edge_western: false,
             grid_full_lines: false,
         }
+    }
+
+    #[test]
+    fn label_edges_use_graphemes_and_the_configured_western_rule() {
+        use super::{LabelSpacing, spacing::Edge::*};
+        let mut c = base_cfg(CjkRegion::Japan, false);
+        c.latin_spacing_val = 0.25;
+        for (clusters, sides) in [
+            (vec!["本", "x"], [Han, Latin]),
+            (vec!["e\u{301}", "本"], [Latin, Han]),
+            (vec!["1", "2"], [Latin, Latin]),
+            (vec!["𠀀"], [Han, Han]),
+            (vec!["「", "x", "」"], [Other, Other]),
+            (vec![], [Other, Other]),
+        ] {
+            let item = LabelSpacing::new(4, clusters.into_iter(), &c);
+            assert_eq!(item.start, 4);
+            assert_eq!([item.side(false), item.side(true)], sides);
+        }
+        let edge = |config: &CjkCompositionCfg| LabelSpacing::new(2, ["\"", "x", "\""].into_iter(), config);
+        assert_eq!(edge(&c).side(true), Other);
+        c.latin_spacing_edge_western = true;
+        assert_eq!(edge(&c).side(true), Latin);
+        assert_eq!(edge(&c).side(false), Latin);
+        let item = LabelSpacing::new(2, ["\u{a0}", "x", "\u{202f}"].into_iter(), &c);
+        assert_eq!([item.side(false), item.side(true)], [Other, Other]);
+        let item = LabelSpacing::new(2, ["\"", "本", "\""].into_iter(), &c);
+        assert_eq!([item.side(false), item.side(true)], [Other, Other]);
     }
 
     #[test]

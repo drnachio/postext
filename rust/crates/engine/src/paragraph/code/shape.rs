@@ -142,10 +142,9 @@ pub(super) fn label(
     inner.text.bold_color = color;
     inner.text.italic_color = color;
     let mut shaped = vec![];
-    let mut parts = vec![];
+    let mut parts: Vec<Part> = vec![];
     let mut byte = 0;
     let mut at = 0;
-    let mut previous_size = size;
     let mut add = |s: &str, body: bool, gap: bool, small: bool| -> Result<f64> {
         inner.text.size = if small { size * capitals::RATIO } else { size };
         inner.text.family = if body { style.text.family.clone() } else { c.family.clone() };
@@ -159,16 +158,29 @@ pub(super) fn label(
         if small {
             preserve_spelling(&mut line, s)?;
         }
-        // A join keeps the full code space advance. The exchange run
-        // belongs to the preceding word, including its type size.
-        if gap && previous_size != size {
-            for run in Arc::make_mut(&mut Arc::make_mut(&mut line).runs) {
-                run.size = previous_size;
-            }
-        }
-        previous_size = inner.text.size;
+        // The break cost uses the code face at full size. The painted
+        // space inherits the previous word's face, emphasis and size.
+        // Shape in that face so the glyph ID still belongs to the run.
         let width = line.advance;
-        parts.push(Part { byte, at, line });
+        if gap
+            && let Some(previous) = parts.last().and_then(|p| p.line.runs.last())
+            && let Some(face) = composer.worker.fonts.get(previous.font)
+            && line.runs.first().is_some_and(|r| {
+                r.font != previous.font
+                    || r.size != previous.size
+                    || r.weight != previous.weight
+                    || r.italic != previous.italic
+            })
+        {
+            inner.text.family = face.descriptor().family.clone();
+            inner.text.size = previous.size;
+            inner.text.weight = previous.weight;
+            inner.text.italic = previous.italic;
+            line = composer
+                .shaped_mark(s, &inner, 1e8, false)?
+                .ok_or_else(|| Error::Layout("empty inline space".into()))?;
+        }
+        parts.push(Part { byte, at, line, width });
         at += s.encode_utf16().count();
         byte += s.len();
         Ok(width)

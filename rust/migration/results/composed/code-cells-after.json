@@ -1,0 +1,1147 @@
+{
+  "controls": {
+    "labels": 484,
+    "spacing": 484,
+    "paint": 132,
+    "warnings": 0
+  },
+  "matching": {
+    "labels": 172,
+    "spacing": 172,
+    "paint": 172,
+    "warnings": 172
+  },
+  "complete": [
+    "cell-latin-31",
+    "cell-latin-43",
+    "cell-latin-51",
+    "cell-latin-59",
+    "cell-latin-68",
+    "cell-latin-85",
+    "cell-latin-110",
+    "cell-latin-162",
+    "cell-latin-326",
+    "cell-first-31",
+    "cell-first-43",
+    "cell-first-51",
+    "cell-first-59",
+    "cell-first-68",
+    "cell-first-85",
+    "cell-first-110",
+    "cell-first-162",
+    "cell-first-326",
+    "cell-last-31",
+    "cell-last-43",
+    "cell-last-51",
+    "cell-last-59",
+    "cell-last-68",
+    "cell-last-85",
+    "cell-last-110",
+    "cell-last-162",
+    "cell-last-326",
+    "cell-two-31",
+    "cell-two-43",
+    "cell-two-51",
+    "cell-two-59",
+    "cell-two-68",
+    "cell-two-85",
+    "cell-two-110",
+    "cell-two-162",
+    "cell-two-326",
+    "cell-punct-31",
+    "cell-punct-43",
+    "cell-punct-51",
+    "cell-punct-59",
+    "cell-punct-68",
+    "cell-punct-85",
+    "cell-punct-110",
+    "cell-punct-162",
+    "cell-punct-326",
+    "cell-han-31",
+    "cell-han-43",
+    "cell-han-51",
+    "cell-han-59",
+    "cell-han-68",
+    "cell-han-85",
+    "cell-han-110",
+    "cell-han-162",
+    "cell-han-326",
+    "cell-latin-label-31",
+    "cell-latin-label-43",
+    "cell-latin-label-51",
+    "cell-latin-label-59",
+    "cell-latin-label-68",
+    "cell-latin-label-85",
+    "cell-latin-label-110",
+    "cell-latin-label-162",
+    "cell-latin-label-326",
+    "cell-han-label-31",
+    "cell-han-label-43",
+    "cell-han-label-51",
+    "cell-han-label-59",
+    "cell-han-label-68",
+    "cell-han-label-85",
+    "cell-han-label-110",
+    "cell-han-label-162",
+    "cell-han-label-326",
+    "cell-first-label-31",
+    "cell-first-label-43",
+    "cell-first-label-51",
+    "cell-first-label-59",
+    "cell-first-label-68",
+    "cell-first-label-85",
+    "cell-first-label-110",
+    "cell-first-label-162",
+    "cell-first-label-326",
+    "cell-last-label-31",
+    "cell-last-label-43",
+    "cell-last-label-51",
+    "cell-last-label-59",
+    "cell-last-label-68",
+    "cell-last-label-85",
+    "cell-last-label-110",
+    "cell-last-label-162",
+    "cell-last-label-326",
+    "cell-number-31",
+    "cell-number-43",
+    "cell-number-51",
+    "cell-number-59",
+    "cell-number-68",
+    "cell-number-85",
+    "cell-number-110",
+    "cell-number-162",
+    "cell-number-326",
+    "cell-punct-label-31",
+    "cell-punct-label-43",
+    "cell-punct-label-51",
+    "cell-punct-label-59",
+    "cell-punct-label-68",
+    "cell-punct-label-85",
+    "cell-punct-label-110",
+    "cell-punct-label-162",
+    "cell-punct-label-326",
+    "cell-written-31",
+    "cell-written-43",
+    "cell-written-51",
+    "cell-written-59",
+    "cell-written-68",
+    "cell-written-85",
+    "cell-written-110",
+    "cell-written-162",
+    "cell-written-326",
+    "cell-empty-31",
+    "cell-empty-43",
+    "cell-empty-51",
+    "cell-empty-59",
+    "cell-empty-68",
+    "cell-empty-85",
+    "cell-empty-110",
+    "cell-empty-162",
+    "cell-empty-326",
+    "cell-next-31",
+    "cell-next-43",
+    "cell-next-51",
+    "cell-next-59",
+    "cell-next-68",
+    "cell-next-85",
+    "cell-next-110",
+    "cell-next-162",
+    "cell-next-326",
+    "cell-zero-31",
+    "cell-zero-43",
+    "cell-zero-51",
+    "cell-zero-59",
+    "cell-zero-68",
+    "cell-zero-85",
+    "cell-zero-110",
+    "cell-zero-162",
+    "cell-zero-326",
+    "cell-wide-31",
+    "cell-wide-43",
+    "cell-wide-51",
+    "cell-wide-59",
+    "cell-wide-68",
+    "cell-wide-85",
+    "cell-wide-110",
+    "cell-wide-162",
+    "cell-wide-326",
+    "cell-western-31",
+    "cell-western-43",
+    "cell-western-51",
+    "cell-western-59",
+    "cell-western-68",
+    "cell-western-85",
+    "cell-western-110",
+    "cell-western-162",
+    "cell-western-326",
+    "preview-reduced-old",
+    "preview-reduced-edit",
+    "preview-mixed-cells-old",
+    "preview-mixed-cells-edit",
+    "preview-code-old",
+    "preview-code-edit",
+    "preview-code-wrap-old",
+    "preview-code-wrap-edit",
+    "preview-code-split-old",
+    "preview-code-split-edit"
+  ],
+  "firstByField": [],
+  "nativeDiagnostics": {
+    "cell-latin-31": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-43": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-51": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-59": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-68": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-85": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-110": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-162": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-326": [
+      "unknownConfigKey"
+    ],
+    "cell-first-31": [
+      "unknownConfigKey"
+    ],
+    "cell-first-43": [
+      "unknownConfigKey"
+    ],
+    "cell-first-51": [
+      "unknownConfigKey"
+    ],
+    "cell-first-59": [
+      "unknownConfigKey"
+    ],
+    "cell-first-68": [
+      "unknownConfigKey"
+    ],
+    "cell-first-85": [
+      "unknownConfigKey"
+    ],
+    "cell-first-110": [
+      "unknownConfigKey"
+    ],
+    "cell-first-162": [
+      "unknownConfigKey"
+    ],
+    "cell-first-326": [
+      "unknownConfigKey"
+    ],
+    "cell-last-31": [
+      "unknownConfigKey"
+    ],
+    "cell-last-43": [
+      "unknownConfigKey"
+    ],
+    "cell-last-51": [
+      "unknownConfigKey"
+    ],
+    "cell-last-59": [
+      "unknownConfigKey"
+    ],
+    "cell-last-68": [
+      "unknownConfigKey"
+    ],
+    "cell-last-85": [
+      "unknownConfigKey"
+    ],
+    "cell-last-110": [
+      "unknownConfigKey"
+    ],
+    "cell-last-162": [
+      "unknownConfigKey"
+    ],
+    "cell-last-326": [
+      "unknownConfigKey"
+    ],
+    "cell-two-31": [
+      "unknownConfigKey"
+    ],
+    "cell-two-43": [
+      "unknownConfigKey"
+    ],
+    "cell-two-51": [
+      "unknownConfigKey"
+    ],
+    "cell-two-59": [
+      "unknownConfigKey"
+    ],
+    "cell-two-68": [
+      "unknownConfigKey"
+    ],
+    "cell-two-85": [
+      "unknownConfigKey"
+    ],
+    "cell-two-110": [
+      "unknownConfigKey"
+    ],
+    "cell-two-162": [
+      "unknownConfigKey"
+    ],
+    "cell-two-326": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-31": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-43": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-51": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-59": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-68": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-85": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-110": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-162": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-326": [
+      "unknownConfigKey"
+    ],
+    "cell-han-31": [
+      "unknownConfigKey"
+    ],
+    "cell-han-43": [
+      "unknownConfigKey"
+    ],
+    "cell-han-51": [
+      "unknownConfigKey"
+    ],
+    "cell-han-59": [
+      "unknownConfigKey"
+    ],
+    "cell-han-68": [
+      "unknownConfigKey"
+    ],
+    "cell-han-85": [
+      "unknownConfigKey"
+    ],
+    "cell-han-110": [
+      "unknownConfigKey"
+    ],
+    "cell-han-162": [
+      "unknownConfigKey"
+    ],
+    "cell-han-326": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-31": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-43": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-51": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-59": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-68": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-85": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-110": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-162": [
+      "unknownConfigKey"
+    ],
+    "cell-latin-label-326": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-31": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-43": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-51": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-59": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-68": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-85": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-110": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-162": [
+      "unknownConfigKey"
+    ],
+    "cell-han-label-326": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-31": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-43": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-51": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-59": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-68": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-85": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-110": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-162": [
+      "unknownConfigKey"
+    ],
+    "cell-first-label-326": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-31": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-43": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-51": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-59": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-68": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-85": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-110": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-162": [
+      "unknownConfigKey"
+    ],
+    "cell-last-label-326": [
+      "unknownConfigKey"
+    ],
+    "cell-number-31": [
+      "unknownConfigKey"
+    ],
+    "cell-number-43": [
+      "unknownConfigKey"
+    ],
+    "cell-number-51": [
+      "unknownConfigKey"
+    ],
+    "cell-number-59": [
+      "unknownConfigKey"
+    ],
+    "cell-number-68": [
+      "unknownConfigKey"
+    ],
+    "cell-number-85": [
+      "unknownConfigKey"
+    ],
+    "cell-number-110": [
+      "unknownConfigKey"
+    ],
+    "cell-number-162": [
+      "unknownConfigKey"
+    ],
+    "cell-number-326": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-31": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-43": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-51": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-59": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-68": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-85": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-110": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-162": [
+      "unknownConfigKey"
+    ],
+    "cell-punct-label-326": [
+      "unknownConfigKey"
+    ],
+    "cell-written-31": [
+      "unknownConfigKey"
+    ],
+    "cell-written-43": [
+      "unknownConfigKey"
+    ],
+    "cell-written-51": [
+      "unknownConfigKey"
+    ],
+    "cell-written-59": [
+      "unknownConfigKey"
+    ],
+    "cell-written-68": [
+      "unknownConfigKey"
+    ],
+    "cell-written-85": [
+      "unknownConfigKey"
+    ],
+    "cell-written-110": [
+      "unknownConfigKey"
+    ],
+    "cell-written-162": [
+      "unknownConfigKey"
+    ],
+    "cell-written-326": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-31": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-43": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-51": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-59": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-68": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-85": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-110": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-162": [
+      "unknownConfigKey"
+    ],
+    "cell-empty-326": [
+      "unknownConfigKey"
+    ],
+    "cell-next-31": [
+      "unknownConfigKey"
+    ],
+    "cell-next-43": [
+      "unknownConfigKey"
+    ],
+    "cell-next-51": [
+      "unknownConfigKey"
+    ],
+    "cell-next-59": [
+      "unknownConfigKey"
+    ],
+    "cell-next-68": [
+      "unknownConfigKey"
+    ],
+    "cell-next-85": [
+      "unknownConfigKey"
+    ],
+    "cell-next-110": [
+      "unknownConfigKey"
+    ],
+    "cell-next-162": [
+      "unknownConfigKey"
+    ],
+    "cell-next-326": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-31": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-43": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-51": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-59": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-68": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-85": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-110": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-162": [
+      "unknownConfigKey"
+    ],
+    "cell-zero-326": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-31": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-43": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-51": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-59": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-68": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-85": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-110": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-162": [
+      "unknownConfigKey"
+    ],
+    "cell-wide-326": [
+      "unknownConfigKey"
+    ],
+    "cell-western-31": [
+      "unknownConfigKey"
+    ],
+    "cell-western-43": [
+      "unknownConfigKey"
+    ],
+    "cell-western-51": [
+      "unknownConfigKey"
+    ],
+    "cell-western-59": [
+      "unknownConfigKey"
+    ],
+    "cell-western-68": [
+      "unknownConfigKey"
+    ],
+    "cell-western-85": [
+      "unknownConfigKey"
+    ],
+    "cell-western-110": [
+      "unknownConfigKey"
+    ],
+    "cell-western-162": [
+      "unknownConfigKey"
+    ],
+    "cell-western-326": [
+      "unknownConfigKey"
+    ]
+  },
+  "costs": {
+    "cell-latin-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.267709,
+          0.553917,
+          1.1895
+        ],
+        "addon": [
+          0.24075,
+          0.399125,
+          1.074375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.226667,
+          0.266375,
+          0.535833
+        ],
+        "edit": [
+          0.009917,
+          0.016666,
+          0.045583
+        ],
+        "first": [
+          0.224834,
+          0.263042,
+          0.524208
+        ],
+        "open": [
+          0.0145,
+          0.017625,
+          0.021792
+        ]
+      },
+      "requests": {
+        "compose": [
+          9100,
+          9100,
+          9100
+        ],
+        "edit": [
+          130,
+          130,
+          130
+        ],
+        "open": [
+          743,
+          743,
+          743
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          853630,
+          853630,
+          853630
+        ],
+        "edit": [
+          18700,
+          18930,
+          18930
+        ],
+        "open": [
+          59861,
+          59861,
+          59861
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "cell-two-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.229,
+          0.514459,
+          2.270333
+        ],
+        "addon": [
+          0.205916,
+          0.256417,
+          0.8535
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.228625,
+          0.287583,
+          0.607959
+        ],
+        "edit": [
+          0.0125,
+          0.01725,
+          0.029125
+        ],
+        "first": [
+          0.226667,
+          0.283708,
+          0.59475
+        ],
+        "open": [
+          0.014417,
+          0.018208,
+          0.021875
+        ]
+      },
+      "requests": {
+        "compose": [
+          9162,
+          9162,
+          9162
+        ],
+        "edit": [
+          178,
+          178,
+          178
+        ],
+        "open": [
+          743,
+          743,
+          743
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          863276,
+          863276,
+          863276
+        ],
+        "edit": [
+          27273,
+          27503,
+          27503
+        ],
+        "open": [
+          59869,
+          59869,
+          59869
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "cell-latin-label-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.196834,
+          0.253042,
+          0.447084
+        ],
+        "addon": [
+          0.186834,
+          0.21675,
+          0.219167
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.221584,
+          0.242625,
+          0.276292
+        ],
+        "edit": [
+          0.011167,
+          0.013833,
+          0.016209
+        ],
+        "first": [
+          0.219542,
+          0.234958,
+          0.257125
+        ],
+        "open": [
+          0.014125,
+          0.015416,
+          0.017292
+        ]
+      },
+      "requests": {
+        "compose": [
+          9095,
+          9095,
+          9095
+        ],
+        "edit": [
+          143,
+          143,
+          143
+        ],
+        "open": [
+          743,
+          743,
+          743
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          848282,
+          848282,
+          848282
+        ],
+        "edit": [
+          20038,
+          20153,
+          20153
+        ],
+        "open": [
+          59877,
+          59877,
+          59877
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "cell-first-label-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.171833,
+          0.317459,
+          0.745833
+        ],
+        "addon": [
+          0.154792,
+          0.257,
+          0.308875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.226208,
+          0.261708,
+          0.333791
+        ],
+        "edit": [
+          0.011834,
+          0.014292,
+          0.045167
+        ],
+        "first": [
+          0.224459,
+          0.25925,
+          0.331417
+        ],
+        "open": [
+          0.014208,
+          0.016208,
+          0.019125
+        ]
+      },
+      "requests": {
+        "compose": [
+          9099,
+          9099,
+          9099
+        ],
+        "edit": [
+          149,
+          149,
+          149
+        ],
+        "open": [
+          743,
+          743,
+          743
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          843989,
+          843989,
+          843989
+        ],
+        "edit": [
+          19938,
+          20061,
+          20061
+        ],
+        "open": [
+          59877,
+          59877,
+          59877
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "cell-zero-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.125417,
+          0.144625,
+          0.215875
+        ],
+        "addon": [
+          0.112166,
+          0.135875,
+          0.139792
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.218208,
+          0.23725,
+          0.258625
+        ],
+        "edit": [
+          0.009208,
+          0.010917,
+          0.014167
+        ],
+        "first": [
+          0.216459,
+          0.235084,
+          0.255709
+        ],
+        "open": [
+          0.014333,
+          0.016042,
+          0.018833
+        ]
+      },
+      "requests": {
+        "compose": [
+          9096,
+          9096,
+          9096
+        ],
+        "edit": [
+          127,
+          127,
+          127
+        ],
+        "open": [
+          770,
+          770,
+          770
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          848164,
+          848164,
+          848164
+        ],
+        "edit": [
+          17858,
+          18088,
+          18088
+        ],
+        "open": [
+          61867,
+          61867,
+          61867
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "cell-wide-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.119209,
+          0.191583,
+          0.448542
+        ],
+        "addon": [
+          0.111792,
+          0.151792,
+          0.210209
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.224792,
+          0.229792,
+          0.232208
+        ],
+        "edit": [
+          0.009667,
+          0.009875,
+          0.01
+        ],
+        "first": [
+          0.223,
+          0.228,
+          0.230416
+        ],
+        "open": [
+          0.014666,
+          0.014834,
+          0.014917
+        ]
+      },
+      "requests": {
+        "compose": [
+          9107,
+          9107,
+          9107
+        ],
+        "edit": [
+          130,
+          130,
+          130
+        ],
+        "open": [
+          770,
+          770,
+          770
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          854012,
+          854012,
+          854012
+        ],
+        "edit": [
+          18700,
+          18930,
+          18930
+        ],
+        "open": [
+          61867,
+          61867,
+          61867
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

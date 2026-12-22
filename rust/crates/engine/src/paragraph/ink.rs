@@ -35,6 +35,8 @@ pub(super) struct Piece {
     pub ink: f64,
     pub scale: f64,
     pub extra_tracking: f64,
+    // Shaping boundaries in ordinary text. A framed CJK example
+    // uses these slots for the offsets and widths of word spaces.
     pub cuts: Vec<(usize, f64)>,
 }
 impl Piece {
@@ -458,6 +460,7 @@ impl Ink {
                     ctx,
                     super::code::Placement {
                         interval: p.units.clone(),
+                        gaps: &p.cuts,
                         bytes,
                         unit,
                         natural_start,

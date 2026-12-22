@@ -6,11 +6,12 @@ use crate::word_measure::{FontSpec, WordMeasureCache};
 use postext_shaping::ShaperRegistry;
 
 use super::classes::{
-    CjkClass, CjkRegion, cjk_class_of, is_breaking_space_code, is_cjk_grapheme, is_cjk_here, is_kanji_digit,
-    is_latin_spacing_han, is_latin_spacing_latin, is_pairable_code, is_question_mark, is_shared_mark_code,
-    is_upright_mark_pair_u16, is_vertical_cell, measure_vertical_western_run, vertical_cell_ems,
+    CjkClass, CjkRegion, cjk_class_of, is_breaking_space_code, is_cjk_here, is_kanji_digit, is_latin_spacing_han,
+    is_pairable_code, is_question_mark, is_shared_mark_code, is_upright_mark_pair_u16, is_vertical_cell,
+    measure_vertical_western_run, vertical_cell_ems,
 };
 use super::punct::{CjkCompositionCfg, CjkPunctWidth, PunctBox, carry_stop_blank, compress_pair};
+use super::spacing::{Edge, LabelSpacing, western_edge, western_letter};
 
 /// Shared-mark routing mode matching `MarkRouting` in `prepareUnits.ts`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1340,12 +1341,26 @@ pub fn prepare_units(
     letter_spacing_px: f64,
     label_length: usize,
 ) {
+    prepare_with_labels(units, scratch, text, dash_metrics, c, letter_spacing_px, label_length, &[]);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn prepare_with_labels(
+    units: &mut Vec<CjkUnit>,
+    scratch: &mut Vec<CjkUnit>,
+    text: &[u16],
+    dash_metrics: &[CjkDashMetrics],
+    c: &CjkCompositionCfg,
+    letter_spacing_px: f64,
+    label_length: usize,
+    labels: &[LabelSpacing],
+) {
     let plain = c.is_plain();
     if plain && (c.region != CjkRegion::Mainland || c.vertical) {
         return;
     }
     let mut punct_count = 0usize;
-    let mut has_latin = false;
+    let mut has_latin = !labels.is_empty();
     let mut has_question = false;
     let want_question = !plain && c.space_after_question;
 
@@ -1453,7 +1468,7 @@ pub fn prepare_units(
     }
 
     if has_latin && c.latin_spacing_val > 0.0 {
-        latin_spaces(units, scratch, text, dash_metrics, c);
+        latin_spaces(units, scratch, text, dash_metrics, c, labels);
         std::mem::swap(units, scratch);
     }
     if has_question {
@@ -1468,38 +1483,23 @@ fn latin_spaces(
     text: &[u16],
     dash_metrics: &[CjkDashMetrics],
     c: &CjkCompositionCfg,
+    labels: &[LabelSpacing],
 ) {
     out.clear();
     out.reserve(units.len() + 8);
-    let western = c.latin_spacing_edge_western;
-    let enclosed = c.enclosed_as_cjk;
-
-    let holds_letter = |slice: &[u16]| -> bool {
-        slice.iter().any(|&ch| {
-            let cp = u32::from(ch);
-            is_latin_spacing_latin(cp) && !is_cjk_grapheme(cp, enclosed) && !is_latin_spacing_han(cp)
-        })
-    };
-    let latin_edge = |slice: &[u16], edge_cp: u16, is_last: bool| -> bool {
-        let cp = u32::from(edge_cp);
-        if is_latin_spacing_latin(cp) {
-            return true;
+    let label_edge = |u: &CjkUnit, last: bool| {
+        if !u.flag(UFLAG_ATOMIC) || labels.is_empty() {
+            return None;
         }
-        if !western || edge_cp == 0x00A0 || edge_cp == 0x202F {
-            return false;
-        }
-        let cls = cjk_class_of(cp, enclosed);
-        let blocked = if is_last {
-            cls == CjkClass::Opening || cls == CjkClass::Prefix
-        } else {
-            matches!(cls, CjkClass::Closing | CjkClass::Pause | CjkClass::Stop | CjkClass::Postfix)
-        };
-        !blocked && holds_letter(slice)
+        labels.binary_search_by_key(&u.text_start, |s| s.start).ok().map(|i| labels[i].side(last))
     };
     let is_han = |u: Option<&CjkUnit>, is_last: bool| -> bool {
         let Some(u) = u else {
             return false;
         };
+        if let Some(edge) = label_edge(u, is_last) {
+            return edge == Edge::Han;
+        }
         let edge_cls = if is_last { u.last } else { u.first };
         u.kind == UnitKind::Text
             && !u.flag(UFLAG_RUN)
@@ -1511,13 +1511,18 @@ fn latin_spaces(
         let Some(u) = u else {
             return false;
         };
+        if let Some(edge) = label_edge(u, is_last) {
+            return edge == Edge::Latin;
+        }
         let cell_blocked = if is_last { u.flag(UFLAG_CELL_END) } else { u.flag(UFLAG_CELL_START) };
         if u.kind != UnitKind::Text || !u.flag(UFLAG_RUN) || cell_blocked || u.text_len == 0 {
             return false;
         }
         let slice = u.slice(text);
         let edge_cp = if is_last { slice[slice.len() - 1] } else { slice[0] };
-        latin_edge(slice, edge_cp, is_last)
+        western_edge(u32::from(edge_cp), is_last, c, || {
+            slice.iter().any(|&ch| western_letter(u32::from(ch), c.enclosed_as_cjk))
+        })
     };
     let space_of = |h: &CjkUnit| -> f64 {
         let em = dash_metrics.get(usize::from(h.font_slot)).map_or(16.0, |d| d.em);

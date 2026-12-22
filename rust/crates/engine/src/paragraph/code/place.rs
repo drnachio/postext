@@ -3,6 +3,7 @@ use crate::{Error, Glyph, GlyphRun, Result, Transform, paragraph::ink::Context};
 use std::ops::Range;
 
 pub(in crate::paragraph) struct Placement<'a> {
+    pub gaps: &'a [(usize, f64)],
     pub interval: Range<usize>,
     pub bytes: Range<usize>,
     pub unit: usize,
@@ -17,7 +18,8 @@ pub(in crate::paragraph) struct Placement<'a> {
 
 impl Example {
     pub(in crate::paragraph) fn place(&self, ctx: &Context<'_>, slot: Placement<'_>) -> Result<CodeBox> {
-        let Placement { interval, bytes, unit, baseline, natural_start, start, width, runs, glyphs, letters } = slot;
+        let Placement { gaps, interval, bytes, unit, baseline, natural_start, start, width, runs, glyphs, letters } =
+            slot;
         let span = &ctx.text.spans[self.span];
         let link = crate::paragraph::links::target(ctx.text, self.span, span.range.end);
         let vertical = ctx.style.writing.vertical();
@@ -38,8 +40,13 @@ impl Example {
             return Err(Error::Layout("split inside code word".into()));
         };
         let mut pen = start + frame.padding + frame.border;
+        let mut gaps = gaps.iter().peekable();
         for part in parts {
             let line = &part.line;
+            let advance = gaps
+                .next_if(|(at, _)| *at == part.at - a)
+                .map_or(part.width, |(_, width)| width + 2. * (frame.padding + frame.border));
+            let correction = advance - line.advance;
             let position = unit + part.at - a;
             let byte = bytes.start + part.byte - head.byte;
             let mapping = if vertical {
@@ -92,7 +99,17 @@ impl Example {
                 run.ink = item.ink.map(|r| mapping.bounds(r));
                 runs.push(run);
             }
-            pen += line.advance;
+            if correction != 0. {
+                if let Some(last) = glyphs[first_glyph..].last_mut() {
+                    last.advance += correction;
+                }
+                if !line.runs.is_empty()
+                    && let Some(last) = runs.last_mut()
+                {
+                    last.advance += correction;
+                }
+            }
+            pen += advance;
         }
         Ok(CodeBox { text: bytes, runs: start_run..runs.len(), frame, natural_start, start, transform })
     }
