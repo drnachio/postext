@@ -1,5 +1,7 @@
 //! Inspect real figure slots before timing a fresh solve and a retained
 //! edit. --inputs prints the exact host requests without building a book.
+#[path = "support/plates.rs"]
+mod plates;
 #[path = "support/resource_refs.rs"]
 mod resource_refs;
 #[path = "support/timings.rs"]
@@ -103,19 +105,19 @@ fn control(v: &Snapshot) -> Value {
                 }
             } else if f.role == Role::Paragraph {
                 for l in f.lines.iter() {
-                    let r = l.bounds;
-                    let range = v.line_source(f, l).unwrap().utf16();
+                    let r = l.exchange_bounds(v.styles().page.page_to_flow(p.trim));
+                    let range = v.exchange_line_source(f, l).unwrap().utf16();
                     lines.push(json!([
                         p.index,
                         f.column,
-                        l.text(),
+                        v.exchange_line_text(f, l),
                         range.start,
                         range.end,
                         units(r.x),
                         units(r.y),
                         units(r.width),
                         units(r.height),
-                        units(l.baseline())
+                        units(r.y + l.exchange_baseline(v.fonts()))
                     ]));
                 }
             }
@@ -161,6 +163,9 @@ fn probe(engine: &Engine, case: &Value, count: usize) -> Result<Value> {
         .iter()
         .map(|view| {
             let mut data = control(view);
+            if case["plates"] == true {
+                data["art"] = plates::project(view);
+            }
             if let Some(key) = case["refKey"].as_str() {
                 data["target"] = resource_refs::target(view, key);
             }
@@ -179,8 +184,13 @@ fn main() -> Result<()> {
     for name in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(name, &bytes[..])?;
     }
-    let inputs_to_measure =
-        if std::env::args().any(|a| a == "--references") { resource_refs::cases() } else { cases() };
+    let inputs_to_measure = if std::env::args().any(|a| a == "--plates") {
+        plates::cases()
+    } else if std::env::args().any(|a| a == "--references") {
+        resource_refs::cases()
+    } else {
+        cases()
+    };
     for case in inputs_to_measure {
         if inputs { println!("{case}") } else { println!("{}", probe(&engine, &case, count)?) }
     }

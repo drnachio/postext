@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {families,inlineFace} from './inline-inputs.mjs';
+import {plateProjection} from './plates.mjs';
 import {units,quantiles} from './reflow-inputs.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
@@ -18,7 +19,7 @@ const bytes=readFileSync(inlineFace);
 for(const family of families)for(const weight of [400,600,700])for(const style of ['normal','italic'])
   shaping.noteMeasuredFace(family,weight,style,bytes);
 
-function control(doc){
+function control(doc,plates){
   const figures=[],lines=[];
   for(const page of doc.pages){
     for(const f of page.floats??[]){
@@ -35,22 +36,22 @@ function control(doc){
       }
     }
   }
-  return {pages:doc.pages.length,figures,lines,converged:doc.converged,passes:doc.iterationCount,
+  return {...plates?{art:plateProjection(doc,p)}:{},pages:doc.pages.length,figures,lines,converged:doc.converged,passes:doc.iterationCount,
     warnings:(doc.contentWarnings??[]).map(d=>[d.kind,d.resourceId,d.pageIndex])};
 }
 
 const count=process.argv.includes('--smoke')?3:101;
 const samples=readFileSync(0,'utf8').trim().split('\n').map(s=>JSON.parse(s));
-for(const {key,config,resources,markdown,changed} of samples){
+for(const {key,config,resources,markdown,changed,plates} of samples){
   const solve=markdown=>p.buildDocument({markdown,resources},config);
-  const controls=[control(solve(markdown)),control(solve(changed))];
+  const controls=[control(solve(markdown),plates),control(solve(changed),plates)];
   const times=[];
   for(let n=0;n<count+5;n++){
     const start=performance.now();
     const doc=solve(markdown);
     const duration=performance.now()-start;
     if(n>=5)times.push(duration);
-    assert.deepEqual(control(doc),controls[0],key);
+    assert.deepEqual(control(doc,plates),controls[0],key);
   }
   console.log(JSON.stringify({key,host,count,controls,ms:quantiles(times)}));
 }

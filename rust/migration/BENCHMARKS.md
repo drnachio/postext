@@ -13030,3 +13030,53 @@ short measurements. The composition does less work on purpose.
 Before filtering, Rust measured and painted 1,483 lines.
 The small timing samples do not establish a general speedup
 or a regression in the host adapters.
+
+## Dedicated picture sheets before #2586
+
+On the same M4, use the direct release library at f2da83df0
+with the added [probe](../crates/engine/examples/support/plates.rs).
+Run the original 1.x builder with each kernel registered as in
+the earlier float comparisons. These commands start in `rust/`.
+Use a fresh output directory for each capture.
+
+~~~sh
+out=$(mktemp -d)
+cargo build --offline --locked --release --no-default-features \
+  -p postext-engine --example float_anchors
+bin=target/release/examples/float_anchors
+env PATH="" "$bin" --plates --inputs > "$out/inputs"
+for kernel in wasm native; do
+  POSTEXT_ENGINE="$kernel" POSTEXT_THREADS=1 \
+    node migration/composed/float-anchors.mjs < "$out/inputs" > "$out/$kernel"
+done
+env PATH="" "$bin" --plates > "$out/rust"
+python3 -B migration/composed/plates.py "$out/inputs" "$out/wasm" \
+  "$out/native" "$out/rust" --output "$out/report.json"
+~~~
+
+The [baseline](results/composed/plates-before.json) retains
+differences as 1.x and Rust values by zero-based index. It checks
+204 inputs in two states each, with 384 plate placements, 256
+of them at an edge. Both 1.x builders agree throughout. Rust
+matches 207 page counts, 282 body line sequences including UTF-16
+ranges and coordinates, 93 complete sheet sequences and 12 sets
+of picture frames, crops, scales, captions, notes, backgrounds,
+alternatives and projected bitmap resolution. Only the 12
+disabled controls match across all fields. Twelve native layouts
+report frame overflow. Record resource warnings separately.
+
+| Median across 204 per-case percentiles | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| 1.x WASM builder | 0.177500 | 0.320478 | 0.659271 |
+| 1.x native addon builder | 0.160396 | 0.266458 | 0.488104 |
+| Direct Rust composition | 0.177333 | 0.211250 | 0.299625 |
+| Direct Rust alternating edit | 0.028042 | 0.031500 | 0.042188 |
+
+Five warmups precede 101 samples per case. The direct median
+of medians is 1,303 requests and 280,627 bytes to compose, 394
+and 58,101.5 bytes to edit. Every edit checks pages and layout
+diagnostics against a fresh composition. The direct path starts
+with opened documents. The 1.x path includes `buildDocument`.
+The measurements use dimensions and metadata and exclude image
+decoding, print preflight, projection and export. A separate
+Word corpus run shared this machine during sampling.

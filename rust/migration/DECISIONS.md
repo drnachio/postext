@@ -5631,3 +5631,48 @@ single difference with Rust. Record fresh captures for both
 adapters and prove their only change is the missing first-page
 element on that one case. Compare every page again with Rust
 and fail on any remaining difference.
+
+## 220 — Fit a plate in flow and expose its final picture on the sheet
+
+**Context.** #2586. The 1.x builder treats a plate as a dedicated
+upright float in `pipeline/floats/floatPlacement.ts`. It sizes the
+caption and note with that picture in `floatMeasure.ts` and
+`resourceBlock.ts`. Only `pipeline/pages/headerFooter/edgePlates.ts`
+knows the final physical edge, background and content foot.
+The native builder at f2da83df0 treats all these pictures as
+ordinary resources. Giving a template the role `plate` alone
+can select a folio but cannot place an illustration.
+
+**Decision.** Resolve one typed plate area from the resource and
+its type. Preserve an explicit false, accept true as content, and
+exclude inline, vertical and fixed placements. Route horizontal
+bitmap, vector and video plates through the existing float and
+anchor solver. Reserve the entire sheet across columns including
+the grid gap. A plate overrides an ordinary width or rotation.
+Measure the caption once. Fit the image into the remaining band
+even if that enlarges a small bitmap.
+
+For trim and bleed, cover the actual physical box and compose a
+centred fractional crop with the author's source rectangle. Keep
+the float's reservation separate from the final image. Keep the
+caption and note readable on their authored background or a band
+of paper at the foot of the content area. Apply the plate design
+filter only for these edge pictures. A content plate retains
+ordinary running matter.
+
+Publish the result through the immutable VDT and a borrowed
+per-page query. Keep existing public struct literals valid.
+Use the final source and destination for painting, resolution
+checks and fixed publications. Never repeat the cover operation
+in an adapter. Preserve the authored alternative and asset for
+reflow and accessibility. An opt-in session projection can
+return the area and scale without transferring a book.
+
+**Verification.** Preserve both builder controls and the
+[direct baseline](results/composed/plates-before.json).
+Check repeated anchors, moves in both directions, physical text
+and pictures, design filters, source ranges, printed resolution
+and pixels with real asset bytes. Keep independent evidence for
+ineligible and adjacent pictures, resource warnings and earlier
+float controls. Ordinary inline and vertical geometry differences
+are already visible before this change.
