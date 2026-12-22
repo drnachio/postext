@@ -5437,6 +5437,32 @@ runs the TypeScript coordinator.
 | Arabic textbook | 16.429 / 19.256 / 20.286 | 16.237 / 18.722 / 21.104 |
 | Japanese textbook | 16.121 / 19.214 / 19.739 | 15.952 / 21.446 / 27.408 |
 
+The optional [setup tool](composed/prepare-named.mjs) can supply
+the 123 separate files from their [pinned public locations](composed/named-sources.json).
+It uses versioned files identified through the
+[Google Fonts CSS service](https://developers.google.com/fonts/docs/css2).
+Run the following from the repository root with Node 24. A
+consumer that already holds the faces can use just the offline
+verification step. The Rust engine needs neither setup step.
+
+~~~sh
+FONTS=$(mktemp -d)
+node rust/migration/composed/prepare-named.mjs "$FONTS"
+node rust/migration/composed/prepare-named.mjs "$FONTS" --verify-only
+~~~
+
+Both commands verify the original manifest and all 132 lengths
+and digests, including the nine CLI faces. Existing files are
+checked in place and never replaced. A clean run downloaded
+132,589,568 bytes of font data. The offline run verified the
+same files and rejected a second directory with a one-byte
+mutation in Andika. Four Fraunces files from the current CSS
+response had the correct length and a different digest. The
+listed v38 copies for 400 italic, 600 regular and both 700
+styles matched the original captures. Availability of these
+external copies is independent of the source distribution.
+Keep a verified local copy when reproducing a run.
+
 ### Direct composition with named faces (#2482)
 
 Rebuild the direct probe, keeping both [named host captures](#caller-provided-families-on-the-original-hosts-2482)
