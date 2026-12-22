@@ -6679,3 +6679,35 @@ change](results/comics-precision-before.json). Compare both JavaScript
 hosts before and after the correction. Report every changed plate,
 including later panels affected by earlier placement. Keep the
 original stamp and the unmeasured-font guard.
+
+## 249 — Distinguish an ideograph's axis from a file probe (#2608, #2606)
+
+**Observation.** The 48 smaller full-sheet controls expose a vertical
+request for Comic Neue. The face lacks 中. The 1.x file adapter lays
+out the probe with the font's own glyph zero. Its bounding box runs
+from 0 to 681 with 1,000 units per em. At 100 px the upper edge is
+68.10000000000001. Taking its midpoint, dividing by 100 and rounding
+to thousandths yields 0.341. The native physical-axis API returns its
+documented 0.38 default when the character is missing. This difference
+moves the first vertical baseline by 0.585 px at a 15 px em.
+
+**Decision.** Keep coverage, fallback selection, public face metrics,
+normal paragraph layout and missing-glyph reporting intact. Share the
+regular-cut lookup and 100 px conversion. For a file-measured
+lettering block, use the actual measured outline of glyph zero when
+there is no mapped probe. Keep the existing size threshold and valid
+centre limits, including for a replacement outline. Record whether the
+metric came from a substitute. This changes neither font membership
+nor the characters in the text, VDT or export.
+
+**Verification.** Use the [illustrated replay](comics/illustrated.mjs)
+with `--illustrated --smoke --axes` on both original hosts. Each of the
+16 regular families gets one vertical script with that same probe.
+The initial native and bare-module runs agreed with each other, and
+with ten original cases. The six remaining families were Comic Neue,
+Comic Relief, Bangers, Playpen Sans Arabic, Noto Kufi Arabic and
+Archivo Narrow. These produced twelve different scalar values, the
+stored axis and the baseline in each case. The largest displacement
+was 1.74 px. The [auditor](comics/audit.py) pins the original inputs
+and results for this group and for `--examples`, the 48-sheet-job
+subset that first found the defect.

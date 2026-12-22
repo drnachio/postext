@@ -442,6 +442,14 @@ def audit(args, suite, old):
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
     if old:
         check(old.keys() == inputs.keys(), suite, "coverage")
+    if suite == "illustrated" and len(inputs) in (16, 48):
+        expected = {
+            16: "9b0c572db16d08eb4ea9c80c57d7de984a815eb48fb65ada1e3dbd14e813b2d9",
+            48: "e760d587f117d2622d04e6bda90e6a19b7c91a90033de105c1cd35850d1024f6",
+        }
+        check(args.smoke, "use the full timed selection")
+        check(digest([(req, wasm[k]["control"]) for k, req in inputs.items()]) == expected[len(inputs)],
+              "changed lettered sheet controls")
     if args.scans:
         proof = digest([(req, wasm[k]["control"]) for k, req in inputs.items()])
         check(proof == "9edb14389424190b8a0b86cb03730d63b609858e8b2faf943fb24f9fcfb808c3",

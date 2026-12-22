@@ -21,7 +21,7 @@ const hook=registerHooks({load(url,ctx,next){
     +'\nlet observe;export function tap(fn){observe=fn};export {lettered};'};
 }});
 const {p,capture}=await import('./capture.mjs');
-const {read,missing}=await import('./faces.mjs');
+const {read,missing,manifest}=await import('./faces.mjs');
 const {plates,host}=await import('./art.mjs');
 const {lettered,tap}=await read('comics/lettering/letter');
 const {layoutComicPage,comicPageLayoutWarnings}=await read('comics/layoutPage');
@@ -77,7 +77,25 @@ function illustrated(row){
 function project(pages){
   return pages.map(comic=>({comic,warnings:comicPageLayoutWarnings(comic)}));
 }
-const cases=[...entries()];
+function casesForRun(){
+  const all=[...entries()];
+  if(process.argv.includes('--axes')){
+    const plate=all.find(p=>p.key==='case/vertical/0/0');
+    assert(plate);
+    return manifest.filter(f=>f.weight===400&&!f.italic).map(({family})=>({
+      ...plate,key:'axis/'+family,
+      text:':::page\n::panel\nA{vertical}: 中\n:::',
+      settings:{...plate.settings,comics:{lettering:{fontFamily:family}}}
+    }));
+  }
+  if(process.argv.includes('--examples')){
+    return all.filter(q=>q.key.startsWith('case/')||q.key.startsWith('drawing/')
+      ||q.key==='episode/en/0/0'||q.key==='comic-double-spread/content.en.md/0/0');
+  }
+  return all;
+}
+
+const cases=casesForRun();
 let count=0;
 capture('illustrated',cases,(_,row,time)=>{
   const call=illustrated(row);
