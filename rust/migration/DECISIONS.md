@@ -5355,3 +5355,49 @@ when the code font uses another index for space.
 the example, a separate separator, spaces between code words, and
 horizontal Latin mixed with Japanese. Verify the fresh and edited
 VDTs, source units of individual glyphs, positioned runs and frames.
+
+## 213 — Rejoin body text at a verified paragraph boundary
+
+**Context.** #2580 and #2446. Replacing only the modified source
+block is insufficient for a height change. The existing publication
+driver allocates chapter-wide work tables, walks all paragraph
+measurements and emits every provisional page. It can share most
+pages after that walk. The 5,000-page one-sheet case therefore
+reports 4,999 shared pages while requesting nearly 30 MB per edit.
+
+**Decision.** Attempt a bounded placement after the existing
+same-height and isolated-frame paths. Work with the previous
+snapshot's immutable measurements and the edited measurement.
+Use the normal flow kernel and its physical column builder.
+Enter at an unmodified whole paragraph on a fresh page or at
+the start of the book. Include an unedited successor beyond
+the affected pages. Require that the successor still begins
+at row zero of its previous first column, at the same origin
+in a fresh frame, after every preceding line has been consumed.
+An identical page count or a match inside a split paragraph is
+insufficient. At a fresh column the regular paginator clears
+pending margin and resets the occupied depth and heading state.
+A body paragraph has no heading lookahead. Under these conditions
+the unchanged remainder has the same inputs to the same algorithm.
+
+Reject unresolved dependencies before reporting a provisional page.
+Exclude heading keeps, changes that can invoke paragraph loosening,
+reserved note and float areas, anchored or generated material,
+unverified special frames, overflow, and source-sensitive findings.
+Rebuild the owning fragments and each changed block's reverse
+locations together. Share the untouched pages and preserve absolute
+offset lookup via the revised chapter. A work limit on the local
+attempt bounds the cost of a failed proof. The full publication
+driver remains responsible for long repagination and dependency
+changes. Each route keeps the old revision valid until the final
+cancellation check succeeds.
+
+**Verification.** Use four naturally flowing Spanish inputs with
+no manual breaks. One edit changes a single page, one moves text
+to the next sheet, one moves it to the next column, and one changes
+the page count. Compare the page tree, source intervals, locations,
+diagnostics and predictions against independent fresh builds and
+exercise cancellation, bidirectional edits, column and grid settings,
+later destinations and notes. Measure provisional delivery separately
+from completion. Check the original 1.x document operation separately
+from retained range edits.

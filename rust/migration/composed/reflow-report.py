@@ -1,0 +1,99 @@
+"""Verify every continuous-flow sample before reporting elapsed time."""
+from argparse import ArgumentParser
+import json
+from math import ceil, isfinite
+from pathlib import Path
+import re
+
+
+def check(ok, detail):
+    if not ok:
+        raise ValueError(detail)
+
+
+def summary(folder, key, pages, samples, previous):
+    path = folder / f"{key}-{pages}.json"
+    data = json.loads(path.read_text())
+    check((data["key"], data["pages"], data["rounds"]) == (key, pages, samples), path)
+    wide = key == "tail"
+    retained = previous is not None and not wide
+    check(len(data["work"]) == (2 if wide else 1), path)
+    for work in data["work"]:
+        count = pages + int(wide and not work["removed"])
+        damage = count - pages // 2 if wide else 1 + int(key == "two")
+        expected = dict(reflow="region" if retained else "publication",
+                        parse=1, measured=1, passes=1, events=damage if retained else count,
+                        shared=count - damage, composed=damage, damage=damage)
+        check(all(work[k] == v for k, v in expected.items()), (path, expected, work))
+        if retained:
+            check(work["paragraphs"] < 64, path)
+        elif not previous:
+            check(2*work["paragraphs"] == pages * {"one": 6, "two": 7, "columns": 14, "tail": 8}[key], path)
+
+    def percentiles(series):
+        check(len(series) == samples and all(isfinite(x) and x >= 0 for x in series), path)
+        ordered = sorted(series)
+        return [ordered[ceil(samples * p / 100) - 1] for p in (50, 95, 99)]
+
+    check(all(0 <= first <= edit + 0.000002 for first, edit in zip(data["first"], data["ms"]["edit"])), path)
+    result = dict(key=key, pages=pages, samples=samples, work=data["work"], first=percentiles(data["first"]))
+    for metric in ("ms", "requests", "bytes"):
+        values = data[metric]
+        [cold] = values["compose"]
+        result[metric] = dict(compose=cold, edit=percentiles(values["edit"]), preview=percentiles(values["preview"]))
+    log = path.with_suffix(".log")
+    if log.exists():
+        peak = re.search(r"(\d+)\s+maximum resident set size", log.read_text())
+        if peak:
+            result["peakResidentBytesMacOS"] = int(peak.group(1))
+    return result
+
+
+def checked(packet, keys, samples):
+    if packet is None:
+        return None
+    data = json.loads(packet.read_text())
+    check(data["samples"] == samples and data["warmups"] == 5, packet)
+    check([(r["key"], r["pages"]) for r in data["rows"]] == keys, packet)
+    return data["rows"]
+
+
+def main():
+    parser = ArgumentParser()
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("sessions", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--prior", type=Path, help="first session result before retaining flow")
+    parser.add_argument("--hosts", type=Path, nargs=2, metavar=("WASM", "NATIVE"))
+    parser.add_argument("--smoke", action="store_true")
+    args = parser.parse_args()
+    sizes = [8] if args.smoke else [100, 500, 1000, 5000]
+    samples = 3 if args.smoke else 101
+    keys = [(k, n) for n in sizes for k in ("one", "two", "columns", "tail")]
+    sessions = checked(args.sessions, keys, samples)
+    before = checked(args.prior, keys, samples)
+    hosts = []
+    for path, mode in zip(args.hosts or [], ("wasm", "native")):
+        check(json.loads(path.read_text())["engine"] == mode, path)
+        hosts.append(checked(path, keys, samples))
+    out = []
+    for i, (key, pages) in enumerate(keys):
+        sample = sessions[i]
+        for host in hosts + ([before] if before else []):
+            check(sample["controls"] == host[i]["controls"], (key, pages, "host page or source mismatch"))
+        record = summary(args.folder, key, pages, samples, args.prior)
+        # Compare work on both directions independently. The edit can add
+        # or remove a final page even when every earlier page is unchanged.
+        for w in sample["work"]:
+            stats = w["statistics"]
+            check(any((r["reflow"], r["paragraphs"], r["shared"], r["composed"]) ==
+                      (w["reflow"], stats["reusedParagraphs"], stats["reusedPages"], stats["composedPages"])
+                      for r in record["work"]), (key, pages, w))
+        print(key, pages, record["ms"]["edit"], record["bytes"]["edit"][0])
+        out.append(record)
+    with args.output.open("x") as f:
+        print(json.dumps(out, indent=2), file=f)
+
+
+if __name__ == "__main__":
+    main()

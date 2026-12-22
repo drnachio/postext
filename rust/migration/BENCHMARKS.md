@@ -12371,3 +12371,81 @@ The code-wrap response grows from 473 to 1,182 bytes with all nine
 lines. Its median WASM request takes 0.058375 ms and the native Node
 call takes 0.040542 ms. The positioned response uses 9,868 bytes.
 The other twelve metric-only digests match the earlier packet.
+
+## Height changes in ordinary flow before #2580
+
+See [ADR 213](DECISIONS.md#213--rejoin-body-text-at-a-verified-paragraph-boundary).
+Use [the same words and dimensions](composed/reflow.json) in each
+process. On a continuous text stream a 144 by 80 pt frame holds
+five 16 pt lines. At the middle replace `El café está listo.` with
+`Vuelve el último tren por la vía cercana.` and reverse the edit.
+Widow and orphan constraints leave one spare line in alternating
+frames. The four controls absorb the change on one page, transfer
+a paragraph to the next page, cross a column on a two-column sheet
+or force an extra page. There are no explicit breaks. The double
+column case has seven paragraphs per sheet.
+
+Use the [native probe](../crates/engine/examples/flow_edits.rs)
+and a new directory. Build the [session artifacts](../crates/session/README.md)
+and the existing JS package with the pinned kernels. Supply paths
+to the standalone WASM module and Node addon from the same commit.
+For the builder use the regular native kernel as `POSTEXT_NATIVE_PATH`.
+All commands run at the repository root.
+
+~~~sh
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example flow_edits)
+mkdir "$out/native"
+for n in 100 500 1000 5000
+do
+  for k in one two columns tail
+  do
+    /usr/bin/time -l env PATH="" rust/target/release/examples/flow_edits "$k" "$n" 101 \
+      > "$out/native/$k-$n.json" 2> "$out/native/$k-$n.log"
+  done
+done
+c=rust/migration/composed
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$c/reflow-builder.mjs" "$out/$host.json"
+done
+node "$c/reflow-sessions.mjs" "$wasm" "$addon" "$out/session.json" --before
+python3 -B "$c/reflow-report.py" "$out/native" "$out/session.json" "$out/rust.json" \
+  --hosts "$out/wasm.json" "$out/native.json"
+~~~
+
+The macOS `time -l` log includes peak resident memory for the entire
+process, including the two fresh controls. Omit the timing wrapper
+on platforms without that option. The probe counts allocator requests
+inside each operation. The first changed page means the first
+provisional page callback at the edit's page index, in the same
+sample as the edit. The check for equal pages runs afterwards.
+The original builder receives a preassembled string and uses cache
+and tapes. Only the session operations accept a source range.
+The session projection includes every line's page, column, text,
+UTF-16 interval, rectangle and baseline in 0.00001 pt increments.
+The JS caller checks the full projection in both directions, then
+the entire middle page and final line on every timed iteration.
+The Rust probe compares every page on every edit. Work at the
+binding boundary includes argument and reply conversion.
+
+The [Rust](results/composed/reflow-native-before.json) and
+[WASM and Node session](results/composed/reflow-session-before.json)
+controls use 03d82958c with these probes, five warmups and 101
+samples per cell on an Apple M4 with 32 GiB. Node 24.22.1 on
+macOS arm64. Host captures ran concurrently, so compare work as
+well as wall times. Times are milliseconds. Peak memory, first
+composition, p50, p95 and p99 and preview timings are in the files.
+
+| 5,000 pages | First changed p50 | Commit p50 | p95 | p99 | Requested bytes p50 | Revisited paragraphs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One page | 14.916417 | 31.458041 | 44.497750 | 61.376666 | 29,743,120 | 15,000 |
+| Two pages | 11.844917 | 23.220625 | 26.456792 | 31.483875 | 34,558,962 | 17,500 |
+| Two columns | 23.515208 | 43.262625 | 59.929750 | 65.556375 | 70,355,890 | 35,000 |
+| Changing page count | 13.303291 | 22.067167 | 23.497041 | 25.746833 | 37,801,250 | 20,000 |
+
+All four cases parse one paragraph and measure it once. Each emits
+5,000 provisional pages on the reverse edit. The first three retain
+4,999, 4,998 and 4,999 old pages respectively. None meets a 16 ms
+median for this size. In the first case retained WASM takes
+27.567208 / 30.728792 / 35.132916 ms and Node takes
+22.072167 / 32.022333 / 40.847709 ms.

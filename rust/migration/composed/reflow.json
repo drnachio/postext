@@ -1,0 +1,128 @@
+{
+  "config": {
+    "locale": "es",
+    "page": {
+      "width": {
+        "value": 176,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 112,
+        "unit": "pt"
+      },
+      "dpi": 72,
+      "margins": {
+        "left": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 16,
+          "unit": "pt"
+        }
+      }
+    },
+    "layout": {
+      "layoutType": "single",
+      "gutterWidth": {
+        "value": 12,
+        "unit": "pt"
+      }
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "balancing": {
+        "enabled": false
+      }
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left",
+      "hyphenation": {
+        "enabled": false
+      },
+      "avoidWidows": true,
+      "avoidOrphans": true
+    }
+  },
+  "text": {
+    "port": "El barco baja por el río hasta las últimas casas del muelle.",
+    "old": "El café está listo.",
+    "new": "Vuelve el último tren por la vía cercana.",
+    "dawn": "Por la mañana.",
+    "sun": "Vuelve el sol."
+  },
+  "cases": [
+    {
+      "key": "one",
+      "sheets": 1,
+      "pattern": [
+        "port",
+        "old",
+        "dawn"
+      ]
+    },
+    {
+      "key": "two",
+      "sheets": 2,
+      "pattern": [
+        "port",
+        "old",
+        "dawn",
+        "sun",
+        "port",
+        "old",
+        "dawn"
+      ]
+    },
+    {
+      "key": "columns",
+      "sheets": 1,
+      "doubleWidth": 332,
+      "pattern": [
+        "port",
+        "old",
+        "dawn",
+        "sun",
+        "port",
+        "old",
+        "dawn"
+      ]
+    },
+    {
+      "key": "tail",
+      "sheets": 1,
+      "pattern": [
+        "port",
+        "old",
+        "dawn",
+        "sun"
+      ]
+    }
+  ]
+}
