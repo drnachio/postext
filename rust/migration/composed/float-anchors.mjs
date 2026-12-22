@@ -20,7 +20,9 @@ for(const family of families)for(const weight of [400,600,700])for(const style o
   shaping.noteMeasuredFace(family,weight,style,bytes);
 
 const transitions=process.argv.includes('--transitions');
-const review=transitions||process.argv.includes('--review');
+const literal=process.argv.includes('--literal');
+if(literal)await p.initMathEngine();
+const review=literal||transitions||process.argv.includes('--review');
 function control(doc,plates){
   const figures=[],lines=[],headings=[];
   for(const page of doc.pages){
@@ -31,6 +33,11 @@ function control(doc,plates){
         f.resourceBlock.captionLines.map(l=>l.text)]);
     }
     for(const column of page.columns)for(const f of column.blocks){
+      if(literal&&f.type==='resource'){
+        const {x,y,width,height}=f.bbox;
+        figures.push([page.index,f.columnIndex,f.resourceBlock.resource.id,false,...[x,y,width,height].map(units),
+          f.resourceBlock.captionLines.map(l=>l.text)]);
+      }
       const title=transitions&&f.type==='heading';
       if(!title&&f.type!=='paragraph')continue;
       for(const l of f.lines){

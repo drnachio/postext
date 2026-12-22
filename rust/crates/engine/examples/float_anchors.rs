@@ -2,6 +2,8 @@
 //! edit. --inputs prints the exact host requests without building a book.
 #[path = "support/across.rs"]
 mod across;
+#[path = "support/literal.rs"]
+mod literal;
 #[path = "support/plates.rs"]
 mod plates;
 #[path = "support/resource_refs.rs"]
@@ -168,6 +170,11 @@ fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Va
             assert_eq!(notices, expected.media_notices());
             assert_eq!(review::project(&current), review::project(expected));
         }
+        if case["literal"] == true {
+            let notices = rec.time("review", || current.diagnostics());
+            assert_eq!(notices, expected.diagnostics());
+            assert_eq!(literal::project(&current), literal::project(expected));
+        }
         if i == 4 {
             rec = timings::Recorder::default()
         }
@@ -178,6 +185,9 @@ fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Va
             let mut data = control(view);
             if review {
                 data["review"] = review::project(view);
+            }
+            if case["literal"] == true {
+                data["review"] = literal::project(view);
             }
             if case["transitions"] == true {
                 data["headings"] = transitions::headings(view);
@@ -205,7 +215,9 @@ fn main() -> Result<()> {
     }
     let transitions = std::env::args().any(|a| a == "--transitions");
     let review = transitions || std::env::args().any(|a| a == "--review");
-    let inputs_to_measure = if transitions {
+    let inputs_to_measure = if std::env::args().any(|a| a == "--literal") {
+        literal::cases()
+    } else if transitions {
         transitions::cases()
     } else if std::env::args().any(|a| a == "--media") {
         video::cases()

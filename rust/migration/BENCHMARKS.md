@@ -13795,3 +13795,46 @@ of the other nine cases requests 1,104 to 1,328 additional bytes.
 Across the 30 separate process runs median Rust command time
 moves from 5.705 to 6.174 ms. The command now emits all 40 media
 records in order. Other tasks were active during these runs.
+
+## Literal directive baseline (#2599)
+
+[Before](results/composed/literal-source-before.json) uses the
+same M4, inline test face, release profile, original builders and
+single-thread settings as the float suite. Five warmups precede
+101 samples. The original builders include composition and their
+warning scan. Native timings separate composition, a retained edit
+and reading the old stored diagnostics. The latter misses all 85
+unknown directives and 59 malformed embeds. Only the 78 clean
+states out of 196 match. Page counts, body lines, figure placement
+and single-pass convergence agree in all 196. Keep the 59 separate
+missing glyphs in the report.
+
+| Unclosed embed, ms | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| 1.x WASM builder | 0.104083 | 1.910834 | 5.343750 |
+| 1.x Node builder | 0.089000 | 1.051416 | 1.509208 |
+| Native composition | 0.031875 | 0.038209 | 0.085667 |
+| Native edit | 0.009792 | 0.011083 | 0.017458 |
+| Read stored diagnostics | 0 | 0.000042 | 0.000042 |
+
+Zero is below the clock resolution. To reproduce from `rust/`,
+build the reference package and set `POSTEXT_NATIVE_PATH` to the
+reference addon as in the float suite. Use a fresh directory.
+
+```sh
+out=$(mktemp -d)
+cargo build --offline --locked --example float_anchors -p postext-engine --release
+cli=${CARGO_TARGET_DIR:-target}/release/examples/float_anchors
+env PATH="" "$cli" --literal --inputs > "$out/inputs"
+env PATH="" "$cli" --literal > "$out/rust"
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/composed/float-anchors.mjs \
+    --literal < "$out/inputs" > "$out/$host"
+done
+python3 -B migration/composed/literal-source.py "$out/inputs" "$out/wasm" \
+  "$out/native" "$out/rust" --output "$out/report.json"
+```
+
+Use `--before migration/results/composed/literal-source-before.json --require`
+on the reader after implementing [ADR 230](DECISIONS.md#230--review-literal-directive-lines-in-retained-source).

@@ -10,7 +10,9 @@ def check(ok, detail):
 
 
 def read(path):
-    raw = [json.loads(row) for row in path.read_text().splitlines()]
+    # A Unicode next-line character can occur inside an authored string.
+    with path.open(encoding="utf-8") as source:
+        raw = [json.loads(row) for row in source]
     result = {row["key"]: row for row in raw}
     check(len(raw) == len(result), path)
     return result

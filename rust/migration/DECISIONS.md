@@ -5972,3 +5972,34 @@ unrelated diagnostics. Measure retained query costs separately
 from startup, layout and publication. Keep the distinction
 between a manifest entry and editor metadata visible in
 [#2598](https://github.com/drnachio/postext/issues/2598).
+
+## 230 — Review literal directive lines in retained source
+
+**Context.** #2599. A malformed embed such as `::resource{id=clip}`
+prints as text and has no placed resource. A warning inferred from
+resource placement will miss it. Inline rewriting can change the
+length and spelling of a paragraph. Code, quoted blocks, list items
+and headings have different rules from plain paragraphs.
+
+**Decision.** Make this an explicit, cancellable query over a
+snapshot. Use the retained parser's block classification, fence
+vocabulary and original chapter slices. Keep the two 1.x tests for
+a suspicious line separate from parser acceptance. In particular,
+a standalone double colon token can deserve a warning even when
+its name is known. Report its original trimmed half-open extent in
+both UTF-8 bytes and UTF-16 units. Resolve a page through the
+current fragments, including split paragraphs. Keep the source
+location when no placement exists.
+
+Leave printing, prose shaping and the existing diagnostic slice
+unchanged. Do no new review work on the edit path. Share this query
+across the Rust API, the command and revision-checked sessions.
+Names and source coordinates remain structured until a client
+needs a formatted message.
+
+**Verification.** Freeze both public builders and the previous
+native result before enabling the query. Require both revisions
+to preserve page counts, lines, objects and convergence. Pin clean
+negative cases, compare ordered names and coordinates, check stale
+requests and retain the independent media tests. Measure the cost
+of review separately from editing.
