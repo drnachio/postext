@@ -115,6 +115,23 @@ def fields(suite, control, req):
         return dict(catalogues=1, vertical=int(control["vertical"]), styles=len(styles), custom=len(styles)-9,
                     castChoices=len(control["selected"]), italic=sum(bool(s.get("italic")) for s in rows),
                     doubles=sum(bool(s.get("double")) for s in rows), stops=sum("dropFinalStop" in s for s in rows))
+    if suite == "drawing":
+        commands = [op for page in control for op in page["ops"]]
+        kinds = Counter(op[0] for op in commands)
+        check(set(kinds) <= {"clip","ground","image","stroke","fill","text","halo"}, req["key"], kinds)
+        check(kinds["clip"] and kinds["clip"] == kinds["ground"], req["key"], "panel grounds")
+        for op in commands:
+            if op[0] == "clip":
+                check(op[1][0][0] == "M" and op[1][-1][0] == "Z", req["key"], "panel clip")
+            if op[0] == "halo":
+                check(op[-1] > 0, req["key"], "halo width")
+            if op[0] == "image":
+                check(op[1] and min(op[-2:]) > 0, req["key"], "image geometry")
+        return dict(books=1, pages=len(control), commands=len(commands),
+                    mirrored=sum(t[0] == "image" and t[2][0] == -1 for t in commands),
+                    turned=sum(t[0] == "text" and t[2] != [1,0,0,1,0,0] for t in commands),
+                    rounded=sum(t[0] == "clip" and any(p[0] == "A" for p in t[1]) for t in commands),
+                    dashed=sum(1 for t in commands if t[0] == "stroke" and t[3]), **kinds)
     if suite == "book":
         pages = control["pages"]
         comics = [p for p in pages if "comic" in p]
@@ -620,6 +637,8 @@ def main(args):
         suites = ("catalogue",)
     if args.volumes:
         suites = ("book",)
+    if args.drawings:
+        suites = ("drawing",)
     if args.books:
         suites = ("illustrated",)
     if args.painting or args.panel_paint:
@@ -654,6 +673,8 @@ if __name__ == "__main__":
     group.add_argument("--books", action="store_true")
     group.add_argument("--volumes", action="store_true")
     p.add_argument("--book", type=Path)
+    group.add_argument("--drawings", action="store_true")
+    p.add_argument("--drawing", type=Path)
     p.add_argument("--catalogue", type=Path)
     p.add_argument("--illustrated", type=Path)
     group.add_argument("--sheets", action="store_true")

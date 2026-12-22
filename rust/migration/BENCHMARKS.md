@@ -16510,3 +16510,43 @@ The native book additionally retains positioned glyphs. Account for
 these differences in setup and work before comparing durations.
 Measuring a change to an actual utterance is a [separate workload](#reuse-during-a-search-2610)
 that misses the affected panel's cache.
+### Original graphic commands for comic books (#2612)
+
+Use the [original book inputs](#original-book-flow-around-comic-pages-2611).
+For every host, pass the two input lists only. The driver rebuilds
+the original book in that host. One additional script combines a
+mirrored picture with an overlay, a sloping split, a seeded rough
+border, a double outline and joined dialogue.
+
+```sh
+src=rust/migration/comics
+d="$work/drawing"
+mkdir "$d"
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/drawing.mjs" \
+    "$d/$host" --illustrated "$work/flow/wasm/book-inputs.jsonl" \
+    "$work/chapters/wasm/book-inputs.jsonl"
+done
+python3 -B "$src/audit.py" "$d" --drawings \
+  --before "$src/../results/comics-drawing-before.json"
+```
+
+The [before data](results/comics-drawing-before.json) at b96b18a32
+use 101 samples after five warmups. Each timing measures the two
+1.x functions `comicPanelItems` and `comicLetteringItems` together
+across a book's comic pages with that VDT available. The median of
+the 48 p50/p95/p99 series was 0.020750/0.0319165/0.041542 ms with
+WASM and 0.021062/0.027791/0.0329795 ms with the native Node addon
+on the M4. These functions run in JS on both hosts. They emit crops
+for the illustrated panels and carry sound-effect rotation.
+
+The independent conformance capture uses the original Canvas painter.
+It has polygon clips and also applies the lean to the lettering.
+Both hosts gave identical submissions for 136 pages, 3,344 operations,
+404 clips (32 rounded), 404 backgrounds, 376 image submissions (two
+mirrored), 534 path strokes (four dashed), 302 path fills, 1,226 text
+fills and 98 text strokes. 199 text fills have a nonidentity outer
+transform. This also pins the absolute UTF-16 seed for a rough border.
+The recorder observes path construction, drawing state, image handles
+and text calls using the registered file faces. No browser raster
+output, fallback glyph stream or image decoding is inferred.

@@ -6821,3 +6821,39 @@ sheet comparison remains separate. Making the shared CJK settings
 comparable changes the embedded source stamp. Rebuilding the shipped
 line-breaking module from the pinned inputs produces the same 1,368,433
 binary bytes.
+## 253 — Draw comic sheets through native paint commands (#2612, #2447)
+
+**Context.** The [original command capture](BENCHMARKS.md#original-graphic-commands-for-comic-books-2612)
+shows that a panel's clip, ground and picture belong together. Its
+border is outside the clip. Pop-outs come after the last panel.
+Joined dialogue can share a single stroked and filled outline. A
+sound effect can lean, rotate and have two passes of contrasting ink.
+Projecting everything as independent rectangular images discards the
+shape and the source of the text. The original page-faithful display
+items simplify some of these operations.
+
+**Decision.** Keep pictures, paths and glyphs addressable through
+the shared display list. Include a scoped contour clip, dashed
+stroke and glyph halo. The ordinary glyph pass carries logical text
+and the outline pass is decorative. Identify panels and lettering
+groups for assistive readers and tools. Use the same affine mapping
+for ink and interactive geometry. Preserve a whole picture at its
+actual destination under the clip. A mirror is a local transform.
+Clip the ground and panel art, restore, stroke the border, then paint
+all cut-outs, dialogue groups and effects in their established order.
+
+The immutable VDT may prepare and share derived panel geometry lazily.
+Do not reshape or re-run the placement search during playback. A rough
+stroke includes its original UTF-16 position in its seed. A page
+relocated by an edit must account for that seed when comparing pages,
+even if the underlying script and geometry are unchanged. Keep image
+bytes deferred to the consumer. Paths and dimensions retain native
+precision. Only interchange probes should round to match serialized
+1.x outlines.
+
+**Verification.** Capture the native stream before backend-specific
+encoding. Check state restoration, picture positions, text and effect
+transforms, all stroke passes, article order, regions and actual
+clipping in publication outputs. Prevent an unsupported operation
+from making a consumer silently omit an authored picture or line.
+Check accessible text and image descriptions separately from pixels.
