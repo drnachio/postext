@@ -1,0 +1,163 @@
+"""Check retained comic source data, grid edits and layout without replacing a reference."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import median
+
+
+def check(ok, *message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(value):
+    canonical = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def read(path):
+    with path.open() as stream:
+        values = list(map(json.loads, stream))
+    result = {v["key"]: v for v in values}
+    check(len(result) == len(values), path, "repeated key")
+    return result
+
+
+def compare(a, b, path, changes):
+    if type(a) in (float, int) and type(b) in (float, int):
+        delta = abs(a - b)
+        if delta:
+            changes["maxDelta"] = max(changes["maxDelta"], delta)
+        if delta <= 1e-8:
+            return
+    elif type(a) is type(b):
+        if isinstance(a, list) and len(a) == len(b):
+            for i, (x, y) in enumerate(zip(a, b)):
+                compare(x, y, path + [str(i)], changes)
+            return
+        if isinstance(a, dict) and a.keys() == b.keys():
+            for k, x in a.items():
+                compare(x, b[k], path + [k], changes)
+            return
+        if a == b:
+            return
+    changes["mismatches"] += 1
+    if len(changes["first"]) < 4:
+        changes["first"].append([".".join(path), str(a)[:96], str(b)[:96]])
+
+
+def summarize(rows, op):
+    return [median(r[op][i] for r in rows if op in r) for i in range(3)]
+
+
+def samples(record):
+    result = {}
+    for stat in ("ms", "requests", "bytes"):
+        result[stat] = {}
+        for op, raw in record[stat].items():
+            check(len(raw) == 101 and all(math.isfinite(x) and x >= 0 for x in raw), record["key"], stat, op)
+            values = sorted(raw)
+            result[stat][op] = [values[i] for i in (50, 95, 99)]
+    return result
+
+
+def fields(suite, control):
+    if suite == "grids":
+        return Counter(grids=1, issues=len(control["parsed"]["issues"]), leaves=len(control["leaves"]),
+                       views=len(control["layout"]), cells=sum(len(v["cells"]) for v in control["layout"]),
+                       edits=len(control["edits"]), hits=sum(len(cell) for view in control["hits"] for cell in view))
+    counts = Counter(chapters=1)
+    for block in control:
+        counts[block["kind"]] += 1
+        counts["spread"] += "spread" in block["attrs"]
+        counts["panels"] += len(block["panels"])
+        for panel in block["panels"]:
+            counts["text"] += "text" in panel
+            counts["items"] += len(panel["items"])
+    return counts
+
+
+def audit(args, suite, old):
+    captures = {}
+    for host in ("wasm", "native"):
+        base = args.controls / host
+        captures[host] = [read(base / f"{suite}-{kind}.jsonl") for kind in ("inputs", "results")]
+    (inputs, wasm), (other, node) = captures.values()
+    check(inputs == other and inputs.keys() == wasm.keys() == node.keys(), suite, "inconsistent inputs")
+    path = args.scripts if suite == "scripts" else args.grids
+    rust = read(path) if path else {}
+    if path:
+        check(rust.keys() == inputs.keys(), suite, "missing native cases")
+    if old:
+        check(old.keys() == inputs.keys(), suite, "coverage")
+    counts = Counter()
+    rows = {}
+    for key, req in inputs.items():
+        w, n = wasm[key], node[key]
+        check((w["host"], n["host"]) == ("wasm", "native"), key)
+        check(w["control"] == n["control"], key, "original hosts differ")
+        control = w["control"]
+        ref = dict(input=digest(req), original=digest(control))
+        if old:
+            check(ref == old[key]["proof"], key, "control changed")
+        counts.update(fields(suite, control))
+        row = rows[key] = dict(proof=ref, wasm=w["ms"], node=n["ms"])
+        if not args.smoke:
+            check(n["count"] == w["count"] == 101, key, "host sample count")
+        if not rust:
+            continue
+        direct = rust[key]
+        if "parsed" in direct:
+            parsed = direct["parsed"]
+            counts["directives"] += sum(b in ("directive/page", "directive/strip") for b in parsed["blocks"])
+            row["markdown"] = dict(sha256=digest(parsed), blocks=len(parsed["blocks"]),
+                                   diagnostics=parsed["diagnostics"])
+        if "control" in direct:
+            changes = dict(mismatches=0, first=[], maxDelta=0)
+            compare(control, direct["control"], [], changes)
+            row["comparison"] = changes
+            counts["matched"] += changes["mismatches"] == 0
+            counts["different"] += changes["mismatches"]
+            if changes["mismatches"] and counts["different"] <= 25:
+                print(key, changes["first"])
+        if not args.smoke:
+            row["rust"] = samples(direct)
+    print(suite, dict(counts))
+    if args.require and path:
+        check(counts["matched"] == len(rows), suite, counts)
+    if not args.smoke:
+        for host in ("wasm", "node", "rust"):
+            if host == "rust" and not path:
+                continue
+            series = [r[host]["ms"] if host == "rust" else r[host] for r in rows.values()]
+            for op in sorted({op for r in series for op in r}):
+                detail = [summarize([r["rust"][k] for r in rows.values()], op)[0]
+                          for k in ("requests", "bytes")] if host == "rust" else []
+                print(host, op, [round(v, 7) for v in summarize(series, op)], *detail)
+    return dict(counts=counts, rows=rows)
+
+
+def main(args):
+    previous = json.loads(args.before.read_text()) if args.before else {}
+    result = {"samples": 101, "percentiles": [50, 95, 99]}
+    for suite in ("grids", "scripts"):
+        result[suite] = audit(args, suite, previous[suite]["rows"] if previous else {})
+    if args.output:
+        check(not args.smoke, "a smoke check has no timings")
+        with args.output.open("x") as stream:
+            print(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False), file=stream)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("controls", type=Path)
+    p.add_argument("--scripts", type=Path)
+    p.add_argument("--grids", type=Path)
+    p.add_argument("--output", type=Path)
+    p.add_argument("--before", type=Path)
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--require", action="store_true")
+    main(p.parse_args())

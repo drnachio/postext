@@ -6184,3 +6184,48 @@ anchors in spread coordinates, including a turned placement.
 Time retained and direct publication separately. A packaged
 round trip with the two code readers cannot certify Adobe's
 desktop importer. Keep that in #2471.
+
+## 236 — Bind comic scripts to existing Markdown blocks (#2587)
+
+**Context.** The current [arena decoder](../crates/engine/src/markup/decode.rs)
+recognizes page and strip directives. In the [authored corpus](results/comics-before.json)
+it finds all 275 directives. It exposes no panel list, dialogue, art,
+split handles or balloon anchors. A document can also have a composed
+page with the `comic` design role and no script.
+
+**Decision.** Keep the scanner's existing code, comment, index and
+block boundaries. Retain the public directive kind. Associate the
+panel script with its block in a sparse, immutable chapter index.
+Store offsets relative to the owning block so a preceding text edit can
+reuse the script unchanged. Use Rust byte ranges at string boundaries
+and expose UTF-16 correspondence for the host, including surrogate
+pairs. A local range acquires an absolute position through the chapter
+index for that revision. Keep a text panel's Markdown distinct from
+speaker lines, captions, notes and sound effects.
+
+A split defines an ordered tree. Parse its sizes once, retaining the
+ranges and whether a size was omitted. Resolve each end of a slanted
+divider independently. Report invalid sizes, separators, axes and
+overflow without discarding recoverable cells. Bound recursion and
+reject unrepresentable input with a structured error. A divider edit
+rewrites the affected tokens where possible. Splitting or merging
+cells may serialize the new tree. No operation changes the previous
+source or a retained snapshot.
+
+Keep logical order independent of the physical direction. Compute
+gutter cuts and clip against each ancestor with the same polygon
+primitives used for hit testing. The same geometry describes a page,
+a spread before clipping to the two sheets, and a strip before moving
+it to its flow slot. Separate panel authoring and geometry from image
+resolution, lettering, page placement, output and input devices.
+Resolve fonts, shape text and load artwork with the engine's normal
+providers. Never read a file in a split or lettering operation.
+
+**Verification.** Start with [source and grid controls](comics/corpus.mjs)
+and [the 1.x public entry](comics/original.mjs). Both original hosts
+must agree. Pin the source strings, every projected field, exact split
+rewrites and hit answers before implementing a native counterpart.
+Keep the inputs and expected results separate from timing samples.
+Additional checks must exercise invalid scripts, actual pages, shifts
+between revisions, accessibility, warnings, rendering and publication
+before switching a host to a native implementation.

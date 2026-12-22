@@ -14335,3 +14335,69 @@ changes the graphic from `0.9 0 0 0.9 -90 -97.2` to
 `1.3333 0 0 1.3333 -72 -54`. The authors' still data and the
 Unicode description survive inside the SVG. The linked asset
 name and editable transform do not.
+
+## Comic source and grid baseline (#2587)
+
+The [first capture](results/comics-before.json) uses the source tree
+after `6fe83ac00`. The [collector](comics/corpus.mjs) reads 116 original
+scripts from twelve cookbook entries and twelve translations of
+episode 8 from the bundled preset. Seventeen focused inputs cover
+literal fences, missing art, malformed sizes, continuations, comments,
+index marks, right-to-left speakers, supplementary characters and text
+panels. No images are decoded for this parsing benchmark. Both 1.x
+hosts return the same 251 pages, 24 strips, 12 spread declarations,
+1,085 panels, four text panels and 1,805 script items. The Rust scanner
+returns 251 page and 24 strip directives and warns once for an unclosed
+container. It has no corresponding typed panel data in this capture.
+
+The grid controls include every distinct authored split and additional
+edge cases. They pin 63 parses with 16 issues, 230 leaves, 1,202 edits,
+252 layouts in both directions, 920 polygons and 3,680 hit results.
+The host invokes the same TypeScript comic routines in both kernel
+modes. These times describe the public entry and its JavaScript
+orchestration. They do not measure Rust lettering or publication.
+
+From the repository root, build the original packages and set
+`POSTEXT_NATIVE_PATH` to the compiled addon as in the composition
+benchmarks above. Use an empty directory per run. The scripts reject
+existing captures. The first run below uses the chapter probe from
+the commit adding this baseline.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/original.mjs "$out/$host"
+done
+(
+  cd rust
+  cargo build --locked --offline --release --no-default-features -p postext-engine --example comic_source
+  bin=$(cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+  env PATH="" "$bin/comic_source" < "$out/wasm/scripts-inputs.jsonl" > "$out/chapters"
+)
+python3 -B rust/migration/comics/audit.py "$out" --scripts "$out/chapters" \
+  --before rust/migration/results/comics-before.json --output "$out/checked.json"
+```
+
+Apple M4, five warmups and 101 observations per case. The entries are
+medians of per-case p50, p95 and p99 milliseconds. A release build ran
+concurrently, so repeat the timings on an idle host before drawing
+conclusions about small differences. The fence operation reads the
+fences of one chapter at known offsets. The chapter operation includes
+ordinary Markdown. The grid operation lays out four views of one parsed
+tree. Moving the first divider includes a fresh parse.
+
+| Operation | 1.x WASM | 1.x Node |
+| --- | --- | --- |
+| Chapter | 0.065875 / 0.165250 / 0.289875 | 0.062416 / 0.121208 / 0.239833 |
+| Fences | 0.043876 / 0.086667 / 0.181750 | 0.041917 / 0.074438 / 0.133479 |
+| Parse one split | 0.000792 / 0.001041 / 0.001667 | 0.000791 / 0.001042 / 0.001459 |
+| Move a divider | 0.002313 / 0.003584 / 0.009084 | 0.002646 / 0.003563 / 0.007459 |
+| Four views | 0.012334 / 0.021375 / 0.040750 | 0.012875 / 0.023916 / 0.046625 |
+
+The generic Rust parse takes 0.008917 / 0.015125 / 0.031792 ms and
+requests 23,718 bytes in 85 calls at the median. It omits script
+interpretation, so it cannot establish a speedup. Input and output
+digests exclude timings. NDJSON, projection and comparisons are
+outside all timers. Raw dialogue and artwork remain in their original
+locations.
