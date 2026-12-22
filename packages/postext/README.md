@@ -64,6 +64,11 @@ review alongside the press checks. For an insertion point within
 a text block, check `session.capabilities().caretAt` and call
 `session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
 
+When `session.capabilities().markupNotices` is true, call
+`session.markupNotices()` after composition for unknown fences and
+apparent embeds that print as prose. Use `source.start` and `source.end`
+for the original trimmed line. The method checks the current revision.
+
 When `session.capabilities().mediaNotices` is true, call
 `session.mediaNotices()` after composition or an edit. Each item
 has a resource id and an exact source in both encodings. An inline

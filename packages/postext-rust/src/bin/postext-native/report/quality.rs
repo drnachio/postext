@@ -175,7 +175,7 @@ impl Report {
 
 impl Report {
     pub(super) fn fonts_and_content(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
-        use postext::engine::quality::{ContentChange, MediaChange};
+        use postext::engine::quality::{ContentChange, MarkupKind, MediaChange};
         let mut places = Sources::new(view, book);
         let style = |italic: bool| if italic { "italic" } else { "normal" };
         let label = |n: usize| view.page(n).map(|p| p.label.as_ref());
@@ -244,6 +244,23 @@ impl Report {
             }
         }
         self.variants(args, variants);
+        for item in view.markup_notices() {
+            let name = &item.name;
+            let text = match item.kind {
+                MarkupKind::UnknownDirective => format!("Unknown directive \":::{name}\" — the line is set as text"),
+                MarkupKind::MalformedEmbed => format!(
+                    "The embed line \"::{name}\" is set as text — write ::resource{{id=\"…\"}} alone on its line, after a blank line"
+                ),
+                _ => format!("Warning \"{}\"", item.kind.code()),
+            };
+            let page = item.page.map(|i| format!("page {}, ", i + 1)).unwrap_or_default();
+            let mut record = json!({"at":places.at(item.source)?,"kind":item.kind.code(),"severity":"warning",
+                "message":format!("{text} ({page}offset {})", item.source.start.utf16)});
+            if let Some(page) = item.page.and_then(label) {
+                record["page"] = page.into();
+            }
+            self.warn(record);
+        }
         let resources = view.resource_review_with(&postext::engine::CancellationToken::new())?;
         for item in resources.conversions {
             let id = item.resource.as_ref();

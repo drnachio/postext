@@ -9893,3 +9893,45 @@ IDML checks. Python passes 63 tests. The TypeScript package
 builds, type checks and passes lint on the changed files.
 [Reproduction and costs](BENCHMARKS.md#located-media-queries-and-complete-command-output-2589)
 separate process startup from the retained query.
+
+## Literal directives in retained source (#2599)
+
+[ADR 230](DECISIONS.md#230--review-literal-directive-lines-in-retained-source)
+adds a cancellable [markup review](../crates/engine/src/quality/syntax.rs)
+for apparent directives printed in prose. The scanner uses the
+existing parser's directive, native container and fallback container
+lookups. It reads original lines of parsed paragraphs. The optional
+ending of the 1.x embed test leaves a bare `::figure` unreported.
+`::figure{x}` and `::resource` are both warnings. A final dash in
+a fence name follows the ASCII word boundary rule. Nonbreaking
+spaces and the byte order mark trim, U+0085 stays.
+
+Both public 1.x builders, a fresh Rust book and a retained Rust book
+agree on 85 unknown directives and 59 malformed embeds in
+[196 states](results/composed/literal-source-after.json), up from
+78 clean matches. Both original offsets, the name, page and order
+agree. The 59 separate missing glyph reports remain. The reader
+freezes body line and object geometry, page counts, one-pass
+convergence and successful negative cases. A page-spanning test
+locates different warnings from the same paragraph on pages one
+and three.
+
+The [native command and retained clients](results/composed/literal-adapters-after.json)
+also match all 196 states. Commands compare file, line, label, full
+message, kind and severity. Clients check both source units after
+each edit and reject a stale revision. Replaying the independent
+[#2589 controls](#media-notices-across-revisions-and-clients-2589)
+still yields 744 media records and all 40 command warnings.
+The [benchmark](BENCHMARKS.md#literal-directive-baseline-2599)
+includes the independent captures and both replays.
+
+The [protocol](../crates/session/README.md#literal-source-lines)
+matches across the Node addon, standalone WASM, Chrome, a Web
+Worker and Python for 1,577 sessions, 14,435 replies and 3,970,738
+binary bytes. A separate replay against the preceding binary
+isolates 21 capability additions and two successful queries.
+Workspace, all-feature and minimal tests pass 1,178, 991 and
+724 checks. The external Unicode and IDML tests, rustdoc,
+Clippy, 21 command tests and 64 Python tests pass. Both
+TypeScript runs pass the selected 825 tests, with the package
+build, type checking and lint on the changed files.

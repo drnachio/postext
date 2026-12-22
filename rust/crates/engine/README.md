@@ -1937,6 +1937,15 @@ ratios for testing. A color pair can be accepted by an authored rule,
 and remains in the report. Image backgrounds without an opaque overlay
 increment `unknown_backgrounds`. Include these areas in a visual proof.
 
+Use `Snapshot::markup_notices()` to find unknown fences and apparent
+embeds that print as ordinary prose. The cancellable variant is
+`markup_notices_with(&token)`. Both walk the retained paragraph sources
+on request. The result gives a `MarkupKind`, the name without colons,
+the trimmed line in chapter UTF-8 bytes and UTF-16 units, and a
+zero-based page when placed. A split paragraph can return different
+pages for two notices. A bare `::figure` is prose. A bare `::resource`
+merits review. Neither creates a media reference.
+
 Call `Snapshot::media_notices_with` for video addresses, missing
 posters, ignored turns, empty captions and moved objects. It inspects
 the retained revision without reading the media. A notice identifies

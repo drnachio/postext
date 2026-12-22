@@ -12,6 +12,15 @@ fn diagnostic(d: &Diagnostic) -> Value {
     json!({"code":d.code,"severity":severity,"message":d.message,"source":d.source.map(source),"page":d.page})
 }
 
+pub(super) fn markup(view: &Snapshot) -> Value {
+    Value::Array(
+        view.markup_notices()
+            .into_iter()
+            .map(|n| json!({"kind":n.kind.code(),"name":n.name,"source":source(n.source),"page":n.page}))
+            .collect(),
+    )
+}
+
 pub(super) fn media(view: &Snapshot) -> Value {
     use postext_engine::quality::MediaChange;
 

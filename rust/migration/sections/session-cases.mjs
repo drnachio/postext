@@ -93,7 +93,25 @@ export function designCases(cases, data) {
     [{ op: 'edit', chapter: 0, start: 0, end: 3, unit: 'utf8', revision: 0 }, 'reviewEdit'],
     [inspectMedia], [{ ...inspectMedia, revision: 1 }],
   ];
+  data.literalText = 'Luz\n\n:::zona\n::figure{x}';
+  const inspectMarkup = { op: 'markupNotices', revision: 0 };
+  cases['literal-directives'] = [
+    [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'open', config: book }, 'literalText'], [{ op: 'compose' }], [inspectMarkup],
+    [{ op: 'edit', chapter: 0, start: 0, end: 3, unit: 'utf8', revision: 0 }, 'reviewEdit'],
+    [inspectMarkup], [{ ...inspectMarkup, revision: 1 }],
+  ];
   return output => {
+    const literal = output['literal-directives'];
+    assert.equal(literal[0].markupNotices, true);
+    assert.equal(literal[6].failure, 'stale-revision');
+    for (const [i, utf8, utf16] of [[4, 5, 5], [7, 12, 9]]) {
+      const at = n => ({ utf8: utf8 + n, utf16: utf16 + n });
+      assert.deepEqual(literal[i], [
+        { kind: 'unknownDirective', name: 'zona', page: 0, source: { chapter: 0, start: at(0), end: at(7) } },
+        { kind: 'malformedEmbed', name: 'figure', page: 0, source: { chapter: 0, start: at(8), end: at(19) } },
+      ]);
+    }
     const media = output['first-mention'];
     assert.equal(media[0].mediaNotices, true);
     assert.equal(media[8].failure, 'stale-revision');

@@ -80,6 +80,11 @@ with `glyphs=True` for positioned glyphs. With
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.
 
+With `session.capabilities().get("markupNotices")`, call
+`session.markup_notices()` after composing. Each unknown directive
+or malformed embed includes the original name and line range in
+UTF-8 and UTF-16, with its zero-based page when available.
+
 With `session.capabilities().get("mediaNotices")`, call
 `session.media_notices()` for first uses, caption checks and
 inline moves in the current revision. A move gives the zero-based

@@ -99,6 +99,11 @@ native="$PWD/packages/postext-rust/target/release/postext-native"
 printf '# A story\n\nIt was raining.\n' | "$native" epub - --layout reflowable -o story.epub
 ```
 
+Use `snapshot.markup_notices()` for unknown directives and apparent
+embeds printed as prose. The native `check` command reports these as
+warnings with a file, line and chapter UTF-16 offset. The API also
+returns the matching UTF-8 range.
+
 The native `check` command includes resource moves, empty captions,
 ignored vertical rotations and video address and poster warnings.
 An empty caption is informational. A move reports `data.resourceId`

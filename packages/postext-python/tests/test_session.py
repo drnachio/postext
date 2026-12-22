@@ -73,6 +73,24 @@ def test_edit_preview_hit_and_stale_request(library):
         assert s.edit(0, 0, 4, "Two", unit="utf16")["revision"] == 2
 
 
+def test_directive_locations_are_revision_scoped(library):
+    with library.session() as s:
+        assert s.capabilities()["markupNotices"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Luz\n\n:::zona\n::figure{x}")
+        s.compose()
+        initial = s.markup_notices()
+        assert [x["kind"] for x in initial] == ["unknownDirective", "malformedEmbed"]
+        assert [x["name"] for x in initial] == ["zona", "figure"]
+        assert all(x["page"] == 0 for x in initial)
+        s.edit(0, 0, 3, "Café 🦉")
+        with pytest.raises(SessionError) as error:
+            s.markup_notices(revision=0)
+        assert error.value.code == "stale-revision"
+        assert initial[0]["source"]["start"] == {"utf8": 5, "utf16": 5}
+        assert s.markup_notices()[0]["source"]["start"] == {"utf8": 12, "utf16": 9}
+
+
 def test_media_first_use_survives_an_edit_and_rejects_stale_queries(library):
     with library.session() as s:
         assert s.capabilities()["mediaNotices"]

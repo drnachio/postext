@@ -13871,3 +13871,30 @@ The legacy query reads stored diagnostics. To check a build with
 `markupNotices`, omit `--legacy` and pass
 `--before rust/migration/results/composed/literal-adapters-before.json --require`
 to the final reader. Use fresh output names on each run.
+
+### Located literal warnings
+
+[Direct results](results/composed/literal-source-after.json) leave
+request counts and requested bytes unchanged for all 98 compositions
+and edits. Across cases, the median p50 moves from 0.034583 to
+0.034084 ms for full composition and from 0.010000 to 0.009541 ms
+for the retained edit. These small shifts can reflect timing noise.
+The new on-demand inspection has a median p50 of 0.000250 ms and
+costs 88 to 464 requested bytes here. It walks the chapter sources
+at query time. Do not extrapolate these short inputs to a large
+book or run a full review on each keystroke.
+
+| Review, ms | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Direct Rust, unclosed embed | 0.000291 | 0.000333 | 0.000334 |
+| Direct Rust, split paragraph with 27 repetitions | 0.001209 | 0.003167 | 0.004666 |
+| WASM client, median across states | 0.004000 | 0.004208 | 0.004542 |
+| Node client, median across states | 0.003583 | 0.003709 | 0.003875 |
+
+[Both clients](results/composed/literal-adapters-after.json)
+transfer 19,797 bytes each over 196 responses. The previous
+diagnostic projection was 10,505 bytes and missed every literal
+warning. The command median moved from 5.507 to 6.535 ms over
+196 separate launches. Other builds ran at the same time. The
+command result includes opening, font setup, composition,
+inspection, JSON output and process startup.

@@ -171,8 +171,8 @@ fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Va
             assert_eq!(review::project(&current), review::project(expected));
         }
         if case["literal"] == true {
-            let notices = rec.time("review", || current.diagnostics());
-            assert_eq!(notices, expected.diagnostics());
+            let notices = rec.time("review", || current.markup_notices());
+            assert_eq!(notices, expected.markup_notices());
             assert_eq!(literal::project(&current), literal::project(expected));
         }
         if i == 4 {

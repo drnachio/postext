@@ -307,6 +307,14 @@ class Session:
             return self.request("unknownConfigKeys", config=config)
         return self.request("unknownConfigKeys", revision=self.revision)
 
+    def markup_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Review apparent directives printed as prose in this revision.
+
+        Check capabilities().get("markupNotices") before requesting these
+        trimmed source lines. Both offsets refer to the original chapter.
+        """
+        return self.request("markupNotices", revision=self.revision if revision is None else revision)
+
     def media_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Review retained media without loading their files.
 

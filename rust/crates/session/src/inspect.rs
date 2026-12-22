@@ -260,6 +260,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "summary"=>Ok(summary(view)),
         "diagnostics"=>Ok(diagnostics(view.diagnostics())),
         "mediaNotices"=>Ok(findings::media(view)),
+        "markupNotices"=>Ok(findings::markup(view)),
         "review"=>review(view),
         "diagnostic"=>Ok(findings::indexed(view,index(v,"index")?)),
         "preflight"=>findings::preflight(view,flag(v,"includeContent",false)?),

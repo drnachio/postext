@@ -2,8 +2,10 @@
 //! retained revision. No export or second composition is needed.
 mod content;
 mod media;
+mod syntax;
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
 pub use media::{MediaChange, MediaNotice, ResourceReview};
+pub use syntax::{MarkupKind, MarkupNotice};
 mod contrast;
 pub use contrast::{
     AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,

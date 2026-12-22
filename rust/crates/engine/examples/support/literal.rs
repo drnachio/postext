@@ -133,12 +133,16 @@ pub(super) fn cases() -> Vec<Value> {
 }
 
 pub(super) fn project(view: &Snapshot) -> Value {
-    view.diagnostics()
-        .iter()
-        .filter(|d| matches!(d.code, "malformedEmbed" | "unknownDirective"))
-        .map(|d| {
-            json!({"kind":d.code,"sourceStart":d.source.map(|s|s.start.utf16),
-            "sourceEnd":d.source.map(|s|s.end.utf16),"pageIndex":d.page})
+    view.markup_notices()
+        .into_iter()
+        .map(|n| {
+            let mut value = json!({"kind":n.kind.code(),"name":n.name,
+            "sourceStart":n.source.start.utf16,"sourceEnd":n.source.end.utf16,
+            "startByte":n.source.start.utf8,"endByte":n.source.end.utf8});
+            if let Some(page) = n.page {
+                value["pageIndex"] = page.into();
+            }
+            value
         })
         .collect::<Vec<_>>()
         .into()

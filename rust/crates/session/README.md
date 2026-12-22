@@ -211,6 +211,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
+| `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
@@ -311,6 +312,15 @@ Supply `revision` to reject stale lookups. A placed figure can share
 its block with a paragraph, so use the returned fragment for jumps.
 The [engine guide](../engine/README.md#following-a-reference)
 explains label selection and target priority.
+
+### Literal source lines
+
+When `capabilities().markupNotices` is true, call `markupNotices` with
+the current revision after composition. Each result contains `kind`
+(`unknownDirective` or `malformedEmbed`), `name` without punctuation,
+`source` (chapter and trimmed line offsets in both encodings) and `page`
+(zero-based or null). A stale revision fails. A repair can remove a
+notice without changing any media.
 
 ### Media notices
 

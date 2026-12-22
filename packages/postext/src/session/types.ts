@@ -50,6 +50,8 @@ export interface Capabilities {
   contentInConfig?: boolean;
   /** First mentions, printed caption labels and the origin of moved resources. */
   mediaNotices?: boolean;
+  /** Inspect apparent directives and embeds printed as literal text. */
+  markupNotices?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
@@ -806,6 +808,14 @@ export interface UnknownConfigKey {
   key: string;
   suggestion: string | null;
 }
+/** A trimmed source line printed as prose, with its zero-based physical page when placed. */
+export interface MarkupNotice {
+  kind: 'unknownDirective' | 'malformedEmbed';
+  name: string;
+  source: SourceRange;
+  page: number | null;
+}
+
 /** The page is the zero-based sheet of first use, the printed label or
  * the column left behind. A final unplaced mention has no page. */
 export type MediaNotice = {

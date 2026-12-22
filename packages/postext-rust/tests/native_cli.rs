@@ -790,6 +790,24 @@ fn importing_stdin_has_no_implicit_picture_root() {
 }
 
 #[test]
+fn literal_directives_are_reviewed_as_source_even_without_a_media_catalog() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    fs::write(d.join("story.md"), "Mar.\n\n :::isla  \n::resource{id=uno}\n\n::figure\n").unwrap();
+    let report = json(run(d, &["check", "story.md", "--json", "--strict"], b""), 3);
+    let list = report["warnings"].as_array().unwrap();
+    assert_eq!(list.len(), 2, "{report}");
+    assert_eq!(
+        list[0],
+        serde_json::json!({"kind":"unknownDirective","at":"story.md:3","severity":"warning",
+        "page":"1","message":"Unknown directive \":::isla\" — the line is set as text (page 1, offset 7)"})
+    );
+    assert_eq!(list[1]["kind"], "malformedEmbed");
+    assert_eq!(list[1]["at"], "story.md:4");
+    assert!(list[1]["message"].as_str().unwrap().ends_with("(page 1, offset 17)"));
+}
+
+#[test]
 fn media_warnings_use_the_first_source_once_and_omit_an_unplaced_page() {
     let dir = tempdir().unwrap();
     let d = dir.path();
