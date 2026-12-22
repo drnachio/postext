@@ -130,7 +130,7 @@ def fields(suite, control, req):
                      rtl=sum(p["direction"] == "rtl" for p in areas),
                      vertical=sum(p["writingMode"] == "vertical" for p in areas),
                      pins=sum("pin" in i for i in items), effects=sum(i["kind"] == "sfx" for i in items))
-        for field in ("anchors", "faces", "avoid", "soft", "foreign", "foreignTails", "foreignArt", "over"):
+        for field in ("anchors", "faces", "avoid", "softAvoid", "keepOut", "foreign", "foreignTails", "foreignArt", "over"):
             count[field] = sum(len(p.get(field, [])) for p in areas)
         return count
     if suite == "crossings":

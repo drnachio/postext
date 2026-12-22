@@ -16132,3 +16132,29 @@ The old hosts miss all twelve fractional cases and match all controls.
 Compute the median of per-case p50, p95 and p99 for 101 width reads
 after five warmups. The erroneous fallback skips shaping. Its elapsed
 time cannot indicate the cost of a correct answer.
+
+### Original styled plates before native sheet lettering (#2608)
+
+The [timed reference](results/comics-illustrated-before.json) is
+from d3a783b94's pre-fix JS sources, with the [preparation and
+commands](#project-lettering-and-complete-sheet-baseline-2608)
+above. Neither host reported an unmeasured face on this first-size
+subset. Use `--before "$proof/comics-illustrated-before.json"` when
+replaying the timed subset. The separate second-size regression
+retains its own original [plate digest](results/comics-precision-before.json).
+
+| 1.x on M4, milliseconds | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| JS + WASM fresh | 28.477230 | 29.712666 | 30.047834 |
+| JS + WASM retained | 0.051855 | 0.059271 | 0.074084 |
+| JS + Node addon fresh | 34.186126 | 43.417854 | 47.180709 |
+| JS + Node addon retained | 0.074292 | 0.089667 | 0.121876 |
+
+These are medians of the 24 per-script percentiles. The hosts ran
+in turn, concurrently with other corpus work. Compare absolute times
+with that load in mind. The run covers 25 physical sheets, 106 panels,
+69 calls into the letterer, 127 balloons, 344 lines and 78 warnings.
+The effective panel inputs include 118 anchors, 167 protected regions,
+117 soft regions, three spine constraints, 75 neighbouring balloons,
+47 tails and 231 neighbouring art regions. The replay counts
+`softAvoid` by its actual field name.
