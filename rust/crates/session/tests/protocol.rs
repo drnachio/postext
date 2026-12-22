@@ -1141,3 +1141,41 @@ fn reference_placement_is_an_optional_revision_scoped_address() {
     query["placement"] = json!("yes");
     err(call(&mut h, query, b""), "configuration");
 }
+
+#[test]
+fn the_plate_projection_is_small_and_matches_the_fragment_in_this_revision() {
+    let mut h = Host::default();
+    let resource = json!({"id":"lamp","kind":"bitmap","typeId":"figure","altText":"Lamp",
+        "caption":"Dawn.","placement":{"plate":"bleed"},
+        "bitmap":{"fileId":"lamp.png","width":200,"height":240,"format":"png"}});
+    let preset = json!({"id":"book","version":2,"name":"Light","locale":"en","configVersion":postext_engine::CONFIG_VERSION,
+        "chapters":[{"file":"sample.md","title":"Test"}],"resources":[resource],
+        "config":{"header":{"elements":[]},"footer":{"elements":[]},"page":{"cutLines":{"enabled":true}}}});
+    json(&mut h, json!({"op":"file","name":"preset.json"}), preset.to_string().as_bytes());
+    json(&mut h, json!({"op":"file","name":"sample.md"}), b"Dawn.\n\n::resource{id=\"lamp\"}\n\nAt dusk.");
+    json(
+        &mut h,
+        json!({"op":"file","name":"lamp.png"}),
+        include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png"),
+    );
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","kind":"project"}), &[]);
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 2);
+    let design = json!({"op":"pageDesign","page":1,"revision":0});
+    assert!(json(&mut h, json!({"op":"pageDesign","page":0}), &[]).get("plate").is_none());
+    let info = json(&mut h, design.clone(), &[]);
+    let page = json(&mut h, json!({"op":"page","page":1,"designs":true}), &[]);
+    assert_eq!(info["role"], "plate");
+    assert_eq!(info, page["design"]);
+    let p = &info["plate"];
+    let f = &page["fragments"][p["fragment"].as_u64().unwrap() as usize];
+    assert_eq!(p["area"], "bleed");
+    assert_eq!(p["frame"], f["bounds"]);
+    assert_eq!(p["image"], f["object"]);
+    assert_eq!(p["image"]["alt"], "Lamp");
+    assert_eq!(p["image"]["bounds"], page["bleed"]);
+    assert!(p["image"]["crop"].is_array() && p["scale"].as_f64().unwrap() > 1.);
+    assert_eq!(p["band"]["color"], json!([255, 255, 255, 255]));
+    json(&mut h, json!({"op":"edit","chapter":0,"start":0,"end":1,"unit":"utf8","revision":0}), b"d");
+    err(call(&mut h, design, &[]), "stale-revision");
+}

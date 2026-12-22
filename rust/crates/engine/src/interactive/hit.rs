@@ -378,9 +378,6 @@ impl Snapshot {
                             return Some(hit(Target::Cell(cell.row, cell.column), cell.bounds));
                         }
                     }
-                    Object::Image(image) if image.bounds.contains(local) => {
-                        return Some(hit(Target::Image, image.bounds));
-                    }
                     Object::Vector { bounds, .. } if bounds.contains(local) => {
                         return Some(hit(Target::Image, *bounds));
                     }
@@ -402,6 +399,19 @@ impl Snapshot {
                 let edge = row.pointed(row.axis(point)?)?;
                 let caret = row.clicked(self, edge)?;
                 return Some(Hit { block: row.owner, source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
+            }
+            // A plate is painted first, then its band, then the caption and
+            // note. Walk back through those layers so the fields remain editable.
+            if let Some(&(band, color)) = f.caption_background.as_deref()
+                && color.a != 0
+                && band.contains(local)
+            {
+                return Some(hit(Target::Fragment, band));
+            }
+            if let Some(Object::Image(image)) = f.object.as_deref()
+                && image.bounds.contains(local)
+            {
+                return Some(hit(Target::Image, image.bounds));
             }
             if let Some(frame) = &f.callout
                 && let Some(l) = frame.header.iter().find(|l| l.advance_bounds().contains(local))

@@ -23,6 +23,11 @@ pub(super) fn value(v: &Value, default: f64) -> f64 {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.0 && *n <= 1e7).unwrap_or(default)
 }
 
+/// Compose fractional image coordinates, including an optional authored crop.
+pub(super) fn crop(parent: Option<Rect>, child: Rect) -> Rect {
+    let r = parent.unwrap_or(Rect::new(0., 0., 1., 1.));
+    Rect::new(r.x + child.x * r.width, r.y + child.y * r.height, child.width * r.width, child.height * r.height)
+}
 pub(super) fn crop_rect(spec: &Value) -> Option<Rect> {
     let x = spec["x"].as_f64()?;
     let y = spec["y"].as_f64()?;
@@ -90,6 +95,7 @@ pub(super) fn image(
     (img, dh)
 }
 
+mod plate;
 mod sizing;
 mod table;
 use table::table;
@@ -98,6 +104,8 @@ use table::table;
 /// may be smaller again. Apply this translation only when placing it.
 #[derive(Clone, Copy)]
 pub(super) enum Frame {
+    /// A page-wide reservation with an upright picture.
+    Plate(crate::PlateArea),
     Narrow {
         offset: f64,
         width: f64,
@@ -176,14 +184,16 @@ pub(super) fn build(
     let writing = fixed.map_or(page.writing, |f| f.body.writing);
     let vertical = writing.vertical();
     let columns = if page.side.is_some() || !page.flow { 1 } else { page.columns };
-    style.span = place.spans_page(columns, !vertical);
+    let plate = if fixed.is_none() && !vertical { place.plate_area() } else { None };
+    style.span = plate.is_some() || place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
+        _ if plate.is_some() => Some(FloatPosition::Top),
         Some("here" | "paragraph") => None,
         Some("top") => Some(FloatPosition::Top),
         Some("bottom") => Some(FloatPosition::Bottom),
         _ => Some(FloatPosition::Auto),
     };
-    let turn = place.clockwise();
+    let turn = if plate.is_some() { None } else { place.clockwise() };
     let across = vertical || turn.is_some();
     let area = page.content_area(0);
     let columns =
@@ -204,7 +214,10 @@ pub(super) fn build(
     } else {
         align
     };
-    let mut frame = Frame::narrow(slot, placement("width"), page.dpi, align, floating.is_some());
+    let mut frame = match plate {
+        Some(area) => Some(Frame::Plate(area)),
+        None => Frame::narrow(slot, placement("width"), page.dpi, align, floating.is_some()),
+    };
     let (offset, slot_width) = match frame {
         Some(Frame::Narrow { offset, width }) => (offset, width),
         _ => (0., slot),
@@ -212,10 +225,11 @@ pub(super) fn build(
     let grid = plan.styles.body.text.leading;
     // The local frame's width takes up flow depth on a turned sheet.
     // Keep the normal float gap and use a whole number of grid lines.
+    let band = (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.);
     let mut width = if vertical && let Some(format) = fixed {
         format.max_depth.unwrap_or_else(|| writing.depth(area).max(1.))
     } else if across {
-        (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.)
+        band
     } else {
         slot_width
     };
@@ -226,7 +240,7 @@ pub(super) fn build(
     } else {
         let max_height = if across {
             slot_width.max(1.)
-        } else if fixed.is_some() {
+        } else if fixed.is_some() || plate.is_some() {
             // A composed frame can cross the gutter or occupy the trim.
             // Applying the running text inset here changes the ladder's
             // original size and its discrete 2.5% rungs.
@@ -245,7 +259,19 @@ pub(super) fn build(
                 width = width.min(limit);
             }
         }
-        let (img, h) = image(key, spec, width, max_height, page.dpi, align, true);
+        let (mut img, mut h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none());
+        if plate.is_some() && spec["kind"] == "video" {
+            // The poster provides the aspect ratio, never a print size.
+            let video = &spec["video"];
+            let (w, height) = if video["poster"].is_object() {
+                (img.bounds.width, img.bounds.height)
+            } else {
+                img.crop = None;
+                (value(&video["width"], 16.), value(&video["height"], 9.))
+            };
+            h = width * height / w;
+            img.bounds = Rect::new(0., 0., width, h);
+        }
         if across {
             width = width.min(img.bounds.width.max(1.));
         }
@@ -372,7 +398,9 @@ pub(super) fn build(
         lines: lines.into(),
         depth: depth.max(0.01),
     };
-    if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
+    if plate.is_some() {
+        display.fit_plate(plan.doc, width, band, page.mirrored_flow);
+    } else if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
         display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);
     }
     Ok(vec![Item {

@@ -141,7 +141,7 @@ impl Floats {
         // anchor. Cross-flow objects have their own sheet placement rules.
         let cross_flow = |item: &Item| {
             let Content::Display(d) = &item.content else { return false };
-            matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. }))
+            matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
         };
         let candidate = |item: &Item| {
             let Content::Display(d) = &item.content else { return false };
@@ -238,12 +238,12 @@ impl Floats {
             }
             let depth = item.height();
             let Content::Display(d) = &item.content else { unreachable!() };
-            let turned = matches!(d.frame, Some(Frame::Turn { .. }));
+            let dedicated = matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)));
             let upright = matches!(d.frame, Some(Frame::Upright { .. }));
-            // A turned float occupies a sheet after its anchor. An upright
-            // object in vertical text can use an empty current column.
-            if turned || (upright && depth + grid * 2. > height + 0.01) {
-                if turned || !entry.before {
+            // Plates and quarter-turns occupy a sheet after their anchor.
+            // An upright object in vertical text can use an empty current column.
+            if dedicated || (upright && depth + grid * 2. > height + 0.01) {
+                if dedicated || !entry.before {
                     page += 1;
                 } else if let Some(old) = previous.placed.get(index).filter(|s| s.item == entry.item) {
                     // The reservation itself can have moved the following
@@ -302,13 +302,13 @@ impl Floats {
                 // would alternate the two groups on every pass.
                 column = old.column as u32;
             }
-            if wide
+            if (wide || cols == 1 && !entry.before)
                 && entry.position == FloatPosition::Top
                 && let Some(&(_, end)) = chapters.get(&item.id.chapter)
             {
-                // In a multi-column band only a new sheet has an
-                // available head across the entire page. The chapter
-                // barrier tries the foot before creating another page.
+                // The head of the citing frame is already occupied. A
+                // top float waits for the next sheet if prose continues.
+                // The chapter barrier can still offer the current foot.
                 let at = flow.slices.partition_point(|s| s.page < page as usize);
                 let only_row = flow.caps.contains_key(&(page as usize))
                     && flow.slices.get(at).is_some_and(|s| s.depth <= grid + 0.01)

@@ -205,7 +205,7 @@ class Session:
     def page_design(
         self, index: int, *, glyphs: bool = False, revision: Optional[int] = None
     ) -> Record:
-        """Read page design and reading roles without transferring the body."""
+        """Read design roles and optional full-page picture geometry without the body."""
         return self.request(
             "pageDesign", page=index, glyphs=glyphs, revision=self.revision if revision is None else revision
         )

@@ -22,6 +22,24 @@ impl<'a> Placement<'a> {
         matches!(self.get("position").as_str(), Some("here" | "paragraph"))
     }
 
+    /// Called only for a running, horizontal picture. File-backed resources
+    /// may still have the compact form during VDT lookup.
+    pub fn plate_area(self) -> Option<crate::PlateArea> {
+        use crate::PlateArea;
+        let area = match self.get("plate") {
+            Value::Bool(true) => PlateArea::Content,
+            other => match other.as_str()? {
+                "content" => PlateArea::Content,
+                "trim" => PlateArea::Trim,
+                "bleed" => PlateArea::Bleed,
+                _ => return None,
+            },
+        };
+        let picture =
+            matches!(self.spec["kind"].as_str(), Some("bitmap" | "svg" | "video")) || self.spec["file"].is_string();
+        (picture && !self.inline()).then_some(area)
+    }
+
     pub fn clockwise(self) -> Option<bool> {
         if self.inline() {
             return None;

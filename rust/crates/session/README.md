@@ -782,7 +782,16 @@ including a custom template name. Older modules may omit this
 property. Use `running[].ordinal` and `running[].path` for the
 original slot and element after filtering. A blank design can
 belong to an ordinary empty page or a physical separator.
-Only an explicit `plate` filter selects artwork on a plate.
+Only an explicit `plate` filter selects running elements on an edge plate.
+
+For a dedicated picture, `design.plate` supplies the placement
+`area` (`content`, `trim` or `bleed`), zero-based `fragment` index,
+reserved `frame`, final `image`, total `scale` relative to the
+width-fitted picture and a nullable caption `band` with `bounds` and
+`color`. The image's `bounds` are already scaled. The optional
+`image.crop` uses fractions of the original file. A content plate
+can have the role `body`. The property is absent on older engines,
+ordinary pages and templates with a role but no dedicated picture.
 
 For example,
 after `compose()` on an open document the following code walks

@@ -3362,6 +3362,38 @@ a cached index or line address. A non-text object may set
 above for word review. The previous `emergency-break` code has
 been retired.
 
+## Full-page pictures
+
+A bitmap, vector picture or video poster can specify
+`placement.plate` directly or inherit it from
+`resourceTypes[].defaultPlacement`. Use `true` or `"content"`
+for an upright picture inside the margins, `"trim"` to cover
+the finished sheet, or `"bleed"` to include bleed. Explicit
+`false` cancels inheritance. Inline pictures, vertical text
+and pictures inside authored frames keep their normal placement.
+
+Call `snapshot.plate(index)` on a zero-based page. The borrowed
+`Plate` is present only for a dedicated picture. A template with
+the role `plate` alone yields `None`. A content plate retains
+ordinary running matter. On an edge plate only elements explicitly
+targeting that role are selected.
+
+- Use `plate.fragment.bounds` for the flow reservation and
+  `plate.image.bounds` for the visible picture. The latter can
+  extend beyond every column. The page carries its own physical
+  `trim` and `bleed` rectangles.
+- `plate.image.crop` is a fractional rectangle in the original
+  file. It already combines the authored crop and edge fit.
+  A custom renderer can draw the full image at
+  `plate.image.destination()` clipped to `plate.image.bounds`.
+  The display list includes that clip. Applying `plate.scale`
+  again would enlarge the picture twice.
+- `plate.scale` compares the final picture with its width-fitted
+  size. Inspect `snapshot.preflight()?.images` for the effective
+  print resolution. The caption background and editable lines
+  paint over the picture. Use `resource_caret_at` on a caption
+  or note and `hit_test` elsewhere on the illustration.
+
 ## Hidden headings and running elements
 
 A `Fragment` with `hidden` set is a structural heading. It remains in

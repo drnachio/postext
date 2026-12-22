@@ -1,6 +1,7 @@
 // The standard binding transcript runs in WASM, a browser and worker,
 // the Node addon and Python. No extra font files or network requests.
 import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
 
 export function designCases(cases, data) {
   const element = (id, content) => ({
@@ -54,7 +55,54 @@ export function designCases(cases, data) {
     [{ op: 'open', config: { ...slots, pageTemplates: sheets.map(template) } }, 'designSheets'],
     [{ op: 'compose' }], [page], [{ ...page, page: 1 }],
   ];
+  data.designLamp = readFileSync(new URL('../../../packages/postext-idml/corpus/pictures/lamp.png',import.meta.url));
+  data.designPhoto = 'Dawn.\n\n::resource{id="lamp"}\n\nDusk.';
+  for (const area of ['content', 'trim', 'bleed']) {
+    const key = 'photo-' + area;
+    data[key] = JSON.stringify({ id: 'book', name: 'Light', version: 2, locale: 'en', configVersion: 29,
+      chapters: [{ file: 'sample.md', title: 'Light' }],
+      resources: [{ id: 'lamp', kind: 'bitmap', typeId: 'figure', altText: 'Dawn lamp',
+        caption: 'Light.', note: 'Museum.', placement: { plate: area },
+        bitmap: { fileId: 'lamp.png', format: 'png', width: 200, height: 240 } }],
+      config: { ...slots, page: { cutLines: { enabled: true, bleed: { value: 3, unit: 'mm' } } } },
+    });
+    cases[key] = [
+      [{ op: 'font', family: 'EB Garamond' }, 'face'],
+      [{ op: 'file', name: 'preset.json' }, key],
+      [{ op: 'file', name: 'lamp.png' }, 'designLamp'],
+      [{ op: 'file', name: 'sample.md' }, 'designPhoto'],
+      [{ op: 'open', kind: 'project' }], [{ op: 'compose' }],
+      [page], [{ ...page, page: 1 }], [{ op: 'page', page: 1, designs: true }],
+      [{ op: 'edit', chapter: 0, start: 0, end: 4, unit: 'utf8', revision: 0 }, 'designBody'],
+      [{ ...page, page: 1, revision: 1 }],
+    ];
+  }
   return output => {
+    assert.equal(output['role-template'][4].plate, undefined);
+    for (const area of ['content', 'trim', 'bleed']) {
+      const row = output['photo-' + area];
+      assert.equal(row[5].pages, 2);
+      assert.equal(row[6].plate, undefined);
+      const { plate, role, running } = row[7];
+      const sheet = row[8];
+      assert.equal(role, area === 'content' ? 'body' : 'plate');
+      assert.deepEqual(running.map(e => e.id), role === 'plate' ? ['plate'] : ['all', 'body']);
+      assert.deepEqual(sheet.design, row[7]);
+      assert.deepEqual(plate, row[10].plate);
+      assert.equal(plate.area, area);
+      const f = sheet.fragments[plate.fragment];
+      assert.deepEqual(plate.frame, f.bounds);
+      assert.deepEqual(plate.image, f.object);
+      assert.equal(plate.image.alt, 'Dawn lamp');
+      if (area === 'content') {
+        assert.equal(plate.band, null);
+        assert.equal(plate.image.crop, null);
+      } else {
+        assert.deepEqual(plate.band.color, [255, 255, 255, 255]);
+        assert.deepEqual(plate.image.bounds, sheet[area]);
+        assert.ok(plate.image.crop && plate.scale > 1);
+      }
+    }
     const section = output['section-design'];
     assert.equal(section[0][0].ownerId, 'blue');
     assert.deepEqual(section[0], section[5]);

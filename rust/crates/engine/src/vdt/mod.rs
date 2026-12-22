@@ -13,6 +13,8 @@ pub use composed::{
 };
 pub(crate) use findings::Findings;
 mod model;
+mod plate;
+pub use plate::{Plate, PlateArea};
 mod reading;
 pub(crate) mod reference;
 pub use model::{

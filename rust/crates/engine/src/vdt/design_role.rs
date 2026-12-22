@@ -86,6 +86,7 @@ impl<'a> DesignRole<'a> {
 
     pub(crate) fn classify<'b>(
         page: &Page,
+        doc: &crate::Document,
         styles: &'a Styles,
         source: impl FnOnce(BlockId) -> Option<&'b Block>,
     ) -> Self {
@@ -103,6 +104,9 @@ impl<'a> DesignRole<'a> {
         }
         if page.role == PageRole::Cover {
             return Self::Named("cover");
+        }
+        if page.plate_entry(doc, styles).is_some_and(|(area, ..)| area != super::PlateArea::Content) {
+            return Self::Plate;
         }
         if page.fragments.is_empty() {
             return Self::Blank;
@@ -142,6 +146,6 @@ impl Snapshot {
     /// Resolve a page's effective design role by zero-based physical index.
     /// Returns `None` outside the snapshot. No page or text is copied.
     pub fn design_role(&self, index: usize) -> Option<DesignRole<'_>> {
-        Some(DesignRole::classify(self.page(index)?, self.styles(), |id| self.block(id)))
+        Some(DesignRole::classify(self.page(index)?, self.document(), self.styles(), |id| self.block(id)))
     }
 }

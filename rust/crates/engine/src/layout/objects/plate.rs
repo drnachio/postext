@@ -1,0 +1,90 @@
+//! Fit inside a grid band first. Extend an edge plate only after its
+//! physical page and the mirrored text margins are known.
+use super::{Display, Image, Object, crop_rect, value};
+use crate::{Color, Document, Fragment, PageStyle, PlateArea, Rect, Resource};
+use std::sync::Arc;
+
+impl Display {
+    pub(super) fn fit_plate(&mut self, doc: &Document, width: f64, band: f64, mirror: bool) {
+        let Some(Object::Image(img)) = self.object.as_deref() else { return };
+        let body = img.bounds;
+        let room = (band - (self.depth - body.height)).max(1.);
+        if body.width > 0. && body.height > 0. {
+            self.reduce_picture(doc, width, mirror, (width / body.width).min(room / body.height));
+        }
+        // A wide landscape image still owns its entire band. An overlong
+        // caption retains its real depth so the overflow remains visible.
+        self.depth = self.depth.max(band);
+        if mirror {
+            // The caption is measured in flow coordinates. Its glyphs
+            // keep their own bidi order inside the mirrored origin.
+            for line in Arc::make_mut(&mut self.lines) {
+                line.bounds.x = width - line.bounds.right();
+            }
+        }
+    }
+}
+
+impl Image {
+    /// Recover the ratio to the originally fitted image from the two
+    /// fractional sources without loading the asset or copying the VDT.
+    pub(crate) fn plate_scale(&self, resource: &Resource, width: f64, dpi: f64) -> f64 {
+        let spec = resource.metadata();
+        let authored = crop_rect(&spec["crop"]).map_or(1., |r| r.width);
+        let bitmap = &spec["bitmap"];
+        let initial = if bitmap.is_object()
+            || (spec["file"].is_string()
+                && !matches!(spec["kind"].as_str(), Some("svg" | "video"))
+                && !spec["file"].as_str().is_some_and(|s| s.to_ascii_lowercase().ends_with(".svg")))
+        {
+            let w = value(&bitmap["width"], self.intrinsic.map_or(width, |(w, _)| f64::from(w)));
+            let dpi0 = value(&bitmap["resolution"], value(&spec["resolution"], dpi));
+            (w * authored * dpi / dpi0).min(width)
+        } else {
+            width
+        };
+        self.destination().width * authored / initial
+    }
+}
+
+impl Fragment {
+    pub(in crate::layout) fn spread_plate(&mut self, area: PlateArea, page: &PageStyle, index: usize) {
+        let edge = match area {
+            PlateArea::Content => return,
+            PlateArea::Trim => page.trim(),
+            PlateArea::Bleed => page.bleed(),
+        };
+        let Some(Object::Image(img)) = self.object.as_mut().map(Arc::make_mut) else { return };
+        let b = img.bounds;
+        if b.width <= 0. || b.height <= 0. {
+            return;
+        }
+        let k = (edge.width / b.width).max(edge.height / b.height);
+        let w = edge.width / (b.width * k);
+        let h = edge.height / (b.height * k);
+        img.crop = Some(super::crop(img.crop, Rect::new((1. - w) / 2., (1. - h) / 2., w, h)));
+        img.bounds = edge;
+
+        if self.lines.is_empty() {
+            return;
+        }
+        let content = page.content_area(index);
+        let foot = content.bottom();
+        let last = self.lines.iter().map(|l| l.bounds.bottom()).fold(f64::NEG_INFINITY, f64::max);
+        let dy = (foot - last).max(0.);
+        if dy > 0. {
+            for line in Arc::make_mut(&mut self.lines) {
+                line.bounds.y += dy;
+            }
+        }
+        if let Some(bg) = &mut self.caption_background {
+            Arc::make_mut(bg).0.y += dy;
+        } else {
+            let pad = 2. * page.dpi / 25.4;
+            let top = self.lines.iter().map(|l| l.bounds.y).fold(f64::INFINITY, f64::min) - pad;
+            let band = Rect::new(content.x - pad, top, content.width + 2. * pad, foot + pad - top);
+            let paper = if page.background.a == 0 { Color::WHITE } else { page.background };
+            self.caption_background = Some(Arc::new((band, paper)));
+        }
+    }
+}

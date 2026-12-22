@@ -10,10 +10,7 @@ use crate::{
 };
 use std::sync::Arc;
 
-fn crop(parent: Option<Rect>, child: Rect) -> Rect {
-    let r = parent.unwrap_or(Rect::new(0., 0., 1., 1.));
-    Rect::new(r.x + child.x * r.width, r.y + child.y * r.height, child.width * r.width, child.height * r.height)
-}
+use objects::crop;
 
 impl Slot<'_> {
     fn image(&self, id: &str, plan: &Design<'_>, size: Size) -> Option<Image> {

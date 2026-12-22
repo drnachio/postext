@@ -50,6 +50,9 @@ part ownership, artwork and reading order without requesting the body.
 under `page.design`. The optional `role` property gives the effective
 role for running elements, including custom template names. An element's
 `ordinal` points into the original slot, including any skipped siblings.
+For a dedicated picture, `design.plate` gives the reserved frame,
+visible `image.bounds`, final fractional `image.crop`, scale and
+optional caption band. A template role alone has no picture.
 With `contentInConfig`, inspect a proposed design
 using `session.contentInConfig(config, metadata)` or call
 `session.contentInConfig()` after composition for the active revision.

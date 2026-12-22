@@ -219,7 +219,8 @@ pub(super) fn project(view: &Snapshot) -> Value {
             })
             .collect::<Vec<_>>();
         let role = view.design_role(page.index).unwrap().as_str();
-        let edge = Value::Null;
+        let plate = view.plate(page.index);
+        let edge = plate.filter(|p| p.area != postext_engine::PlateArea::Content).map(|p| p.area.as_str());
         pages.push(json!([role, &*page.label, rect(page.content), running, edge]));
         for f in page.fragments.iter() {
             let Some(Object::Image(img)) = f.object.as_deref() else { continue };
@@ -228,13 +229,14 @@ pub(super) fn project(view: &Snapshot) -> Value {
                 .iter()
                 .map(|l| {
                     let what = if matches!(l.role, LineRole::ResourceNote) { "note" } else { "caption" };
-                    json!([what, l.text(), rect(l.bounds), units(l.baseline())])
+                    let baseline = f.transform.apply(postext_engine::Point::new(l.bounds.x, l.baseline()));
+                    json!([what, l.text(), rect(f.transform.bounds(l.bounds)), units(baseline.y)])
                 })
                 .collect::<Vec<_>>();
             let bar = f
                 .caption_background
                 .as_deref()
-                .map(|&(r, c)| json!([rect(r), format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)]));
+                .map(|&(r, c)| json!([rect(f.transform.bounds(r)), format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)]));
             let ppi = img.intrinsic.and_then(|(w, h)| {
                 let resource = view.document().resource(&img.id)?;
                 let crop = img.crop.unwrap_or(Rect::new(0., 0., 1., 1.));
@@ -245,8 +247,8 @@ pub(super) fn project(view: &Snapshot) -> Value {
                     ]
                 })
             });
-            let scale: Option<i64> = None;
-            plates.push(json!({"page":page.index,"id":&*img.id,"float":f.floating,"frame":rect(f.bounds),
+            let scale = plate.filter(|p| std::ptr::eq(p.fragment, f)).map(|p| units(p.scale));
+            plates.push(json!({"page":page.index,"id":&*img.id,"float":f.floating,"frame":rect(f.page_bounds()),
                 "body":rect(f.transform.bounds(img.bounds)),"crop":img.crop.map(rect),"lines":lines,"bar":bar,"scale":scale,
                 "ppi":ppi,"alt":&*img.alt}));
         }

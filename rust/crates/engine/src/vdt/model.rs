@@ -249,7 +249,7 @@ pub struct Image {
     pub alt: Arc<str>,
     /// Whether a screen reader should skip this image.
     pub decorative: bool,
-    /// Visible fractional source rectangle after the author's crop.
+    /// Visible fractional source after cropping, including any plate enlargement.
     pub crop: Option<Rect>,
     /// Intrinsic pixel dimensions when supplied.
     pub intrinsic: Option<(u32, u32)>,
@@ -578,11 +578,16 @@ impl Fragment {
     pub fn page_bounds(&self) -> Rect {
         self.transform.bounds(self.bounds)
     }
-    /// Physical bounds including glyph ink outside the block box.
+    /// Physical bounds including glyph ink, pictures and caption bands outside the reserved box.
     pub fn paint_bounds(&self) -> Rect {
         let base = self
             .contents_design()
             .map_or(self.bounds, |design| design.elements.iter().fold(self.bounds, |rect, e| rect.union(e.bounds)));
+        let base = match self.object.as_deref() {
+            Some(Object::Image(img)) => base.union(img.bounds),
+            _ => base,
+        };
+        let base = self.caption_background.as_deref().map_or(base, |(area, _)| base.union(*area));
         let with_lines = self.painted_lines().iter().map(PlacedLine::paint_bounds).fold(base, Rect::union);
         let painted = self.callout.as_ref().map_or(with_lines, |frame| {
             let outer = if let Some((_, w)) = frame.border {

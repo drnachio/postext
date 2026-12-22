@@ -9511,3 +9511,41 @@ Real edge placement is tracked in [#2586](https://github.com/drnachio/postext/is
 A [comic script](https://github.com/drnachio/postext/issues/2587)
 also needs separate evidence. The three instances of each label
 in the ordered slot test use explicit template names.
+
+### Page-wide illustrations and physical media edges (#2586)
+
+The native placement resolver keeps a content plate separate
+from a template role. The [first comparison](BENCHMARKS.md#native-edge-placement-2586)
+includes 128 content plates, 128 trim plates, 128 bleed plates,
+12 neighbouring ordinary floats and 36 ineligible or disabled
+pictures. The 1.x controls call the original builder in a new
+process per kernel. Every change crosses the retained session
+boundary, and its pages and diagnostics must equal fresh layout.
+The six `move` cases change the anchor page. The 12 initial
+frame-overflow warnings are gone. All 408 states converge in one
+pass. A top float can wait for the next physical head while its
+chapter continues. The closing barrier can still offer the foot.
+The grid's extra space remains outside an inline image box.
+
+Run from `rust/` with the original fixture files available.
+
+~~~sh
+cargo test --locked --offline -p postext-engine --no-default-features --test plates
+cargo test --locked --offline -p postext-engine --features raster,pdf --test plates
+cargo test --locked --offline -p postext-session --test protocol the_plate
+~~~
+
+[The integration tests](../crates/engine/tests/plates.rs) use a real
+200 by 240 PNG with an asymmetric vertical crop. They check the
+printed pixels per inch against 120 visible rows, compare decoded
+colours in the image and the outermost tile at 72, 144 and 288 dpi
+and compare every tile sample with the same full-page sample.
+The SVG must keep the original alternative and embedded bytes.
+A clip entirely outside the flow box still paints the picture.
+An overlapping note gives an editable field caret and selection.
+A template named `plate` alone cannot manufacture this geometry.
+
+The metadata measurements keep the host's 372 empty-caption,
+24 missing-video-URL, 12 missing-poster and 12 movement warnings
+separate from native layout diagnostics. Warning equality requires
+a separate comparison of content checks and page locations.

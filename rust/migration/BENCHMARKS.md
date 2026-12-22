@@ -13080,3 +13080,25 @@ with opened documents. The 1.x path includes `buildDocument`.
 The measurements use dimensions and metadata and exclude image
 decoding, print preflight, projection and export. A separate
 Word corpus run shared this machine during sampling.
+
+### Native edge placement (#2586)
+
+After adding the direct plate route run the same comparison
+with `--before migration/results/composed/plates-before.json`.
+Keep the [intermediate report](results/composed/plates-horizontal.json).
+All 408 page counts, complete body line sequences and sheet
+descriptions agree. Of the 408 complete picture projections,
+396 agree, including every plate. `--require` still rejects the
+12 upright pictures placed on vertical pages. See #2588.
+
+| Median across the original 204 cases | p50 ms | p95 ms | p99 ms | Requests p50 | Bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Composition | 0.179375 | 0.251000 | 0.393687 | 1,310 | 281,528 |
+| Alternating edit | 0.029312 | 0.040459 | 0.078480 | 397 | 58,957 |
+
+Seven additional requests and 901 bytes at the median
+accompany the new page geometry on composition. The corresponding
+edit deltas are three requests and 855.5 bytes. The two 1.x rows
+are the original measurements. A Word corpus pass and other
+compilation shared this M4. Do not infer a production latency
+distribution from these small illustrations.

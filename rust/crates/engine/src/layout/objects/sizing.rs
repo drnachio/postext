@@ -29,6 +29,7 @@ impl Display {
         let align = doc.resource(&img.id).and_then(|r| r.placement(doc, "align").as_str());
         let edge = match align {
             Some("center") => 0.5,
+            None if matches!(self.frame, Some(Frame::Plate(_))) => 0.5,
             Some("right" | "end") => 1.,
             _ => 0.,
         };

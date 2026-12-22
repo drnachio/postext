@@ -119,10 +119,20 @@ pub(super) fn project(view: &Snapshot, page: &Page, glyphs: bool) -> Result<Valu
             contents.push(json!({"fragment":i,"elements":elements(&design.elements),"lines":lines}));
         }
     }
-    Ok(json!({
+    let mut design = json!({
         "revision":view.revision(),"page":page.index,"section":section,"hidden":hidden,
         "role":view.design_role(page.index).ok_or(Error::InvalidPosition)?.as_str(),
         "part":part,"partBand":band,"contents":contents,
         "running":page.running.iter().map(running).collect::<Vec<_>>(),
-    }))
+    });
+    if let Some(plate) = view.plate(page.index) {
+        let f = plate.fragment;
+        let fragment = page.fragments.iter().position(|v| std::ptr::eq(v, f)).ok_or(Error::InvalidPosition)?;
+        let band = f.caption_background.as_deref().map(|&(b, c)| json!({"bounds":rect(b),"color":color(c)}));
+        design["plate"] = json!({
+            "area":plate.area.as_str(),"fragment":fragment,"frame":rect(f.bounds),
+            "image":super::image(plate.image),"scale":plate.scale,"band":band,
+        });
+    }
+    Ok(design)
 }

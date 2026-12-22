@@ -71,6 +71,6 @@ pub use style::{
 };
 pub use vdt::{
     Column, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment, FrameText,
-    HeadingSection, Location, Page, Part, PlacedLine, ProjectedFragment, ReadingItem, Snapshot, Statistics, TaskBox,
-    VisualDocument,
+    HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, Snapshot,
+    Statistics, TaskBox, VisualDocument,
 };

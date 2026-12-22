@@ -23,7 +23,7 @@ pub(crate) struct RunningChapter {
 
 impl<'a> Plan<'a> {
     pub(super) fn design_role(&self, page: &Page) -> DesignRole<'a> {
-        DesignRole::classify(page, self.styles, |id| self.chapters.get(id.chapter)?.block(id.index))
+        DesignRole::classify(page, self.doc, self.styles, |id| self.chapters.get(id.chapter)?.block(id.index))
     }
 }
 

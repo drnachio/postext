@@ -684,6 +684,18 @@ export interface PageDesign {
   /** Effective role for running elements, including custom template names.
    * Older engines omit this field. Physical padding remains on the page. */
   role?: string;
+  /** A dedicated picture sheet. The frame reserves space in flow while
+   * image.bounds and image.crop describe the visible destination and source.
+   * Omitted on ordinary sheets and by older engines. */
+  plate?: {
+    area: 'content' | 'trim' | 'bleed';
+    fragment: number;
+    frame: Rect;
+    image: Image;
+    /** Total magnification relative to the ordinary width-fitted image. */
+    scale: number;
+    band: { bounds: Rect; color: Color } | null;
+  };
   revision: number;
   page: number;
   section: {

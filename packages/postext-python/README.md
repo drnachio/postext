@@ -71,6 +71,8 @@ design elements, section and part owners. Pass `designs=True` to
 `session.page` for the same information under `page["design"]`.
 Read `design.get("role")` for the effective page role, including
 a template's custom name. Earlier libraries may omit that key.
+Use `design.get("plate")` for a dedicated picture. Its `image`
+includes the final visible bounds and crop relative to the source file.
 The original slot index is available as `item["ordinal"]` for
 each item in `design["running"]`. Combine the page request
 with `glyphs=True` for positioned glyphs. With

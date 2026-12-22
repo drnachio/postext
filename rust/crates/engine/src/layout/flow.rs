@@ -615,6 +615,15 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             opening = place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
         }
         Content::Display(d) => {
+            // The inline reservation can include a grid adjustment.
+            // That extra space is outside the visible resource box.
+            if !slice.floating
+                && d.floating.is_none()
+                && !writing.vertical()
+                && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_)))
+            {
+                bounds.height = d.depth;
+            }
             match d.frame {
                 Some(objects::Frame::Narrow { offset, width }) => {
                     bounds.x += offset;
@@ -640,7 +649,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                     };
                     bounds = Rect::new(0., 0., width, height);
                 }
-                None => (),
+                Some(objects::Frame::Plate(_)) | None => (),
             }
             let delta = bounds.origin();
             lines
@@ -828,7 +837,12 @@ pub(super) fn paginate(
                 pages.heading = chapter.clone();
             }
             let frame = bands.rect(s, item);
-            let piece = fragment(&geometry, item, s, frame);
+            let mut piece = fragment(&geometry, item, s, frame);
+            if let Content::Display(d) = &item.content
+                && let Some(objects::Frame::Plate(area)) = d.frame
+            {
+                piece.spread_plate(area, style, index);
+            }
             if let Content::Display(d) = &item.content
                 && let Some(objects::Frame::Upright { ignored, .. }) = d.frame
             {
