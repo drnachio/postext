@@ -3,7 +3,8 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {p,missing,hash,openings} from './faces.mjs';
+import {project} from './projection.mjs';
+import {p,missing,hash} from './faces.mjs';
 import {capture,p as recorded} from '../comics/capture.mjs';
 assert.equal(recorded,p,'use --modules with the compiled original 1.x sources');
 
@@ -38,46 +39,6 @@ function* mixed(){
   }
   assert.equal(cases,13);
   assert.equal(extra,6);
-}
-const rect=({x,y,width,height})=>{
-  assert([x,y,width,height].every(Number.isFinite),'nonfinite frame');
-  return {x,y,width,height};
-};
-const span=b=>b.sourceStart==null?null:[b.sourceStart,b.sourceEnd];
-const line=l=>({text:l.text,source:span(l),frame:rect(l.bbox),baseline:l.baseline,hyphen:!!l.hyphenated});
-function project(doc){
-  const pages=[],columns=[],heads=[],body=[],slots=[];
-  for(const p of doc.pages){
-    const page=p.index;
-    pages.push([page,p.pageLabel,!!p.composed]);
-    if(p.composed)continue;
-    for(const c of p.columns){
-      const column=c.index;
-      columns.push([page,column,rect(c.bbox),c.bbox.height-c.availableHeight]);
-      for(const b of c.blocks){
-        if(b.type==='heading'){
-          heads.push({page,column,level:b.headingLevel,hidden:!!b.hidden,
-            source:span(b),frame:rect(b.bbox),lines:b.lines.map(line)});
-        }else if(!b.hidden&&(b.type==='paragraph'||b.type==='listItem')){
-          for(const l of b.lines)body.push([page,column,b.type,line(l)]);
-        }
-      }
-    }
-  }
-  for(const {page,column,owner,level,style,advanced,slot,block}of openings(doc)){
-    if(doc.pages[page].composed)continue;
-    const marks=slot.blocks.map(b=>({
-      kind:b.kind,id:b.elementId,frame:rect(b.bbox),source:span(b),
-      ...(b.kind==='image'?{file:b.fileId,alt:b.altText??null,crop:b.crop??null}:{}),
-      ...(b.href?{href:b.href}:{}),
-      ink:b.color??b.box?.backgroundColor??null,
-      lines:(b.lines??[]).map(l=>[l.text,l.xOffset,l.baselineY,l.width])
-    }));
-    slots.push({page,column,level,style:style??null,owner,advanced,
-      source:span(block),frame:rect(slot.bbox),marks});
-  }
-  const warnings=(doc.warnings??[]).map(w=>w.code??String(w));
-  return {pages,columns,heads,body,slots,warnings};
 }
 const input=process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
   process.argv.includes('--design')?(await import('./cases.mjs')).designs(sample):mixed();

@@ -1,0 +1,3054 @@
+{
+  "inputs": "450e91515ab4282ea629b899fc5b150a288954729b9a4a31417b50d9a5160613",
+  "capture": "12b1cd5a9b67545719875bd5b27c7fa895ed1ffda22d5c7872e30ab3c02c5ecf",
+  "counts": {
+    "archives": 602,
+    "levels": 340,
+    "styles": 518,
+    "minimumHeights": 606,
+    "enabled": 429,
+    "missingFaces": 368,
+    "chapters": 511,
+    "sheets": 3060,
+    "used": 429,
+    "bandsWithAllFacesMeasured": 179,
+    "opener": 464,
+    "overlay": 1057,
+    "default": 2
+  },
+  "elements": {
+    "box": 606,
+    "text": 2708,
+    "rule": 479,
+    "image": 333
+  },
+  "placed": {
+    "box": 1013,
+    "image": 571,
+    "text": 4262,
+    "rule": 710
+  },
+  "unsettled": [
+    "apps/web/public/cookbook/exam-paper/es/exam-paper.postext#0"
+  ],
+  "cases": {
+    "apps/web/public/bundles/postext-guide.postext": [
+      21,
+      0,
+      2
+    ],
+    "apps/web/public/cookbook/abai-kazakh-anthology/en/abai-kazakh-anthology.postext": [
+      0,
+      8,
+      22
+    ],
+    "apps/web/public/cookbook/abai-kazakh-anthology/es/abai-kazakh-anthology.postext": [
+      0,
+      8,
+      22
+    ],
+    "apps/web/public/cookbook/abai-kazakh-anthology/ru/abai-kazakh-anthology.postext": [
+      0,
+      8,
+      22
+    ],
+    "apps/web/public/cookbook/accessible-tagged-pdf/es/accessible-tagged-pdf.postext": [
+      3,
+      0,
+      19
+    ],
+    "apps/web/public/cookbook/ai-preprint-prompt-exemplars/en/ai-preprint-prompt-exemplars.postext": [
+      1,
+      0,
+      33
+    ],
+    "apps/web/public/cookbook/amendment-redline/en/amendment-redline.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/amendment-redline/es/amendment-redline.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/anchoring-cheat-sheet/en/anchoring-cheat-sheet.postext": [
+      2,
+      0,
+      12
+    ],
+    "apps/web/public/cookbook/anchoring-cheat-sheet/es/anchoring-cheat-sheet.postext": [
+      2,
+      0,
+      12
+    ],
+    "apps/web/public/cookbook/annotated-classic-glosses/en/annotated-classic-glosses.postext": [
+      1,
+      0,
+      15
+    ],
+    "apps/web/public/cookbook/annual-report-flush-columns/en/annual-report-flush-columns.postext": [
+      4,
+      0,
+      28
+    ],
+    "apps/web/public/cookbook/anthology-with-bylines/en/anthology-with-bylines.postext": [
+      1,
+      4,
+      17
+    ],
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/en/apa-thesis-with-bibtex.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/es/apa-thesis-with-bibtex.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext": [
+      6,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext": [
+      6,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext": [
+      2,
+      0,
+      2
+    ],
+    "apps/web/public/cookbook/arabic-newspaper-two-columns/es/arabic-newspaper-two-columns.postext": [
+      2,
+      0,
+      2
+    ],
+    "apps/web/public/cookbook/arabic-novel-right-bound/en/arabic-novel-right-bound.postext": [
+      1,
+      2,
+      7
+    ],
+    "apps/web/public/cookbook/arabic-novel-right-bound/es/arabic-novel-right-bound.postext": [
+      1,
+      2,
+      7
+    ],
+    "apps/web/public/cookbook/arabic-research-article/en/arabic-research-article.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/arabic-research-article/es/arabic-research-article.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/arabic-workbook-rtl/ar/arabic-workbook-rtl.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/art-plates-to-the-bleed/en/art-plates-to-the-bleed.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/art-plates-to-the-bleed/es/art-plates-to-the-bleed.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/asciidoc-callouts-port/en/asciidoc-callouts-port.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/asciidoc-callouts-port/es/asciidoc-callouts-port.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/atlas-map-sheet/en/atlas-map-sheet.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/atlas-map-sheet/es/atlas-map-sheet.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/back-of-book-index/en/back-of-book-index.postext": [
+      3,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/back-of-book-index/es/back-of-book-index.postext": [
+      3,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/bilingual-arabic-english-report/en/bilingual-arabic-english-report.postext": [
+      0,
+      1,
+      19
+    ],
+    "apps/web/public/cookbook/bilingual-arabic-english-report/es/bilingual-arabic-english-report.postext": [
+      0,
+      1,
+      19
+    ],
+    "apps/web/public/cookbook/bilingual-facing-verse/en/bilingual-facing-verse.postext": [
+      0,
+      3,
+      18
+    ],
+    "apps/web/public/cookbook/bilingual-facing-verse/es/bilingual-facing-verse.postext": [
+      0,
+      3,
+      18
+    ],
+    "apps/web/public/cookbook/bilingual-metascience-essay/en/bilingual-metascience-essay.postext": [
+      1,
+      0,
+      26
+    ],
+    "apps/web/public/cookbook/bilingual-metascience-essay/es/bilingual-metascience-essay.postext": [
+      1,
+      0,
+      26
+    ],
+    "apps/web/public/cookbook/bistro-menu/en/bistro-menu.postext": [
+      0,
+      4,
+      11
+    ],
+    "apps/web/public/cookbook/bistro-menu/es/bistro-menu.postext": [
+      0,
+      4,
+      11
+    ],
+    "apps/web/public/cookbook/book-from-chapters/en/book-from-chapters.postext": [
+      6,
+      0,
+      21
+    ],
+    "apps/web/public/cookbook/book-from-chapters/es/book-from-chapters.postext": [
+      6,
+      0,
+      21
+    ],
+    "apps/web/public/cookbook/boxes-split-float-pin/es/boxes-split-float-pin.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/brand-fonts-identity-manual/en/brand-fonts-identity-manual.postext": [
+      4,
+      0,
+      9
+    ],
+    "apps/web/public/cookbook/broadsheet-six-columns/en/broadsheet-six-columns.postext": [
+      4,
+      0,
+      44
+    ],
+    "apps/web/public/cookbook/bulaq-framed-page/en/bulaq-framed-page.postext": [
+      1,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/bulaq-framed-page/es/bulaq-framed-page.postext": [
+      1,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/bundle-round-trip/en/bundle-round-trip.postext": [
+      1,
+      0,
+      8
+    ],
+    "apps/web/public/cookbook/bundle-round-trip/es/bundle-round-trip.postext": [
+      1,
+      0,
+      8
+    ],
+    "apps/web/public/cookbook/bunko-novel-furigana/en/bunko-novel-furigana.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/bunko-novel-furigana/es/bunko-novel-furigana.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/business-section-on-salmon/en/business-section-on-salmon.postext": [
+      8,
+      0,
+      31
+    ],
+    "apps/web/public/cookbook/catalan-pocket-novella/en/catalan-pocket-novella.postext": [
+      0,
+      8,
+      20
+    ],
+    "apps/web/public/cookbook/catalan-pocket-novella/es/catalan-pocket-novella.postext": [
+      0,
+      8,
+      20
+    ],
+    "apps/web/public/cookbook/catalogue-facing-plates/en/catalogue-facing-plates.postext": [
+      5,
+      0,
+      21
+    ],
+    "apps/web/public/cookbook/certificate-single-page/en/certificate-single-page.postext": [
+      0,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/certificate-single-page/es/certificate-single-page.postext": [
+      0,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/chapter-opener-bleed-band/en/chapter-opener-bleed-band.postext": [
+      2,
+      0,
+      10
+    ],
+    "apps/web/public/cookbook/chapter-opener-bleed-band/es/chapter-opener-bleed-band.postext": [
+      2,
+      0,
+      10
+    ],
+    "apps/web/public/cookbook/chinese-dates-upright/en/chinese-dates-upright.postext": [
+      1,
+      2,
+      11
+    ],
+    "apps/web/public/cookbook/chinese-dates-upright/es/chinese-dates-upright.postext": [
+      1,
+      2,
+      11
+    ],
+    "apps/web/public/cookbook/chinese-exercise-book/zh/chinese-exercise-book.postext": [
+      0,
+      2,
+      8
+    ],
+    "apps/web/public/cookbook/chinese-name-index/en/chinese-name-index.postext": [
+      1,
+      3,
+      5
+    ],
+    "apps/web/public/cookbook/chinese-name-index/es/chinese-name-index.postext": [
+      1,
+      3,
+      5
+    ],
+    "apps/web/public/cookbook/chinese-novel-horizontal/en/chinese-novel-horizontal.postext": [
+      1,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/chinese-novel-horizontal/es/chinese-novel-horizontal.postext": [
+      1,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/chinese-official-document/en/chinese-official-document.postext": [
+      2,
+      0,
+      5
+    ],
+    "apps/web/public/cookbook/chinese-official-document/es/chinese-official-document.postext": [
+      2,
+      0,
+      5
+    ],
+    "apps/web/public/cookbook/clickable-folios-and-images/en/clickable-folios-and-images.postext": [
+      0,
+      3,
+      19
+    ],
+    "apps/web/public/cookbook/clickable-folios-and-images/es/clickable-folios-and-images.postext": [
+      0,
+      3,
+      19
+    ],
+    "apps/web/public/cookbook/clinical-paper-line-edges/en/clinical-paper-line-edges.postext": [
+      1,
+      0,
+      18
+    ],
+    "apps/web/public/cookbook/clinical-paper-line-edges/es/clinical-paper-line-edges.postext": [
+      1,
+      0,
+      18
+    ],
+    "apps/web/public/cookbook/clinical-trial-consort-flow/en/clinical-trial-consort-flow.postext": [
+      1,
+      0,
+      31
+    ],
+    "apps/web/public/cookbook/code-callouts-from-the-fence/en/code-callouts-from-the-fence.postext": [
+      0,
+      1,
+      14
+    ],
+    "apps/web/public/cookbook/code-callouts-from-the-fence/es/code-callouts-from-the-fence.postext": [
+      0,
+      1,
+      14
+    ],
+    "apps/web/public/cookbook/code-callouts-programming-chapter/en/code-callouts-programming-chapter.postext": [
+      0,
+      1,
+      2
+    ],
+    "apps/web/public/cookbook/code-callouts-programming-chapter/es/code-callouts-programming-chapter.postext": [
+      0,
+      1,
+      2
+    ],
+    "apps/web/public/cookbook/code-listings-and-keycaps/en/code-listings-and-keycaps.postext": [
+      0,
+      1,
+      32
+    ],
+    "apps/web/public/cookbook/code-listings-and-keycaps/es/code-listings-and-keycaps.postext": [
+      0,
+      1,
+      32
+    ],
+    "apps/web/public/cookbook/collection-volume-endpapers/en/collection-volume-endpapers.postext": [
+      0,
+      5,
+      19
+    ],
+    "apps/web/public/cookbook/collection-volume-endpapers/es/collection-volume-endpapers.postext": [
+      0,
+      5,
+      18
+    ],
+    "apps/web/public/cookbook/colour-coded-study-highlights/en/colour-coded-study-highlights.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/colour-coded-study-highlights/es/colour-coded-study-highlights.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/colour-emoji-in-print/en/colour-emoji-in-print.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/colour-emoji-in-print/es/colour-emoji-in-print.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/column-arithmetic-by-country/de/column-arithmetic-by-country.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/column-arithmetic-by-country/en/column-arithmetic-by-country.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/column-arithmetic-by-country/es/column-arithmetic-by-country.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/column-arithmetic-by-country/fr/column-arithmetic-by-country.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/community-newsletter/en/community-newsletter.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/community-newsletter/es/community-newsletter.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/conference-programme/en/conference-programme.postext": [
+      3,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/conference-programme/es/conference-programme.postext": [
+      3,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/conservatory-method-chorales/en/conservatory-method-chorales.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/conservatory-method-chorales/es/conservatory-method-chorales.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/corporate-fifth-ink-report/en/corporate-fifth-ink-report.postext": [
+      8,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/corporate-fifth-ink-report/es/corporate-fifth-ink-report.postext": [
+      8,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/course-notes-accessible-maths/en/course-notes-accessible-maths.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/course-notes-accessible-maths/es/course-notes-accessible-maths.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/cover-foil-varnish-emboss/en/cover-foil-varnish-emboss.postext": [
+      0,
+      5,
+      16
+    ],
+    "apps/web/public/cookbook/cover-foil-varnish-emboss/es/cover-foil-varnish-emboss.postext": [
+      0,
+      5,
+      16
+    ],
+    "apps/web/public/cookbook/cover-text-boxes-anchored/en/cover-text-boxes-anchored.postext": [
+      0,
+      6,
+      7
+    ],
+    "apps/web/public/cookbook/cover-text-boxes-anchored/es/cover-text-boxes-anchored.postext": [
+      0,
+      6,
+      7
+    ],
+    "apps/web/public/cookbook/critical-edition-line-numbers/en/critical-edition-line-numbers.postext": [
+      0,
+      2,
+      14
+    ],
+    "apps/web/public/cookbook/cv-with-sidebar/en/cv-with-sidebar.postext": [
+      0,
+      6,
+      16
+    ],
+    "apps/web/public/cookbook/cv-with-sidebar/es/cv-with-sidebar.postext": [
+      0,
+      6,
+      16
+    ],
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext": [
+      0,
+      16,
+      0
+    ],
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext": [
+      0,
+      16,
+      0
+    ],
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext": [
+      0,
+      16,
+      0
+    ],
+    "apps/web/public/cookbook/dictionary-thumb-index/en/dictionary-thumb-index.postext": [
+      1,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/dictionary-thumb-index/es/dictionary-thumb-index.postext": [
+      1,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/die-cut-window-cover/en/die-cut-window-cover.postext": [
+      0,
+      3,
+      8
+    ],
+    "apps/web/public/cookbook/die-cut-window-cover/es/die-cut-window-cover.postext": [
+      0,
+      3,
+      8
+    ],
+    "apps/web/public/cookbook/din-business-letter/en/din-business-letter.postext": [
+      0,
+      1,
+      12
+    ],
+    "apps/web/public/cookbook/din-business-letter/es/din-business-letter.postext": [
+      0,
+      1,
+      12
+    ],
+    "apps/web/public/cookbook/edited-volume-chapter-bibliographies/en/edited-volume-chapter-bibliographies.postext": [
+      1,
+      4,
+      18
+    ],
+    "apps/web/public/cookbook/edited-volume-chapter-bibliographies/es/edited-volume-chapter-bibliographies.postext": [
+      1,
+      4,
+      18
+    ],
+    "apps/web/public/cookbook/endnotes-instead-of-footnotes/en/endnotes-instead-of-footnotes.postext": [
+      1,
+      1,
+      20
+    ],
+    "apps/web/public/cookbook/epub-fixed-and-reflowable/en/epub-fixed-and-reflowable.postext": [
+      0,
+      4,
+      14
+    ],
+    "apps/web/public/cookbook/epub-fixed-and-reflowable/es/epub-fixed-and-reflowable.postext": [
+      0,
+      4,
+      15
+    ],
+    "apps/web/public/cookbook/exam-paper/en/exam-paper.postext": [
+      1,
+      2,
+      27
+    ],
+    "apps/web/public/cookbook/exam-paper/es/exam-paper.postext": [
+      1,
+      2,
+      30
+    ],
+    "apps/web/public/cookbook/figures-float-where-cited/en/figures-float-where-cited.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/figures-float-where-cited/es/figures-float-where-cited.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/fillable-order-form/en/fillable-order-form.postext": [
+      0,
+      1,
+      16
+    ],
+    "apps/web/public/cookbook/fillable-order-form/es/fillable-order-form.postext": [
+      0,
+      1,
+      17
+    ],
+    "apps/web/public/cookbook/filling-short-columns/en/filling-short-columns.postext": [
+      1,
+      0,
+      4
+    ],
+    "apps/web/public/cookbook/filling-short-columns/es/filling-short-columns.postext": [
+      1,
+      0,
+      4
+    ],
+    "apps/web/public/cookbook/film-club-video-qr/en/film-club-video-qr.postext": [
+      0,
+      6,
+      14
+    ],
+    "apps/web/public/cookbook/film-club-video-qr/es/film-club-video-qr.postext": [
+      0,
+      6,
+      14
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/de/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/en/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/es/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/fr/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/it/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/first-page-from-markdown/pt/first-page-from-markdown.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/five-chapter-openers/en/five-chapter-openers.postext": [
+      5,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/five-chapter-openers/es/five-chapter-openers.postext": [
+      5,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/fluorescent-pink-zine/en/fluorescent-pink-zine.postext": [
+      7,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/fluorescent-pink-zine/es/fluorescent-pink-zine.postext": [
+      7,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/folio-book-on-a-desk/en/folio-book-on-a-desk.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/folio-settings-bench/en/folio-settings-bench.postext": [
+      2,
+      8,
+      8
+    ],
+    "apps/web/public/cookbook/fonts-before-layout/en/fonts-before-layout.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/forest-tunnel-book/en/forest-tunnel-book.postext": [
+      0,
+      20,
+      7
+    ],
+    "apps/web/public/cookbook/forest-tunnel-book/es/forest-tunnel-book.postext": [
+      0,
+      20,
+      7
+    ],
+    "apps/web/public/cookbook/front-matter-roman-to-arabic/en/front-matter-roman-to-arabic.postext": [
+      8,
+      0,
+      30
+    ],
+    "apps/web/public/cookbook/garden-almanac/en/garden-almanac.postext": [
+      1,
+      0,
+      25
+    ],
+    "apps/web/public/cookbook/garden-almanac/es/garden-almanac.postext": [
+      1,
+      0,
+      25
+    ],
+    "apps/web/public/cookbook/gbt7714-chinese-paper/en/gbt7714-chinese-paper.postext": [
+      1,
+      0,
+      9
+    ],
+    "apps/web/public/cookbook/gbt7714-chinese-paper/es/gbt7714-chinese-paper.postext": [
+      1,
+      0,
+      9
+    ],
+    "apps/web/public/cookbook/glossary-definitions-in-margin/en/glossary-definitions-in-margin.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/glossary-definitions-in-margin/es/glossary-definitions-in-margin.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/gojuon-index/en/gojuon-index.postext": [
+      1,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/gojuon-index/es/gojuon-index.postext": [
+      1,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/gold-foil-poetry-cover/en/gold-foil-poetry-cover.postext": [
+      2,
+      9,
+      19
+    ],
+    "apps/web/public/cookbook/gold-foil-poetry-cover/es/gold-foil-poetry-cover.postext": [
+      2,
+      11,
+      19
+    ],
+    "apps/web/public/cookbook/greek-daily-front-page/el/greek-daily-front-page.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/greek-daily-front-page/en/greek-daily-front-page.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/greek-daily-front-page/es/greek-daily-front-page.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/greek-maths-textbook/el/greek-maths-textbook.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/greek-maths-textbook/en/greek-maths-textbook.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/greek-maths-textbook/es/greek-maths-textbook.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/haiku-and-tanka/en/haiku-and-tanka.postext": [
+      0,
+      2,
+      3
+    ],
+    "apps/web/public/cookbook/haiku-and-tanka/es/haiku-and-tanka.postext": [
+      0,
+      2,
+      3
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/ar/handwriting-workbook.postext": [
+      0,
+      12,
+      8
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/ca/handwriting-workbook.postext": [
+      0,
+      12,
+      8
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/de/handwriting-workbook.postext": [
+      0,
+      12,
+      8
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/en/handwriting-workbook.postext": [
+      0,
+      12,
+      9
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/es/handwriting-workbook.postext": [
+      0,
+      12,
+      10
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/fr/handwriting-workbook.postext": [
+      0,
+      12,
+      8
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/it/handwriting-workbook.postext": [
+      0,
+      12,
+      8
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/ja/handwriting-workbook.postext": [
+      0,
+      12,
+      0
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/pt/handwriting-workbook.postext": [
+      0,
+      12,
+      9
+    ],
+    "apps/web/public/cookbook/handwriting-workbook/zh/handwriting-workbook.postext": [
+      0,
+      12,
+      15
+    ],
+    "apps/web/public/cookbook/hardcover-jacket-and-endpapers/en/hardcover-jacket-and-endpapers.postext": [
+      0,
+      9,
+      20
+    ],
+    "apps/web/public/cookbook/hardcover-jacket-and-endpapers/es/hardcover-jacket-and-endpapers.postext": [
+      0,
+      9,
+      19
+    ],
+    "apps/web/public/cookbook/harmony-textbook-abc-examples/en/harmony-textbook-abc-examples.postext": [
+      0,
+      1,
+      15
+    ],
+    "apps/web/public/cookbook/harmony-textbook-abc-examples/es/harmony-textbook-abc-examples.postext": [
+      0,
+      1,
+      15
+    ],
+    "apps/web/public/cookbook/hindi-story-chapter/en/hindi-story-chapter.postext": [
+      0,
+      6,
+      16
+    ],
+    "apps/web/public/cookbook/hindi-story-chapter/es/hindi-story-chapter.postext": [
+      0,
+      6,
+      16
+    ],
+    "apps/web/public/cookbook/hiragana-picture-book/en/hiragana-picture-book.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/hiragana-picture-book/es/hiragana-picture-book.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/history-essay-chicago-notes/en/history-essay-chicago-notes.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/history-essay-chicago-notes/es/history-essay-chicago-notes.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/homer-polytonic-facing-translation/el/homer-polytonic-facing-translation.postext": [
+      0,
+      4,
+      13
+    ],
+    "apps/web/public/cookbook/homer-polytonic-facing-translation/en/homer-polytonic-facing-translation.postext": [
+      0,
+      4,
+      13
+    ],
+    "apps/web/public/cookbook/homer-polytonic-facing-translation/es/homer-polytonic-facing-translation.postext": [
+      0,
+      4,
+      13
+    ],
+    "apps/web/public/cookbook/ieee-conference-paper/en/ieee-conference-paper.postext": [
+      1,
+      0,
+      10
+    ],
+    "apps/web/public/cookbook/ieee-conference-paper/es/ieee-conference-paper.postext": [
+      1,
+      0,
+      10
+    ],
+    "apps/web/public/cookbook/japanese-drill-upside-down-answers/ja/japanese-drill-upside-down-answers.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/japanese-technical-manual/en/japanese-technical-manual.postext": [
+      0,
+      1,
+      3
+    ],
+    "apps/web/public/cookbook/japanese-technical-manual/es/japanese-technical-manual.postext": [
+      0,
+      1,
+      3
+    ],
+    "apps/web/public/cookbook/journal-article-full-metadata/en/journal-article-full-metadata.postext": [
+      0,
+      1,
+      19
+    ],
+    "apps/web/public/cookbook/journal-article-full-metadata/es/journal-article-full-metadata.postext": [
+      0,
+      1,
+      19
+    ],
+    "apps/web/public/cookbook/journal-article-with-maths/en/journal-article-with-maths.postext": [
+      1,
+      0,
+      34
+    ],
+    "apps/web/public/cookbook/jukugo-furigana-textbook/en/jukugo-furigana-textbook.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/jukugo-furigana-textbook/es/jukugo-furigana-textbook.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/justification-lab/en/justification-lab.postext": [
+      1,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/justification-lab/es/justification-lab.postext": [
+      1,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/kanbun-kundoku/en/kanbun-kundoku.postext": [
+      0,
+      2,
+      2
+    ],
+    "apps/web/public/cookbook/kanbun-kundoku/es/kanbun-kundoku.postext": [
+      0,
+      2,
+      2
+    ],
+    "apps/web/public/cookbook/kanji-numerals-and-dates/en/kanji-numerals-and-dates.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/kanji-numerals-and-dates/es/kanji-numerals-and-dates.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/katakana-majiri-proclamation/en/katakana-majiri-proclamation.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/katakana-majiri-proclamation/es/katakana-majiri-proclamation.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/kdp-paperback-cover-wrap/en/kdp-paperback-cover-wrap.postext": [
+      0,
+      4,
+      17
+    ],
+    "apps/web/public/cookbook/kdp-paperback-cover-wrap/es/kdp-paperback-cover-wrap.postext": [
+      0,
+      4,
+      16
+    ],
+    "apps/web/public/cookbook/kobzar-ukrainian-poems/en/kobzar-ukrainian-poems.postext": [
+      1,
+      4,
+      17
+    ],
+    "apps/web/public/cookbook/kobzar-ukrainian-poems/es/kobzar-ukrainian-poems.postext": [
+      1,
+      4,
+      17
+    ],
+    "apps/web/public/cookbook/kobzar-ukrainian-poems/ru/kobzar-ukrainian-poems.postext": [
+      1,
+      4,
+      17
+    ],
+    "apps/web/public/cookbook/korean-essay-word-breaks/en/korean-essay-word-breaks.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/korean-essay-word-breaks/es/korean-essay-word-breaks.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/lab-report-formulas/en/lab-report-formulas.postext": [
+      0,
+      11,
+      28
+    ],
+    "apps/web/public/cookbook/lab-report-formulas/es/lab-report-formulas.postext": [
+      0,
+      11,
+      28
+    ],
+    "apps/web/public/cookbook/legal-opinion-oscola/en/legal-opinion-oscola.postext": [
+      0,
+      1,
+      16
+    ],
+    "apps/web/public/cookbook/legal-opinion-oscola/es/legal-opinion-oscola.postext": [
+      0,
+      1,
+      16
+    ],
+    "apps/web/public/cookbook/letters-edition/en/letters-edition.postext": [
+      1,
+      3,
+      21
+    ],
+    "apps/web/public/cookbook/letters-edition/es/letters-edition.postext": [
+      1,
+      3,
+      21
+    ],
+    "apps/web/public/cookbook/lists-of-figures-and-tables/en/lists-of-figures-and-tables.postext": [
+      4,
+      0,
+      12
+    ],
+    "apps/web/public/cookbook/lists-of-figures-and-tables/es/lists-of-figures-and-tables.postext": [
+      4,
+      0,
+      12
+    ],
+    "apps/web/public/cookbook/live-palette-retint/en/live-palette-retint.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/live-palette-retint/es/live-palette-retint.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/living-newspaper-video-loops/en/living-newspaper-video-loops.postext": [
+      4,
+      0,
+      30
+    ],
+    "apps/web/public/cookbook/magazine-cover-and-contents/en/magazine-cover-and-contents.postext": [
+      5,
+      0,
+      31
+    ],
+    "apps/web/public/cookbook/magazine-cover-and-contents/es/magazine-cover-and-contents.postext": [
+      5,
+      0,
+      31
+    ],
+    "apps/web/public/cookbook/magazine-feature-opener/en/magazine-feature-opener.postext": [
+      2,
+      0,
+      7
+    ],
+    "apps/web/public/cookbook/magazine-feature-opener/es/magazine-feature-opener.postext": [
+      2,
+      0,
+      7
+    ],
+    "apps/web/public/cookbook/magazine-three-column-feature/en/magazine-three-column-feature.postext": [
+      2,
+      0,
+      12
+    ],
+    "apps/web/public/cookbook/manual-see-page-references/en/manual-see-page-references.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/manual-see-page-references/es/manual-see-page-references.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/medical-article-vancouver/en/medical-article-vancouver.postext": [
+      1,
+      0,
+      24
+    ],
+    "apps/web/public/cookbook/medical-article-vancouver/es/medical-article-vancouver.postext": [
+      1,
+      0,
+      24
+    ],
+    "apps/web/public/cookbook/ml-paper-theorems-proofs/en/ml-paper-theorems-proofs.postext": [
+      0,
+      1,
+      22
+    ],
+    "apps/web/public/cookbook/mla-humanities-essay/en/mla-humanities-essay.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/mla-humanities-essay/es/mla-humanities-essay.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/monotonic-greek-novel/el/monotonic-greek-novel.postext": [
+      0,
+      3,
+      5
+    ],
+    "apps/web/public/cookbook/monotonic-greek-novel/en/monotonic-greek-novel.postext": [
+      0,
+      3,
+      5
+    ],
+    "apps/web/public/cookbook/monotonic-greek-novel/es/monotonic-greek-novel.postext": [
+      0,
+      3,
+      5
+    ],
+    "apps/web/public/cookbook/museum-guide-qr-link-notes/en/museum-guide-qr-link-notes.postext": [
+      1,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/museum-guide-qr-link-notes/es/museum-guide-qr-link-notes.postext": [
+      1,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/musicology-mei-apparatus/en/musicology-mei-apparatus.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/musicology-mei-apparatus/es/musicology-mei-apparatus.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/names-and-subjects-indexes/en/names-and-subjects-indexes.postext": [
+      2,
+      1,
+      16
+    ],
+    "apps/web/public/cookbook/names-and-subjects-indexes/es/names-and-subjects-indexes.postext": [
+      2,
+      1,
+      16
+    ],
+    "apps/web/public/cookbook/newspaper-front-page/en/newspaper-front-page.postext": [
+      2,
+      0,
+      33
+    ],
+    "apps/web/public/cookbook/nights-ordinal-headings/en/nights-ordinal-headings.postext": [
+      1,
+      4,
+      10
+    ],
+    "apps/web/public/cookbook/nights-ordinal-headings/es/nights-ordinal-headings.postext": [
+      1,
+      4,
+      10
+    ],
+    "apps/web/public/cookbook/novel-footnotes-column-foot/en/novel-footnotes-column-foot.postext": [
+      2,
+      0,
+      6
+    ],
+    "apps/web/public/cookbook/novel-footnotes-column-foot/es/novel-footnotes-column-foot.postext": [
+      2,
+      0,
+      6
+    ],
+    "apps/web/public/cookbook/ojs-galley-from-postext/en/ojs-galley-from-postext.postext": [
+      0,
+      1,
+      6
+    ],
+    "apps/web/public/cookbook/ojs-galley-from-postext/es/ojs-galley-from-postext.postext": [
+      0,
+      1,
+      6
+    ],
+    "apps/web/public/cookbook/old-style-and-tabular-figures/en/old-style-and-tabular-figures.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/old-style-and-tabular-figures/es/old-style-and-tabular-figures.postext": [
+      0,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/one-cover-three-printers/en/one-cover-three-printers.postext": [
+      0,
+      3,
+      0
+    ],
+    "apps/web/public/cookbook/one-cover-three-printers/es/one-cover-three-printers.postext": [
+      0,
+      3,
+      0
+    ],
+    "apps/web/public/cookbook/one-text-four-citation-styles/en/one-text-four-citation-styles.postext": [
+      0,
+      2,
+      0
+    ],
+    "apps/web/public/cookbook/one-text-four-citation-styles/es/one-text-four-citation-styles.postext": [
+      0,
+      2,
+      0
+    ],
+    "apps/web/public/cookbook/outbreak-report-bulletin/en/outbreak-report-bulletin.postext": [
+      2,
+      1,
+      33
+    ],
+    "apps/web/public/cookbook/pages-a-revision-changed/en/pages-a-revision-changed.postext": [
+      0,
+      2,
+      4
+    ],
+    "apps/web/public/cookbook/pages-a-revision-changed/es/pages-a-revision-changed.postext": [
+      0,
+      2,
+      4
+    ],
+    "apps/web/public/cookbook/paper-swatch-book/en/paper-swatch-book.postext": [
+      2,
+      6,
+      18
+    ],
+    "apps/web/public/cookbook/paperback-cover-with-flaps/en/paperback-cover-with-flaps.postext": [
+      0,
+      9,
+      20
+    ],
+    "apps/web/public/cookbook/paperback-cover-with-flaps/es/paperback-cover-with-flaps.postext": [
+      0,
+      9,
+      19
+    ],
+    "apps/web/public/cookbook/parts-in-colour/en/parts-in-colour.postext": [
+      2,
+      4,
+      26
+    ],
+    "apps/web/public/cookbook/parts-in-colour/es/parts-in-colour.postext": [
+      2,
+      4,
+      26
+    ],
+    "apps/web/public/cookbook/pdf-with-embedded-fonts/en/pdf-with-embedded-fonts.postext": [
+      1,
+      2,
+      11
+    ],
+    "apps/web/public/cookbook/peek-a-boo-board-book/en/peek-a-boo-board-book.postext": [
+      0,
+      7,
+      0
+    ],
+    "apps/web/public/cookbook/peek-a-boo-board-book/es/peek-a-boo-board-book.postext": [
+      0,
+      7,
+      0
+    ],
+    "apps/web/public/cookbook/pendulum-lab-video-players/en/pendulum-lab-video-players.postext": [
+      1,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/pendulum-lab-video-players/es/pendulum-lab-video-players.postext": [
+      1,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/photo-essay-full-bleed/en/photo-essay-full-bleed.postext": [
+      6,
+      3,
+      10
+    ],
+    "apps/web/public/cookbook/photo-essay-full-bleed/es/photo-essay-full-bleed.postext": [
+      6,
+      3,
+      10
+    ],
+    "apps/web/public/cookbook/photos-fill-short-columns/en/photos-fill-short-columns.postext": [
+      1,
+      0,
+      8
+    ],
+    "apps/web/public/cookbook/photos-fill-short-columns/es/photos-fill-short-columns.postext": [
+      1,
+      0,
+      8
+    ],
+    "apps/web/public/cookbook/physics-letter-two-columns/en/physics-letter-two-columns.postext": [
+      1,
+      0,
+      19
+    ],
+    "apps/web/public/cookbook/piano-score-from-musicxml/en/piano-score-from-musicxml.postext": [
+      0,
+      3,
+      9
+    ],
+    "apps/web/public/cookbook/piano-score-from-musicxml/es/piano-score-from-musicxml.postext": [
+      0,
+      3,
+      9
+    ],
+    "apps/web/public/cookbook/pinyin-primer/en/pinyin-primer.postext": [
+      4,
+      4,
+      9
+    ],
+    "apps/web/public/cookbook/pinyin-primer/es/pinyin-primer.postext": [
+      4,
+      4,
+      9
+    ],
+    "apps/web/public/cookbook/pmc-ready-article/en/pmc-ready-article.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/pmc-ready-article/es/pmc-ready-article.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/poetry-collection/en/poetry-collection.postext": [
+      3,
+      4,
+      20
+    ],
+    "apps/web/public/cookbook/polish-novel-chapter/en/polish-novel-chapter.postext": [
+      0,
+      3,
+      16
+    ],
+    "apps/web/public/cookbook/polish-novel-chapter/es/polish-novel-chapter.postext": [
+      0,
+      3,
+      16
+    ],
+    "apps/web/public/cookbook/primary-workbook-activities/en/primary-workbook-activities.postext": [
+      0,
+      1,
+      14
+    ],
+    "apps/web/public/cookbook/primary-workbook-activities/es/primary-workbook-activities.postext": [
+      0,
+      1,
+      14
+    ],
+    "apps/web/public/cookbook/print-and-screen-editions/en/print-and-screen-editions.postext": [
+      3,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/print-and-screen-editions/es/print-and-screen-editions.postext": [
+      3,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/print-ready-pdf/es/print-ready-pdf.postext": [
+      1,
+      5,
+      16
+    ],
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/en/process-manual-mermaid-diagrams.postext": [
+      0,
+      2,
+      0
+    ],
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/es/process-manual-mermaid-diagrams.postext": [
+      0,
+      2,
+      0
+    ],
+    "apps/web/public/cookbook/product-manual-warnings/en/product-manual-warnings.postext": [
+      1,
+      7,
+      28
+    ],
+    "apps/web/public/cookbook/product-manual-warnings/es/product-manual-warnings.postext": [
+      1,
+      7,
+      28
+    ],
+    "apps/web/public/cookbook/proof-sheet-diagnostics/en/proof-sheet-diagnostics.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/proof-sheet-diagnostics/es/proof-sheet-diagnostics.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/proper-name-marks/en/proper-name-marks.postext": [
+      3,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/proper-name-marks/es/proper-name-marks.postext": [
+      3,
+      0,
+      13
+    ],
+    "apps/web/public/cookbook/prose-without-stacks/en/prose-without-stacks.postext": [
+      0,
+      1,
+      12
+    ],
+    "apps/web/public/cookbook/prose-without-stacks/es/prose-without-stacks.postext": [
+      0,
+      1,
+      12
+    ],
+    "apps/web/public/cookbook/protein-paper-methods-section/en/protein-paper-methods-section.postext": [
+      1,
+      0,
+      29
+    ],
+    "apps/web/public/cookbook/puzzle-book/en/puzzle-book.postext": [
+      5,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/puzzle-book/es/puzzle-book.postext": [
+      5,
+      0,
+      16
+    ],
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/en/puzzle-page-upside-down-answers.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/es/puzzle-page-upside-down-answers.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/qasida-diwan-page/en/qasida-diwan-page.postext": [
+      1,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/qasida-diwan-page/es/qasida-diwan-page.postext": [
+      1,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/quotation-marks-by-language/en/quotation-marks-by-language.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/quotation-marks-by-language/es/quotation-marks-by-language.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/quotes-by-passage-language/en/quotes-by-passage-language.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/quotes-by-passage-language/es/quotes-by-passage-language.postext": [
+      0,
+      1,
+      10
+    ],
+    "apps/web/public/cookbook/reading-primer-syllables/en/reading-primer-syllables.postext": [
+      0,
+      6,
+      12
+    ],
+    "apps/web/public/cookbook/reading-primer-syllables/es/reading-primer-syllables.postext": [
+      0,
+      6,
+      12
+    ],
+    "apps/web/public/cookbook/recipe-card/en/recipe-card.postext": [
+      0,
+      2,
+      15
+    ],
+    "apps/web/public/cookbook/recipe-card/es/recipe-card.postext": [
+      0,
+      2,
+      15
+    ],
+    "apps/web/public/cookbook/red-ink-commentary/en/red-ink-commentary.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/red-ink-commentary/es/red-ink-commentary.postext": [
+      0,
+      1,
+      8
+    ],
+    "apps/web/public/cookbook/research-poster/en/research-poster.postext": [
+      1,
+      0,
+      19
+    ],
+    "apps/web/public/cookbook/research-poster/es/research-poster.postext": [
+      1,
+      0,
+      19
+    ],
+    "apps/web/public/cookbook/riso-zine-single-ink/en/riso-zine-single-ink.postext": [
+      2,
+      2,
+      17
+    ],
+    "apps/web/public/cookbook/romaji-nikki/en/romaji-nikki.postext": [
+      1,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/romaji-nikki/es/romaji-nikki.postext": [
+      1,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/running-heads-by-parity/en/running-heads-by-parity.postext": [
+      2,
+      0,
+      15
+    ],
+    "apps/web/public/cookbook/running-heads-by-parity/es/running-heads-by-parity.postext": [
+      2,
+      0,
+      15
+    ],
+    "apps/web/public/cookbook/russian-novel-notes-by-page/en/russian-novel-notes-by-page.postext": [
+      0,
+      5,
+      20
+    ],
+    "apps/web/public/cookbook/russian-novel-notes-by-page/es/russian-novel-notes-by-page.postext": [
+      0,
+      5,
+      20
+    ],
+    "apps/web/public/cookbook/russian-novel-notes-by-page/ru/russian-novel-notes-by-page.postext": [
+      0,
+      5,
+      19
+    ],
+    "apps/web/public/cookbook/russian-physics-textbook/en/russian-physics-textbook.postext": [
+      0,
+      1,
+      23
+    ],
+    "apps/web/public/cookbook/russian-physics-textbook/es/russian-physics-textbook.postext": [
+      0,
+      1,
+      23
+    ],
+    "apps/web/public/cookbook/russian-physics-textbook/ru/russian-physics-textbook.postext": [
+      0,
+      1,
+      23
+    ],
+    "apps/web/public/cookbook/saddle-stitched-card-cover/en/saddle-stitched-card-cover.postext": [
+      2,
+      5,
+      3
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/ar/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/ca/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/de/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/en/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/es/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/fr/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/it/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/ja/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/pt/school-traditions-worksheet.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/school-traditions-worksheet/zh/school-traditions-worksheet.postext": [
+      0,
+      1,
+      6
+    ],
+    "apps/web/public/cookbook/scielo-article-bilingual/en/scielo-article-bilingual.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/scielo-article-bilingual/es/scielo-article-bilingual.postext": [
+      1,
+      0,
+      22
+    ],
+    "apps/web/public/cookbook/screenplay-format/en/screenplay-format.postext": [
+      2,
+      6,
+      11
+    ],
+    "apps/web/public/cookbook/screenplay-format/es/screenplay-format.postext": [
+      2,
+      6,
+      11
+    ],
+    "apps/web/public/cookbook/section-heads-field-manual/en/section-heads-field-manual.postext": [
+      1,
+      16,
+      17
+    ],
+    "apps/web/public/cookbook/section-heads-field-manual/es/section-heads-field-manual.postext": [
+      1,
+      16,
+      17
+    ],
+    "apps/web/public/cookbook/seed-catalogue/en/seed-catalogue.postext": [
+      2,
+      2,
+      26
+    ],
+    "apps/web/public/cookbook/self-checking-course-module/en/self-checking-course-module.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/self-checking-course-module/es/self-checking-course-module.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/shared-design-per-language/ar/shared-design-per-language.postext": [
+      1,
+      0,
+      15
+    ],
+    "apps/web/public/cookbook/shared-design-per-language/en/shared-design-per-language.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/shared-design-per-language/es/shared-design-per-language.postext": [
+      1,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/short-chapters-run-on/en/short-chapters-run-on.postext": [
+      2,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/short-chapters-run-on/es/short-chapters-run-on.postext": [
+      2,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/side-heads-hanging-numbers/en/side-heads-hanging-numbers.postext": [
+      1,
+      20,
+      21
+    ],
+    "apps/web/public/cookbook/side-heads-hanging-numbers/es/side-heads-hanging-numbers.postext": [
+      1,
+      20,
+      21
+    ],
+    "apps/web/public/cookbook/sist02-research-paper/en/sist02-research-paper.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/sist02-research-paper/es/sist02-research-paper.postext": [
+      1,
+      0,
+      3
+    ],
+    "apps/web/public/cookbook/songbook-melody-words-chords/en/songbook-melody-words-chords.postext": [
+      1,
+      3,
+      16
+    ],
+    "apps/web/public/cookbook/songbook-melody-words-chords/es/songbook-melody-words-chords.postext": [
+      1,
+      3,
+      14
+    ],
+    "apps/web/public/cookbook/spanish-pocket-novel/es/spanish-pocket-novel.postext": [
+      0,
+      2,
+      15
+    ],
+    "apps/web/public/cookbook/spot-uv-photo-magazine/en/spot-uv-photo-magazine.postext": [
+      6,
+      0,
+      2
+    ],
+    "apps/web/public/cookbook/spot-uv-photo-magazine/es/spot-uv-photo-magazine.postext": [
+      6,
+      0,
+      2
+    ],
+    "apps/web/public/cookbook/stage-play/en/stage-play.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/stage-play/es/stage-play.postext": [
+      1,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/stepped-verse-lesenka/en/stepped-verse-lesenka.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/stepped-verse-lesenka/es/stepped-verse-lesenka.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/stepped-verse-lesenka/ru/stepped-verse-lesenka.postext": [
+      1,
+      0,
+      11
+    ],
+    "apps/web/public/cookbook/storybook-chapter-vignettes/en/storybook-chapter-vignettes.postext": [
+      0,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/storybook-chapter-vignettes/es/storybook-chapter-vignettes.postext": [
+      0,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/symbol-font-for-logic/en/symbol-font-for-logic.postext": [
+      0,
+      1,
+      21
+    ],
+    "apps/web/public/cookbook/symbol-font-for-logic/es/symbol-font-for-logic.postext": [
+      0,
+      1,
+      20
+    ],
+    "apps/web/public/cookbook/tahqiq-critical-edition/en/tahqiq-critical-edition.postext": [
+      3,
+      2,
+      17
+    ],
+    "apps/web/public/cookbook/tahqiq-critical-edition/es/tahqiq-critical-edition.postext": [
+      3,
+      2,
+      17
+    ],
+    "apps/web/public/cookbook/tang-poems-facing-english/en/tang-poems-facing-english.postext": [
+      5,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/tang-poems-facing-english/es/tang-poems-facing-english.postext": [
+      5,
+      5,
+      12
+    ],
+    "apps/web/public/cookbook/teacher-and-student-textbook/en/teacher-and-student-textbook.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/teacher-and-student-textbook/es/teacher-and-student-textbook.postext": [
+      0,
+      1,
+      0
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/ar/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/ca/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/de/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/en/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/es/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/fr/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/it/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/ja/tebeo-album-page.postext": [
+      0,
+      1,
+      11
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/pt/tebeo-album-page.postext": [
+      0,
+      1,
+      9
+    ],
+    "apps/web/public/cookbook/tebeo-album-page/zh/tebeo-album-page.postext": [
+      0,
+      1,
+      6
+    ],
+    "apps/web/public/cookbook/technical-book-crossref-chapters/en/technical-book-crossref-chapters.postext": [
+      0,
+      5,
+      22
+    ],
+    "apps/web/public/cookbook/technical-book-crossref-chapters/es/technical-book-crossref-chapters.postext": [
+      0,
+      5,
+      22
+    ],
+    "apps/web/public/cookbook/technical-datasheet/en/technical-datasheet.postext": [
+      1,
+      0,
+      46
+    ],
+    "apps/web/public/cookbook/textbook-box-family/en/textbook-box-family.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/textbook-box-family/es/textbook-box-family.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/textbook-margin-column/en/textbook-margin-column.postext": [
+      0,
+      1,
+      20
+    ],
+    "apps/web/public/cookbook/textbook-margin-column/es/textbook-margin-column.postext": [
+      0,
+      1,
+      20
+    ],
+    "apps/web/public/cookbook/thai-declaration-word-breaks/en/thai-declaration-word-breaks.postext": [
+      0,
+      19,
+      17
+    ],
+    "apps/web/public/cookbook/thai-declaration-word-breaks/es/thai-declaration-word-breaks.postext": [
+      0,
+      19,
+      17
+    ],
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/en/thesis-abbreviations-and-glossary.postext": [
+      0,
+      3,
+      0
+    ],
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/es/thesis-abbreviations-and-glossary.postext": [
+      0,
+      3,
+      0
+    ],
+    "apps/web/public/cookbook/thesis-back-matter/en/thesis-back-matter.postext": [
+      5,
+      0,
+      20
+    ],
+    "apps/web/public/cookbook/thesis-deposit-pdfa/en/thesis-deposit-pdfa.postext": [
+      0,
+      3,
+      2
+    ],
+    "apps/web/public/cookbook/thesis-deposit-pdfa/es/thesis-deposit-pdfa.postext": [
+      0,
+      3,
+      2
+    ],
+    "apps/web/public/cookbook/trade-paperback-novel/de/trade-paperback-novel.postext": [
+      0,
+      3,
+      12
+    ],
+    "apps/web/public/cookbook/trade-paperback-novel/en/trade-paperback-novel.postext": [
+      0,
+      3,
+      12
+    ],
+    "apps/web/public/cookbook/trade-paperback-novel/fr/trade-paperback-novel.postext": [
+      0,
+      3,
+      13
+    ],
+    "apps/web/public/cookbook/trade-paperback-novel/it/trade-paperback-novel.postext": [
+      0,
+      3,
+      12
+    ],
+    "apps/web/public/cookbook/trade-paperback-novel/pt/trade-paperback-novel.postext": [
+      0,
+      4,
+      11
+    ],
+    "apps/web/public/cookbook/two-tier-tankobon/en/two-tier-tankobon.postext": [
+      2,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/two-tier-tankobon/es/two-tier-tankobon.postext": [
+      2,
+      0,
+      0
+    ],
+    "apps/web/public/cookbook/variable-font-axes/en/variable-font-axes.postext": [
+      1,
+      0,
+      14
+    ],
+    "apps/web/public/cookbook/variable-font-axes/es/variable-font-axes.postext": [
+      1,
+      0,
+      15
+    ],
+    "apps/web/public/cookbook/vertical-book-with-jiazhu-citations/en/vertical-book-with-jiazhu-citations.postext": [
+      0,
+      1,
+      2
+    ],
+    "apps/web/public/cookbook/vertical-book-with-jiazhu-citations/es/vertical-book-with-jiazhu-citations.postext": [
+      0,
+      1,
+      2
+    ],
+    "apps/web/public/cookbook/vertical-newspaper-tiers/en/vertical-newspaper-tiers.postext": [
+      1,
+      2,
+      11
+    ],
+    "apps/web/public/cookbook/vertical-newspaper-tiers/es/vertical-newspaper-tiers.postext": [
+      1,
+      2,
+      11
+    ],
+    "apps/web/public/cookbook/vertical-notes-and-sidenotes/en/vertical-notes-and-sidenotes.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/vertical-notes-and-sidenotes/es/vertical-notes-and-sidenotes.postext": [
+      0,
+      1,
+      4
+    ],
+    "apps/web/public/cookbook/vertical-novel-right-bound/en/vertical-novel-right-bound.postext": [
+      2,
+      1,
+      5
+    ],
+    "apps/web/public/cookbook/vertical-novel-right-bound/es/vertical-novel-right-bound.postext": [
+      2,
+      1,
+      5
+    ],
+    "apps/web/public/cookbook/walking-guide-thumb-tabs/en/walking-guide-thumb-tabs.postext": [
+      0,
+      11,
+      28
+    ],
+    "apps/web/public/cookbook/walking-guide-thumb-tabs/es/walking-guide-thumb-tabs.postext": [
+      0,
+      11,
+      28
+    ],
+    "apps/web/public/cookbook/web-worker-live-editor/en/web-worker-live-editor.postext": [
+      1,
+      1,
+      13
+    ],
+    "apps/web/public/cookbook/white-ink-kraft-menu/en/white-ink-kraft-menu.postext": [
+      4,
+      0,
+      4
+    ],
+    "apps/web/public/cookbook/white-ink-kraft-menu/es/white-ink-kraft-menu.postext": [
+      4,
+      0,
+      4
+    ],
+    "apps/web/public/cookbook/worksheet-answer-boxes/en/worksheet-answer-boxes.postext": [
+      1,
+      7,
+      0
+    ],
+    "apps/web/public/cookbook/worksheet-answer-boxes/es/worksheet-answer-boxes.postext": [
+      1,
+      7,
+      0
+    ],
+    "apps/web/public/cookbook/zotero-bibtex-nocite/en/zotero-bibtex-nocite.postext": [
+      1,
+      0,
+      9
+    ],
+    "apps/web/public/cookbook/zotero-bibtex-nocite/es/zotero-bibtex-nocite.postext": [
+      1,
+      0,
+      9
+    ],
+    "packages/postext-sandbox/assets/postext-guide.postext": [
+      21,
+      0,
+      2
+    ]
+  },
+  "isolation": {
+    "sharedCapture": "daf645d80fd9391034773aed4f39a033625b28ba426d62177c498bb2f4ab4359",
+    "distinctFiles": 601,
+    "newlyIncomplete": [
+      "apps/web/public/cookbook/arabic-newspaper-two-columns/es/arabic-newspaper-two-columns.postext",
+      "apps/web/public/cookbook/catalan-pocket-novella/es/catalan-pocket-novella.postext",
+      "apps/web/public/cookbook/chinese-name-index/es/chinese-name-index.postext",
+      "apps/web/public/cookbook/conference-programme/es/conference-programme.postext",
+      "apps/web/public/cookbook/din-business-letter/es/din-business-letter.postext",
+      "apps/web/public/cookbook/garden-almanac/es/garden-almanac.postext",
+      "apps/web/public/cookbook/gbt7714-chinese-paper/es/gbt7714-chinese-paper.postext",
+      "apps/web/public/cookbook/haiku-and-tanka/es/haiku-and-tanka.postext",
+      "apps/web/public/cookbook/japanese-technical-manual/es/japanese-technical-manual.postext",
+      "apps/web/public/cookbook/kanbun-kundoku/es/kanbun-kundoku.postext",
+      "apps/web/public/cookbook/katakana-majiri-proclamation/es/katakana-majiri-proclamation.postext",
+      "apps/web/public/cookbook/letters-edition/es/letters-edition.postext",
+      "apps/web/public/cookbook/monotonic-greek-novel/en/monotonic-greek-novel.postext",
+      "apps/web/public/cookbook/monotonic-greek-novel/es/monotonic-greek-novel.postext",
+      "apps/web/public/cookbook/pinyin-primer/es/pinyin-primer.postext",
+      "apps/web/public/cookbook/product-manual-warnings/es/product-manual-warnings.postext",
+      "apps/web/public/cookbook/short-chapters-run-on/es/short-chapters-run-on.postext",
+      "apps/web/public/cookbook/sist02-research-paper/es/sist02-research-paper.postext",
+      "apps/web/public/cookbook/storybook-chapter-vignettes/es/storybook-chapter-vignettes.postext",
+      "apps/web/public/cookbook/vertical-book-with-jiazhu-citations/es/vertical-book-with-jiazhu-citations.postext",
+      "apps/web/public/cookbook/vertical-notes-and-sidenotes/es/vertical-notes-and-sidenotes.postext",
+      "apps/web/public/cookbook/vertical-novel-right-bound/en/vertical-novel-right-bound.postext",
+      "apps/web/public/cookbook/vertical-novel-right-bound/es/vertical-novel-right-bound.postext",
+      "packages/postext-sandbox/assets/postext-guide.postext"
+    ],
+    "additionalReports": {
+      "apps/web/public/cookbook/abai-kazakh-anthology/es/abai-kazakh-anthology.postext": [
+        "19.791666666666668px Alegreya Sans",
+        "20.833333333333336px Alegreya Sans",
+        "22.916666666666668px Alegreya Sans",
+        "27.083333333333332px Alegreya Sans",
+        "400 10.688333333333334px Alegreya",
+        "400 13.360416666666666px Alegreya",
+        "400 18.333333333333336px Alegreya",
+        "400 18.75px Alegreya Sans",
+        "400 22.916666666666668px Alegreya",
+        "400 22.916666666666668px Piazzolla",
+        "700 19.791666666666668px Alegreya Sans",
+        "700 20.833333333333336px Alegreya Sans",
+        "700 22.916666666666668px Alegreya",
+        "700 22.916666666666668px Piazzolla",
+        "700 25px Alegreya Sans",
+        "700 27.083333333333332px Piazzolla",
+        "700 35.416666666666664px Piazzolla",
+        "800 35.416666666666664px Piazzolla",
+        "800 37.5px Piazzolla",
+        "800 43.75px Piazzolla",
+        "800 87.5px Piazzolla"
+      ],
+      "apps/web/public/cookbook/abai-kazakh-anthology/ru/abai-kazakh-anthology.postext": [
+        "19.791666666666668px Alegreya Sans",
+        "20.833333333333336px Alegreya Sans",
+        "22.916666666666668px Alegreya Sans",
+        "27.083333333333332px Alegreya Sans",
+        "400 10.688333333333334px Alegreya",
+        "400 13.360416666666666px Alegreya",
+        "400 18.333333333333336px Alegreya",
+        "400 18.75px Alegreya Sans",
+        "400 22.916666666666668px Alegreya",
+        "400 22.916666666666668px Piazzolla",
+        "700 19.791666666666668px Alegreya Sans",
+        "700 20.833333333333336px Alegreya Sans",
+        "700 22.916666666666668px Alegreya",
+        "700 22.916666666666668px Piazzolla",
+        "700 25px Alegreya Sans",
+        "700 27.083333333333332px Piazzolla",
+        "700 35.416666666666664px Piazzolla",
+        "800 35.416666666666664px Piazzolla",
+        "800 37.5px Piazzolla",
+        "800 43.75px Piazzolla",
+        "800 87.5px Piazzolla"
+      ],
+      "apps/web/public/cookbook/arabic-newspaper-two-columns/es/arabic-newspaper-two-columns.postext": [
+        "700 175px Aref Ruqaa",
+        "700 75px Aref Ruqaa"
+      ],
+      "apps/web/public/cookbook/arabic-novel-right-bound/es/arabic-novel-right-bound.postext": [
+        "27.083333333333332px Markazi Text",
+        "400 28.125px Markazi Text",
+        "600 133.33333333333331px Reem Kufi",
+        "600 37.5px Reem Kufi",
+        "600 62.5px Reem Kufi",
+        "700 28.125px Markazi Text"
+      ],
+      "apps/web/public/cookbook/arabic-research-article/es/arabic-research-article.postext": [
+        "20.833333333333336px Amiri",
+        "27.083333333333332px Amiri",
+        "400 14.575px Amiri",
+        "400 20.833333333333336px Amiri",
+        "400 21.875px Amiri",
+        "400 25px Amiri",
+        "700 21.875px Amiri",
+        "700 25px Amiri",
+        "700 45.833333333333336px Amiri"
+      ],
+      "apps/web/public/cookbook/bilingual-arabic-english-report/es/bilingual-arabic-english-report.postext": [
+        "400 19.791666666666668px IBM Plex Sans Arabic",
+        "400 20.833333333333336px IBM Plex Sans Arabic",
+        "400 22.916666666666668px IBM Plex Sans Arabic",
+        "600 17.708333333333332px IBM Plex Sans Arabic",
+        "600 18.75px IBM Plex Sans Arabic",
+        "600 26.041666666666664px IBM Plex Sans Arabic",
+        "700 104.16666666666666px IBM Plex Sans Arabic",
+        "700 19.791666666666668px IBM Plex Sans Arabic",
+        "700 22.916666666666668px IBM Plex Sans Arabic",
+        "700 35.416666666666664px IBM Plex Sans Arabic",
+        "700 37.5px IBM Plex Sans Arabic",
+        "italic 400 19.791666666666668px IBM Plex Sans"
+      ],
+      "apps/web/public/cookbook/bulaq-framed-page/es/bulaq-framed-page.postext": [
+        "27.083333333333332px Amiri",
+        "400 20.833333333333336px Amiri",
+        "400 26.041666666666664px Amiri",
+        "700 20.833333333333336px Amiri",
+        "700 21.875px Amiri",
+        "700 26.041666666666664px Amiri",
+        "700 35.416666666666664px Amiri",
+        "700 45.833333333333336px Aref Ruqaa",
+        "700 83.33333333333334px Aref Ruqaa"
+      ],
+      "apps/web/public/cookbook/bunko-novel-furigana/es/bunko-novel-furigana.postext": [
+        "100px Shippori Mincho B1",
+        "700 25px Shippori Mincho B1"
+      ],
+      "apps/web/public/cookbook/catalan-pocket-novella/es/catalan-pocket-novella.postext": [
+        "16.666666666666664px Gentium Book Plus",
+        "400 14.583333333333334px Gentium Book Plus",
+        "400 17.708333333333332px Gentium Book Plus",
+        "400 18.75px Cormorant SC",
+        "400 20.520833333333332px Gentium Book Plus",
+        "600 16.666666666666664px Cormorant SC",
+        "600 17.708333333333332px Cormorant SC",
+        "600 18.75px Cormorant SC",
+        "600 20.833333333333336px Cormorant SC",
+        "600 37.5px Cormorant Garamond",
+        "600 43.75px Cormorant Garamond",
+        "700 20.520833333333332px Gentium Book Plus",
+        "italic 400 14.583333333333334px Gentium Book Plus",
+        "italic 400 17.708333333333332px Gentium Book Plus",
+        "italic 400 20.520833333333332px Gentium Book Plus",
+        "italic 500 27.083333333333332px Cormorant Garamond",
+        "italic 500 31.25px Cormorant Garamond",
+        "italic 500 39.583333333333336px Cormorant Garamond",
+        "italic 500 50px Cormorant Garamond",
+        "italic 500 70.83333333333333px Cormorant Garamond"
+      ],
+      "apps/web/public/cookbook/chinese-dates-upright/es/chinese-dates-upright.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 21.875px LXGW WenKai TC",
+        "400 25px Noto Serif TC",
+        "500 27.083333333333332px Noto Sans TC",
+        "500 37.5px Noto Sans TC",
+        "700 25px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/chinese-name-index/es/chinese-name-index.postext": [
+        "33.33333333333333px Ma Shan Zheng",
+        "400 33.33333333333333px Ma Shan Zheng",
+        "700 15.625px Noto Sans SC",
+        "700 18.75px Noto Sans SC",
+        "700 19.791666666666668px Noto Sans SC"
+      ],
+      "apps/web/public/cookbook/chinese-novel-horizontal/es/chinese-novel-horizontal.postext": [
+        "16.666666666666664px Noto Sans SC",
+        "21.875px Noto Sans SC",
+        "29.166666666666668px Ma Shan Zheng"
+      ],
+      "apps/web/public/cookbook/chinese-official-document/es/chinese-official-document.postext": [
+        "400 29.166666666666668px Noto Sans SC",
+        "400 32.8125px LXGW WenKai TC",
+        "500 32.8125px Noto Sans SC"
+      ],
+      "apps/web/public/cookbook/conference-programme/es/conference-programme.postext": [
+        "400 15.416666666666668px Chivo Mono",
+        "400 15.833333333333334px Chivo Mono",
+        "400 17.083333333333332px Schibsted Grotesk",
+        "400 19.583333333333336px Schibsted Grotesk",
+        "500 15.625px Chivo Mono",
+        "500 16.666666666666664px Chivo Mono",
+        "500 17.708333333333332px Chivo Mono",
+        "600 23.958333333333332px Unbounded",
+        "600 37.5px Unbounded",
+        "700 15.625px Chivo Mono",
+        "700 15.716666666666667px Chivo Mono",
+        "700 15.833333333333334px Chivo Mono",
+        "700 16.4px Chivo Mono",
+        "700 17.083333333333332px Schibsted Grotesk",
+        "700 19.583333333333336px Schibsted Grotesk",
+        "700 35.416666666666664px Unbounded",
+        "700 54.166666666666664px Unbounded",
+        "700 64.58333333333334px Unbounded",
+        "800 300px Unbounded",
+        "italic 400 15.416666666666668px Chivo Mono",
+        "italic 400 15.833333333333334px Chivo Mono",
+        "italic 400 19.583333333333336px Schibsted Grotesk"
+      ],
+      "apps/web/public/cookbook/din-business-letter/es/din-business-letter.postext": [
+        "13.541666666666666px Reddit Mono",
+        "14.583333333333334px Reddit Mono",
+        "15.625px Reddit Mono",
+        "18.75px Nunito Sans",
+        "20.833333333333336px Nunito Sans",
+        "400 13.541666666666666px Reddit Mono",
+        "400 21.875px Nunito Sans",
+        "500 15.625px Reddit Mono",
+        "700 21.875px Nunito Sans",
+        "700 22.916666666666668px Familjen Grotesk",
+        "700 37.5px Familjen Grotesk",
+        "700 62.5px Familjen Grotesk"
+      ],
+      "apps/web/public/cookbook/epub-fixed-and-reflowable/es/epub-fixed-and-reflowable.postext": [
+        "700 20px Libre Caslon Text"
+      ],
+      "apps/web/public/cookbook/garden-almanac/es/garden-almanac.postext": [
+        "175px Gilda Display",
+        "22.916666666666668px Gilda Display",
+        "400 15.625px Piazzolla",
+        "400 16.25px Piazzolla",
+        "400 17.708333333333332px Piazzolla",
+        "400 19.166666666666664px Piazzolla",
+        "400 20.416666666666668px Piazzolla",
+        "400 31.25px Gilda Display",
+        "400 35.416666666666664px Gilda Display",
+        "400 37.5px Gilda Display",
+        "600 13.749999999999998px Commissioner",
+        "600 13.8125px Commissioner",
+        "600 14.166666666666666px Commissioner",
+        "600 14.583333333333334px Commissioner",
+        "600 15.625px Commissioner",
+        "600 16.666666666666664px Commissioner",
+        "600 17.708333333333332px Commissioner",
+        "600 17.708333333333332px Piazzolla",
+        "600 24.791666666666664px Commissioner",
+        "700 19.166666666666664px Piazzolla",
+        "700 20.416666666666668px Piazzolla",
+        "italic 26.041666666666664px Piazzolla",
+        "italic 400 15.625px Piazzolla",
+        "italic 400 17.708333333333332px Piazzolla",
+        "italic 400 19.166666666666664px Piazzolla"
+      ],
+      "apps/web/public/cookbook/gbt7714-chinese-paper/es/gbt7714-chinese-paper.postext": [
+        "15.625px Noto Sans SC",
+        "16.666666666666664px Noto Sans SC",
+        "23.958333333333332px LXGW WenKai TC",
+        "700 15.625px Noto Sans SC",
+        "700 18.75px Noto Sans SC",
+        "700 21.875px Noto Sans SC",
+        "700 31.25px Noto Sans SC",
+        "700 36.458333333333336px Noto Sans SC",
+        "700 37.5px Noto Sans SC"
+      ],
+      "apps/web/public/cookbook/greek-daily-front-page/en/greek-daily-front-page.postext": [
+        "125px GFS Didot",
+        "18.75px Fira Sans Condensed",
+        "400 100px GFS Didot",
+        "400 17.708333333333332px Fira Sans Condensed",
+        "400 17.708333333333332px Noto Serif",
+        "400 18.75px \"Fira Sans Condensed@tnum\"",
+        "400 18.75px Noto Serif",
+        "400 25px Noto Serif",
+        "400 99.10714285714286px GFS Didot",
+        "700 16.666666666666664px Fira Sans Condensed",
+        "700 17.708333333333332px \"Fira Sans Condensed@tnum\"",
+        "700 17.708333333333332px Fira Sans Condensed",
+        "700 17.708333333333332px Noto Serif",
+        "700 18.75px Fira Sans Condensed",
+        "700 18.75px Noto Serif",
+        "700 21.875px Fira Sans Condensed",
+        "700 25px Noto Serif",
+        "700 37.5px Fira Sans Condensed",
+        "700 41.66666666666667px Fira Sans Condensed",
+        "800 20.833333333333336px Fira Sans Condensed",
+        "800 62.5px Fira Sans Condensed"
+      ],
+      "apps/web/public/cookbook/greek-daily-front-page/es/greek-daily-front-page.postext": [
+        "125px GFS Didot",
+        "18.75px Fira Sans Condensed",
+        "400 100px GFS Didot",
+        "400 17.708333333333332px Fira Sans Condensed",
+        "400 17.708333333333332px Noto Serif",
+        "400 18.75px \"Fira Sans Condensed@tnum\"",
+        "400 18.75px Noto Serif",
+        "400 25px Noto Serif",
+        "400 99.10714285714286px GFS Didot",
+        "700 16.666666666666664px Fira Sans Condensed",
+        "700 17.708333333333332px \"Fira Sans Condensed@tnum\"",
+        "700 17.708333333333332px Fira Sans Condensed",
+        "700 17.708333333333332px Noto Serif",
+        "700 18.75px Fira Sans Condensed",
+        "700 18.75px Noto Serif",
+        "700 21.875px Fira Sans Condensed",
+        "700 25px Noto Serif",
+        "700 37.5px Fira Sans Condensed",
+        "700 41.66666666666667px Fira Sans Condensed",
+        "800 20.833333333333336px Fira Sans Condensed",
+        "800 62.5px Fira Sans Condensed"
+      ],
+      "apps/web/public/cookbook/greek-maths-textbook/en/greek-maths-textbook.postext": [
+        "400 16.25px Fira Sans",
+        "400 18.75px Fira Sans",
+        "400 19.791666666666668px \"Fira Sans@tnum\"",
+        "500 15.625px Fira Sans",
+        "600 20.833333333333336px Fira Sans",
+        "700 17.708333333333332px Fira Sans",
+        "700 18.75px Fira Sans",
+        "700 19.791666666666668px Fira Sans",
+        "700 21.875px Fira Sans",
+        "700 23.958333333333332px Fira Sans",
+        "700 37.5px Fira Sans",
+        "700 58.333333333333336px Fira Sans"
+      ],
+      "apps/web/public/cookbook/greek-maths-textbook/es/greek-maths-textbook.postext": [
+        "400 16.25px Fira Sans",
+        "400 18.75px Fira Sans",
+        "400 19.791666666666668px \"Fira Sans@tnum\"",
+        "500 15.625px Fira Sans",
+        "600 20.833333333333336px Fira Sans",
+        "700 17.708333333333332px Fira Sans",
+        "700 18.75px Fira Sans",
+        "700 19.791666666666668px Fira Sans",
+        "700 21.875px Fira Sans",
+        "700 23.958333333333332px Fira Sans",
+        "700 37.5px Fira Sans",
+        "700 58.333333333333336px Fira Sans"
+      ],
+      "apps/web/public/cookbook/haiku-and-tanka/es/haiku-and-tanka.postext": [
+        "100px Shippori Mincho",
+        "400 20.833333333333336px Shippori Mincho",
+        "700 20.833333333333336px Shippori Mincho"
+      ],
+      "apps/web/public/cookbook/hardcover-jacket-and-endpapers/es/hardcover-jacket-and-endpapers.postext": [
+        "700 45.833333333333336px Crimson Pro"
+      ],
+      "apps/web/public/cookbook/hindi-story-chapter/es/hindi-story-chapter.postext": [
+        "16.666666666666664px Noto Serif Devanagari",
+        "27.083333333333332px Noto Serif Devanagari",
+        "400 22.916666666666668px Noto Serif Devanagari",
+        "500 16.666666666666664px Noto Sans Devanagari",
+        "500 18.75px Noto Sans Devanagari",
+        "500 20.833333333333336px Noto Sans Devanagari",
+        "500 21.875px Noto Sans Devanagari",
+        "500 25px Noto Sans Devanagari",
+        "600 50px Noto Serif Devanagari",
+        "600 58.333333333333336px Noto Serif Devanagari",
+        "600 66.66666666666666px Noto Serif Devanagari",
+        "700 22.916666666666668px Noto Serif Devanagari"
+      ],
+      "apps/web/public/cookbook/homer-polytonic-facing-translation/en/homer-polytonic-facing-translation.postext": [
+        "16.666666666666664px GFS Didot",
+        "17px GFS Didot",
+        "18.75px GFS Didot",
+        "20.833333333333336px GFS Didot",
+        "31.25px GFS Didot",
+        "35.416666666666664px GFS Didot",
+        "400 21.25px GFS Didot",
+        "400 31.25px GFS Didot",
+        "400 35.416666666666664px GFS Didot",
+        "700 21.25px GFS Didot"
+      ],
+      "apps/web/public/cookbook/homer-polytonic-facing-translation/es/homer-polytonic-facing-translation.postext": [
+        "16.666666666666664px GFS Didot",
+        "17px GFS Didot",
+        "18.75px GFS Didot",
+        "20.833333333333336px GFS Didot",
+        "31.25px GFS Didot",
+        "35.416666666666664px GFS Didot",
+        "400 21.25px GFS Didot",
+        "400 31.25px GFS Didot",
+        "400 35.416666666666664px GFS Didot",
+        "700 21.25px GFS Didot"
+      ],
+      "apps/web/public/cookbook/japanese-technical-manual/es/japanese-technical-manual.postext": [
+        "400 14.583333333333334px BIZ UDGothic",
+        "400 16.666666666666664px BIZ UDGothic",
+        "400 17.708333333333332px BIZ UDGothic"
+      ],
+      "apps/web/public/cookbook/kanbun-kundoku/es/kanbun-kundoku.postext": [
+        "100px Zen Old Mincho",
+        "400 31.25px Zen Old Mincho"
+      ],
+      "apps/web/public/cookbook/katakana-majiri-proclamation/en/katakana-majiri-proclamation.postext": [
+        "100px Shippori Mincho B1"
+      ],
+      "apps/web/public/cookbook/katakana-majiri-proclamation/es/katakana-majiri-proclamation.postext": [
+        "100px Shippori Mincho B1",
+        "400 20.833333333333336px Shippori Mincho B1",
+        "400 31.25px Shippori Mincho B1"
+      ],
+      "apps/web/public/cookbook/kobzar-ukrainian-poems/es/kobzar-ukrainian-poems.postext": [
+        "120.83333333333334px Yeseva One",
+        "19.791666666666668px Yeseva One",
+        "27.083333333333332px Yeseva One",
+        "33.33333333333333px Yeseva One",
+        "400 13.360416666666666px Vollkorn",
+        "400 17.083333333333332px Vollkorn",
+        "400 22.916666666666668px Vollkorn",
+        "400 9.959583333333333px Vollkorn",
+        "700 22.916666666666668px Vollkorn",
+        "italic 18.75px Vollkorn",
+        "italic 19.791666666666668px Vollkorn",
+        "italic 29.166666666666668px Vollkorn"
+      ],
+      "apps/web/public/cookbook/kobzar-ukrainian-poems/ru/kobzar-ukrainian-poems.postext": [
+        "120.83333333333334px Yeseva One",
+        "19.791666666666668px Yeseva One",
+        "27.083333333333332px Yeseva One",
+        "33.33333333333333px Yeseva One",
+        "400 13.360416666666666px Vollkorn",
+        "400 17.083333333333332px Vollkorn",
+        "400 22.916666666666668px Vollkorn",
+        "400 9.959583333333333px Vollkorn",
+        "700 22.916666666666668px Vollkorn",
+        "italic 18.75px Vollkorn",
+        "italic 19.791666666666668px Vollkorn",
+        "italic 29.166666666666668px Vollkorn"
+      ],
+      "apps/web/public/cookbook/korean-essay-word-breaks/es/korean-essay-word-breaks.postext": [
+        "400 20.833333333333336px Noto Serif KR",
+        "500 15.625px Noto Sans KR",
+        "500 18.75px Noto Sans KR",
+        "700 15.625px Noto Sans KR",
+        "700 20.833333333333336px Noto Serif KR",
+        "700 21.875px Noto Sans KR",
+        "700 50px Noto Serif KR"
+      ],
+      "apps/web/public/cookbook/letters-edition/es/letters-edition.postext": [
+        "17.708333333333332px IM Fell DW Pica SC",
+        "18.75px Crimson Pro",
+        "18.75px IM Fell DW Pica SC",
+        "19.791666666666668px IM Fell DW Pica SC",
+        "400 16.25px Crimson Pro",
+        "400 18.75px Crimson Pro",
+        "400 20.833333333333336px Crimson Pro",
+        "400 20px Crimson Pro",
+        "400 21.875px IM Fell DW Pica SC",
+        "700 20.833333333333336px Crimson Pro",
+        "italic 104.16666666666666px IM Fell French Canon",
+        "italic 11.538541666666667px Crimson Pro",
+        "italic 12.631666666666666px Crimson Pro",
+        "italic 19.791666666666668px Crimson Pro",
+        "italic 21.666666666666668px Crimson Pro",
+        "italic 25px Crimson Pro",
+        "italic 31.25px IM Fell French Canon",
+        "italic 400 11.66px Crimson Pro",
+        "italic 400 16.25px Crimson Pro",
+        "italic 400 20px Crimson Pro",
+        "italic 400 37.5px IM Fell French Canon"
+      ],
+      "apps/web/public/cookbook/monotonic-greek-novel/en/monotonic-greek-novel.postext": [
+        "27.083333333333332px GFS Didot",
+        "400 50px GFS Didot",
+        "400 58.333333333333336px GFS Didot",
+        "56.25px GFS Didot",
+        "62.5px GFS Didot"
+      ],
+      "apps/web/public/cookbook/monotonic-greek-novel/es/monotonic-greek-novel.postext": [
+        "27.083333333333332px GFS Didot",
+        "400 50px GFS Didot",
+        "400 58.333333333333336px GFS Didot",
+        "56.25px GFS Didot",
+        "62.5px GFS Didot"
+      ],
+      "apps/web/public/cookbook/nights-ordinal-headings/es/nights-ordinal-headings.postext": [
+        "400 27.083333333333332px Amiri",
+        "700 112.5px Aref Ruqaa",
+        "700 27.083333333333332px Amiri",
+        "700 29.166666666666668px Amiri",
+        "700 43.75px Aref Ruqaa",
+        "700 62.5px Aref Ruqaa"
+      ],
+      "apps/web/public/cookbook/paperback-cover-with-flaps/en/paperback-cover-with-flaps.postext": [
+        "37.5px Crimson Pro",
+        "500 70.83333333333333px Cormorant Garamond",
+        "500 95.83333333333333px Cormorant Garamond",
+        "600 112.5px Cormorant Garamond",
+        "600 28.333333333333332px Josefin Sans",
+        "600 29.166666666666668px Josefin Sans",
+        "600 33.33333333333333px Josefin Sans",
+        "600 52.08333333333333px Cormorant Garamond",
+        "600 62.5px Cormorant Garamond",
+        "700 45.833333333333336px Crimson Pro",
+        "700 75px Cormorant Garamond",
+        "italic 39.583333333333336px Crimson Pro",
+        "italic 400 33.33333333333333px Crimson Pro",
+        "italic 400 39.583333333333336px Crimson Pro",
+        "italic 400 45.833333333333336px Crimson Pro",
+        "italic 43.75px Crimson Pro",
+        "italic 500 62.5px Cormorant Garamond",
+        "italic 54.166666666666664px Cormorant Garamond"
+      ],
+      "apps/web/public/cookbook/paperback-cover-with-flaps/es/paperback-cover-with-flaps.postext": [
+        "37.5px Crimson Pro",
+        "400 45.833333333333336px Crimson Pro",
+        "500 70.83333333333333px Cormorant Garamond",
+        "500 95.83333333333333px Cormorant Garamond",
+        "600 112.5px Cormorant Garamond",
+        "600 28.333333333333332px Josefin Sans",
+        "600 29.166666666666668px Josefin Sans",
+        "600 33.33333333333333px Josefin Sans",
+        "600 52.08333333333333px Cormorant Garamond",
+        "600 62.5px Cormorant Garamond",
+        "700 45.833333333333336px Crimson Pro",
+        "700 75px Cormorant Garamond",
+        "italic 39.583333333333336px Crimson Pro",
+        "italic 400 33.33333333333333px Crimson Pro",
+        "italic 400 39.583333333333336px Crimson Pro",
+        "italic 43.75px Crimson Pro",
+        "italic 500 62.5px Cormorant Garamond",
+        "italic 54.166666666666664px Cormorant Garamond"
+      ],
+      "apps/web/public/cookbook/pinyin-primer/es/pinyin-primer.postext": [
+        "400 54.166666666666664px LXGW WenKai TC",
+        "400 87.5px LXGW WenKai TC",
+        "62.5px LXGW WenKai TC",
+        "700 16.666666666666664px Noto Sans TC",
+        "700 19.791666666666668px LXGW WenKai TC",
+        "700 20.833333333333336px Noto Sans TC",
+        "700 22.916666666666668px Noto Sans TC",
+        "700 29.166666666666668px Noto Sans TC",
+        "700 54.166666666666664px LXGW WenKai TC"
+      ],
+      "apps/web/public/cookbook/polish-novel-chapter/es/polish-novel-chapter.postext": [
+        "15px Poltawski Nowy",
+        "400 21.666666666666668px Poltawski Nowy",
+        "500 15px \"Brygada 1918\"",
+        "500 16.666666666666664px \"Brygada 1918\"",
+        "500 20.833333333333336px \"Brygada 1918\"",
+        "500 50px \"Brygada 1918\"",
+        "500 58.333333333333336px \"Brygada 1918\"",
+        "600 58.333333333333336px \"Brygada 1918\"",
+        "600 70.83333333333333px \"Brygada 1918\"",
+        "700 21.666666666666668px Poltawski Nowy",
+        "italic 25px Poltawski Nowy"
+      ],
+      "apps/web/public/cookbook/product-manual-warnings/es/product-manual-warnings.postext": [
+        "17.916666666666664px Red Hat Text",
+        "400 11.295625000000001px Red Hat Text",
+        "400 14.583333333333334px Red Hat Text",
+        "400 15.416666666666668px Red Hat Text",
+        "400 17.083333333333332px Red Hat Text",
+        "400 18.333333333333336px Red Hat Text",
+        "400 19.375000000000004px Red Hat Text",
+        "400 8.987916666666667px Red Hat Text",
+        "500 15.625px Red Hat Mono",
+        "500 35.416666666666664px Red Hat Display",
+        "600 15.716666666666667px Red Hat Mono",
+        "600 15.833333333333334px Red Hat Mono",
+        "600 15.887500000000003px Red Hat Display",
+        "600 16.229166666666664px Red Hat Display",
+        "600 17.083333333333332px Red Hat Text",
+        "600 17.825000000000003px Red Hat Mono",
+        "700 18.333333333333336px Red Hat Text",
+        "700 19.375000000000004px Red Hat Text",
+        "800 100px Red Hat Display",
+        "800 17.916666666666664px Red Hat Display",
+        "800 18.75px Red Hat Display",
+        "800 21.666666666666668px Red Hat Display",
+        "800 22.916666666666668px Red Hat Display",
+        "800 29.166666666666668px Red Hat Display",
+        "800 31.25px Red Hat Display",
+        "800 37.5px Red Hat Display",
+        "italic 400 14.52083333333333px Red Hat Text",
+        "italic 400 17.083333333333332px Red Hat Text"
+      ],
+      "apps/web/public/cookbook/proper-name-marks/en/proper-name-marks.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 21.875px LXGW WenKai TC"
+      ],
+      "apps/web/public/cookbook/proper-name-marks/es/proper-name-marks.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "18.75px Noto Serif TC",
+        "20.833333333333336px LXGW WenKai TC",
+        "400 21.875px LXGW WenKai TC",
+        "400 21.875px Noto Serif TC",
+        "700 16.666666666666664px Noto Sans TC",
+        "700 21.875px Noto Serif TC",
+        "700 37.5px Noto Sans TC",
+        "700 95.83333333333333px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/prose-without-stacks/es/prose-without-stacks.postext": [
+        "700 20px Spectral"
+      ],
+      "apps/web/public/cookbook/qasida-diwan-page/en/qasida-diwan-page.postext": [
+        "700 27.083333333333332px Amiri"
+      ],
+      "apps/web/public/cookbook/qasida-diwan-page/es/qasida-diwan-page.postext": [
+        "400 27.083333333333332px Amiri",
+        "400 29.166666666666668px Amiri",
+        "700 133.33333333333331px Aref Ruqaa",
+        "700 27.083333333333332px Amiri",
+        "700 41.66666666666667px Amiri",
+        "700 70.83333333333333px Aref Ruqaa"
+      ],
+      "apps/web/public/cookbook/quotes-by-passage-language/es/quotes-by-passage-language.postext": [
+        "15.833333333333334px Crimson Pro",
+        "400 19.166666666666664px Courier Prime",
+        "400 22.916666666666668px Crimson Pro",
+        "500 62.5px Cormorant Garamond",
+        "600 15.833333333333334px Cormorant Garamond",
+        "700 22.916666666666668px Crimson Pro",
+        "italic 400 22.916666666666668px Crimson Pro",
+        "italic 500 47.916666666666664px Cormorant Garamond"
+      ],
+      "apps/web/public/cookbook/red-ink-commentary/en/red-ink-commentary.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 25px Noto Serif TC",
+        "700 25px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/red-ink-commentary/es/red-ink-commentary.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 25px LXGW WenKai TC",
+        "400 25px Noto Serif TC",
+        "700 14.583333333333334px Noto Serif TC",
+        "700 25px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/russian-novel-notes-by-page/es/russian-novel-notes-by-page.postext": [
+        "18.75px Old Standard TT",
+        "23.958333333333332px Oranienbaum",
+        "27.083333333333332px Oranienbaum",
+        "35.416666666666664px Oranienbaum",
+        "400 10.445416666666665px Old Standard TT",
+        "400 12.753124999999999px Old Standard TT",
+        "400 17.916666666666664px Old Standard TT",
+        "400 21.875px Old Standard TT",
+        "400 25px Oranienbaum",
+        "400 31.25px Oranienbaum",
+        "400 37.5px Oranienbaum",
+        "700 21.875px Old Standard TT",
+        "83.33333333333334px Oranienbaum",
+        "italic 18.75px Old Standard TT",
+        "italic 22.916666666666668px Old Standard TT"
+      ],
+      "apps/web/public/cookbook/russian-novel-notes-by-page/ru/russian-novel-notes-by-page.postext": [
+        "18.75px Old Standard TT",
+        "23.958333333333332px Oranienbaum",
+        "27.083333333333332px Oranienbaum",
+        "35.416666666666664px Oranienbaum",
+        "400 10.445416666666665px Old Standard TT",
+        "400 12.753124999999999px Old Standard TT",
+        "400 17.916666666666664px Old Standard TT",
+        "400 21.875px Old Standard TT",
+        "400 25px Oranienbaum",
+        "400 31.25px Oranienbaum",
+        "400 37.5px Oranienbaum",
+        "700 21.875px Old Standard TT",
+        "83.33333333333334px Oranienbaum",
+        "italic 18.75px Old Standard TT",
+        "italic 22.916666666666668px Old Standard TT"
+      ],
+      "apps/web/public/cookbook/russian-physics-textbook/es/russian-physics-textbook.postext": [
+        "400 12.145833333333334px \"PT Serif@tnum\"",
+        "400 12.145833333333334px PT Serif",
+        "400 15.833333333333334px Golos Text",
+        "400 17.083333333333332px PT Serif",
+        "400 17.916666666666664px Golos Text",
+        "400 18.333333333333336px \"Golos Text@tnum\"",
+        "400 20.833333333333336px \"PT Serif@tnum\"",
+        "400 20.833333333333336px PT Serif",
+        "400 9.959583333333333px PT Serif",
+        "500 15.833333333333334px Golos Text",
+        "500 16.25px Golos Text",
+        "600 23.958333333333332px Golos Text",
+        "700 17.083333333333332px Golos Text",
+        "700 17.5px \"Golos Text@tnum\"",
+        "700 17.916666666666664px Golos Text",
+        "700 18.333333333333336px Golos Text",
+        "700 20.833333333333336px \"PT Serif@tnum\"",
+        "700 20.833333333333336px PT Serif",
+        "700 37.5px Golos Text",
+        "700 43.75px Golos Text",
+        "700 56.25px Golos Text",
+        "italic 400 17.083333333333332px PT Serif"
+      ],
+      "apps/web/public/cookbook/russian-physics-textbook/ru/russian-physics-textbook.postext": [
+        "400 12.145833333333334px \"PT Serif@tnum\"",
+        "400 12.145833333333334px PT Serif",
+        "400 15.833333333333334px Golos Text",
+        "400 17.083333333333332px PT Serif",
+        "400 17.916666666666664px Golos Text",
+        "400 18.333333333333336px \"Golos Text@tnum\"",
+        "400 20.833333333333336px \"PT Serif@tnum\"",
+        "400 20.833333333333336px PT Serif",
+        "400 9.959583333333333px PT Serif",
+        "500 15.833333333333334px Golos Text",
+        "500 16.25px Golos Text",
+        "600 23.958333333333332px Golos Text",
+        "700 17.083333333333332px Golos Text",
+        "700 17.5px \"Golos Text@tnum\"",
+        "700 17.916666666666664px Golos Text",
+        "700 18.333333333333336px Golos Text",
+        "700 20.833333333333336px \"PT Serif@tnum\"",
+        "700 20.833333333333336px PT Serif",
+        "700 37.5px Golos Text",
+        "700 43.75px Golos Text",
+        "700 56.25px Golos Text",
+        "italic 400 17.083333333333332px PT Serif"
+      ],
+      "apps/web/public/cookbook/saddle-stitched-card-cover/en/saddle-stitched-card-cover.postext": [
+        "700 20.833333333333336px Newsreader"
+      ],
+      "apps/web/public/cookbook/shared-design-per-language/ar/shared-design-per-language.postext": [
+        "700 25px Amiri"
+      ],
+      "apps/web/public/cookbook/short-chapters-run-on/es/short-chapters-run-on.postext": [
+        "29.166666666666668px Abril Fatface",
+        "400 15.833333333333334px Tinos",
+        "400 19.791666666666668px Tinos",
+        "400 50px Abril Fatface",
+        "600 15.625px League Spartan",
+        "600 20.833333333333336px League Spartan",
+        "600 23.958333333333332px League Spartan",
+        "700 15.833333333333334px Tinos",
+        "700 19.791666666666668px Tinos",
+        "91.66666666666667px Abril Fatface",
+        "italic 17.916666666666664px Tinos",
+        "italic 400 15.833333333333334px Tinos"
+      ],
+      "apps/web/public/cookbook/sist02-research-paper/es/sist02-research-paper.postext": [
+        "400 16.666666666666664px \"Noto Serif JP@lnum+tnum\"",
+        "700 18.75px \"Noto Sans JP@lnum+tnum\"",
+        "700 41.66666666666667px Shippori Mincho B1"
+      ],
+      "apps/web/public/cookbook/stepped-verse-lesenka/es/stepped-verse-lesenka.postext": [
+        "400 26.041666666666664px Golos Text",
+        "700 26.041666666666664px Golos Text",
+        "900 108.33333333333333px Sofia Sans Extra Condensed",
+        "900 245.83333333333331px Sofia Sans Extra Condensed",
+        "900 26.041666666666664px Golos Text",
+        "900 27.083333333333332px Sofia Sans Extra Condensed",
+        "900 37.5px Sofia Sans Extra Condensed",
+        "900 54.166666666666664px Sofia Sans Extra Condensed",
+        "900 58.333333333333336px Sofia Sans Extra Condensed",
+        "900 60.41666666666667px Sofia Sans Extra Condensed"
+      ],
+      "apps/web/public/cookbook/stepped-verse-lesenka/ru/stepped-verse-lesenka.postext": [
+        "400 26.041666666666664px Golos Text",
+        "700 26.041666666666664px Golos Text",
+        "900 108.33333333333333px Sofia Sans Extra Condensed",
+        "900 245.83333333333331px Sofia Sans Extra Condensed",
+        "900 26.041666666666664px Golos Text",
+        "900 27.083333333333332px Sofia Sans Extra Condensed",
+        "900 37.5px Sofia Sans Extra Condensed",
+        "900 54.166666666666664px Sofia Sans Extra Condensed",
+        "900 58.333333333333336px Sofia Sans Extra Condensed",
+        "900 60.41666666666667px Sofia Sans Extra Condensed"
+      ],
+      "apps/web/public/cookbook/storybook-chapter-vignettes/es/storybook-chapter-vignettes.postext": [
+        "145.83333333333334px Fredericka the Great",
+        "400 15.625px Quicksand",
+        "400 27.083333333333332px Averia Serif Libre",
+        "400 37.5px Fredericka the Great",
+        "50px Fredericka the Great",
+        "600 16.666666666666664px Quicksand",
+        "600 18.75px Quicksand",
+        "700 17.708333333333332px Quicksand",
+        "700 22.916666666666668px Quicksand",
+        "700 27.083333333333332px Averia Serif Libre",
+        "italic 26.041666666666664px Averia Serif Libre",
+        "italic 31.25px Averia Serif Libre",
+        "italic 400 27.083333333333332px Averia Serif Libre"
+      ],
+      "apps/web/public/cookbook/tahqiq-critical-edition/es/tahqiq-critical-edition.postext": [
+        "21.875px Amiri",
+        "22.916666666666668px Amiri",
+        "23.958333333333332px Amiri",
+        "25px Amiri",
+        "27.083333333333332px Amiri",
+        "29.166666666666668px Amiri",
+        "400 15.789583333333331px Amiri",
+        "400 21.875px Amiri",
+        "400 22.916666666666668px Amiri",
+        "400 27.083333333333332px Amiri",
+        "700 27.083333333333332px Amiri",
+        "700 31.25px Amiri",
+        "700 41.66666666666667px Amiri",
+        "700 50px Amiri",
+        "700 91.66666666666667px Aref Ruqaa"
+      ],
+      "apps/web/public/cookbook/tang-poems-facing-english/en/tang-poems-facing-english.postext": [
+        "100px LXGW WenKai TC"
+      ],
+      "apps/web/public/cookbook/tang-poems-facing-english/es/tang-poems-facing-english.postext": [
+        "100px LXGW WenKai TC",
+        "16.666666666666664px Noto Sans TC",
+        "18.75px Noto Sans TC",
+        "400 19.999999999999996px LXGW WenKai TC",
+        "400 33.33333333333333px LXGW WenKai TC",
+        "700 16.666666666666664px Noto Serif TC",
+        "700 21.875px Noto Serif TC",
+        "700 37.5px Noto Serif TC",
+        "700 58.333333333333336px Noto Serif TC",
+        "900 125px Noto Serif TC",
+        "900 37.5px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/thai-declaration-word-breaks/es/thai-declaration-word-breaks.postext": [
+        "16.666666666666664px Noto Serif Thai",
+        "25px Noto Serif Thai",
+        "400 21.875px Noto Sans Myanmar",
+        "400 23.333333333333332px Noto Serif Khmer",
+        "400 23.958333333333332px Noto Serif Lao",
+        "500 16.666666666666664px Noto Sans Thai",
+        "500 18.75px Noto Sans Thai",
+        "500 22.916666666666668px Noto Sans Thai",
+        "600 20.833333333333336px Noto Sans Thai",
+        "600 22.916666666666668px Noto Sans Thai",
+        "600 31.25px Noto Sans Thai",
+        "700 23.958333333333332px Noto Serif Thai"
+      ],
+      "apps/web/public/cookbook/vertical-book-with-jiazhu-citations/es/vertical-book-with-jiazhu-citations.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans SC"
+      ],
+      "apps/web/public/cookbook/vertical-newspaper-tiers/en/vertical-newspaper-tiers.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 21.875px LXGW WenKai TC",
+        "400 21.875px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/vertical-newspaper-tiers/es/vertical-newspaper-tiers.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 18.75px Noto Serif TC",
+        "400 21.875px LXGW WenKai TC",
+        "400 21.875px Noto Serif TC",
+        "700 18.75px Noto Sans TC",
+        "700 18.75px Noto Serif TC",
+        "700 21.875px Noto Serif TC",
+        "700 29.166666666666668px LXGW WenKai TC"
+      ],
+      "apps/web/public/cookbook/vertical-notes-and-sidenotes/en/vertical-notes-and-sidenotes.postext": [
+        "100px Shippori Mincho"
+      ],
+      "apps/web/public/cookbook/vertical-notes-and-sidenotes/es/vertical-notes-and-sidenotes.postext": [
+        "100px Shippori Mincho",
+        "400 15.416666666666668px Shippori Mincho",
+        "400 19.270833333333332px Shippori Mincho",
+        "700 19.270833333333332px Shippori Mincho"
+      ],
+      "apps/web/public/cookbook/vertical-novel-right-bound/en/vertical-novel-right-bound.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 21.875px Noto Serif TC",
+        "700 21.875px Noto Serif TC"
+      ],
+      "apps/web/public/cookbook/vertical-novel-right-bound/es/vertical-novel-right-bound.postext": [
+        "100px LXGW WenKai TC",
+        "100px Noto Sans TC",
+        "100px Noto Serif TC",
+        "400 21.875px Noto Serif TC",
+        "700 21.875px Noto Serif TC"
+      ],
+      "packages/postext-sandbox/assets/postext-guide.postext": [
+        "31.25px Comic Neue",
+        "75px Bangers"
+      ]
+    }
+  }
+}

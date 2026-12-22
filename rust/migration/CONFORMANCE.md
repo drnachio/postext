@@ -11216,8 +11216,8 @@ ownership. They do not compare whole-page rasterization.
 
 ### Advanced heading use in projects (#2617)
 
-The [inventory](results/heading-uses.json) records the number of page
-openers, inline overlays and unmeasured families per enabled archive,
+The [isolated inventory](results/heading-uses-isolated.json) records the number of page
+openers, inline overlays and unmeasured font requests per enabled archive,
 in that order. The capture digest covers every path, original archive
 digest, declared kinds, resolved page, column, style, source range,
 reservation height, primitive kinds, missing face reports and
@@ -11234,9 +11234,9 @@ elements, 1,013 boxes, 710 rules and 571 images. Two more slots are
 synthesized defaults. The checker counts those separately.
 
 This is a usage census. The 132-face [profile](composed/named-faces.json)
-covers every requested measurement in 85 archives with 271 advanced
+covers every requested measurement in 61 archives with 179 advanced
 slots. At least one family was reported unmeasured in each of the
-other 344 archives. A report applies to the whole archive. It cannot
+other 368 archives. A report applies to the whole archive. It cannot
 identify a particular missing glyph or title. Both original hosts
 reported unresolved pagination for chapter 0 of the Spanish exam paper.
 The survey leaves optional math and music engines inactive. The hosts
@@ -11259,6 +11259,52 @@ do
 done
 python3 -B rust/migration/openers/survey.py "$d/wasm.jsonl" "$d/native.jsonl" \
   --check rust/migration/results/heading-uses.json
+```
+
+### Isolated font coverage (#2617)
+
+The [first run](results/heading-uses.json) reused each host for all
+archives. A new measurement cache per book did not isolate the font
+callback. The two byte-identical copies of the guide reported different
+families. The first recorded `31.25px Comic Neue` and `75px Bangers`,
+the second none. Both now report both. Reopening **each archive** in a
+fresh process, with identical font bytes, yields another byte-identical
+pair of traces across hosts. [The comparison](openers/survey.py)
+requires equality for duplicate archive bytes and pins the shared trace.
+Only the list of missing measurements changes. It gains 693 entries
+across 74 files, including 24 formerly counted as complete. Use 61
+archives and 179 advanced slots for coverage. The shared run's 85 and
+271 are superseded. These processes belong only to the 1.x test driver.
+
+```sh
+# Continue with the same files, modules, fonts and addon as above.
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" python3 -B rust/migration/openers/isolated.py \
+    < "$d/files" > "$d/isolated-$host.jsonl"
+done
+python3 -B rust/migration/openers/survey.py "$d/isolated-wasm.jsonl" "$d/isolated-native.jsonl" \
+  --prior "$d/wasm.jsonl" --check rust/migration/results/heading-uses-isolated.json
+```
+
+Repeat the [smaller controls](BENCHMARKS.md#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+in a clean process for every revision. Each of the 234 revisions
+converges and matches its frozen projection without an unmeasured
+font on either host. This includes chapter 10 of the guide in
+isolation. Other chapters can request different fonts.
+
+```sh
+# Use out from the mixed, design and recover controls.
+for host in wasm native
+do
+  for group in mixed design recover
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" python3 -B rust/migration/openers/isolated.py \
+      --verify "$out/$group/$host"
+  done > "$out/isolated-$host"
+done
+cmp "$out/isolated-wasm" "$out/isolated-native"
+echo "4b834faeb988afe9593f208d5d2d6e297be949c135f346a549adc62491ca132b  $out/isolated-wasm" | shasum -a 256 -c -
 ```
 
 ### Ordinary pages and design reservations before migration (#2614, #2617, #2618)
