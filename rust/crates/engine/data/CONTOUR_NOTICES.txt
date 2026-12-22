@@ -1,5 +1,6 @@
-The trigonometric routines in src/comics/lettering/angle.rs are a bounded
-Rust adaptation of the sine, cosine and argument reduction algorithms in
+The lettering routines in src/comics/lettering/angle.rs and
+src/comics/lettering/rank/ratio.rs are a bounded Rust adaptation of the
+sine, cosine, argument reduction and logarithm algorithms in
 https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/ieee754.cc
 They implement the reference operation order with explicit rounding.
 

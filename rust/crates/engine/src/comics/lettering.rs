@@ -8,10 +8,11 @@ mod fit;
 mod geometry;
 mod penalty;
 mod prepare;
+mod rank;
 mod style;
 mod tail;
 
-/// Attribution and redistribution terms for the contour trigonometry.
+/// Attribution and redistribution terms for contour and line scoring arithmetic.
 /// Include these notices in application documentation or other materials
 /// accompanying distributed binaries.
 pub const CONTOUR_NOTICES: &str = include_str!("../../data/CONTOUR_NOTICES.txt");
@@ -21,6 +22,7 @@ pub use breaks::{BreakPoint, BreakPolicy, Breaker, CjkLineBreakLevel};
 pub use fit::{Axes, fit_superellipse};
 pub use geometry::{Boundary, append_path, path_data};
 pub use prepare::{Preparer, TextPolicy};
+pub use rank::{LineChoice, LineSearch, LineSettings, RankedLine};
 pub use style::{BodyKind, Dash, Outline, Presets, Style, TailKind, TailStyle};
 pub use tail::{Tail, TailOptions};
 

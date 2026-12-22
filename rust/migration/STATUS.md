@@ -115,6 +115,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   now compare 6,108 spoken and display items through candidate
   generation in native Rust and bare WASM. The same targets agree on
   [108 styles and 96 fitted contours](CONFORMANCE.md#balloon-bodies-and-connectors-2587-2605)
-  from measured ink, including 480 tails and 96 joins. Font-dependent
-  shape selection, placement, book flow, interactive integration and
-  complete exports remain open.
+  from measured ink, including 480 tails and 96 joins. For #2606 the
+  [native and bare module searches](CONFORMANCE.md#dialogue-ranking-and-arithmetic-2587-2606)
+  reproduce every score, line and ordering for 5,837 alternatives
+  using the original advances. Font-dependent setting, placement,
+  book flow, interactive integration and complete exports remain open.

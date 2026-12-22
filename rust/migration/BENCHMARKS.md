@@ -15364,3 +15364,51 @@ the selected lines. Neither includes font loading or JSON encoding.
 | Narrow | 0.004459 / 0.004583 / 0.004833 | 0.004584 / 0.004792 / 0.005125 |
 | Full | 0.108084 / 0.112834 / 0.123958 | 0.107375 / 0.112750 / 0.118250 |
 | Reuse | 0.020458 / 0.022167 / 0.028625 | 0.020750 / 0.022458 / 0.027625 |
+
+### Direct dialogue line selection (#2606)
+
+Keep `$lines` from the [original line measurements](#dialogue-line-ranking-and-setting-baseline-2606).
+This replay supplies the frozen widths from each prepared item through
+a Rust range lookup. It includes all classification, width queries,
+dynamic programming, deduplication and scoring. Constructing the lookup,
+parsing JSON and projecting the result for comparison are outside the
+timer. First search takes the result by value. For each of the two warm
+requests the example copies the result descriptors, sharing line arrays.
+Callers that borrow the returned slice can omit that copy.
+
+```sh
+(
+  cd rust
+  for arch in native wasm32-unknown-unknown; do
+    if [ "$arch" = native ]; then set --; else set -- --target "$arch"; fi
+    cargo build --locked --release --no-default-features -p postext-engine \
+      --example comic_dialogue "$@"
+  done
+  root=${CARGO_TARGET_DIR:-target}
+  inputs="$lines/wasm/ranking-inputs.jsonl"
+  module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+  env PATH="" "$root/release/examples/comic_dialogue" < "$inputs" > "$lines/direct"
+  node migration/comics/wasm.mjs "$module" < "$inputs" > "$lines/module"
+  proof=migration/results/comics-lines-before.json
+  python3 -B migration/comics/audit.py "$lines" --lines --before "$proof" \
+    --ranking "$lines/module" --smoke --require
+  python3 -B migration/comics/audit.py "$lines" --lines --before "$proof" \
+    --ranking "$lines/direct" --require --output "$lines/search.json"
+)
+```
+
+[Native replay](results/comics-ranking-direct.json) on the same M4,
+five warmups then 101 trials. Medians of per-input milliseconds and
+allocation counts. 227 inputs per operation. The release executable
+was 3,494,880 bytes and the bare correctness module 3,239,735 bytes.
+Both contain the preparation, word data and balloon example.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First search | 0.004000 | 0.004417 | 0.004542 | 27 | 4,856 |
+| Other aspect | 0.000125 | 0.000166 | 0.000167 | 1 | 336 |
+| Narrow | 0.000125 | 0.000125 | 0.000125 | 1 | 288 |
+
+These timings isolate ranking. The warm values are a few clock ticks.
+No conclusion about end-to-end editing latency or face measurement
+follows from them.

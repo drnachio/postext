@@ -3891,3 +3891,43 @@ can be absent and a neck can be empty, including for concentric bodies.
 The sampled contours use portable trigonometric routines. Redistributors
 can access the original notices through `lettering::CONTOUR_NOTICES` or
 [data/CONTOUR_NOTICES.txt](data/CONTOUR_NOTICES.txt).
+
+## Rank line arrangements with a supplied advance function
+
+Use this API when the application can measure a styled substring.
+The callback sees half-open UTF-16 ranges, including one request for
+the whole prepared string. Here a fixed-cell caption has one ASCII
+character per cell. For proportional lettering supply the advance
+of the shaped slice in context, with its own face, direction, marks
+and tracking. Keep a search only as long as those inputs are unchanged.
+
+```rust
+use postext_engine::{Result, comics::lettering::*};
+use std::sync::Arc;
+
+fn main() -> Result<()> {
+    let caption = LetterText::plain("A LIGHT BY THE DOOR");
+    let cuts = caption.break_points(BreakPolicy::default());
+    let styles = Presets::new(14., "en").styles()?;
+    let settings = LineSettings::from_style(&styles[0], "en", false);
+    let mut search = LineSearch::new(caption.text(), &cuts, settings,
+        |range| Ok(8. * range.len() as f64))?;
+    let first = search.rank(settings.default_aspect(), Some(96.))?[0].clone();
+    let next = search.rank(1.2, Some(96.))?;
+    assert!(next.iter().any(|c| Arc::ptr_eq(&c.lines, &first.lines)));
+    for line in &*first.lines {
+        assert!(line.width > 0.);
+        let _markup = caption.markup(line.units.clone())?;
+    }
+    Ok(())
+}
+```
+
+An all-zero measurement gives an empty result. Check `first()` when
+the input may be empty or no proposal fits the search. `rank_with`
+checks a cancellation token between steps. Call `into_ranked` to
+take the last successful result even after an error. For a changing
+length the search keeps up to four groups of alternatives and all
+previously requested widths. Explicit newlines split the width table.
+The source for the scoring logarithm carries the same notices as the
+contour functions.

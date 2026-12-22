@@ -10464,3 +10464,46 @@ unpainted reserves, negative coordinate ties, all 13 sides of a burst,
 supplementary seeds, and the half-perimeter sample that previously moved.
 These cases begin with fixed line ink rectangles. Font-dependent line
 selection, collision search and the final VDT require separate end-to-end gates.
+
+### Dialogue ranking and arithmetic (#2587, #2606)
+
+The [native search](BENCHMARKS.md#direct-dialogue-line-selection-2606)
+and its import-free WASM build agree with both 1.x traces on all
+681 requests for 227 items. Check 5,837 ranked results, 33,107 lines,
+781 word cuts, the exact UTF-16 boundaries and advances, aspect, break
+cost, score and stable order. A ranking with original advances is an
+independent test of line selection. Actual glyph formation, selected
+ink and scene placement require separate evidence.
+
+The first run matched every break and placement in the ranking. The
+logarithm used to score the aspect produced differences in 295 scores
+across 127 items, with an absolute maximum of 1.4210854715202004e-14.
+The fix preserves the [reference operations](https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/ieee754.cc)
+in the positive-finite case with explicit fused rounding. The
+[license](../crates/engine/data/CONTOUR_NOTICES.txt) accompanies the
+crate. The original trace is untouched. No score tolerance is used.
+
+Run this after the original capture on the reference Node 24.22.1
+host. Compile the exact production source twice. Check all 5,837
+ratios plus 200,000 deterministic samples near one, across the
+exponent range and inside the typical scoring interval. Both Rust
+targets agree exactly on all 205,837 values. The native driver also
+checks the count to detect truncation.
+
+```sh
+(
+  cd rust
+  rustc --edition 2024 -O migration/comics/ratio.rs -o "$lines/check"
+  rustc --edition 2024 -O --crate-type cdylib --target wasm32-unknown-unknown \
+    migration/comics/ratio.rs -o "$lines/ratio.wasm"
+  node migration/comics/ratio.mjs "$lines" "$lines/ratio.wasm" > "$lines/ratios"
+  env PATH="" "$lines/check" < "$lines/ratios"
+)
+```
+
+The solver unit test enumerates every partition for one to eight
+points with 24 different advance and penalty patterns and four limits.
+All 3,456 trial optima and ties agree. Integration tests exercise
+surrogate interiors, cancellation mid-measure, retry, eviction, forced
+empty lines, mandatory heights above sixteen, non-monotone advances
+and the two bounds on vertical length.

@@ -3,12 +3,16 @@
 mod balloons;
 #[path = "support/dialogue.rs"]
 mod dialogue;
+#[path = "support/ranking.rs"]
+mod ranking;
 #[cfg(target_arch = "wasm32")]
 #[path = "support/comic_wasm.rs"]
 mod wasm;
 
 fn project(row: &serde_json::Value, timer: &mut impl dialogue::Timer) -> postext_engine::Result<serde_json::Value> {
-    if row.get("fontSizePx").is_some() || row.get("ink").is_some() {
+    if row.get("widths").is_some() {
+        ranking::project(row, timer)
+    } else if row.get("fontSizePx").is_some() || row.get("ink").is_some() {
         balloons::project(row, timer)
     } else {
         dialogue::project(row, timer)
