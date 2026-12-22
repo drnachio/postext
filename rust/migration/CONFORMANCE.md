@@ -9549,3 +9549,33 @@ The metadata measurements keep the host's 372 empty-caption,
 24 missing-video-URL, 12 missing-poster and 12 movement warnings
 separate from native layout diagnostics. Warning equality requires
 a separate comparison of content checks and page locations.
+
+### Upright pictures and both quarter turns (#2588)
+
+All [252 upright and rotated states](results/composed/across-compact.json)
+and [408 dedicated sheet controls](results/composed/plates-compact.json)
+agree with both original builders for every projected geometry
+field, compared with 8 and 12 respectively before #2588 and #2586.
+All 132 earlier float controls and 192 reference placements still
+match. See [the measurement protocol](BENCHMARKS.md#upright-and-turned-figure-results-2588).
+The same-file comparison with the previous Rust implementation
+retains every byte of 2,885 separate publication projections and
+512 full and retained paragraph projections. A first pass changed
+23 floating-point values in six unrelated publications after
+regrouping the caption and note heights. Restoring the original
+addition order removed all 23 differences.
+
+`cargo test --locked --offline -p postext-engine --test angled_figures`
+checks that the preflight picture box, region command and
+selection on a turned caption use the same physical placement.
+The upright 90-unit tier fits a 48 by 63 image with a 62.54911-unit
+caption measure. A wide picture can move to tier two on its
+citing page. A generated counter can break across lines and
+retain a division without reporting an authored word. Source
+ranges remain empty on these generated lines.
+
+The geometry comparison does not imply matching review messages.
+There are 168 empty-caption, ten movement and four ignored-turn
+messages from 1.x on the 252 states. The native layout reports
+two movements and four ignored turns. See [#2589](https://github.com/drnachio/postext/issues/2589)
+for source, page, remaining space and the separate content checks.

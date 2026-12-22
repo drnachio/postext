@@ -3394,6 +3394,23 @@ targeting that role are selected.
   paint over the picture. Use `resource_caret_at` on a caption
   or note and `hit_test` elsewhere on the illustration.
 
+## Upright and turned illustrations
+
+In vertical text, the upright illustration can take a full tier
+of the column. On a horizontal page a clockwise or counterclockwise
+picture can occupy a wide strip. In both cases the printed picture
+may be smaller than its slot, even without cropping. A narrow
+illustration can leave a wider line for a caption or note.
+
+For a fragment `f` with an `Image` called `image`, use
+`f.page_bounds()` for its slot and `f.transform.bounds(image.bounds)`
+for the picture on the page. Local slot coordinates can be negative.
+The display list already applies this transform. Use the same
+zero-based page and physical point for `hit_test` and
+`resource_caret_at`. The rectangles returned by `resource_highlights`
+are already in page coordinates. The [Rust tests](tests/angled_figures.rs)
+show clockwise and counterclockwise carets and a second tier.
+
 ## Hidden headings and running elements
 
 A `Fragment` with `hidden` set is a structural heading. It remains in

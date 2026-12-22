@@ -242,7 +242,7 @@ impl Floats {
             let upright = matches!(d.frame, Some(Frame::Upright { .. }));
             // Plates and quarter-turns occupy a sheet after their anchor.
             // An upright object in vertical text can use an empty current column.
-            if dedicated || (upright && depth + grid * 2. > height + 0.01) {
+            if dedicated || (upright && (cols == 1 || wide) && depth + grid * 2. > height + 0.01) {
                 if dedicated || !entry.before {
                     page += 1;
                 } else if let Some(old) = previous.placed.get(index).filter(|s| s.item == entry.item) {
@@ -348,7 +348,9 @@ impl Floats {
                 // explicit opener or a fresh frame offers the head.
                 let top = ((entry.before && !wide) || !first)
                     && (entry.position == FloatPosition::Top
-                        || entry.position == FloatPosition::Auto && !wide && (depth + grid) <= height * fraction);
+                        || entry.position == FloatPosition::Auto
+                            && !wide
+                            && (upright && column > 0 || (depth + grid) <= height * fraction));
                 let (at, band) = if top {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
                     (head, Band { head: head + need, foot })

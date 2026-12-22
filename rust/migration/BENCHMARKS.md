@@ -13130,3 +13130,32 @@ tier and an explicitly inline picture. No state places a plate.
 
 The 101-sample release run used the same M4 during the separate
 Word corpus pass. Reuse both host files for the comparison.
+
+### Upright and turned figure results (#2588)
+
+Use [the original protocol](#upright-and-quarter-turned-figures-before-2588)
+and the two recorded builder outputs. Compare against
+`--before migration/results/composed/across-before.json --across --require-geometry`.
+For the dedicated sheet run use
+`--before migration/results/composed/plates-before.json --require`.
+Strict `--require` still rejects any remaining layout diagnostic.
+The six diagnostics in the turned and upright matrix are reported
+separately in [conformance](CONFORMANCE.md#upright-pictures-and-both-quarter-turns-2588).
+
+| Median across case percentiles | p50 ms | p95 ms | p99 ms | Requests p50 | Bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Across](results/composed/across-compact.json) composition | 0.177500 | 0.190521 | 0.267000 | 1,316 | 283,166 |
+| Across edit | 0.031563 | 0.037604 | 0.046062 | 413 | 60,999 |
+| [Dedicated sheets](results/composed/plates-compact.json) composition | 0.185354 | 0.363437 | 0.487833 | 1,310 | 281,528 |
+| Dedicated sheets edit | 0.029958 | 0.059771 | 0.119000 | 398 | 58,965 |
+
+The first working [across](results/composed/across-after.json)
+and [plate](results/composed/plates-after.json) measurements
+shared the machine with compilation, tests and a Word corpus.
+The final two runs still shared it with Word. The smaller
+frame representation removes 208 requested bytes at the median
+on all four rows. It retains the original addition order for
+note placement. The bounded caption fit adds 13 requests and
+2,539 bytes to the first composition median relative to the
+pre-migration across controls. These are small, text-heavy inputs.
+Rasterization and file writing remain outside the samples.

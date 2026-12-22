@@ -150,7 +150,12 @@ impl super::Page {
                 } else if l.word_overflow {
                     Some(LineNotice::JoiningWord)
                 } else {
-                    l.word_divided.map(LineNotice::Division)
+                    // Divisions in a generated figure label have no
+                    // authored word to review. Keep them on the line,
+                    // without attributing them to the caption source.
+                    l.word_divided
+                        .filter(|_| !(placed.role == super::LineRole::Caption && l.source.is_empty()))
+                        .map(LineNotice::Division)
                 };
                 [spacing, word]
                     .into_iter()

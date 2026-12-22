@@ -1,7 +1,6 @@
 use super::{Content, Display, FloatPosition, Item, Plan};
 use crate::{
-    Alignment, BlockId, Color, Composer, Paragraph, Point, Rect, Result, WritingMode,
-    markup::Marks,
+    BlockId, Composer, Paragraph, Point, Rect, Result, WritingMode,
     style::dim,
     vdt::{Cell, Image, LineRole, Object, PlacedLine, Role, Table},
 };
@@ -95,6 +94,8 @@ pub(super) fn image(
     (img, dh)
 }
 
+mod across;
+mod legend;
 mod plate;
 mod sizing;
 mod table;
@@ -120,7 +121,11 @@ pub(super) enum Frame {
     /// An actual quarter-turn on a horizontal sheet.
     Turn {
         clockwise: bool,
-        width: f64,
+        // The upright width is already stored as the display depth.
+        // Keep this frame as small as an upright frame for every item.
+        full_slot: bool,
+        offset: f64,
+        extent: f64,
         height: f64,
     },
 }
@@ -214,7 +219,11 @@ pub(super) fn build(
     } else {
         align
     };
+    let is_table = spec["table"]["model"]["rows"].is_array();
+    let fit_across =
+        across && fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"));
     let mut frame = match plate {
+        None if fit_across && !vertical && placement("width").is_object() => None,
         Some(area) => Some(Frame::Plate(area)),
         None => Frame::narrow(slot, placement("width"), page.dpi, align, floating.is_some()),
     };
@@ -234,11 +243,13 @@ pub(super) fn build(
         slot_width
     };
     let mut lines = vec![];
-    let is_table = spec["table"]["model"]["rows"].is_array();
+    let maximum = width;
     let (mut object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
-        let max_height = if across {
+        let max_height = if fit_across {
+            f64::MAX
+        } else if across {
             slot_width.max(1.)
         } else if fixed.is_some() || plate.is_some() {
             // A composed frame can cross the gutter or occupy the trim.
@@ -259,8 +270,8 @@ pub(super) fn build(
                 width = width.min(limit);
             }
         }
-        let (mut img, mut h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none());
-        if plate.is_some() && spec["kind"] == "video" {
+        let (mut img, mut h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none() && !fit_across);
+        if (plate.is_some() || fit_across) && spec["kind"] == "video" {
             // The poster provides the aspect ratio, never a print size.
             let video = &spec["video"];
             let (w, height) = if video["poster"].is_object() {
@@ -272,7 +283,7 @@ pub(super) fn build(
             h = width * height / w;
             img.bounds = Rect::new(0., 0., width, h);
         }
-        if across {
+        if across && !fit_across {
             width = width.min(img.bounds.width.max(1.));
         }
         (Object::Image(img), h)
@@ -288,111 +299,52 @@ pub(super) fn build(
         style.before = style.text.leading;
         style.after = 0.;
     }
-    let mut resolved = None;
-    let mut caption_background = None;
-    let cs = plan.styles.caption_style(kind)?;
-    let alignment = |value: &Value| match value.as_str() {
-        Some("center") => Alignment::Center,
-        Some("end" | "right") => Alignment::Right,
-        Some("justify") => Alignment::Justify,
-        _ if vertical && fixed.is_some() => Alignment::Left,
-        _ => Alignment::Start,
-    };
-    let caption = text(&spec["caption"]);
-    let entry = plan.outline.resources.get(key);
-    let label = entry.map_or("", |s| s.caption.as_str());
-    if !caption.trim().is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
-        let settings = cs.as_ref();
-        let mut c = style.overlay(settings, page)?;
-        c.align = alignment(&settings["align"]);
-        c.hyphenate = settings["hyphenation"] == true;
-        c.text.bold_color = c.text.color;
-        c.text.italic_color = c.text.color;
-        let own = !label.is_empty() && settings["labelLine"] == "own" && entry.is_some_and(|s| !s.number.is_empty());
-        let separator = if own { "\u{2028}" } else { entry.map_or("", |s| s.separator(settings)) };
-        let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
-        let plain = crate::Parser::snippet(caption, plan.doc.config());
-        #[cfg(feature = "csl")]
-        let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key)).unwrap_or(&plain);
-        #[cfg(not(feature = "csl"))]
-        let source = &plain;
-        let full = source.captioned(
-            if caption.is_empty() { prefix.trim_end() } else { &prefix },
-            Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
-            settings["descriptionItalic"] == true,
-        );
-        let label_style = (!label.is_empty()).then(|| {
-            (
-                Color::read(&settings["labelColor"], c.text.color),
-                own.then(
-                    || if settings["labelAlign"].is_string() { alignment(&settings["labelAlign"]) } else { c.align },
-                ),
-            )
-        });
-        let painted = settings["backgroundEnabled"] == true;
-        let pad = if painted { dim(&settings["padding"], page.dpi, c.text.size, 0.).max(0.) } else { 0. };
-        let paragraph =
-            worker.legend(&full, caption.encode_utf16().count(), &c, (width - 2. * pad).max(1.), label_style)?;
-        let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
-        let height = paragraph.depth + 2. * pad;
-        let top = if settings["position"] == "above" {
-            let by = Point::new(0., height + gap);
-            object = translated(&object, by);
-            for line in &mut lines {
-                line.bounds = line.bounds.translate(by);
-            }
-            0.
-        } else {
-            depth + gap
-        };
-        if painted {
-            caption_background =
-                Some(Arc::new((Rect::new(0., top, width, height), Color::read(&settings["background"], Color::WHITE))));
-        }
-        paragraph_lines(&paragraph, pad, top + pad, LineRole::Caption, &mut lines);
-        depth += height + gap;
-        resolved = Some(Arc::new(full));
-    }
-    let note = text(&spec["note"]);
-    let resource_note = if note.trim().is_empty() {
-        None
+    let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;
+    let measured = if fit_across && let Object::Image(img) = &mut object {
+        let fit = across::fit(worker, &legend, img.bounds, maximum, slot_width)?;
+        img.bounds = fit.picture;
+        width = fit.width;
+        depth = fit.picture.height;
+        fit.legend
     } else {
-        let settings = &cs["note"];
-        let mut c = style.overlay(settings, page)?;
-        if let Some(f) = cs["fontFamily"].as_str() {
-            c.text.family = f.into();
-        }
-        c.align = alignment(&settings["align"]);
-        c.hyphenate = settings["hyphenation"] == true;
-        c.text.bold_color = c.text.color;
-        c.text.italic_color = c.text.color;
-        #[cfg(feature = "csl")]
-        let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key));
-        #[cfg(not(feature = "csl"))]
-        let resolved: Option<&crate::markup::Text> = None;
-        let source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
-        let paragraph = worker.legend(&source, note.encode_utf16().count(), &c, width, None)?;
-        if !paragraph.lines.is_empty() {
-            depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
-            paragraph_lines(&paragraph, 0., depth, LineRole::ResourceNote, &mut lines);
-            depth += paragraph.depth;
-        }
-        Some(Arc::new(source))
+        legend.measure(worker, width)?
     };
+    let mut caption_background = legend.place(&measured, width, &mut object, &mut depth, &mut lines);
     if vertical {
-        frame = Some(Frame::Upright { offset, width, height: depth, ignored: turn.is_some() });
+        let height = if fit_across {
+            let share = match align {
+                Some("right" | "end") => 1.,
+                Some("center") => 0.5,
+                _ => 0.,
+            };
+            let dy = (slot_width - depth).max(0.) * share;
+            if dy > 0. {
+                let by = Point::new(0., dy);
+                object = translated(&object, by);
+                for line in &mut lines {
+                    line.bounds = line.bounds.translate(by);
+                }
+                if let Some(band) = &mut caption_background {
+                    Arc::make_mut(band).0.y += dy;
+                }
+            }
+            slot_width
+        } else {
+            depth
+        };
+        frame = Some(Frame::Upright { offset, width, height, ignored: turn.is_some() });
         depth = width;
     } else if let Some(clockwise) = turn {
-        frame = Some(Frame::Turn { clockwise, width, height: depth });
+        frame = Some(Frame::Turn { clockwise, height: depth, full_slot: fit_across, offset, extent: slot_width });
         depth = width;
     }
     style.writing = writing;
     let mut display = Display {
         columns,
         frame,
-        caption: resolved,
+        caption: legend.caption(),
         caption_background,
-        resource_note,
+        resource_note: legend.note(),
         floating,
         object: Some(Arc::new(object)),
         lines: lines.into(),

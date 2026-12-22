@@ -594,6 +594,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     };
     let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
     let mut transform = Transform::IDENTITY;
+    let mut slot_bounds = None;
     let mut callout = None;
     let mut opening = None;
     let mut lines = Vec::new();
@@ -637,16 +638,26 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                     bounds.width = width;
                     bounds.height = height;
                 }
-                Some(objects::Frame::Turn { clockwise, width, height }) => {
+                Some(objects::Frame::Turn { clockwise, height, full_slot, offset, extent }) => {
+                    let width = d.depth;
                     let page = &plan.styles.page;
                     let right = page.mirror && ((slice.page % 2 == 1) != page.right_binding);
-                    let x = if right { bounds.right() - height } else { bounds.x };
+                    let mut band = bounds;
+                    if full_slot {
+                        band.x += offset;
+                        band.width = extent;
+                        band.height = width;
+                    }
+                    let x = if right { band.right() - height } else { band.x };
                     let y = bounds.y;
                     transform = if clockwise {
                         Transform([0., 1., -1., 0., x + height, y])
                     } else {
                         Transform([0., -1., 1., 0., x, y + width])
                     };
+                    if full_slot {
+                        slot_bounds = transform.inverse().map(|t| t.bounds(band));
+                    }
                     bounds = Rect::new(0., 0., width, height);
                 }
                 Some(objects::Frame::Plate(_)) | None => (),
@@ -689,7 +700,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         floating: slice.floating,
         role: item.role.clone(),
         column: slice.column,
-        bounds,
+        bounds: slot_bounds.unwrap_or(bounds),
         lines: lines.into(),
         object,
         first_line: slice.lines.start,

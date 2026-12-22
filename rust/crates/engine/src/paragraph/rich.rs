@@ -187,6 +187,14 @@ pub(super) fn set(
             m
         }
     };
+    // A generated label must fit the exact box. The generic rich
+    // kernel allows half a pixel of overhang, which can accept a
+    // frame too narrow for the last number during a fit search.
+    if ctx.label.is_some()
+        && measured.lines.iter().enumerate().any(|(i, line)| line.content_width > widths.at(i).0 + 1e-8)
+    {
+        return Ok(None);
+    }
     if !trial.paint(&measured, p.align) {
         return Ok(Some(measured.runt));
     }

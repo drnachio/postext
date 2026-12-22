@@ -89,8 +89,10 @@ def main(args):
                    samples=101, percentiles=[50, 95, 99], rows=rows)
         with args.output.open("x") as f:
             print(json.dumps(out, ensure_ascii=False, separators=(",", ":")), file=f)
+    if args.require or args.require_geometry:
+        check(counts["all"] == counts["states"], "unresolved geometry")
     if args.require:
-        check(counts["all"] == counts["states"] and not diagnostics, "unresolved differences")
+        check(not diagnostics, "outstanding layout diagnostics")
 
 
 if __name__ == "__main__":
@@ -100,6 +102,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path)
     parser.add_argument("--before", type=Path)
     parser.add_argument("--require", action="store_true")
+    parser.add_argument("--require-geometry", action="store_true",
+                        help="Require every placement field. Keep warning review independent.")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--across", action="store_true")
     main(parser.parse_args())

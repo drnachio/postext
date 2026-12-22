@@ -294,6 +294,11 @@ pub(super) fn emergency(
         head
     } else if !plain
         && (token.composite
+            // A generated counter can be glued to a word. When even
+            // the letters before the protected space do not fit, take
+            // a complete grapheme with its mark. Numbers stay whole.
+            || ctx.label.is_some_and(|(end,_)| (ctx.input.map[piece.units.start] as usize)<end)
+                && raw.iter().copied().any(super::number::group)
             || slashed
             || initial != 0
             || matches!(raw.last(), Some(0x2013 | 0x2014))

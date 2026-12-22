@@ -227,7 +227,10 @@ impl Composer {
     ) -> Result<Paragraph> {
         let measures = Measures::uniform(&width);
         if label.is_some() {
-            self.once(text, length, style, &measures, style.hyphenate, label)
+            // A generated label can be wider than a whole picture tier.
+            // Keep normal hyphenation governed by the style. A last-resort
+            // break at a protected space or syllable still has to fit.
+            self.once(text, length, style, &measures, true, label)
         } else if style.hyphenate {
             self.text(text, length, style, &measures)
         } else {
