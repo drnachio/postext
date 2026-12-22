@@ -16329,6 +16329,24 @@ cost 0.008521 ms. Verification includes both original and both Rust
 targets. The [decision](DECISIONS.md#250--bound-repeated-geometry-tests-within-a-panel-search-2610)
 records a separate sampling profile of the unedited page.
 
+The [pre-optimization comparison](results/comics-edits-before.json)
+includes 101 samples per script on the three measured paths. The
+five warmups precede each series. The fourth implementation checks
+the identical direct operations in a bare module without a timer.
+All four match for each original and each edited page, including
+the pre-solve requests. Use
+§--before rust/migration/results/comics-edits-before.json§ in the
+timed and bare checks to reject a changed source or original result.
+
+| Host and operation | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| 1.x JS + WASM edit | 24.519708 | 25.3548335 | 26.9005835 |
+| 1.x JS + Node edit | 24.430146 | 25.282292 | 27.726292 |
+| 1.x JS + WASM undo | 0.048604 | 0.060458 | 0.089104 |
+| 1.x JS + Node undo | 0.048646 | 0.0591665 | 0.072667 |
+| Rust edit | 1.438854 | 1.464521 | 1.560854 |
+| Rust undo | 0.003437 | 0.003521 | 0.004063 |
+
 ### Original book flow around comic pages (#2611)
 
 Follow the [sheet setup](#native-illustrated-sheets-2608) through
