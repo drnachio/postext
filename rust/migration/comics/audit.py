@@ -356,6 +356,10 @@ def audit(args, suite, old):
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
     if old:
         check(old.keys() == inputs.keys(), suite, "coverage")
+    if args.scans:
+        proof = digest([(req, wasm[k]["control"]) for k, req in inputs.items()])
+        check(proof == "9edb14389424190b8a0b86cb03730d63b609858e8b2faf943fb24f9fcfb808c3",
+              "changed candidate scan controls", proof)
     if args.pairs:
         def control_for_digest(key):
             value = wasm[key]["control"]
@@ -459,6 +463,8 @@ def main(args):
             suites += ("origins",)
         if args.scoring:
             suites += ("scoring",)
+    if args.scans:
+        check(args.smoke and args.stage == "solve", "--scans requires --solved --stage solve --smoke")
     if args.stage:
         check(args.solved, "--stage requires --solved")
     if args.solved:
@@ -500,6 +506,7 @@ if __name__ == "__main__":
     p.add_argument("--placement", type=Path)
     p.add_argument("--origins", type=Path)
     p.add_argument("--scoring", type=Path)
+    p.add_argument("--scans", action="store_true")
     p.add_argument("--stage", choices=("solve", "lettered"))
     p.add_argument("--solve", type=Path)
     p.add_argument("--lettered", type=Path)

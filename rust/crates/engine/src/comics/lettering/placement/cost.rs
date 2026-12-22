@@ -57,7 +57,7 @@ impl Contest<'_> {
             self.validate(p)?
         }
         let others = layout.iter().filter(|p| p.unit != pose.unit).map(|p| self.placed(*p));
-        let result = self.evaluate(self.placed(pose), others, [1.], detail)[0];
+        let result = self.evaluate(self.placed(pose), others, [1.], None, detail)[0];
         if !result.cost().is_finite() {
             return Err(Error::Layout("invalid lettering cost".into()));
         }
@@ -69,6 +69,7 @@ impl Contest<'_> {
         here: Footprint,
         others: impl IntoIterator<Item = Footprint>,
         biases: [f64; N],
+        cutoffs: Option<[f64; N]>,
         mut detail: Option<&mut Terms>,
     ) -> [Score; N] {
         debug_assert!(N == 1 || detail.is_none());
@@ -85,6 +86,24 @@ impl Contest<'_> {
         }
         probe.art(&mut total);
         probe.margins(&mut total);
+        // All avoid violations are now known, including absolute strips.
+        // Foreign collisions, pair costs and tail preferences can only
+        // increase the score. Height and leading-edge terms may be
+        // negative, so include them in their original addition order.
+        // Keep the entire scan when any bias can still improve.
+        if let Some(limits) = cutoffs {
+            debug_assert!(total.detail.is_none());
+            let prefix = total.value;
+            let floor = biases.map(|bias| {
+                total.value = prefix;
+                probe.height(self.first, bias, &mut total);
+                total.value
+            });
+            if floor.iter().zip(limits).all(|(s, limit)| s.cost() >= limit - 1e-9) {
+                return floor;
+            }
+            total.value = prefix;
+        }
         probe.foreign(&mut total);
         for other in others {
             probe.pair(other, &self.units[other.pose.unit], &mut total);

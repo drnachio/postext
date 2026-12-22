@@ -15878,3 +15878,29 @@ The 222 source items yield 221 output items in 205 groups with
 diagnostics. These controls cover panel lettering. Project-level
 style resolution and painting the panel on a finished page need
 further comparisons.
+### Pruning the remaining candidate comparisons (#2607)
+
+Run the same [solver recipe](#native-position-search-and-repairs-2607).
+After checking art and panel edges, every remaining pair or tail
+penalty is nonnegative. Include the potentially negative final height
+and leading-edge adjustments in order when testing a lower bound.
+Skip the later tests only if **every** bias is already unable to
+improve its current winner. Retain all avoid reasons for deciding
+whether to open the next level. Standalone scores and final layout
+checks still execute all terms.
+
+[Search](results/comics-solve-pruned.json) and
+[repair](results/comics-crossings-pruned.json) on the same machine
+with overlapping test and build jobs. Median per-panel percentiles
+in ms. The two test executables are 4,909,424 and 4,716,418 bytes.
+Both targets retain the 152 original choices and 18 routing cases.
+
+| Stage | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search | 0.474813 | 0.485250 | 0.4964165 | 38 | 34,265.5 |
+| Repair | 1.6435625 | 1.6877295 | 1.720646 | 42 | 45,616 |
+
+Two cases still exceeded a 16 ms median. The foreign-art control
+took 35.963417 ms and the first speech panel of the second Japanese
+page took 24.3186 ms. These are isolated solver times. No complete
+page latency follows from the per-panel medians.

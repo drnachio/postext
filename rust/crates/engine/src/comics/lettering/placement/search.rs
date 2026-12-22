@@ -232,7 +232,7 @@ impl<'a> Search<'a> {
     }
 
     fn score(&mut self, here: Footprint, layout: &[Entry], skip: Option<usize>) -> Result<Score> {
-        Ok(self.scores(here, layout, skip, [self.bias])?[0])
+        Ok(self.scores(here, layout, skip, [self.bias], None)?[0])
     }
 
     fn scores<const N: usize>(
@@ -241,6 +241,7 @@ impl<'a> Search<'a> {
         layout: &[Entry],
         skip: Option<usize>,
         biases: [f64; N],
+        cutoffs: Option<[f64; N]>,
     ) -> Result<[Score; N]> {
         if self.evaluations >= self.options.max_evaluations {
             return Err(Error::Limit("lettering evaluations"));
@@ -251,7 +252,7 @@ impl<'a> Search<'a> {
         self.evaluations += 1;
         let others =
             layout.iter().filter(|e| e.index() != here.pose.unit && Some(e.index()) != skip).map(|p| p.footprint);
-        let score = self.c.evaluate(here, others, biases, None);
+        let score = self.c.evaluate(here, others, biases, cutoffs, None);
         if !score.iter().all(|s| s.cost().is_finite()) {
             return Err(Error::Layout("non-finite lettering cost".into()));
         }

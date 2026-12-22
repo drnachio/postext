@@ -95,7 +95,7 @@ impl Search<'_> {
                 let option = self.pool.points[i];
                 let pose = Pose { unit: index, variant: vi, at: option.at, level };
                 let footprint = self.c.placed(pose);
-                let scores = self.scores(footprint, layout, skip, super::BIASES)?;
+                let scores = self.scores(footprint, layout, skip, super::BIASES, Some(picks.map(|p| p.cost)))?;
                 met |= scores[0].violates(Reason::Avoid);
                 if !matches!(policy, Policy::Standard) && !keeps_order(scores[0]) {
                     continue;

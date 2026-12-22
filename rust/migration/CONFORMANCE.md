@@ -10657,3 +10657,34 @@ and empty input. [ADR 245](DECISIONS.md#245--keep-placement-state-local-to-one-s
 defines the order and retry rules. This stage uses measured shape
 inputs. Actual generation of those shapes from text remains an
 independent comparison.
+### Adversarial candidate ordering (#2607)
+
+Starting with the [position search build](BENCHMARKS.md#native-position-search-and-repairs-2607)
+and the geometric probes, rerun [these mutations](comics/scan-cases.mjs)
+without feeding any known winner to the search.
+
+```sh
+scans=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/scan-cases.mjs \
+    "$scans/$host" "$probes/$host/placement-inputs.jsonl" --smoke
+done
+env PATH="" "$dir/release/examples/comic_dialogue" --solve --smoke \
+  < "$scans/wasm/solve-inputs.jsonl" > "$scans/direct.jsonl"
+node rust/migration/comics/wasm.mjs \
+  "$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" --solve \
+  < "$scans/wasm/solve-inputs.jsonl" > "$scans/bare.jsonl"
+for host in direct bare; do
+  python3 -B rust/migration/comics/audit.py "$scans" --solved --stage solve \
+    --solve "$scans/$host.jsonl" --scans --smoke --require
+done
+```
+
+The digest covers every input and original decision. Reverse unit
+order and reading direction, vary the number of passes and the active
+shape prefix, introduce ties across the surrogate boundary and vary
+costs by less than the comparison tolerance. Half the panels include
+a negative weight. Some pins precede the top-left corner. Both
+1.x hosts, direct Rust and bare WASM agree for all 152 additional
+scenes, including 282 deferred variants, 52 pins, 36 retries and
+33 outstanding conflicts.
