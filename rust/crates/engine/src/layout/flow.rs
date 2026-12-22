@@ -2,7 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
-mod comic;
+pub(super) mod comic;
 mod fitting;
 pub(super) mod fixed;
 mod floats;
@@ -165,6 +165,14 @@ impl Flow {
         Ok(())
     }
 
+    fn level(&self, out: &Pagination, columns: u32, space: &floats::Space) -> bool {
+        let page = self.cursor.page_index;
+        let mut bottoms: Vec<_> = (0..columns).map(|c| self.top.max(space.top(page, c))).collect();
+        for slice in out.slices.iter().rev().take_while(|s| s.page == page as usize && !s.wide) {
+            bottoms[slice.column] = bottoms[slice.column].max(slice.y + slice.depth);
+        }
+        bottoms.iter().all(|v| (v - bottoms[0]).abs() <= 0.5)
+    }
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
         self.page_with_floats(how, force, ncol, out, false);
     }
@@ -226,14 +234,14 @@ impl Flow {
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
                 // The title looks ahead for the minimum number of body
-                // lines. An atomic resource advances independently. Only
-                // the text path rolls a preceding heading back with it.
+                // lines. Inline comic strips participate in that rollback.
+                // An embedded resource advances independently.
                 (
                     style.keep_next
                         || i > 0
                             && matches!(items[i - 1].role, Role::Heading(_))
                             && items[i - 1].style.keep_next
-                            && !matches!(item.role, Role::Figure | Role::Table),
+                            && (!matches!(item.role, Role::Figure | Role::Table) || item.is_strip()),
                     BLK_FLAG_KEEP_WITH_NEXT,
                 ),
                 (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
@@ -390,6 +398,16 @@ impl Flow {
         trials.check()?;
         let consumed = self.output.blocks_consumed as usize;
         let mut last_page = section as usize;
+        let page_style = &plan.styles.page;
+        let base = page_style.page_to_flow(page_style.trim()).bounds(page_style.content_area(section as usize)).y;
+        // A capped column spends the cut by subtracting it from the
+        // remaining height. Preserve that order of operations, including
+        // when a short cut loses a fraction of a pixel to rounding.
+        let cut = out.caps.get(&(section as usize)).filter(|_| !wide).map_or(0., |&cap| {
+            let h = (base + cap) - (base + self.top);
+            let full = cfg.col_height - self.top;
+            h - (full - (full - h))
+        });
         for (loc, geo) in self
             .output
             .slices_u32
@@ -408,7 +426,7 @@ impl Flow {
             // through the normal closing-column balancer. A split
             // paragraph already committed its first lines on the
             // previous page, so retain the kernel's complete result.
-            if opening.is_some()
+            if !wide
                 && self.balance
                 && cfg.cols_per_page > 1
                 && p != last_page
@@ -428,7 +446,7 @@ impl Flow {
             // is its own anchor. Keep its float identity and physical height
             // even though the body paginator supplied its sheet.
             let isolated = matches!(&items[index].content, Content::Display(d)
-                if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))));
+                if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_) | crate::vdt::Object::Comic(_))));
             out.slices.push(Slice {
                 item: offset + index,
                 page: p,
@@ -438,9 +456,14 @@ impl Flow {
                     _ => start..loc[5] as usize,
                 },
                 y: {
-                    let origin = top + geo[0] + space.offset(loc[2], loc[3], wide);
+                    let head = top + space.offset(loc[2], loc[3], wide);
+                    let row = if !isolated && p == section as usize { geo[0] + cut } else { geo[0] };
+                    // Positions below a span or a head float start at
+                    // the physical top of the new column band.
+                    let origin = if head == 0. { row } else { (base + head + row) - base };
                     if isolated {
-                        floats::isolated_foot(&items[index], cfg).map_or(origin, |foot| origin.max(foot))
+                        floats::isolated_foot(&items[index], cfg, plan.styles.page.content_area(p).y)
+                            .map_or(origin, |foot| origin.max(foot))
                     } else {
                         origin
                     }
@@ -582,6 +605,15 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
         }
         let wide = item.style.span && columns > 1;
+        if wide
+            && item.is_strip()
+            && !out.caps.contains_key(&(flow.cursor.page_index as usize))
+            && !flow.level(&out, columns, space)
+        {
+            // A full-width strip follows a level band or a successful
+            // cut. A tall atomic block can defeat every trial cut.
+            flow.page(PageBreak::Page, false, columns, &mut out);
+        }
         let mut end = i + 1;
         if panels::can_split(item, config) {
             flow.split_panel(plan, (item, i), config, space, &mut out, job)?;
@@ -611,6 +643,9 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
                 panels::can_split(next, config)
+                    // An explicit fixed sheet freezes the preceding
+                    // text just like an authored page separator.
+                    || matches!(&next.content,Content::Control(Control::Sheets(_)))
                     || flow.manual_end
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
@@ -659,6 +694,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
     let mut transform = Transform::IDENTITY;
     let mut slot_bounds = None;
+    let mut caption_background = None;
     let mut callout = None;
     let mut opening = None;
     let mut lines = Vec::new();
@@ -684,10 +720,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             // That extra space is outside the visible resource box.
             if !slice.floating
                 && d.floating.is_none()
-                && !writing.vertical()
-                && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_)))
+                && ((!writing.vertical() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))))
+                    || matches!(d.object.as_deref(), Some(crate::vdt::Object::Comic(_))))
             {
-                bounds.height = d.depth;
+                bounds = writing.physical(frame, 0., slice.y, writing.measure(frame), d.depth);
             }
             match d.frame {
                 Some(objects::Frame::Narrow { full_slot, offset, width }) => {
@@ -729,10 +765,27 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 }
                 Some(objects::Frame::Plate(_)) | None => (),
             }
-            let delta = bounds.origin();
-            lines
-                .extend(d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }));
-            object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
+            if let Some(crate::vdt::Object::Comic(board)) = d.object.as_deref() {
+                let page = &plan.styles.page;
+                let axes = page.page_to_flow(page.trim());
+                let map = page.flow_to_page(page.trim());
+                let start = axes.bounds(frame).origin();
+                let flow = Rect::new(start.x, start.y + slice.y, writing.measure(frame), d.depth);
+                let physical = |r: Rect| if map == Transform::IDENTITY { r } else { map.bounds(r) };
+                bounds = physical(flow);
+                let on_page = |r: Rect| physical(r.translate(flow.origin()));
+                lines.extend(d.lines.iter().map(|line| PlacedLine { bounds: on_page(line.bounds), ..line.clone() }));
+                caption_background = d.caption_background.as_deref().map(|&(r, color)| Arc::new((on_page(r), color)));
+                object = Some(Arc::new(crate::vdt::Object::Comic(board.on_sheet(flow, bounds.origin()))));
+            } else {
+                let delta = bounds.origin();
+                lines.extend(
+                    d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }),
+                );
+                caption_background =
+                    d.caption_background.as_deref().map(|&(r, color)| Arc::new((r.translate(delta), color)));
+                object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
+            }
         }
         Content::Inset(frame) => {
             callout = Some(Arc::new(frame.placed(writing, bounds, slice.lines.clone())));
@@ -749,12 +802,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             Content::Text { generated, .. } => generated.clone(),
             _ => None,
         },
-        caption_background: match &item.content {
-            Content::Display(d) => {
-                d.caption_background.as_deref().map(|&(r, color)| Arc::new((r.translate(bounds.origin()), color)))
-            }
-            _ => None,
-        },
+        caption_background,
         resource_note: match &item.content {
             Content::Display(d) => d.resource_note.clone(),
             _ => None,
@@ -882,7 +930,15 @@ pub(super) fn paginate(
                 Content::Control(Control::Comic { fence, .. }) => {
                     let id = items[i].id;
                     let board = if n == 0 {
-                        let (first, second) = comic::compose(plan, worker, id, *fence, index, job.cancel, diagnostics)?;
+                        let (first, second) = comic::compose(
+                            plan,
+                            worker,
+                            id,
+                            *fence,
+                            comic::Target::Page(index),
+                            job.cancel,
+                            diagnostics,
+                        )?;
                         facing = second;
                         first
                     } else {

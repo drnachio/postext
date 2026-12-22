@@ -74,5 +74,5 @@ pub use style::{
 pub use vdt::{
     Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment,
     FrameText, HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem,
-    Snapshot, Statistics, TaskBox, VisualDocument,
+    Snapshot, Statistics, StripLine, StripNumber, StripPlacement, TaskBox, VisualDocument,
 };

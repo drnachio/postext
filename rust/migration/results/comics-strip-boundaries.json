@@ -1,0 +1,445 @@
+{
+  "boundaries": {
+    "counts": {
+      "books": 102,
+      "pages": 139,
+      "body": 126,
+      "strips": 108,
+      "floats": 78,
+      "captions": 96,
+      "numbered": 18,
+      "panels": 216,
+      "balloons": 0,
+      "rtl": 24,
+      "letterbox": 0,
+      "matched": 102,
+      "different": 0,
+      "requestedVertical": 12
+    },
+    "original": "166fd362b5c3f50a9c005d93397a45d13c68dabe53d9266add09f563e812930a",
+    "rust": "d81415cd83b10eb767551340d12fda3facb6c0023baebdb0431fb151a4657a01",
+    "changes": {}
+  },
+  "fallback": {
+    "counts": {
+      "books": 6,
+      "pages": 6,
+      "body": 12,
+      "strips": 6,
+      "floats": 0,
+      "captions": 6,
+      "numbered": 6,
+      "panels": 12,
+      "balloons": 0,
+      "rtl": 6,
+      "letterbox": 0,
+      "matched": 0,
+      "different": 6,
+      "requestedVertical": 0
+    },
+    "original": "ac6c5bf01525baed0068c57e82658317c3a1c6d843c24979a1650413f1ffe192",
+    "rust": "64f527106fe037f6128d2796b1832d48fe67041d77746579d809a90a9bc92354",
+    "changes": {
+      "edge/rtl/above/start": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.0.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      },
+      "edge/rtl/above/center": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.0.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      },
+      "edge/rtl/above/end": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.0.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      },
+      "edge/rtl/below/start": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.1.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      },
+      "edge/rtl/below/center": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.1.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      },
+      "edge/rtl/below/end": {
+        "mismatches": 1,
+        "first": [
+          [
+            "sections.0.lines.1.bbox.width",
+            "126.07999999999998",
+            "127.39199999999997"
+          ]
+        ],
+        "maxDelta": 1.3119999999999834
+      }
+    }
+  },
+  "extension": {
+    "counts": {
+      "books": 12,
+      "pages": 12,
+      "body": 24,
+      "strips": 12,
+      "floats": 6,
+      "captions": 12,
+      "numbered": 6,
+      "panels": 24,
+      "balloons": 0,
+      "rtl": 12,
+      "letterbox": 0,
+      "matched": 0,
+      "different": 862,
+      "requestedVertical": 12
+    },
+    "original": "908667fd7eef454feb837a24fa330a2cc1f47f27cd1f256d61c0c06258cdabcc",
+    "rust": "12ec420a153f18dd249b579ddb273544b621aa0a24031f8125004b4db6bc0eda",
+    "changes": {
+      "edge/lr/above/start": {
+        "mismatches": 75,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 927.9181102362205
+      },
+      "edge/lr/above/center": {
+        "mismatches": 76,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 927.9181102362205
+      },
+      "edge/lr/above/end": {
+        "mismatches": 74,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 927.9181102362205
+      },
+      "edge/lr/above/bottom": {
+        "mismatches": 71,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1015.6031496062992",
+            "131.3385826771654"
+          ]
+        ],
+        "maxDelta": 908.0755905511812
+      },
+      "edge/lr/above/top": {
+        "mismatches": 70,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1015.6031496062992",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 932.307779527559
+      },
+      "edge/lr/above/auto": {
+        "mismatches": 70,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1015.6031496062992",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 932.307779527559
+      },
+      "edge/lr/below/start": {
+        "mismatches": 57,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 927.9181102362205
+      },
+      "edge/lr/below/center": {
+        "mismatches": 77,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 927.9181102362205
+      },
+      "edge/lr/below/end": {
+        "mismatches": 77,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "161.38582677165354",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 975.1181102362204
+      },
+      "edge/lr/below/bottom": {
+        "mismatches": 72,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1021.2031496062991",
+            "138.68258267716544"
+          ],
+          [
+            "sections.0.bbox.width",
+            "793.7007874015748",
+            "1133.8582677165355"
+          ]
+        ],
+        "maxDelta": 908.0755905511812
+      },
+      "edge/lr/below/top": {
+        "mismatches": 71,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.page",
+            "0",
+            "1"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1021.2031496062991",
+            "85.03937007874015"
+          ]
+        ],
+        "maxDelta": 936.163779527559
+      },
+      "edge/lr/below/auto": {
+        "mismatches": 72,
+        "first": [
+          [
+            "pages",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 85.03937007874015, 'y': 113.38582677165354, 'width'",
+            "[{'index': 0, 'columns': 1, 'content': {'x': 113.38582677165354, 'y': 85.03937007874015, 'width'"
+          ],
+          [
+            "sections.0.bbox.x",
+            "85.03937007874015",
+            "113.38582677165354"
+          ],
+          [
+            "sections.0.bbox.y",
+            "1021.2031496062991",
+            "138.68258267716544"
+          ],
+          [
+            "sections.0.bbox.width",
+            "793.7007874015748",
+            "1133.8582677165355"
+          ]
+        ],
+        "maxDelta": 908.0755905511812
+      }
+    }
+  }
+}

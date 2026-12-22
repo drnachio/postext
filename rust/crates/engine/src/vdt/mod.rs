@@ -3,7 +3,7 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
 mod comic;
-pub use comic::{Comic, ComicReading};
+pub use comic::{Comic, ComicReading, StripLine, StripNumber, StripPlacement};
 mod composed;
 pub(crate) use composed::{ModuleDirectory, ModuleWindow};
 mod design_role;

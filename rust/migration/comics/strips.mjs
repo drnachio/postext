@@ -3,7 +3,7 @@
 import {strict as assert} from 'node:assert';
 import {plates} from './art.mjs';
 import {capture} from './capture.mjs';
-import {missing,read} from './faces.mjs';
+import {fonts,missing,read} from './faces.mjs';
 
 const p=await read('index');
 const face='Comic Neue';
@@ -68,6 +68,45 @@ function* controls(){
     yield {key:'float/'+span+'/'+placement,markdown:[before,pair('width=70% aspect=3 caption="In motion." span='+span+' placement='+placement),after].join('\n\n'),config:merge(two),resources:pictures};
 }
 
+// Cover placement at document boundaries, both inline directions and
+// vertical captions. Vary the number of grid rows around the last cut.
+function* boundaries(){
+  function* cases(){
+    for(const [name,add,before,after] of [
+      ['ltr',{},'Before.', 'After.'],['rtl',rtl,'قبل.', 'بعد.'],
+      ['rl',vertical,'前。','後。'],['lr',{...vertical,layout:{writingMode:'vertical-lr'}},'前。','後。']]){
+      for(const position of ['above','below']){
+        const config={...add,captionStyle:{...over.captionStyle,position}};
+        for(const align of ['start','center','end'])
+          yield [[name,position,align],[before,pair('align='+align+' width=40% caption="On the way." type=figure id=daily'),after],config];
+        for(const place of ['bottom','top','auto'])
+          yield [[name,position,place],[before,pair('placement='+place+' width=45% caption="Another day."'),after],config];
+      }
+    }
+    for(const add of [{},two])for(const position of ['top','bottom','auto'])for(const span of ['page','column']){
+      const strip=pair('placement='+position+' width=50% span='+span+' caption="Inside."');
+      for(const [index,parts] of [[strip],[strip,after],[before,strip],[':::pagebreak',strip],[before,':::pagebreak',strip,after]].entries())
+        yield [[add.layout?'two':'one',position,span,index],parts,add];
+    }
+    for(const aspect of [3,2.4,2.1,1.8,1,0.5])
+      yield [['band',aspect],[pair('aspect='+aspect),pair('span=page'),after],two];
+  }
+  for(const [name,parts,add] of cases()){
+    const input={key:'edge/'+name.join('/'),markdown:parts.join('\n\n'),config:merge(add),resources:pictures};
+    // Keep the 1.x writing-mode extension and missing-script face
+    // experiments independently reproducible with their own reports.
+    const extension=name[0]==='lr';
+    const fallback=name[0]==='rtl'&&input.markdown.includes('type=figure');
+    if(process.argv.includes('--all-edges')||
+       (extension ? process.argv.includes('--extension') : fallback ? process.argv.includes('--fallback') :
+         process.argv.includes('--boundaries')))yield input;
+    if(fallback&&process.argv.includes('--boundaries')){
+      yield {...input,key:input.key.replace('/rtl/','/arabic/'),
+        config:merge({...add,captionStyle:{...add.captionStyle,fontFamily:'Playpen Sans Arabic'}})};
+    }
+  }
+}
+
 function* newspapers(){
   for(const {text,key,settings,resources} of plates(p)){
     if(!key.startsWith('newspaper-daily-strip/'))continue;
@@ -99,8 +138,25 @@ function project(doc){
   const letters=(doc.contentWarnings??[]).filter(w=>w.kind==='comicPanelLetterbox');
   return {pages,sections,body,letters};
 }
+// The file-based host uses one face for the complete label. Check
+// the four replacement advances independently of its reported width.
+if(process.argv.includes('--fallback')){
+  const {resolveFontForWasm}=await read('shaping/fontFileMeasure');
+  const hb=await fonts.loadHarfBuzz();
+  for(const [family,expected] of [
+    ['Comic Neue',[[0,526],[0,526],[0,526],[0,526]]],
+    ['Playpen Sans Arabic',[[1241,703],[1214,372],[1109,756],[1409,355]]],
+  ]){
+    const {faces}=resolveFontForWasm('700 16px '+family);
+    assert.equal(faces.length,1);
+    const [{fontId,upem}]=faces;
+    assert.equal(upem,1000);
+    const glyphs=['شكل','١'].flatMap(text=>hb.shape({font:fontId,upem},text,{direction:'rtl'}));
+    assert.deepEqual(glyphs.map(g=>[g.gid,g.xAdvance]),expected);
+  }
+}
 let index=0;
-capture('strip',process.argv.includes('--chapters')?newspapers():controls(),(_,row,time)=>{
+capture('strip',process.argv.includes('--chapters')?newspapers():process.argv.some(x=>['--all-edges','--extension','--fallback','--boundaries'].includes(x))?boundaries():controls(),(_,row,time)=>{
   const {markdown,resources,config,key}=row;
   const input={markdown,resources};
   const compose=()=>p.buildDocument(input,config);

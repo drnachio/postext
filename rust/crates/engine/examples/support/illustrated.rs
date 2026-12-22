@@ -96,7 +96,7 @@ fn balloon(view: LetteringView<'_>, b: PlacedBalloon<'_>, base: usize) -> Result
     Ok(v)
 }
 
-fn page(sheet: &Sheet, view: LetteringView<'_>, index: usize, base: usize) -> Result<Value> {
+pub(super) fn page(sheet: &Sheet, view: LetteringView<'_>, index: usize, base: usize) -> Result<Value> {
     let mut v = show(sheet, base, index, sheet.side.is_some());
     let o = v.as_object_mut().unwrap();
     o.remove("spread");
@@ -255,7 +255,11 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
     if drawing {
         return super::comic_drawing::project(session.compose()?, rec);
     }
+    let strips = text.lines().any(|line| line.starts_with(":::strip"));
     let project = |snapshot: &Snapshot| -> Result<Value> {
+        if strips {
+            return super::comic_strip::project(snapshot);
+        }
         let mut pages = Vec::new();
         for p in snapshot.pages() {
             let header = p.running.iter().any(|e| matches!(e.source, DecorationSource::Header(_)));

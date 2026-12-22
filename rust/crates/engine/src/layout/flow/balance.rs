@@ -61,7 +61,9 @@ pub(super) fn cap(
                 s[0] + depth <= cap + 0.01
             })
     };
-    if reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure)) {
+    if items.iter().any(Item::is_strip)
+        || reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure))
+    {
         // Heading keeps and unsplit objects make fit non-monotone. As in the trailing-band
         // coordinator, retry at most three grid rows below the mean.
         // Leave the original flow intact when no legal cut is found.

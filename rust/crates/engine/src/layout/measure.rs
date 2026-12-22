@@ -392,6 +392,11 @@ pub(super) fn all(
                 #[cfg(feature = "csl")]
                 BlockKind::Directive(name) if matches!(name.as_ref(), "references" | "bibliography") => continue,
                 BlockKind::Directive(name) => {
+                    if name.as_ref() == "strip" && c.comic(index).is_some() {
+                        let full = frame.is_none() && scopes.is_empty();
+                        list.push(objects::strip::build(plan, worker, id, measure, full, job.cancel, diagnostics)?);
+                        continue;
+                    }
                     if name.as_ref() == "page"
                         && let Some((fence, script)) = c.comic_entry(index)
                     {

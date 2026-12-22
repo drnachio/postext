@@ -191,7 +191,7 @@ impl InlineFit {
                 let mut object = Object::Image(image);
                 changed.depth = picture.height;
                 changed.caption_background =
-                    variable.legend.place(&measured, slot, &mut object, &mut changed.depth, &mut lines);
+                    variable.legend.place(&measured, slot, Some(&mut object), &mut changed.depth, &mut lines);
                 changed.lines = lines.into();
                 changed.object = Some(Arc::new(object));
                 changed

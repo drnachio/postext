@@ -191,6 +191,19 @@ pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
     matches!(position.as_str(), Some("here" | "paragraph"))
 }
 
+pub(super) mod strip;
+fn display_style(plan: &Plan<'_>) -> crate::ParagraphStyle {
+    let mut style = plan.styles.body.as_ref().clone();
+    style.first_indent = 0.0;
+    style.indent = 0.0;
+    style.runt.0 = 0.0;
+    style.writing = WritingMode::Horizontal;
+    style.before = style.text.leading * 0.5;
+    style.after = style.before;
+    style.snap = true;
+    style
+}
+
 pub(super) fn build(
     plan: &Plan<'_>,
     worker: &mut Composer,
@@ -203,14 +216,7 @@ pub(super) fn build(
     let entry = crate::project::media_entry(spec, plan.doc);
     let spec = entry.as_ref();
     let page = &plan.styles.page;
-    let mut style = plan.styles.body.as_ref().clone();
-    style.first_indent = 0.0;
-    style.indent = 0.0;
-    style.runt.0 = 0.0;
-    style.writing = WritingMode::Horizontal;
-    style.before = style.text.leading * 0.5;
-    style.after = style.before;
-    style.snap = true;
+    let mut style = display_style(plan);
     let kind = if plan.doc.resource(key).is_some() || plan.doc.config().get("resourceTypes").is_some() {
         spec["typeId"].as_str().and_then(|id| plan.doc.type_for_resource(id))
     } else {
@@ -381,7 +387,7 @@ pub(super) fn build(
             img.bounds,
         ));
     }
-    let mut caption_background = legend.place(&measured, legend_slot, &mut object, &mut depth, &mut lines);
+    let mut caption_background = legend.place(&measured, legend_slot, Some(&mut object), &mut depth, &mut lines);
     if vertical {
         let height = if fit_across {
             let share = match align {
@@ -441,8 +447,7 @@ pub(super) fn build(
 
 pub(super) fn translated(object: &Object, delta: Point) -> Object {
     match object {
-        // Comic panels share the sheet transform of their owning fragment.
-        Object::Comic(c) => Object::Comic(c.clone()),
+        Object::Comic(c) => Object::Comic(c.translated(delta)),
         Object::Image(image) => Object::Image(Image { bounds: image.bounds.translate(delta), ..image.clone() }),
         Object::Vector { bounds, svg, alt } => {
             Object::Vector { bounds: bounds.translate(delta), svg: svg.clone(), alt: alt.clone() }

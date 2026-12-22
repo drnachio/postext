@@ -5,6 +5,8 @@ mod balloons;
 mod catalogue;
 #[path = "support/comic_drawing.rs"]
 mod comic_drawing;
+#[path = "support/comic_strip.rs"]
+mod comic_strip;
 #[path = "support/illustrated.rs"]
 mod illustrated;
 #[path = "support/illustrated_input.rs"]

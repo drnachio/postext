@@ -17,6 +17,7 @@ fn heading_anchor(title: &str) -> String {
         .collect::<Vec<_>>()
         .join("-")
 }
+#[derive(Clone)]
 pub(crate) struct ResourceLabel {
     pub caption: String,
     full: String,
@@ -120,6 +121,7 @@ pub(crate) struct Outline {
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
+    pub strip_labels: BTreeMap<BlockId, ResourceLabel>,
     pub explicit: BTreeSet<Arc<str>>,
     // Text block to subsequent declarations and inline reference order.
     pub(super) cited_declarations: BTreeMap<BlockId, Vec<(BlockId, usize)>>,
@@ -180,7 +182,12 @@ impl Outline {
             let mut cited = BTreeMap::new();
             for (index, b) in chapter.blocks().enumerate() {
                 let id = BlockId { chapter: c, index };
-                let explicit = b.attrs.get("id").filter(|s| !s.is_empty());
+                // A strip id is a resource citation only when a valid
+                // type and caption assign a number. It never creates an
+                // anonymous text destination or shadows a project image.
+                let explicit = b.attrs.get("id").filter(|s| {
+                    !s.is_empty() && !matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="strip")
+                });
                 if let Some(key) = explicit {
                     if out.targets.contains_key(key.as_str()) {
                         out.diagnostics.push(
@@ -300,6 +307,11 @@ impl Outline {
                             &mut resources,
                             &counters,
                         );
+                    }
+                    BlockKind::Directive(name) if name.as_ref() == "strip" => {
+                        if let Some(spec) = chapter.comic(index).and_then(|s| s.strip()) {
+                            out.register_strip(id, spec, doc, &mut resources, &counters);
+                        }
                     }
                     BlockKind::Directive(name)
                         if matches!(
@@ -444,6 +456,56 @@ impl Outline {
         } else {
             &Value::Null
         };
+        let label = self.next_label(group, kind, counters, headings);
+        self.destination(id, key, group, super::objects::text(&resource["caption"]), label);
+    }
+
+    fn destination(&mut self, id: BlockId, key: &Arc<str>, group: &str, title: &str, label: ResourceLabel) {
+        self.targets.insert(
+            key.clone(),
+            ReferenceTarget {
+                block: id,
+                kind: ReferenceKind::Resource(group.into()),
+                title: title.into(),
+                number: label.number.as_str().into(),
+                label: label.caption.replace('\u{a0}', " ").into(),
+            },
+        );
+        self.resources.insert(key.clone(), label);
+    }
+
+    // Strips are counted at the fence. A reference preceding the fence
+    // must not move this occurrence ahead of another figure. Unnamed
+    // strips take a number but introduce no synthetic reference key.
+    fn register_strip(
+        &mut self,
+        id: BlockId,
+        spec: crate::comics::Strip<'_>,
+        doc: &Document,
+        counters: &mut ResourceCounters<'_>,
+        headings: &[u32; 6],
+    ) {
+        let Some(caption) = spec.caption.map(str::trim).filter(|s| !s.is_empty()) else { return };
+        let Some(group) = spec.kind.map(str::trim).filter(|s| !s.is_empty()) else { return };
+        let Some(kind) = doc.type_for_resource(group) else { return };
+        let key = spec.id.map(str::trim).filter(|s| !s.is_empty());
+        if key.is_some_and(|k| doc.resource(k).is_some() || self.resources.contains_key(k)) {
+            return;
+        }
+        let label = self.next_label(group, kind, counters, headings);
+        if let Some(key) = key {
+            self.destination(id, &Arc::from(key), group, caption, label.clone());
+        }
+        self.strip_labels.insert(id, label);
+    }
+
+    fn next_label(
+        &self,
+        group: &str,
+        kind: &Value,
+        counters: &mut ResourceCounters<'_>,
+        headings: &[u32; 6],
+    ) -> ResourceLabel {
         let styles = counters.styles;
         let through = self.continuous_resource(kind);
         let reset = if through || kind["resetOn"] == "never" {
@@ -478,29 +540,16 @@ impl Outline {
         } else {
             format!("{name}{gap}{label}")
         };
-        self.targets.insert(
-            key.clone(),
-            ReferenceTarget {
-                block: id,
-                kind: ReferenceKind::Resource(group.into()),
-                title: super::objects::text(&resource["caption"]).into(),
-                number: label.as_str().into(),
-                label: caption.replace('\u{a0}', " ").into(),
-            },
-        );
-        self.resources.insert(
-            key.clone(),
-            ResourceLabel {
-                caption,
-                full: full.into(),
-                short: short.into(),
-                number: label,
-                known: !kind.is_null(),
-                #[cfg(feature = "publication")]
-                ordinal: *count,
-                gap: gap.into(),
-            },
-        );
+        ResourceLabel {
+            caption,
+            full: full.into(),
+            short: short.into(),
+            number: label,
+            known: !kind.is_null(),
+            #[cfg(feature = "publication")]
+            ordinal: *count,
+            gap: gap.into(),
+        }
     }
 
     pub fn renumber(&mut self, pages: &[Arc<crate::Page>], styles: &Styles) -> bool {

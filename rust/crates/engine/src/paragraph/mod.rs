@@ -105,6 +105,7 @@ type Label = (crate::Color, Option<crate::Alignment>);
 
 enum Setting<'a> {
     InlineLabel,
+    Strip { label: Option<Label> },
     Normal { split_words: bool, label: Option<Label> },
     Shorter(shorten::Profile, Option<&'a mut shorten::Inputs>),
 }
@@ -227,6 +228,21 @@ impl Composer {
     }
     /// A short resource legend without hyphenation breaks at word and
     /// style boundaries. A long word can overhang the narrow picture.
+    pub(crate) fn strip_legend(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+        label: Option<Label>,
+    ) -> Result<Paragraph> {
+        if !style.writing.vertical() {
+            return self.legend(text, length, style, width, label);
+        }
+        let measures = Measures::uniform(&width);
+        self.setting(text, length, style, &measures, Setting::Strip { label })?
+            .ok_or_else(|| Error::Layout("unconditional strip legend declined".into()))
+    }
     pub(crate) fn legend(
         &mut self,
         text: &Text,
@@ -312,8 +328,10 @@ impl Composer {
         setting: Setting<'_>,
     ) -> Result<Option<Paragraph>> {
         let inline_label = matches!(setting, Setting::InlineLabel);
+        let strip = matches!(setting, Setting::Strip { .. });
         let (split_words, label, target, mut inputs) = match setting {
             Setting::InlineLabel => (false, None, None, None),
+            Setting::Strip { label } => (label.is_some() || style.hyphenate, label, None, None),
             Setting::Normal { split_words, label } => (split_words, label, None, None),
             Setting::Shorter(goal, cache) => (true, None, Some(goal), cache),
         };
@@ -337,7 +355,12 @@ impl Composer {
         let chips = self.chips(text, style)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
-        let faces = Faces::new(&mut self.worker, style, &mut stacks)?;
+        let mut faces = Faces::new(&mut self.worker, style, &mut stacks)?;
+        if strip {
+            // The named snippet font supplies the alphabetic baseline
+            // even when the centre probe uses its replacement glyph.
+            faces.central_em = self.worker.fonts.lettering_center(faces.ids[0][0]);
+        }
         let equations = equation::measure(
             text,
             style,

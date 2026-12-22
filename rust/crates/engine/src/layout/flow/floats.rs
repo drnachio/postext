@@ -119,9 +119,20 @@ impl Space {
     }
 }
 
-fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64) -> f64 {
+fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64, origin: f64) -> f64 {
     // Only text below the picture owns its closing baseline.
     // A description above or beside it leaves the picture as the foot.
+    let floor = ((height + 0.01) / grid).floor() * grid;
+    if let Some(crate::vdt::Object::Comic(c)) = d.object.as_deref()
+        && let Some(strip) = c.strip()
+    {
+        let edge = origin + floor;
+        // The float measurement reserves padding before adding
+        // the last baseline. The painted line adds padding last.
+        let caption = d.lines.last().filter(|_| !strip.caption_above);
+        return caption.map_or(edge - depth, |l| edge - 0.2 * grid - (l.bounds.y + l.line.alphabetic_baseline()))
+            - origin;
+    }
     let bottom = match d.object.as_deref() {
         Some(crate::vdt::Object::Image(img)) => img.bounds.bottom(),
         _ => f64::NEG_INFINITY,
@@ -135,13 +146,13 @@ fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64) -> f6
                 && matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
         })
         .map(|l| l.baseline());
-    ((height + 0.01) / grid).floor() * grid - baseline.map_or(depth, |v| v + 0.2 * grid)
+    floor - baseline.map_or(depth, |v| v + 0.2 * grid)
 }
 
-pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig) -> Option<f64> {
+pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig, origin: f64) -> Option<f64> {
     let Content::Display(d) = &item.content else { return None };
     (d.floating == Some(FloatPosition::Bottom))
-        .then(|| at_foot(d, cfg.col_height, item.height(), cfg.baseline_grid).max(0.))
+        .then(|| at_foot(d, cfg.col_height, item.height(), cfg.baseline_grid, origin).max(0.))
 }
 
 struct Chapter {
@@ -266,6 +277,7 @@ impl Floats {
         let grid = plan.styles.body.text.leading;
         let frames = style.frames(0, plan.styles.body.rtl);
         let height = style.writing.depth(frames[0]);
+        let origin = style.page_to_flow(style.trim()).bounds(style.content_area(0)).y;
         let cols = if style.flow { frames.len() as u32 } else { 1 };
         let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
         let mut locations = vec![None; self.regular];
@@ -361,7 +373,7 @@ impl Floats {
                 let y = if upright && entry.position == FloatPosition::Bottom {
                     (height - depth).max(0.)
                 } else if overheight && !dedicated && entry.position == FloatPosition::Bottom {
-                    at_foot(d, height, depth, grid)
+                    at_foot(d, height, depth, grid, origin)
                 } else {
                     0.
                 };
@@ -407,7 +419,9 @@ impl Floats {
                     page += 1;
                     first = false;
                 } else {
-                    if flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page) {
+                    if !item.is_strip()
+                        && (flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page))
+                    {
                         space.deferred.insert(page);
                     }
                     // Offering the foot is conditional on the chapter ending
@@ -454,12 +468,14 @@ impl Floats {
                     && (entry.position == FloatPosition::Top
                         || entry.position == FloatPosition::Auto
                             && !wide
-                            && (upright && column > 0 || (depth + grid) <= height * fraction));
+                            && (!first && item.is_strip()
+                                || upright && column > 0
+                                || (depth + grid) <= height * fraction));
                 let (at, band) = if top {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
                     (head, Band { head: head + need, foot })
                 } else {
-                    let at = at_foot(d, height - foot, depth, grid);
+                    let at = at_foot(d, height - foot, depth, grid, origin);
                     (at, Band { head, foot: height - at + grid })
                 };
                 // The queue was released by an already placed paragraph.
@@ -486,6 +502,12 @@ impl Floats {
                     }
                     if !entry.before && anchor.is_some_and(|s| s.page < page as usize) {
                         space.released.entry(page).or_insert(entry.anchor);
+                    }
+                    if top && !wide && item.is_strip() {
+                        // A cut must expose a line below a strip in
+                        // the destination column, even if it is empty.
+                        let heads = space.heads.entry(page).or_default();
+                        heads.min_height = heads.min_height.max(band.head + grid);
                     }
                     if top && !wide && across > 1 {
                         // Such a group heads otherwise empty columns.
@@ -599,8 +621,9 @@ fn hug_closing(floats: &mut [Slice], chapters: &BTreeMap<usize, Chapter>, items:
         }
     }
     for (chapter, indices) in stacks {
-        // A narrower float at the foot of a column can block the stack.
-        if indices.iter().any(|&i| cols > 1 && !floats[i].wide) {
+        // Only ordinary resources can move as a closing stack. A
+        // narrow column float or a comic stays at the reserved foot.
+        if indices.iter().any(|&i| cols > 1 && !floats[i].wide || items[floats[i].item].is_strip()) {
             continue;
         }
         let bottom = chapters[&chapter].bottom;

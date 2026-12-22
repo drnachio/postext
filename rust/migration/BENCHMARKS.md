@@ -16651,3 +16651,51 @@ series retains both newspaper strips in source order for each of ten
 locales with a controlled two-column measure, 20 sheets, 70 panels
 and 140 balloons. It isolates the authored fences from the surrounding
 newspaper articles. Across the two series eight strips resolve RTL.
+
+### Native in-flow strip books (#2613)
+
+Use both [original captures](#original-in-flow-strip-books-2613)
+above. Build the `comic_dialogue` release example without default
+features as for the [book drivers](comics/book.mjs). Feed its
+`--illustrated` mode each unchanged script. Only the diagnostic
+driver serializes the result. The public path is
+[an in-process VDT query](../crates/engine/README.md#find-a-strip-in-running-text).
+
+```sh
+src=rust/migration/comics
+for suite in flow newspapers; do
+  d="$work/strip-$suite"
+  for i in 1 2 3; do
+    /usr/bin/time -l env PATH="" "$native" --illustrated "$POSTEXT_SHEET_FONTS" \
+      < "$d/wasm/strip-inputs.jsonl" > "$d/direct-$i.jsonl"
+    python3 -B "$src/audit.py" "$d" --strips --require --strip "$d/direct-$i.jsonl" \
+      --before "rust/migration/results/comics-strip-$suite-before.json"
+  done
+  node "$src/wasm.mjs" "$bare" --illustrated < "$d/wasm/strip-inputs.jsonl" > "$d/bare.jsonl"
+  python3 -B "$src/audit.py" "$d" --strips --smoke --require --strip "$d/bare.jsonl" \
+    --before "rust/migration/results/comics-strip-$suite-before.json"
+done
+```
+
+On the same M4 the first of three sequential native runs gave these
+medians of per-book percentiles (ms) and per-operation medians. These
+are repeat compositions of a loaded document. They include pagination
+and lettering. The native session can reuse parsed blocks and warm
+lettering caches. The 1.x public entry builds its document again.
+These operations have different cache lifetimes. Neither describes a
+cold start, keystroke or full newspaper article.
+
+| Series | Native p50 / p95 / p99 | Allocation requests | Requested bytes | JS via WASM p50 | JS via Node add-on p50 |
+| --- | --- | --- | --- | --- | --- |
+| [Flow](results/comics-strip-flow-direct.json) | 0.023979 / 0.0243335 / 0.0255005 | 425 | 62,796 | 0.2163545 | 0.2119585 |
+| [Newspapers](results/comics-strip-newspapers-direct.json) | 0.1091045 / 0.1118955 / 0.117708 | 1,040.5 | 188,985.5 | 2.805687 | 2.8425205 |
+
+All three runs matched the original controls. The other native p50
+pairs were 0.023958 / 0.109875 and 0.0241455 / 0.1099585 ms. The
+largest individual p99 across all repeats reached 2.865958 and
+0.70625 ms respectively. Median process maximum RSS was 83,329,024
+and 82,264,064 bytes, with peak memory footprint of 78,168,520 and
+76,497,328 bytes including all registered fonts and the test harness.
+The standalone release probe weighed 10,267,040 bytes and its bare
+WASM build 10,977,563 bytes. The latter checks correctness with zero
+imports. The JS timing column uses the 1.x embedded kernels.

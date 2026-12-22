@@ -4549,3 +4549,73 @@ stacking. To compute a hit or dirty region without drawing, use
 `BalloonInk::placed` and `PlacedBalloon::paint_bounds`. These bounds
 include control points, joined contours, tails, halos and the physical
 transform. They are conservative. Use the actual path for containment.
+
+## Find a strip in running text
+
+A `:::strip` shares its text page with ordinary fragments. Start with
+`Page::strips`, which includes isolated and floating strips. Use
+`Page::comic` for a dedicated sheet. Numbering advances at the source
+fence. The following in-memory example accepts a Comic Neue face as
+its only file argument. A consumer can register the same bytes from
+an application resource.
+
+```rust
+use postext_engine::{Document, Engine, Result};
+use serde_json::json;
+
+fn main() -> Result<()> {
+    let mut engine = Engine::new();
+    let data = std::fs::read(std::env::args_os().nth(1).expect("font")).unwrap();
+    engine.register_font("Comic Neue", data)?;
+    let source = r#"Before.
+
+:::strip{split="* | *" width=65% type=figure id=daily caption="At sea."}
+::panel
+Ana: Land!
+::panel
+:::
+
+See :ref{id="daily"}."#;
+    let doc = Document::markdown(source).with_config(json!({
+        "bodyText":{"fontFamily":"Comic Neue"},
+        "captionStyle":{"fontFamily":"Comic Neue","position":"above"},
+        "comics":{"lettering":{"fontFamily":"Comic Neue"}},
+        "layout":{"layoutType":"single"}
+    }))?;
+    let snapshot = engine.compose(&doc)?;
+    let target = snapshot.reference_location("daily").unwrap();
+    let page = snapshot.page(target.page).unwrap();
+    let (fragment, board) = page.strips().find(|(f, _)| {
+        snapshot.reference_target("daily").unwrap().block == f.block
+    }).unwrap();
+    let placement = board.strip().unwrap();
+    assert!(placement.caption_above);
+    assert_eq!(placement.label.as_ref().unwrap().number.as_ref(), "1");
+    assert_eq!(placement.caption.len(), fragment.lines.len());
+    let first = &board.sheet().panels[0];
+    assert_eq!(board.sheet().hit(first.bounds.center()), Some(first));
+    let (balloon, ink) = board.balloons().next().unwrap();
+    assert_eq!(balloon.balloon.plain_text(), "Land!");
+    assert!(balloon.paint_bounds(ink).intersects(fragment.bounds));
+    let range = snapshot.source(fragment.block).unwrap();
+    assert!(source[range.bytes()].starts_with(":::strip"));
+    Ok(())
+}
+```
+
+`Fragment::bounds` and `Comic::sheet` use physical page coordinates.
+The local artwork is already upright. Add `StripPlacement::offset`
+to a point on `local` to reach the page. `flow_bounds` uses the
+page's inline and block axes. `slot`, `caption` and `background` are
+relative to that flow origin. For a vertical or mirrored page add
+the origin **before** applying `PageStyle::flow_to_page`. Read
+`Fragment::lines` for the physical caption glyphs. The legacy empty
+line that reserves image height can be reconstructed from `slot`.
+It owns no text, source position or caret stop.
+
+The strip keeps its own visual contents and the true script range.
+Its page retains the normal running heads, column layout and design
+role. `display_list` includes both the figure and caption. Use the
+caller-provided resource service for picture data as in the full-page
+example. The public native types remain on the experimental SDK's
+version line.

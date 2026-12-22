@@ -14,12 +14,16 @@ use crate::{
 };
 use std::sync::Arc;
 
-pub(super) fn compose(
+pub(in crate::layout) enum Target {
+    Page(usize),
+    Strip(crate::Rect),
+}
+pub(in crate::layout) fn compose(
     plan: &Plan<'_>,
     worker: &mut Composer,
     id: BlockId,
     fence: usize,
-    index: usize,
+    target: Target,
     cancel: &CancellationToken,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Result<(Comic, Option<Comic>)> {
@@ -39,7 +43,15 @@ pub(super) fn compose(
         }
         picture
     };
-    let frame = FrameLayout::from_page(plan.styles, index)?;
+    let frame = match target {
+        Target::Page(index) => FrameLayout::from_page(plan.styles, index)?,
+        Target::Strip(rect) => FrameLayout::fixed(
+            &plan.styles.settings,
+            &plan.styles.locale,
+            plan.styles.page.dpi,
+            crate::comics::Paper::slot(rect),
+        )?,
+    };
     if !script.is_spread() {
         let sheet = frame.layout(script, fence, &mut lookup)?;
         let catalogue = Catalogue::from_styles(plan.styles, sheet.dpi)?;
@@ -47,6 +59,7 @@ pub(super) fn compose(
         let (text, ink) = letter(plan, worker, id, page, cancel, diagnostics)?;
         return Ok((Comic::single(sheet, text, ink, source.start.utf16), None));
     }
+    let Target::Page(index) = target else { return Err(Error::InvalidPosition) };
     let opposite = FrameLayout::from_page(plan.styles, index + 1)?;
     let right = plan.styles.page.right_binding;
     let (a, b) = if right { (opposite, frame) } else { (frame, opposite) };

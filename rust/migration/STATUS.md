@@ -147,5 +147,12 @@ A middle edit with two columns takes 6.130 ms in Rust and
   cover the native display list, clipping, reading order, visible
   regions, SVG, CPU pixels and tagged PDF. The single observed
   right-leaf rounding difference stays in the strict comparison.
-  Rich text panels, strips, interactive integration and complete
-  publication support remain open.
+  [In-flow strips](CONFORMANCE.md#strips-inside-ordinary-text-2613)
+  now share figure numbering, captions, columns, float reservations,
+  retained edits and the native paint and tagged PDF paths. All
+  172 strip projections agree between the direct Rust and bare
+  module. The 1.x hosts match 154, with six missing-face cases and
+  twelve vertical-extension cases kept separate. The [SDK example](../crates/engine/README.md#find-a-strip-in-running-text)
+  distinguishes local, flow and physical coordinates. Detailed
+  column geometry, rich text panels, interactive integration and
+  complete publication and preflight support remain open.

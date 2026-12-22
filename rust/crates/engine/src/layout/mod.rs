@@ -107,6 +107,9 @@ struct Item {
     content: Content,
 }
 impl Item {
+    fn is_strip(&self) -> bool {
+        matches!(&self.content, Content::Display(d) if matches!(d.object.as_deref(), Some(crate::vdt::Object::Comic(_))))
+    }
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),

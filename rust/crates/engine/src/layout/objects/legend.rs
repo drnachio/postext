@@ -29,6 +29,7 @@ struct Caption {
 pub(super) struct Legend {
     caption: Option<Caption>,
     note: Option<Field>,
+    strip: bool,
 }
 
 /// Width and horizontal origin of the description and note. A side
@@ -52,12 +53,37 @@ pub(super) struct Measured {
     pub depth: f64,
 }
 
+enum Source<'a> {
+    Resource(&'a Value, &'a Arc<str>),
+    Strip(crate::BlockId, &'a str),
+}
+
 impl Legend {
     pub fn new(
         plan: &Plan<'_>,
         spec: &Value,
         kind: Option<&Value>,
         key: &Arc<str>,
+        style: &ParagraphStyle,
+        fixed_vertical: bool,
+    ) -> Result<Self> {
+        Self::resolve(plan, Source::Resource(spec, key), kind, style, fixed_vertical)
+    }
+
+    pub fn strip(
+        plan: &Plan<'_>,
+        id: crate::BlockId,
+        caption: &str,
+        kind: Option<&Value>,
+        style: &ParagraphStyle,
+    ) -> Result<Self> {
+        Self::resolve(plan, Source::Strip(id, caption), kind, style, false)
+    }
+
+    fn resolve(
+        plan: &Plan<'_>,
+        source: Source<'_>,
+        kind: Option<&Value>,
         style: &ParagraphStyle,
         fixed_vertical: bool,
     ) -> Result<Self> {
@@ -70,8 +96,17 @@ impl Legend {
             _ if fixed_vertical => Alignment::Left,
             _ => Alignment::Start,
         };
-        let caption = text(&spec["caption"]);
-        let entry = plan.outline.resources.get(key);
+        let (caption, note, entry) = match source {
+            Source::Resource(spec, key) => {
+                (text(&spec["caption"]), text(&spec["note"]), plan.outline.resources.get(key))
+            }
+            Source::Strip(id, raw) => (raw, "", plan.outline.strip_labels.get(&id)),
+        };
+        #[cfg(feature = "csl")]
+        let key = match source {
+            Source::Resource(_, k) => Some(k),
+            Source::Strip(..) => None,
+        };
         let label = entry.map_or("", |s| s.caption.as_str());
         let caption = if !caption.trim().is_empty()
             || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty()))
@@ -88,7 +123,7 @@ impl Legend {
             let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
             let plain = crate::Parser::snippet(caption, plan.doc.config());
             #[cfg(feature = "csl")]
-            let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key)).unwrap_or(&plain);
+            let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key?)).unwrap_or(&plain);
             #[cfg(not(feature = "csl"))]
             let source = &plain;
             let full = source.captioned(
@@ -122,7 +157,6 @@ impl Legend {
         } else {
             None
         };
-        let note = text(&spec["note"]);
         let resource_note = if note.trim().is_empty() {
             None
         } else {
@@ -136,7 +170,7 @@ impl Legend {
             c.text.bold_color = c.text.color;
             c.text.italic_color = c.text.color;
             #[cfg(feature = "csl")]
-            let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key));
+            let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key?));
             #[cfg(not(feature = "csl"))]
             let resolved: Option<&crate::markup::Text> = None;
             let source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
@@ -144,14 +178,19 @@ impl Legend {
             let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
             Some(Field { source: Arc::new(source), length: note.encode_utf16().count(), style: c, gap })
         };
-        Ok(Self { caption, note: resource_note })
+        Ok(Self { caption, note: resource_note, strip: matches!(source, Source::Strip(..)) })
     }
 
     pub fn measure(&self, worker: &mut Composer, width: f64) -> Result<Measured> {
         let mut depth = 0.;
         let caption = if let Some(c) = &self.caption {
             let f = &c.field;
-            let p = worker.legend(&f.source, f.length, &f.style, (width - 2. * c.pad).max(1.), c.label)?;
+            let measure = (width - 2. * c.pad).max(1.);
+            let p = if self.strip {
+                worker.strip_legend(&f.source, f.length, &f.style, measure, c.label)?
+            } else {
+                worker.legend(&f.source, f.length, &f.style, measure, c.label)?
+            };
             depth += p.depth + 2. * c.pad + f.gap;
             Some(p)
         } else {
@@ -171,6 +210,24 @@ impl Legend {
         Ok(Measured { caption, note, depth })
     }
 
+    pub(super) fn strip_lines(&self, lines: &[PlacedLine], extent: f64) -> Arc<[crate::StripLine]> {
+        let Some(c) = &self.caption else { return Arc::default() };
+        let top = if c.above { 0. } else { extent + c.field.gap };
+        let mut y = 0.;
+        lines
+            .iter()
+            .map(|line| {
+                let baseline = y + line.line.alphabetic_baseline() + top + c.pad;
+                let mut bounds = line.bounds;
+                bounds.y = y + top + c.pad;
+                y += bounds.height;
+                crate::StripLine { bounds, baseline }
+            })
+            .collect()
+    }
+    pub fn above(&self) -> bool {
+        self.caption.as_ref().is_some_and(|c| c.above)
+    }
     pub fn caption(&self) -> Option<Arc<Text>> {
         self.caption.as_ref().map(|c| c.field.source.clone())
     }
@@ -182,7 +239,7 @@ impl Legend {
         &self,
         measured: &Measured,
         slot: Slot,
-        object: &mut Object,
+        object: Option<&mut Object>,
         depth: &mut f64,
         lines: &mut Vec<PlacedLine>,
     ) -> Option<Arc<(Rect, Color)>> {
@@ -199,7 +256,9 @@ impl Legend {
                 0.
             } else if c.above {
                 let by = Point::new(0., height + c.field.gap);
-                *object = translated(object, by);
+                if let Some(object) = object {
+                    *object = translated(object, by);
+                }
                 for line in &mut *lines {
                     line.bounds = line.bounds.translate(by);
                 }

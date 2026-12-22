@@ -11014,3 +11014,96 @@ and mean absolute error per page and renderer. Across these cases
 the maximum reaches 239 of 255 and the highest mean is 0.749 or less.
 This is evidence about specific output fixtures. Pixel identity
 across rasterizers and manual assistive-technology review remain open.
+
+### Strips inside ordinary text (#2613)
+
+The [flow and newspaper checks](BENCHMARKS.md#native-in-flow-strip-books-2613)
+match all 52 original documents on both Rust targets. The native
+figure remains in a text column or its own spanning band. A heading
+may follow an advancing strip to the next column. A tall atomic
+figure that defeats the trial cuts leaves the next span on a fresh
+page. Only a whole-block tail can be sent back through closing
+column balancing. Authored separators and fixed sheets freeze the
+preceding flow. The figure's caption, including its optional coloured
+bar, follows the flow axes. The artwork remains upright.
+
+Exercise the following additional controls with the same four
+executables and verified 29 files. The [checker](comics/strip-boundaries.py)
+pins the complete input and both sets of output digests and rejects
+new deviations. Its `--require` option deliberately fails while the
+last two groups differ from 1.x.
+
+```sh
+src=rust/migration/comics
+for set in boundaries fallback extension; do
+  d="$work/edges/$set"
+  mkdir -p "$d"
+  for host in wasm native; do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/strips.mjs" "$d/$host" \
+      --illustrated --smoke "--$set"
+  done
+  env PATH="" "$native" --illustrated "$POSTEXT_SHEET_FONTS" --smoke \
+    < "$d/wasm/strip-inputs.jsonl" > "$d/direct.jsonl"
+  node "$src/wasm.mjs" "$bare" --illustrated < "$d/wasm/strip-inputs.jsonl" > "$d/bare.jsonl"
+done
+python3 -B "$src/strip-boundaries.py" "$work/edges"
+```
+
+The [extra controls](results/comics-strip-boundaries.json) agree
+between the 1.x hosts and separately between both direct targets.
+All 102 boundary inputs match across all four paths. They cover
+139 pages, 108 strips, 78 floats, 96 captions, 18 numbers and the
+transition from a seven-row to an eight-row atomic obstruction.
+Two additional comparisons remain open.
+
+* Six Arabic labels in Comic Neue differ in natural width only.
+  The original file probe selects four glyph-zero advances of
+  526 units in the bold cut. The native runs for `شكل` and `١`
+  use Playpen Sans Arabic with advances 703, 372, 756 and 355 in
+  1,000 units per em. At 16 px the change is 1.312 px. The driver
+  verifies these advances independently. The native unit test uses
+  the checked-in WOFF2 subset with different glyph IDs. All six
+  paired cases declaring the Arabic-capable face explicitly match.
+  Removing the visible glyphs would be a regression.
+* Twelve inputs request `vertical-lr`. The 1.x [document type](../../packages/postext/src/types/page.ts)
+  admits `horizontal-tb` and `vertical-rl`. Its runtime keeps the
+  horizontal axes on these inputs. The Rust SDK and the
+  [session protocol](../../packages/postext/src/session/types.ts)
+  also support left-to-right vertical flow. The 862 compared field
+  differences, including page changes, are retained. The test
+  separately checks the actual axes. No exception is approved here.
+
+Across the existing 49 designed-flow and object series all 2,885
+result classifications and difference reports are unchanged. The
+only raw changes are 96 ordinary line y values on the two copies of
+the guide chapter in the two registration profiles, at most
+4.55e−13 px, from adding the top band's origin before the row
+offset. The designed-frame projection does not compare the
+surrounding body. [#2614](https://github.com/drnachio/postext/issues/2614)
+records a separate, pre-existing difference there.
+
+```sh
+out=$(mktemp -d)
+(cd rust && POSTEXT_STRIP_CAPTURE="$out" cargo test --locked --all-features \
+    -p postext-engine --test comic_strip)
+python3 -B rust/migration/comics/strip-publication.py "$out"
+for ua in ua1 ua2; do
+  other=2u
+  if [ "$ua" = ua2 ]; then other=4; fi
+  for profile in "$ua" "$other"; do
+    verapdf --format text --flavour "$profile" "$out"/*/"$ua.pdf"
+  done
+done
+```
+
+The first two PDF/UA-2 checks exposed an invalid caption directly
+under the document through a transparent `Div`. A captioned strip
+now owns a `Sect`. The `Caption` precedes or follows its speech in
+the structure tree according to placement, as specified by
+[WTPDF 1.0 section 8.2.5.27](https://pdfa.org/wp-content/uploads/2024/02/Well-Tagged-PDF-WTPDF-1.0.pdf#page=25).
+The [inspection](comics/strip-publication.py) follows the actual
+child array, checks marked content, reads the logical speech and
+compares physical text positions on four exports. All eight veraPDF
+1.28.2 profile checks passed. Extraction in content-stream order may
+still encounter speech before an upper caption. The physical draw
+order and the logical reading order are distinct.

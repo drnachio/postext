@@ -13,7 +13,56 @@ use std::sync::Arc;
 #[derive(Clone, Debug, PartialEq)]
 enum Surface {
     Page(Arc<Sheet>),
+    Strip(Arc<StripPlacement>, Arc<Sheet>),
     Facing(Arc<Spread>, Side),
+}
+
+/// A caption line in the original inline and block axes of a strip.
+/// The shaped text and its physical box are in [Fragment::lines].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StripLine {
+    /// Block-relative box in flow coordinates.
+    pub bounds: crate::Rect,
+    /// Distance from the block origin to the line baseline.
+    pub baseline: f64,
+}
+
+/// Number assigned in the same logical sequence as ordinary figures
+/// of the named resource type. A strip may be numbered without an ID.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StripNumber {
+    /// Resolved resource type.
+    pub kind: Arc<str>,
+    /// Formatted number, including any chapter prefix.
+    pub number: Arc<str>,
+    /// Optional reference destination.
+    pub id: Option<Arc<str>>,
+}
+
+/// Local script placement for an inline or floating strip. The
+/// containing [Fragment] owns the caption lines and the actual slot.
+/// [Comic::sheet] exposes the same artwork in physical page coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StripPlacement {
+    /// Artwork measured inside the block, before placement on the page.
+    pub local: Arc<Sheet>,
+    /// Translation from the block origin to the physical page.
+    pub offset: crate::Point,
+    /// Bounds of the full block in the page's inline and block axes,
+    /// before conversion to physical page coordinates.
+    pub flow_bounds: crate::Rect,
+    /// Lines in caption order. The empty height marker of the original
+    /// interchange representation is excluded.
+    pub caption: Arc<[StripLine]>,
+    /// Caption background relative to the block, before mapping axes.
+    pub background: Option<Arc<(crate::Rect, crate::Color)>>,
+    /// Image reservation relative to the block in inline and block axes,
+    /// including the indentation and any space for a caption above.
+    pub slot: crate::Rect,
+    /// Whether a nonempty caption precedes the art.
+    pub caption_above: bool,
+    /// Named or anonymous resource numbering, if requested and valid.
+    pub label: Option<StripNumber>,
 }
 
 /// An illustrated page in physical page coordinates. For the source
@@ -43,10 +92,39 @@ impl Comic {
             ink: ink.clone(),
         })
     }
+    pub(crate) fn in_flow(mut self, create: impl FnOnce(Arc<Sheet>) -> StripPlacement) -> Self {
+        let Surface::Page(local) = &self.surface else { unreachable!("a strip has a single grid") };
+        let info = create(local.clone());
+        self.surface = Surface::Strip(Arc::new(info), local.clone());
+        self
+    }
+    pub(crate) fn translated(&self, by: crate::Point) -> Self {
+        let Surface::Strip(prior, _) = &self.surface else { return self.clone() };
+        self.on_sheet(prior.flow_bounds.translate(by), prior.offset + by)
+    }
+    pub(crate) fn on_sheet(&self, flow_bounds: crate::Rect, offset: crate::Point) -> Self {
+        let Surface::Strip(prior, _) = &self.surface else { return self.clone() };
+        let info = StripPlacement { offset, flow_bounds, ..prior.as_ref().clone() };
+        let mut sheet = info.local.as_ref().clone();
+        sheet.translate(offset);
+        Self {
+            cache: Cache::new(&sheet, self.cache.seed.unwrap_or_default()),
+            surface: Surface::Strip(Arc::new(info), Arc::new(sheet)),
+            ..self.clone()
+        }
+    }
+    /// Slot geometry and numbering for a strip. Dedicated pages and
+    /// the two halves of a spread have no in-flow reservation.
+    pub fn strip(&self) -> Option<&StripPlacement> {
+        match &self.surface {
+            Surface::Strip(info, _) => Some(info),
+            _ => None,
+        }
+    }
     /// Physical grid, image placements, panel outlines and split handles.
     pub fn sheet(&self) -> &Sheet {
         match &self.surface {
-            Surface::Page(page) => page,
+            Surface::Page(page) | Surface::Strip(_, page) => page,
             Surface::Facing(pair, Side::Left) => &pair.left,
             Surface::Facing(pair, Side::Right) => &pair.right,
         }
@@ -55,7 +133,7 @@ impl Comic {
     /// frame. A single page has no facing sheet.
     pub fn spread(&self) -> Option<&Spread> {
         match &self.surface {
-            Surface::Page(_) => None,
+            Surface::Page(_) | Surface::Strip(..) => None,
             Surface::Facing(pair, _) => Some(pair),
         }
     }
@@ -68,6 +146,7 @@ impl Comic {
     pub fn lettering(&self) -> LetteringView<'_> {
         match &self.surface {
             Surface::Page(sheet) => self.text.view(sheet),
+            Surface::Strip(info, _) => self.text.view(&info.local).translated(info.offset),
             Surface::Facing(pair, side) => self.text.side(pair, *side),
         }
     }
@@ -134,7 +213,12 @@ impl Page {
     /// Dedicated comic sheet on this page. Ordinary template pages can
     /// use a comic design role without containing an authored page.
     pub fn comic(&self) -> Option<&Comic> {
-        self.fragments.first()?.comic()
+        self.fragments.first()?.comic().filter(|c| c.strip().is_none())
+    }
+    /// Strips in physical fragment order, including floats. Each fragment
+    /// exposes its source block, caption, column and page placement.
+    pub fn strips(&self) -> impl Iterator<Item = (&Fragment, &Comic)> + '_ {
+        self.fragments.iter().filter_map(|f| Some((f, f.comic().filter(|c| c.strip().is_some())?)))
     }
 }
 

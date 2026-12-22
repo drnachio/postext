@@ -162,6 +162,9 @@ impl Tags {
                     }
                 }
                 Role::Table => "Table",
+                // Div is transparent to the PDF 2.0 containment check.
+                // Keep a strip caption with its own illustrated section.
+                Role::Figure if f.comic().is_some() && f.caption.is_some() => "Sect",
                 Role::Figure if f.comic().is_some() => "Div",
                 Role::Figure | Role::Diagram | Role::Score => "Figure",
                 Role::Formula => "Formula",
@@ -195,6 +198,9 @@ impl Tags {
             let item_nodes = first_node..t.nodes.len();
             t.items.push(Some(node));
             if let Some(board) = f.comic() {
+                if board.strip().is_some_and(|s| s.caption_above) {
+                    t.line(i, LineRole::Caption);
+                }
                 t.comic(i, node, board, log)?;
             }
             if f.resource_note.is_some() {
