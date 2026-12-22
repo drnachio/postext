@@ -13987,3 +13987,68 @@ In the single captures B and C have ZIP p50s of 8.280625 and
 8.550083 ms respectively. The changes in elapsed time from B
 to C are within the observed variation. File name validation
 still costs time relative to A.
+
+## Video artwork and byte-mode symbols (#2594)
+
+[Before](results/composed/video-art-before.json) measures both
+original public builders and page display lists, the retained
+Rust display and clip, and twelve in-memory publication formats
+on five cases. All 51 placements and poster identities already
+match. No native video control or complete drawing matches.
+The host records 49 play marks, 40 symbols and 11,178 horizontal
+dark runs. The native publication probe observes 24 failures
+and ten attempts to read playback data. This includes successful
+IDML and Word facsimile exports. Success alone cannot establish
+that the correct file was attached.
+
+| Operation | Median p50 ms | Median p95 ms | Median p99 ms |
+| --- | ---: | ---: | ---: |
+| 1.x WASM composition | 0.123542 | 0.654542 | 1.227750 |
+| 1.x Node composition | 0.101875 | 0.583084 | 0.960167 |
+| Direct Rust composition | 0.031125 | 0.032291 | 0.036333 |
+| 1.x WASM display | 0.018959 | 0.079833 | 0.119167 |
+| 1.x Node display | 0.017083 | 0.069583 | 0.101791 |
+| Direct Rust display | 0.000417 | 0.000459 | 0.000500 |
+| Direct Rust clip | 0.000166 | 0.000167 | 0.000208 |
+
+[Independent QR controls](results/composed/qr-symbols-before.json)
+contain 344 inputs, 340 matrices and 3,832,596 modules. Both
+hosts use the public 1.x encoder. A first call per input has
+a median of 6.377 ms in the WASM client and 6.690 ms in Node
+over this deliberately large distribution of symbols. The
+warm cache p50 is 0.000771 ms on both clients. These figures
+separate encoding from retrieving a cached matrix.
+
+Use the same M4 setup and reference addon as the float suite.
+Each repeated operation uses 101 runs after five warmups. The
+native command reads JSON lines only at the measurement boundary.
+For every export format it opens a separate recording provider
+before the first export. Run from the repository root.
+
+```sh
+out=$(mktemp -d)
+suite=rust/migration/composed
+for case in qr-symbols video-art
+do
+  node "$suite/$case.mjs" --inputs > "$out/$case-inputs"
+  for host in wasm native
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$suite/$case.mjs" > "$out/$case-$host"
+  done
+done
+python3 -B "$suite/qr-checks.py" "$out/qr-symbols-inputs" "$out/qr-symbols-wasm" \
+  "$out/qr-symbols-native" --output "$out/qr.json"
+(
+  cd rust
+  cargo build --offline --locked -p postext-engine --example video_art \
+    --features pdf,raster,course --release
+  env PATH="" "${CARGO_TARGET_DIR:-target}/release/examples/video_art" --publish \
+    < "$out/video-art-inputs" > "$out/video-art-rust"
+)
+python3 -B "$suite/video-checks.py" "$out/video-art-inputs" "$out/video-art-wasm" \
+  "$out/video-art-native" "$out/video-art-rust" --output "$out/video.json"
+```
+
+The [decision](DECISIONS.md#232--retain-print-artwork-and-playback-metadata-separately)
+requires target, module, play control and physical drawing checks
+in addition to keeping sizes and placement stable.

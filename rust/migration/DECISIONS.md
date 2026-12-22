@@ -6042,3 +6042,44 @@ in-memory opening with up to 5,000 declared images. Count probes,
 payload reads, bytes and allocations. A successful name lookup
 does not certify pixels, checksums or colour profiles. Decoding
 and verification still happen at the first content read.
+
+## 232 — Retain print artwork and playback metadata separately
+
+**Context.** #2594. A video image stores a poster key and the final
+body size. The project can also name a playback file. A fallback
+from a missing poster to a generic file takes a movie into an
+image decoder and sometimes into a linked publication. The two
+1.x references agree on placement, play controls, QR modules,
+landing URLs and embed targets. The native path currently shares
+only the placement.
+
+**Decision.** Put byte-mode QR encoding in the existing dependency-free
+layout crate for use by printed links and video. Preserve version
+selection, automatic strength increases, tie breaking, and the 1.x
+mask penalty. Keep the matrix separate from scale, colour, quiet zone
+and placement. Retain the matrix once per repeated source when useful.
+A large address outside the supported range retains its link and
+omits the code. The reference is the project's [public encoder](../../packages/postext/src/video/qr.ts),
+which credits [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library).
+
+Resolve the video after body sizing. Keep a typed, shared description
+on the native image, with body-relative artwork so moving a fragment
+does not rebuild a symbol. Separate the watch target from the player
+address, local file, poster key and MIME type. Apply the same service
+recognition as the content review. Keep actual playback, host access
+and policy enforcement in the consumer.
+
+Paint poster or dark fallback, play mark, quiet plate and module runs
+in that order. Reuse the body transform and existing vector paint
+operations for complete and clipped display. The geometry is available
+without an image decoder. A static exporter may read a poster, never
+the movie as a picture. Preserve the semantic target when the format
+supports it. Keep independent checks on actual file contents.
+
+**Verification.** Freeze all byte-mode boundaries with both original
+backends. Independently compare 51 physical placements, all four
+correction levels, the nine positions, both turns, player overrides,
+unknown services, timing and privacy options. Trace file access for
+each of 60 publication cases. Keep valid poster data and non-video
+results fixed. Distinguish an exporter that finishes from a visible,
+labelled and operable result.
