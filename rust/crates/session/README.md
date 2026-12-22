@@ -860,3 +860,31 @@ Only the committed revision has a page index and a stable link to the
 chapter. A preview does not grant permission to apply an edit to a
 later revision. Pass the original revision on both calls when work
 can overlap.
+
+### Read a link before and after an edit
+
+With `capabilities().runLinks`, a positioned run can carry `href`.
+This is the authored link target. A URL may be relative, internal
+or unsuitable to open. Validate targets using the application's
+navigation rules. The shaping engine can assign attached punctuation
+to a link's activation area. A space or a different target need not
+have that same property.
+
+```ts
+// Composition contains "See [prices](https://example.org/cafe)."
+const change = {chapter: 0, start: 33, end: 37, text: 'coffee'};
+if (session.capabilities().runLinks) {
+  const pending = session.preview(change, true);
+  const target = pending?.lines[0].runs?.find(run => run.href)?.href;
+  console.log(target);
+}
+```
+
+Read `chip.label`, `chip.field` and `chip.attributes` on proposed
+or committed runs. The label is positioned inside the chip. Its
+transform is relative to the predicted line or to the committed
+fragment. Use `session.line(page, fragment, line, true)` in TypeScript
+or `session.line(page, fragment, line, glyphs=True)` in Python.
+Re-query after commitment, including when a link edit left the
+letters untouched. A change to a standalone field can now produce
+a prediction where an earlier library returned null.

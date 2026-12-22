@@ -2,6 +2,7 @@
 // public requests. The same calls are replayed in every session host.
 import {strict as assert} from 'node:assert';
 import {previewInputs} from './preview-inputs.mjs';
+import {inlineInputs,inlineFace,families} from './inline-inputs.mjs';
 
 function near(a,b,name){
   assert.ok(Math.abs(a-b)<1e-8,name+' '+a+' vs '+b);
@@ -40,9 +41,10 @@ function line(a,b,key){
   }
   assert.equal(a.runs.length,b.runs.length,key);
   for(const [i,r] of a.runs.entries()){
-    const {equation,...run}=r,{equation:placed,...full}=b.runs[i];
+    const {equation,chip,...run}=r,{equation:placed,chip:box,...full}=b.runs[i];
     assert.deepEqual(run,full,key+' run '+i);
     if(equation||placed)drawing(equation,placed,b.origin,key);
+    if(chip||box)drawing(chip,box,b.origin,key);
   }
   assert.equal(a.codeBoxes?.length,b.codeBoxes?.length,key);
   for(const [i,{frame,...box}] of (a.codeBoxes??[]).entries()){
@@ -70,6 +72,12 @@ function predicted(key,p,page){
     for(const [role,id] of [['letter','initial'],['hanging','hanging']])
       line(p.opening.initial[role],rows.find(l=>l.role===id),key+' '+role);
   }
+  if(key==='chip'){
+    const chip=first.runs.find(r=>r.chip).chip;
+    assert.equal(chip.field,'row.price');
+    assert.equal(chip.label.text,'52.7');
+    assert.equal(chip.width,70);
+  }
   if(key==='leader')assert.ok(first.runs.some(r=>r.leader),key);
   if(key==='rtl')assert.equal(first.rtl,true,key);
   if(key==='math')assert.equal(first.runs.find(r=>r.equation).equation.tex,'x+1',key);
@@ -94,6 +102,7 @@ function predicted(key,p,page){
 
 export function previewCases(cases,data,fixture){
   const checks=[];
+  inlinePredictions(cases,data,fixture,checks);
   for(const row of previewInputs(fixture)){
     const {key,fonts,markdown,changed,edit,config,locale}=row;
     const name='prediction-'+key,fresh=name+'-fresh';
@@ -124,14 +133,9 @@ export function previewCases(cases,data,fixture){
       assert.equal(u.revision,1,key);
       assert.equal(after.revision,1,key);
       assert.deepEqual({...after,revision:0},reference[fresh].at(-1),key+' independent layout');
-      if(key==='chip'){
-        assert.equal(plain,null);
-        assert.equal(full,null);
-        assert.equal(u.reflow,'publication');
-      }else{
-        assert.ok(plain.lines.every(l=>!l.runs&&!l.glyphs&&!l.codeBoxes),key+' lightweight');
-        predicted(key,full,after);
-      }
+      if(key==='chip')assert.equal(u.reflow,'paragraph');
+      assert.ok(plain.lines.every(l=>!l.runs&&!l.glyphs&&!l.codeBoxes),key+' lightweight');
+      predicted(key,full,after);
     });
   }
   return reference=>{for(const check of checks)check(reference);};
@@ -155,4 +159,63 @@ export function checkPredictionApi(library,fixture){
     assert.throws(()=>s.preview(edit,true),e=>e.code==='stale-revision');
     line(full.lines[0],s.line(0,0,0,true),row.key);
   }finally{s.close();}
+}
+
+// Preserve real fields in PDF, link targets and paint over revisions.
+// The independent composition detects stale state. Content assertions
+// stay separate, as two writers can agree on the same omission.
+function inlinePredictions(cases,data,fixture,checks){
+  const faces=families.map(family=>[{op:'font',family},'predictionLora']);
+  data.predictionLora=fixture(inlineFace);
+  const formats=['html-flow','html','epub','pdf'];
+  const exports=formats.map(format=>[{op:'export',format,...(format==='pdf'?{}:{embedFonts:false})}]);
+  for(const {key,row,a,b,config} of inlineInputs(fixture)){
+    const name='inline-prediction-'+key,fresh=name+'-fresh';
+    const start=row.indexOf(a),edit={chapter:0,start,end:start+a.length,revision:0,unit:'utf16'};
+    const open={op:'open',locale:'es',config},compose=[{op:'compose'}];
+    const query=[{op:'line',page:0,fragment:0,line:0,glyphs:true}];
+    data[name]=row;
+    data[fresh]=row.replace(a,b);
+    data[name+'-edit']=b;
+    cases[name]=[...faces,[open,name],compose,[{op:'capabilities'}],query,
+      [{...edit,op:'preview',glyphs:true},name+'-edit'],query,
+      [{...edit,op:'edit'},name+'-edit'],query,...exports];
+    // PDF XMP identifies the revision. Replacing a heading with all
+    // the new Markdown forces a fresh publication at the same revision.
+    data.predictionHeading='# Scratch';
+    const replace={op:'edit',chapter:0,start:0,end:data.predictionHeading.length,revision:0,unit:'utf16'};
+    cases[fresh]=[...faces,[open,'predictionHeading'],compose,[replace,fresh],query,...exports];
+    checks.push(reference=>{
+      const [,,caps,old,p,same,update,current,...published]=reference[name].slice(faces.length);
+      const [,,recomposed,expected,...control]=reference[fresh].slice(faces.length);
+      assert.equal(recomposed.reflow,'publication',name);
+      assert.equal(recomposed.revision,1,name);
+      assert.equal(caps.runLinks,true,name);
+      assert.deepEqual(old,same,name);
+      assert.equal(p.preservesFlow,true,name);
+      assert.equal(update.reflow,'paragraph',name);
+      assert.deepEqual(current,expected,name+' layout');
+      line(p.lines[0],current,name);
+      for(const [i,format] of formats.entries()){
+        assert.ok(published[i].base64?.length,name+' '+format);
+        assert.equal(published[i].base64===control[i].base64,true,name+' '+format+' changed vs fresh');
+      }
+      const [flow,html,,pdf]=published.map((x,i)=>Buffer.from(x.base64,'base64').toString(i===3?'latin1':'utf8'));
+      if(key==='link'){
+        assert.equal(old.runs.find(r=>r.href)?.href,'https://example.org/cafe');
+        assert.equal(current.runs.find(r=>r.href)?.href,'https://example.org/coffee');
+        for(const doc of [flow,html,pdf]){
+          assert.ok(doc.includes('https://example.org/coffee'),name);
+          assert.ok(!doc.includes('https://example.org/cafe'),name);
+        }
+      }else if(key==='field'){
+        for(const doc of [flow,html,pdf])assert.ok(doc.includes('107,50'),name);
+        assert.ok(pdf.includes('row.price'),name);
+        assert.equal(current.runs.find(r=>r.chip).chip.label.text,'107,50');
+      }else{
+        assert.ok(html.includes('a74120'),name);
+        assert.deepEqual(current.runs.find(r=>r.chip).chip.background,[167,65,32,255]);
+      }
+    });
+  }
 }

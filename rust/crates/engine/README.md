@@ -1299,8 +1299,30 @@ references, links and unrecognised attributes require wider context.
 An isolated preview can exist with `preserves_flow == false`, for
 example if a reading changes the line count or needs a missing glyph.
 
-A changed line count
-can also be confined to a single column between hard page boundaries
+A literal inline link, `:chip` label or `:swatch` can change without
+repaginating its neighbours. The parser must account for the entire
+markup in both versions. Nested labels, references using a separate
+definition and ambiguous brackets still take the chapter path.
+An isolated link edit can return a prediction even when a linked
+frame requires a new pass. Always check `preserves_flow`.
+
+To display a pending URL, use `session.preview_with_text(change)`.
+It returns `Some((preview, text))` when prediction is possible.
+For a run in `preview.paragraph.lines`, `run.hyperlink(&text)` gives
+the proposed destination. On a committed fragment ask
+`snapshot.line_text(fragment, line.role)` for its corresponding text.
+This distinction matters even when all glyphs and metrics stay the
+same. The target is authored data. Apply the application's link
+policy before opening it.
+
+Read a chip's visual label with `chip.text()` and its editable
+properties with `chip.form_field()`. The glyph covers the directive's
+entire source interval. A colour change can affect pixels without
+changing that interval, so use the returned damage. Re-read field
+properties from the new revision even when two occurrences share
+the same field name.
+
+A changed line count can also be confined to a single column between hard page boundaries
 when its paragraphs still fit. For changes affecting markup, balancing,
 diagnostics or other dependencies the engine can rerun publication flow.
 The latter reuses unchanged chapters, equivalent paragraph measurements

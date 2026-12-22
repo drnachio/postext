@@ -12070,3 +12070,55 @@ chapter. Check every row outside the timer. The comparison reads
 text, source offsets, placement, field paint and link destinations.
 The baseline session has no link destination field. Preserve this
 difference in the report.
+
+### Isolated fields, colours and link targets after #2576
+
+Repeat the [baseline](#isolated-fields-colours-and-link-targets-before-2576)
+with the switches described there. Omit `--before` from
+`inline-check.mjs` to require every destination. Both public 1.x
+builder runs supply preassembled Markdown and use their real
+measurement cache and layout tapes. Direct Rust, session WASM and
+native Node use range edits on an existing session. These measure
+different public operations. A caller constructing a new Markdown
+string also pays that cost. Timings are local observations on M4,
+with other verification jobs running during parts of the capture.
+Use each before/after pair and its work counters to assess reuse.
+
+The [direct Rust run](results/composed/inline-edits-after.json)
+performs 1,212 measured edits. Each checks against a fresh composition.
+In all twelve size and input combinations one paragraph is parsed
+and measured. The engine damages and replaces one page. Every other
+page keeps its allocation. These are 101 observations per cell at
+p50 / p95 / p99, in ms. The byte column counts allocation requests,
+including temporary buffers.
+
+| Field pages | Before | After | Median requested bytes before / after |
+| ---: | ---: | ---: | ---: |
+| 100 | .27525 / .30013 / .31275 | .00963 / .00996 / .01121 | 775,897 / 23,439 |
+| 500 | 1.32421 / 1.50558 / 1.78879 | .01196 / .01446 / .02221 | 3,794,315 / 25,793 |
+| 1,000 | 2.91183 / 3.34292 / 5.35154 | .01096 / .01921 / .03733 | 7,569,794 / 26,001 |
+| 5,000 | 14.84596 / 15.26358 / 15.35717 | .01808 / .04483 / .05171 | 38,180,559 / 31,958 |
+
+At 5,000 pages the field median falls from 320,213 to 263 allocation
+requests. The elapsed time for a useful speculative paragraph is
+.03942 / .08742 / .10392 ms. Whole-process peak resident bytes move
+from 179,601,408 to 155,385,856, including two independent controls.
+Changing a colour takes .01033 / .01375 / .01821 ms and a link
+.01988 / .02617 / .04625 ms. All these cases meet the 4 ms
+hypothesis even at p99. They have a stable flow and one changed
+row. No such claim follows for a link label that grows by a page.
+
+| 5,000 pages | Public 1.x WASM | Public 1.x addon | Session WASM | Session addon |
+| --- | ---: | ---: | ---: | ---: |
+| Field | 1155.26 / 1323.91 / 1411.95 | 1177.07 / 1233.56 / 1246.43 | .07688 / .11858 / .15075 | .02775 / .07138 / .10750 |
+| Swatch | 1153.43 / 1273.91 / 1332.66 | 1145.66 / 1220.97 / 1343.74 | .02721 / .03317 / .06771 | .02079 / .02371 / .05667 |
+| Link | 1171.09 / 1315.35 / 1412.97 | 1228.63 / 1348.70 / 1381.78 | .03800 / .04388 / .05813 | .02871 / .03042 / .03896 |
+
+[1.x WASM](results/composed/inline-builder-wasm.json) ·
+[1.x addon](results/composed/inline-builder-native.json) ·
+[retained hosts](results/composed/inline-session-after.json) ·
+[short predictions](results/composed/preview-fields.json).
+The isolated price case that returned null in #2575 now returns
+195 bytes of metrics or 3,025 bytes of positioned data.
+The earlier null is verified separately. The other twelve default
+hashes remain unchanged.

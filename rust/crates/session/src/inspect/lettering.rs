@@ -8,6 +8,7 @@ pub(super) fn detail(
     value: &mut Value,
     view: &Snapshot,
     owner: Option<(&Fragment, LineRole)>,
+    proposed: Option<&postext_engine::markup::Text>,
     l: &Line,
     origin: Point,
     scale: f64,
@@ -31,7 +32,14 @@ pub(super) fn detail(
                 .collect(),
         );
     }
+    let text = proposed.or_else(|| {
+        let (f, role) = owner?;
+        if l.runs.iter().any(|r| r.hyperlink_span().is_some()) { view.line_text(f, role) } else { None }
+    });
     for (i, run) in l.runs.iter().enumerate() {
+        if let Some(href) = text.and_then(|t| run.hyperlink(t)) {
+            value["runs"][i]["href"] = json!(href);
+        }
         if let Some(index) = l.reading_index(run) {
             value["runs"][i]["readingIndex"] = json!(index);
         }

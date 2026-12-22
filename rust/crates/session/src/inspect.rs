@@ -122,7 +122,7 @@ fn projected_line(
         if !l.readings().is_empty() {
             value["readings"] = readings::project(l, owner.map(|f| (view, f, placed)), scale);
         }
-        lettering::detail(&mut value, view, owner.map(|f| (f, placed.role)), l, origin, scale);
+        lettering::detail(&mut value, view, owner.map(|f| (f, placed.role)), None, l, origin, scale);
     }
     value
 }

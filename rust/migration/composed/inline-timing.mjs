@@ -59,10 +59,15 @@ for(const n of [100,500,1000,5000]){
           assert.deepEqual(u.damage.map(d=>d.page),[mid],key);
           const line=s.line(mid,0,0,true);
           if(predicted)assert.deepEqual(predicted.lines[0].glyphs,line.glyphs,key);
+          const prior=structuredClone(line);
+          if(before&&key==='link'){
+            assert.equal(line.runs.find(r=>r.href)?.href,i%2?'https://example.org/cafe':'https://example.org/coffee');
+            for(const r of prior.runs)delete r.href;
+          }
           const hash=sha(line);
           if(i<2)seen.push({hash,preview:bytes(p),positioned:bytes(predicted),line:bytes(line)});
           else assert.equal(hash,seen[i%2].hash,key+' repeated edit');
-          if(before)assert.equal(hash,earlier.controls[i%2].hash,key+' previous line');
+          if(before)assert.equal(sha(prior),earlier.controls[i%2].hash,key+' previous line');
         }
         if(item.controls)assert.deepEqual(seen,item.controls,key+' host controls');
         item.controls=seen;

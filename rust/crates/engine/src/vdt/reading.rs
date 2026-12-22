@@ -43,12 +43,20 @@ impl<'a> ReadingItem<'a> {
     /// Resolve a line against its own text run index. Plain cells and
     /// markers carry no inline markup, even when a caption has links.
     pub fn line_text(self, role: super::LineRole) -> Option<&'a Text> {
-        use super::LineRole;
-        match role {
-            LineRole::Cell(..) | LineRole::Caption | LineRole::ResourceNote => self.first.resource_text(role),
-            LineRole::Marker => None,
-            _ => self.text,
-        }
+        line_text(self.first, role, || self.text)
+    }
+}
+
+fn line_text<'a>(
+    fragment: &'a Fragment,
+    role: super::LineRole,
+    body: impl FnOnce() -> Option<&'a Text>,
+) -> Option<&'a Text> {
+    use super::LineRole;
+    match role {
+        LineRole::Cell(..) | LineRole::Caption | LineRole::ResourceNote => fragment.resource_text(role),
+        LineRole::Marker => None,
+        _ => body(),
     }
 }
 
@@ -138,6 +146,23 @@ impl Snapshot {
             (band.fragment == at.fragment).then_some(&band.text)
         })
     }
+    /// Text owning run and hyperlink indices for one line of a fragment
+    /// in this snapshot. Includes resolved labels, generated paragraphs,
+    /// callout titles and a resource's own rich text. No scan of preceding pages.
+    pub fn line_text<'a>(&'a self, fragment: &'a Fragment, role: super::LineRole) -> Option<&'a Text> {
+        line_text(fragment, role, || {
+            if let Some(g) = fragment.generated.as_deref() {
+                Some(&g.text)
+            } else if fragment.object.is_some() {
+                None
+            } else if let Some(frame) = &fragment.callout {
+                Some(frame.title.as_ref())
+            } else {
+                self.resolved_text(fragment.block).or_else(|| self.block(fragment.block).map(|b| &b.text))
+            }
+        })
+    }
+
     /// Iterate over published content in document order. Hidden and
     /// nonprinting directives have no entry. A paragraph crossing pages
     /// yields one item. Tables and images are separate from prose.

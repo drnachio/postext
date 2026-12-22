@@ -3,8 +3,9 @@
 use super::{Fragment, LineRole, Snapshot, source};
 use postext_engine::{InitialNotice, Line, Opening};
 use serde_json::{Value, json};
+type Prediction<'a> = Option<(&'a Snapshot, &'a postext_engine::markup::Text)>;
 
-pub(crate) fn preview_line(line: &Line, detail: Option<&Snapshot>) -> Value {
+pub(crate) fn preview_line(line: &Line, detail: Prediction<'_>) -> Value {
     let mut value = json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
         "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated});
     super::findings::word_fields(&mut value, line);
@@ -14,15 +15,15 @@ pub(crate) fn preview_line(line: &Line, detail: Option<&Snapshot>) -> Value {
     if !line.tabs().is_empty() {
         value["tabs"] = super::tabs::project(line, None, 1.);
     }
-    if let Some(view) = detail {
+    if let Some((view, text)) = detail {
         value["alignment"] = json!(line.alignment);
         value["writing"] = json!(super::mode(line.writing));
-        super::lettering::detail(&mut value, view, None, line, postext_engine::Point::ZERO, 1.);
+        super::lettering::detail(&mut value, view, None, Some(text), line, postext_engine::Point::ZERO, 1.);
     }
     value
 }
 
-fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>, detail: Option<&Snapshot>) -> Value {
+fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>, detail: Prediction<'_>) -> Value {
     let notice = opening.notice.map(|n| {
         let lines = if let InitialNotice::Shrink(lines) = n { Some(lines) } else { None };
         json!({"reason":n.reason(),"handling":n.handling(),"lines":lines})
@@ -48,6 +49,6 @@ pub(super) fn placed(view: &Snapshot, f: &Fragment) -> Value {
     f.opening.as_deref().map_or(Value::Null, |o| project(o, Some((view, f)), None))
 }
 
-pub(crate) fn preview(opening: &Opening, detail: Option<&Snapshot>) -> Value {
+pub(crate) fn preview(opening: &Opening, detail: Prediction<'_>) -> Value {
     project(opening, None, detail)
 }

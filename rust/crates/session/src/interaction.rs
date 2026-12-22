@@ -173,10 +173,13 @@ pub fn edit(session: &mut Session, v: &Value, bytes: &[u8], preview: bool) -> Re
     };
     if preview {
         let glyphs = flag(v, "glyphs", false)?;
-        let Some(p) = session.preview(edit)? else {
-            return Ok(Value::Null);
+        let prediction = if glyphs {
+            session.preview_with_text(edit)?.map(|(p, text)| (p, Some(text)))
+        } else {
+            session.preview(edit)?.map(|p| (p, None))
         };
-        let detail = if glyphs { Some(view(session)?) } else { None };
+        let Some((p, text)) = prediction else { return Ok(Value::Null) };
+        let detail = if let Some(t) = text.as_ref() { Some((view(session)?, t)) } else { None };
         use crate::inspect::opening;
         let mut item = json!({"revision":p.revision,"block":block(p.block),
             "preservesFlow":p.preserves_flow,"depth":p.paragraph.depth,

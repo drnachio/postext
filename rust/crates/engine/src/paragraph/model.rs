@@ -102,6 +102,13 @@ impl GlyphRun {
     pub fn hyperlink_span(&self) -> Option<u32> {
         self.link_span.map(|n| n.get() - 1)
     }
+    /// Authored destination of this clickable run in the corresponding
+    /// text. Look up the text with [crate::Snapshot::line_text] or
+    /// [crate::Session::preview_with_text]. The application chooses which
+    /// links to activate and how to interpret relative destinations.
+    pub fn hyperlink<'a>(&self, text: &'a crate::markup::Text) -> Option<&'a str> {
+        text.spans.get(self.hyperlink_span()? as usize)?.hyperlink()
+    }
     /// Whether the run advances in reverse logical order.
     pub fn rtl(&self) -> bool {
         self.level & 1 != 0

@@ -41,9 +41,15 @@ for(const row of previewInputs(readFileSync)){
       s.open(markdown,{config,locale});
       s.compose();
       const p=s.preview(edit);
-      assert.equal(p===null,key==='chip',key+' preview availability');
+      const added=key==='chip'&&!!s.capabilities().runLinks;
+      assert.equal(p===null,key==='chip'&&!added,key+' preview availability');
       const hash=sha(p);
-      if(earlier)assert.equal(hash,earlier.previewSha256,key+' compatibility');
+      if(earlier){
+        if(added){
+          assert.equal(earlier.previewSha256,sha(null),key+' previous fallback');
+          assert.equal(p.preservesFlow,true,key);
+        }else assert.equal(hash,earlier.previewSha256,key+' compatibility');
+      }
       if(item.previewSha256)assert.equal(hash,item.previewSha256,key+' hosts');
       item.previewSha256=hash;
       const stats={};

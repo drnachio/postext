@@ -645,3 +645,31 @@ def test_predicted_glyphs_stay_local_until_commit(library, writing):
         with pytest.raises(SessionError) as error:
             s.preview(0, 6, 12, "！？", glyphs=True, revision=0)
         assert error.value.code == "stale-revision"
+
+
+def test_predicted_and_committed_inline_targets_are_revision_local(library):
+    source = "Café [prices](https://example.org/cafe) :chip[52.5]{field=price}."
+    settings = {
+        "bodyText": {"fontFamily": "EB Garamond"},
+        "header": {"elements": []}, "footer": {"elements": []},
+        "chipStyles": [{"id": "amount", "minWidth": {"value": 55, "unit": "pt"}}],
+    }
+    with library.session() as s:
+        assert s.capabilities()["runLinks"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config=settings)
+        s.compose()
+        old = s.line(0, 0, 0, glyphs=True)
+        a = source.encode().index(b"/cafe")
+        trial = s.preview(0, a, a + 5, "/coffee", glyphs=True)["lines"][0]
+        assert [r["href"] for r in old["runs"] if "href" in r] == ["https://example.org/cafe"]
+        assert [r["href"] for r in trial["runs"] if "href" in r] == ["https://example.org/coffee"]
+        assert s.line(0, 0, 0, glyphs=True) == old
+        assert s.edit(0, a, a + 5, "/coffee")["reflow"] == "paragraph"
+        assert b"https://example.org/coffee" in s.export("html-flow", embedFonts=False)
+        a = source.replace("/cafe", "/coffee").encode().index(b"52.5")
+        preview = s.preview(0, a, a + 4, "107.50", glyphs=True)
+        chip = next(r["chip"] for r in preview["lines"][0]["runs"] if "chip" in r)
+        assert chip["field"] == "price" and chip["label"]["text"] == "107.50"
+        assert s.edit(0, a, a + 4, "107.50")["statistics"]["parsedBlocks"] == 1
+        assert b"107.50" in s.export("html-flow", embedFonts=False)

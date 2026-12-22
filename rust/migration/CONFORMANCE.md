@@ -8939,3 +8939,50 @@ TypeScript runs pass eight tests. The Python package passes 60 tests,
 including direct vertical predictions with subprocess creation blocked.
 See the [session coordinates](../crates/session/README.md#preview-positioned-glyphs)
 and [timing packet](results/composed/preview-after.json).
+
+### Predicting inline fields and links (#2576)
+
+Use the [four-size protocol](BENCHMARKS.md#isolated-fields-colours-and-link-targets-before-2576)
+with the committed 1.x captures. The two original engines agree on
+all 39,600 rows in both revisions at 100, 500, 1,000 and 5,000 pages.
+Check page index, text, chapter UTF-16 range and all box components
+and baseline at 0.01 px. The field checks include name, format,
+visible label, width, ascent, descent, padding, stroke width and
+corner radius. The swatch checks include RGBA, side and stroke. Treat
+a missing opaque alpha suffix as 255. Include the authored hyperlink
+in the projected line. The [original session](results/composed/inline-projection-before.json)
+omits the 13,200 destinations. The [new session](results/composed/inline-projection-after.json)
+matches all 39,600 rows and their hashes. The timing check verifies
+the entire earlier detailed line after separately asserting and
+removing only the newly added `href` on linked runs.
+
+The [native regressions](../crates/engine/tests/edits/inline.rs)
+exercise both directions, repeated named fields, a changed target
+with identical drawn letters, cancellation, stale revisions, a label
+requiring more pages and a deterministic series of edits and
+reversals at Unicode scalar boundaries. Source positions on a later
+retained page track the changing lengths in bytes and code units.
+Ambiguous brackets, nested links, reference definitions and table
+delimiters still need a chapter parse. A link crossing a receiving
+frame now admits a prediction in `receiver-end-rich`. It reports
+`preservesFlow: false`. Check its fresh two-fragment result,
+activation area, hit target, source range and diagnostics. The hard
+break case still declines prediction. The underlying examples and
+measured results from #2499 are unchanged.
+
+Run `session-diff.mjs` with the browser and IDML options. Its 1,564
+sessions and 14,314 replies include 3,943,938 binary bytes per host.
+Both Node engines, Python, Chromium and the browser worker agree.
+The [new requests](composed/session-previews.mjs) compare complete
+outputs for an inline price, colour and URL. Each changed snapshot
+is checked against a publication pass replacing a heading with all
+the new source. This gives both documents revision 1. Revision 0
+has a different XMP instance identifier and consequently a different
+trailer identifier. All twelve results match byte for byte with the
+same revision across fixed and reflowable HTML, EPUB and PDF.
+Inspect visible prices, the PDF field name, the new link, the absence
+of the previous link and the fixed swatch colour independently.
+
+A shared error can survive comparison to a fresh native edition.
+The adaptive HTML sample still prints U+2064 in place of its colour
+sample in this capture. See #2577 for the separate 1.x comparison.

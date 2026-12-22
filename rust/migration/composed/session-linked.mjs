@@ -114,9 +114,18 @@ function receiverEdits(cases,data,checks){
       assert.equal(old.pages,pages,name);
       assert.equal(edit.pages,target.pages,name);
       assert.equal(edit.pages,pages,name);
-      // Markup and authored hard breaks currently decline speculation.
-      if(key==='end-rich'||key==='end-hard')assert.equal(preview,null,name);
+      // A simple direct link now permits prediction. The shape in
+      // the receiver still needs the wider flow pass (#2576).
+      if(key==='end-hard')assert.equal(preview,null,name);
       else assert.equal(preview.preservesFlow,false,name);
+      if(key==='end-rich'){
+        assert.equal(edit.statistics.parsedBlocks,1,name);
+        assert.ok(preview.lines.some(l=>l.text.includes('café.')),name);
+        const parts=changed[1].fragments.filter(f=>f.block?.[1]===preview.block[1]);
+        assert.equal(parts.length,2,name);
+        const linked=parts[1].lines.flatMap(l=>l.runs.filter(r=>r.href));
+        assert.ok(linked.length>0&&linked.every(r=>r.href==='https://example.org'),name);
+      }
       assert.equal(edit.reflow,'publication',name);
       const ink=mirrored?changed.pop():hit;
       const freshInk=mirrored?opened.pop():newHit;

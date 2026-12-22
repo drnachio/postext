@@ -58,6 +58,8 @@ export interface Capabilities {
   rubyReadings?: boolean;
   /** Positioned predictions, code frames and vertical typography on detailed lines. */
   previewGlyphs?: boolean;
+  /** Authored link targets on detailed glyph runs, including predictions. */
+  runLinks?: boolean;
   /** Typed word cuts, indexed findings and opt-in content review. */
   wordDivisions?: boolean;
   /** Inspect unrecognized settings before loading fonts or composing. */
@@ -368,6 +370,8 @@ export interface CodeBox {
 export interface Run {
   /** Horizontal group within one upright vertical cell (tate-chu-yoko). */
   combined?: true;
+  /** Authored destination. Apply the application's activation policy before using it. */
+  href?: string;
   /** Index into the enclosing line's readings. Fallback runs can share one base. */
   readingIndex?: number;
   /** A painted leader has a zero-length byte range in the logical line. */

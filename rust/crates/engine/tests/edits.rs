@@ -453,3 +453,6 @@ fn configuration_warnings_survive_paragraph_edits_without_changing_flow() {
         compare(&e, view);
     }
 }
+
+#[path = "edits/inline.rs"]
+mod inline;

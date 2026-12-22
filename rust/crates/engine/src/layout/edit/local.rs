@@ -1,3 +1,4 @@
+mod inline;
 mod readings;
 use super::{Damage, Edit};
 use crate::{
@@ -39,6 +40,12 @@ fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
                     && s.replacement.is_some()
                     && s.attrs.keys().all(|k| matches!(k.as_str(), "at" | "align" | "decimal" | "gap" | "leader"));
             }
+            if let Inline::Object(kind, _) = &s.role {
+                return matches!(kind.as_ref(), "chip" | "swatch")
+                    && s.range.len() == 1
+                    && s.replacement.is_some()
+                    && !s.attrs.keys().any(|key| matches!(key.as_str(), "id" | "href" | "ref" | "anchor"));
+            }
             if matches!(s.role, Inline::Ruby(..)) {
                 return s.replacement.is_none()
                     && s.attrs
@@ -47,7 +54,7 @@ fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
             }
             s.attrs.is_empty()
                 && match &s.role {
-                    Inline::Text | Inline::Code => s.replacement.is_none(),
+                    Inline::Text | Inline::Code | Inline::Link(_) => s.replacement.is_none(),
                     Inline::Tabs(count) => *count > 0 && s.range.len() == 1 && s.replacement.is_some(),
                     // Only an atomic inline object with its own delimiters
                     // can be rebuilt without the publication outline.
@@ -127,7 +134,7 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let before = source.slice(range.bytes())?;
-    if !self_contained(&before) || !readings::owned(block, &before) {
+    if !self_contained(&before) || !inline::owned(block, &before) {
         return Ok(None);
     }
     let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
@@ -142,7 +149,7 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !local(new) || new.length != part.len() || !readings::owned(new, &raw) {
+    if !local(new) || new.length != part.len() || !inline::owned(new, &raw) {
         return Ok(None);
     }
 

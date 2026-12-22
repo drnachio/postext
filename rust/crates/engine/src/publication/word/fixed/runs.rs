@@ -200,7 +200,7 @@ impl PageWriter<'_, '_> {
                 let spans = &ctx.text?.spans;
                 spans.get(spans.partition_point(|s| s.range.end <= index)).filter(|s| s.range.contains(&index))
             });
-            let href = r.hyperlink_span().and_then(|k| ctx.text?.spans.get(k as usize)?.hyperlink());
+            let href = ctx.text.and_then(|text| r.hyperlink(text));
             let source =
                 span.and_then(|s| s.replacement.as_ref()).map(|range| ctx.offset + range.start..ctx.offset + range.end);
             if r.equation.is_some() {

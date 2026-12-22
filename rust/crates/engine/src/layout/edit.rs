@@ -109,15 +109,31 @@ impl Session {
     /// Measure only an isolated paragraph, without changing the document.
     /// Returns None when the edit needs wider Markdown or layout context.
     pub fn preview(&mut self, edit: Edit<'_>) -> Result<Option<Preview>> {
+        self.project_preview(edit, |p, _| p)
+    }
+
+    /// Predict the paragraph and share its proposed text and attributed
+    /// spans. Resolve a proposed run with [crate::GlyphRun::hyperlink]
+    /// against this text. The committed snapshot still has the old targets.
+    pub fn preview_with_text(&mut self, edit: Edit<'_>) -> Result<Option<(Preview, crate::markup::Text)>> {
+        self.project_preview(edit, |p, text| (p, text.clone()))
+    }
+
+    fn project_preview<T>(
+        &mut self,
+        edit: Edit<'_>,
+        project: impl FnOnce(Preview, &crate::markup::Text) -> T,
+    ) -> Result<Option<T>> {
         let doc = edit.apply(&self.document)?;
         let Some(old) = self.current.clone() else { return Ok(None) };
         let Some(change) = local::prepare(self, &edit, &old, &doc, &CancellationToken::new())? else { return Ok(None) };
-        Ok(Some(Preview {
+        let prediction = Preview {
             revision: old.revision(),
             block: change.id,
             paragraph: change.visible().clone(),
             preserves_flow: change.fits(&old),
-        }))
+        };
+        Ok(Some(project(prediction, &change.measured.text)))
     }
 
     /// Commit an edit and return an immutable result with the dirty regions.
