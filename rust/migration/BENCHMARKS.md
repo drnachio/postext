@@ -14825,7 +14825,10 @@ with the package build configuration, before bundling. Both hosts
 run on the M4, Node 24.22.1, ICU 78.3 and Unicode 17.0. Use the same
 built package and addon as the other comic controls. The throwaway
 TypeScript output makes the internal functions accessible without
-patching the published entry.
+patching the published entry. The numbered capture predates #2602.
+Use `--separator-fix` below on current builds to verify those three
+source arrays and reconstruct the frozen digest. Omit this flag when
+checking historical files and the separate `--inline` run.
 
 ```sh
 out=$(mktemp -d)
@@ -14838,7 +14841,7 @@ do
   POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/dialogue.mjs "$out/$host"
 done
 python3 -B rust/migration/comics/audit.py "$out" --letters \
-  --before rust/migration/results/comics-dialogue-before.json --output "$out/letters.json"
+  --separator-fix --before rust/migration/results/comics-dialogue-before.json --output "$out/letters.json"
 ```
 
 Both hosts agree on 1,825 instructions, 3,650 variants with 89,457
@@ -14929,10 +14932,10 @@ node rust/migration/comics/word-cases.mjs "$out/stress"
   for host in direct bare
   do
     python3 -B migration/comics/audit.py "$out" --letters --segments "$out/$host" \
-      --smoke --require --before migration/results/comics-dialogue-before.json
+      --smoke --require --separator-fix --before migration/results/comics-dialogue-before.json
   done
   python3 -B migration/comics/audit.py "$out" --letters --segments "$out/direct" \
-    --require --before migration/results/comics-dialogue-before.json --output "$out/words.json"
+    --require --separator-fix --before migration/results/comics-dialogue-before.json --output "$out/words.json"
 )
 ```
 

@@ -10330,3 +10330,25 @@ requests. The long-run test covers 49,152 characters without recursion.
 These results cover the lexical hints required by comic lettering.
 Other ICU services, arbitrary-script dictionaries and general word
 selection have separate contracts.
+
+### Literal line separators in snippet maps (#2602)
+
+At `296c064b8` the 1.149.1 mapper consumed a later break or the
+entire remaining input when plain text and source both contained
+U+2028. The two regression cases in `inlineSnippet.test.ts` failed
+before the fix. The literal now consumes one source unit. Space
+breaks, backslash forms and CRLF use their existing paths.
+
+[The original dialogue proof](results/comics-dialogue-before.json)
+is unchanged. Across 171 chapters and 1,825 utterances the sole
+difference in both hosts is `letter/18`. Its old raw map was 40
+followed by eighteen copies of 61. The corrected UTF-16 map is
+`[40,41,42,43,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60]`.
+Both prepared variants retain the first 15 entries of the respective
+map. This changes 18 + 14 + 14 positions. In `--separator-fix` mode
+the [verifier](comics/audit.py) checks all three arrays exactly,
+reverses those 46 entries on a copy and checks the full original
+SHA-256. A changed input, mark, break or other field still fails.
+The live native projection always compares against the corrected
+host. The 30 extra inline controls, 145 base scripts, 40 boundary
+chapters and both sets of grid edits retain their original proofs.

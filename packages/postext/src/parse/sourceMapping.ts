@@ -305,6 +305,9 @@ export function computeSourceMap(
       let typedAfter = 0;
       if (typed) while (plainText.charCodeAt(p + 1 + typedAfter) === 0x20) typedAfter++;
       const breakAt = (i: number): number => {
+        // A pasted U+2028 is already a line separator. Searching for
+        // another marker would move every following character (#2602).
+        if (markdown[i] === BREAK_PLACEHOLDER) return 1;
         if (markdown[i] === ' ') return spaceBreakAt(markdown, i, blockSrcEnd); // #2431
         if (markdown[i] !== '\\') return 0;
         if (markdown[i + 1] === '\\') {

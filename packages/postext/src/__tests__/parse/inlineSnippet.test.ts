@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mapInlineSnippet, parseInlineSnippetSpans } from '../../parse/inlineSnippet.js';
+import { readBalloonText } from '../../comics/script.js';
 import { REF_PLACEHOLDER } from '../../parse/inlineFormatting.js';
 
 /** Every plain char must map back to the same char in the snippet (or, for a
@@ -19,6 +20,21 @@ function assertRoundTrip(content: string): void {
 }
 
 describe('mapInlineSnippet', () => {
+  it('maps a literal line separator before a later escaped break (#2602)', () => {
+    const content = '🌘A\u2028B\\\r\nC';
+    const { text, sourceMap } = mapInlineSnippet(content);
+    expect(text).toBe('🌘A\u2028B\u2028C');
+    expect(sourceMap).toEqual([0, 1, 2, 3, 4, 5, 8]);
+    assertRoundTrip('A\u2028B\u2028C');
+    assertRoundTrip('**One**\u2028*Two*');
+  });
+
+  it('retains the source position of collapsed spaces after a literal break (#2602)', () => {
+    const line = readBalloonText('A\u2028B  C', 40);
+    expect(line.text).toBe('A\u2028B C');
+    expect(line.sourceMap).toEqual([40, 41, 42, 43, 45]);
+  });
+
   it('skips bold / italic / code markers', () => {
     const content = 'A **bold** and *italic* and `code` run';
     const { text, sourceMap } = mapInlineSnippet(content);

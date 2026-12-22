@@ -1,6 +1,7 @@
 """Check retained comic source data, grid edits and layout without replacing a reference."""
 import argparse
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import json
 import math
@@ -177,6 +178,20 @@ def fields(suite, control):
     return counts
 
 
+def before_separator_fix(control):
+    """Reconstruct exactly the three incorrect arrays in the pinned 1.149.1 control."""
+    raw = [40, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60]
+    original = deepcopy(control)
+    item = original["read"][0]
+    check(item["source"] == raw, "letter/18", "literal separator map")
+    item["source"] = [40] + [61] * 18
+    for group in original["controls"]:
+        item = group[0]["prepared"]
+        check(item["source"] == raw[:15], "letter/18", "prepared separator map")
+        item["source"] = [40] + [61] * 14
+    return original
+
+
 def audit(args, suite, old):
     captures = {}
     for host in ("wasm", "native"):
@@ -199,7 +214,10 @@ def audit(args, suite, old):
         control = w["control"]
         ref = dict(input=digest(req), original=digest(control))
         if old:
-            check(ref == old[key]["proof"], key, "control changed")
+            comparison = ref
+            if args.separator_fix and suite == "dialogue" and key == "letter/18":
+                comparison = dict(ref, original=digest(before_separator_fix(control)))
+            check(comparison == old[key]["proof"], key, "control changed")
         counts.update(fields(suite, control))
         row = rows[key] = dict(proof=ref, wasm=w["ms"], node=n["ms"])
         if not args.smoke:
@@ -241,6 +259,9 @@ def audit(args, suite, old):
 
 def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
+    if args.separator_fix:
+        check(args.letters and "letter/18" in previous.get("dialogue", {}).get("rows", {}),
+              "--separator-fix requires the original dialogue capture")
     result = {"samples": 101, "percentiles": [50, 95, 99]}
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
     if args.letters:
@@ -275,6 +296,7 @@ if __name__ == "__main__":
     p.add_argument("--grids", type=Path)
     p.add_argument("--output", type=Path)
     p.add_argument("--before", type=Path)
+    p.add_argument("--separator-fix", action="store_true", help="check the exact #2602 map correction")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--require", action="store_true")
     main(p.parse_args())
