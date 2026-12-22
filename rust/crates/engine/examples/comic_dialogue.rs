@@ -17,8 +17,14 @@ mod setting;
 #[path = "support/comic_wasm.rs"]
 mod wasm;
 
-fn project(row: &serde_json::Value, timer: &mut impl dialogue::Timer) -> postext_engine::Result<serde_json::Value> {
-    if row.get("winners").is_some() {
+fn project(
+    row: &serde_json::Value,
+    timer: &mut impl dialogue::Timer,
+    solve: bool,
+) -> postext_engine::Result<serde_json::Value> {
+    if solve || row.get("crossed").is_some() {
+        scoring::solve(row, timer)
+    } else if row.get("winners").is_some() {
         scoring::scores(row, timer)
     } else if row.get("panel").is_some() {
         placement::project(row, timer)
@@ -88,6 +94,7 @@ mod native {
 
     pub(super) fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let count = if std::env::args_os().any(|a| a == "--smoke") { 1 } else { 101 };
+        let solve = std::env::args_os().any(|a| a == "--solve");
         let segment = std::env::args_os().any(|a| a == "--segments");
         let mut args = std::env::args_os();
         let mut replay = if args.any(|arg| matches!(arg.to_str(), Some("--widths" | "--typeset" | "--glyphs"))) {
@@ -107,7 +114,7 @@ mod native {
             } else if segment {
                 segments(v["text"].as_str().unwrap(), &mut rec, count)
             } else {
-                super::project(&v, &mut Repeat { rec: &mut rec, count })?
+                super::project(&v, &mut Repeat { rec: &mut rec, count }, solve)?
             };
             let first = rec.samples.remove("fresh").map(|v| v[0]);
             let first_requests = rec.requests.remove("fresh").map(|v| v[0]);

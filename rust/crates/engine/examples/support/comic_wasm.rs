@@ -40,14 +40,14 @@ pub extern "C" fn fixture_face(n: u32, mode: u32) -> bool {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn fixture_run() -> usize {
+pub extern "C" fn fixture_run(solve: u32) -> usize {
     DATA.with_borrow_mut(|bytes| {
         let row: Value = serde_json::from_slice(bytes).expect("fixture");
         let control: Value =
             if let Some(result) = LETTERING.with_borrow_mut(|ctx| ctx.as_mut().map(|r| r.project(&row, &mut ()))) {
                 result.expect("setting")
             } else if row.get("panel").is_some() || row.get("locale").is_some() || row.get("ink").is_some() {
-                super::project(&row, &mut ()).expect("lettering")
+                super::project(&row, &mut (), solve != 0).expect("lettering")
             } else {
                 let text = row["text"].as_str().unwrap();
                 CjkWords::default().segment(text).iter().map(|w| json!([w.end.utf16, w.word])).collect()

@@ -27,7 +27,7 @@ for(const line of readFileSync(0,'utf8').split('\n')){
   const at=fixture_buffer(bytes.length);
   assert(at);
   new Uint8Array(memory.buffer,at,bytes.length).set(bytes);
-  const size=fixture_run();
+  const size=fixture_run(Number(process.argv.includes('--solve')));
   assert(size);
   console.log(Buffer.from(memory.buffer,fixture_result(),size).toString('utf8'));
 }

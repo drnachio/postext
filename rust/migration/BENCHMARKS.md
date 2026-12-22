@@ -15753,3 +15753,69 @@ during another single-threaded original panel run, in ms.
 | --- | ---: | ---: | ---: |
 | WASM | 5.5001875 | 5.620604 | 6.032417 |
 | Node | 5.517521 | 5.739500 | 6.3167085 |
+### Native position search and repairs (#2607)
+
+Use the dialogue build, environment, `routed` and `dir` from above.
+Use a fresh output directory for each host. The original host run
+captures two stages. The first takes previously measured alternatives
+and performs the search and any retries. The second runs the complete
+panel from text. The following comparison reads only the first stage.
+The first-stage inputs equal those of the earlier independent probe.
+The original winners, retries and diagnostics agree with that capture.
+Only the unit data and counts of primary variants go to the solver.
+
+```sh
+solved=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/placement.mjs \
+    "$solved/$host" --solved
+done
+for name in crossings solve; do
+  path=$solved
+  set -- --solved --stage solve
+  if test "$name" = crossings; then path=$routed; set -- --routing; fi
+  input="$path/wasm/$name-inputs.jsonl"
+  env PATH="" "$dir/release/examples/comic_dialogue" "--$name" \
+    < "$input" > "$path/$name-direct.jsonl"
+  node rust/migration/comics/wasm.mjs \
+    "$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" "--$name" \
+    < "$input" > "$path/$name-bare.jsonl"
+  for host in direct bare; do
+    if test "$host" = direct; then
+      extra="--output=$path/$name-report.json"
+    else
+      extra=--smoke
+    fi
+    python3 -B rust/migration/comics/audit.py "$path" "$@" \
+      --before "rust/migration/results/comics-$name-before.json" \
+      "--$name" "$path/$name-$host.jsonl" --require "$extra"
+  done
+done
+```
+
+[Original 1.x search](results/comics-solve-before.json) and
+[first native search](results/comics-solve-direct.json) on the same
+M4. Separate single-threaded jobs and compilation overlap some of
+these runs. The JavaScript timer includes restoring the anchor links
+and primary array slices. The native timer includes the scene,
+validation, search scratch space and typed result. Exclude font work,
+JSON and final drawing in both cases. Both measurements use five
+warmups and 101 timed repeats per scene. Bare WASM checks exact
+results only. The combined fixture is 4,909,136 bytes native and
+4,709,415 bytes WASM. See also the separate
+[direct crossing repair](results/comics-crossings-direct.json).
+
+| Operation | Host | Median p50 ms | Median p95 ms | Median p99 ms | Requests | Requested bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Search | 1.x WASM | 9.255729 | 9.701500 | 9.9670625 | | |
+| Search | 1.x Node | 9.3927705 | 9.9842705 | 10.9323545 | | |
+| Search | Rust | 1.7244585 | 1.783625 | 1.810229 | 35 | 32,509 |
+| Uncross | Rust | 2.1467085 | 2.2271875 | 2.256354 | 33 | 43,476 |
+
+The three percentiles summarize repeatability of a typical panel.
+The spread between panels is much wider. The slowest native
+medians were 177.567625 ms on `control/foreign` (1.x 598.712 and
+614.137917 ms), and 115.361500 ms on `episode/ja/1/0` (1.x
+336.103292 and 335.965375 ms). The latter is a production episode
+fixture. These times motivate separate checks for repeated
+evaluations and work on nearly constrained scenes.

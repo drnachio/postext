@@ -88,13 +88,13 @@ pub(super) fn units(row: &Value) -> Vec<Unit<'static>> {
 
 const LEVELS: [Level; 3] = [Level::Strict, Level::Border, Level::Cover];
 fn poses(row: &Value, units: &[Unit<'_>]) -> Vec<Pose> {
-    list(&row["winners"])
+    list(row)
         .iter()
         .map(|p| Pose {
             unit: units.iter().position(|u| &*u.id == string(&p["id"])).unwrap(),
             variant: index(&p["variant"]),
             at: read_point(&p["at"]),
-            level: LEVELS[index(&p["level"])],
+            level: p.get("level").map_or(Level::Strict, |l| LEVELS[index(l)]),
         })
         .collect()
 }
@@ -113,7 +113,7 @@ pub(super) fn scores(row: &Value, rec: &mut impl Timer) -> Result<Value> {
     let scene = panel.scene()?;
     let units = units(row);
     let contest = scene.contest(&units)?;
-    let placed = poses(row, &units);
+    let placed = poses(&row["winners"], &units);
     let mut points = OriginBuilder::default();
     let mut probes = Vec::new();
     for (unit, u) in units.iter().enumerate() {
@@ -147,4 +147,34 @@ pub(super) fn scores(row: &Value, rec: &mut impl Timer) -> Result<Value> {
         .collect();
     assert!(values.next().is_none());
     Ok(out)
+}
+
+fn placement(p: &Pose, units: &[Unit<'_>], level: bool) -> Value {
+    let mut v = json!({"id":units[p.unit].id.as_ref(),"variant":p.variant,"at":super::balloons::point(p.at)});
+    if level {
+        v["level"] = json!(LEVELS.iter().position(|&l| l == p.level).unwrap())
+    }
+    v
+}
+
+pub(super) fn solve(row: &Value, rec: &mut impl Timer) -> Result<Value> {
+    assert!(row.get("winners").is_none());
+    let panel = read_panel(&row["panel"]);
+    let units = units(row);
+    if let Some(crossed) = row.get("crossed") {
+        let poses = poses(crossed, &units);
+        let solved =
+            rec.sample("uncross", || panel.scene()?.contest(&units)?.uncross(&poses, SearchOptions::default()))?;
+        return Ok(solved.iter().map(|p| placement(p, &units, false)).collect());
+    }
+    let primary: Vec<_> = list(&row["main"]).iter().map(index).collect();
+    let options = SearchOptions { passes: index(&row["passes"]), primary: Some(&primary), ..SearchOptions::default() };
+    let result = rec.sample("search", || panel.scene()?.contest(&units)?.solve(options))?;
+    let placed: Value = result.placed.iter().map(|p| placement(p, &units, true)).collect();
+    let diagnostics:Value=result.conflicts.iter().map(|d|json!({
+        "itemId":units[d.unit].id.as_ref(),"panelIndex":d.panel,"sourceStart":d.source.start,"sourceEnd":d.source.end,
+        "reasons":d.reasons.iter().map(|r|r.name()).collect::<Vec<_>>(),
+        "fallbacks":d.fallbacks.iter().map(|f|f.name()).collect::<Vec<_>>()
+    })).collect();
+    Ok(json!({"placed":placed,"diagnostics":diagnostics,"extended":result.requested_more}))
 }

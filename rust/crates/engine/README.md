@@ -4180,3 +4180,52 @@ to an anchor and exempt its figure from the tail penalty. An
 authored `Target::Point` at identical coordinates has no exemption.
 `connector` yields the proposed segment for collision checks. Paint
 the selected contour and connector using the final outline policy.
+## Choose positions and repair crossings
+
+With `contest` from the preceding example, solve the whole panel in
+one call. The input geometry is borrowed for the job. The result
+can be retained separately, indexed by the same units and variants.
+
+```rust
+use postext_engine::{CancellationToken, Result, comics::lettering::placement::*};
+
+fn place(contest: &Contest<'_>, primary: &[usize],
+         cancel: &CancellationToken) -> Result<Solution> {
+    let options = SearchOptions {
+        primary: Some(primary), cancel: Some(cancel), ..Default::default()
+    };
+    let solution = contest.solve(options)?;
+    for conflict in &solution.conflicts {
+        for reason in &conflict.reasons {
+            eprintln!("unit {} at {:?} violates {}", conflict.unit,
+                      conflict.source, reason.name());
+        }
+    }
+    Ok(solution)
+}
+
+fn main() -> Result<()> {
+    use postext_engine::Point;
+    let panel = PanelArea::new(0, vec![Point::new(0., 0.),
+        Point::new(120., 0.), Point::new(60., 120.)]);
+    let scene = panel.scene()?;
+    let result = place(&scene.contest(&[])?, &[], &CancellationToken::new())?;
+    assert!(result.placed.is_empty());
+    Ok(())
+}
+```
+
+Every primary count must be between one and the number of variants
+for that unit. Use `None` for all variants in the first search.
+`requested_more` records the retry threshold even if no additional
+variants are available. When spare shapes are expensive to construct,
+a client can defer them, using the same primary counts on a second
+call and retaining the first result until success. A separate
+`contest.uncross(&poses, options)` starts with one existing pose for
+each unit and preserves that input order.
+
+Each search is local to the job. It retains up to 262,144 origins and
+allows 8,388,608 cost evaluations by default. Change
+`max_evaluations` for a different work budget. Violations of layout
+constraints appear in `Solution::conflicts`. Invalid geometry,
+work limits and cancellation are errors, never partial successes.

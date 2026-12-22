@@ -241,3 +241,110 @@ fn validate_indices_and_do_not_mutate_layout_on_failed_scoring() {
     units[0].variants[0].bodies.clear();
     assert!(scene.contest(&units).is_err());
 }
+
+#[test]
+fn retry_is_deferred_and_becomes_unnecessary_when_the_primary_fits() {
+    let p = area(0., 0., 80., 90.);
+    let scene = p.scene().unwrap();
+    let mut u = square("a");
+    let mut impossible = u.variants[0].clone();
+    impossible.rim = area(-500., -500., 1000., 1000.).polygon.into();
+    impossible.bounds = Rect::new(-500., -500., 1000., 1000.);
+    u.variants.insert(0, impossible);
+    let mut items = [u];
+    let options = SearchOptions { primary: Some(&[1]), ..Default::default() };
+    let selected = scene.contest(&items).unwrap().solve(options).unwrap();
+    assert!(selected.requested_more);
+    assert_eq!(selected.placed[0].variant, 1);
+    assert!(selected.conflicts.is_empty());
+    items[0].variants.reverse();
+    let simple = scene.contest(&items).unwrap().solve(options).unwrap();
+    assert!(!simple.requested_more);
+    assert_eq!(simple.placed[0].variant, 0);
+    assert_eq!(selected.placed[0].at, simple.placed[0].at);
+    assert!(selected.evaluations > simple.evaluations);
+}
+
+#[test]
+fn committed_positions_survive_failed_budget_and_cancellation() {
+    let panel = area(0., 0., 220., 100.);
+    let scene = panel.scene().unwrap();
+    let units = [square("a")];
+    let contest = scene.contest(&units).unwrap();
+    let first = contest.solve(Default::default()).unwrap();
+    let cancelled = postext_engine::CancellationToken::new();
+    cancelled.cancel();
+    assert!(matches!(
+        contest.solve(SearchOptions { cancel: Some(&cancelled), ..Default::default() }),
+        Err(Error::Cancelled)
+    ));
+    let short = SearchOptions { max_evaluations: first.evaluations - 1, ..Default::default() };
+    assert!(matches!(contest.solve(short), Err(Error::Limit("lettering evaluations"))));
+    assert!(contest.solve(SearchOptions { primary: Some(&[0]), ..Default::default() }).is_err());
+    assert!(contest.solve(SearchOptions { primary: Some(&[]), ..Default::default() }).is_err());
+    assert_eq!(first, contest.solve(Default::default()).unwrap());
+    assert!(contest.uncross(&[], Default::default()).is_err());
+}
+
+#[test]
+fn same_order_uses_utf16_and_final_diagnostics_refer_to_the_selected_shape() {
+    let mut panel = area(0., 0., 100., 100.);
+    panel.faces.push(panel.bounds);
+    let scene = panel.scene().unwrap();
+    // In UTF-16 the leading surrogate sorts before U+E000.
+    let mut units = [square("\u{e000}"), square("\u{10000}")];
+    for (i, u) in units.iter_mut().enumerate() {
+        u.pin = Some(Point::new(25. + i as f64 * 50., 50.));
+        u.source = i * 15..i * 15 + 7;
+        u.variants[0].reshaped = true;
+    }
+    let contest = scene.contest(&units).unwrap();
+    let result = contest.solve(Default::default()).unwrap();
+    assert!(result.requested_more);
+    assert_eq!(result.placed.iter().map(|p| p.unit).collect::<Vec<_>>(), [1, 0]);
+    assert_eq!(result.conflicts.len(), 2);
+    for c in result.conflicts {
+        assert_eq!(c.panel, 1);
+        assert_eq!(c.source, units[c.unit].source);
+        assert_eq!(c.reasons, [Reason::Face]);
+        assert_eq!(c.fallbacks, [Fallback::Reshape]);
+    }
+    assert!(contest.uncross(&[pose(0., 0.), pose(0., 0.)], Default::default()).is_err());
+}
+
+#[test]
+fn pin_moves_past_a_forbidden_strip_and_free_items_repair_a_crossing() {
+    let mut panel = area(0., 0., 600., 360.);
+    panel.keep_out.push(Rect::new(190., 0., 20., 360.));
+    let mut a = square("a");
+    a.pin = Some(Point::new(200., 120.));
+    a.em = 26.;
+    let scene = panel.scene().unwrap();
+    let settled = scene.contest(&[a.clone()]).unwrap().solve(Default::default()).unwrap();
+    assert_eq!(settled.placed[0].at, Point::new(179., 120.));
+    assert!(settled.conflicts.is_empty());
+    a.pin = None;
+    a.target = Target::Point(Point::new(480., 300.));
+    let mut b = square("b");
+    b.order = 1;
+    b.em = 26.;
+    b.target = Target::Point(Point::new(120., 300.));
+    let crossed = [pose(120., 120.), Pose { unit: 1, ..pose(480., 120.) }];
+    let items = [a, b];
+    let c = scene.contest(&items).unwrap();
+    let repaired = c.uncross(&crossed, Default::default()).unwrap();
+    assert!(repaired[0].at.x > repaired[1].at.x);
+    assert_eq!(repaired, c.uncross(&repaired, Default::default()).unwrap());
+}
+
+#[test]
+fn empty_contest_has_no_cost_or_work() {
+    let panel = area(0., 0., 100., 125.);
+    let scene = panel.scene().unwrap();
+    let contest = scene.contest(&[]).unwrap();
+    let result = contest.solve(Default::default()).unwrap();
+    assert_eq!(result.cost, 0.);
+    assert_eq!(result.evaluations, 0);
+    assert!(result.conflicts.is_empty());
+    assert!(result.placed.is_empty());
+}

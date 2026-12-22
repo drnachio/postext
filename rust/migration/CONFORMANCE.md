@@ -10633,3 +10633,27 @@ voice equidistant from the top and bottom of a clipped rectangle.
 The cut starts at the top-right and runs clockwise. Its bottom edge
 wins this tie on both original hosts. Preserve the cyclic order when
 replacing or optimizing polygon operations.
+### Position search, diagnostics and crossing repair (#2607)
+
+[Replay instructions](BENCHMARKS.md#native-position-search-and-repairs-2607).
+The inputs contain 205 groups and 764 alternatives in 152 scenes,
+including the 68 shapes added after an initial attempt. No expected
+placement goes to the solver. The same code on native and bare
+WASM matches both 1.x hosts for all origins selected, levels, indices,
+order, retry decisions and diagnostics. Of 33 expansion requests,
+one had no additional alternatives. Compare 36 outstanding conflicts
+by item, panel, range, sorted reasons and exact sequence of fallback
+actions. These are expected results where the original could not
+satisfy all constraints.
+
+The [separate crossing check](comics/crossings.mjs) compares all 42
+returned placements, including the 24 moved by the original.
+The native tests use a pair of tied ranks with U+10000 and U+E000
+to distinguish UTF-16 from byte ordering. Other cases verify the
+strict primary count contract, pinned strip avoidance, accepting
+a deferred alternative, retaining an earlier result when a search
+is cancelled or exceeds its work budget, repeated crossing repair
+and empty input. [ADR 245](DECISIONS.md#245--keep-placement-state-local-to-one-search-2607)
+defines the order and retry rules. This stage uses measured shape
+inputs. Actual generation of those shapes from text remains an
+independent comparison.

@@ -459,8 +459,10 @@ def main(args):
             suites += ("origins",)
         if args.scoring:
             suites += ("scoring",)
+    if args.stage:
+        check(args.solved, "--stage requires --solved")
     if args.solved:
-        suites = ("solve", "lettered")
+        suites = (args.stage,) if args.stage else ("solve", "lettered")
     if args.painting:
         suites = ("glyphs",)
         pinned = Path(__file__).parent.parent / "results" / "comics-lines-before.json"
@@ -498,6 +500,7 @@ if __name__ == "__main__":
     p.add_argument("--placement", type=Path)
     p.add_argument("--origins", type=Path)
     p.add_argument("--scoring", type=Path)
+    p.add_argument("--stage", choices=("solve", "lettered"))
     p.add_argument("--solve", type=Path)
     p.add_argument("--lettered", type=Path)
     group.add_argument("--painting", action="store_true")

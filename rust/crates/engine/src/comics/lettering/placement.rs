@@ -8,12 +8,15 @@ mod clip;
 mod cost;
 mod model;
 mod origins;
+mod pool;
 mod scene;
 mod score;
+mod search;
 mod segments;
 
 pub use model::{Contest, Contour, Level, PanelSide, Pose, Target, Unit, Variant};
 pub use origins::{OriginBuilder, OriginSpec, Position};
 pub use scene::{Anchor, ArtKind, ForeignArt, ForeignBox, Obstacle, PanelArea, Scene, Zone};
 pub use score::{Reason, Score, Term, Terms};
+pub use search::{Conflict, Fallback, SearchOptions, Solution};
 pub use segments::Connector;
