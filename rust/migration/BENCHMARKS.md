@@ -12671,3 +12671,40 @@ Repeat [the float matrix](#figure-slots-before-2581) without
 `--before rust/migration/results/composed/float-anchors-after.json`.
 [All 132 states](results/composed/float-anchors-references.json)
 now match, including the 12 earlier label differences.
+
+## Growing and shrinking the end of a book before #2583
+
+At 632b8d75e with the expanded probes, repeat the
+[ordinary flow measurements](#height-changes-in-ordinary-flow-before-2580)
+on the 32 GiB M4. Replace the four case names by
+`tail-front tail tail-back tail-columns`. Add `--tails` at the
+end of the builder, session and report commands. Use the same
+Rust and Node 24.22.1 releases, with IDML and raster capabilities
+in both session modules. Allow the JS builder 12,288 MiB of old
+space for the 40,000-paragraph case. A smoke run uses eight pages
+and three samples. Specify `--smoke` before `--tails` on both
+Node commands for that run.
+
+The [Rust probe](results/composed/tail-native-before.json)
+and [sessions](results/composed/tail-session-before.json) each
+take 101 samples after five warmups at 100, 500, 1,000 and 5,000
+pages. The initial text fills every column. Replace a single line
+with two, then undo the replacement. Half the book moves when the
+edit is in the middle. The 1.x tape control uses full Markdown
+strings. The session and Rust probes send only a range and its
+replacement. The report checks all projection digests from the
+original middle case against #2580.
+
+| At 5,000 pages | First affected page p50 ms | Full edit p50 / p95 / p99 ms | Requested bytes p50 | WASM p50 ms | Node addon p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 9.883708 | 15.799042 / 16.132500 / 16.276334 | 38,398,220 | 29.502750 | 21.158084 |
+| Middle | 11.639875 | 18.963417 / 19.818167 / 20.179750 | 37,875,906 | 30.036417 | 22.852417 |
+| Last | 13.154375 | 21.886500 / 23.952167 / 24.767084 | 37,280,806 | 30.682334 | 26.618042 |
+| Middle, two columns | 22.807000 | 35.636917 / 36.535875 / 37.397042 | 76,468,323 | 57.901417 | 41.706583 |
+
+Each edit already measures one paragraph. It still visits 20,000
+paragraph records in one column and 40,000 in two. All 5,000 or
+5,001 provisional pages are delivered even when 4,999 sheets
+survive. The last-page test spends more time reaching its first
+changed sheet than the corresponding middle edit. Peak resident
+memory includes the two independent full layouts used as controls.

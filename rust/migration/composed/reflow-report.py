@@ -11,21 +11,27 @@ def check(ok, detail):
         raise ValueError(detail)
 
 
-def summary(folder, key, pages, samples, previous):
+def summary(folder, key, pages, samples, previous, tails):
     path = folder / f"{key}-{pages}.json"
     data = json.loads(path.read_text())
     check((data["key"], data["pages"], data["rounds"]) == (key, pages, samples), path)
-    wide = key == "tail"
+    wide = key.startswith("tail")
+    start = {"tail-front": 0, "tail-back": pages - 1}.get(key, pages // 2)
     retained = previous is not None and not wide
+    resumed = previous is not None and tails
     check(len(data["work"]) == (2 if wide else 1), path)
     for work in data["work"]:
         count = pages + int(wide and not work["removed"])
-        damage = count - pages // 2 if wide else 1 + int(key == "two")
+        damage = count - start if wide else 1 + int(key == "two")
         expected = dict(reflow="region" if retained else "publication",
-                        parse=1, measured=1, passes=1, events=damage if retained else count,
+                        parse=1, measured=1, passes=1, events=damage if retained or resumed else count,
                         shared=count - damage, composed=damage, damage=damage)
         check(all(work[k] == v for k, v in expected.items()), (path, expected, work))
-        if retained:
+        if tails:
+            per_page = 8 if key == "tail-columns" else 4
+            touched = per_page * (pages - start if resumed else pages)
+            check(work["paragraphs"] == touched - int(resumed), (path, touched, work))
+        elif retained:
             check(work["paragraphs"] < 64, path)
         elif not previous:
             check(2*work["paragraphs"] == pages * {"one": 6, "two": 7, "columns": 14, "tail": 8}[key], path)
@@ -66,11 +72,17 @@ def main():
     parser.add_argument("--prior", type=Path, help="first session result before retaining flow")
     parser.add_argument("--hosts", type=Path, nargs=2, metavar=("WASM", "NATIVE"))
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--tails", action="store_true")
     args = parser.parse_args()
     sizes = [8] if args.smoke else [100, 500, 1000, 5000]
     samples = 3 if args.smoke else 101
-    keys = [(k, n) for n in sizes for k in ("one", "two", "columns", "tail")]
+    matrix = ("tail-front", "tail", "tail-back", "tail-columns") if args.tails else ("one", "two", "columns", "tail")
+    keys = [(k, n) for n in sizes for k in matrix]
     sessions = checked(args.sessions, keys, samples)
+    if args.tails and not args.smoke:
+        old = Path(__file__).resolve().parents[1] / "results/composed/reflow-session-after.json"
+        pinned = [r["controls"] for r in json.loads(old.read_text())["rows"] if r["key"] == "tail"]
+        check([r["controls"] for r in sessions if r["key"] == "tail"] == pinned, "changed #2580 controls")
     before = checked(args.prior, keys, samples)
     hosts = []
     for path, mode in zip(args.hosts or [], ("wasm", "native")):
@@ -81,7 +93,7 @@ def main():
         sample = sessions[i]
         for host in hosts + ([before] if before else []):
             check(sample["controls"] == host[i]["controls"], (key, pages, "host page or source mismatch"))
-        record = summary(args.folder, key, pages, samples, args.prior)
+        record = summary(args.folder, key, pages, samples, args.prior, args.tails)
         # Compare work on both directions independently. The edit can add
         # or remove a final page even when every earlier page is unchanged.
         for w in sample["work"]:

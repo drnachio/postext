@@ -5479,3 +5479,45 @@ session hosts and the destinations recovered from exported files.
 Keep layout feedback, serialized destination and displayed text
 as separate assertions. Source-only formats can encode an editable
 field or a logical label when their reader determines pagination.
+
+## 216 — Continue a plain text run from a retained page boundary
+
+**Context.** #2583. ADR 213 handles local height changes that
+rejoin a known successor. When a final page appears or disappears,
+even an edit to the very last paragraph can trigger another walk
+through all 20,000 paragraphs. Sharing the prefix at the very end
+leaves the first changed page waiting for the earlier pages.
+
+**Decision.** Record the earliest safe block of a terminal run
+during normal composition. Its source, retained measurements and
+solver input must correspond one to one. Restrict continuation to
+independent body paragraphs in the last chapter, clean boundaries
+and a single converged, unreserved pass. A pending keep, changed
+total in a running element, dynamic design or dependent placement
+requires a publication pass. Keep the existing rejoin check for
+short changes that settle earlier.
+
+Re-enter on a fresh page before an unchanged paragraph, or at the
+start of the book. Include a preceding page when an edit could pull
+its first row back onto that page. Carry the original solver cursor
+across batches and use the same item packing, line cuts, physical
+frames and fragment builder as full layout. Use a single suffix
+splice for each persistent tree. Rebuild the changed reverse
+addresses together with their page fragments. Measure damage by
+physical equality and report removed pages separately.
+
+**Protocol.** Reaching the end of the publication retains
+`Reflow::Publication`. The prefix is already present in the
+caller's snapshot. Announce only changed pages, in order. The
+final count can stay unknown until completion. Validate eligibility
+before delivering the first provisional page. From that point a
+cancellation, work limit or error discards the attempted update.
+A second layout that contradicts a delivered page is unsafe.
+
+**Verification.** Keep the original mid-book controls, then move
+the same edit to the first and last pages and double the columns.
+Compare both directions to clean builds, previous output, the two
+1.x kernels and the SDKs. Include exact reverse addresses, range
+movement, storage identity, work counts, cancellation, retries and
+ineligible layouts. Measure time to first change separately from
+complete delivery.

@@ -1,13 +1,20 @@
-// The same four inputs are constructed in Rust without a host. Paragraphs
+// The same inputs are constructed in Rust without a host. Paragraphs
 // flow continuously. No page or column break forces the observed boundary.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const {config,text,cases}=JSON.parse(readFileSync(new URL('./reflow.json',import.meta.url)));
-export function* inputs(n){
-  assert.ok(n>0&&n%4===0);
-  for(const {key,sheets,doubleWidth,pattern} of cases){
+export function* inputs(n,tails=false){
+  assert.ok(n>=8&&n%4===0);
+  const tail=cases.find(c=>c.key==='tail');
+  const matrix=tails?[
+    {...tail,key:'tail-front',page:0},
+    tail,
+    {...tail,key:'tail-back',page:n-1},
+    {...tail,key:'tail-columns',doubleWidth:332,pattern:tail.pattern.concat(tail.pattern)},
+  ]:cases;
+  for(const {key,sheets,doubleWidth,pattern,page=n/2} of matrix){
     const settings=structuredClone(config);
     if(doubleWidth){
       settings.layout.layoutType='double';
@@ -16,10 +23,10 @@ export function* inputs(n){
     const a=text.old,b=text.new;
     const unit=pattern.map(k=>text[k]).join('\n\n');
     const raw=Array(n/sheets).fill(unit).join('\n\n');
-    const start=(unit.length+2)*(n/sheets/2)+unit.indexOf(a);
+    const start=(unit.length+2)*(page/sheets)+unit.indexOf(a);
     assert.equal(raw.slice(start,start+a.length),a);
     const changed=raw.slice(0,start)+b+raw.slice(start+a.length);
-    yield {key,config:settings,a,b,start,raw,changed};
+    yield {key,config:settings,a,b,start,raw,changed,page,tail:key.startsWith('tail')};
   }
 }
 export const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');

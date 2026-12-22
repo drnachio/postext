@@ -23,8 +23,9 @@ const sizes=option==='--smoke'?[8]:[100,500,1000,5000];
 const count=option==='--smoke'?3:101;
 const result={node:process.version,platform:process.platform,arch:process.arch,
   engine:host,version:p.POSTEXT_VERSION,unit:'ms',percentiles:[50,95,99],warmups:5,samples:count,rows:[]};
+const tails=process.argv.includes('--tails');
 for(const n of sizes){
-  for(const {key,config,raw,changed} of inputs(n)){
+  for(const {key,config,raw,changed,page,tail} of inputs(n,tails)){
     const cache=p.createMeasurementCache(),tapes=p.createLayoutTapes();
     const build=markdown=>p.buildDocument({markdown},config,cache,{tapes});
     const clock=performance.now(),first=build(raw),compose=performance.now()-clock;
@@ -35,13 +36,13 @@ for(const n of sizes){
       const markdown=i%2?raw:changed;
       const t=performance.now(),doc=build(markdown),elapsed=performance.now()-t;
       if(i>=result.warmups)edits.push(elapsed);
-      assert.equal(doc.pages.length,n+Number(key==='tail'&&i%2===0),key);
+      assert.equal(doc.pages.length,n+Number(tail&&i%2===0),key);
       const rows=projectHost(doc),sha256=digest(rows);
       if(i<2){
         const clean=projectHost(p.buildDocument({markdown},config));
         assert.deepEqual(rows,clean,key+' tapes vs clean');
         if(i===1)assert.equal(sha256,initial,key+' reverse');
-        controls.push({sha256,lines:rows.length,middle:rows.filter(r=>r[0]===n/2),last:rows.at(-1)});
+        controls.push({sha256,lines:rows.length,middle:rows.filter(r=>r[0]===page),last:rows.at(-1)});
       }else assert.equal(sha256,controls[i%2].sha256,key+' all positions');
     }
     const edit=quantiles(edits);

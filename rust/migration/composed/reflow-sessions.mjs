@@ -12,6 +12,7 @@ const require=createRequire(new URL('../../../packages/postext-cli/package.json'
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
 const [wasmPath,addonPath,output,control,mode]=process.argv.slice(2);
 if(!control)throw Error('reflow-sessions.mjs module.wasm addon.node new.json --before|before.json [--smoke]');
+const tails=process.argv.includes('--tails');
 const previous=control==='--before'?null:JSON.parse(readFileSync(control));
 const wasm=await WebAssembly.compile(readFileSync(wasmPath));
 assert.deepEqual(WebAssembly.Module.imports(wasm),[]);
@@ -22,8 +23,8 @@ const packet={node:process.version,platform:process.platform,arch:process.arch,
 const bytes=v=>Buffer.byteLength(JSON.stringify(v));
 const font=readFileSync(inlineFace);
 for(const n of (mode==='--smoke'?[8]:[100,500,1000,5000])){
-  for(const {key,config,raw,changed,a,b,start} of inputs(n)){
-    const row={key,pages:n},mid=n/2;
+  for(const {key,config,raw,changed,a,b,start,page:mid,tail} of inputs(n,tails)){
+    const row={key,pages:n};
     const before=previous?.rows.find(r=>r.key===key&&r.pages===n);
     for(const [host,library] of Object.entries(libraries)){
       const s=library.session();
@@ -44,12 +45,12 @@ for(const n of (mode==='--smoke'?[8]:[100,500,1000,5000])){
             metrics.push(t1-t0);edits.push(t2-t1);read.push(t3-t2);
           }
           assert.equal(p?.preservesFlow,false,key);
-          assert.equal(u.reflow,previous&&key!=='tail'?'region':'publication',key);
+          assert.equal(u.reflow,previous&&!tail?'region':'publication',key);
           assert.equal(u.statistics.parsedBlocks,1,key);
           assert.equal(u.statistics.measured,1,key);
           assert.ok(u.statistics.converged,key);
-          assert.equal(u.pages,n+Number(key==='tail'&&i%2===0),key);
-          const damage=key==='tail'?u.pages-mid:key==='two'?2:1;
+          assert.equal(u.pages,n+Number(tail&&i%2===0),key);
+          const damage=tail?u.pages-mid:key==='two'?2:1;
           assert.equal(u.statistics.composedPages,damage,key);
           assert.equal(u.damage.length,damage,key);
           for(let j=0;j<damage;j++)assert.equal(u.damage[j].page,mid+j,key);

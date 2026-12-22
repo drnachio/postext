@@ -49,9 +49,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let require = args.next().is_some_and(|s| s == "--require");
     assert!(n >= 8 && n.is_multiple_of(4) && rounds > 0);
     let data: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow.json"))?;
-    let case = data["cases"].as_array().unwrap().iter().find(|r| r["key"] == key).ok_or("unknown scenario")?;
+    let scenario = match key.as_str() {
+        "tail-front" | "tail-back" | "tail-columns" => "tail",
+        other => other,
+    };
+    let tail = scenario == "tail";
+    let case = data["cases"].as_array().unwrap().iter().find(|r| r["key"] == scenario).ok_or("unknown scenario")?;
     let mut config = data["config"].clone();
-    if let Some(width) = case["doubleWidth"].as_u64() {
+    if let Some(width) = case["doubleWidth"].as_u64().or_else(|| (key == "tail-columns").then_some(332)) {
         config["layout"]["layoutType"] = json!("double");
         config["page"]["width"]["value"] = json!(width);
     }
@@ -59,9 +64,16 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let (a, b) = (text("old"), text("new"));
     let unit =
         case["pattern"].as_array().unwrap().iter().map(|k| text(k.as_str().unwrap())).collect::<Vec<_>>().join("\n\n");
-    let groups = n / case["sheets"].as_u64().unwrap() as usize;
+    let unit = if key == "tail-columns" { format!("{unit}\n\n{unit}") } else { unit };
+    let per_group = case["sheets"].as_u64().unwrap() as usize;
+    let groups = n / per_group;
     let raw = std::iter::repeat_n(unit.as_str(), groups).collect::<Vec<_>>().join("\n\n");
-    let start = (unit.len() + 2) * (groups / 2) + unit.find(a).unwrap();
+    let mid = match key.as_str() {
+        "tail-front" => 0,
+        "tail-back" => n - 1,
+        _ => n / 2,
+    };
+    let start = (unit.len() + 2) * (mid / per_group) + unit.find(a).unwrap();
     let mut changed = raw.clone();
     changed.replace_range(start..start + a.len(), b);
     let mut engine = Engine::new();
@@ -72,12 +84,11 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut meter = timings::Recorder::default();
     let mut session = engine.session(book(&raw, &config)?)?;
     let mut view = meter.time("compose", || session.compose())?;
-    let mid = n / 2;
     let id = view.block_at(Position::new(0, start)).unwrap();
     assert_eq!(view.locations(id)[0].page, mid);
     assert_eq!(view.page_count(), n);
     let controls = [engine.compose(&book(&changed, &config)?)?, engine.compose(&book(&raw, &config)?)?];
-    assert_eq!(controls[0].page_count(), n + usize::from(key == "tail"));
+    assert_eq!(controls[0].page_count(), n + usize::from(tail));
     assert_eq!(controls[1].page_count(), n);
     let mut first = Vec::new();
     let mut work = vec![];
@@ -111,7 +122,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             _ => return Err("unexpected edit route".into()),
         };
         let shared = view.pages().zip(new.pages()).filter(|(p, q)| std::ptr::eq(*p, *q)).count();
-        let end = if key == "tail" { new.page_count() } else { mid + 1 + usize::from(key == "two") };
+        let end = if tail { new.page_count() } else { mid + 1 + usize::from(key == "two") };
         assert!(update.damage.iter().map(|d| d.page).eq(mid..end));
         assert_eq!(update.removed_pages, new.page_count().min(view.page_count())..view.page_count());
         assert_eq!(shared, new.page_count() - update.damage.len());
@@ -125,7 +136,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let old_page = view.fragment(view.locations(id)[0]).unwrap();
         assert_eq!(old_page.lines.len(), if i % 2 == 0 { 1 } else { 2 });
         check(new, &controls[i % 2], mid, end - 1, i < 2);
-        if require && key != "tail" {
+        if require && !tail {
             assert_eq!(update.reflow, Reflow::Region);
             assert!(stats.reused_paragraphs < 64);
             assert_eq!(events, update.damage.len());
