@@ -11,7 +11,7 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn style(s: &Style) -> Value {
+pub(super) fn style(s: &Style) -> Value {
     let mut v = json!({"id":s.id.as_ref(),"shape":format!("{:?}",s.outline.shape).to_lowercase(),
         "fill":s.fill.as_ref(),"stroke":s.stroke.as_ref(),"strokeWidth":s.stroke_width,
         "roundness":s.outline.roundness,"padding":s.outline.padding,"tail":format!("{:?}",s.tail.kind).to_lowercase(),

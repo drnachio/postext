@@ -1,6 +1,8 @@
 //! Word, dialogue and contour tests use the same engine in both targets.
 #[path = "support/balloons.rs"]
 mod balloons;
+#[path = "support/catalogue.rs"]
+mod catalogue;
 #[path = "support/dialogue.rs"]
 mod dialogue;
 #[path = "support/display.rs"]
@@ -24,7 +26,9 @@ fn project(
     timer: &mut impl dialogue::Timer,
     solve: bool,
 ) -> postext_engine::Result<serde_json::Value> {
-    if solve || row.get("crossed").is_some() {
+    if row.get("settings").is_some() {
+        catalogue::project(row, timer)
+    } else if solve || row.get("crossed").is_some() {
         scoring::solve(row, timer)
     } else if row.get("winners").is_some() {
         scoring::scores(row, timer)

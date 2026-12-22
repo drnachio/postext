@@ -78,6 +78,32 @@ pub struct PanelStyle {
     pub bleed: bool,
 }
 
+pub(super) fn palette(config: &Value) -> BTreeMap<Arc<str>, Arc<str>> {
+    let mut palette = BTreeMap::new();
+    for v in config["colorPalette"].as_array().into_iter().flatten() {
+        if let (Some(id), Some(s)) = (v["id"].as_str(), v["value"]["hex"].as_str()) {
+            palette.entry(id.into()).or_insert_with(|| s.into());
+        }
+    }
+    palette
+}
+
+pub(super) fn ink(palette: &BTreeMap<Arc<str>, Arc<str>>, name: &str) -> Option<Arc<str>> {
+    if matches!(name, "none" | "transparent") {
+        return Some("transparent".into());
+    }
+    if let Some(hex) = name.strip_prefix('#')
+        && matches!(hex.len(), 3 | 5 | 6 | 8)
+        && hex.bytes().all(|c| c.is_ascii_hexdigit())
+    {
+        return Some(name.into());
+    }
+    if name.is_empty() {
+        return None;
+    }
+    palette.get(name).cloned()
+}
+
 fn colour(v: &Value, base: &Arc<str>) -> Arc<str> {
     v["hex"].as_str().or_else(|| v.as_str()).map_or_else(|| base.clone(), Arc::from)
 }
@@ -289,7 +315,7 @@ impl FrameLayout {
             },
         );
         let mut styles = BTreeMap::new();
-        let mut palette = BTreeMap::new();
+        let palette = palette(config);
         let mut boxes = BTreeMap::new();
         for v in c["panelStyles"].as_array().into_iter().flatten() {
             if let Some(id) = v["id"].as_str().filter(|v| !v.is_empty()) {
@@ -299,11 +325,6 @@ impl FrameLayout {
         for v in config["calloutStyles"].as_array().into_iter().flatten() {
             if let Some(id) = v["id"].as_str().filter(|v| !v.is_empty()) {
                 boxes.entry(id.into()).or_insert_with(|| PanelStyle::callout(v, dpi));
-            }
-        }
-        for v in config["colorPalette"].as_array().into_iter().flatten() {
-            if let (Some(id), Some(s)) = (v["id"].as_str(), v["value"]["hex"].as_str()) {
-                palette.entry(id.into()).or_insert_with(|| s.into());
             }
         }
         Ok(Self {

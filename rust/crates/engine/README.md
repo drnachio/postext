@@ -4315,3 +4315,39 @@ no unused alternatives between calls. `PanelPolicy::limits` defaults
 to 1,024 utterances, 262,144 input UTF-16 units and 8,388,608 cost
 evaluations across primary and backup passes. A limit returns an
 error and leaves previous results valid.
+
+## Resolve project lettering
+
+Use `Catalogue::from_styles(&styles, dpi)` with the effective density
+of the destination. For a chapter with a local language override,
+pass the resolved language and project configuration to `resolve`.
+An application can register the selected fonts in its `Typesetter`
+once. This step only chooses names, dimensions and style attributes.
+
+```rust
+use postext_engine::{Result, comics::{Role, lettering::{Catalogue, StyleRequest}}};
+use serde_json::json;
+
+fn main() -> Result<()> {
+    let settings = json!({
+        "comics": {
+            "lettering": {"fontSize": {"value": 9, "unit": "pt"}},
+            "cast": [{"id": "p", "balloonStyle": "thought", "fontFamily": "Letter"}]
+        },
+        "colorPalette": [{"id": "sea", "value": {"hex": "#007d87"}}]
+    });
+    let catalogue = Catalogue::resolve(&settings, "en", 144.)?;
+    let style = catalogue.select(StyleRequest {
+        role: Role::Speech, speaker: Some("p"), style: None,
+        family: None, color: Some("sea"),
+    });
+    assert_eq!((&*style.id, &*style.family, &*style.color), ("thought", "Letter", "#007d87"));
+    assert_eq!(style.size, 18.);
+    Ok(())
+}
+```
+
+For an existing `&Utterance`, `catalogue.select(item.into())` reads
+its style, speaker, role, color and font. Resolve again if the
+configuration, locale or effective density changes. A catalogue is
+independent of the current selection, page coordinates and font files.

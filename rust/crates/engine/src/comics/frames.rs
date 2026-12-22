@@ -130,16 +130,7 @@ impl FrameLayout {
     }
 
     fn background(&self, name: &str) -> Option<Arc<str>> {
-        if matches!(name, "none" | "transparent") {
-            return Some("transparent".into());
-        }
-        if let Some(hex) = name.strip_prefix('#')
-            && matches!(hex.len(), 3 | 5 | 6 | 8)
-            && hex.bytes().all(|c| c.is_ascii_hexdigit())
-        {
-            return Some(name.into());
-        }
-        self.palette.get(name).cloned()
+        super::settings::ink(&self.palette, name)
     }
 }
 

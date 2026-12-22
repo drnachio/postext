@@ -10755,3 +10755,17 @@ node "$source_dir/skew.mjs" prepare
 env PATH="" target/release/math < skew-input > skew-output
 node "$source_dir/skew.mjs"
 ```
+
+### Project lettering and cast selection (#2608)
+
+Compare the [1.x baseline](results/comics-catalogue-before.json) and
+[direct results](results/comics-catalogue-direct.json) with the
+[replay](BENCHMARKS.md#direct-project-lettering-2608). All 236
+catalogues, 2,199 styles including 75 custom entries, and 2,085 cast
+selections match the original hosts in native Rust and bare
+WebAssembly. This checks 59 vertical defaults, 337 italic styles, 119
+double outlines and 595 explicit final-stop policies. The corpus
+includes 151 project records and 85 additional combinations of
+locale and overrides. The same palette lookup is used for panel
+artwork and dialogue. These comparisons stop before actual glyph
+measurement, fitting and placement.

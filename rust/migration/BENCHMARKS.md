@@ -16062,3 +16062,45 @@ map before measuring. Each fresh sample clears the panel cache.
 Both include physical frame construction, panel resolution, placement,
 selected block generation and any spread projection. Capture the
 effective inputs separately, outside the two timing series.
+
+### Direct project lettering (#2608)
+
+With `catalogue` from the preceding section, build `comic_dialogue`
+without default features as above for both release targets.
+Set `dir` to the Cargo target directory.
+
+```sh
+bin="$dir/release/examples/comic_dialogue"
+module="$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+input="$catalogue/wasm/catalogue-inputs.jsonl"
+env PATH="" "$bin" --catalogue < "$input" > "$catalogue/direct.jsonl"
+node "$src/wasm.mjs" "$module" < "$input" > "$catalogue/bare.jsonl"
+for host in direct bare; do
+  set -- --smoke
+  if test "$host" = direct; then set -- --output "$catalogue/direct.json"; fi
+  python3 -B "$src/audit.py" "$catalogue" --catalogues \
+    --before "$proof/comics-catalogue-before.json" \
+    --catalogue "$catalogue/$host.jsonl" --require "$@"
+done
+```
+
+[Direct results](results/comics-catalogue-direct.json), M4, milliseconds,
+median of per-configuration percentiles over 101 samples. The full
+operation creates all resolved styles and returns five choices per
+unique cast member, including the case of an empty cast. Requests
+and bytes apply to the native operation with the input already in
+memory. The 1.x WASM row measures the JS host. The bare module is checked separately for correctness.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x + WASM full | 0.0388335 | 0.046917 | 0.0579165 | — | — |
+| 1.x + Node addon full | 0.036229 | 0.03925 | 0.0576255 | — | — |
+| Direct full | 0.004250 | 0.004396 | 0.0044375 | 72 | 19291.5 |
+| Direct catalogue alone | 0.003750 | 0.003875 | 0.0039795 | 66 | 15051.5 |
+
+The partial `default` timer has different boundaries. JS resolves
+project defaults including panel configuration. Rust builds a typed
+catalogue at one density, with the panel configuration resolved by
+`FrameLayout` separately. The test executables including all earlier
+dialogue probes occupy 5,136,848 bytes native and 4,989,947 bytes
+bare WebAssembly.
