@@ -1,0 +1,75 @@
+//! Fixed and reflowing editions use one authored sequence. Fixed pages
+//! retain line geometry above the hidden SVG, while flow text is unbroken.
+use super::{Reader, Xml, assets::Picture, opening::Piece};
+use crate::{
+    Error, Page, Result,
+    vdt::{Decoration, SectionContent},
+};
+use std::{collections::BTreeSet, fmt::Write};
+
+impl Reader<'_> {
+    pub(super) fn section(&self, out: &mut String, i: usize, page: &Page) -> Result<()> {
+        let item = &self.book.items[i];
+        let mut seen = BTreeSet::new();
+        if !self.fixed {
+            let page_break = item.breaks.iter().any(|&(at, page)| at == 0 && page > 0);
+            out.push_str(if page_break { "<div class=\"page-break\">" } else { "<div>" });
+            for &(_, page) in &item.breaks {
+                self.page_mark(out, page)?;
+            }
+        }
+        for (element, content) in page.section_content() {
+            self.book.validate_size(out.len(), self.options)?;
+            let (tag, text) = match content {
+                SectionContent::Heading(level, text) => {
+                    let tag = ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from((*level).clamp(1, 6)) - 1];
+                    (tag, Some(text))
+                }
+                SectionContent::Paragraph(text) => ("p", Some(text)),
+                SectionContent::Figure(_) => ("figure", None),
+            };
+            write!(out, "<{tag}")?;
+            if matches!(content, SectionContent::Heading(..)) {
+                write!(out, " id=\"{}\"", item.key)?;
+            }
+            if let Some(lang) = &item.read.block.language {
+                write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?;
+            }
+            if let Some(dir) = item.read.block.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto")) {
+                write!(out, " dir=\"{dir}\"")?;
+            }
+            out.push('>');
+            if let Some(text) = text {
+                if self.fixed {
+                    for decoration in &page.decorations[element.decorations.clone()] {
+                        let Decoration::Text(line) = decoration else { return Err(Error::InvalidPosition) };
+                        let piece = Piece { design: Some(text), ..line.into() };
+                        self.line_copy(out, i, page, piece, &mut seen)?;
+                    }
+                } else {
+                    for (n, (span, value)) in text.runs().enumerate() {
+                        let link = self.open_link(out, i, n, span, false)?;
+                        super::inline::marked(out, span, value, true)?;
+                        if link {
+                            out.push_str("</a>");
+                        }
+                    }
+                }
+            } else {
+                let key = element.decorations.start;
+                let Decoration::Image(image) = &page.decorations[key] else { return Err(Error::InvalidPosition) };
+                let alt = self.book.alternative(image);
+                if self.fixed {
+                    write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(alt))?;
+                } else {
+                    self.picture(out, Picture::Section(i, key), alt, false, image.crop.map(|r| (r, image.bounds)))?;
+                }
+            }
+            writeln!(out, "</{tag}>")?;
+        }
+        if !self.fixed {
+            out.push_str("</div>\n");
+        }
+        Ok(())
+    }
+}

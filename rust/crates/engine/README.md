@@ -3228,3 +3228,26 @@ text element owns each of its physical lines. `Snapshot::paint` emits
 these operations in design order after the body, including rectangular
 clips. Composition retains resource references. A consumer can defer
 reading a declared image until its page is visible.
+
+### Standalone lesson pages
+
+Some legacy books put the entire page in a heading style. When a single
+hidden heading opens its own page, look for a unique matching title
+and additional page-anchored copy or a meaningful picture in that
+style. In this case `page.section_content()` returns the reading
+sequence in author order. For example, a short label may precede the
+heading. This is a refinement of the one structural item returned by
+`snapshot.reading_order()`. Use the sequence in place of that item's
+text when present. Reading it in addition would repeat the title.
+
+Each pair contains a `RunningElement` and a `SectionContent`. Use
+`element.config_path()` for editing its setting, `element.bounds` for
+placement and `page.decorations[element.decorations.clone()]` for its
+wrapped lines or picture. A `Heading` or `Paragraph` holds logical text
+with inline marks. These text positions are local to the resolved
+template. `Figure` carries the accessible description. A display-list
+consumer can associate the same ink via `Owner::SectionElement`.
+Clipped labels, shortened text, automatic folios, repeated page
+furniture and decorative artwork do not add reading items. If the
+title is missing or ambiguous, the structural heading remains the
+source of truth. This test never depends on warning thresholds.

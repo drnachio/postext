@@ -82,7 +82,21 @@ fn projection(view: &Snapshot, page: &Page) -> Value {
         Some(BlankReason::Forced) => Some("force"),
         _ => None,
     };
+    let content = page
+        .section_content()
+        .map(|(e, c)| {
+            use postext_engine::vdt::SectionContent;
+            let (role, text): (&str, &str) = match c {
+                SectionContent::Heading(_, text) => ("heading", &text.value),
+                SectionContent::Paragraph(text) => ("paragraph", &text.value),
+                SectionContent::Figure(alt) => ("figure", alt),
+                _ => panic!("new reading role"),
+            };
+            json!([role, e.config_path(), text, e.decorations.start, e.decorations.end])
+        })
+        .collect::<Vec<_>>();
     json!({
+        "sectionContent": content,
         "label": page.label.as_ref(), "blank": blank, "headings": headings, "body": body,
         "header": running(page,true), "footer": running(page,false)
     })
@@ -159,6 +173,10 @@ fn publish(view: &Snapshot, dir: &Path, measure: bool) -> Result<(), Box<dyn std
             "requested":times.bytes.get("export")
         }));
     }
+    let mut profile = ExportOptions { embed_fonts: true, ..Default::default() };
+    profile.pdf.conformance = Some(vec!["pdfa-4".into(), "pdfua-2".into()]);
+    let ua2 = view.export_with(Format::Pdf, &profile, &cancel, |_| {})?;
+    fs::write(dir.join("ua2.pdf"), ua2.bytes)?;
     for page in 0..view.page_count() {
         let options = ExportOptions { page, ..Default::default() };
         let svg = view.export_with(Format::Svg, &options, &cancel, |_| {})?;

@@ -10,6 +10,7 @@ mod flow;
 mod inline;
 mod nav;
 mod opening;
+mod section;
 
 use super::{
     ExportOptions, Format,

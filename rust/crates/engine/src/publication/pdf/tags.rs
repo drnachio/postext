@@ -37,6 +37,7 @@ pub(super) struct Tags {
     nodes: Vec<Node>,
     destinations: Vec<Ref>,
     items: Vec<Option<usize>>,
+    sections: BTreeMap<(usize, usize), usize>,
     labels: BTreeMap<usize, usize>,
     cells: BTreeMap<(usize, usize, usize), usize>,
     cell_images: BTreeMap<(usize, usize, usize), usize>,
@@ -175,7 +176,13 @@ impl Tags {
                 Some(Object::Vector { alt, .. }) => alt.as_ref(),
                 _ => "",
             };
-            let node = t.child(Some(parent), kind);
+            let first_node = t.nodes.len();
+            let node = if let Some(page) = book.section_page(i) {
+                t.section_nodes(page, parent, kind, log)?
+            } else {
+                t.child(Some(parent), kind)
+            };
+            let item_nodes = first_node..t.nodes.len();
             t.items.push(Some(node));
             if f.resource_note.is_some() {
                 // A resource note follows the entire table or figure. It
@@ -193,7 +200,10 @@ impl Tags {
                 && !same_language(&f.language, &book.meta.language)
                 && (read.block.language.is_some() || !same_language(&f.language, &book.view.styles().locale))
             {
-                write!(t.nodes[node].attrs, " /Lang {}", string(&language(&f.language)))?;
+                let lang = string(&language(&f.language));
+                for child in &mut t.nodes[item_nodes] {
+                    write!(child.attrs, " /Lang {lang}")?;
+                }
             }
             if matches!(kind, "Note" | "FENote") {
                 let label = if let Role::Note(key) = &f.role { key.as_ref() } else { item.key.as_str() };
@@ -280,6 +290,43 @@ impl Tags {
         }
         t.content.resize_with(book.view.page_count(), Vec::new);
         Ok(t)
+    }
+    fn section_nodes(
+        &mut self,
+        page: &crate::Page,
+        parent: usize,
+        kind: &'static str,
+        log: &mut Vec<Diagnostic>,
+    ) -> Result<usize> {
+        use crate::vdt::SectionContent;
+        let mut heading = None;
+        for (element, content) in page.section_content() {
+            let node = match content {
+                SectionContent::Heading(..) => {
+                    let node = self.child(Some(parent), kind);
+                    heading = Some(node);
+                    node
+                }
+                SectionContent::Paragraph(_) => self.child(Some(parent), "P"),
+                SectionContent::Figure(alt) => {
+                    let node = self.child(Some(parent), "Figure");
+                    if alt.trim().is_empty() {
+                        log.push(Diagnostic::warning(
+                            "pdfMissingAlt",
+                            format!("missing alternative for {}", element.config_path()),
+                        ));
+                    } else {
+                        write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(alt))?;
+                    }
+                    node
+                }
+            };
+            self.sections.insert((page.index, element.decorations.start), node);
+        }
+        heading.ok_or(crate::Error::InvalidPosition)
+    }
+    pub fn section(&self, page: usize, start: usize) -> Option<usize> {
+        self.sections.get(&(page, start)).copied()
     }
     pub fn destination(&self, item: usize) -> Option<Ref> {
         self.destinations.get(self.item(item).unwrap_or(0)).copied()

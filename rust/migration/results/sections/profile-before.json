@@ -1,0 +1,73 @@
+{
+  "commit": "6603c258b",
+  "cli": "postext-native",
+  "profile": [
+    "pdfa-4",
+    "pdfua-2"
+  ],
+  "result": {
+    "toc": [
+      [
+        1,
+        "Rivers and seas",
+        1
+      ],
+      [
+        1,
+        "The weather",
+        2
+      ],
+      [
+        1,
+        "Maps and plans",
+        3
+      ]
+    ],
+    "text": [
+      "thewateronearthriversandseaswatercoversmostoftheplanet.riverscarryitfromthehillsdowntothesea,whereitjoinstheoceans.alongthewayitshapesvalleys,feedsfieldsandgivestownsthewatertheydrink.someriversdryupinsummer;othersneverstop.",
+      "thewateronearththeweathertheweatheriswhattheairisliketoday:warmorcold,wetordry,stillorwindy.wemeasureitwithathermometer,araingaugeandaweathervaneontheschoolroof.overmanyyearstheweatherofaplacemakesitsclimate.raingauge",
+      "findingourwaymapsandplansamapshowsalargeplacefromabove,smallerthanitis.aplanshowsasmallplace,suchasaclassroom.bothhaveakeythatexplainstheirsigns."
+    ],
+    "pictures": [
+      1,
+      1,
+      1
+    ],
+    "rgb": {
+      "72": [
+        "c7e5165ce0cd3bc1763028e9210895e26faeaad92e55bcfdb16feddd00c0a04d",
+        "e394e5952cfb4499bfc267dde4173d7f00ec58375f016f60009ba24d2462a74b",
+        "fb7b461a9578822b896daf0c5659cda1b268a687204e83908d6c3e5c14719199"
+      ],
+      "144": [
+        "33cfdb5db17eeb7bb6491107b2902b2ed8985d863e87da0b6df05354abb3b568",
+        "7d3f4b254e74418cd404f2aec887140a2bb489a1dce807b2bc4a01a4037e0ee3",
+        "9bfb8879d818083d89e61d48a74de42195783d56f8db122b5c89380e11611e7e"
+      ],
+      "288": [
+        "8d9c5e85db5d4c685eae7fe3e77333e7a25502ed9f5e1a58469e38deb2c94e8b",
+        "0483407112565c7f3369341d6a8f9ec0924f11d9ff2f55eb292a6ae233b2ec5d",
+        "e1aa315be98c1dbd2a1ab3404f2541a7d0f79e82ef36d82f3bc16b4af6663f92"
+      ]
+    },
+    "marked": [
+      0,
+      0,
+      0
+    ],
+    "tags": [
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ]
+    ]
+  }
+}

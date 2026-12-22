@@ -186,7 +186,7 @@ impl Reader<'_> {
         out.push_str("</figure>\n");
         Ok(())
     }
-    fn picture(
+    pub(super) fn picture(
         &self,
         out: &mut String,
         slot: Picture,
@@ -302,6 +302,10 @@ impl Reader<'_> {
             let is_list = f.object.is_none() && matches!(f.role, Role::ListItem(_));
             if !is_list {
                 close(out, &mut stack, 0)
+            }
+            if let Some(page) = self.book.section_page(i) {
+                self.section(out, i, page)?;
+                continue;
             }
             if let Some(o) = f.object.as_deref() {
                 self.object(out, i, o)?;

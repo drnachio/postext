@@ -228,7 +228,9 @@ impl<'a> Output<'a> {
                 if !p.state.nested {
                     p.ruby.clear();
                     p.ruby.resize(line.line.readings().len(), (None, None));
-                    p.state.tag = p.state.item.and_then(|i| self.tags.line(i, line.role))
+                    if let Some(i) = p.state.item {
+                        p.state.tag = self.tags.line(i, line.role);
+                    }
                 }
                 if let Some(task) = line.line.task {
                     // Paint both paths as one selectable character in the Lbl.
@@ -250,6 +252,10 @@ impl<'a> Output<'a> {
             }
             Owner::CellImage(row, column) => {
                 p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));
+            }
+            Owner::SectionElement(e, _) => {
+                p.state.item = None;
+                p.state.tag = self.tags.section(p.index, e.decorations.start);
             }
             Owner::Decoration => {
                 p.state.item = None;

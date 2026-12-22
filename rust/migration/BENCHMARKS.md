@@ -11767,3 +11767,22 @@ ms (p50 / p95 / p99). Flow HTML and EPUB took 0.00446 / 0.00450 /
 0.00454 and 0.06346 / 0.06588 / 0.06942 ms, respectively. Neither flow
 file contained any of the nine lesson paragraphs. They provide a cost
 baseline for restoring the material. They are incomplete publications.
+
+The [complete reading run](results/sections/reading.json) took
+3.10842 / 3.36271 / 3.87971 ms to generate a tagged 24,996-byte PDF.
+Fixed HTML took 0.31942 / 0.32987 / 0.34100 ms, reflowing HTML
+0.00658 / 0.00667 / 0.00667 ms, fixed EPUB 2.69558 / 2.81467 /
+2.89213 ms and reflowable EPUB 0.07308 / 0.07517 / 0.07904 ms.
+Each of 101 measured outputs per format was byte-identical to its
+first export. The profile, command, SVG and pixel checks ran separately.
+
+[Standalone composition](results/sections/sequence.json) still matches
+all 64 projections with `--require all --require-reading`. Retaining
+the semantic sequence initially required 2,677 allocations and 582,719
+requested bytes for the three lessons. Comparing heading words as
+iterators and checking literal text without allocating a placeholder
+buffer for plain strings brought this to 2,536 and 572,763 bytes.
+The final warm run measured 0.38783 / 0.50558 / 0.65442 ms, with a
+parallel binding build. Use a quiet host for comparing tail latency.
+The export timings above predate that allocation change. The 16 labels,
+decoration ranges and role assignments match in both runs.

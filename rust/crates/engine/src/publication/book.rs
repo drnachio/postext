@@ -190,22 +190,22 @@ impl<'a> Book<'a> {
     pub fn note(&self, chapter: usize, key: &str) -> Option<usize> {
         self.notes.get(&(chapter, key)).copied()
     }
+    /// Resolve the single logical heading whose visible contents belong
+    /// to the opener's design. All publication modes use the same test.
+    pub fn section_page(&self, item: usize) -> Option<&'a crate::Page> {
+        let read = self.items.get(item)?.read;
+        if !read.first.hidden {
+            return None;
+        }
+        let page = self.view.page(read.location.page)?;
+        (page.section.as_ref()?.block == read.id && page.section_content().next().is_some()).then_some(page)
+    }
     pub fn first_page(&self, item: usize) -> usize {
         self.items[item].read.location.page
     }
     /// A generated figure number is never a substitute for an accessible description.
     pub fn alternative<'b>(&'b self, img: &'b crate::vdt::Image) -> &'b str {
-        if img.decorative {
-            return "";
-        }
-        if !img.alt.trim().is_empty() {
-            return &img.alt;
-        }
-        let Some(resource) = self.view.document().resource(&img.id) else {
-            return "";
-        };
-        let c = &resource.metadata()["caption"];
-        c.as_str().or_else(|| c["text"].as_str()).unwrap_or_default().trim()
+        img.alternative(self.view.document())
     }
     pub fn validate_size(&self, bytes: usize, options: &ExportOptions) -> Result<()> {
         if bytes > options.max_bytes { Err(Error::Limit("publication bytes")) } else { Ok(()) }

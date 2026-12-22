@@ -87,6 +87,74 @@ def page_data(path):
         }
 
 
+def same_ink(path, second):
+    """Check each output condition against its own unchanged baseline.
+    Keep the cross-profile colour difference visible independently.
+    """
+    import numpy as np
+    before = Path(__file__).parent.parent / "results/sections/profile-before.json"
+    baseline = json.loads(before.read_text())["result"]
+    for field in ("rgb", "text", "toc", "pictures"):
+        assert second[field] == baseline[field], (field, "PDF/A-4 regression")
+    changes = {}
+    with pdf.open(path / "book.pdf") as a, pdf.open(path / "ua2.pdf") as b:
+        for index, (first, next_page) in enumerate(zip(a, b, strict=True)):
+            assert first.read_contents() == next_page.read_contents(), index
+            for dpi in [72, 144, 288]:
+                pixels = [np.frombuffer(p.get_pixmap(dpi=dpi).samples, dtype=np.uint8).astype(np.int16)
+                          for p in (first, next_page)]
+                diff = np.abs(pixels[1] - pixels[0])
+                changes.setdefault(str(dpi), []).append(dict(channels=int(np.count_nonzero(diff)), peak=int(diff.max())))
+    return {"rgb": second["rgb"], "crossProfileDifference": changes}
+
+
+def pdf_reading(path, groups):
+    """Check both directions of the lesson's flat structure and decode
+    the text of each element in isolation. Only an in-memory copy changes.
+    This fixture has a single stream per page and no nested marked text.
+    """
+    refs = lambda value: [int(x) for x in re.findall(r"(\d+) 0 R", value)]
+    expected = [(i, "/H1" if name.startswith("title-") else "/P", text)
+                for i, group in enumerate(groups) for name, text in group]
+    with pdf.open(stream=path.read_bytes(), filetype="pdf") as doc:
+        def key(ref, k):
+            return doc.xref_get_key(ref, k)[1]
+
+        root, = refs(key(doc.pdf_catalog(), "StructTreeRoot"))
+        book, = refs(key(root, "K"))
+        assert key(book, "S") == "/Document"
+        nodes = refs(key(book, "K"))
+        assert len(nodes) == len(expected)
+        parent, = refs(key(root, "ParentTree"))
+        parents = {int(k): refs(doc.xref_object(int(x))) for k, x in
+                   re.findall(r"(\d+)\s+(\d+) 0 R", key(parent, "Nums"))}
+        streams = [p.read_contents() for p in doc]
+        pattern = re.compile(rb"/(H1|P) << /MCID (\d+) >> BDC(.*?)EMC", re.S)
+        owned = [[] for _ in doc]
+        decoded = []
+        for ref, (page, role, text) in zip(nodes, expected):
+            assert key(ref, "S") == role and refs(key(ref, "P")) == [book]
+            pairs = re.findall(r"/Pg\s*(\d+) 0 R\s*/MCID\s*(\d+)", key(ref, "K"))
+            assert pairs and all(int(p) == doc[page].xref for p, _ in pairs)
+            ids = [int(k) for _, k in pairs]
+            start = len(owned[page])
+            assert ids == list(range(start, start + len(ids)))
+            owned[page].extend([ref] * len(ids))
+            keep = set(ids)
+            part = pattern.sub(lambda m: m[0] if int(m[2]) in keep else b" ", streams[page])
+            stream, = doc[page].get_contents()
+            doc.update_stream(stream, part)
+            actual = flat(doc[page].get_text())
+            assert actual == text, (path, page, role, ids, actual, text)
+            decoded.append([page, role, ids, actual])
+        for page, owners in enumerate(owned):
+            assert parents[int(key(doc[page].xref, "StructParents"))] == owners
+            assert len(owners) == len(pattern.findall(streams[page]))
+            for role, k, _ in pattern.findall(streams[page]):
+                assert key(owners[int(k)], "S") == "/" + role.decode("ascii")
+        return decoded
+
+
 def verify_publication(path, expected, require):
     lines = expected["pages"]
     labels = [[1, p["headings"][0]["text"], i + 1] for i, p in enumerate(lines)]
@@ -111,6 +179,16 @@ def verify_publication(path, expected, require):
             assert all(order), (path, name, order)
     if require:
         assert all(tree["marked"]), (path, "missing PDF text associations")
+        tree["reading"] = pdf_reading(path / "book.pdf", groups)
+        if (path / "ua2.pdf").exists():
+            second = page_data(path / "ua2.pdf")
+            tree["secondProfile"] = same_ink(path, second)
+            assert pdf_reading(path / "ua2.pdf", groups) == tree["reading"]
+            for i, group in enumerate(groups, 1):
+                svg = ET.parse(path / f"page-{i}.svg")
+                labels = [(e.get("role"), flat(e.get("aria-label"))) for e in svg.iter() if e.get("aria-label")]
+                assert labels == [("heading" if name.startswith("title-") else "img", s) for name, s in group]
+            tree["svgElements"] = [len(g) for g in groups]
         kinds = [t for t, children in tree["tags"] if children]
         assert kinds.count("/H1") == 3 and kinds.count("/P") == 13, (path, kinds)
     tree["formats"] = formats
@@ -137,6 +215,9 @@ def main():
                 info = json.loads((here / (name + ".json")).read_text())
                 data["warnings"][name] = [w for w in info.get("warnings", []) if w["kind"] == "contentInConfig"]
         reports[host] = data
+    if args.require_reading:
+        assert reports["sdk"]["secondProfile"]
+        assert reports["sdk"]["reading"] == reports["rust"]["reading"]
     assert reports["wasm"] == reports["native"], "old mode publication mismatch"
     assert all(v["rgb"] == reports["wasm"]["rgb"] for v in reports.values()), "different page ink"
     if args.baseline:

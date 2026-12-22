@@ -332,3 +332,133 @@ fn label_review_preserves_scalar_boundaries_and_caps_paths_per_owner() {
     assert!(!rule.evaluate("一二三四五六七八").content);
     assert!(rule.evaluate("一二三四五六七八九").content);
 }
+
+fn card(id: &str, text: &str, top: usize) -> Value {
+    let mut e = slot(text)["elements"][0].clone();
+    e["id"] = json!(id);
+    e["placement"] = placement(180, 34);
+    e["placement"]["offset"]["y"] = pt(top);
+    e["inlineMarks"] = json!(true);
+    e
+}
+
+fn lesson() -> Value {
+    let mut c = config();
+    c["checks"] = json!({"contentInConfig":{"enabled":false}});
+    c["headingStyles"][0]["header"] = json!({"elements":[
+        card("kicker","First lesson",10),
+        card("name","OCEAN",42),
+        card("words","Follow the **water** and its course.",68),
+        card("folio","Page {pageNumber}",130),
+        card("total","{totalPages}",145)
+    ]});
+    c
+}
+
+#[test]
+fn the_reading_sequence_belongs_to_the_single_hidden_opener() {
+    use postext_engine::{Owner, vdt::SectionContent};
+    let e = engine();
+    let mut session = e.session(document("# Ocean {style=blue}", lesson())).unwrap();
+    let first = session.compose().unwrap();
+    let p = first.page(0).unwrap();
+    let content = p.section_content().collect::<Vec<_>>();
+    assert_eq!(content.len(), 3);
+    assert!(matches!(content[1].1, SectionContent::Heading(1,t) if &*t.value=="OCEAN"));
+    assert!(matches!(content[2].1, SectionContent::Paragraph(t) if t.spans.iter().any(|s|s.marks.bold)));
+    assert_eq!(content[1].0.config_path(), "/headingStyles/0/header/elements/1");
+    assert_eq!(first.reading_order().count(), 1);
+    assert!(first.content_in_config().is_empty());
+    let mut painted = Vec::new();
+    first
+        .paint(0, None, |command| {
+            if let Command::Push(group) = command
+                && let Owner::SectionElement(el, n) = group.owner
+            {
+                assert!(std::ptr::eq(p.running_at(n).unwrap(), el));
+                painted.push(el.ordinal);
+            }
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(painted, [0, 1, 2]);
+    let changed = session.edit(Edit::new(&first, 0, 2..7, "Sea")).unwrap().snapshot;
+    assert_eq!(changed.page(0).unwrap().section_content().count(), 0);
+    let restored = session.edit(Edit::new(&changed, 0, 2..5, "Ocean")).unwrap().snapshot;
+    assert_eq!(restored.page(0).unwrap().section_content().count(), 3);
+    assert_eq!(p.section_content().count(), 3);
+}
+
+#[test]
+fn furniture_ambiguous_titles_and_incomplete_text_keep_the_source_reading_order() {
+    let e = engine();
+    let only = "# Ocean {style=blue}";
+    let count = |src: &str, settings: Value| {
+        let v = e.compose(&document(src, settings)).unwrap();
+        v.pages().map(|p| p.section_content().count()).sum::<usize>()
+    };
+    assert_eq!(count("# Ocean {style=blue}\n\nFlow text.", lesson()), 0);
+    assert_eq!(count("# Ocean {style=blue}\n\n:::pagebreak\n\nMore.", lesson()), 3);
+    assert_eq!(count("# Ocean {style=blue hidden=false}", lesson()), 0);
+    let mut duplicate = lesson();
+    duplicate["headingStyles"][0]["header"]["elements"][0] = card("another", "ocean", 10);
+    assert_eq!(count(only, duplicate), 0);
+    let mut same = lesson();
+    same["headingStyles"][0]["header"]["elements"][1]["content"] = json!("{chapterTitle}");
+    assert_eq!(count(only, same), 3);
+    let mut limited = lesson();
+    let elements = &mut limited["headingStyles"][0]["header"]["elements"];
+    elements[0]["placement"]["anchor"]["to"] = json!("container");
+    elements[2]["overflow"] = json!("clip");
+    assert_eq!(count(only, limited.clone()), 0);
+    let tail = &mut limited["headingStyles"][0]["header"]["elements"][2];
+    tail["content"] = json!("A long line of words that cannot fit");
+    tail["placement"] = placement(35, 20);
+    tail["overflow"] = json!("ellipsis-end");
+    assert_eq!(count(only, limited), 0);
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn publication_keeps_illustrated_lessons_and_omits_decorative_pictures() {
+    use postext_engine::{CONFIG_VERSION, Chapter, Format, OpenOptions, vdt::SectionContent};
+    let mut settings = lesson();
+    let elements = settings["headingStyles"][0]["header"]["elements"].as_array_mut().unwrap();
+    for decorative in [true, false] {
+        elements.push(json!({"id":if decorative{"backdrop"}else{"artwork"},
+            "kind":"image","resourceId":"art","decorative":decorative,"placement":placement(90,45)}));
+    }
+    let manifest = json!({"id":"lesson","name":"Lesson","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "config":settings,"chapters":[{"file":"0.md","title":""}],
+        "resources":[{"id":"art","kind":"svg","typeId":"figure","altText":"A map of currents",
+        "svg":{"fileId":"art.svg","width":120,"height":60}}]});
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="blue"/></svg>"#;
+    let book = OpenOptions::default()
+        .from_parts(
+            manifest,
+            vec![Chapter::new("0.md", "", "# Ocean {style=blue}")],
+            [("art.svg".into(), Arc::from(svg.as_slice()))].into(),
+        )
+        .unwrap();
+    let view = engine().compose(&book).unwrap();
+    let p = view.page(0).unwrap();
+    assert_eq!(p.section_content().count(), 4);
+    assert!(
+        matches!(p.section_content().last().unwrap().1, SectionContent::Figure(alt) if &**alt=="A map of currents")
+    );
+    for mode in [Format::Html, Format::HtmlReflowable] {
+        let html = String::from_utf8(view.export(mode).unwrap().bytes).unwrap();
+        let body = html.split_once("<body").unwrap().1;
+        assert_eq!(body.matches("<h1 ").count(), 1);
+        assert!(body.contains("<strong>water</strong>"), "{body}");
+        assert!(body.contains("A map of currents"));
+        if mode == Format::HtmlReflowable {
+            assert_eq!(body.matches("<img ").count(), 1);
+            assert!(!body.contains("Page 1"));
+        }
+    }
+    for mode in [Format::Epub, Format::EpubFixed] {
+        let publication = view.export(mode).unwrap();
+        assert!(!publication.diagnostics.iter().any(|d| d.code == "missing-alt"));
+    }
+}

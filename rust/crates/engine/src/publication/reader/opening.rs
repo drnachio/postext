@@ -79,12 +79,14 @@ pub(super) struct Piece<'a> {
     pub range: Range<usize>,
     pub bounds: crate::Rect,
     pub after: &'a str,
+    pub design: Option<&'a crate::markup::Text>,
 }
 impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
     fn from(line: &'a crate::PlacedLine) -> Self {
         Self {
             line,
             range: 0..line.text().len(),
+            design: None,
             bounds: line.advance_bounds(),
             after: if line.role.is_text() && line.role != crate::vdt::LineRole::Body { "" } else { "\n" },
         }

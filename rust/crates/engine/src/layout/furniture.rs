@@ -2,6 +2,7 @@
 //! repeating titles share shaped lines, even in a long publication.
 mod artwork;
 mod geometry;
+mod section;
 mod typeset;
 use super::Plan;
 use crate::{
@@ -136,6 +137,7 @@ impl Slot<'_> {
             bounds,
             decorations,
             clip: false,
+            content: None,
             panel: None,
         }
     }
@@ -323,6 +325,9 @@ impl Cache {
                     (Decoration::Text(l), slot.source.clone())
                 }));
                 let mut element = slot.element(RunningKind::Text, bounds, start..out.len());
+                if let Some(text) = &entry.content {
+                    element.content = Some(Arc::new(crate::vdt::SectionContent::Paragraph(text.clone())));
+                }
                 element.clip = v["overflow"] == "clip";
                 running.push(element);
             }
@@ -330,6 +335,7 @@ impl Cache {
         if !extra.is_empty() {
             page.running_font_issues = extra.into();
         }
+        section::identify(plan, page, &mut running, &out);
         page.running = running.into();
         Ok(out)
     }

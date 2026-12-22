@@ -1,0 +1,86 @@
+//! Resolve standalone lesson pages once, before the VDT is delivered.
+//! The classification must be independent of preflight options and formats.
+use super::{Decoration, DecorationSource, Page, Plan, RunningElement, RunningOwner, Slot};
+use crate::vdt::{Role, SectionContent};
+
+pub(super) fn page_element(slot: &Slot<'_>) -> bool {
+    matches!(slot.owner, RunningOwner::Heading(_)) && slot.definition["placement"]["anchor"]["to"] == "page"
+}
+
+fn title_matches(text: &str, title: &str) -> bool {
+    fn words(s: &str) -> impl Iterator<Item = impl Iterator<Item = char> + '_> {
+        s.split_whitespace().map(|word| word.chars().flat_map(char::to_uppercase))
+    }
+    let mut expected = words(title);
+    words(text).all(|word| expected.next().is_some_and(|other| other.eq(word))) && expected.next().is_none()
+}
+
+fn editorial(template: &str) -> bool {
+    if !template.contains('{') {
+        return template.chars().any(char::is_alphabetic);
+    }
+    !["{pageNumber}", "{pageCount}", "{totalPages}", "{bookTotalPages}"].iter().any(|field| template.contains(field))
+        && crate::config::design_text_literal(template).chars().any(char::is_alphabetic)
+}
+
+fn opener<'a>(plan: &Plan<'a>, page: &Page) -> Option<(usize, u8, &'a str)> {
+    let section = page.section.as_ref()?;
+    let [fragment] = &*page.fragments else { return None };
+    let Role::Heading(level) = fragment.role else { return None };
+    if fragment.block != section.block || !fragment.hidden || fragment.parent.is_some() {
+        return None;
+    }
+    let block = plan.chapters[section.block.chapter].block(section.block.index)?;
+    let title = block.text.value.trim();
+    (!title.is_empty()).then_some((section.index, level, title))
+}
+
+pub(super) fn identify(
+    plan: &Plan<'_>,
+    page: &Page,
+    elements: &mut [RunningElement],
+    paint: &[(Decoration, DecorationSource)],
+) {
+    if !elements.iter().any(|e| e.content.is_some()) {
+        return;
+    }
+    if let Some((index, level, title)) = opener(plan, page) {
+        let style = &plan.styles.settings["headingStyles"][index];
+        let mut headings = 0;
+        let mut others = 0;
+        for entry in elements.iter_mut() {
+            if entry.owner != RunningOwner::Heading(index) {
+                entry.content = None;
+                continue;
+            }
+            let slot = if matches!(entry.source, DecorationSource::Header(_)) { "header" } else { "footer" };
+            let settings = &style[slot]["elements"][entry.ordinal];
+            if settings["placement"]["anchor"]["to"] != "page" {
+                entry.content = None;
+                continue;
+            }
+            if let Some(SectionContent::Paragraph(text)) = entry.content.as_deref() {
+                let template = settings["content"].as_str().unwrap_or_default();
+                if title_matches(&text.value, title) {
+                    headings += 1;
+                    entry.content = Some(SectionContent::Heading(level, text.clone()).into());
+                } else if editorial(template) {
+                    others += 1;
+                } else {
+                    entry.content = None;
+                }
+            } else if let Some((Decoration::Image(img), _)) = paint.get(entry.decorations.start)
+                && !img.decorative
+            {
+                others += 1;
+                entry.content = Some(SectionContent::Figure(img.alternative(plan.doc).into()).into());
+            }
+        }
+        if headings == 1 && others > 0 {
+            return;
+        }
+    }
+    for element in elements {
+        element.content = None;
+    }
+}

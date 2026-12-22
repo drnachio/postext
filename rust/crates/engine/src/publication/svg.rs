@@ -139,6 +139,20 @@ impl Writer<'_> {
         s.push_str("<g");
         match group.owner {
             Owner::Decoration | Owner::Registration => s.push_str(" aria-hidden=\"true\""),
+            Owner::SectionElement(el, i) => {
+                use crate::vdt::SectionContent;
+                // All lines of a wrapped paragraph share a single accessible name.
+                match (i == el.decorations.start, el.content.as_deref()) {
+                    (true, Some(SectionContent::Heading(level, text))) => {
+                        write!(s, r#" role="heading" aria-level="{level}" aria-label="{}""#, Xml(&text.value))?
+                    }
+                    (true, Some(SectionContent::Paragraph(text))) => {
+                        write!(s, r#" role="img" aria-label="{}""#, Xml(&text.value))?
+                    }
+                    (true, Some(SectionContent::Figure(_))) => {} // Image carries its own alt text.
+                    _ => s.push_str(" aria-hidden=\"true\""),
+                }
+            }
             Owner::Fragment(id, loc) => {
                 write!(
                     s,
@@ -261,9 +275,12 @@ impl Writer<'_> {
                 equation_paths(&mut self.body, &mut self.cache, ink, self.max_bytes)?;
                 self.body.push_str("</g>");
             }
-            Command::Image(i) => {
-                self.image(i.destination(), Asset::read(self.view.document(), i)?, &i.alt, i.decorative)?
-            }
+            Command::Image(i) => self.image(
+                i.destination(),
+                Asset::read(self.view.document(), i)?,
+                i.alternative(self.view.document()),
+                i.decorative,
+            )?,
             Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg), alt, false)?,
         }
         if self.body.len().saturating_add(self.defs.len()) > self.max_bytes {

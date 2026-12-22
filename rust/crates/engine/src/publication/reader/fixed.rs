@@ -35,7 +35,7 @@ impl Reader<'_> {
         let width = (96. * p.bounds.width / self.book.view.styles().page.dpi).round().max(1.);
         (width, (p.bounds.height * (width / p.bounds.width)).round().max(1.))
     }
-    fn line_copy(
+    pub(super) fn line_copy(
         &self,
         out: &mut String,
         i: usize,
@@ -43,7 +43,7 @@ impl Reader<'_> {
         piece: Piece<'_>,
         seen: &mut BTreeSet<(usize, usize)>,
     ) -> Result<()> {
-        let Piece { line, ref range, bounds: r, after } = piece;
+        let Piece { line, ref range, bounds: r, after, design } = piece;
         let l = &line.line;
         let item = &self.book.items[i];
         let x = |n: f64| N(100. * n / p.bounds.width);
@@ -69,10 +69,11 @@ impl Reader<'_> {
             _ => (),
         }
         out.push_str("\">");
-        let text = item
-            .read
-            .line_text(line.role)
-            .filter(|_| line.role != LineRole::Marker && !matches!(item.read.first.role, Role::Note(_)));
+        let text = design.or_else(|| {
+            item.read
+                .line_text(line.role)
+                .filter(|_| line.role != LineRole::Marker && !matches!(item.read.first.role, Role::Note(_)))
+        });
         let fields = !l.tabs().is_empty() && r.width > 0.;
         if text.is_some() || fields {
             let mut runs: Vec<_> = l.runs.iter().filter(|r| !r.is_leader()).collect();
@@ -182,6 +183,10 @@ impl Reader<'_> {
         fragments.sort_by_key(|&(i, f)| (i, f.first_line));
         for (i, f) in fragments {
             job.cancel.check()?;
+            if let Some(page) = self.book.section_page(i) {
+                self.section(out, i, page)?;
+                continue;
+            }
             let item = &self.book.items[i];
             let tag = match f.role {
                 Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],

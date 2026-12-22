@@ -269,6 +269,22 @@ pub struct Image {
 }
 
 impl Image {
+    /// Accessible description, with an authored resource caption as a
+    /// fallback. A decorative picture and an unlabelled picture both
+    /// return an empty string. Check [Image::decorative] to distinguish them.
+    pub fn alternative<'a>(&'a self, document: &'a crate::Document) -> &'a str {
+        if self.decorative {
+            return "";
+        }
+        if !self.alt.trim().is_empty() {
+            return &self.alt;
+        }
+        let Some(resource) = document.resource(&self.id) else {
+            return "";
+        };
+        let c = &resource.metadata()["caption"];
+        c.as_str().or_else(|| c["text"].as_str()).unwrap_or_default().trim()
+    }
     /// Destination of the full uncropped image. A display-list clip limits
     /// painting to the visible bounds when a crop is present.
     pub fn destination(&self) -> Rect {
@@ -713,6 +729,21 @@ pub struct RunningBox {
     pub(crate) paths: crate::paint::FramePaths,
 }
 
+/// Semantic content of a standalone section design. The page's hidden
+/// heading remains the document anchor. Text ranges here belong to the
+/// resolved design string, separate from the chapter's Markdown offsets.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SectionContent {
+    /// A visible rendering of the opening heading and its original level.
+    Heading(u8, Arc<crate::markup::Text>),
+    /// Authored text with inline marks, before wrapping and hyphenation.
+    Paragraph(Arc<crate::markup::Text>),
+    /// A meaningful picture and its alternative text. The corresponding
+    /// image is stored in the element's decoration range.
+    Figure(Arc<str>),
+}
+
 /// A single running design element in page coordinates. A wrapped
 /// paragraph owns all of its lines, including lines crossing a clip.
 #[derive(Clone, Debug, PartialEq)]
@@ -731,6 +762,8 @@ pub struct RunningElement {
     pub clip: bool,
     /// Fill, outline and rounded corners of a box.
     pub panel: Option<Arc<RunningBox>>,
+    /// Reading role on an independent section opener, when applicable.
+    pub content: Option<Arc<SectionContent>>,
     /// Half-open range into [Page::decorations] in paint order.
     pub decorations: Range<usize>,
 }
@@ -894,6 +927,12 @@ pub struct Page {
 }
 
 impl Page {
+    /// Editorial elements of a standalone section page, in authored order.
+    /// The page's only visible heading occurs once in this sequence. A page
+    /// with ordinary running furniture yields an empty iterator.
+    pub fn section_content(&self) -> impl Iterator<Item = (&RunningElement, &SectionContent)> + Clone {
+        self.running.iter().filter_map(|element| Some((element, element.content.as_deref()?)))
+    }
     /// Resolve a decoration index to its running element. Column rules,
     /// note separators and part backgrounds have no such owner.
     pub fn running_at(&self, index: usize) -> Option<&RunningElement> {

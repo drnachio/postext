@@ -53,11 +53,33 @@ def fields(row):
     return result
 
 
+def reading_sequences(direct):
+    count = {}
+    for key, row in direct.items():
+        for i, page in enumerate(row["pages"]):
+            sequence = page["sectionContent"]
+            if key != "our-world":
+                assert not sequence, (key, sequence)
+                continue
+            visible = [(j, e) for j, e in enumerate(page["header"]) if e["lines"]]
+            assert len(visible) == len(sequence)
+            for (ordinal, element), (role, path, text, start, end) in zip(visible, sequence):
+                assert path == f"/headingStyles/{i}/header/elements/{ordinal}"
+                assert role == ("heading" if element["id"].startswith("title-") else "paragraph")
+                words = "".join(line[0] for line in element["lines"])
+                assert "".join(text.casefold().split()) == "".join(words.casefold().split())
+                assert end - start == len(element["lines"])
+            count[key] = count.get(key, 0) + len(sequence)
+    assert count == {"our-world": 16}
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("wasm", "addon", "direct"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--require", nargs="+", help="pages labels headings body header footer warnings or all")
+    parser.add_argument("--require-reading", action="store_true")
     parser.add_argument("--baseline", type=Path, help="check the original inputs and both 1.x trees")
     args = parser.parse_args()
     wasm, addon, direct = map(read, (args.wasm, args.addon, args.direct))
@@ -95,6 +117,8 @@ def main():
             "nativeBytes": samples(after["bytes"]),
         },
     }
+    if args.require_reading:
+        report["sectionContent"] = reading_sequences(direct)
     print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
     for k in (differences if args.require == ["all"] else args.require or []):
         assert not differences[k], (k, differences[k])

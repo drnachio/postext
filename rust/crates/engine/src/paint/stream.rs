@@ -338,7 +338,12 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
-    fn decoration(&mut self, item: &'a Decoration, design: Option<&'a crate::vdt::RunningElement>) -> Result<()> {
+    fn decoration(
+        &mut self,
+        index: usize,
+        item: &'a Decoration,
+        design: Option<&'a crate::vdt::RunningElement>,
+    ) -> Result<()> {
         let bounds = match item {
             Decoration::Fill(rect, _) => *rect,
             Decoration::Text(l) => l.paint_bounds(),
@@ -348,7 +353,9 @@ impl<'a> Stream<'a, '_> {
         if !self.visible.intersects(bounds) || clip.is_some_and(|r| !self.visible.intersects(r)) {
             return Ok(());
         }
-        let mut group = Group::new(Owner::Decoration);
+        let owner =
+            design.filter(|e| e.content.is_some()).map_or(Owner::Decoration, |e| Owner::SectionElement(e, index));
+        let mut group = Group::new(owner);
         group.clip = clip;
         (self.send)(Command::Push(group))?;
         match item {
@@ -404,7 +411,7 @@ impl Snapshot {
         // boxes and images instead follow the authored stacking order.
         for (i, d) in p.decorations.iter().enumerate() {
             if matches!(d, Decoration::Fill(..)) && p.running_at(i).is_none() {
-                stream.decoration(d, None)?;
+                stream.decoration(i, d, None)?;
             }
         }
         if let Some(sheet) = &p.composed {
@@ -442,7 +449,7 @@ impl Snapshot {
         for (i, d) in p.decorations.iter().enumerate() {
             let element = p.running_at(i);
             if element.is_some() || !matches!(d, Decoration::Fill(..)) {
-                stream.decoration(d, element)?;
+                stream.decoration(i, d, element)?;
             }
         }
         if let Some(marks) = &p.cut_lines {

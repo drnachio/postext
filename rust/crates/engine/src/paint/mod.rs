@@ -54,6 +54,9 @@ pub enum Owner<'a> {
     CellImage(usize, usize),
     /// Clip to the visible part of a cropped image.
     ImageCrop,
+    /// An editorial element of a standalone section design. The index is
+    /// the current decoration in the element's half-open range on this page.
+    SectionElement(&'a crate::vdt::RunningElement, usize),
     /// Header, footer, rule or page ornament.
     Decoration,
 }

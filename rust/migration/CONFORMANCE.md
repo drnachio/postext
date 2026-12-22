@@ -8488,3 +8488,40 @@ still allow individual classification. Supplementary-plane samples
 count scalars, path lists stop at twenty and aggregation spans both
 template sides. The diagnostic flags potential authoring problems.
 It is independent of page semantics, font selection and text placement.
+
+### Standalone lesson publications (#2571, ADR 201)
+
+Repeat the section commands above with `--require-warnings` and
+`--require-reading` on `publication.py`. Install NumPy alongside
+PyMuPDF for the additional profile comparison. The SDK check writes
+`ua2.pdf` using PDF/A-4 and PDF/UA-2 together. Validate it independently
+with `verapdf --format text --flavour ua2` and `--flavour 4`.
+[Before changing the tags](results/sections/profile-before.json)
+the native CLI at `6603c258b` used the same font directory and
+`--set 'pdfGeneration.conformance=["pdfa-4","pdfua-2"]'` on the PDF
+command. The existing [1.x baseline](results/sections/publication-before.json)
+is unchanged.
+
+The [post-change record](results/sections/reading.json) verifies the
+three lesson openings. Each of the 16 authored texts maps to its own
+logical element. The 23 marked runs occur in order on the correct
+pages (8, 9 and 6). Follow the structure root to its children, check
+the page and MCID on every reference, isolate each node's content in
+an in-memory copy, decode the words and check the page parent trees
+in reverse. The native CLI and both SDK profiles pass. The original
+PDFs expose no such associations. The three headings retain the
+same bookmark destinations. Each native HTML and EPUB edition
+contains every lesson paragraph once, with the original order of all
+labels, titles, paragraphs and the rain gauge caption. Standalone
+SVG groups label all 16 elements without repeating wrapped text.
+DOCX facsimile and IDML retain the nine paragraphs in order.
+
+Both PDF profiles exactly match their own pre-change RGB rasters
+at 72, 144 and 288 dpi. The two profiles share identical page
+drawing streams. The PDF/A-4 file declares an sRGB output intent.
+The default file has no output intent. Between those output
+conditions MuPDF changes some components by one level out of 255.
+The per-page channel counts and peak deltas remain in the record.
+No cross-profile tolerance is used to accept a same-profile change.
+veraPDF passes UA-1 for the first file, UA-2 and A-4 for the second.
+EPUBCheck reports zero errors and warnings on the two SDK archives.

@@ -10,6 +10,7 @@ pub(super) struct Resource {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Picture {
     Block(usize),
+    Section(usize, usize),
     Cell(usize, usize, usize),
 }
 pub(super) struct Assets {
@@ -74,7 +75,7 @@ impl Assets {
                 continue;
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
-            let Some(obj) = item.read.first.object.as_deref() else { continue };
+            let obj = item.read.first.object.as_deref();
             let mut add = |slot: Picture, picture: Option<&crate::vdt::Image>| -> Result<()> {
                 cancel.check()?;
                 has_pictures = true;
@@ -93,7 +94,7 @@ impl Assets {
                         return Ok(());
                     }
                     (key, Asset::read(book.view.document(), img)?)
-                } else if let Object::Vector { svg, alt, .. } = obj {
+                } else if let Some(Object::Vector { svg, alt, .. }) = obj {
                     if alt.trim().is_empty() {
                         diagnostics.push(Diagnostic::warning(
                             "missing-alt",
@@ -124,6 +125,15 @@ impl Assets {
                 files.push(Resource { path, asset });
                 Ok(())
             };
+            if let Some(page) = book.section_page(i) {
+                for (element, _) in page.section_content() {
+                    let index = element.decorations.start;
+                    if let crate::vdt::Decoration::Image(img) = &page.decorations[index] {
+                        add(Picture::Section(i, index), Some(img))?;
+                    }
+                }
+            }
+            let Some(obj) = obj else { continue };
             match obj {
                 Object::Image(img) => add(Picture::Block(i), Some(img))?,
                 Object::Vector { .. } => add(Picture::Block(i), None)?,
