@@ -4132,3 +4132,51 @@ A single variant is limited to 65,536 regular grid visits, with a
 separate bound on polygon clipping work. A non-advancing step
 returns `Error::Limit`. The borrowed output from `generate` lasts
 until the buffer is reused.
+## Inspect a lettering score
+
+A `Variant` carries local geometry only. Retain the completed
+`Body` separately for paint. Its hull and core can be borrowed
+without copying paths. Multiple bodies in one alternative must
+share a coordinate system. Supply samples of the filled area and
+of the outer edge, already transformed for rotated effects.
+
+```rust
+use postext_engine::{Point, Rect, Result, comics::{Role, lettering::placement::*}};
+
+fn main() -> Result<()> {
+    let square = |x: f64, w: f64| vec![Point::new(x, x), Point::new(x+w, x),
+        Point::new(x+w, x+w), Point::new(x, x+w)];
+    let mut panel = PanelArea::new(0, square(0., 180.));
+    panel.avoid.push(Obstacle {
+        bounds: Rect::new(20., 20., 40., 40.), guard: false,
+    });
+    let bounds = Rect::new(-8., -8., 16., 16.);
+    let shape = Variant {
+        bodies: vec![Contour {
+            hull: square(-8., 16.).into(), core: square(-8., 16.).into(),
+            bounds, center: Point::new(0., 0.),
+        }],
+        bounds, samples: vec![Point::new(0., 0.)].into(),
+        rim: square(-8., 16.).into(), turned: false, reshaped: false, cost: 0.,
+    };
+    let units = [Unit::new("note", 0, Role::Note, 14., vec![shape])];
+    let scene = panel.scene()?;
+    let contest = scene.contest(&units)?;
+    let pose = Pose {
+        unit: 0, variant: 0, at: Point::new(40., 40.), level: Level::Strict,
+    };
+    let mut terms = Terms::default();
+    let score = contest.score(pose, &[], Some(&mut terms))?;
+    assert!(score.violates(Reason::Avoid));
+    assert!(terms.get(Term::Avoid).unwrap() > 0.);
+    Ok(())
+}
+```
+
+Pass the current placement slice as the second argument. The scorer
+skips the unit being moved. `None` as the third argument skips
+detailed accounting. `Target::Mouth(i)` and `Target::Head(i)` refer
+to an anchor and exempt its figure from the tail penalty. An
+authored `Target::Point` at identical coordinates has no exemption.
+`connector` yields the proposed segment for collision checks. Paint
+the selected contour and connector using the final outline policy.

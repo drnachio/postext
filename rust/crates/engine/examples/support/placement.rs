@@ -10,28 +10,28 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn string(v: &Value) -> &str {
+pub(super) fn string(v: &Value) -> &str {
     v.as_str().unwrap()
 }
-fn num(v: &Value) -> f64 {
+pub(super) fn num(v: &Value) -> f64 {
     v.as_f64().unwrap()
 }
-fn flag(v: &Value) -> bool {
+pub(super) fn flag(v: &Value) -> bool {
     v.as_bool().unwrap_or_default()
 }
-fn list(v: &Value) -> &[Value] {
+pub(super) fn list(v: &Value) -> &[Value] {
     v.as_array().map(Vec::as_slice).unwrap_or_default()
 }
-fn read_point(v: &Value) -> Point {
+pub(super) fn read_point(v: &Value) -> Point {
     Point::new(num(&v["x"]), num(&v["y"]))
 }
-fn read_rect(v: &Value) -> Rect {
+pub(super) fn read_rect(v: &Value) -> Rect {
     Rect::new(num(&v["x"]), num(&v["y"]), num(&v["width"]), num(&v["height"]))
 }
-fn read_poly(v: &Value) -> Vec<Point> {
+pub(super) fn read_poly(v: &Value) -> Vec<Point> {
     list(v).iter().map(read_point).collect()
 }
-fn opt_point(v: &Value) -> Option<Point> {
+pub(super) fn opt_point(v: &Value) -> Option<Point> {
     v.as_object().map(|_| read_point(v))
 }
 fn opt_rect(v: &Value) -> Option<Rect> {
@@ -41,7 +41,7 @@ fn read_rects(v: &Value) -> Vec<Rect> {
     list(v).iter().map(read_rect).collect()
 }
 
-fn read_panel(v: &Value) -> PanelArea {
+pub(super) fn read_panel(v: &Value) -> PanelArea {
     let mut p = PanelArea::new(v["index"].as_u64().unwrap() as usize, read_poly(&v["polygon"]));
     p.bounds = read_rect(&v["bbox"]);
     p.inset = num(&v["insetPx"]);

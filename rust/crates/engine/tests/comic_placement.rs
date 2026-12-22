@@ -122,3 +122,122 @@ fn corrupt_geometry_and_unbounded_grids_are_reported() {
     let p = area(0., 0., 1e7, 20.);
     assert!(matches!(buf.generate(&p.scene().unwrap(), spec()), Err(Error::Limit("lettering candidate grid"))));
 }
+
+fn square(id: &str) -> Unit<'static> {
+    let points = area(-10., -10., 20., 20.).polygon;
+    let bounds = Rect::new(-10., -10., 20., 20.);
+    let body = Contour { core: points.clone().into(), hull: points.clone().into(), bounds, center: Point::new(0., 0.) };
+    let shape = Variant {
+        bodies: vec![body],
+        bounds,
+        samples: vec![Point::new(0., 0.)].into(),
+        rim: points.into(),
+        turned: false,
+        reshaped: false,
+        cost: 0.,
+    };
+    Unit::new(id, 0, postext_engine::comics::Role::Speech, 10., vec![shape])
+}
+
+fn pose(x: f64, y: f64) -> Pose {
+    Pose { unit: 0, variant: 0, at: Point::new(x, y), level: Level::Strict }
+}
+
+#[test]
+fn off_panel_voice_traces_a_ray_before_using_the_logical_side() {
+    let mut panel = area(0., 0., 120., 80.);
+    panel.direction = Direction::Rtl;
+    panel.limit = Some(Rect::new(10., 10., 100., 60.));
+    let s = panel.scene().unwrap();
+    let at = Point::new(60., 40.);
+    let target = |toward, side| s.target(Target::OffPanel { toward, side }, at).unwrap().unwrap();
+    assert_eq!(target(None, Some(PanelSide::Start)), Point::new(110., 40.));
+    assert_eq!(target(Some(at), Some(PanelSide::End)), Point::new(10., 40.));
+    assert_eq!(target(Some(Point::new(60., 300.)), Some(PanelSide::End)), Point::new(60., 70.));
+    // The page clip leaves the right edge first, then the lower edge.
+    // The nearest-edge tie therefore goes to the lower edge in 1.x.
+    assert_eq!(s.live()[0], Point::new(110., 10.));
+    assert_eq!(target(None, None), Point::new(60., 70.));
+    assert!(s.target(Target::Head(0), at).is_err());
+}
+
+#[test]
+fn authored_target_and_anchor_at_equal_coordinates_have_different_costs() {
+    let mut panel = area(0., 0., 160., 170.);
+    let mouth = Point::new(80., 50.);
+    panel.anchors.push(Anchor {
+        id: "me".into(),
+        mouth,
+        head: None,
+        face: Some(Rect::new(68., 32., 24., 24.)),
+        visible: true,
+    });
+    let scene = panel.scene().unwrap();
+    let mut items = [square("a")];
+    let mut detail = Terms::default();
+    let p = pose(80., 100.);
+    items[0].target = Target::Point(mouth);
+    let authored = scene.contest(&items).unwrap().score(p, &[], Some(&mut detail)).unwrap();
+    assert_eq!(detail.get(Term::TailOverFigure), Some(5.));
+    items[0].target = Target::Mouth(0);
+    let c = scene.contest(&items).unwrap();
+    let linked = c.score(p, &[p], Some(&mut detail)).unwrap();
+    assert_eq!(detail.get(Term::TailOverFigure), None);
+    assert!((authored.soft - linked.soft - 5.).abs() < 1e-12);
+    assert_eq!(linked, c.score(p, &[], None).unwrap());
+    assert_eq!(c.connector(p).unwrap().unwrap().segment, [Point::new(80., 90.), Point::new(80., 68.)]);
+}
+
+#[test]
+fn art_relaxation_retains_hard_faces_and_distinguishes_a_zero_from_absence() {
+    let mut panel = area(0., 0., 120., 160.);
+    let r = Rect::new(20., 20., 20., 20.);
+    panel.avoid = vec![Obstacle { bounds: r, guard: false }, Obstacle { bounds: r, guard: true }];
+    panel.foreign_art.push(ForeignArt { kind: ArtKind::Face, bounds: r, within: panel.polygon.clone(), under: vec![] });
+    panel.soft.push(Zone { owner: None, bounds: Rect::new(36., 25., 10., 7.), weight: None });
+    let items = [square("a")];
+    let mut detail = Terms::default();
+    let p = pose(30., 30.);
+    {
+        let scene = panel.scene().unwrap();
+        let c = scene.contest(&items).unwrap();
+        let strict = c.score(p, &[], Some(&mut detail)).unwrap();
+        assert_eq!(strict.reasons().collect::<Vec<_>>(), [Reason::Avoid, Reason::Face]);
+        assert_eq!(detail.get(Term::Avoid), Some(210.));
+        assert_eq!(detail.get(Term::SoftAvoid), Some(0.));
+        let relaxed = c.score(Pose { level: Level::Cover, ..p }, &[], Some(&mut detail)).unwrap();
+        assert!(relaxed.violates(Reason::Face));
+        assert!(!relaxed.violates(Reason::Avoid));
+        assert_eq!(relaxed.cover_art, 19.2);
+        assert_eq!(relaxed.cover, 25.6);
+        assert_eq!(detail.get(Term::Avoid), None);
+        assert_eq!(detail.get(Term::CoverAvoid), Some(6.4));
+    }
+    panel.foreign_art[0].under.push(panel.polygon.clone());
+    let scene = panel.scene().unwrap();
+    let score = scene.contest(&items).unwrap().score(p, &[], None).unwrap();
+    assert!(!score.violates(Reason::Face));
+}
+
+#[test]
+fn validate_indices_and_do_not_mutate_layout_on_failed_scoring() {
+    let panel = area(0., 0., 120., 160.);
+    let scene = panel.scene().unwrap();
+    let mut units = [square("a"), square("a")];
+    assert!(scene.contest(&units).is_err());
+    units[1].id = "b".into();
+    units[0].target = Target::Mouth(5);
+    assert!(scene.contest(&units).is_err());
+    units[0].target = Target::None;
+    let c = scene.contest(&units).unwrap();
+    let p = pose(20., 20.);
+    let other = Pose { unit: 1, ..p };
+    let reference = c.score(p, &[other], None).unwrap();
+    assert_eq!(reference.hard, 252.);
+    assert!(c.score(Pose { variant: 1, ..p }, &[], None).is_err());
+    assert!(c.score(p, &[Pose { unit: usize::MAX, ..p }], None).is_err());
+    assert!(c.score(pose(f64::NAN, 0.), &[], None).is_err());
+    assert_eq!(reference, c.score(p, &[p, other], None).unwrap());
+    units[0].variants[0].bodies.clear();
+    assert!(scene.contest(&units).is_err());
+}

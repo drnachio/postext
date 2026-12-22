@@ -15678,3 +15678,41 @@ The combined dialogue fixture executables are 4,779,136 bytes
 native and 4,591,077 bytes bare WASM. These include previous
 probes and the test exchange code. The bare check has no imports
 and contributes correctness evidence only.
+### Native scoring against an existing layout (#2607)
+
+Use the build, `probes` and `dir` from the native panel geometry
+check. [The isolated scorer](comics/score-inputs.py) adds only the
+original winners' pose data to each input. A native candidate list
+supplies the other probes. The full search must consume the original
+inputs without any winners.
+
+```sh
+python3 -B rust/migration/comics/score-inputs.py "$probes/wasm" \
+  > "$probes/scoring-inputs.jsonl"
+env PATH="" "$dir/release/examples/comic_dialogue" --scoring \
+  < "$probes/scoring-inputs.jsonl" > "$probes/scores-direct.jsonl"
+node rust/migration/comics/wasm.mjs \
+  "$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  < "$probes/scoring-inputs.jsonl" > "$probes/scores-bare.jsonl"
+for host in direct bare; do
+  set -- --smoke
+  if test "$host" = direct; then set -- --output "$probes/scores.json"; fi
+  python3 -B rust/migration/comics/audit.py "$probes" --probes \
+    --before rust/migration/results/comics-placement-before.json \
+    --scoring "$probes/scores-$host.jsonl" --require "$@"
+done
+```
+
+[Native measurements](results/comics-scoring-direct.json) use the
+same M4 during the single-threaded original panel run. Median of
+per-panel p50, p95 and p99 for 101 timed batches after five warmups
+is 0.0108545, 0.0113955 and 0.011625 ms. One batch includes the
+chosen position and three free positions per alternative, using the
+same other placements for all four kinds of check. The timer includes
+index validation, scoring and returning all the breakdowns. It excludes
+preparing shapes and origins, creating the contest and serializing
+results. Median three allocation requests for 8,960 bytes for the
+result batch. The direct evaluator walks translated segments and
+samples in place. The earlier host medians were 0.0667285 ms with
+WASM and 0.0669995 ms with the Node addon. The 1.x placement code
+runs in JavaScript in both hosts.

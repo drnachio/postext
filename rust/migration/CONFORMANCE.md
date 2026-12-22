@@ -10613,3 +10613,23 @@ duplicate identifiers, RTL, oversized shapes, half-pixel ties,
 non-finite coordinates and extreme aspect ratios. The scene and
 the grid divider share distance and convexity predicates. Their
 clipping policies differ as recorded in ADR 244.
+### Placement penalties and anchor identity (#2607)
+
+Run the [independent scoring probe](BENCHMARKS.md#native-scoring-against-an-existing-layout-2607).
+Native and import-free WASM match the two original transcripts in
+all 152 scenes. Check the winning pose and three samples of each
+candidate list, including deferred alternatives. Each of the 32
+term names occurs in the controls. All 2,497 evaluations, 17,525
+contributions, five kinds of unresolved constraints, reading-order
+and coverage subtotals agree. The combined test executables are
+4,832,096 bytes native and 4,634,712 bytes WASM.
+
+Only 139 of the 141 point targets are references to an anchor
+(138 mouths and one head). The fixture retains identity separately
+before serialization. A native test uses the same position twice
+and checks that an explicit point adds a torso-crossing cost of 5
+while a mouth reference does not. A second check projects an off-panel
+voice equidistant from the top and bottom of a clipped rectangle.
+The cut starts at the top-right and runs clockwise. Its bottom edge
+wins this tie on both original hosts. Preserve the cyclic order when
+replacing or optimizing polygon operations.

@@ -221,8 +221,12 @@ impl<'a> Perimeter<'a> {
 
 /// The first positive ray crossing of a closed polygon.
 pub(super) fn ray_exit(origin: Point, dir: Point, poly: &[Point]) -> Option<f64> {
+    ray_exit_edges(origin, dir, edges(poly))
+}
+
+pub(super) fn ray_exit_edges(origin: Point, dir: Point, segments: impl Iterator<Item = (Point, Point)>) -> Option<f64> {
     let mut best = f64::INFINITY;
-    for (a, b) in edges(poly) {
+    for (a, b) in segments {
         let e = b - a;
         let den = cross(dir, e);
         if den.abs() < 1e-12 {

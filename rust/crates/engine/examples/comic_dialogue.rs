@@ -9,6 +9,8 @@ mod display;
 mod placement;
 #[path = "support/ranking.rs"]
 mod ranking;
+#[path = "support/scoring.rs"]
+mod scoring;
 #[path = "support/setting.rs"]
 mod setting;
 #[cfg(target_arch = "wasm32")]
@@ -16,7 +18,9 @@ mod setting;
 mod wasm;
 
 fn project(row: &serde_json::Value, timer: &mut impl dialogue::Timer) -> postext_engine::Result<serde_json::Value> {
-    if row.get("panel").is_some() {
+    if row.get("winners").is_some() {
+        scoring::scores(row, timer)
+    } else if row.get("panel").is_some() {
         placement::project(row, timer)
     } else if row.get("widths").is_some() {
         ranking::project(row, timer)

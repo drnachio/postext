@@ -34,8 +34,12 @@ pub(super) fn at(a: Point, b: Point, t: f64) -> Point {
 /// predicate, the empty set of constraints is true. Use
 /// [`super::Cell::contains`] for hit testing a physical panel.
 pub fn point_in_polygon(poly: &[Point], point: Point) -> bool {
+    same_side(edges(poly), point)
+}
+
+pub(super) fn same_side(segments: impl Iterator<Item = (Point, Point)>, point: Point) -> bool {
     let mut sign = None;
-    for (a, b) in edges(poly) {
+    for (a, b) in segments {
         let distance = cross(a, b, point);
         if distance.abs() < EPS {
             continue;
