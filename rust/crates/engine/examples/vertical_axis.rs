@@ -11,10 +11,16 @@ use std::io::{self, BufRead};
 use std::path::Path;
 
 fn open(row: &Value, text: &str) -> Result<Document> {
-    Document::book("Rivers", "en", vec![Chapter::new("one.md", "", text)], row["config"].clone())
+    Document::book(
+        "Rivers",
+        row["config"]["locale"].as_str().unwrap(),
+        vec![Chapter::new("one.md", "", text)],
+        row["config"].clone(),
+    )
 }
 
 fn project(doc: &Snapshot) -> Value {
+    let mut marks = vec![];
     let (mut text, mut ranges, mut boxes, mut baselines, mut origins) = (vec![], vec![], vec![], vec![], vec![]);
     let mut missing = 0;
     for page in doc.pages() {
@@ -40,6 +46,27 @@ fn project(doc: &Snapshot) -> Value {
                 Command::Pop => transform = transforms.pop().unwrap(),
                 Command::Glyphs(letters) => {
                     missing += letters.glyphs.iter().filter(|g| g.id == 0).count();
+                    if letters.text.contains(['—', '―']) {
+                        let base = letters.glyphs[0].cluster;
+                        for glyph in letters.glyphs {
+                            let Some(ch @ (0x2014 | 0x2015)) =
+                                letters.text.encode_utf16().nth((glyph.cluster - base) as usize)
+                            else {
+                                continue;
+                            };
+                            let pt = letters.placement(glyph).then(transform).apply(Point::new(0., 0.));
+                            marks.push(json!([
+                                ch,
+                                pt.x,
+                                pt.y,
+                                letters.run.rotation,
+                                letters.run.scale.x,
+                                glyph.source_start,
+                                glyph.source_end,
+                                glyph.advance
+                            ]));
+                        }
+                    }
                     if letters.text.contains('A') {
                         let glyph = letters.glyphs.first().unwrap();
                         let n = letters.text.split_once('A').unwrap().0.encode_utf16().count() as u32;
@@ -56,18 +83,31 @@ fn project(doc: &Snapshot) -> Value {
         assert!(transforms.is_empty());
     }
     assert_eq!(origins.len(), 1);
-    json!({"observed":{"text":text,"ranges":ranges,"boxes":boxes,"baselines":baselines,"origins":origins},"missing":missing})
+    let mut out = json!({"observed":{"text":text,"ranges":ranges,"boxes":boxes,"baselines":baselines,"origins":origins},"missing":missing});
+    if !marks.is_empty() {
+        out["marks"] = Value::Array(marks)
+    }
+    out
 }
 
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut fonts = support::fonts()?;
     let cache = std::env::args().nth(1).expect("font directory");
-    for (family, dir, weight) in [
+    let dashes = std::env::args().any(|a| a == "--dashes");
+    let mut faces = vec![
         ("Klee One", "klee-one", 400),
         ("Klee One", "klee-one", 600),
         ("Zen Maru Gothic", "zen-maru-gothic", 400),
         ("Zen Maru Gothic", "zen-maru-gothic", 700),
-    ] {
+    ];
+    if dashes {
+        faces.push(("Noto Sans KR", "noto-sans-kr", 400));
+        for weight in [400, 700] {
+            faces.push(("Noto Serif JP", "noto-serif-jp", weight));
+            faces.push(("Noto Serif SC", "noto-serif-sc", weight));
+        }
+    }
+    for (family, dir, weight) in faces {
         let data = std::fs::read(Path::new(&cache).join(dir).join(format!("{weight}-normal.ttf")))?;
         let mut desc = FontDescriptor::new(family).style(weight, false);
         desc.redistributable = true;
@@ -83,7 +123,12 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let mut result = project(&view);
         result["key"] = row["key"].clone();
         if measure && row["measure"] == true {
-            result["cost"] = editions::measure(&engine, &row, &view, 101, ("ABC", "ADC"), "edit")?;
+            let change = if dashes {
+                if row["markdown"].as_str().unwrap().contains('—') { ("——", "—") } else { ("――", "―") }
+            } else {
+                ("ABC", "ADC")
+            };
+            result["cost"] = editions::measure(&engine, &row, &view, 101, change, "edit")?;
         }
         #[cfg(feature = "pdf")]
         if let Some(dir) = &output {

@@ -11863,3 +11863,22 @@ The family offset costs eight bytes per materialized line, including
 the extra line inside a code label. The Zen Maru Gothic edit requests
 6,537 bytes in 64 allocations. This fixes placement without a measured
 speed gain. These one-line edits do not exercise downstream page flow.
+
+### Joined strokes in Japanese and Chinese paragraphs (#2573)
+
+[Baseline](results/composed/dash-rules-before.json) on the M4 with
+18 registered faces. [Procedure](CONFORMANCE.md#the-position-of-cjk-dash-rules-2573).
+The 48 timed cases include 101 warm repetitions after five warmups.
+The native edit toggles two dashes and one, checking each result
+against a fresh composition. Opening, parsing, composition, first
+page, allocations and damage are recorded separately where available.
+PDF output, disk I/O and checks are outside the timer.
+
+| 12 pt Noto Serif JP, mainland, em dash pair | 1.x WASM build | 1.x addon build | Native compose | Native edit |
+| --- | --- | --- | --- | --- |
+| Horizontal | .0907 / .1016 / .1208 | .0533 / .0797 / .1244 | .2016 / .2304 / .3439 | .00604 / .00808 / .01208 |
+| Vertical | .2263 / .3707 / .4736 | .2173 / .2914 / .3622 | .1992 / .2063 / .2175 | .00583 / .00625 / .00688 |
+
+Values are p50 / p95 / p99 in ms. Both native edits request 8,884
+bytes in 66 allocations. Initial full composition uses 894,260 and
+896,849 bytes respectively. Both native results misplace the rule.

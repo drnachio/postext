@@ -8649,3 +8649,46 @@ Against 1.x they differ in 0, 1,076 and 2,099 channel samples with a
 maximum delta of 2/255, along the panel edge. All nine remain visible
 in the comparison. A passing placement check does not assert pixel
 identity.
+
+### The position of CJK dash rules (#2573)
+
+The [initial run](results/composed/dash-rules-before.json) uses the
+engine at `80b3a9792`. The [witnesses](composed/dash-rules.mjs)
+include U+2014 and U+2015, rules of one to eight strokes, tracking,
+links, heavy text and named frames. The first 320 cases vary region
+and face. Another 96 separate language, region and script. The font
+directory is the named-face cache plus the regular Noto Sans KR file
+at `noto-sans-kr/400-normal.ttf`. The generator verifies the original
+font bytes before composing. The [comparator](composed/dash-rules.py)
+pins the original host data excluding elapsed samples and checks each
+source interval. It compares all 1,360 printed glyphs, turns, positions
+and complete page rasters. The PDF limits are the same as for #2572.
+
+```sh
+# Set cache and POSTEXT_NATIVE_PATH as in the preceding section.
+out=$(mktemp -d)
+export POSTEXT_NATIVE_PATH POSTEXT_THREADS=1
+for mode in wasm native
+do
+  POSTEXT_ENGINE="$mode" node rust/migration/composed/vertical-axis.mjs \
+    "$cache" --dashes --measure --pdf "$out/$mode-pdf" > "$out/$mode"
+done
+(cd rust && cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf --example vertical_axis)
+mkdir "$out/rust-pdf"
+PATH="" rust/target/release/examples/vertical_axis "$cache" --dashes \
+  --measure --pdf "$out/rust-pdf" < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/dash-rules.py \
+  "$out/wasm" "$out/native" "$out/rust" "$out/summary.json" \
+  --pdf "$out/wasm-pdf" "$out/native-pdf" "$out/rust-pdf"
+```
+
+Both 1.x engines agree. The original Rust run matches 330/416
+lines and 75/416 RGB rasters. The native display list agrees with
+its own PDF for all 1,360 mark origins. Only 150 positions and
+773 directions agree with 1.x. There are 528 origins outside the
+trim. In `h-2-mainland-em-16-two`, Noto Serif JP's first dash at
+12 pt prints at y = −20.71 pt. The reference baseline is 30.8 pt
+with a −1.35 pt shift. The reference position is 29.45 pt.
+All Rust samples have actual glyphs. Both old hosts emit glyph zero
+for 中 in 64 EB Garamond samples.

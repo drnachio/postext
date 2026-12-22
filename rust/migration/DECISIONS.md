@@ -5113,3 +5113,24 @@ the final runs. Keep the chosen breaks and advance of every solver
 segment. Test the actual outline transform, including frame and page
 transforms, independently from the line's exchange rectangle. Reject
 changes that recover old dimensions by reinstating missing glyphs.
+
+## 204 — Pass unscaled family metrics to the CJK dash solver
+
+**Decision for #2573, #652 and #680.** The shared measurement crate
+accepts the family centre as a fraction of an em. Ink extrema are in
+pixels. Apply the em once, inside the existing solver. Preserve its
+decision to join strokes, its horizontal stretch, ink offset and signed
+baseline shift when the native shaper places the glyph. For vertical
+joined dashes, use the same horizontal outline and turn the complete
+placement onto the column. Retain the solver's source cells and pen
+positions for interaction. Single marks and faces with touching
+outlines must also respect the font's vertical forms and the automatic
+orientation fallback.
+
+The document language and paragraph content control mark routing.
+Resolve the punctuation region independently. Chinese prose uses
+contextual full ems, Japanese prose joins dash pairs at their measured
+advances, and Korean prose keeps proportional widths. In other
+languages, look for kana and hangul in the text, following
+`routesSharedMarks` and `joinsDashPairs`. These decisions belong in
+composition. Exporters receive positioned glyphs.
