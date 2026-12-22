@@ -9642,3 +9642,63 @@ sessions, 14,417 replies and 3,970,738 binary bytes. The earlier
 eight-byte decrease is confined to the archive control in
 #2590. Comparing the two Node sessions immediately before
 and after #2591 found no changed protocol replies.
+
+### Poster geometry and float release (#2593)
+
+The [release comparison](BENCHMARKS.md#poster-geometry-and-closing-reservations-after-2593)
+agrees on all 694 page counts, body line sequences, physical
+sheets and picture projections. Before [ADR 225](DECISIONS.md#225--resolve-a-video-poster-as-an-aspect-ratio)
+only 330 projections matched. For each edit the retained result
+equals a fresh native solve. Both 1.x hosts agree across the
+matrix. The [native tests](../crates/engine/tests/video.rs)
+check the selected file, source crop, 80 ppi preflight result,
+painted pixel, embedded SVG media and running image dimensions.
+An incomplete movie size falls back to 16 by 9. A missing
+poster has neither a picture file nor a picture crop in the VDT.
+The 144-unit inline reservation contains a 72-unit picture
+or a smaller 24-unit print bitmap. The label retains the
+aligned origin of the reduced measure.
+
+The first sizing correction matched 658 states. Twelve more
+required ignoring an authored crop when a plate has no poster.
+Four needed a separate float identity after a forced break.
+Twenty oversized floats required a fresh sheet at their column
+measure with the subsequent paragraph still on the citing
+sheet. Two further states already matched geometrically but
+oscillated between an offered foot and a fresh head. A closing
+foot can be used only if the final line which made that offer
+possible stays in place. Both now converge. The comparison
+independently derives 84 real overflows from the original frame
+and sheet rectangles. Each has a native warning. Two unrelated
+missing-glyph diagnostics remain. No overlapping frame was
+introduced.
+
+The 408 dedicated sheet states, 252 upright and rotated states,
+192 referenced placements and 132 standalone float controls
+retain their original matches. Direct comparison with the last
+Rust version preserves all 2,885 additional projections and
+diagnostics, including the unresolved named-font controls.
+The Rust checks passed 1,162 workspace, 975 all-feature engine,
+710 minimal engine and one documentation test, plus the separate
+Unicode and captured IDML checks.
+
+The matrix covers sizing and placement. The source and remaining
+space reports in #2589, independent static asset selection,
+playback links and overlays in #2594, and ordinary picture
+height in #2595 are separate checks. In particular, a compact
+document can still expose a playback file through a generic
+publication fallback. See the [publication issue](https://github.com/drnachio/postext/issues/2594).
+
+The 1,575 binding sessions (14,417 replies) agree across Node,
+standalone WASM, Chromium, a worker and Python. Compared with
+the preceding Node binary, only reply 7 of `import-anchored`
+changes. Its two inline *reservations* now use the column width
+of 1,332.874015748032 in place of the art widths 41.66666666666667
+and 833.3333333333333. Both actual picture bounds are unchanged.
+The 62 Python tests pass. All 108 IDML controls from #2592 have
+identical archives. In the Rust clipped poster control only,
+computing the aspect first changes the internal picture height
+from 107.99999999999997 to 107.99999999999999, the frame height
+by the same amount, the caption origin from 158.99999999999997
+to 159 and its baseline from 168.59999999999997 to 168.6. Both
+link modes and bindings agree. The two captures stay separate.

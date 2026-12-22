@@ -19,14 +19,12 @@ fn bitmap(name: &str) -> Option<&'static str> {
     }
 }
 
-fn video(file: &str) -> Option<&'static str> {
-    match extension(file).as_str() {
-        "mp4" | "m4v" => Some("mp4"),
-        "webm" => Some("webm"),
-        "ogv" => Some("ogv"),
-        "mov" => Some("mov"),
-        _ => None,
+pub(crate) fn video_format(file: &str) -> Option<&'static str> {
+    let (_, ext) = file.rsplit_once('.')?;
+    if ext.eq_ignore_ascii_case("m4v") {
+        return Some("mp4");
     }
+    ["mp4", "webm", "ogv", "mov"].into_iter().find(|f| ext.eq_ignore_ascii_case(f))
 }
 fn positive(v: &Value) -> Option<f64> {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.)
@@ -67,7 +65,7 @@ pub(crate) fn media_entry<'a>(spec: &'a Value, doc: &Document) -> Cow<'a, Value>
         return Cow::Borrowed(spec);
     }
     let svg = extension(file) == "svg";
-    let movie = video(file);
+    let movie = video_format(file);
     let kind = if movie.is_some() || spec["kind"] == "video" {
         "video"
     } else if svg {

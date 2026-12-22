@@ -47,11 +47,11 @@ pub(super) fn image(
     align: Option<&str>,
     standalone: bool,
 ) -> (Image, f64) {
-    let poster = &spec["video"]["poster"];
-    let bitmap = spec["bitmap"].is_object() || poster.is_object();
-    let media = if poster.is_object() {
-        poster
-    } else if bitmap {
+    if spec["kind"] == "video" {
+        return video::poster(id, spec, width);
+    }
+    let bitmap = spec["bitmap"].is_object();
+    let media = if bitmap {
         &spec["bitmap"]
     } else if spec["svg"].is_object() {
         &spec["svg"]
@@ -99,6 +99,7 @@ mod legend;
 mod plate;
 mod sizing;
 mod table;
+mod video;
 use table::table;
 
 /// Physical frame inside the wider flow slot. The image within it
@@ -108,16 +109,13 @@ pub(super) enum Frame {
     /// A page-wide reservation with an upright picture.
     Plate(crate::PlateArea),
     Narrow {
+        /// The inline block retains the column, even when its art is narrower.
+        full_slot: bool,
         offset: f64,
         width: f64,
     },
     /// Image and text remain horizontal in a vertical flow.
-    Upright {
-        offset: f64,
-        width: f64,
-        height: f64,
-        ignored: bool,
-    },
+    Upright { offset: f64, width: f64, height: f64, ignored: bool },
     /// An actual quarter-turn on a horizontal sheet.
     Turn {
         clockwise: bool,
@@ -130,7 +128,14 @@ pub(super) enum Frame {
     },
 }
 impl Frame {
-    fn narrow(slot: f64, requested: &Value, dpi: f64, align: Option<&str>, floating: bool) -> Option<Self> {
+    fn narrow(
+        slot: f64,
+        requested: &Value,
+        dpi: f64,
+        align: Option<&str>,
+        floating: bool,
+        full_slot: bool,
+    ) -> Option<Self> {
         let width = if let Some(share) = requested.as_f64().filter(|n| *n > 0. && *n < 1.) {
             slot * share
         } else if matches!(requested["unit"].as_str(), Some("mm" | "cm" | "in" | "pt")) {
@@ -149,7 +154,7 @@ impl Frame {
             Some("center") => 0.5,
             _ => 0.,
         };
-        Some(Self::Narrow { width, offset: (slot - width) * fraction })
+        Some(Self::Narrow { full_slot, width, offset: (slot - width) * fraction })
     }
 }
 
@@ -225,10 +230,17 @@ pub(super) fn build(
     let mut frame = match plate {
         None if fit_across && !vertical && placement("width").is_object() => None,
         Some(area) => Some(Frame::Plate(area)),
-        None => Frame::narrow(slot, placement("width"), page.dpi, align, floating.is_some()),
+        None => Frame::narrow(
+            slot,
+            placement("width"),
+            page.dpi,
+            align,
+            floating.is_some(),
+            floating.is_none() && fixed.is_none() && !across && !is_table,
+        ),
     };
     let (offset, slot_width) = match frame {
-        Some(Frame::Narrow { offset, width }) => (offset, width),
+        Some(Frame::Narrow { offset, width, .. }) => (offset, width),
         _ => (0., slot),
     };
     let grid = plan.styles.body.text.leading;
@@ -270,19 +282,7 @@ pub(super) fn build(
                 width = width.min(limit);
             }
         }
-        let (mut img, mut h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none() && !fit_across);
-        if (plate.is_some() || fit_across) && spec["kind"] == "video" {
-            // The poster provides the aspect ratio, never a print size.
-            let video = &spec["video"];
-            let (w, height) = if video["poster"].is_object() {
-                (img.bounds.width, img.bounds.height)
-            } else {
-                img.crop = None;
-                (value(&video["width"], 16.), value(&video["height"], 9.))
-            };
-            h = width * height / w;
-            img.bounds = Rect::new(0., 0., width, h);
-        }
+        let (img, h) = image(key, spec, width, max_height, page.dpi, align, plate.is_none() && !fit_across);
         if across && !fit_across {
             width = width.min(img.bounds.width.max(1.));
         }

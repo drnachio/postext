@@ -41,6 +41,16 @@ def main(args):
                 check([p["id"] for p in pictures] == ([] if key == "review-source-unused" else ["ship"]), key)
             check(not current["overlaps"], (key, i, current["overlaps"]))
             changes = compare(host, current)
+            if args.require:
+                # The host can leave an overheight frame on a fresh page.
+                # Preserve native overflow reporting only for that geometry.
+                overflow = 0
+                for picture in host["art"]["pictures"]:
+                    frame = picture["frame"]
+                    body = host["art"]["sheets"][picture["page"]][2]
+                    overflow += frame[1] + frame[3] > body[1] + body[3] + 1000  # 0.01 layout units
+                check(current["diagnostics"].count("frame-overflow") == overflow, (key, i, overflow))
+                check("float-convergence" not in current["diagnostics"], (key, i, "unstable float"))
             counts["states"] += 1
             counts["all"] += int(not changes)
             for prop in ("pages", "lines", "sheets", "pictures"):
@@ -71,6 +81,8 @@ def main(args):
             check((a["key"], a["inputs"]) == (b["key"], b["inputs"]), b["key"])
             for i, (old, new) in enumerate(zip(a["controls"], b["controls"], strict=True)):
                 check(old["host"] == new["host"], (b["key"], i, "builder changed"))
+                unrelated = lambda state: [q for q in state["diagnostics"] if q != "frame-overflow"]
+                check(unrelated(old) == unrelated(new), (b["key"], i, "other layout diagnostics"))
                 if not old["changes"]:
                     check(new["rust"] == old["rust"], (b["key"], i, "unchanged control"))
     if args.require:

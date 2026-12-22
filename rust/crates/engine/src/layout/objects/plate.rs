@@ -30,12 +30,20 @@ impl Image {
     /// fractional sources without loading the asset or copying the VDT.
     pub(crate) fn plate_scale(&self, resource: &Resource, width: f64, dpi: f64) -> f64 {
         let spec = resource.metadata();
-        let authored = crop_rect(&spec["crop"]).map_or(1., |r| r.width);
+        let file = spec["file"].as_str();
+        let movie = spec["kind"] == "video" || file.and_then(crate::project::video_format).is_some();
+        let authored = if movie && !spec["video"]["poster"].is_object() && self.file.is_none() {
+            // A posterless movie can have an edge fit but no authored picture crop.
+            1.
+        } else {
+            crop_rect(&spec["crop"]).map_or(1., |r| r.width)
+        };
         let bitmap = &spec["bitmap"];
-        let initial = if bitmap.is_object()
-            || (spec["file"].is_string()
-                && !matches!(spec["kind"].as_str(), Some("svg" | "video"))
-                && !spec["file"].as_str().is_some_and(|s| s.to_ascii_lowercase().ends_with(".svg")))
+        let initial = if !movie
+            && (bitmap.is_object()
+                || (spec["kind"] != "svg"
+                    && file
+                        .is_some_and(|s| !s.rsplit_once('.').is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("svg")))))
         {
             let w = value(&bitmap["width"], self.intrinsic.map_or(width, |(w, _)| f64::from(w)));
             let dpi0 = value(&bitmap["resolution"], value(&spec["resolution"], dpi));

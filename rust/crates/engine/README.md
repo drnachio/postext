@@ -3401,6 +3401,24 @@ targeting that role are selected.
   coordinates use the same transform as the fragment. The
   illustration remains a single cropped object.
 
+## Video stills in the page tree
+
+A video uses its poster at the available measure, including a
+fractional or physical width set by placement. A crop is relative
+to the poster. Print resolution does not shrink a poster to
+a natural print size. Without a poster, the movie dimensions
+give the aspect ratio, with a 16 by 9 fallback. Use
+`image.file` to find the still. It is absent for a video without
+a poster. The project file on the original resource can be the
+movie and requires a separate player.
+
+In ordinary horizontal flow, the fragment of a narrow inline
+illustration occupies the column. Its image and caption keep
+the smaller aligned measure. Use `image.bounds` and the fragment
+transform for the visible picture. An oversized floating picture
+can occupy its own sheet at the column measure. Check
+`snapshot.diagnostics()` for `frame-overflow` before publication.
+
 ## Upright and turned illustrations
 
 In vertical text, the upright illustration can take a full tier

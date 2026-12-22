@@ -388,6 +388,11 @@ impl Flow {
                 return Ok(index);
             }
             let top = if p == section as usize { self.top } else { 0.0 };
+            // The first illustration after an otherwise empty forced break
+            // is its own anchor. Keep its float identity and physical height
+            // even though the body paginator supplied its sheet.
+            let isolated = matches!(&items[index].content, Content::Display(d)
+                if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))));
             out.slices.push(Slice {
                 item: offset + index,
                 page: p,
@@ -397,8 +402,8 @@ impl Flow {
                     _ => start..loc[5] as usize,
                 },
                 y: top + geo[0] + space.offset(loc[2], loc[3], wide),
-                floating: false,
-                depth: geo[3],
+                floating: isolated,
+                depth: if isolated { items[index].height() } else { geo[3] },
                 wide,
             });
             last_page = p;
@@ -626,7 +631,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 bounds.height = d.depth;
             }
             match d.frame {
-                Some(objects::Frame::Narrow { offset, width }) => {
+                Some(objects::Frame::Narrow { full_slot, offset, width }) => {
+                    if full_slot {
+                        slot_bounds = Some(bounds);
+                    }
                     bounds.x += offset;
                     bounds.width = width;
                 }

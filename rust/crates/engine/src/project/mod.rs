@@ -4,7 +4,7 @@ mod catalog;
 mod directory;
 mod entries;
 mod files;
-pub(crate) use entries::media_entry;
+pub(crate) use entries::{media_entry, video_format};
 mod layers;
 mod locale;
 pub(crate) use locale::label_key;

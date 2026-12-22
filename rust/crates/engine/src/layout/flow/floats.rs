@@ -145,7 +145,10 @@ impl Floats {
         };
         let candidate = |item: &Item| {
             let Content::Display(d) = &item.content else { return false };
-            d.floating.is_some() && (d.depth + grid < height || cross_flow(item))
+            d.floating.is_some()
+                && (d.depth + grid < height
+                    || cross_flow(item)
+                    || matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))))
         };
         let mut isolated = std::collections::BTreeSet::new();
         for group in items.split(|item| {
@@ -164,8 +167,8 @@ impl Floats {
                 isolated.insert(first.id);
             }
         }
-        // Inline fallback also serves an isolated caption whose natural
-        // height exceeds a full frame. It must remain visible to preflight.
+        // In an isolated group the first picture keeps the break as its
+        // anchor. The body cut positions it, then we report its actual ink.
         items.retain_mut(|item| {
             if let Content::Display(d) = &item.content
                 && let Some(position) = d.floating
@@ -240,9 +243,11 @@ impl Floats {
             let Content::Display(d) = &item.content else { unreachable!() };
             let dedicated = matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)));
             let upright = matches!(d.frame, Some(Frame::Upright { .. }));
-            // Plates and quarter-turns occupy a sheet after their anchor.
-            // An upright object in vertical text can use an empty current column.
-            if dedicated || (upright && (cols == 1 || wide) && depth + grid * 2. > height + 0.01) {
+            // An overheight picture cannot use a later column of the same
+            // page. Give it a fresh sheet at its own measure. The overflow
+            // remains visible to preflight and cannot displace the prose.
+            let overheight = !upright && depth > height + 0.01;
+            if dedicated || overheight || (upright && (cols == 1 || wide) && depth + grid * 2. > height + 0.01) {
                 if dedicated || !entry.before {
                     page += 1;
                 } else if let Some(old) = previous.placed.get(index).filter(|s| s.item == entry.item) {
@@ -279,7 +284,7 @@ impl Floats {
                     lines: 0..1,
                     y,
                     depth,
-                    wide: cols > 1,
+                    wide: if dedicated || upright { cols > 1 } else { wide },
                     floating: true,
                 });
                 continue;
@@ -302,6 +307,7 @@ impl Floats {
                 // would alternate the two groups on every pass.
                 column = old.column as u32;
             }
+            let mut closing = None;
             if (wide || cols == 1 && !entry.before)
                 && entry.position == FloatPosition::Top
                 && let Some(&(_, end)) = chapters.get(&item.id.chapter)
@@ -316,8 +322,17 @@ impl Floats {
                 if page < end || only_row {
                     page += 1;
                     first = false;
-                } else if flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page) {
-                    space.deferred.insert(page);
+                } else {
+                    if flow.caps.contains_key(&(page as usize)) || previous.deferred.contains(&page) {
+                        space.deferred.insert(page);
+                    }
+                    // Offering the foot is conditional on the chapter ending
+                    // here. Moving that final line invalidates the offer on
+                    // the very next pass, even if the citation itself stays.
+                    if cols == 1 && !wide {
+                        let after = flow.slices.partition_point(|s| s.page <= page as usize);
+                        closing = flow.slices[at..after].iter().rfind(|s| items[s.item].id.chapter == item.id.chapter);
+                    }
                 }
             }
             if !entry.before && entry.position == FloatPosition::Top && !wide && column + across < cols {
@@ -363,7 +378,8 @@ impl Floats {
                 // Its own figure cannot evict that anchor to find room.
                 // Measure from the previous head, as the trial includes
                 // the entire new reservation at both ends of the column.
-                let through_anchor = anchor
+                let through_anchor = closing
+                    .or(anchor)
                     .filter(|s| {
                         !entry.before && !wide && across == 1 && s.page == page as usize && s.column == column as usize
                     })

@@ -13416,3 +13416,51 @@ and the reversible edit took 0.051917 / 0.093666 / 0.150375 ms
 (p50 / p95 / p99, 101 samples after five warmups). The median
 edit requested 32,954 bytes across 258 allocations. These
 timings describe a shorter, incorrect layout.
+
+## Poster geometry and closing reservations after #2593
+
+Repeat the [video procedure](#video-placement-before-2593) in
+`rust/`, using `media` for the new directory and `review` for a
+fresh [source review](#source-and-placement-findings-before-2589).
+Both readers enforce the original inputs and original builder
+digests. The extra arguments compare the two revisions.
+
+~~~bash
+python3 -B migration/composed/resource-video.py "$media"/{inputs,wasm,native,rust} \
+  --before migration/results/composed/resource-video-before.json --require \
+  --output "$media/checked.json"
+python3 -B migration/composed/resource-review.py "$review"/{inputs,wasm,native,rust} \
+  --before migration/results/composed/resource-review-before.json \
+  --video-projection migration/results/composed/resource-video-before.json "$media/checked.json"
+~~~
+
+The [first corrected run](results/composed/resource-video-after.json)
+matched all 694 states. Holding a reference to the final slice
+in each chapter map increased the requested memory by 96 bytes
+on 160 of the 165 unchanged pairs. Looking up the final slice
+within the offering page removed that increase. The [repeat
+run](results/composed/resource-video-retained.json) has identical
+geometry and diagnostics. Of those 165 pairs, 111 retain their
+original request counts and sizes at the median. On the other
+54, classifying compact movie suffixes without allocating a
+lowercase string saved one request of three bytes. This holds
+for both fresh and retained operations.
+
+Across the 347 pairs, the median of the composition medians was
+0.042959 ms before and 0.042625 ms after. For the edit it was
+0.026417 and 0.025958 ms. The distributions include changed
+layouts and concurrent jobs. No consistent speedup follows.
+For `media-1-here-poster` the final three-page result takes
+0.049209 / 0.206375 / 0.267208 ms for composition and
+0.030375 / 0.119833 / 0.177792 ms for the edit. The median edit
+requests 47,626 bytes in 372 calls, up from 32,954 in 258
+for the earlier one-page result. Samples and hardware match
+the original procedure.
+
+The [intermediate](results/composed/resource-review-video.json)
+and [final source check](results/composed/resource-review-retained.json)
+retain the same 848 finding lists. For the affected 27 pairs
+the comparison requires exact geometry digests against both
+video runs. All other controls must match their original
+geometry directly. The original 696 matching lists are still
+696. Resolving geometry alone cannot restore the missing notices.

@@ -155,7 +155,7 @@ impl Pictures<'_> {
                 let spec = &entry.metadata()["contour"]["margin"];
                 let m = crate::style::dim(spec, self.dpi, self.em, self.gap).max(0.);
                 margin = Some(margin.unwrap_or_default().max(m));
-                if let Some(Frame::Narrow { offset, width }) = d.frame {
+                if let Some(Frame::Narrow { offset, width, .. }) = d.frame {
                     bounds.x += if self.mirrored { inner.width - offset - width } else { offset };
                     bounds.width = width;
                 }

@@ -77,14 +77,38 @@ def main(args):
             name: {metric: percentiles(r[name][metric]) for metric in ("compose", "edit", "review")}
             for name in ("ms", "requests", "bytes")}
         rows.append(dict(key=key, inputs=digest(req), controls=controls, wasm=w["ms"], node=n["ms"], **perf))
+    if args.video_projection and not args.before:
+        raise ValueError("the video comparison requires the original review report")
     if args.before:
+        # Keep the default check strict. A separate transition in #2593
+        # can supply both media projections for the original 27 pairs.
+        media = {}
+        if args.video_projection:
+            old_media, new_media = [
+                {r["key"]: r for r in json.loads(file.read_text())["rows"] if r["key"].startswith("review-")}
+                for file in args.video_projection
+            ]
+            check(old_media.keys() == new_media.keys() and len(old_media) == 27, "video controls")
+            for key, old in old_media.items():
+                new = new_media[key]
+                check(old["inputs"] == new["inputs"] == digest(dict(inputs[key], plates=True)), key)
+                media[key] = (old, new)
         for a, b in zip(before, rows, strict=True):
             check((a["key"], a["inputs"]) == (b["key"], b["inputs"]), b["key"])
             for i, (old, new) in enumerate(zip(a["controls"], b["controls"], strict=True)):
-                for k in ("geometry", "host", "legacy"):
+                for k in ("host", "legacy"):
                     check(old[k] == new[k], (b["key"], i, k))
                 other = lambda z: [q for q in z["diagnostics"] if q not in CODES]
-                check(other(old) == other(new), (b["key"], i, "other layout diagnostics"))
+                if b["key"] in media:
+                    first, last = (r["controls"][i] for r in media[b["key"]])
+                    check(first["host"] == last["host"] and not last["changes"], (b["key"], i, "video parity"))
+                    for state, proof in [(old, first), (new, last)]:
+                        check(state["host"] == proof["original"] and state["geometry"] == proof["geometry"],
+                              (b["key"], i, "video projection"))
+                        check(other(state) == other(proof), (b["key"], i, "video layout diagnostics"))
+                else:
+                    check(old["geometry"] == new["geometry"], (b["key"], i, "geometry"))
+                    check(other(old) == other(new), (b["key"], i, "other layout diagnostics"))
     print(dict(summary), "original", dict(expected), "Rust", dict(actual), "other", dict(others))
     if args.require:
         check(not summary["duplicates"] and summary["ordered"] == summary["states"], "review mismatch")
@@ -101,6 +125,7 @@ if __name__ == "__main__":
     for name in ("inputs", "wasm", "node", "rust"):
         p.add_argument(name, type=Path)
     p.add_argument("--before", type=Path)
+    p.add_argument("--video-projection", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
     p.add_argument("--output", type=Path)
     p.add_argument("--require", action="store_true")
     p.add_argument("--smoke", action="store_true")

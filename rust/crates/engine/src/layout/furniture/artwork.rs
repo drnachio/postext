@@ -17,7 +17,13 @@ impl Slot<'_> {
         let v = self.definition;
         let spec = plan.doc.resource(id)?.editorial(plan.doc);
         let bitmap = spec["bitmap"].is_object();
-        let data = if bitmap { &spec["bitmap"] } else { &spec["svg"] };
+        let data = if spec["kind"] == "video" {
+            &spec["video"]["poster"]
+        } else if bitmap {
+            &spec["bitmap"]
+        } else {
+            &spec["svg"]
+        };
         let dpi = plan.styles.page.dpi;
         let mut img = objects::image(id, &spec, 1., 1., dpi, None, false).0;
         if img.file.is_none() && img.svg.is_none() {
