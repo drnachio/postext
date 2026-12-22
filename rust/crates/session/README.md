@@ -221,6 +221,7 @@ source geometry, including visual reordering.
 | `opening` | With `paragraphOpenings`, supply `page`, `fragment` and optional `revision` to read [an initial or a notice](#reading-or-editing-a-paragraph-initial) |
 | `frameTextAt` | With `frameText`, supply `page`, frame `name`, `x`, `y` and optional `revision` to read the fitted lettering under a point |
 | `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
+| `video` | Supply `page`, `fragment` and optionally `revision`. Returns a single video's targets and controls or null on a different kind of fragment |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
 | `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
 | `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
@@ -569,6 +570,25 @@ strings. With glyph detail a run with `leader: true` repeats the
 decorative pattern from the composition. Paint these glyphs.
 Their byte range and clusters are empty in logical text, so never
 insert a string of repeated characters into the reading layer.
+
+### Query one video
+
+When `capabilities().videoArtwork` is true, use
+`session.video(page, fragment, revision)` in TypeScript or
+`session.video(page, fragment, revision=revision)` in Python.
+Both wrappers default to the current revision. Retain the revision
+of the page from which the fragment index came to reject stale
+queries. A different kind of fragment returns null. An invalid
+location returns `invalid-position`.
+
+The reply matches `VDTResourceVideo`. It includes player policy,
+optional play mark and printable symbol and, when available, the
+landing address, the service embed address and a local playback
+file ID. The image file on the regular fragment remains the poster.
+Overlay rectangles are relative to the visible poster, and matrix
+rows contain no quiet zone. This single-object query is the only
+one that expands a video's QR into row strings. Reading it never
+invokes a media service or decodes the movie.
 
 ### Reading equations and tables
 

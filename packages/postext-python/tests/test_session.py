@@ -92,6 +92,22 @@ def test_bundle_media_option_allows_a_repaired_preset_after_failed_open(library)
         s.open_project(files, bundleMedia=True)
         s.compose()
         assert [x["kind"] for x in s.media_notices()] == ["videoWithoutPoster"]
+        assert s.capabilities()["videoArtwork"]
+        sheet = s.page(0)
+        index = next(i for i, f in enumerate(sheet["fragments"]) if f.get("object"))
+        assert "video" not in sheet["fragments"][index]["object"]
+        video = s.video(0, index)
+        assert video["qr"]["text"] == video["link"] == "https://example.org/movie.mp4"
+        assert video["mimeType"] == "video/mp4"
+        assert video["playMark"]["shape"] == "circle"
+        assert s.video(0, 0) is None
+        with pytest.raises(SessionError) as error:
+            s.video(0, 998)
+        assert error.value.code == "invalid-position"
+        s.edit(0, 0, 4, "Lights")
+        with pytest.raises(SessionError) as error:
+            s.video(0, index, revision=0)
+        assert error.value.code == "stale-revision"
 
 
 def test_directive_locations_are_revision_scoped(library):

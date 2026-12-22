@@ -369,6 +369,13 @@ class Session:
             return self.request("opening", page=page, fragment=fragment)
         return self.request("opening", page=page, fragment=fragment, revision=revision)
 
+    def video(self, page: int, fragment: int, *, revision: Optional[int] = None) -> Optional[Record]:
+        """Get one video's playback targets and poster-relative controls. Requires videoArtwork."""
+        return self.request(
+            "video", page=page, fragment=fragment,
+            revision=self.revision if revision is None else revision,
+        )
+
     def fragment(self, page: int, fragment: int, *, glyphs: bool = False) -> Record:
         """Read one placed fragment including its text lines and any object."""
         return self.request("fragment", page=page, fragment=fragment, glyphs=glyphs)

@@ -14110,3 +14110,41 @@ for a flowing Word package and 26.895 ms for a fixed one at p50.
 Both now include a raster preview as well as a vector illustration.
 The [artifact checks](CONFORMANCE.md#placed-video-artwork-and-static-publication-2594)
 remain required alongside timings.
+
+### Retained video queries and publications (#2594)
+
+Use the same inputs and captured host files as the poster run above.
+Build `postext-session` for wasm32 with `idml-import,raster` and
+`postext-native` with `session-idml,postext-session/raster`. Use the
+session binaries from `b9164a984` for the older fragment projection.
+Set `old` and `current` to the respective binary directories and use
+the current TypeScript wrapper for both.
+
+```sh
+for host in node wasm
+do
+  case "$host" in node) binary=postext-session.node ;; wasm) binary=postext_session.wasm ;; esac
+  for build in old current
+  do
+    case "$build" in old) lib=$old; mode=--legacy ;; current) lib=$current; mode= ;; esac
+    node "$suite/video-sessions.mjs" "$out/video-art-inputs" \
+      "$out/video-art-wasm" "$out/video-art-native" "$lib/$binary" \
+      "$out/$host-$build" $mode
+  done
+done
+python3 -B "$suite/video_protocol.py" "$out/video-art-inputs" "$out/art" \
+  "$out/node-old" "$out/wasm-old" "$out/node-current" "$out/wasm-current"
+```
+
+Both changed and original revisions retain the old fragment lengths
+and positions across [204 observations](results/composed/video-sessions.json).
+A caller requesting video data pays for just that object. The
+101-call medians of per-case p50, p95 and p99 including decoding
+were 0.010916, 0.011709 and 0.013042 ms on Node and 0.013292,
+0.014729 and 0.016396 ms on WASM. The median payload was 1,723 bytes.
+Each host produced 55 files identical to direct Rust, 1,291,972 bytes
+per host. The SCORM writer was measured directly in the course build.
+The broader session transcript agrees across 1,579 sessions and
+14,457 replies on the native addon, WASM, Python, Chromium and a
+worker. Over the previous suite, 22 capability replies gained
+`videoArtwork` and no other reply changed.

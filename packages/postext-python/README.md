@@ -86,6 +86,12 @@ If `session.capabilities().get("bundleMedia")` is true, use
 Fix missing required pictures before composing. Expanded editor
 resources keep their current behavior with the default settings.
 
+With `session.capabilities().get("videoArtwork")`, use
+`session.video(page, fragment, revision=revision)` for the landing
+address, playback settings and printable controls on one poster.
+A non-video fragment returns `None`. Passing the revision of the
+page guards against reusing a fragment index after an edit.
+
 With `session.capabilities().get("markupNotices")`, call
 `session.markup_notices()` after composing. Each unknown directive
 or malformed embed includes the original name and line range in

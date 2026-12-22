@@ -275,6 +275,11 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         }
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
         "opening"=>Ok(opening::placed(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?)),
+        "video"=>{
+            let fragment=view.fragment(location(v)?).ok_or(Error::InvalidPosition)?;
+            let Some(postext_engine::vdt::Object::Image(img))=fragment.object.as_deref()else{return Ok(Value::Null)};
+            Ok(img.video.as_ref().map_or(Value::Null,|video|video.exchange()))
+        }
         "equation"=>objects::semantic(view,v),
         "tabs" | "readings"=>{
             let id=line_id(v)?;

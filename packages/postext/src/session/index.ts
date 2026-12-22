@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, MediaNotice, MarkupNotice,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, MediaNotice, MarkupNotice, Video,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -193,6 +193,10 @@ export class NativeSession {
   /** Read an opening without loading its page. Check capabilities().paragraphOpenings. */
   opening(page: number, fragment: number, revision?: number) {
     return this.request<ParagraphOpening | null>('opening', { page, fragment, revision });
+  }
+  /** Read one video in poster coordinates. Check capabilities().videoArtwork. */
+  video(page: number, fragment: number, revision = this.revision) {
+    return this.request<Video | null>('video', { page, fragment, revision });
   }
   fragment(page: number, fragment: number, glyphs = false) {
     return this.request<Fragment>('fragment', { page, fragment, glyphs });

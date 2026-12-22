@@ -122,7 +122,24 @@ export function designCases(cases, data) {
     [strictProject], [{ op: 'file', name: 'preset.json' }, 'bundleClips'],
     [strictProject], [{ op: 'compose' }], [{ op: 'diagnostics' }], [inspectMedia],
   ];
+  const video = { op: 'video', page: 0, fragment: 1, revision: 0 };
+  cases['video-art'] = [
+    [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'file', name: 'body.md' }, 'bundleText'], [{ op: 'file', name: 'preset.json' }, 'bundleClips'],
+    [strictProject], [{ op: 'compose' }], [{ ...video, fragment: 0 }], [video],
+    [{ op: 'edit', chapter: 0, start: 0, end: 3, unit: 'utf8', revision: 0 }, 'reviewEdit'],
+    [video], [{ ...video, revision: 1 }], [{ ...video, revision: 1, fragment: 999 }],
+  ];
   return output => {
+    const artwork = output['video-art'];
+    assert.equal(artwork[0].videoArtwork, true);
+    assert.equal(artwork[6], null);
+    assert.equal(artwork[7].qr.text, 'https://example.org/movie.mp4');
+    assert.equal(artwork[7].qr.rows.length, artwork[7].qr.size);
+    assert.equal(artwork[7].playMark.shape, 'circle');
+    assert.equal(artwork[9].failure, 'stale-revision');
+    assert.deepEqual(artwork[10], artwork[7]);
+    assert.equal(artwork[11].failure, 'invalid-position');
     const bundle = output['bundle-media'];
     assert.equal(bundle[0].bundleMedia, true);
     assert.equal(bundle[4].failure, 'resource');

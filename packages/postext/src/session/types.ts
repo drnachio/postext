@@ -52,6 +52,8 @@ export interface Capabilities {
   mediaNotices?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
   markupNotices?: boolean;
+  /** Inspect one video without loading any playback bytes. */
+  videoArtwork?: boolean;
   /** Check compact project media declarations during open. */
   bundleMedia?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
@@ -448,6 +450,9 @@ export interface Line extends WordBreakInfo, LineDetail {
   /** Present with glyph detail on lines containing aligned fields. */
   tabs?: TabPlacement[];
 }
+/** A single video's playback policy, links and print artwork. */
+export type Video = import('../vdt/resources.js').VDTResourceVideo;
+
 export interface Image {
   kind: 'image';
   id: string;

@@ -69,6 +69,12 @@ pass `{ bundleMedia: true }` to `open` for an archive or `openProject`
 for staged files. This checks required pictures and resolves optional
 video files. Leave it off for expanded editor objects.
 
+When `session.capabilities().videoArtwork` is true,
+`session.video(page, fragment, revision)` returns one video's landing
+address, optional player URL, policy and poster-relative artwork.
+A different kind of fragment returns null. The regular page and
+fragment replies leave the QR matrix in the engine.
+
 When `session.capabilities().markupNotices` is true, call
 `session.markupNotices()` after composition for unknown fences and
 apparent embeds that print as prose. Use `source.start` and `source.end`
