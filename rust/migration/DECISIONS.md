@@ -6612,3 +6612,46 @@ alternative before choosing a placement. Verify a fresh composition,
 an exact cache hit, uniform source relocation, real invalidations and
 selected paint. Project-level style interpretation, physical panel
 order, export and page interaction stay in #2587.
+
+## 247 — Resolve project lettering once per effective page density (#2608, #2587)
+
+**Decision.** Keep project defaults and standalone presets separate.
+`Presets` describes the public lettering playground. The document
+resolver in [1.x](../../packages/postext/src/defaults/comics.ts)
+has different fonts, style names, units and role defaults. Read
+the existing document configuration once into typed styles and cast
+entries. Resolve dimensions relative to the effective page DPI and
+the style's scaled em. A viewer leaf can change that DPI. Apply
+individual overrides when reading the script. Keep the existing
+`Style`, `LetterItem`, `PanelArea` and solver as the single downstream
+path. No font downloads, browser measurements or JSON conversion
+belong in that path.
+
+**Precedence.** The first balloon style with a given ID wins.
+The last cast declaration with a given speaker ID wins. Choose the
+written style if known, then the speaker's style for speech, then
+the role and finally speech. A custom style inherits the base
+settings independently of author edits to the speech style. Keep
+the locale rules for CJK and RTL leading, slant and script-specific
+display faces. A zero halo specified by the user suppresses an
+automatic halo even though its measured length is zero.
+
+**Page order.** Fit all panel pictures before preparing text.
+Earlier protruding lettering and other panels' protected artwork
+can affect later positions. Derive a scene in that order. Reuse a
+`Lettered` result only after checking its entire effective input.
+Use fence-local coordinates even if the script moves in the chapter.
+Keep source ranges separate from pixel translations. Split a spread
+after lettering the whole, then use the selected body centre for
+sheet assignment. Preserve joins, labels and the original warning
+order. Keep flow inside text panels and book pagination as distinct
+integration steps.
+
+**Verification.** The [catalogue](results/comics-catalogue-before.json)
+isolates configuration and cast precedence. The
+[illustrated-sheet probe](comics/illustrated.mjs) records arguments
+at the original panel boundary, verifies results with observation
+disabled and measures fresh and retained calls separately.
+[Font preparation](comics/prepare-illustrated.mjs) is a test setup
+step. The registered input contains 29 full static files. The earlier #2607 test uses episode
+subsets. Use the same files on every host.

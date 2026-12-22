@@ -15995,3 +15995,70 @@ raw glyphs is outside the measurement.
 The release probes with this mode were 5,060,400 and 4,873,133 bytes.
 The bare module is checked for results and zero imports. No WASM
 time or browser rasterization time is inferred from this run.
+
+### Project lettering and complete sheet baseline (#2608)
+
+[ADR 247](DECISIONS.md#247--resolve-project-lettering-once-per-effective-page-density-2608-2587)
+separates document styles from standalone preset lettering. Use
+the 1.x build with the same `POSTEXT_NATIVE_PATH` and unbundled
+`POSTEXT_LETTER_DIST` as the [placement probes](#panel-placement-probes-2607).
+Run from the root with Node 24.22.1. Capture the [style
+reference](results/comics-catalogue-before.json) once in a new directory.
+
+```sh
+src=rust/migration/comics
+proof=rust/migration/results
+catalogue=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/catalogue.mjs" "$catalogue/$host"
+done
+python3 -B "$src/audit.py" "$catalogue" --catalogues \
+  --before "$proof/comics-catalogue-before.json" --output "$catalogue/report.json"
+```
+
+There are 151 existing project and control inputs plus 85 variations
+across 17 locales. Median of per-catalogue percentiles in ms, after
+five warmups and 101 samples on M4. The first call resolves the 1.x
+comic defaults, including frame and panel settings. The second call
+also converts every balloon style into a pixel style and applies
+five test overrides per cast identity. Style resolution happens in
+JS on both original hosts. The run overlapped two sheet measurements.
+
+| 1.x host | Operation | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: |
+| WASM | Defaults | 0.003834 | 0.004958 | 0.006750 |
+| Native addon | Defaults | 0.003708 | 0.004083 | 0.0046875 |
+| WASM | All styles and choices | 0.0388335 | 0.046917 | 0.0579165 |
+| Native addon | All styles and choices | 0.036229 | 0.039250 | 0.0576255 |
+
+For the illustrated sheets use the [pinned
+files](comics/sheet-faces.json) obtained through the
+[Google Fonts CSS API](https://developers.google.com/fonts/docs/css2).
+These 29 faces total 52,951,104 bytes for 16 families. Keep them
+outside the checkout. Only the test loader needs network access
+to populate an empty directory. It verifies all downloaded bytes
+before writing. The second command reads an existing directory
+without network access.
+
+```sh
+export POSTEXT_SHEET_FONTS=$(mktemp -d)
+node "$src/prepare-illustrated.mjs" "$POSTEXT_SHEET_FONTS"
+node "$src/prepare-illustrated.mjs" "$POSTEXT_SHEET_FONTS" --verify-only
+broad=$(mktemp -d)
+books=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/illustrated.mjs" "$broad/$host" --illustrated --smoke
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/illustrated.mjs" "$books/$host" --illustrated
+done
+python3 -B "$src/audit.py" "$broad" --books --smoke
+python3 -B "$src/audit.py" "$books" --books --output "$books/report.json"
+```
+
+The broad pass covers every page and strip at both frame sizes.
+The timed subset takes the first script from each English recipe and
+each episode translation at the first size. Load the fonts, resolve the
+host configuration, parse the entire source and prepare the resource
+map before measuring. Each fresh sample clears the panel cache.
+Both include physical frame construction, panel resolution, placement,
+selected block generation and any spread projection. Capture the
+effective inputs separately, outside the two timing series.

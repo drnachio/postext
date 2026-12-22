@@ -1,0 +1,263 @@
+[
+  {
+    "family": "Comic Neue",
+    "weight": 400,
+    "italic": false,
+    "path": "comic-neue/400-normal.ttf",
+    "bytes": 54012,
+    "sha256": "eb2986a22ec07d266f11f9e6efa8a03bebad0ebc1f28377d1f751c172620115c",
+    "url": "https://fonts.gstatic.com/s/comicneue/v9/4UaHrEJDsxBrF37olUeDx60.ttf"
+  },
+  {
+    "family": "Comic Neue",
+    "weight": 700,
+    "italic": false,
+    "path": "comic-neue/700-normal.ttf",
+    "bytes": 52548,
+    "sha256": "c5949dd254b2b71894f2278368c63378b7fbbdc589df18e64164305135014f38",
+    "url": "https://fonts.gstatic.com/s/comicneue/v9/4UaErEJDsxBrF37olUeD_xHMwps.ttf"
+  },
+  {
+    "family": "Comic Neue",
+    "weight": 400,
+    "italic": true,
+    "path": "comic-neue/400-italic.ttf",
+    "bytes": 50968,
+    "sha256": "dc0f16f85a120a83b93a5030d1fa3d1c16a75337b44244af66896acca8471490",
+    "url": "https://fonts.gstatic.com/s/comicneue/v9/4UaFrEJDsxBrF37olUeD96_p4g.ttf"
+  },
+  {
+    "family": "Comic Neue",
+    "weight": 700,
+    "italic": true,
+    "path": "comic-neue/700-italic.ttf",
+    "bytes": 52456,
+    "sha256": "7a501c46dc3b9c19a420c0814d4d2899d3d559a27cfeeb75a489796767a767ce",
+    "url": "https://fonts.gstatic.com/s/comicneue/v9/4UaarEJDsxBrF37olUeD96_RXp5UKw.ttf"
+  },
+  {
+    "family": "Comic Relief",
+    "weight": 400,
+    "italic": false,
+    "path": "comic-relief/400-normal.ttf",
+    "bytes": 78272,
+    "sha256": "64293c3487e414bfac52cb5b2f64d14266dd96e605a032c6b7d42d9140850f6e",
+    "url": "https://fonts.gstatic.com/s/comicrelief/v2/BCauqZkHrvL55SZ8uaEhHMY2XA.ttf"
+  },
+  {
+    "family": "Comic Relief",
+    "weight": 700,
+    "italic": false,
+    "path": "comic-relief/700-normal.ttf",
+    "bytes": 92512,
+    "sha256": "f503ab3ec87bea8ddf232d8d64341b6cf2b97a2e1849eb007b8d48761c5db918",
+    "url": "https://fonts.gstatic.com/s/comicrelief/v2/BCaxqZkHrvL55SZ8uaEhHMYO4D1FBg.ttf"
+  },
+  {
+    "family": "Bangers",
+    "weight": 400,
+    "italic": false,
+    "path": "bangers/400-normal.ttf",
+    "bytes": 91216,
+    "sha256": "a5ad3f06658ecd92705c3499cf000ff5b0c0c6f49641f7b3a6531dcee4bdb4c0",
+    "url": "https://fonts.gstatic.com/s/bangers/v25/FeVQS0BTqb0h60ACL5k.ttf"
+  },
+  {
+    "family": "Patrick Hand",
+    "weight": 400,
+    "italic": false,
+    "path": "patrick-hand/400-normal.ttf",
+    "bytes": 152636,
+    "sha256": "8a384204c8ab3e9ed82954d46d8110a66fb5d7acf8f6b64c6f3980c1d0c01993",
+    "url": "https://fonts.gstatic.com/s/patrickhand/v25/LDI1apSQOAYtSuYWp8ZhfYeMWQ.ttf"
+  },
+  {
+    "family": "Playpen Sans Arabic",
+    "weight": 400,
+    "italic": false,
+    "path": "playpen-sans-arabic/400-normal.ttf",
+    "bytes": 338356,
+    "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed",
+    "url": "https://fonts.gstatic.com/s/playpensansarabic/v8/KtkGAKiSeo38bkPvhIqjU6aCgha2der-Z4VIEhR8sOKet-ZBoLPc.ttf"
+  },
+  {
+    "family": "Playpen Sans Arabic",
+    "weight": 700,
+    "italic": false,
+    "path": "playpen-sans-arabic/700-normal.ttf",
+    "bytes": 339224,
+    "sha256": "121bfc2449911da80b2e53f16ed20e6db0d34e7833723693fd776acdb922c814",
+    "url": "https://fonts.gstatic.com/s/playpensansarabic/v8/KtkGAKiSeo38bkPvhIqjU6aCgha2der-Z4VIEhR8sOKet-amp7Pc.ttf"
+  },
+  {
+    "family": "Noto Kufi Arabic",
+    "weight": 400,
+    "italic": false,
+    "path": "noto-kufi-arabic/400-normal.ttf",
+    "bytes": 178472,
+    "sha256": "40445bc7084e6fb2f402d45646174493883bb944d2e70132e578249e24e39e2e",
+    "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh5v34bP.ttf"
+  },
+  {
+    "family": "Noto Kufi Arabic",
+    "weight": 700,
+    "italic": false,
+    "path": "noto-kufi-arabic/700-normal.ttf",
+    "bytes": 178596,
+    "sha256": "24b17f81d261dbc0192e3fbd000c6e51b4f36aedfbc3d8598a91992b842f861d",
+    "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh6I2IbP.ttf"
+  },
+  {
+    "family": "Lalezar",
+    "weight": 400,
+    "italic": false,
+    "path": "lalezar/400-normal.ttf",
+    "bytes": 253896,
+    "sha256": "f976dfc4dbfb52eb31d3303229276c8cb278c1aefcaee3d19586343be0c465f2",
+    "url": "https://fonts.gstatic.com/s/lalezar/v16/zrfl0HLVx-HwTP82UaA.ttf"
+  },
+  {
+    "family": "Noto Sans SC",
+    "weight": 400,
+    "italic": false,
+    "path": "noto-sans-sc/400-normal.ttf",
+    "bytes": 10540644,
+    "sha256": "450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af",
+    "url": "https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYw.ttf"
+  },
+  {
+    "family": "Noto Sans SC",
+    "weight": 700,
+    "italic": false,
+    "path": "noto-sans-sc/700-normal.ttf",
+    "bytes": 10530408,
+    "sha256": "0066a522a1ac007c1d72bc4fccb114f80ff7294641c78cead9715bd14d43b9ea",
+    "url": "https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaGzjCnYw.ttf"
+  },
+  {
+    "family": "ZCOOL KuaiLe",
+    "weight": 400,
+    "italic": false,
+    "path": "zcool-kuaile/400-normal.ttf",
+    "bytes": 1513964,
+    "sha256": "b3ed6f358cb69f9232eb7e794267767e51d8aeeeeeb612a81a24efb52f0b6bae",
+    "url": "https://fonts.gstatic.com/s/zcoolkuaile/v22/tssqApdaRQokwFjFJjvM6h2Wpg.ttf"
+  },
+  {
+    "family": "ZCOOL QingKe HuangYou",
+    "weight": 400,
+    "italic": false,
+    "path": "zcool-qingke-huangyou/400-normal.ttf",
+    "bytes": 8311408,
+    "sha256": "61f2f52909b2f03fe9c69581ff8f21d56974b24e1d258fda182b6b09128bc03a",
+    "url": "https://fonts.gstatic.com/s/zcoolqingkehuangyou/v16/2Eb5L_R5IXJEWhD3AOhSvFC554MOOahI4mRIiw.ttf"
+  },
+  {
+    "family": "Zen Antique",
+    "weight": 400,
+    "italic": false,
+    "path": "zen-antique/400-normal.ttf",
+    "bytes": 5505300,
+    "sha256": "02ff339bfc76a5c8e94c92d759a8691522b50df221ffce840f91c93c06850626",
+    "url": "https://fonts.gstatic.com/s/zenantique/v15/AYCPpXPnd91Ma_Zf-Ri2JXJq.ttf"
+  },
+  {
+    "family": "Dela Gothic One",
+    "weight": 400,
+    "italic": false,
+    "path": "dela-gothic-one/400-normal.ttf",
+    "bytes": 2477372,
+    "sha256": "e0aafdb03049609bf3a9cffd339449198d3b5432dcb722ad59e3a0ad59ce0d2b",
+    "url": "https://fonts.gstatic.com/s/delagothicone/v19/hESp6XxvMDRA-2eD0lXpDa6QkBAGRQ.ttf"
+  },
+  {
+    "family": "Noto Sans JP",
+    "weight": 400,
+    "italic": false,
+    "path": "noto-sans-jp/400-normal.ttf",
+    "bytes": 5703608,
+    "sha256": "f037d714109f22d57ce75fd9a6b9d23439c903061fb11106c070b2dcc03f2021",
+    "url": "https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFBEj75s.ttf"
+  },
+  {
+    "family": "Noto Sans JP",
+    "weight": 700,
+    "italic": false,
+    "path": "noto-sans-jp/700-normal.ttf",
+    "bytes": 5698616,
+    "sha256": "59bb5d2915bba3a256950116e7a48a810bd8cde63793d5111b9e5726eec1e799",
+    "url": "https://fonts.gstatic.com/s/notosansjp/v57/-F6jfjtqLzI2JPCgQBnw7HFyzSD-AsregP8VFPYk75s.ttf"
+  },
+  {
+    "family": "Grenze Gotisch",
+    "weight": 400,
+    "italic": false,
+    "path": "grenze-gotisch/400-normal.ttf",
+    "bytes": 70476,
+    "sha256": "0a1576713c8cbd6cc82960474d9a015ab196035682dfcc216d923b6435cb35ad",
+    "url": "https://fonts.gstatic.com/s/grenzegotisch/v20/Fh4hPjjqNDz1osh_jX9YfjudpBJBNV5y5wf_k1i5Lz9UcA.ttf"
+  },
+  {
+    "family": "Grenze Gotisch",
+    "weight": 700,
+    "italic": false,
+    "path": "grenze-gotisch/700-normal.ttf",
+    "bytes": 70648,
+    "sha256": "e36f282a5db705c9f386a9bcc87431072a771d838588df8cbbbeacf2945e93d5",
+    "url": "https://fonts.gstatic.com/s/grenzegotisch/v20/Fh4hPjjqNDz1osh_jX9YfjudpBJBNV5y5wf_k1i5yDhUcA.ttf"
+  },
+  {
+    "family": "Archivo Narrow",
+    "weight": 400,
+    "italic": false,
+    "path": "archivo-narrow/400-normal.ttf",
+    "bytes": 58360,
+    "sha256": "8f870c49fabce4a26512907ce19f55d78324a0b13b43b66ee2bb2d64356d5efa",
+    "url": "https://fonts.gstatic.com/s/archivonarrow/v35/tss5ApVBdCYD5Q7hcxTE1ArZ0Zz8oY2KRmwvKhhvLFGKpA.ttf"
+  },
+  {
+    "family": "Archivo Narrow",
+    "weight": 700,
+    "italic": false,
+    "path": "archivo-narrow/700-normal.ttf",
+    "bytes": 58340,
+    "sha256": "ae9051970e75e3e260f15d103bb7642271bdb6b36b78e7604d588582cea7948e",
+    "url": "https://fonts.gstatic.com/s/archivonarrow/v35/tss5ApVBdCYD5Q7hcxTE1ArZ0Zz8oY2KRmwvKhhvy1aKpA.ttf"
+  },
+  {
+    "family": "Open Sans",
+    "weight": 400,
+    "italic": false,
+    "path": "open-sans/400-normal.ttf",
+    "bytes": 122116,
+    "sha256": "47ed1cfaa7ffca04a04ab850b2938fd52c09d1b44cfa3e2980878e166b0cbd87",
+    "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0C4n.ttf"
+  },
+  {
+    "family": "Open Sans",
+    "weight": 700,
+    "italic": false,
+    "path": "open-sans/700-normal.ttf",
+    "bytes": 122132,
+    "sha256": "75367e6da7d914eaed87883ba51b2a2b5816b5cdbb39f96ec5c81a5b032bfd5a",
+    "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsg-1y4n.ttf"
+  },
+  {
+    "family": "Open Sans",
+    "weight": 400,
+    "italic": true,
+    "path": "open-sans/400-italic.ttf",
+    "bytes": 127392,
+    "sha256": "1bc0594a83762b2c25d38915a34464b7fec6088298ca22d151757bf98d6700ec",
+    "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0Rk8ZkaVc.ttf"
+  },
+  {
+    "family": "Open Sans",
+    "weight": 700,
+    "italic": true,
+    "path": "open-sans/700-italic.ttf",
+    "bytes": 127156,
+    "sha256": "6d3884d0d57c1b67e9c50c54eca7b69c535c114e76bd7a9cfda0258588185553",
+    "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0RkyFjaVc.ttf"
+  }
+]

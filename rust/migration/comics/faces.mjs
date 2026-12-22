@@ -13,10 +13,11 @@ assert.equal(engine.activeEngineKind(),p.activeEngineKind());
 const fonts=await read('shaping/index');
 const missing=new Set();
 await fonts.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
-const manifest=JSON.parse(readFileSync(new URL('./rank-faces.json',import.meta.url)));
+const illustrated=process.argv.includes('--illustrated');
+const manifest=JSON.parse(readFileSync(new URL(illustrated?'./sheet-faces.json':'./rank-faces.json',import.meta.url)));
 export async function registerFaces(records){
  for(const {family,weight,italic,path,sha256} of records){
-  const packed=readFileSync(new URL('../../../'+path,import.meta.url));
+  const packed=readFileSync(illustrated?join(process.env.POSTEXT_SHEET_FONTS,path):new URL('../../../'+path,import.meta.url));
   assert.equal(createHash('sha256').update(packed).digest('hex'),sha256,path);
   const bytes=path.endsWith('.woff2')?await fonts.decompressWoff2(packed):packed;
   assert(fonts.noteMeasuredFace(family,weight,italic?'italic':'normal',bytes),path);

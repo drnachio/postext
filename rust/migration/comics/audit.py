@@ -107,6 +107,32 @@ def shape_fields(req, control):
 
 
 def fields(suite, control, req):
+    if suite == "catalogue":
+        styles = control["styles"]
+        check(len({s["id"] for s in styles}) == len(styles) >= 9, req["key"], "styles")
+        rows = [*styles, *(r["style"] for r in control["selected"])]
+        check(all(s["fontSizePx"] > 0 and s["lineHeight"] > 0 for s in rows), req["key"], "text metrics")
+        return dict(catalogues=1, vertical=int(control["vertical"]), styles=len(styles), custom=len(styles)-9,
+                    castChoices=len(control["selected"]), italic=sum(bool(s.get("italic")) for s in rows),
+                    doubles=sum(bool(s.get("double")) for s in rows), stops=sum("dropFinalStop" in s for s in rows))
+    if suite == "illustrated":
+        calls = control["requests"]
+        pages = control["pages"]
+        check(len(pages) == 1 + req["spread"], req["key"], "physical sheets")
+        marks = [b for page in pages for b in page["comic"]["balloons"]]
+        issues = [w for page in pages for w in page["warnings"]]
+        items = [i for c in calls for i in c["items"]]
+        areas = [c["panel"] for c in calls]
+        count = dict(jobs=1, sheets=len(pages), spreads=int(req["spread"]), strips=int(req["strip"]),
+                     panels=sum(len(page["comic"]["panels"]) for page in pages), lettered=len(areas),
+                     items=len(items), balloons=len(marks), lines=sum(len(t["lines"]) for b in marks for t in b["text"]),
+                     warnings=len(issues), overflow=sum(w["kind"] == "comicBalloonOverflow" for w in issues),
+                     rtl=sum(p["direction"] == "rtl" for p in areas),
+                     vertical=sum(p["writingMode"] == "vertical" for p in areas),
+                     pins=sum("pin" in i for i in items), effects=sum(i["kind"] == "sfx" for i in items))
+        for field in ("anchors", "faces", "avoid", "soft", "foreign", "foreignTails", "foreignArt", "over"):
+            count[field] = sum(len(p.get(field, [])) for p in areas)
+        return count
     if suite == "crossings":
         start = req["crossed"]
         check([p["id"] for p in start] == [p["id"] for p in control], req["key"], "changed placement order")
@@ -536,6 +562,10 @@ def main(args):
         check(args.solved, "--stage requires --solved")
     if args.solved:
         suites = (args.stage,) if args.stage else ("solve", "lettered")
+    if args.catalogues:
+        suites = ("catalogue",)
+    if args.books:
+        suites = ("illustrated",)
     if args.painting or args.panel_paint:
         suites = ("glyphs",)
         filename, stage = (("comics-panels-before.json", "lettered") if args.panel_paint
@@ -564,6 +594,10 @@ if __name__ == "__main__":
     p.add_argument("controls", type=Path)
     group = p.add_mutually_exclusive_group()
     group.add_argument("--art", action="store_true")
+    group.add_argument("--catalogues", action="store_true")
+    group.add_argument("--books", action="store_true")
+    p.add_argument("--catalogue", type=Path)
+    p.add_argument("--illustrated", type=Path)
     group.add_argument("--sheets", action="store_true")
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
