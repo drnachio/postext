@@ -130,3 +130,176 @@ fn vertical_cells_and_sideways_spaces_share_the_paragraph_rules() -> Result<()> 
     assert_eq!(buf.measure(&mut w, &text, cfg)?.width(6..9)?, 24.032);
     Ok(())
 }
+
+#[test]
+fn mirrored_order_does_not_change_logical_offsets() -> Result<()> {
+    let mut worker = Typesetter::default();
+    let face = worker.register_font("Letter", file!("ComicNeue-Regular"))?;
+    let style = speech("Letter", 14.72, "en");
+    let mut opts = LetterOptions::new(&style, "en", false);
+    opts.mirrored = true;
+    let input = LetterText::plain("THAT WAS \u{2067}IT\u{2069}. OFF WE GO!");
+    let mut scratch = LetterWorker::default();
+    let pts = input.break_points(opts.breaks);
+    let mut search = scratch.measure(&mut worker, &input, opts)?.search(&pts)?;
+    let result = search.typeset(1.8, None, 3)?;
+    let set = &result[0];
+    assert_eq!(set.choice.lines[0].width, 86.31808000000001);
+    let line = &set.block.lines[0];
+    assert_eq!(line.text.as_ref(), "THAT WAS IT.");
+    assert_eq!(line.width, 87.67232000000001);
+    assert_eq!(line.units, 0..14);
+    assert_eq!(&*line.order, &[2, 1, 0]);
+    assert!(line.runs.iter().all(|r| r.face.id == face));
+    assert_eq!(line.visual().map(|r| &line.text[r.bytes.clone()]).collect::<Vec<_>>(), [".", "IT", "THAT WAS "]);
+    assert_eq!(line.runs[2].offset, 0.);
+    assert_eq!(line.runs[1].offset, line.runs[2].width);
+    assert_eq!(set.choice.score, 0.20310529289803103);
+    let cancel = postext_engine::CancellationToken::new();
+    cancel.cancel();
+    assert!(matches!(search.typeset_with(1., None, 2, &cancel), Err(Error::Cancelled)));
+    assert!(search.typeset(1.8, None, 0)?.is_empty());
+    assert_eq!(search.typeset(1.8, None, 3)?, result);
+    assert!(set.clone().translated(postext_engine::Point::new(f64::NAN, 0.)).is_err());
+    Ok(())
+}
+
+#[test]
+fn keep_empty_isolate_run_and_mixed_arabic_levels() -> Result<()> {
+    let mut worker = Typesetter::default();
+    worker.register_font("Letter", file!("PlaypenSansArabic-Regular"))?;
+    let style = speech("Letter", 23., "ar");
+    let mut opts = LetterOptions::new(&style, "ar", false);
+    opts.mirrored = true;
+    let input = LetterText::plain("\u{2066}ABC\u{2069} مرحباً 21 في بغداد.");
+    let mut scratch = LetterWorker::default();
+    let pts = input.break_points(opts.breaks);
+    let set = scratch.measure(&mut worker, &input, opts)?.search(&pts)?.typeset(1.8, None, 1)?.remove(0);
+    let lines = &set.block.lines;
+    assert!(!set.block.rtl);
+    assert_eq!(lines[0].runs[0].bytes, 0..0);
+    assert_eq!(&*lines[0].order, &[3, 2, 1, 0]);
+    assert_eq!(&*lines[1].order, &[2, 1, 0]);
+    assert_eq!(lines[1].runs[1].level & 1, 1);
+    assert_eq!(lines[1].runs[1].width, 72.634);
+    assert_eq!(lines[1].text.as_ref(), "21 في بغداد.");
+    Ok(())
+}
+
+#[test]
+fn grouped_and_single_readings_follow_the_body_in_both_flows() -> Result<()> {
+    use postext_engine::{Point, Rect};
+    let mut worker = Typesetter::default();
+    worker.register_font("JP", file!("NotoSansJP-Regular"))?;
+    let mut text = LetterText::default();
+    let a = Reading { id: 1, text: "とうだい".into(), group: true };
+    let b = Reading { id: 2, text: "あらし".into(), group: false };
+    text.append("灯台", &Marks { ruby: Some(a), ..Default::default() }, &[30, 31])?;
+    text.append("と", &Marks::default(), &[36])?;
+    text.append("嵐", &Marks { ruby: Some(b), ..Default::default() }, &[38])?;
+    text.append("が近い", &Marks::default(), &[41, 42, 43])?;
+    let mut scratch = LetterWorker::default();
+    for vertical in [true, false] {
+        let em = if vertical { 16. } else { 13. };
+        let mut style = speech("JP", em, "ja");
+        if !vertical {
+            style.letter_spacing = 0.15
+        }
+        let opts = LetterOptions::new(&style, "ja", vertical);
+        let pts = text.break_points(opts.breaks);
+        let aspect = LineSettings::from_style(&style, "ja", vertical).default_aspect();
+        let m = scratch.measure(&mut worker, &text, opts)?;
+        assert!(!m.rich());
+        let set = m.search(&pts)?.typeset(aspect, None, 1)?.remove(0);
+        assert_eq!(set.readings.len(), 2);
+        assert_eq!(set.readings[0].units, 0..2);
+        assert_eq!(set.readings[1].units, 3..4);
+        assert_eq!(&*set.readings[1].block.lines[0].text, "あらし");
+        assert_eq!(set.ink.len(), set.block.lines.len() + 2);
+        assert_eq!(set.ink.last(), Some(&set.readings[1].block.bounds));
+        if vertical {
+            assert_eq!(set.block.bounds, Rect::new(0., 0., 24., 112.));
+            assert_eq!(set.readings[0].block.bounds, Rect::new(20.64, 0., 8., 32.));
+            assert_eq!(set.ink_box, Rect::new(4.000000000000002, 0., 24.64, 112.));
+        } else {
+            assert_eq!(set.block.bounds, Rect::new(0., 0., 52.45, 39.));
+            assert_eq!(set.ink_box, Rect::new(-3.175, -2.339999999999998, 55.625, 39.));
+        }
+        let by = Point::new(27., 81.);
+        let shifted = set.clone().translated(by)?;
+        assert_eq!(shifted.ink_box, set.ink_box.translate(by));
+        assert_eq!(shifted.readings[1].block.bounds, set.readings[1].block.bounds.translate(by));
+        assert_eq!(shifted.block.lines[0].baseline, set.block.lines[0].baseline + if vertical { 0. } else { by.y });
+        let body = Body::build(&set.ink, em, style.outline, "s1")?;
+        assert!(body.bounds().width > set.ink_box.width);
+    }
+    Ok(())
+}
+
+#[test]
+fn logical_and_visual_ranges_survive_changes_of_script_and_axis() -> Result<()> {
+    let mut faces = Typesetter::default();
+    faces.register_font("Letter", file!("NotoSansJP-Regular"))?;
+    let style = speech("Letter", 16., "ja");
+    let mut scratch = LetterWorker::default();
+    let mut text = LetterText::default();
+    for (s, marks) in [
+        ("श्री ", Marks::default()),
+        ("𠮷野家", Marks { ruby: Some(Reading { id: 1, text: "よしのや".into(), group: true }), ..Marks::default() }),
+        ("A", Marks { bold: true, ..Default::default() }),
+        ("2", Marks { baseline: Some(Baseline::Super), ..Default::default() }),
+        ("j", Marks { baseline: Some(Baseline::Sub), ..Default::default() }),
+        ("\n\u{2067}قمر 21\u{2069} ", Marks::default()),
+        ("No.", Marks { orientation: Some(Orientation::Sideways), ..Default::default() }),
+        ("34", Marks { orientation: Some(Orientation::Combined(27)), ..Default::default() }),
+        ("🌒", Marks { orientation: Some(Orientation::Upright), ..Default::default() }),
+    ] {
+        let start = text.sources().len() + 12;
+        let map = (start..start + s.encode_utf16().count()).collect::<Vec<_>>();
+        text.append(s, &marks, &map)?;
+    }
+    let raw = text.text().encode_utf16().collect::<Vec<_>>();
+    for vertical in [true, false] {
+        for mirrored in [true, false] {
+            let mut opts = LetterOptions::new(&style, "ja", vertical);
+            opts.mirrored = mirrored;
+            for language in [None, Some("ja")] {
+                opts.language = language;
+                let cuts = text.break_points(opts.breaks);
+                let mut search = scratch.measure(&mut faces, &text, opts)?.search(&cuts)?;
+                for aspect in [1.8, 0.6, 2.1] {
+                    let choices = search.typeset(aspect, None, 4)?;
+                    assert!(!choices.is_empty());
+                    for set in choices {
+                        for line in &set.block.lines {
+                            let expected = String::from_utf16(&raw[line.units.clone()]).unwrap();
+                            assert_eq!(&*line.text, expected.replace(['\u{2067}', '\u{2069}'], ""));
+                            let mut end = 0;
+                            for r in &line.runs {
+                                assert_eq!(r.bytes.start, end);
+                                let src = String::from_utf16(&raw[r.units.clone()]).unwrap();
+                                assert_eq!(&line.text[r.bytes.clone()], src.replace(['\u{2067}', '\u{2069}'], ""));
+                                end = r.bytes.end;
+                            }
+                            assert_eq!(end, line.text.len());
+                            let mut offset = 0.;
+                            for r in line.visual() {
+                                assert_eq!(r.offset, offset);
+                                if !r.stacked {
+                                    offset += r.width;
+                                }
+                            }
+                            assert!((line.width - offset).abs() < 1e-8, "{} {offset} {}", line.text, line.width);
+                            let mut logical = line.runs.iter().map(|r| r.units.start).collect::<Vec<_>>();
+                            let mut visual = line.visual().map(|r| r.units.start).collect::<Vec<_>>();
+                            logical.sort_unstable();
+                            visual.sort_unstable();
+                            assert_eq!(logical, visual);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}

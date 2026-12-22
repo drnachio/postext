@@ -10534,3 +10534,28 @@ All comparisons are exact. The original measurements exercise the
 stand-alone language convention. Document-specific punctuation,
 final glyph and ink placement, and selected page positions require
 independent checks.
+
+### Typeset dialogue alternatives (#2587, #2606)
+
+[Replay](BENCHMARKS.md#typeset-dialogue-alternatives-2606) the
+prepared input using registered face bytes. No measured widths enter
+this operation. Compare the projected results of `LineSearch::typeset`
+to both original hosts. All 227 inputs agree, covering 628 alternatives
+(84 vertical), 2,066 lines, 30 readings and 2,096 metric rectangles.
+Of the lines, 402 have explicit run arrays with 684 spans, including
+166 right-to-left spans and 12 combined cells. The checker retains
+source intervals, levels as expressed by the original direction flags,
+visual permutations, font strings, scales, offsets, baselines, bounds,
+scores and ordering. The Rust API also retains levels and plain runs
+where the exchange format omits them.
+
+Candidate widths and final advances can differ. The mirrored isolate
+case `test/9` chooses a first line of width 86.31808000000001 and sets
+it at 87.67232000000001. Both values are tested. Keep the hidden
+directional control in the prepared interval even if it is the only
+content of a run. Native checks also exercise mixed supplementary
+characters, Devanagari, Arabic, stacked scripts and explicit orientation
+across language, aspect, mirror and axis changes. Verify both visible
+UTF-8 slices and prepared UTF-16 ranges after each change. These
+controls end at the text blocks and the geometry used to fit them.
+Glyph selection and actual paint transforms require separate evidence.

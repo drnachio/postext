@@ -3,7 +3,11 @@
 //! without changing global shaping or punctuation state.
 mod advance;
 mod cells;
+mod display;
 mod face;
+mod lines;
+mod ruby;
+pub use display::{LetterBlock, LetterFace, LetterLine, LetterRun, RubyBlock, SetText};
 
 use super::{Baseline, BreakPolicy, CjkLineBreakLevel, LetterText, Orientation, Preparer, Style};
 use crate::{Error, Result, Typesetter, language::tag};
@@ -82,6 +86,7 @@ pub struct LetterWorker {
     cjk: CjkComposer,
     cells: Vec<CjkSpanIn>,
     scratch: advance::Scratch,
+    bidi: lines::Bidi,
 }
 
 impl LetterWorker {
@@ -162,7 +167,10 @@ impl LetterWorker {
                     _ => None,
                 })
                 .unwrap_or_else(|| crate::language::right_to_left(options.locale));
-        Ok(LetterMeasure { worker, input, buffer: self, options, faces, tracking, rtl })
+        let rich = input.has_marks(0..self.text.len());
+        let explicit = self.spans.iter().any(|s| s.format != Default::default());
+        let has_ruby = input.runs().iter().any(|r| r.marks.ruby.is_some());
+        Ok(LetterMeasure { worker, input, buffer: self, options, faces, tracking, rtl, rich, explicit, has_ruby })
     }
 }
 
@@ -175,6 +183,9 @@ pub struct LetterMeasure<'a> {
     faces: Faces,
     tracking: f64,
     rtl: bool,
+    rich: bool,
+    explicit: bool,
+    has_ruby: bool,
 }
 impl LetterMeasure<'_> {
     /// Horizontal paragraph direction, before the page mirror.
@@ -184,7 +195,7 @@ impl LetterMeasure<'_> {
 
     /// Whether the original prepared source includes inline styles.
     pub fn rich(&self) -> bool {
-        self.input.has_marks(0..self.buffer.text.len())
+        self.rich
     }
 
     fn slice(&self, range: &Range<usize>) -> Result<&str> {

@@ -119,6 +119,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   [native and bare module searches](CONFORMANCE.md#dialogue-ranking-and-arithmetic-2587-2606)
   reproduce every score, line and ordering for 5,837 alternatives
   using the original advances. [Font-backed replays](CONFORMANCE.md#registered-dialogue-advances-2587-2606)
-  independently reproduce all 9,037 of those advances. Final line
-  setting, placement, book flow, interactive integration and complete
-  exports remain open.
+  independently reproduce all 9,037 of those advances. Both targets
+  [set 628 alternatives](CONFORMANCE.md#typeset-dialogue-alternatives-2587-2606)
+  with the expected visual runs, 30 readings and 2,096 ink rectangles.
+  Individual glyphs, placement, book flow, interactive integration
+  and complete exports remain open.

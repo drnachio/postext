@@ -3,7 +3,7 @@
 //! for equal costs and the first occurrence of a break signature.
 use super::{LineChoice, LineSettings, RankedLine, check, table::Table};
 use crate::{CancellationToken, Error, Result};
-use std::{ops::Range, sync::OnceLock};
+use std::sync::OnceLock;
 
 const HEIGHTS: usize = 16;
 const FACTORS: [f64; 5] = [0.85, 0.95, 1.05, 1.15, 1.3];
@@ -47,11 +47,7 @@ struct Trial<'a> {
 }
 
 impl Scratch {
-    fn best<M: FnMut(Range<usize>) -> Result<f64>>(
-        &mut self,
-        table: &mut Table<'_, M>,
-        trial: Trial<'_>,
-    ) -> Result<bool> {
+    fn best<M: super::LineMeasure>(&mut self, table: &mut Table<'_, M>, trial: Trial<'_>) -> Result<bool> {
         let Trial { bands, width, limit, weight, cancel } = trial;
         let n = bands.len();
         let p = table.points.len();
@@ -145,7 +141,7 @@ impl Group {
         self.choice.lines.len() == cuts.len() && self.choice.lines.iter().zip(cuts).all(|(line, &k)| line.boundary == k)
     }
 
-    fn from_cuts<M: FnMut(Range<usize>) -> Result<f64>>(
+    fn from_cuts<M: super::LineMeasure>(
         table: &mut Table<'_, M>,
         cuts: &[usize],
         s: LineSettings,
@@ -224,7 +220,7 @@ impl Group {
     }
 }
 
-pub(super) fn generate<M: FnMut(Range<usize>) -> Result<f64>>(
+pub(super) fn generate<M: super::LineMeasure>(
     table: &mut Table<'_, M>,
     s: LineSettings,
     work: &mut Scratch,

@@ -3980,3 +3980,55 @@ per item. It returns an error on an unregistered family or an interval
 that splits a Unicode scalar. A missing glyph in a registered face
 is a separate coverage check. Candidate widths alone do not describe
 the final positioned glyphs.
+
+## Typeset a speech balloon from bytes
+
+Keep the search alive for the lifetime of the placement trial.
+`typeset` produces the best few alternatives with positioned lines,
+visual order, readings and their ink. Build a contour only for an
+alternative of interest. The example uses a regular face.
+
+```rust
+use postext_engine::{Point, Result, Typesetter, comics::lettering::*};
+
+fn first(bytes: &[u8]) -> Result<(SetText, Body)> {
+    let mut fonts = Typesetter::default();
+    fonts.register_font("Letter", bytes)?;
+    let mut prefs = Presets::new(16., "en");
+    prefs.family = Some("Letter");
+    let styles = prefs.styles()?;
+    let style = &styles[0];
+    let opts = LetterOptions::new(style, "en", false);
+    let mut buf = LetterWorker::default();
+    let raw = LetterText::plain("The night falls!");
+    let text = buf.prepare(&mut fonts, &raw, opts)?;
+    let cuts = text.break_points(opts.breaks);
+    let mut search = buf.measure(&mut fonts, &text, opts)?.search(&cuts)?;
+    let alternatives = search.typeset(1.8, Some(144.), 3)?;
+    let best = alternatives.into_iter().next().expect("nonempty dialogue");
+    let moved = best.translated(Point::new(72., 96.))?;
+    let body = Body::build(&moved.ink, moved.block.face.size, style.outline, "p1:0")?;
+    Ok((moved, body))
+}
+
+fn main() -> Result<()> {
+    let path = std::env::args_os().nth(1).expect("path to the regular font");
+    let bytes = std::fs::read(path).expect("read the supplied font");
+    let (placed, body) = first(&bytes)?;
+    assert!(!body.path().is_empty());
+    for line in &placed.block.lines {
+        for run in line.visual() {
+            println!("{} {:?}", &line.text[run.bytes.clone()], run.units);
+        }
+    }
+    Ok(())
+}
+```
+
+`run.bytes` indexes visible UTF-8 within one line. `run.units`
+indexes the full prepared UTF-16 string, including directional
+isolates. Consult `text.sources()` with that interval for source
+positions. A hidden run can have an empty visible string. A reading
+has its own text, direction and box. Use its `units` range to locate
+its base. Lettering ink here means the metric rectangles used for
+fitting. A painted outline can overhang them.

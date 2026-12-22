@@ -113,10 +113,34 @@ fn check(cancel: Option<&CancellationToken>) -> Result<()> {
     Ok(())
 }
 
+/// Source of substring advances for a prepared lettering run. The
+/// cache calls this only for ranges it has not previously measured.
+pub trait LineMeasure {
+    /// Width or vertical advance in document pixels for UTF-16 units.
+    fn advance(&mut self, units: Range<usize>) -> Result<f64>;
+}
+impl<F: FnMut(Range<usize>) -> Result<f64>> LineMeasure for F {
+    fn advance(&mut self, units: Range<usize>) -> Result<f64> {
+        self(units)
+    }
+}
+
 impl<'a, M: FnMut(Range<usize>) -> Result<f64>> LineSearch<'a, M> {
     /// Validate the cut sequence. No face measurement occurs until the
     /// first ranking. Supply the final forced boundary even for one line.
     pub fn new(text: &str, points: &'a [BreakPoint], settings: LineSettings, measure: M) -> Result<Self> {
+        Self::with_measure(text, points, settings, measure)
+    }
+}
+
+impl<'a, M: LineMeasure> LineSearch<'a, M> {
+    pub(super) fn parts(&mut self) -> (&mut M, &[LineChoice]) {
+        (&mut self.table.measure, &self.ranked)
+    }
+
+    /// Construct a search with a typed provider. For closures, use
+    /// [Self::new] to infer the range type.
+    pub fn with_measure(text: &str, points: &'a [BreakPoint], settings: LineSettings, measure: M) -> Result<Self> {
         let s = settings;
         if !s.em.is_finite()
             || !s.pitch.is_finite()

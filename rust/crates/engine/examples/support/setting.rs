@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 
 #[derive(Default)]
 pub(super) struct Replay {
+    pub typeset: bool,
     faces: Typesetter,
     buffer: LetterWorker,
     breaker: Breaker,
@@ -99,6 +100,20 @@ impl Replay {
         options.mirrored = row["opts"]["mirrored"] == true;
         let raw = read(&row["raw"])?;
         let prepared = self.buffer.prepare(&mut self.faces, &raw, options)?;
+        if self.typeset {
+            let aspect = row["opts"]["aspect"].as_f64().unwrap();
+            let set = rec.sample("full", || {
+                let pts = self.breaker.breaks(&prepared, options.breaks);
+                let m = self.buffer.measure(&mut self.faces, &prepared, options)?;
+                m.search(&pts)?.typeset(aspect, None, 3)
+            })?;
+            let pts = self.breaker.breaks(&prepared, options.breaks);
+            let mut search = self.buffer.measure(&mut self.faces, &prepared, options)?.search(&pts)?;
+            assert_eq!(search.typeset(aspect, None, 3)?, set);
+            let reused = rec.sample("reuse", || search.typeset(aspect, None, 3))?;
+            assert_eq!(set, reused);
+            return Ok(set.iter().map(super::display::project).collect());
+        }
         let pts = self.breaker.breaks(&prepared, options.breaks);
         let mut measure = self.buffer.measure(&mut self.faces, &prepared, options)?;
         let mut q = Vec::new();

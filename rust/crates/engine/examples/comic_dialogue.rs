@@ -3,6 +3,8 @@
 mod balloons;
 #[path = "support/dialogue.rs"]
 mod dialogue;
+#[path = "support/display.rs"]
+mod display;
 #[path = "support/ranking.rs"]
 mod ranking;
 #[path = "support/setting.rs"]
@@ -80,8 +82,11 @@ mod native {
         let count = if std::env::args().any(|a| a == "--smoke") { 1 } else { 101 };
         let segment = std::env::args().any(|a| a == "--segments");
         let mut args = std::env::args_os();
-        let mut replay = if args.any(|arg| arg == "--widths") {
-            Some(super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")))?)
+        let mut replay = if args.any(|arg| arg == "--widths" || arg == "--typeset") {
+            let mut replay =
+                super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")))?;
+            replay.typeset = std::env::args().any(|a| a == "--typeset");
+            Some(replay)
         } else {
             None
         };

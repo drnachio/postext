@@ -15447,3 +15447,49 @@ item on the same M4. The medians of the item percentiles are
 module 4,270,007 bytes, with font decoding and CJK composition. The
 original `full` measurement also includes selection and setting.
 There is no isolated reference timer for these width vectors.
+
+### Typeset dialogue alternatives (#2606)
+
+Run after [the measured-width check](#registered-dialogue-advances-2606)
+with the same `inputs`, `lines`, `root`, `proof` and `module`. Use a
+fresh directory for each capture. No binaries or project files are
+needed at runtime after registering the faces.
+
+```sh
+env PATH="" "$root/release/examples/comic_dialogue" --typeset "$PWD" \
+  < "$inputs" > "$lines/typeset-direct"
+node rust/migration/comics/wasm.mjs "$module" --typeset < "$inputs" > "$lines/typeset-module"
+python3 -B rust/migration/comics/audit.py "$lines" --lines --before "$proof" \
+  --typeset "$lines/typeset-module" --smoke --require
+python3 -B rust/migration/comics/audit.py "$lines" --lines --before "$proof" \
+  --typeset "$lines/typeset-direct" --require --output "$lines/typeset.json"
+```
+
+The input is one prepared utterance. `full` rediscovers the breaks,
+measures, ranks and sets up to three choices. `reuse` repeats the
+request on an existing search, including rebuilding the resulting
+blocks. The font library and word cache stay warm in both tests.
+No registration, source preparation, projection, JSON, or painting
+inside the timers. Five warmups and 101 samples for each of 227
+utterances on the M4. Medians of the per-utterance percentiles, in ms.
+Counts and bytes refer to requested allocations per operation.
+
+| Path | Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x WASM | full | 0.108084 | 0.112834 | 0.123958 | — | — |
+| 1.x Node | full | 0.107375 | 0.112750 | 0.118250 | — | — |
+| Rust initial | full | 0.012000 | 0.012625 | 0.013458 | 89 | 17,124 |
+| Rust compact | full | 0.012000 | 0.012167 | 0.012375 | 63 | 11,512 |
+| 1.x WASM | reuse | 0.020458 | 0.022167 | 0.028625 | — | — |
+| 1.x Node | reuse | 0.020750 | 0.022458 | 0.027625 | — | — |
+| Rust initial | reuse | 0.003291 | 0.003375 | 0.003417 | 57 | 10,395 |
+| Rust compact | reuse | 0.002458 | 0.002500 | 0.002500 | 29 | 4,360 |
+
+[Initial](results/comics-typeset-direct.json) and
+[compact](results/comics-typeset-compact.json) share the same 1.x
+controls. In the compact run, allocate one run up front, copy
+contiguous visible text directly into shared storage and classify
+the spans once per measure. Keep the filtering path for isolates.
+The release replay executable changed from 4,541,568 to 4,541,456
+bytes and the bare module from 4,363,702 to 4,364,119. The bare module
+is a correctness replay. Do not assign the native times to WASM.

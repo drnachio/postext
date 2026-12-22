@@ -2,6 +2,7 @@
 //! dynamic programming, pruning, predecessor storage or width cache.
 use super::super::BreakPoint;
 use super::*;
+use std::ops::Range;
 
 fn width(range: Range<usize>, seed: usize) -> f64 {
     if seed == 0 {

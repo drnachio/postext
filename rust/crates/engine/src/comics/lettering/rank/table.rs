@@ -72,10 +72,10 @@ pub(super) struct Table<'a, M> {
     rows: Vec<Row>,
     values: Vec<Width>,
     total: Option<f64>,
-    measure: M,
+    pub(super) measure: M,
 }
 
-impl<'a, M: FnMut(Range<usize>) -> Result<f64>> Table<'a, M> {
+impl<'a, M: super::LineMeasure> Table<'a, M> {
     pub fn new(text: &str, points: &'a [BreakPoint], measure: M) -> Result<Self> {
         if points.len() > MAX_CUTS || text.len() > 4 << 20 {
             return Err(Error::Limit("balloon break input"));
@@ -127,7 +127,7 @@ impl<'a, M: FnMut(Range<usize>) -> Result<f64>> Table<'a, M> {
     }
 
     fn measure(&mut self, range: Range<usize>) -> Result<f64> {
-        let w = (self.measure)(range)?;
+        let w = self.measure.advance(range)?;
         if w < 0. || !w.is_finite() {
             return Err(Error::Layout("invalid lettering advance".into()));
         }

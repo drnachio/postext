@@ -241,3 +241,25 @@ impl LetterMeasure<'_> {
         Ok(width)
     }
 }
+
+impl LetterMeasure<'_> {
+    pub(super) fn display_width(&mut self, range: Range<usize>, format: Format, painted: Option<bool>) -> Result<f64> {
+        let b = &mut *self.buffer;
+        let font = &self.faces.fonts[format.slot];
+        let source = self
+            .input
+            .text()
+            .get(b.bytes[range.start] as usize..b.bytes[range.end] as usize)
+            .ok_or(Error::InvalidPosition)?;
+        let units = &b.text[range];
+        if let Some(reverse) = painted
+            && self.options.language.is_some()
+        {
+            let width = b.scratch.plain(self.worker, font, units, reverse)?;
+            return Ok((width + self.tracking * source.graphemes(true).count() as f64).max(0.));
+        }
+        // Preserve the isolates until directional runs have been identified.
+        let ctx = Context { options: self.options, tracking: self.tracking, format, rtl: self.rtl, rich: true };
+        b.scratch.piece(self.worker, font, source, units, ctx)
+    }
+}
