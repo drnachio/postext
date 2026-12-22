@@ -116,6 +116,16 @@ pub(super) fn cap(
     selected
 }
 
+pub(super) fn adjustable(styles: &crate::Styles, style: &crate::ParagraphStyle) -> bool {
+    let settings = &styles.settings["headings"]["balancing"];
+    let ragged = settings["fillShortColumns"] == true && styles.settings["bodyText"]["optimalRagged"] != false;
+    settings["enabled"] != false
+        && settings["looseParagraphs"] != false
+        && styles.body.optimal
+        && style.optimal
+        && (style.align == crate::Alignment::Justify || (ragged && style.align != crate::Alignment::Center))
+}
+
 pub(super) fn loosen(
     plan: &Plan<'_>,
     worker: &mut Composer,
@@ -129,7 +139,6 @@ pub(super) fn loosen(
     if settings["looseParagraphs"] == false || !plan.styles.body.optimal {
         return Ok(false);
     }
-    let ragged = settings["fillShortColumns"] == true && plan.styles.settings["bodyText"]["optimalRagged"] != false;
     let mut changed = false;
     let frames = plan.styles.page.frames(0, plan.styles.body.rtl);
     let mode = plan.styles.page.writing;
@@ -175,9 +184,7 @@ pub(super) fn loosen(
                     || item.lines() < 2
                     || item.role != Role::Paragraph
                     || item.style.span
-                    || !item.style.optimal
-                    || !matches!(item.style.align, crate::Alignment::Justify)
-                        && !(ragged && item.style.align != crate::Alignment::Center)
+                    || !adjustable(plan.styles, &item.style)
                     || matches!(&item.content,Content::Text{paragraph,..} if paragraph.opening.is_some())
                     || modified.contains(&s.item)
                 {

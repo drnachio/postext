@@ -1,6 +1,7 @@
 //! Transactional inline editing. Positions always belong to the supplied
 //! revision. The normal document pass is the correctness fallback.
 mod local;
+pub(super) use local::independent;
 
 use super::{Revision, compose_reusing};
 use crate::{
@@ -201,9 +202,9 @@ impl Session {
                     return Ok((snapshot, damage, Reflow::Paragraph));
                 }
                 if candidate.safe(previous)
-                    && let Some(page) = super::flow::isolated_page(previous, candidate.id, &candidate.measured, job)?
+                    && let Some(region) = super::flow::region(previous, candidate.id, &candidate.measured, job)?
                 {
-                    let (snapshot, damage) = candidate.publish(previous, doc, Some(page), job)?;
+                    let (snapshot, damage) = candidate.publish(previous, doc, Some(region), job)?;
                     return Ok((snapshot, damage, Reflow::Region));
                 }
             }

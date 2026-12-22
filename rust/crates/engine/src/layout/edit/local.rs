@@ -19,7 +19,7 @@ pub(super) struct Change {
     linked: bool,
 }
 
-fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
+pub(in crate::layout) fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
     block.kind == BlockKind::Paragraph
         && block.attrs.is_empty()
         && block.language.is_none()
@@ -344,14 +344,22 @@ impl Change {
         &self,
         old: &Snapshot,
         doc: &Document,
-        region: Option<crate::Page>,
+        region: Option<super::super::flow::Region>,
         job: &mut Job<'_>,
     ) -> Result<(Snapshot, Vec<Damage>)> {
         let id = self.id;
         let chapter = old.chapters.get(id.chapter).ok_or(Error::InvalidPosition)?;
         let entry = old.entry(id).ok_or(Error::InvalidPosition)?;
         let stored = Arc::new(Entry { measured: Some(self.measured.clone()), ..entry.clone() });
-        let entries = chapter.entries.replace(id.index, stored, Offset::ZERO);
+        let mut entries = chapter.entries.replace(id.index, stored, Offset::ZERO);
+        if let Some(region) = &region {
+            for &(index, ref locations) in &region.locations {
+                // A changed split may move the edited paragraph itself.
+                let current = entries.get(index).ok_or(Error::InvalidPosition)?.as_ref();
+                let updated = Arc::new(Entry { locations: locations.clone(), ..current.clone() });
+                entries = entries.replace(index, updated, Offset::ZERO);
+            }
+        }
         let index = Arc::new(ChapterIndex {
             parsed: self.parsed.clone(),
             entries,
@@ -362,18 +370,14 @@ impl Change {
         let mut pages = old.pages.clone();
         let mut damage = vec![];
         let mut reused_paragraphs = 0;
-        if let Some(page) = region {
-            job.page(&page, Some(pages.len()))?;
-            damage.push(Damage { page: page.index, bounds: page.bounds, block: None });
-            reused_paragraphs = page
-                .fragments
-                .iter()
-                .filter(|f| {
-                    f.block != id && f.first_line == 0 && old.entry(f.block).is_some_and(|e| e.measured.is_some())
-                })
-                .count();
-            let count = page.finding_lines().count();
-            pages = pages.replace(page.index, Arc::new(page), count);
+        if let Some(region) = region {
+            reused_paragraphs = region.reused;
+            for page in region.pages {
+                job.page(&page, Some(pages.len()))?;
+                damage.push(Damage { page: page.index, bounds: page.bounds, block: None });
+                let count = page.finding_lines().count();
+                pages = pages.replace(page.index, Arc::new(page), count);
+            }
         } else {
             let mut places = entry.locations.iter().peekable();
             while let Some(&loc) = places.peek().copied() {

@@ -125,6 +125,10 @@ pub(super) struct Floats {
     regular: usize,
 }
 impl Floats {
+    pub(super) fn is_empty(&self) -> bool {
+        self.queue.is_empty() && self.notes.is_empty()
+    }
+
     pub fn collect(items: &mut Vec<Item>, plan: &crate::layout::Plan<'_>) -> Self {
         let mut queue = vec![];
         let mut extra = vec![];
@@ -418,7 +422,7 @@ impl Floats {
             ..Space::default()
         };
         let mut body = placement_with(plan, regular, &space, job)?;
-        if self.queue.is_empty() && self.notes.is_empty() {
+        if self.is_empty() {
             return Ok(body);
         }
         let mut stable = false;

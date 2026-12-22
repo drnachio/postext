@@ -9241,3 +9241,34 @@ space from face ordinal 50 to 54, with both run and glyph counters
 changing by one. The 61 same-face checks still pass and 49 of 61
 named-family results still match. All 512 full and retained Arabic
 line checks are byte-identical to their prior captures.
+
+## Editing ordinary paragraphs across columns and pages (#2580)
+
+[ADR 213](DECISIONS.md#213--rejoin-body-text-at-a-verified-paragraph-boundary)
+defines the entry and exit conditions. Run the
+[direct tests](../crates/engine/tests/edits/rejoin.rs) with
+`cargo test --locked --offline -p postext-engine --no-default-features --test edits rejoin`
+from `rust/`. The four writing and direction configurations, three
+frame configurations, 13 source positions and two edit directions
+give 312 revisions. Full physical pages, original Markdown blocks,
+absolute source ranges, the location of every fragment, anchors
+and diagnostics must equal a clean composition after every edit.
+Both vertical directions use the same Latin face. This exercises
+the placement axes. It adds no coverage for CJK glyph selection.
+
+Additional controls verify the changed split of the edited
+paragraph itself, a move back to the previous sheet, a changed
+column, page numbers, a later heading, a moved destination and
+the reference that prints its new page number. Old page objects
+must remain shared outside the exact damage list. Interruptions
+at each provisional page or at completion preserve the previous
+revision. No speculative page may be emitted from a failed attempt.
+The tests for note reservations, floating artwork, paragraph
+loosening, contents, a page reference and a changed page count
+continue to require a publication pass.
+
+The [host comparison](BENCHMARKS.md#height-changes-in-ordinary-flow-before-2580)
+uses the same 1.x input on both kernels. It checks projected lines,
+UTF-16 spans, geometry and baselines. Only the Rust comparisons
+use the entire native page and direct block locations. No interchange
+hash can establish that an unchanged page shares its storage.

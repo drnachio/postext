@@ -9,7 +9,8 @@ mod pages;
 mod panels;
 pub(super) use pages::Pages;
 mod region;
-pub(super) use region::isolated_page;
+mod rejoin;
+pub(super) use region::{Region, region};
 
 use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
 use crate::{
@@ -735,10 +736,12 @@ pub(super) fn paginate(
     let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
+    work.unreserved = floats.is_empty();
     work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false
         && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
     {
+        work.unreserved = false;
         placed = floats.place(&geometry, &items, job, diagnostics)?;
     }
     let count = placed

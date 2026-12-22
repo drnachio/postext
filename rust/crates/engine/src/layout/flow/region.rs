@@ -4,7 +4,31 @@ use super::{Content, FIT_EPS, Geometry, Item, LineRole, Page, PageBreak, Result,
 use crate::{BlockId, BlockKind, Snapshot, layout::Measured, runtime::Job};
 use std::sync::Arc;
 
-pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
+/// Page replacements and changed locations in the edited chapter only.
+pub(in crate::layout) struct Region {
+    pub pages: Vec<Page>,
+    pub locations: Vec<(usize, Arc<[crate::vdt::Location]>)>,
+    pub reused: usize,
+}
+
+pub(in crate::layout) fn region(
+    old: &Snapshot,
+    id: BlockId,
+    measured: &Measured,
+    job: &Job<'_>,
+) -> Result<Option<Region>> {
+    if let Some(page) = isolated_page(old, id, measured, job)? {
+        let reused = page
+            .fragments
+            .iter()
+            .filter(|f| f.block != id && f.first_line == 0 && old.entry(f.block).is_some_and(|e| e.measured.is_some()))
+            .count();
+        return Ok(Some(Region { pages: vec![page], locations: Vec::new(), reused }));
+    }
+    super::rejoin::attempt(old, id, measured, job)
+}
+
+fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
     let &[loc] = old.locations(id) else { return Ok(None) };
     let Some(page) = old.page(loc.page) else { return Ok(None) };
     if let Some(sheet) = &page.composed {

@@ -1345,12 +1345,28 @@ changing that interval, so use the returned damage. Re-read field
 properties from the new revision even when two occurrences share
 the same field name.
 
-A changed line count can also be confined to a single column between hard page boundaries
-when its paragraphs still fit. For changes affecting markup, balancing,
-diagnostics or other dependencies the engine can rerun publication flow.
-The latter reuses unchanged chapters, equivalent paragraph measurements
-and identical pages. It still visits the document flow. Inspect
-`Update::reflow` and `statistics()` to distinguish these paths.
+When the line count changes, a region can end at a hard page
+boundary or at a verified return to ordinary text flow. For example,
+a paragraph can gain a line, push another paragraph onto the next
+page, and leave the third page untouched. In that case
+`Update::reflow` can be `Reflow::Region`. The two damaged pages
+have new fragments. A paragraph can now belong to a different
+column or to several pages. Query `snapshot.locations(block)` on
+the new snapshot, even for the paragraphs whose text did not change.
+An absolute offset later in the chapter can also shift when its
+page is shared.
+
+The current local attempt inspects at most eight body pages and
+one successor. It accepts up to 256 ordinary text blocks including
+that successor and up to 1,024 lines per paragraph. These limits
+bound speculative placement and may change. The normal publication
+driver handles unproven boundaries, including long repagination,
+loose paragraphs, reserved notes or floats and page-dependent
+references. It reuses unchanged chapters, equivalent paragraph
+measurements and identical pages while visiting document flow.
+Inspect `Update::reflow`, `Update::damage` and `statistics()` after
+commit. Provisional page callbacks can be cancelled even after
+the first page of a region has arrived.
 
 Independent template pages can retain their story assignment, styles and
 object dimensions. A change that preserves line heights can update only
