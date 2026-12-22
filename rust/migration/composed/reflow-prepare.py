@@ -44,14 +44,16 @@ def main():
     parser.add_argument("after", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--folios", action="store_true")
     args = parser.parse_args()
     if args.output.exists() or args.before.samefile(args.after):
         parser.error("supply two different executables and a fresh output path")
     blocks = [3] if args.smoke else [25, 26, 25, 25]
     samples = sum(blocks)
     report = dict(samples=samples, blocks=blocks, warmupsPerBlock=5, percentiles=[50, 95, 99], rows=[])
+    cases = ("folio", "folio-columns", "folio-total") if args.folios else ("tail", "tail-columns")
     for count in ([8] if args.smoke else [100, 500, 1000, 5000]):
-        for case in ("tail", "tail-columns"):
+        for case in cases:
             row = dict(key=case, pages=count, before={}, after={})
             for index, rounds in enumerate(blocks):
                 for revision in (("after", "before") if index % 2 else ("before", "after")):

@@ -12917,3 +12917,71 @@ The Rust composition requested 259,643 bytes by that measure.
 The display walk and ordered text check took 0.006458 ms and
 151,072 bytes. Background work overlapped some of these short
 runs. Use the paired text and flag results to judge correctness.
+
+## Running matter during a height change after #2584
+
+With b463dc836, use [the same four cases](#running-matter-during-a-height-change-before-2584)
+and [the same report command](#growing-and-shrinking-the-end-of-a-book-after-2583)
+with `name=folio-edits` and `flag=--folios`. The paired
+[WASM kernel](results/composed/folio-edits-builder-wasm.json) and
+[Node kernel](results/composed/folio-edits-builder-native.json)
+captures use the original 1.x builder with one thread, the same
+measurement cache and layout tapes between edits and a 12 GiB JS
+heap limit. The caller passes a whole Markdown string. Each
+[direct Rust](results/composed/folio-edits-native-after.json)
+or [retained session](results/composed/folio-edits-session-after.json)
+operation accepts a range replacement. The protocols measure
+different public operations. A ratio between them cannot isolate
+binding overhead. Each implementation made 1,616 timed edits.
+The direct and session runs followed the builders and ran
+separately. Some compilation overlapped the long 1.x runs.
+
+| 5,000 pages | First changed page p50 ms | Full Rust edit p50 / p95 / p99 ms | Requests p50 | Requested bytes p50 | WASM session p50 ms | Node session p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Middle | 0.056459 | 3.440000 / 3.597833 / 3.609333 | 90,416 | 14,709,347 | 6.923042 | 4.881167 |
+| Last | 0.018459 | 0.026584 / 0.040083 / 0.053042 | 212 | 32,183 | 0.041708 | 0.032583 |
+| Middle, two columns | 0.077791 | 6.130250 / 6.650417 / 6.836916 | 157,962 | 30,093,540 | 13.323000 | 8.993000 |
+| Last, printed total | 9.702750 | 40.269500 / 40.979375 / 41.141333 | 385,662 | 66,103,704 | 66.896334 | 47.498541 |
+
+| Same cases | 1.x WASM p50 / p95 / p99 ms | 1.x Node native p50 / p95 / p99 ms | Rust peak RSS bytes |
+| --- | ---: | ---: | ---: |
+| Middle | 1356.98 / 1513.69 / 1739.30 | 1389.52 / 1595.79 / 1909.77 | 430,964,736 |
+| Last | 371.40 / 472.94 / 504.88 | 360.11 / 427.46 / 476.28 | 416,776,192 |
+| Middle, two columns | 3135.56 / 4559.69 / 6023.80 | 2536.84 / 2929.74 / 3660.57 | 806,797,312 |
+| Last, printed total | 484.02 / 837.16 / 1327.28 | 367.02 / 432.15 / 541.67 | 452,116,480 |
+
+Peak RSS covers the process, including controls and both revisions.
+The two builder processes peaked at 7,820,247,040 and 8,050,196,480
+bytes over the entire matrix. Each Rust process handles a single
+input. The last-page edit now visits three stored paragraphs and
+shares 4,999 sheets, down from reading 20,000 paragraphs and
+requesting 61,957,051 bytes. The two middle edits share 2,500
+sheets. In the printed-total case every sheet changes and all
+20,000 paragraphs still go through placement. Its WASM p95 of
+72.445 ms exceeds the interactive target. The synchronous session
+API returns a completed revision. First affected page latency here
+uses only the direct Rust progress callback.
+
+### Fresh layouts with folios (#2584)
+
+Repeat [the paired opening protocol](#cost-of-the-initial-layout-2583)
+with `--folios` appended to the Python command and the release
+executables from 8b8b53891 and b463dc836. Both start with an
+empty `PATH` on the same M4. The [full report](results/composed/folio-edits-opening.json)
+includes 101 observations per input per revision. The two
+single-column positions share the same initial input.
+
+| At 5,000 pages | Engine and fonts p50 ms | Open p50 ms | First page p50 ms | Compose p50 / p95 / p99 ms | Compose bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One column, before | 0.022834 | 0.668416 | 205.258250 | 233.893541 / 249.908791 / 255.492791 | 411,592,640 |
+| One column, after | 0.024209 | 0.657292 | 204.509666 | 233.335833 / 244.065334 / 248.734708 | 411,592,960 |
+| Two columns, before | 0.028542 | 1.051708 | 405.359000 | 438.758916 / 468.415625 / 504.947041 | 798,602,784 |
+| Two columns, after | 0.031292 | 0.961250 | 410.371083 | 443.515625 / 462.468417 / 498.206375 | 798,603,104 |
+| Total on every page, before | 0.022209 | 0.650667 | 201.156125 | 238.614125 / 257.892417 / 262.869542 | 415,942,310 |
+| Total on every page, after | 0.023791 | 0.650958 | 203.800208 | 241.270125 / 256.156209 / 288.853834 | 415,942,310 |
+
+The eligible cases requested five more allocations and 320
+additional bytes. The two-column median increased by 1.08%.
+The printed-total p99 increased by 25.98 ms even though the
+allocation counts and volume were unchanged. The retained edit
+savings do not establish an improvement on first composition.

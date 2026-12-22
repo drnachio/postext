@@ -9430,3 +9430,37 @@ documentation test. The engine passed 943 with every feature and
 684 without default features. Run the separate Unicode 18 class
 and captured IDML checks with their inputs to include both ignored
 tests.
+
+### Retaining headers, folios and column rules (#2584)
+
+At b463dc836 the [edit tests](../crates/engine/tests/edits/rejoin/running.rs)
+and [fixed-page tests](../crates/engine/tests/fixed_pages.rs)
+exercise the dependency check in [ADR 217](DECISIONS.md#217--resume-page-local-running-matter-with-the-original-resolver).
+They compare the actual pages and display output after growth and
+undo, including an inherited chapter number and title, a Roman
+folio, section-independent design on alternating pages, a column
+rule and a new image selected by the folio. A previously unseen
+side can introduce a missing character. The revision reports it
+once. Cancellation or a strict font error retains the old result.
+An image key can read the total even if the running text does not.
+A template affected by that total defers delivery until it is known.
+
+The [four edit cases](BENCHMARKS.md#running-matter-during-a-height-change-after-2584)
+preserve the body controls from #2583. For each size and direction
+of change, [the report](composed/reflow-report.py) checks the source
+and line projection, the last and affected page, the printed
+field digest across all sheets and the expected amount of work.
+The session checks compare both retained bindings with their
+pre-change captures and both independent 1.x builder routes.
+[The native executable](../crates/engine/examples/flow_edits.rs)
+also checks damage, removal and page sharing against fresh layouts.
+This corpus covers numbers, side selection and rules. Selection by
+editorial page role is measured separately in #2585.
+
+The retained module replay across 1,570 sessions matched all
+14,371 replies and 3,970,746 binary bytes in WASM, Chrome, a
+worker and Python against Node. All 62 Python checks passed.
+The WASM build with raster and IDML was 15,485,255 bytes with
+no imports. The Rust client from the workspace, a separate
+path consumer and a consumer of the extracted Cargo archive
+produced the same 6,682,734 checked bytes with an empty `PATH`.
