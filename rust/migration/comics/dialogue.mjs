@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {p,capture} from './capture.mjs';
 import {plates} from './art.mjs';
+import {styled} from './styled.mjs';
 import {inline} from './inline.mjs';
 
 const root=process.env.POSTEXT_LETTER_DIST;
@@ -50,17 +51,23 @@ function segmentation(value,japanese){
   const seg=new Intl.Segmenter(japanese?'ja':'zh',{granularity:'word'});
   return Array.from(seg.segment(value),s=>[s.index+s.segment.length,!!s.isWordLike]);
 }
-const data=[...entries()];
-capture('dialogue',data,(p,{text,locale,vertical},time)=>{
-  const items=p.parseMarkdown(text).flatMap(b=>b.comic?b.comic.panels.flatMap(f=>f.items):[]);
+const explicit=process.argv.includes('--styled');
+const data=[...(explicit?styled():entries())];
+function items(row){
+  if(row.spans)return [row];
+  return p.parseMarkdown(row.text).flatMap(b=>b.comic?b.comic.panels.flatMap(f=>f.items):[]);
+}
+capture('dialogue',data,(_,row,time)=>{
+  const {locale,vertical}=row;
   const japanese=locale.split(/[-_]/)[0]==='ja';
   const styles=[
     {vertical,level:japanese?'ja-strict':'gb',style:{}},
     {vertical:!vertical,level:japanese?'ja-very-strict':'strict',
       style:{textTransform:'uppercase',doubleDash:true,dropFinalStop:false,emphasis:'preserve'}},
   ];
-  const read=time('read',()=>items.map(i=>T.readLetteringText(i.spans.length?i.spans:i.text,i.sourceMap)));
-  for(const x of read){
+  const linesInChapter=items(row);
+  const read=time('read',()=>linesInChapter.map(i=>T.readLetteringText(i.spans.length?i.spans:i.text,i.sourceMap)));
+  if(!explicit)for(const x of read){
     assert(!x.style.some((s,k)=>x.text[k]==='\n'&&(s.bold||s.italic)),'a marked newline cannot advance the 1.x emphasis loop');
   }
   const opts=styles.map(v=>({...v,style:{fontFamily:'Postext Probe',fontSizePx:16,...v.style}}));
@@ -82,9 +89,10 @@ capture('dialogue',data,(p,{text,locale,vertical},time)=>{
 const lines=[];
 const cjk=/[\u3000-\u303F\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
 const seen=new Set();
-for(const {text,locale} of data){
+for(const row of data){
+  const {locale}=row;
   const japanese=locale.split(/[-_]/)[0]==='ja';
-  for(const b of p.parseMarkdown(text))for(const panel of b.comic?.panels??[])for(const i of panel.items){
+  for(const i of items(row)){
     const t=T.readLetteringText(i.spans.length?i.spans:i.text,i.sourceMap);
     if(!cjk.test(t.text))continue;
     for(const vertical of [false,true]){

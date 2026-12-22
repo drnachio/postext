@@ -49,6 +49,19 @@ describe('lettering text: house rules (SPEC D3.1)', () => {
     expect(prep('C’est fini.', 'fr', { textTransform: 'none' }).text).toBe('C’est fini.');
   });
 
+  it.each(['\n', '\u2028'])('advances across an emphasized %j and restarts the script check (#2603)', br => {
+    const spans = [span('Wind' + br, true), span(br + '雨', false, true)];
+    const map = [4, 5, 6, 7, 9, 10, 11];
+    const p = prep(spans, 'ja', {}, map);
+    expect(p.text).toBe('Wind\n\n雨');
+    expect(p.source).toEqual(map);
+    expect(p.style.map(s => [s.bold, s.italic])).toEqual([
+      ...Array(4).fill([true, true]), [true, false], [false, true], [true, false],
+    ]);
+    expect(prep(spans, 'ja', { emphasis: 'preserve' }, map).style)
+      .toEqual(readLetteringText(spans, map).style);
+  });
+
   it('prints emphasis bold italic, bold only in scripts without italics', () => {
     const en = prep([span('I said '), span('now', false, true), span('!')], 'en');
     const i = en.text.indexOf('NOW');

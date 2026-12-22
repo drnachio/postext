@@ -224,7 +224,9 @@ export function prepareText(read: PreparedText, style: LetteringStyle, opts: Pre
     const styles = [...p.style];
     let i = 0;
     while (i < styles.length) {
-      if (!styles[i]!.bold && !styles[i]!.italic) {
+      // A caller-supplied span can include the break itself. It has no
+      // script to slant and terminates the run on either side (#2603).
+      if (p.text[i] === '\n' || (!styles[i]!.bold && !styles[i]!.italic)) {
         i++;
         continue;
       }

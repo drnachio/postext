@@ -14995,3 +14995,36 @@ python3 -B rust/migration/comics/audit.py "$more" --letters \
 The same 101-sample aggregation gives p50 preparation times of
 0.010584 ms with WASM and 0.010979 ms with the addon. Break selection
 with word hints takes 0.008605 and 0.009292 ms respectively.
+
+### Emphasized line separators in explicit spans (#2603)
+
+The original 1.149.1 run scan did not advance at a bold or italic
+newline. A two-second isolated check read `Wind\n雨` and then timed out
+on both hosts. There is no finite 1.149.1 preparation time for this
+case. The regression test supplies adjacent bold and italic breaks
+and checks both LF and U+2028, original positions and preserve mode.
+A newline keeps its own marks, ends the preceding emphasis run and
+starts a fresh script decision on the next line.
+
+The separate [explicit-span reference](results/comics-dialogue-styled-before.json)
+is a post-fix host capture for native migration. With a fresh
+`POSTEXT_LETTER_DIST` built as above, collect only these additional
+cases in a bounded process. The ordinary and `--inline` captures still
+use their original inputs and proofs.
+
+```sh
+styled=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" python3 -B -c \
+    'import subprocess,sys; subprocess.run(["node", *sys.argv[1:]], check=True, timeout=60)' \
+    rust/migration/comics/dialogue.mjs "$styled/$host" --styled
+done
+python3 -B rust/migration/comics/audit.py "$styled" --letters \
+  --before rust/migration/results/comics-dialogue-styled-before.json --output "$styled/before.json"
+```
+
+Both hosts agree on 32 explicit input maps and 64 treatments with
+901 UTF-16 units, 290 break candidates and 19 segmentation controls.
+Median per-input p50 for preparation of both treatments on the M4
+is 0.010834 ms on the WASM host and 0.010584 ms on the addon host.
