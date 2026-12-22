@@ -3,6 +3,7 @@ mod draw;
 use super::{ExportOptions, media::Asset};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};
 use codec::Picture;
+pub(super) use draw::poster;
 use resvg::tiny_skia as sk;
 use std::collections::BTreeMap;
 use std::sync::Arc;

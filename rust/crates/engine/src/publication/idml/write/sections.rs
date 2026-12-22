@@ -67,7 +67,12 @@ pub(super) enum Target {
     Page(usize),
 }
 
-pub(super) fn links(ids: &mut Ids, sources: &[(String, Target)], pages: usize) -> String {
+pub(super) enum Source {
+    Text(String),
+    Frame { id: String, frame: String },
+}
+
+pub(super) fn links(ids: &mut Ids, sources: &[(Source, Target)], pages: usize) -> String {
     let mut destinations = HashMap::new();
     let mut out = String::new();
     let mut urls = 0;
@@ -76,6 +81,20 @@ pub(super) fn links(ids: &mut Ids, sources: &[(String, Target)], pages: usize) -
         if matches!(target,Target::Page(p) if *p>=pages) {
             continue;
         }
+        let source = match source {
+            Source::Text(id) => id,
+            Source::Frame { id, frame } => {
+                write!(
+                    out,
+                    r#"<HyperlinkPageItemSource Self="{}" Name="Link {}" SourcePageItem="{}" Hidden="false"/>"#,
+                    Attr(id),
+                    i + 1,
+                    Attr(frame)
+                )
+                .expect("String writer");
+                id
+            }
+        };
         let key = destinations.len() + 1;
         let (id,number)=destinations.entry(target).or_insert_with(||{
             let id=match target{

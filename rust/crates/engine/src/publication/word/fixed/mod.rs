@@ -227,13 +227,13 @@ impl PageWriter<'_, '_> {
         };
         let alt = if img.decorative { "" } else { &img.alt };
         let (r, turn) = sheet_rect(img.bounds, transform);
-        let dims = self.start_anchor("picture", r, alt, in_table)?;
+        let dims = self.start_anchor("picture", r, alt, in_table, img.video_link())?;
         picture.graphic(
             &mut self.writer.body,
             *self.drawing,
             img.file.as_deref().unwrap_or(&img.id),
             Some(alt),
-            super::media::PictureFrame { size: dims, turn, crop: img.crop },
+            super::media::PictureFrame { size: dims, turn, crop: img.crop.filter(|_| img.video.is_none()) },
         )?;
         self.end_anchor();
         Ok(())

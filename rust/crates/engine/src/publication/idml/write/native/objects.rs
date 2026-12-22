@@ -1,8 +1,5 @@
 use super::{page::ink, *};
-use crate::{
-    Error,
-    vdt::{self, Image, TableRules},
-};
+use crate::vdt::{self, Image, TableRules};
 
 // Some merged cells hide a whole row or column boundary. Fill only those
 // coordinates between known endpoints, without changing either endpoint.
@@ -44,6 +41,13 @@ impl Projection<'_> {
     }
     pub(super) fn image(&mut self, image: &Image, transform: Transform) -> Result<Picture> {
         let doc = self.view.document();
+        if let Some(video) = &image.video {
+            let svg = crate::publication::svg::still(doc, image, video, self.limit)?;
+            let mut out = self.vector(&svg, image.alternative(doc), image.bounds, transform);
+            out.alt_is_label = image.decorative;
+            out.poster_link = image.video_link().map(String::from);
+            return Ok(out);
+        }
         let resource = doc.resource(&image.id);
         let spec = resource.map(|r| r.metadata());
         let pdf_file_id = self.companion(spec.and_then(|m| m["svg"]["pdfFileId"].as_str()));
@@ -51,11 +55,7 @@ impl Projection<'_> {
         let mut out = if let Some(svg) = &image.svg {
             self.vector(svg, &image.alt, image.bounds, transform)
         } else {
-            let id = image
-                .file
-                .as_deref()
-                .or_else(|| resource.and_then(|r| r.file()))
-                .ok_or_else(|| Error::Resource(image.id.to_string()))?;
+            let id = image.artwork_file(doc)?;
             if !self.assets.contains_key(id) {
                 self.assets.insert(id.into(), doc.file(id)?);
             }

@@ -169,12 +169,26 @@ impl Reader<'_> {
             return self.table(out, i, t);
         }
         let (alt, decorative, crop) = match obj {
-            Object::Image(img) => (self.book.alternative(img), img.decorative, img.crop.map(|r| (r, img.bounds))),
+            Object::Image(img) => (
+                self.book.alternative(img),
+                img.decorative,
+                img.crop.filter(|_| img.video.is_none()).map(|r| (r, img.bounds)),
+            ),
             Object::Vector { alt, .. } => (alt.as_ref(), false, None),
             _ => unreachable!(),
         };
         write!(out, "<figure id=\"{}\">", item.key)?;
+        let link = match obj {
+            Object::Image(img) => img.video_link(),
+            _ => None,
+        };
+        if let Some(url) = link {
+            write!(out, r#"<a href="{}">"#, Xml(url))?;
+        }
         self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+        if link.is_some() {
+            out.push_str("</a>");
+        }
         if f.caption.is_some() || f.resource_note.is_some() {
             out.push_str("<figcaption>");
             if let Some(c) = &f.caption {

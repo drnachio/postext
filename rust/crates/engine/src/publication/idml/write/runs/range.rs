@@ -43,7 +43,7 @@ impl Writer<'_> {
                 self.links.len() + 1
             )
             .expect("String writer");
-            self.links.push((id, target.clone()));
+            self.links.push((super::super::sections::Source::Text(id), target.clone()));
         }
         let p = &r.props;
         let fallback;

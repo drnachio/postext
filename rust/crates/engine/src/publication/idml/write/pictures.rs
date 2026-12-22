@@ -86,9 +86,14 @@ impl Writer<'_> {
         let original = p.original.as_ref().filter(|_| !svg && self.options.originals).filter(available);
         let file = pdf.or(original).unwrap_or(&p.file_id);
         let (matrix, path) = self.space.geometry(p.rect, p.rotate);
+        let frame = self.ids.next();
+        if let Some(url) = &p.poster_link {
+            use super::sections::{Source, Target};
+            self.links.push((Source::Frame { id: self.ids.next(), frame: frame.clone() }, Target::Url(url.clone())));
+        }
         let mut out = format!(
             r#"<Rectangle Self="{}" ContentType="GraphicType" ItemLayer="ulayer" ItemTransform="{matrix}" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0""#,
-            self.ids.next()
+            frame
         );
         if !p.alt.is_empty() {
             attr(&mut out, "Name", Attr(&p.alt))

@@ -5,7 +5,7 @@ use super::{
     Ids, defaults,
     geometry::{Guides, Space},
     markup::{Attr, HEAD, N, PKG, part},
-    sections::{self, Target},
+    sections::{self, Source, Target},
 };
 use crate::{
     CancellationToken, Result,
@@ -109,7 +109,7 @@ impl Book {
         out.push_str("</Spread></idPkg:Spread>");
         out
     }
-    fn map(&self, title: &str, ids: &mut Ids, groups: &[Spread], links: &[(String, Target)]) -> String {
+    fn map(&self, title: &str, ids: &mut Ids, groups: &[Spread], links: &[(Source, Target)]) -> String {
         let mut out = String::from(HEAD);
         out.push_str(
             "<?aid style=\"50\" type=\"document\" readerVersion=\"6.0\" featureSet=\"257\" product=\"8.0(370)\" ?>\n",
@@ -147,7 +147,7 @@ impl Book {
         mut self,
         title: &str,
         ids: &mut Ids,
-        links: &[(String, Target)],
+        links: &[(Source, Target)],
         resources: Resources,
         cancel: &CancellationToken,
     ) -> Result<Vec<u8>> {

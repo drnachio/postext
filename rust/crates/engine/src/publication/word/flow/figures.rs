@@ -41,6 +41,22 @@ impl Slot {
             measure.as_f64().filter(|v| *v > 0. && *v < 1.).unwrap_or(1.)
         };
         let slot = if plain { (width * share).min(dpi * 160. / 25.4) } else { width * share };
+        let align = if plain || share >= 1. {
+            None
+        } else {
+            Some(match placement("align").as_str() {
+                Some("right" | "end") => "right",
+                Some("center") => "center",
+                _ => "left",
+            })
+        };
+        let small = share < 0.5 && !plain;
+        if spec["kind"] == "video" {
+            let (mut image, _) = Image::video_poster(res.id(), spec, slot);
+            image.video =
+                Some(crate::vdt::Video::build(spec, &styles.settings["videoStyle"], dpi, Some(res), image.bounds));
+            return Self { image, align, small };
+        }
         let bitmap = spec["bitmap"].is_object();
         let data = if bitmap {
             &spec["bitmap"]
@@ -55,15 +71,6 @@ impl Slot {
         let h = positive("height", w * 0.75);
         let dw = if bitmap { (w * dpi / positive("resolution", dpi)).min(slot) } else { slot };
         let bounds = Rect::new(0., 0., dw.max(1.), (dw * h / w).max(1.));
-        let align = if plain || share >= 1. {
-            None
-        } else {
-            Some(match placement("align").as_str() {
-                Some("right" | "end") => "right",
-                Some("center") => "center",
-                _ => "left",
-            })
-        };
         let image = Image {
             id: res.id().into(),
             file: data["fileId"].as_str().or_else(|| res.file()).map(Into::into),
@@ -75,7 +82,7 @@ impl Slot {
             intrinsic: None,
             bounds,
         };
-        Self { image, align, small: share < 0.5 && !plain }
+        Self { image, align, small }
     }
 }
 impl Writer<'_> {
@@ -221,9 +228,10 @@ impl Writer<'_> {
         let emu = |x: f64| (x * scale * 914400. / dpi).round().max(1.) as i64;
         let (w, h) = (emu(image.bounds.width), emu(image.bounds.height));
         let mut xml = String::new();
+        let properties = self.finish_picture_properties(image.video_link());
         write!(
             xml,
-            r#"<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
+            r#"<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"{properties}<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
             Xml(alt)
         )?;
         pic.graphic(

@@ -254,7 +254,29 @@ impl Reader<'_> {
             if let Some(obj) = f.object.as_deref() {
                 match obj {
                     Object::Image(img) if !img.decorative => {
-                        write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(self.book.alternative(img)))?
+                        if let Some(url) = img.video_link() {
+                            let area = f.transform.bounds(img.bounds);
+                            let x = |n| N(100. * n / p.bounds.width);
+                            let y = |n| N(100. * n / p.bounds.height);
+                            let alt = self.book.alternative(img);
+                            let label = if alt.trim().is_empty() { url } else { alt };
+                            write!(
+                                out,
+                                r#"<a href="{}" aria-label="{}" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%"></a>"#,
+                                Xml(url),
+                                Xml(label),
+                                x(area.x),
+                                y(area.y),
+                                x(area.width),
+                                y(area.height)
+                            )?;
+                        } else {
+                            write!(
+                                out,
+                                "<span role=\"img\" aria-label=\"{}\"></span>",
+                                Xml(self.book.alternative(img))
+                            )?;
+                        }
                     }
                     Object::Vector { alt, .. } => {
                         write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(alt))?
@@ -336,6 +358,6 @@ impl Reader<'_> {
     }
     pub(super) fn svg(&self, n: usize, job: &mut Job<'_>, paths: &mut svg::Definitions) -> Result<String> {
         let options = ExportOptions { page: n, region: None, ..self.options.clone() };
-        svg::page_shared(self.book.view, &options, job, paths)
+        svg::page_shared(self.book.view, &options, job, paths, false)
     }
 }

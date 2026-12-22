@@ -20,7 +20,8 @@ struct Context<'a> {
     annotation: bool,
     vertical: bool,
     nested: bool,
-    swatch: bool,
+    // A swatch or a complete video illustration shares one marked-content scope.
+    grouped_ink: bool,
     widget: bool,
     marks: bool,
 }
@@ -295,7 +296,7 @@ impl<'a> Output<'a> {
                 if chip.kind == crate::InlineBoxKind::Swatch && p.state.tag.is_some() {
                     let rect = path::bounds(p.state.map.bounds(chip.bounds()), self.scale, p.height);
                     p.state.tag = self.tags.swatch(p.state.tag, p.id, &rect, &chip.accessible_name())?;
-                    p.state.swatch = true;
+                    p.state.grouped_ink = true;
                     self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
                 } else if let Some(label) = &chip.label
                     && p.state.tag.is_some()
@@ -307,7 +308,28 @@ impl<'a> Output<'a> {
                 }
             }
             Owner::Registration => p.state.marks = true,
-            Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::Video(_) | Owner::VideoOverlay => (),
+            Owner::Video(img) => {
+                let rect = p.state.map.bounds(img.bounds);
+                self.tags.place(p.state.tag, p.id, rect, self.scale, p.height);
+                if self.target.press.is_none()
+                    && let Some(item) = p.state.item
+                    && let Some(url) = img.video_link()
+                {
+                    let alt = self.book.alternative(img);
+                    p.links.push(Link {
+                        node: self.tags.video_link(p.state.tag),
+                        item,
+                        rect,
+                        span: usize::MAX,
+                        text: if alt.trim().is_empty() { url } else { alt }.into(),
+                        target: format!(" /A << /Type /Action /S /URI /URI {} >>", string(url)),
+                        row: p.row,
+                    });
+                }
+                p.state.grouped_ink = true;
+                self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
+            }
+            Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::VideoOverlay => (),
         }
         Ok(())
     }
@@ -338,7 +360,7 @@ impl<'a> Output<'a> {
             Command::Push(g) => self.push(p, g)?,
             Command::Pop => {
                 let prev = p.stack.pop().ok_or_else(|| Error::Export("unbalanced PDF group".into()))?;
-                if p.state.swatch && !prev.swatch {
+                if p.state.grouped_ink && !prev.grouped_ink {
                     p.end(self.target.tagged);
                 }
                 if p.state.nested
@@ -356,7 +378,7 @@ impl<'a> Output<'a> {
                     // The Type 3 glyph already painted the same paths.
                     return Ok(());
                 }
-                if !p.state.swatch {
+                if !p.state.grouped_ink {
                     self.tags.begin(&mut p.data, None, p.index, p.id)?;
                 }
                 p.data.push_str("q\n");
@@ -390,7 +412,7 @@ impl<'a> Output<'a> {
                     path::path(&mut p.data, shape, self.scale)?;
                 }
                 writeln!(p.data, "{op}\nQ")?;
-                if !p.state.swatch {
+                if !p.state.grouped_ink {
                     p.end(self.target.tagged);
                 }
             }
@@ -447,6 +469,7 @@ impl<'a> Output<'a> {
                 p.data.push_str("Q\n");
                 p.end(self.target.tagged);
             }
+            Command::Image(image) if p.state.grouped_ink => self.image(&mut p.data, image)?,
             Command::Image(image) => {
                 self.tags.place(p.state.tag, p.id, p.state.map.bounds(image.destination()), self.scale, p.height);
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;

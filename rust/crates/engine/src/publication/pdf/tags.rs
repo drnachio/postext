@@ -179,6 +179,13 @@ impl Tags {
             let first_node = t.nodes.len();
             let node = if let Some(page) = book.section_page(i) {
                 t.section_nodes(page, parent, kind, log)?
+            } else if target.press.is_none()
+                && matches!(f.object.as_deref(),Some(Object::Image(img)) if img.video_link().is_some())
+            {
+                // One annotation owner for the linked illustration. The
+                // Figure keeps its alternative, layout and marked content.
+                let link = t.child(Some(parent), "Link");
+                t.child(Some(link), kind)
             } else {
                 t.child(Some(parent), kind)
             };
@@ -404,6 +411,9 @@ impl Tags {
             utf16(name)
         )?;
         Ok(Some(figure))
+    }
+    pub fn video_link(&self, figure: Option<usize>) -> Option<usize> {
+        self.nodes[figure?].parent.filter(|&i| self.nodes[i].kind == "Link")
     }
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;

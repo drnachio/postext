@@ -87,6 +87,10 @@ fn review(view: &Snapshot) -> Result<Value> {
 }
 
 #[cfg(feature = "publication")]
+#[path = "support/video_export.rs"]
+mod video_export;
+
+#[cfg(feature = "publication")]
 fn publish(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
     use postext_engine::Format;
     let mut output = vec![];
@@ -126,6 +130,7 @@ fn publish(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
                 rec = timings::Recorder::default();
             }
         }
+        video_export::write(&view, row["key"].as_str().unwrap(), name, format)?;
         let reads = store.reads.lock().unwrap().clone();
         output.push(json!({"format":name,"result":status,"reads":reads,
             "ms":rec.samples["export"],"requests":rec.requests["export"],"bytes":rec.bytes["export"]}));

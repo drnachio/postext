@@ -236,6 +236,9 @@ pub(super) struct Cell {
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Picture {
     pub rect: Rect,
+    /// Trusted publication link from a native poster.
+    #[serde(skip)]
+    pub poster_link: Option<String>,
     pub file_id: String,
     pub pdf_file_id: Option<String>,
     pub original: Option<String>,

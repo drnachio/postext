@@ -266,7 +266,7 @@ struct Writer<'a> {
     fonts: fonts::Fonts<'a>,
     media: IndexMap<String, pictures::Media>,
     inline_count: usize,
-    links: Vec<(String, sections::Target)>,
+    links: Vec<(sections::Source, sections::Target)>,
     joins: Option<String>,
     halo: Option<(Arc<str>, f64, bool)>,
     threaded: bool,

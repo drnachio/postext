@@ -164,3 +164,33 @@ impl Surface {
         Ok(())
     }
 }
+
+/// Render a controlled poster in a local viewport. Reading the bitmap
+/// directly preserves the pixel limit and the no-URI policy for SVGs.
+pub(in crate::publication) fn poster(
+    doc: &crate::Document,
+    image: &crate::vdt::Image,
+    video: &crate::vdt::Video,
+    pixels: (u32, u32),
+    limit: u64,
+) -> Result<sk::Pixmap> {
+    let (w, h) = pixels;
+    super::codec::guard(w, h, limit)?;
+    let b = image.bounds;
+    let map = Transform::scale(f64::from(w) / b.width, f64::from(h) / b.height);
+    let mut surface = Surface::new(w, h, map)?;
+    if image.file.is_some() {
+        let source = Asset::read(doc, image)?;
+        let picture = Picture::bitmap(&source, limit)?;
+        let dest = image.destination().translate(crate::Point::new(-b.x, -b.y));
+        surface.picture(&picture, dest);
+    } else {
+        let c = crate::vdt::Video::FALLBACK;
+        surface.pixels.fill(sk::Color::from_rgba8(c.r, c.g, c.b, c.a));
+    }
+    video.paint_controls(|shape, brush| {
+        surface.shape(shape, brush);
+        Ok(())
+    })?;
+    Ok(surface.pixels)
+}

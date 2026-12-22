@@ -94,6 +94,14 @@ fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) ->
 }
 
 impl Writer<'_> {
+    /// Finish wp:docPr and register an external relationship for an
+    /// active poster. A drawing link does not add a run to the review text.
+    pub(super) fn finish_picture_properties(&mut self, href: Option<&str>) -> std::borrow::Cow<'static, str> {
+        let Some(url) = href else { return "/>".into() };
+        self.links.push(url.to_owned());
+        format!(r#"><a:hlinkClick r:id="rIdLink{}"/></wp:docPr>"#, self.links.len()).into()
+    }
+
     pub(super) fn link(&mut self, href: &str, note: bool, reference: bool) -> Option<String> {
         if let Some(target) = href.strip_prefix('#') {
             let name = self.anchors.get(target)?;

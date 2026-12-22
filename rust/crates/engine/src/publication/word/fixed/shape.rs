@@ -33,6 +33,7 @@ impl PageWriter<'_, '_> {
         r: Rect,
         description: &str,
         foreground: bool,
+        href: Option<&str>,
     ) -> Result<(i64, i64)> {
         *self.drawing += 1;
         let id = *self.drawing;
@@ -47,6 +48,7 @@ impl PageWriter<'_, '_> {
         let y = emu(r.y, self.dpi);
         let w = emu(r.width, self.dpi).max(0);
         let h = emu(r.height, self.dpi).max(0);
+        let properties = self.writer.finish_picture_properties(href);
         let xml = &mut self.writer.body;
         write!(
             xml,
@@ -69,7 +71,8 @@ impl PageWriter<'_, '_> {
         if !description.is_empty() {
             write!(xml, r#" descr="{}""#, Xml(description))?;
         }
-        xml.push_str("/><wp:cNvGraphicFramePr/><a:graphic>");
+        xml.push_str(&properties);
+        xml.push_str("<wp:cNvGraphicFramePr/><a:graphic>");
         Ok((w, h))
     }
     pub(super) fn end_anchor(&mut self) {
@@ -98,7 +101,7 @@ impl PageWriter<'_, '_> {
             Shape::Panel(color) => ("path", color, None, 0., "path"),
             Shape::Rule(color, width) => ("rule", Color::CLEAR, Some((color, width)), 0., "line"),
         };
-        let (w, h) = self.start_anchor(role, r, "", matches!(kind, Shape::Text { .. }))?;
+        let (w, h) = self.start_anchor(role, r, "", matches!(kind, Shape::Text { .. }), None)?;
         let xml = &mut self.writer.body;
         xml.push_str(
             r#"<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp>"#,

@@ -6083,3 +6083,25 @@ unknown services, timing and privacy options. Trace file access for
 each of 60 publication cases. Keep valid poster data and non-video
 results fixed. Distinguish an exporter that finishes from a visible,
 labelled and operable result.
+
+## 233 — Retain scaled QR modules without expanding a page of rectangles
+
+**Context.** #2594 and #2447. A single physical code can add over
+a megabyte of temporary display commands. The matrix and its dimensions
+already belong to the immutable VDT. Both a complete list and a clipped
+list pay the cost.
+
+**Decision.** Add a borrowed module operation to the non-exhaustive
+native display stream. Carry pitch, quiet zone, origin and colour with
+the packed symbol. A backend can consume these fields directly or
+visit the corresponding rectangle fills without allocating another
+list. Preserve expansion order and the floating point arithmetic of
+the original positioning. Keep the existing renderers on shared
+primitives. Keep groups and tags outside the code. A client reading
+raw commands should support the new variant before opting into the
+new engine.
+
+**Verification.** Reuse the locked matrix, physical command and file
+oracles. Check error propagation mid-symbol. Measure construction and
+expansion separately. A smaller in-memory command collection must
+produce the same graphics on replay.

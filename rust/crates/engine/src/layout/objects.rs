@@ -48,7 +48,7 @@ pub(super) fn image(
     standalone: bool,
 ) -> (Image, f64) {
     if spec["kind"] == "video" {
-        return video::poster(id, spec, width);
+        return Image::video_poster(id, spec, width);
     }
     let bitmap = spec["bitmap"].is_object();
     let media = if bitmap {

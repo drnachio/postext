@@ -103,8 +103,11 @@ impl Picture {
             let tree = parse_svg(view, &asset.bytes)?;
             Ok(Self::Vector(Box::new(tree), asset.bytes.len()))
         } else {
-            Ok(Self::Pixels(decode(&asset.bytes, limit)?.pixmap()?))
+            Self::bitmap(asset, limit)
         }
+    }
+    pub(super) fn bitmap(asset: &Asset, limit: u64) -> Result<Self> {
+        Ok(Self::Pixels(decode(&asset.bytes, limit)?.pixmap()?))
     }
     pub fn size(&self) -> (f64, f64) {
         match self {

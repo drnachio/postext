@@ -63,7 +63,7 @@ impl PageWriter<'_, '_> {
                     Transform([1., 0., 0., 1., origin.x + run.start, line.baseline() - layout.ascent])
                 };
                 let (r, turn) = sheet_rect(rect, place.then(transform));
-                let size = self.start_anchor("math", r, "", true)?;
+                let size = self.start_anchor("math", r, "", true, None)?;
                 picture.graphic(
                     &mut self.writer.body,
                     *self.drawing,

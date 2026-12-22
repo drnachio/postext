@@ -7,17 +7,44 @@ pub(super) struct Asset {
     pub bytes: Arc<[u8]>,
     pub mime: &'static str,
 }
+impl Image {
+    /// Image identity for publication. Keep the compact file alias of a
+    /// movie out of decoders, even if a poster has been omitted.
+    pub(crate) fn artwork_file<'a>(&'a self, doc: &'a Document) -> Result<&'a str> {
+        let resource = doc.resource(&self.id);
+        let movie = resource.filter(|r| r.video_declaration().is_some());
+        let file = self
+            .file
+            .as_deref()
+            .or_else(|| if self.video.is_some() || movie.is_some() { None } else { resource.and_then(|r| r.file()) })
+            .ok_or_else(|| Error::Resource(self.id.to_string()))?;
+        if let Some(r) = movie {
+            let spec = r.metadata();
+            if spec["file"].as_str() == Some(file) || spec["video"]["fileId"].as_str() == Some(file) {
+                return Err(Error::Unsupported(format!("video {} uses the playback file as a poster", self.id)));
+            }
+        }
+        Ok(file)
+    }
+
+    pub(crate) fn video_link(&self) -> Option<&str> {
+        self.video.as_ref()?.poster_link().filter(|s| !self.decorative && super::book::external(s))
+    }
+}
 impl Asset {
+    pub fn artwork(doc: &Document, image: &Image, limit: usize) -> Result<Self> {
+        if let Some(video) = &image.video {
+            let svg = super::svg::still(doc, image, video, limit)?;
+            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml" })
+        } else {
+            Self::read(doc, image)
+        }
+    }
     pub fn read(doc: &Document, image: &Image) -> Result<Self> {
         if let Some(svg) = image.svg.as_deref() {
             return Ok(Self::svg(svg));
         }
-        let resource = doc.resource(&image.id);
-        let file = image
-            .file
-            .as_deref()
-            .or_else(|| resource.and_then(|r| r.file()))
-            .ok_or_else(|| Error::Resource(image.id.to_string()))?;
+        let file = image.artwork_file(doc)?;
         let bytes = doc.file(file)?;
         let mime = identify(&bytes).ok_or_else(|| Error::Unsupported(format!("image type for {file}")))?;
         Ok(Self { bytes, mime })

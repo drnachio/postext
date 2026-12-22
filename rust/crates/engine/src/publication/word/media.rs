@@ -49,20 +49,40 @@ pub(super) struct Picture {
 /// Rasterize in the same coordinate system as the image on the page.
 /// Run the shared pixel guard before reserving the target buffer.
 #[cfg(feature = "raster")]
-fn fallback(svg: &[u8], view: Option<&Snapshot>, size: Rect, dpi: f64, limit: u64) -> Result<Arc<[u8]>> {
-    use crate::publication::raster::codec;
-    let tree = codec::read_svg(view, svg)?;
+fn fallback(
+    doc: &Document,
+    image: &Image,
+    svg: &[u8],
+    view: Option<&Snapshot>,
+    dpi: f64,
+    limit: u64,
+) -> Result<Arc<[u8]>> {
+    use crate::publication::raster::{codec, poster};
+    let size = image.bounds;
+    // At most one of these paths decodes bytes. An authored SVG still
+    // uses the restricted SVG reader and its original aspect ratio.
+    let tree = if image.video.is_none() { Some(codec::read_svg(view, svg)?) } else { None };
     let (w, h) = if view.is_some() {
         let w = (size.width * 600. / dpi).ceil().max(1.);
-        // A placed SVG keeps its intrinsic aspect in the bitmap. Word
-        // applies the frame size at display time, also for a wide formula.
-        let h = (w * f64::from(tree.size().height()) / f64::from(tree.size().width())).round().max(1.);
+        let h = tree
+            .as_ref()
+            .map_or_else(
+                || w * size.height / size.width,
+                |t| w * f64::from(t.size().height()) / f64::from(t.size().width()),
+            )
+            .round()
+            .max(1.);
         let scale = (w.max(h) / 6000.).max(1.);
         (w / scale, h / scale)
     } else {
         (size.width * 300. / dpi, size.height * 300. / dpi)
     };
-    let bitmap = codec::render_svg(&tree, w.round().max(1.) as u32, h.round().max(1.) as u32, limit)?;
+    let pixels = (w.round().max(1.) as u32, h.round().max(1.) as u32);
+    let bitmap = if let Some(video) = &image.video {
+        poster(doc, image, video, pixels, limit)?
+    } else {
+        codec::render_svg(&tree.expect("ordinary SVG"), pixels.0, pixels.1, limit)?
+    };
     Ok(bitmap.encode_png().map_err(|e| Error::Export(e.to_string()))?.into())
 }
 
@@ -82,7 +102,7 @@ impl Writer<'_> {
             warning.page = page;
             self.warnings.push(warning);
         };
-        let source = match Asset::read(doc, image) {
+        let source = match Asset::artwork(doc, image, self.options.max_bytes) {
             Ok(asset) => asset,
             Err(Error::Resource(_)) => {
                 warn("picture-missing", "pictureMissing", "resource not available");
@@ -95,6 +115,7 @@ impl Writer<'_> {
             Err(e) => return Err(e),
         };
         if !self.fixed
+            && image.video.is_none()
             && let Some(resource) = doc.resource(&image.id)
         {
             let metadata = resource.editorial(doc);
@@ -130,7 +151,7 @@ impl Writer<'_> {
                     return Ok(None);
                 }
                 #[cfg(feature = "raster")]
-                let png = match fallback(&source.bytes, view, image.bounds, dpi, self.options.max_pixels) {
+                let png = match fallback(doc, image, &source.bytes, view, dpi, self.options.max_pixels) {
                     Ok(png) => Some(png),
                     Err(e @ Error::Limit(_)) => return Err(e),
                     Err(e) => {
@@ -144,7 +165,7 @@ impl Writer<'_> {
                     warn("svg-no-fallback", "svgWithoutFallback", "PNG preview requires the raster feature");
                     None
                 };
-                if self.fixed {
+                if self.fixed || image.video.is_some() {
                     use base64::{Engine as _, engine::general_purpose::STANDARD};
                     // Preserve the SVG even in a vector-only build. The blank
                     // preview keeps the package usable by pre-SVG readers.

@@ -6,15 +6,7 @@ from pathlib import Path
 from statistics import median
 
 from anchor_checks import read, digest, check, percentiles
-
-
-def bounds(item):
-    box = item["rect"]
-    w, h = box["width"], box["height"]
-    x, y = box["x"], box["y"]
-    if item.get("rotate") in (90, -90, 270):
-        x, y, w, h = x + (w - h)/2, y + (h - w)/2, h, w
-    return [x, y, w, h]
+from video_bounds import bounds
 
 
 def records(items):
@@ -104,12 +96,21 @@ def run(args):
         for e in r.get("exports", []):
             result, reads = e["result"], e["reads"]
             totals["exports"] += 1
+            if args.require:
+                check("error" not in result, (key, e["format"], result))
+                check("reel.mp4" not in reads, (key, e["format"], reads))
+                for issue in result["issues"]:
+                    check(issue not in ("picture-format", "pictureFormat", "picture-missing", "pictureMissing",
+                                        "svg-raster-failed", "svgWithoutFallback"), (key, e["format"], issue))
+                check(reads.count("lamp.png") <= 1, (key, e["format"], reads))
             if "error" in result:
                 failures[e["format"]] += 1
             if "reel.mp4" in reads:
                 payloads[e["format"]] += 1
             timing = {} if args.smoke else {k: percentiles(e[k]) for k in ("ms", "requests", "bytes")}
             exports.append(dict(format=e["format"], result=result, reads=reads, **timing))
+        if args.require and r.get("exports") and old:
+            check([e["format"] for e in exports] == [e["format"] for e in old[key]["exports"]], (key, "formats"))
         timing = {} if args.smoke else {name: {k: percentiles(v) for k, v in r[name].items()}
                                        for name in ("ms", "requests", "bytes")}
         rows.append(dict(key=key, controls=controls, model=digest(observed), drawing=digest(printed),

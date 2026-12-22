@@ -10,6 +10,9 @@ use crate::{
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
+mod still;
+pub(super) use still::still;
+
 struct XY(Point);
 impl fmt::Display for XY {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -128,6 +131,9 @@ struct Writer<'a> {
     cache: GlyphCache,
     paths: &'a mut Definitions,
     clips: usize,
+    depth: usize,
+    video_link: Option<usize>,
+    standalone: bool,
     page: usize,
     defs: String,
     body: String,
@@ -136,8 +142,22 @@ struct Writer<'a> {
 impl Writer<'_> {
     fn group(&mut self, group: Group<'_>) -> Result<()> {
         let s = &mut self.body;
+        self.depth += 1;
+        if self.standalone
+            && let Owner::Video(img) = group.owner
+            && let Some(url) = img.video_link()
+        {
+            let alt = img.alternative(self.view.document());
+            let name = if alt.trim().is_empty() { url } else { alt };
+            write!(s, r#"<a xlink:href="{}" aria-label="{}">"#, Xml(url), Xml(name))?;
+            self.video_link = Some(self.depth);
+        }
         s.push_str("<g");
         match group.owner {
+            Owner::Video(img) if !img.decorative && self.video_link.is_none() => {
+                write!(s, r#" role="img" aria-label="{}""#, Xml(img.alternative(self.view.document())))?;
+            }
+            Owner::Video(_) => s.push_str(" aria-hidden=\"true\""),
             Owner::Decoration | Owner::Registration => s.push_str(" aria-hidden=\"true\""),
             Owner::SectionElement(el, i) => {
                 use crate::vdt::SectionContent;
@@ -263,7 +283,14 @@ impl Writer<'_> {
     fn visit(&mut self, op: Command<'_>) -> Result<()> {
         match op {
             Command::Push(g) => self.group(g)?,
-            Command::Pop => self.body.push_str("</g>"),
+            Command::Pop => {
+                self.body.push_str("</g>");
+                if self.video_link == Some(self.depth) {
+                    self.body.push_str("</a>");
+                    self.video_link = None;
+                }
+                self.depth -= 1;
+            }
             Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
             Command::Glyphs(letters) => self.letters(letters)?,
             Command::Equation(ink) => {
@@ -281,7 +308,7 @@ impl Writer<'_> {
                 i.destination(),
                 Asset::read(self.view.document(), i)?,
                 i.alternative(self.view.document()),
-                i.decorative,
+                i.decorative || i.video.is_some(),
             )?,
             Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg), alt, false)?,
         }
@@ -293,13 +320,14 @@ impl Writer<'_> {
 }
 
 pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
-    page_shared(view, options, job, &mut Definitions::new())
+    page_shared(view, options, job, &mut Definitions::new(), true)
 }
 pub(super) fn page_shared(
     view: &Snapshot,
     options: &ExportOptions,
     job: &mut Job<'_>,
     paths: &mut Definitions,
+    standalone: bool,
 ) -> Result<String> {
     let area = options.area(view)?;
     let mut w = Writer {
@@ -307,6 +335,9 @@ pub(super) fn page_shared(
         cache: GlyphCache::new(view.fonts(), 0),
         page: options.page,
         clips: 0,
+        depth: 0,
+        video_link: None,
+        standalone,
         paths,
         defs: String::new(),
         body: String::new(),

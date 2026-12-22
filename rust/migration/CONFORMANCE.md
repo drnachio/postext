@@ -9982,3 +9982,84 @@ the broken preset then admits the edition. The workspace,
 all-feature and minimal suites pass 1,182, 995 and 728 checks.
 Both selected TypeScript runs pass 863 checks. The command passes
 22 tests and Python passes 65.
+
+### Placed video artwork and static publication (#2594)
+
+The [review](composed/video-checks.py) now projects actual display
+commands through their stack of turns and translations. The
+[first implementation](results/composed/video-art-after.json) retains
+all 51 physical placements, all 51 playback descriptions and all 51
+drawings. This includes 16 posters, 49 play controls and 40 codes with
+11,178 horizontal runs. Both 1.x hosts agree before rounding to the
+same 0.00001 layout pixel grid used for the other placement tests.
+Every case also compares a partial display with the same full drawing
+and checks that an off-page clip is empty.
+
+The 60 static exports complete. None requested the playback file
+through the recording provider, down from ten reads. The
+[artifact check](composed/video-artifacts.py) inspects files and
+relationships, including the page containing the turned object for
+single-page formats. [Results](results/composed/video-artifacts.json)
+include 10,143 physical runs across nine vector-bearing formats,
+4,205 module centres on 150 dpi PNGs, 12,615 centres on 288 dpi PDF
+renders and 8,410 centres on Word bitmap previews. The latter caught
+an empty one-pixel preview when a poster bitmap was nested in SVG.
+Word now renders that preview directly from the checked bitmap and
+the same control paths. Untrusted SVGs retain the existing ban on
+nested dependencies. The vector-only Word build can embed the SVG
+and reports an unavailable PNG preview. A PDF build without raster
+can draw the empty frame and controls. It reports an unsupported
+operation for a bitmap poster.
+
+The linked PDF figure owns one marked-content scope. Its parent
+Link owns the annotation. All 15 PDF variants have the expected
+watch URI and physical activation rectangle. The five PDF/A-2u
+plus PDF/UA-1 and five PDF/A-4 plus PDF/UA-2 files passed both
+corresponding veraPDF profiles (20 checks). Both EPUB variants
+passed EPUBCheck on all five inputs without warnings. These checks
+cover the fixture profiles only. InDesign associates the link with
+the placed graphics frame using the [IDML page item source](https://community.adobe.com/havfw69955/attachments/havfw69955/indesign/632652/1/idml-specification.pdf#page=79).
+The test follows its source and destination IDs in the archive.
+An application placement test remains separate.
+
+SVG, fixed and reflowable HTML, EPUB, SCORM, both Word layouts and
+IDML keep the accessible label and enabled watch link. JATS retains
+the original authored media address including its time spelling,
+as in [the article writer](../../packages/postext/src/jats/body/figures.ts).
+Decorative art has no activation. The [native tests](../crates/engine/tests/video/publication.rs)
+also cover disabled links, unavailable named posters, movie aliases,
+shared stills used with different links, and unchanged returns
+through all three Word designs. An explicitly missing still reports a
+publication error or a Word picture warning. A movie with no declared
+poster instead draws the dark fallback. Interactive playback is a
+separate consumer operation. These static files do not bundle a movie
+or start an embedded player.
+
+Run the paired captures in [Benchmarks](BENCHMARKS.md), build
+`video_art` with `pdf,raster,course` and repeat with a fresh capture
+directory. The example alone writes these files when requested.
+The engine uses the same in-memory export API for both runs.
+
+```sh
+mkdir "$out/art"
+env PATH="" POSTEXT_VIDEO_CAPTURE="$out/art" "$bin/video_art" --smoke --publish \
+  < "$out/video-art-inputs" > "$out/inspection.ndjson"
+python3 -B "$suite/video-checks.py" "$out/video-art-inputs" \
+  "$out/video-art-wasm" "$out/video-art-native" "$out/inspection.ndjson" \
+  --smoke --require --before rust/migration/results/composed/video-art-before.json
+python3 -B "$suite/video-artifacts.py" "$out/video-art-inputs" \
+  "$out/video-art-wasm" "$out/art"
+for profile in ua1 2u ua2 4
+do
+  case "$profile" in ua1|2u) file=ua1 ;; *) file=ua2 ;; esac
+  verapdf --format text --flavour "$profile" "$out/art"/*/"$file.pdf"
+done
+for file in "$out/art"/*/epub*/book
+do
+  cp "$file" "$file.epub"
+  epubcheck "$file.epub"
+done
+```
+
+Set `bin` to the absolute directory containing the Cargo example.
+Pillow, PyMuPDF, veraPDF and EPUBCheck are independent test tools.

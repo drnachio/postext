@@ -12,7 +12,7 @@ impl<'a> Stream<'a, '_> {
         if img.file.is_some() || img.svg.is_some() {
             self.poster(img)?;
         } else {
-            self.fill(img.bounds, crate::Color::rgb(31, 31, 31))?;
+            self.fill(img.bounds, Video::FALLBACK)?;
         }
         if video.play_mark.is_some() || video.qr.is_some() {
             let mut overlay = Group::new(Owner::VideoOverlay);
@@ -26,30 +26,39 @@ impl<'a> Stream<'a, '_> {
                 Transform::translation(body.origin())
             };
             (self.send)(Command::Push(overlay))?;
-            self.controls(video)?;
+            video.paint_controls(|shape, brush| (self.send)(Command::Path(shape, brush)))?;
             (self.send)(Command::Pop)?;
         }
         (self.send)(Command::Pop)
     }
+}
 
-    fn controls(&mut self, video: &'a Video) -> Result<()> {
-        if let Some(mark) = &video.play_mark {
+impl Video {
+    /// Opaque frame used when the author supplied no poster.
+    pub const FALLBACK: crate::Color = crate::Color::rgb(31, 31, 31);
+
+    /// Visit the control and QR paths relative to the poster origin in
+    /// drawing order. The caller supplies the visible poster or fallback.
+    pub fn paint_controls<'a>(&'a self, mut draw: impl FnMut(Path<'a>, Brush) -> Result<()>) -> Result<()> {
+        if let Some(mark) = &self.play_mark {
             let bg = mark.background_ink();
             if !mark.plate.is_empty() {
-                (self.send)(Command::Path(Path::Contours(&mark.plate), Brush::Fill(bg, Winding::NonZero)))?;
+                draw(Path::Contours(&mark.plate), Brush::Fill(bg, Winding::NonZero))?;
             }
             let triangle = Path::Contours(&mark.arrow);
-            (self.send)(Command::Path(triangle, Brush::Fill(mark.color.color, Winding::NonZero)))?;
+            draw(triangle, Brush::Fill(mark.color.color, Winding::NonZero))?;
             if mark.shape == PlayShape::Triangle {
-                (self.send)(Command::Path(triangle, Brush::RoundStroke(bg, mark.rect.height * 0.08)))?;
+                draw(triangle, Brush::RoundStroke(bg, mark.rect.height * 0.08))?;
             }
         }
-        if let Some(qr) = &video.qr {
+        if let Some(qr) = &self.qr {
             let plate = if qr.plate.is_empty() { Path::Rect(qr.rect) } else { Path::Contours(&qr.plate) };
-            (self.send)(Command::Path(plate, Brush::Fill(qr.background.color, Winding::NonZero)))?;
+            draw(plate, Brush::Fill(qr.background.color, Winding::NonZero))?;
             let at = Point::new(qr.rect.x, qr.rect.y);
             for rect in qr.runs() {
-                self.fill(rect.translate(at), qr.color.color)?;
+                if qr.color.color.a != 0 {
+                    draw(Path::Rect(rect.translate(at)), Brush::Fill(qr.color.color, Winding::NonZero))?;
+                }
             }
         }
         Ok(())

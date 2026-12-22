@@ -14086,3 +14086,27 @@ was 0.199980 ms, with 0.008438 ms at version 1 and 0.708646 ms at
 version 40. Each valid call made four allocation requests, up to
 41,908 bytes together. The largest completed matrix retains 3,917
 bytes of packed modules. Measure reuse at the document level separately.
+
+### Cost of the full poster drawing (#2594)
+
+The [first paired run](results/composed/video-art-after.json) uses the
+same `video_art` protocol as [before](results/composed/video-art-before.json).
+Use `--before rust/migration/results/composed/video-art-before.json --require`
+in the checker. The repeated compose includes cached symbol lookup.
+Across 51 cases, the medians of per-case p50, p95 and p99 (ms) were
+
+| Operation | Original native p50 / p95 / p99 | With controls p50 / p95 / p99 | Median requested bytes before / after |
+| --- | --- | --- | --- |
+| Compose | 0.031125 / 0.032291 / 0.036333 | 0.035500 / 0.052750 / 0.082417 | 78,945 / 81,187 |
+| Collect sheet | 0.000417 / 0.000459 / 0.000500 | 0.002375 / 0.003000 / 0.005375 | 8,640 / 73,152 |
+| Collect body region | 0.000166 / 0.000167 / 0.000208 | 0.002083 / 0.002333 / 0.003167 | 1,728 / 73,152 |
+
+The old run omitted controls and failed on 24 of 60 publication
+cases. Under the expanded command representation a long URL costs
+1,179,072 requested bytes for either list. The code itself retains
+only a packed matrix. Inspect the complete records for each writer.
+For example, the expanded watch link with a poster costs 7.913 ms
+for a flowing Word package and 26.895 ms for a fixed one at p50.
+Both now include a raster preview as well as a vector illustration.
+The [artifact checks](CONFORMANCE.md#placed-video-artwork-and-static-publication-2594)
+remain required alongside timings.

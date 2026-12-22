@@ -99,11 +99,15 @@ impl Assets {
                     if fixed {
                         return Ok(());
                     }
-                    if let Some(&j) = shared.get(key) {
+                    if img.video.is_some() {
+                        // A shared still can carry different links, crops or controls.
+                        ("", Asset::artwork(book.view.document(), img, options.max_bytes)?)
+                    } else if let Some(&j) = shared.get(key) {
                         images.insert(slot, j);
                         return Ok(());
+                    } else {
+                        (key, Asset::read(book.view.document(), img)?)
                     }
-                    (key, Asset::read(book.view.document(), img)?)
                 } else if let Some(Object::Vector { svg, alt, .. }) = obj {
                     if alt.trim().is_empty() {
                         diagnostics.push(Diagnostic::warning(
@@ -127,7 +131,7 @@ impl Assets {
                 }
                 let j = files.len();
                 // Generated vector labels and document file keys are separate namespaces.
-                if picture.is_some() {
+                if picture.is_some_and(|img| img.video.is_none()) {
                     shared.insert(key.to_owned(), j);
                 }
                 images.insert(slot, j);

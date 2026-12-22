@@ -18,6 +18,7 @@ fn can_place(resource: &crate::Resource) -> bool {
     let d = resource.metadata();
     d["bitmap"].is_object()
         || !d["svg"].is_null()
+        || resource.video_declaration().is_some()
         || d["video"]["poster"].is_object()
         || d["table"]["model"]["rows"].is_array()
 }

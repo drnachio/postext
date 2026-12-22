@@ -8,6 +8,9 @@ use std::sync::Arc;
 
 #[path = "video/controls.rs"]
 mod controls;
+#[cfg(feature = "publication")]
+#[path = "video/publication.rs"]
+mod publication;
 
 const ROMAN: &[u8] = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
 const PNG: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
