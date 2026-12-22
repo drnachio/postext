@@ -85,11 +85,27 @@ function predicted(key,p,page){
     assert.equal(first.runs.find(r=>r.equation).equation.tex,'x+1',key);
     assert.ok(first.accessibleText.includes('x+1')&&!first.accessibleText.includes('\ufffc'),key);
   }
+  if(key==='reduced'||key==='silent'||key==='mixed-cells'){
+    const b=first.codeBoxes[0],parts=first.runs.slice(...b.runs);
+    const word=Buffer.from(first.text).subarray(...b.bytes).toString();
+    assert.equal(word,key==='reduced'?'iı PATH':key==='silent'?'\u00ad':'echo',key);
+    if(key==='reduced'){
+      assert.equal(parts[0].smallCaps,true,key);
+      assert.equal(parts.at(-1).smallCaps,undefined,key);
+      assert.ok(Math.abs(parts[0].size-parts.at(-1).size*0.7)<1e-8,key);
+    }else if(key==='silent'){
+      assert.equal(parts[0].advance,0,key);
+      assert.ok(b.frame.width>0,key);
+    }
+  }
   if(key.startsWith('code')){
     const parts=p.lines.flatMap(l=>(l.codeBoxes??[]).map(b=>Buffer.from(l.text).subarray(...b.bytes).toString()));
     if(key==='code')assert.deepEqual(parts,['echo cacao','exit'],key);
     else{
-      assert.equal(parts.length,key==='code-wrap'?1:4,key);
+      // Both 1.149.1 controls in code-neighbours.mjs put one word
+      // per line in the narrow case. The old prediction overflowed.
+      if(key==='code-wrap')assert.deepEqual(parts,['echo','cacao','and','watch','all','the','news'],key);
+      else assert.equal(parts.length,4,key);
       assert.equal(parts.join(' '),'echo cacao and watch all the news',key);
     }
   }
@@ -107,7 +123,7 @@ function predicted(key,p,page){
 export function previewCases(cases,data,fixture){
   const checks=[];
   inlinePredictions(cases,data,fixture,checks);
-  for(const row of previewInputs(fixture)){
+  for(const row of previewInputs(fixture,true)){
     const {key,fonts,markdown,changed,edit,config,locale}=row;
     const name='prediction-'+key,fresh=name+'-fresh';
     const faces=fonts.map(([family,path])=>{

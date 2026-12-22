@@ -41,7 +41,7 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                 let i = words.len();
                 let b = l.exchange_bounds(axes);
                 let baseline = b.y + l.exchange_baseline(doc.fonts());
-                let s = doc.line_source(f, l).unwrap().utf16();
+                let s = doc.exchange_line_source(f, l).unwrap().utf16();
                 words.push(json!([page.index, doc.exchange_line_text(f, l)]));
                 ranges.push([s.start, s.end]);
                 ink.push([b.x, b.y, b.width, b.height, baseline]);
@@ -53,7 +53,7 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                     let fg = label.first().filter(|_| color).and_then(|run| visible(run.color));
                     chips.push(json!([
                         i,
-                        &l.text()[r.text.clone()],
+                        l.line.exchange_code_text(index).unwrap(),
                         c.advance(),
                         c.width,
                         c.ascent,
@@ -71,7 +71,14 @@ fn project(doc: &Snapshot, row: &Value) -> Value {
                         .map(|segment| {
                             let run = segment.run;
                             let d = doc.fonts().get(run.font).unwrap().descriptor();
-                            json!([segment.text, d.family.as_ref(), d.weight, d.italic, run.size, segment.advance])
+                            json!([
+                                segment.cased_text(),
+                                d.family.as_ref(),
+                                d.weight,
+                                d.italic,
+                                run.size,
+                                segment.advance
+                            ])
                         })
                         .collect::<Vec<_>>();
                     faces.push(json!([i, r.natural_start, runs]));

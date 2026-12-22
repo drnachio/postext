@@ -374,6 +374,8 @@ export interface CodeBox {
   frame: InlineBox;
 }
 export interface Run {
+  /** Reduced capital glyphs. Editable code keeps its original case in line.text. */
+  smallCaps?: true;
   /** Horizontal group within one upright vertical cell (tate-chu-yoko). */
   combined?: true;
   /** Authored destination. Apply the application's activation policy before using it. */

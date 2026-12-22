@@ -40,3 +40,38 @@ export function neighbours(add,body,heading,code){
     }
   }
 }
+
+// The cell breaker treats the inline box as an ideograph for kinsoku.
+// Its spacing still depends on the characters at the two label edges.
+export function cells(add,body,code,pt){
+  const jp={...body,fontFamily:'Noto Serif JP'};
+  const key=s=>':chip['+s+']{style=key}';
+  const base={locale:'ja',bodyText:jp,chipStyles:[{id:'key',fontFamily:'Noto Serif JP',
+    fontSize:pt(8),paddingX:pt(2),paddingY:pt(1),borderWidth:pt(0)}]};
+  for(const [name,word,extra] of [
+    ['latin',code('echo')],['first',code('echo本')],['last',code('本echo')],
+    ['two',code('echo test')],['punct',code('"echo"')],['han',code('私の本')],
+    ['latin-label',key('echo')],['han-label',key('私の本')],['first-label',key('echo本')],
+    ['last-label',key('本echo')],['number',key('12')],['punct-label',key('!')],
+    ['written',' '+code('echo')+' '],['empty',key(' ')],['next',code('echo')+key('本')],
+    ['zero',code('echo'),{latinSpacing:{unit:'em',value:0}}],
+    ['wide',code('echo'),{latinSpacing:{unit:'em',value:0.5}}],
+    ['western',code('"echo"'),{latinSpacingEdge:'western'}],
+  ]){
+    for(const width of [31,43,51,59,68,85,110,162,326]){
+      const config=extra?{...base,cjk:extra}:base;
+      const md='先生の本に'+word+'と私の名。';
+      add('cell-'+name+'-'+width,md,{config,width,measure:width===59&&
+        ['latin','two','latin-label','first-label','wide','zero'].includes(name)});
+    }
+  }
+}
+
+export function previewRows(rows,inputs){
+  for(const v of inputs.filter(r=>['code','code-wrap','code-split','reduced','mixed-cells'].includes(r.key))){
+    for(const [variant,markdown] of [['old',v.markdown],['edit',v.changed]]){
+      const config={...v.config,locale:v.locale};
+      rows.push({key:'preview-'+v.key+'-'+variant,config,markdown,measure:false});
+    }
+  }
+}

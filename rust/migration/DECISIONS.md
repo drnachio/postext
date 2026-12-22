@@ -5304,3 +5304,29 @@ document in the results. Exercise both declared and registered
 fallback and compare fresh edits in both directions. The original
 host controls and their digests remain separate from any later
 changes to the compatibility layer.
+
+## 211 — Resolve spacing on both sides of an inline label
+
+**Context.** #2579. A code example or text badge between kana
+uses the break class of a box. A Latin word inside the same box
+also needs the configured Han–Latin spacing. Looking only at the
+replacement character loses the word. Giving every box a Latin
+class would insert space beside a swatch, an empty field or a
+Japanese label and change kinsoku.
+
+**Decision.** Carry the two text edges to the shared CJK spacer
+without changing the break class, the unit's source coordinates
+or the unlabelled host ABI. Use the existing spacing rules, including
+replacement of a typed space, Western punctuation policy and the em
+size on the Han side. Determine edges independently for a mixed
+label. Keep the line breaker responsible for discarding unused
+spaces at a wrap. An automatic space has width and no source
+length. A word separator can provide a legal line break inside
+a multiword example. Coalesce only the selected words on one line
+and use the measured internal space for both frame and glyph origins.
+
+**Verification.** Test each side, zero spacing, wide spacing,
+number labels, punctuation, typed spaces, wrapped words and an
+adjacent second label. Compare physical positions as well as text
+and line geometry, then repeat with retained sessions. Preserve
+the earlier 1.x captures and the overflowing #2575 prediction.

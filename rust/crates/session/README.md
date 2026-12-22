@@ -891,6 +891,11 @@ lines or requests that omit glyphs. Read
 for all byte, UTF-16 and cluster lookups. A swatch has no label
 glyphs and can still supply an accessible colour.
 
+A run with `smallCaps: true` draws reduced capital glyphs. In literal
+code the line still contains the original case for copying. Slice
+`line.text` at the reported UTF-8 boundaries and paint the supplied
+glyphs. Uppercasing on the client can change those byte offsets.
+
 Read `chip.label`, `chip.field` and `chip.attributes` on proposed
 or committed runs. The label is positioned inside the chip. Its
 transform is relative to the predicted line or to the committed

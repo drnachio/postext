@@ -51,6 +51,19 @@ impl Line {
         (first.glyphs.start <= glyph).then_some(i)
     }
 
+    /// Text of a code box in the 1.x exchange format. An unbroken
+    /// soft hyphen is omitted from the label, but is still part of the
+    /// measured word and consumes a source position. For selection,
+    /// use [CodeBox::text] with [Line::text] instead.
+    pub fn exchange_code_text(&self, index: usize) -> Option<std::borrow::Cow<'_, str>> {
+        let text = self.text.get(self.code_boxes().get(index)?.text.clone())?;
+        Some(if text.contains('\u{ad}') {
+            std::borrow::Cow::Owned(text.replace('\u{ad}', ""))
+        } else {
+            std::borrow::Cow::Borrowed(text)
+        })
+    }
+
     /// Inline code decorations in visual order. A wrapped example has
     /// an independent border on each line. Read its text via [CodeBox::text].
     pub fn code_boxes(&self) -> &[CodeBox] {
@@ -99,11 +112,20 @@ impl Composer {
             for literal in raw.split(['\n', '\u{2028}', '\u{2029}']) {
                 let end = start + literal.encode_utf16().count();
                 if start < end {
-                    let key = (literal, s.marks.bold, s.marks.italic);
+                    let key = (literal, s.marks.bold, s.marks.italic, s.marks.small_caps);
                     let label = match cache.entry(key) {
                         std::collections::btree_map::Entry::Occupied(e) => e.get().clone(),
                         std::collections::btree_map::Entry::Vacant(e) => {
-                            let shaped = shape::label(self, style, config, literal, s.marks.bold, s.marks.italic)?;
+                            // The paragraph projects uppercase before deciding breaks.
+                            // Shape the same spelling, including byte-length changes.
+                            let upper;
+                            let word = if style.uppercase {
+                                upper = super::capitals::capitalized(literal)?;
+                                &upper
+                            } else {
+                                literal
+                            };
+                            let shaped = shape::label(self, style, config, word, &s.marks)?;
                             e.insert(Arc::new(shaped)).clone()
                         }
                     };
@@ -116,7 +138,26 @@ impl Composer {
     }
 }
 
+impl Example {
+    pub(super) fn words(&self) -> impl Iterator<Item = (Range<usize>, f64)> + '_ {
+        self.label.words.iter().map(|word| {
+            let at = self.units.start + word.start as usize;
+            (at..at + word.len as usize, word.width)
+        })
+    }
+}
+
 impl Input {
+    // At the start of a second or later code word, recover the original
+    // gap less the two frame edges that disappear on a shared line.
+    pub(super) fn code_join(&self, at: usize) -> Option<f64> {
+        if self.inline.len() <= self.code.len() {
+            return None;
+        }
+        let i = self.inline.binary_search_by_key(&(at as u32), |word| word.start).ok()?;
+        self.inline[i.checked_sub(1)?].join
+    }
+
     pub(super) fn set_code(&mut self, values: &[Example]) {
         if values.is_empty() || self.units.is_empty() {
             return;

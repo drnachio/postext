@@ -566,6 +566,9 @@ impl ParagraphStyle {
             }
         }
         let mut p = self.overlay(&resolved, page)?;
+        // Heading levels accept textTransform. Small capitals come
+        // from explicit inline marks, not the paragraph style field.
+        p.small_caps = false;
         p.first_indent = 0.0;
         p.indent = 0.0;
         p.orphans = 1;

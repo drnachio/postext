@@ -675,6 +675,7 @@ impl Ink {
                     weight,
                     italic,
                     script_size: p.slot & 4 != 0,
+                    small_caps: p.slot & usize::from(super::capitals::SMALL) != 0,
                     size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,

@@ -48,6 +48,12 @@ for(const row of previewInputs(readFileSync)){
         if(added){
           assert.equal(earlier.previewSha256,sha(null),key+' previous fallback');
           assert.equal(p.preservesFlow,true,key);
+        }else if(key==='code-wrap'&&process.argv.includes('--code-breaks')){
+          // #2579. Both 1.149.1 hosts place seven boxes over two columns.
+          // Keep the 217.81885 px overflow from #2575 independently pinned.
+          assert.equal(earlier.previewSha256,'399a4e4c0228f4e51a9bd9e37346654aa3bdccc1954d2623633f9f9203990129',key);
+          assert.deepEqual(p.lines.map(l=>l.text),['Write','echo','cacao','and','watch','all','the','news','here.']);
+          assert.equal(hash,'f5dbe847f12a1dd2b34cdd7108c0c1aa0506c4ad528015a3fc45a0160fb8ba48',key);
         }else assert.equal(hash,earlier.previewSha256,key+' compatibility');
       }
       if(item.previewSha256)assert.equal(hash,item.previewSha256,key+' hosts');

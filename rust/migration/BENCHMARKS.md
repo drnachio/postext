@@ -12290,3 +12290,26 @@ and the two 1.x build distributions.
 | 59, CJK body | 0.01033 | 0.16512 | 0.16675 | 0.00875 | 17,826 |
 | 97, uppercase title | 0.00996 | 0.14729 | 0.14875 | 0.00842 | 21,069 |
 | 97, small-cap paragraph | 0.01121 | 0.19950 | 0.20125 | 0.00662 | 19,197 |
+
+### Labels and code inside cell composition (#2579)
+
+Use the [neighbour replay](#code-inside-multilingual-and-transformed-text-2579)
+and a new directory. Replace `--neighbours` with `--object-cells`
+on both the JS producer and the Python comparator. Also pass
+`--object-cells` to `replay-code.py`. Both JS hosts use their
+original 1.149.1 layout. Six 59 pt witnesses include 101 edits.
+The [pre-change report](results/composed/code-cells-before.json)
+comes from the same a0442b118 executable and keeps the failed
+dotless-i edit in the results.
+
+| Example | Compose p50 in ms | p95 | p99 | Edit p50 | p95 | p99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One code word | 0.169917 | 0.218000 | 0.490666 | 0.008583 | 0.012208 | 0.027750 |
+| Two code words | 0.167541 | 0.213208 | 0.392417 | 0.010791 | 0.014666 | 0.022916 |
+| Latin label | 0.170042 | 0.183541 | 0.207792 | 0.010250 | 0.011500 | 0.013458 |
+| Mixed label | 0.176459 | 0.290292 | 0.383917 | 0.011666 | 0.018125 | 0.021334 |
+
+Pass `--code-breaks` after the before file when running the #2575
+prediction comparison on a build that includes this correction.
+This checks both digests and the exact nine strings in the revised
+narrow example. The historical control remains unchanged.

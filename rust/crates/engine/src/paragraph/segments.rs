@@ -22,6 +22,15 @@ pub struct MeasuredSegment<'a> {
     pub advance: f64,
 }
 
+impl<'a> MeasuredSegment<'a> {
+    /// Spelling used for shaping after case conversion. The returned
+    /// text can have a different UTF-8 length. Use [Self::bytes] with
+    /// the original [Line::text] for hit testing.
+    pub fn cased_text(&self) -> std::borrow::Cow<'a, str> {
+        if self.run.small_caps { super::capitals::cased(self.text) } else { std::borrow::Cow::Borrowed(self.text) }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Cut {
     pub(super) byte: usize,

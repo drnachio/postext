@@ -1,5 +1,7 @@
 #[path = "inline_code/direction.rs"]
 mod direction;
+#[path = "inline_code/neighbours.rs"]
+mod neighbours;
 use postext_engine::{
     Affinity, Chapter, Color, Command, Document, Edit, Engine, FontDescriptor, Position, Selection, Snapshot,
 };

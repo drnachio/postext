@@ -27,6 +27,7 @@ pub(super) fn units(
     segmentation: &mut Segmentation<'_>,
     ink: &mut Ink,
     ctx: &Context<'_>,
+    wrap_code: bool,
 ) -> Result<Vec<Unit>> {
     let input = ctx.input;
     let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
@@ -81,8 +82,18 @@ pub(super) fn units(
         }
         if let Some(ex) = input.example(a) {
             if a == ex.units.start {
-                let piece = Piece::new(ex.units.clone(), font, level, false, 0.);
-                result.push(Unit { piece, end: None, number: false, composite: false });
+                if wrap_code {
+                    // The Unicode fallback can be selected by an unrelated
+                    // word. Keep the same measured opportunities within an
+                    // example and remove the last one at the closing edge.
+                    for (units, width) in ex.words() {
+                        let piece = Piece::new(units, font, level, false, width);
+                        result.push(Unit { piece, end: Some(false), number: false, composite: false });
+                    }
+                } else {
+                    let piece = Piece::new(ex.units.clone(), font, level, false, 0.);
+                    result.push(Unit { piece, end: None, number: false, composite: false });
+                }
             }
             if b == ex.units.end
                 && let Some(last) = result.last_mut()
@@ -114,6 +125,9 @@ pub(super) fn units(
     super::number::group_words(&mut result, ctx, host);
     let mut contexts = postext_measure::rich::tokenize::ScriptResolver::new(&input.units, super::script::fallback(ctx));
     for u in &mut result {
+        if wrap_code && !input.code.is_empty() && input.example(u.piece.units.start).is_some() {
+            continue;
+        }
         super::script::assign(worker, ctx, &mut u.piece, &mut contexts);
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
@@ -380,7 +394,7 @@ pub(super) fn set(
     lines: &mut Vec<Arc<Line>>,
     split_words: bool,
 ) -> Result<bool> {
-    let mut tokens = units(worker, &mut segmentation, ink, ctx)?;
+    let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
     let plain = ctx.input.addresses.is_empty()
         && super::plain_words(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
@@ -481,7 +495,11 @@ pub(super) fn set(
                 && ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
                 && tokens[z - 1].piece.joins(&item.piece, ctx.input)
                 && !ctx.input.inside_address(at);
-            let next = if extend
+            let next = if z > start
+                && let Some(join) = ctx.input.code_join(at)
+            {
+                sum + join + item.piece.width
+            } else if extend
                 && (ctx.style.zone.is_some()
                     || ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end]
                         .contains(&u16::from(b'/')))
@@ -561,7 +579,12 @@ pub(super) fn set(
             }
             for token in &tokens[start..z] {
                 let piece = token.piece.clone();
-                if ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok() {
+                if let Some(previous) = pieces.last_mut()
+                    && let Some(join) = ctx.input.code_join(piece.units.start)
+                {
+                    previous.units.end = piece.units.end;
+                    previous.width += join + piece.width;
+                } else if ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok() {
                     Piece::append(&mut pieces, piece, ctx.input);
                 } else {
                     pieces.push(piece);

@@ -141,6 +141,10 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
                     Some(b),
                 )
                 && input.orientation(at as usize).is_none_or(|(r, _)| r.start == at as usize)
+                // Within an example the label solver owns breaks. Adjacent
+                // quotations still have their normal cell opportunities.
+                && input.example(at as usize).is_none()
+                && input.example(at as usize - 1).is_none()
             {
                 input.boundaries.push(at);
             }

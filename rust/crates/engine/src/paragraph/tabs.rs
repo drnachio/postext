@@ -167,7 +167,7 @@ pub(super) fn set(
     if ctx.input.units.iter().all(|&u| matches!(u, 9..=13 | 32 | 0xfeff | 0x2028 | 0x2029)) {
         return Ok(false);
     }
-    let mut tokens = general::units(worker, &mut segmentation, ink, ctx)?;
+    let mut tokens = general::units(worker, &mut segmentation, ink, ctx, false)?;
     let mut pieces = vec![];
     let mut start = 0;
     let mut n = 0;

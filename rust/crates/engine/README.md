@@ -1017,8 +1017,9 @@ Use `Edit::utf16` to validate both ends before applying an edit, and
 determines which glyphs draw. Register a covering fallback even
 when a document happens to wrap the same way with a missing glyph.
 
-For a 1.x line record use `snapshot.exchange_line_text(fragment, placed)`.
-It borrows the string where possible. A plain greedy line can include a
+For a 1.x line record pair `snapshot.exchange_line_text(fragment, placed)`
+with `snapshot.exchange_line_source(fragment, placed)`. The first borrows
+the string where possible. A plain greedy line can include a
 consumed ASCII space in this representation. That space contributes no
 advance or caret stop. A character space with width, such as U+2003, can
 belong to the ink and the source. Keep the line's explicit range instead
@@ -3222,6 +3223,18 @@ the displayed substring and `&line.runs[code.runs.clone()]` for
 its positioned runs, including code spaces. The glyphs retain
 their ordinary source intervals and the link target. Select text
 with the same caret and highlight operations as other prose.
+
+The native line retains authored soft hyphens and zero-width spaces
+inside a literal, even if the word has zero advance. Its box can
+still have padding and a border. For a 1.x label use
+`line.exchange_code_text(i)`. It omits unprinted soft hyphens.
+Use `snapshot.line_source` for selections through a trailing control.
+
+A small-cap code word preserves its logical spelling for copying.
+`run.small_caps` identifies reduced capitals. Each measured word
+from `line.code_segments(i)` exposes its logical `text`, its byte
+range and the spelling used for shaping via `segment.cased_text()`.
+The UTF-8 lengths can differ after capitalisation.
 
 `PlacedLine::code_bounds(i)` includes the border in the containing
 fragment. Apply `fragment.transform` to reach page space. Paint

@@ -6,6 +6,38 @@ use postext_measure::SpanIn;
 use unicode_normalization::UnicodeNormalization;
 
 pub(super) const SMALL: u8 = 8;
+pub(super) const RATIO: f64 = 0.7;
+
+fn reduced(ch: char) -> Option<char> {
+    let unit = u16::try_from(ch as u32).ok()?;
+    let up = uppercase(unit, false);
+    (up != unit).then(|| char::from_u32(u32::from(up))).flatten()
+}
+
+pub(super) fn cased(text: &str) -> std::borrow::Cow<'_, str> {
+    if text.chars().any(|c| reduced(c).is_some()) {
+        std::borrow::Cow::Owned(text.chars().map(|ch| reduced(ch).unwrap_or(ch)).collect())
+    } else {
+        std::borrow::Cow::Borrowed(text)
+    }
+}
+
+/// Keep an accent with its base. Uppercase mappings that expand or
+/// change UTF-16 length never acquire a second caret.
+pub(super) fn groups(text: &str, mut emit: impl FnMut(&str, bool) -> crate::Result<()>) -> crate::Result<()> {
+    use unicode_segmentation::UnicodeSegmentation;
+    let mut at = 0;
+    let mut small = false;
+    for (i, cluster) in text.grapheme_indices(true) {
+        let next = cluster.chars().next().and_then(reduced).is_some();
+        if small != next && i > at {
+            emit(&text[at..i], small)?;
+            at = i;
+        }
+        small = next;
+    }
+    emit(&text[at..], small)
+}
 
 fn single(mut chars: impl Iterator<Item = char>) -> Option<u16> {
     let c = chars.next()?;
@@ -41,16 +73,20 @@ impl Input {
             *value = uppercase(*value, true);
         }
     }
-    pub(super) fn small_caps(&mut self, text: &Text, all: bool) {
+    pub(super) fn small_caps(&mut self, text: &Text, all: bool, labels: bool) {
         let spans = std::mem::take(&mut self.spans);
         self.spans.reserve(spans.len());
         for span in spans {
             let at = self.map[span.start as usize] as usize;
-            if !all
-                && !text.spans.get(text.spans.partition_point(|s| s.range.end <= at)).is_some_and(|s| {
-                    s.range.contains(&at)
-                        && (s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps"))
-                })
+            let source =
+                text.spans.get(text.spans.partition_point(|s| s.range.end <= at)).filter(|s| s.range.contains(&at));
+            // An example can contain several small-cap runs within
+            // one word. Its own shaper chooses the size of each run.
+            if (labels && source.is_some_and(|s| matches!(s.role, Inline::Code)))
+                || (!all
+                    && !source.is_some_and(|s| {
+                        s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps")
+                    }))
             {
                 self.spans.push(span);
                 continue;

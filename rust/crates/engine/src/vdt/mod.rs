@@ -260,7 +260,8 @@ impl VisualDocument {
     /// String carried in a 1.x exchange line. A plain greedy wrap can
     /// consume one collapsed separator. It has no glyph or caret stop
     /// and is outside [Self::line_source]. [PlacedLine::text] borrows
-    /// the visible content for native applications.
+    /// the native text, including soft hyphens in code. The exchange
+    /// spelling follows [crate::Line::exchange_code_text].
     pub fn exchange_line_text<'a>(&self, fragment: &Fragment, placed: &'a PlacedLine) -> std::borrow::Cow<'a, str> {
         let line = &placed.line;
         let mut out = std::borrow::Cow::Borrowed(line.text.as_ref());
@@ -297,6 +298,9 @@ impl VisualDocument {
                     out.to_mut().push(' ');
                 }
             }
+        }
+        if !line.code_boxes().is_empty() && out.contains('\u{ad}') {
+            out.to_mut().retain(|c| c != '\u{ad}');
         }
         out
     }
@@ -336,6 +340,27 @@ impl VisualDocument {
             _ => None,
         }
     }
+    /// Source interval paired with [Self::exchange_line_text] in the
+    /// 1.x format. A trailing unprinted soft hyphen ends that interval
+    /// before the control, even if a closing backtick follows it.
+    /// Use [Self::line_source] for native editing, including the control.
+    pub fn exchange_line_source(&self, fragment: &Fragment, placed: &PlacedLine) -> Option<SourceRange> {
+        let line = &placed.line;
+        if !line.code_boxes().is_empty() && line.text.ends_with('\u{ad}') {
+            let removed = line.text.chars().rev().take_while(|&ch| ch == '\u{ad}').count();
+            if let Some(at) = line.plain.end.checked_sub(removed)
+                && let Some(text) = self.line_text(fragment, placed.role)
+                && let Some(end) = text.original(at)
+                && end >= line.source.start
+                && end < line.source.end
+                && let Some(source) = self.inline_source(fragment, placed, line.source.start..end)
+            {
+                return Some(source);
+            }
+        }
+        self.line_source(fragment, placed)
+    }
+
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
         if fragment.contents_entry().is_some() && line.role == LineRole::Generated {

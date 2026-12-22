@@ -53,6 +53,9 @@ pub struct GlyphRun {
     pub italic: bool,
     /// Whether this run uses the reduced size of a subscript or superscript.
     pub script_size: bool,
+    /// Lowercase letters drawn using reduced capital glyphs. Code
+    /// preserves its logical spelling for copying and source lookup.
+    pub small_caps: bool,
     /// Em height in document pixels.
     pub size: f64,
     /// Display color.

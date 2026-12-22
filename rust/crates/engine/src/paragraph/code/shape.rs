@@ -1,3 +1,4 @@
+use super::super::capitals;
 use super::{Chip, Composer, InlineWord, Label, Part};
 use crate::{Alignment, Color, Error, InlineBoxKind, InlineCodeStyle, ParagraphStyle, Result, WritingMode};
 use std::ops::Range;
@@ -71,14 +72,42 @@ fn split_faces(mut s: &str, other: bool, mut set: impl FnMut(&str, bool) -> Resu
     Ok(())
 }
 
+// The label painter and the source view use the same UTF-16 indices.
+// One-to-one case mapping can still change byte indices (e.g. dotless i).
+// Rebase only the private word's runs, before it enters the reusable label.
+fn preserve_spelling(line: &mut Arc<crate::Line>, text: &str) -> Result<()> {
+    let line = Arc::make_mut(line);
+    let runs = Arc::make_mut(&mut line.runs);
+    if !text.is_ascii() {
+        let map = line
+            .text
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain([line.text.len()])
+            .zip(text.char_indices().map(|(i, _)| i).chain([text.len()]))
+            .collect::<Vec<_>>();
+        let source =
+            |at| map.binary_search_by_key(&at, |&(i, _)| i).map(|n| map[n].1).map_err(|_| Error::InvalidPosition);
+        for run in runs.iter_mut() {
+            run.text = source(run.text.start)?..source(run.text.end)?;
+        }
+    }
+    for run in runs {
+        run.small_caps = true;
+    }
+    line.text = Arc::from(text);
+    Ok(())
+}
+
 pub(super) fn label(
     composer: &mut Composer,
     style: &ParagraphStyle,
     c: &InlineCodeStyle,
     raw: &str,
-    bold: bool,
-    italic: bool,
+    marks: &crate::markup::Marks,
 ) -> Result<Label> {
+    let (bold, italic) = (marks.bold, marks.italic);
+    let caps = !style.uppercase && (style.small_caps || marks.small_caps);
     let size = c.size.pixels(style.text.size);
     if !(0.01..=1e6).contains(&size) {
         return Err(Error::Limit("inline code size"));
@@ -116,14 +145,28 @@ pub(super) fn label(
     let mut parts = vec![];
     let mut byte = 0;
     let mut at = 0;
-    let mut add = |s: &str, body: bool, gap: bool| -> Result<f64> {
+    let mut previous_size = size;
+    let mut add = |s: &str, body: bool, gap: bool, small: bool| -> Result<f64> {
+        inner.text.size = if small { size * capitals::RATIO } else { size };
         inner.text.family = if body { style.text.family.clone() } else { c.family.clone() };
         inner.text.weight = if !gap && (bold || c.bold) { style.text.bold_weight } else { style.text.weight };
         inner.text.italic = style.text.italic || (!gap && (italic || c.italic));
         inner.text.tracking = if gap { 0. } else { style.text.tracking };
-        let Some(line) = composer.shaped_mark(s, &inner, 1e8, !gap)? else {
+        let painted = if small { capitals::cased(s) } else { std::borrow::Cow::Borrowed(s) };
+        let Some(mut line) = composer.shaped_mark(&painted, &inner, 1e8, !gap)? else {
             return Err(Error::Layout("empty inline example".into()));
         };
+        if small {
+            preserve_spelling(&mut line, s)?;
+        }
+        // A join keeps the full code space advance. The exchange run
+        // belongs to the preceding word, including its type size.
+        if gap && previous_size != size {
+            for run in Arc::make_mut(&mut Arc::make_mut(&mut line).runs) {
+                run.size = previous_size;
+            }
+        }
+        previous_size = inner.text.size;
         let width = line.advance;
         parts.push(Part { byte, at, line });
         at += s.encode_utf16().count();
@@ -140,15 +183,18 @@ pub(super) fn label(
         let s = &raw[word.clone()];
         let mut natural = 0.;
         split_faces(s, c.text_face, |part, body| {
-            natural += add(part, body, false)?;
-            Ok(())
+            let mut measure = |word: &str, small| {
+                natural += add(word, body, false, small)?;
+                Ok(())
+            };
+            if caps { capitals::groups(part, &mut measure) } else { measure(part, false) }
         })?;
         let len = s.encode_utf16().count() as u32;
         let mut next = start + len;
         width += gap + (natural + edges);
         let join = if let Some(after) = iter.peek() {
             let space = &raw[word.end..after.start];
-            let w = if space.is_empty() { 0. } else { add(space, false, true)? };
+            let w = if space.is_empty() { 0. } else { add(space, false, true, false)? };
             next += space.len() as u32;
             gap = w - edges;
             Some(gap)

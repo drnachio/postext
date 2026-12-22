@@ -44,6 +44,12 @@ fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -
     Ok(Cow::Owned(lang.hyphenate(word, &style.dictionary, &style.rules)?))
 }
 
+fn code_at(text: &Text, at: usize) -> bool {
+    text.spans
+        .get(text.spans.partition_point(|s| s.range.end <= at))
+        .is_some_and(|s| s.range.contains(&at) && matches!(s.role, Inline::Code))
+}
+
 impl Input {
     pub(super) fn break_classes(&self) -> postext_measure::rich::BreakClasses<'_> {
         postext_measure::rich::BreakClasses { authored: &self.authored, free: &self.free, cluster_ends: &self.clusters }
@@ -92,6 +98,7 @@ impl Input {
         raw: &str,
         offset: usize,
         style: &ParagraphStyle,
+        literal_word: bool,
     ) -> Result<()> {
         self.units.clear();
         self.map.clear();
@@ -148,7 +155,13 @@ impl Input {
                     authored.next();
                 }
                 let next = chars.peek().copied();
-                if matches!(c, '\u{ad}' | '\u{200b}') {
+                // A code word and its enclosing paragraph must use the same
+                // UTF-16 offsets. Preserve authored controls for shaping even
+                // when the entire word has zero advance. Discretionaries
+                // inserted by the language dictionary are still projected.
+                if matches!(c, '\u{ad}' | '\u{200b}')
+                    && !(present && (literal_word || (style.inline_code.is_some() && code_at(text, original))))
+                {
                     if present {
                         self.hidden.push(original);
                     }
@@ -332,7 +345,7 @@ impl Input {
             self.uppercase();
         }
         if small_caps {
-            self.small_caps(text, style.small_caps);
+            self.small_caps(text, style.small_caps, style.inline_code.is_some());
         }
         use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
         if self.fixed.is_empty()

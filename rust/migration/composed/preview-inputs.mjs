@@ -2,7 +2,7 @@
 // session opened from the changed Markdown. All ranges are exclusive.
 import {jpFace,readingInputs} from './reading-inputs.mjs';
 
-export function previewInputs(fixture){
+export function previewInputs(fixture,includeLiterals=false){
   const px=value=>({value,unit:'px'});
   const color=hex=>({model:'hex',hex});
   const first='EB Garamond';
@@ -34,6 +34,13 @@ export function previewInputs(fixture){
   const inline={fontSize:px(13),color:color('#15171c'),background:color('#eceae4'),
     borderColor:color('#d3d0c7'),borderWidth:px(0.5),borderRadius:px(2),paddingX:px(4),paddingY:px(2)};
   const code={...base,codeStyle:{fontFamily:'Open Sans',inline}};
+  if(includeLiterals){
+    add('reduced',':::paragraphs{style=note}\nLuz `Café` fin.\n:::','Café','iı PATH',
+      {...code,paragraphStyles:[{id:'note',smallCaps:true}]},[first,'Open Sans']);
+    add('silent','Press `echo` now.','echo','\u00ad',code,[first,'Open Sans']);
+    add('mixed-cells','先生の本に`x`と私の名。','x','echo',
+      {...code,bodyText:{...base.bodyText,fontFamily:face}},[face,'Open Sans'],'ja');
+  }
   add('code','Write `echo Café` here, or `exit`.','Café','cacao',code,[first,'Open Sans']);
   add('code-wrap','Write `echo Café and watch all the news` here.','Café','cacao',
     {...code,page:{width:px(192),height:px(500),margins:{top:px(14),bottom:px(14),left:px(14),right:px(14)}}},

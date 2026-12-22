@@ -248,7 +248,7 @@ impl<'a> Faces<'a> {
             specs[slot + 4] = base.with_size(style.size * 0.583);
             for size_slot in [slot, slot + 4] {
                 let scaled = size_slot | usize::from(super::capitals::SMALL);
-                specs[scaled] = base.with_size(specs[size_slot].px * 0.7);
+                specs[scaled] = base.with_size(specs[size_slot].px * super::capitals::RATIO);
             }
         }
         let m = worker

@@ -92,6 +92,9 @@ pub(super) fn lettering(value: &mut Value, l: &Line, scale: f64) {
                     "advance":run.advance*scale,"start":run.start*scale,
                     "underline":run.underline,"strike":run.strike,"ink":ink
                 });
+                if run.small_caps {
+                    encoded["smallCaps"] = Value::Bool(true);
+                }
                 if run.combined {
                     encoded["combined"] = Value::Bool(true);
                 }

@@ -21,10 +21,14 @@ def replay(executable, lines, flags):
                 raise ValueError(f"short output at row {at}")
             break
         error = proc.stderr.decode().strip()
-        if at == len(lines) or error != 'Error: Layout("empty inline example")':
+        if at == len(lines):
             raise RuntimeError(error)
         key = json.loads(lines[at])["key"]
-        if key not in {"literal-zws-38", "literal-zws-320", "literal-soft-38", "literal-soft-320"}:
+        allowed = {
+            'Error: Layout("empty inline example")': {"literal-zws-38", "literal-zws-320", "literal-soft-38", "literal-soft-320"},
+            "Error: InvalidPosition": {"preview-reduced-edit"},
+        }
+        if key not in allowed.get(error, set()):
             raise RuntimeError((key, error))
         # Keep rejected documents in both the denominator and the differences.
         sys.stdout.buffer.write((json.dumps(dict(key=key, error=error)) + "\n").encode())
@@ -37,8 +41,11 @@ if __name__ == "__main__":
     parser.add_argument("control", type=Path)
     parser.add_argument("--fallback", action="store_true", help="also allow other registered faces")
     parser.add_argument("--measure", action="store_true")
+    parser.add_argument("--object-cells", action="store_true", help="compare physical placement in CJK paragraphs")
     args = parser.parse_args()
     options = [] if args.fallback else ["--declared"]
+    if args.object_cells:
+        options.append("--placement")
     if args.measure:
         options.append("--measure")
     replay(args.binary.resolve(), args.control.read_bytes().splitlines(keepends=True), options)

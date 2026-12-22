@@ -9140,3 +9140,31 @@ advance by 9.24 pt at 12 pt. Only 28 entire documents then match.
 Do not disable fallback in the application to make that measurement
 green. The declared-face control deliberately preserves these 162
 missing-glyph diagnostics to isolate changes in paragraph layout.
+
+### Invisible words, quotations and case (#2579)
+
+A formatted literal keeps authored U+00AD and U+200B during shaping.
+Ordinary discretionaries outside it keep their original behaviour.
+The source stays editable through the control. The 1.x spelling
+removes U+00AD, including from the end of the source interval when
+the unprinted control is last. The new tests assert both values.
+
+Use [the placement companion](composed/code-neighbours.mjs) to
+repeat 172 cases including ten actual prediction inputs before
+and after edits. Both 1.149.1 hosts agree on 484 positioned lines
+and 132 physical code boxes. The [older native build](results/composed/code-cells-before.json)
+matched 62 documents. It rejected `iı PATH` in small capitals
+with an invalid position. UTF-16 case conversion preserves the
+unit count but changes the number of bytes. The new literal keeps
+its logical substring and maps each shaped run back to those bytes.
+The 254-document set now matches 238 entire documents before any
+changes to cell spacing.
+
+One #2575 prediction was internally consistent and wrong. It put
+a 217.81885 px command across the narrow column. On both JS hosts
+the command wraps into seven boxes. After editing `Café` to `cacao`
+the first column contains `Write`, `echo`, `cacao`, `and` and
+`watch`. The next contains `all`, `the`, `news` and `here.`.
+Keeping the code break opportunities in the Unicode fallback fixes
+this overflow. Check the original and revised hashes separately.
+The 275 px control still uses four boxes.

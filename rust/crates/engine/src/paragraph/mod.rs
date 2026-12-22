@@ -360,7 +360,7 @@ impl Composer {
                 }
                 let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));
                 if !prepared {
-                    self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+                    self.input.prepare(&mut self.languages, text, raw, offset, style, false)?;
                 }
                 let plain = text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
@@ -375,16 +375,15 @@ impl Composer {
                     && plain
                     && !style.writing.vertical()
                     && plain_words(text, style);
-                if !prepared
-                    && (route == cjk::Route::Quoted
-                        || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
-                    && examples.is_empty()
-                {
-                    cjk::quote_breaks(&mut self.input, style);
-                }
                 self.input.set_chips(&chips, faces.space);
                 self.input.set_equations(&equations, widths.at(0).0);
                 self.input.set_code(&examples);
+                if !prepared
+                    && (route == cjk::Route::Quoted
+                        || (wide_spaces && !self.input.hang_spaces && route == cjk::Route::Words))
+                {
+                    cjk::quote_breaks(&mut self.input, style);
+                }
                 self.input.classify();
                 let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
                 if self.input.units.is_empty() {
