@@ -1,11 +1,28 @@
 //! Styled lettering and its exact relationship with the script.
 //! Text positions in this module use UTF-16. Individual runs also
 //! include their UTF-8 byte range for direct borrowing.
+mod angle;
+mod body;
 mod breaks;
+mod fit;
+mod geometry;
 mod penalty;
 mod prepare;
+mod style;
+mod tail;
+
+/// Attribution and redistribution terms for the contour trigonometry.
+/// Include these notices in application documentation or other materials
+/// accompanying distributed binaries.
+pub const CONTOUR_NOTICES: &str = include_str!("../../data/CONTOUR_NOTICES.txt");
+
+pub use body::{Body, BodyBuilder};
 pub use breaks::{BreakPoint, BreakPolicy, Breaker, CjkLineBreakLevel};
+pub use fit::{Axes, fit_superellipse};
+pub use geometry::{Boundary, append_path, path_data};
 pub use prepare::{Preparer, TextPolicy};
+pub use style::{BodyKind, Dash, Outline, Presets, Style, TailKind, TailStyle};
+pub use tail::{Tail, TailOptions};
 
 use super::{Utterance, read::inline_text};
 use crate::{

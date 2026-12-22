@@ -1,9 +1,19 @@
-//! Word and dialogue tests use the same Rust engine in both targets.
+//! Word, dialogue and contour tests use the same engine in both targets.
+#[path = "support/balloons.rs"]
+mod balloons;
 #[path = "support/dialogue.rs"]
 mod dialogue;
 #[cfg(target_arch = "wasm32")]
 #[path = "support/comic_wasm.rs"]
 mod wasm;
+
+fn project(row: &serde_json::Value, timer: &mut impl dialogue::Timer) -> postext_engine::Result<serde_json::Value> {
+    if row.get("fontSizePx").is_some() || row.get("ink").is_some() {
+        balloons::project(row, timer)
+    } else {
+        dialogue::project(row, timer)
+    }
+}
 
 #[cfg(target_arch = "wasm32")]
 fn main() {}
@@ -69,7 +79,7 @@ mod native {
             let control = if segment {
                 segments(v["text"].as_str().unwrap(), &mut rec, count)
             } else {
-                super::dialogue::project(&v, &mut Repeat { rec: &mut rec, count })?
+                super::project(&v, &mut Repeat { rec: &mut rec, count })?
             };
             let first = rec.samples.remove("fresh").map(|v| v[0]);
             let first_requests = rec.requests.remove("fresh").map(|v| v[0]);

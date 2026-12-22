@@ -86,50 +86,60 @@ fn valid_link(url: &str) -> bool {
 struct N(f64);
 impl fmt::Display for N {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let v = self.0 * 1000.;
-        let lower = v.floor();
-        let n = if v - lower >= 0.5 { lower + 1. } else { lower };
-        // The layout coordinates are already rounded to thousandths.
-        // Emit those digits once, without an extra floating-point
-        // division and a general shortest-decimal conversion per vertex.
-        if n == 0. {
-            return f.write_str("0");
-        }
-        if !n.is_finite() || n.abs() >= 1e15 {
-            return write!(f, "{}", n / 1000.);
-        }
-        let scaled = n.abs() as u64;
-        let mut whole = scaled / 1000;
-        let mut fraction = (scaled % 1000) as u16;
-        let mut buf = [0u8; 18];
-        let mut start = 14;
-        loop {
-            start -= 1;
-            buf[start] = b'0' + (whole % 10) as u8;
-            whole /= 10;
-            if whole == 0 {
-                break;
-            }
-        }
-        if n < 0. {
-            start -= 1;
-            buf[start] = b'-';
-        }
-        let mut end = 14;
-        if fraction != 0 {
-            buf[14] = b'.';
-            end = 15;
-            for divisor in [100, 10, 1] {
-                buf[end] = b'0' + (fraction / divisor) as u8;
-                fraction %= divisor;
-                end += 1;
-                if fraction == 0 {
-                    break;
-                }
-            }
-        }
-        f.write_str(std::str::from_utf8(&buf[start..end]).map_err(|_| fmt::Error)?)
+        digits::<1000>(self.0, f)
     }
+}
+
+/// Lettering uses a separate two-place exchange precision.
+pub(super) struct Hundredths(pub f64);
+impl fmt::Display for Hundredths {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        digits::<100>(self.0, f)
+    }
+}
+
+fn digits<const SCALE: u16>(value: f64, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    let v = value * f64::from(SCALE);
+    let lower = v.floor();
+    let n = if v - lower >= 0.5 { lower + 1. } else { lower };
+    // Emit those digits once, without an extra floating-point
+    // division and a general shortest-decimal conversion per vertex.
+    if n == 0. {
+        return f.write_str("0");
+    }
+    if !n.is_finite() || n.abs() >= 1e15 {
+        return write!(f, "{}", n / f64::from(SCALE));
+    }
+    let scaled = n.abs() as u64;
+    let mut whole = scaled / u64::from(SCALE);
+    let mut fraction = (scaled % u64::from(SCALE)) as u16;
+    let mut buf = [0u8; 18];
+    let mut start = 14;
+    loop {
+        start -= 1;
+        buf[start] = b'0' + (whole % 10) as u8;
+        whole /= 10;
+        if whole == 0 {
+            break;
+        }
+    }
+    if n < 0. {
+        start -= 1;
+        buf[start] = b'-';
+    }
+    let mut end = 14;
+    if fraction != 0 {
+        buf[14] = b'.';
+        end = 15;
+        let mut divisor = SCALE / 10;
+        while fraction != 0 {
+            buf[end] = b'0' + (fraction / divisor) as u8;
+            fraction %= divisor;
+            end += 1;
+            divisor /= 10;
+        }
+    }
+    f.write_str(std::str::from_utf8(&buf[start..end]).map_err(|_| fmt::Error)?)
 }
 
 fn polygon(points: &[Point]) -> String {

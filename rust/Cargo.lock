@@ -430,6 +430,7 @@ dependencies = [
  "postext-parse",
  "postext-shaping",
  "postext-wordseg",
+ "pxfm",
  "quick-xml",
  "resvg",
  "roxmltree",

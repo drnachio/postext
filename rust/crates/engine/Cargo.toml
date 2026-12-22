@@ -36,6 +36,9 @@ quick-xml = { version = "0.42.0", default-features = false, optional = true }
 subsetter = { version = "0.2.6", default-features = false, optional = true }
 # Match deterministic EPUB identifiers. No v4, OS entropy or JS backend.
 uuid = { version = "1", default-features = false, features = ["v5"], optional = true }
+# Match native and WASM contour powers (ADR 241). Reuse the version
+# present in the optional image graph without enabling a decoder.
+pxfm = { version = "=0.2.2", default-features = false }
 # SVG dimensions affect core layout, even without publication or CSL.
 # The same bounded XML reader handles both optional features.
 roxmltree = { version = "0.21.3", default-features = false }

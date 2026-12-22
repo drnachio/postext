@@ -42,13 +42,24 @@ impl Write for Seed {
     }
 }
 
-pub(super) fn noise(mut state: u32) -> impl FnMut() -> f64 {
-    state = state.max(1);
+pub(super) fn seeded(seed: &str, suffix: &str) -> impl FnMut() -> f64 + use<> {
+    let mut hash = Seed(0x811c9dc5);
+    let _ = hash.write_str(seed);
+    let _ = hash.write_str(suffix);
+    random(hash.0)
+}
+
+pub(super) fn noise(state: u32) -> impl FnMut() -> f64 {
+    let mut next = random(state.max(1));
+    move || next() * 2. - 1.
+}
+
+fn random(mut state: u32) -> impl FnMut() -> f64 {
     move || {
         state = state.wrapping_add(0x6d2b79f5);
         let mut t = (state ^ (state >> 15)).wrapping_mul(1 | state);
         t = t.wrapping_add((t ^ (t >> 7)).wrapping_mul(61 | t)) ^ t;
-        f64::from(t ^ (t >> 14)) / 4_294_967_296. * 2. - 1.
+        f64::from(t ^ (t >> 14)) / 4_294_967_296.
     }
 }
 

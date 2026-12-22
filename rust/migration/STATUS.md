@@ -113,5 +113,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   joined interchange view omits right-only descriptors. The
   [lettering controls](CONFORMANCE.md#dialogue-and-lettering-parity-2587-2601-2603-2604)
   now compare 6,108 spoken and display items through candidate
-  generation in native Rust and bare WASM. Contour fitting, placement,
-  book flow, interactive integration and complete exports remain open.
+  generation in native Rust and bare WASM. The same targets agree on
+  [108 styles and 96 fitted contours](CONFORMANCE.md#balloon-bodies-and-connectors-2587-2605)
+  from measured ink, including 480 tails and 96 joins. Font-dependent
+  shape selection, placement, book flow, interactive integration and
+  complete exports remain open.

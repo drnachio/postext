@@ -3844,3 +3844,50 @@ preparer, breaker and their optional output buffers between trials.
 `end` excludes dropped space. `next` is the next line's start. Respect
 `forced` before selecting by fit and penalty. Retain the prepared string
 with its candidates, as their offsets refer to that version.
+## Construct a balloon in memory
+
+Supply one document-space rectangle for each line of ink and each ruby
+reading. Use the same coordinates for speakers, faces and adjacent
+bodies. The core is the boundary for connectors. The clearance hull
+bounds placement proposals, including bodies without a painted path.
+The curved paint path can differ from both. Keep it at full precision
+while editing. Convert to compact SVG only at an exchange boundary.
+
+```rust
+use postext_engine::{Point, Rect, Result, comics::lettering::{
+    BodyBuilder, Presets, TailOptions, path_data,
+}};
+
+fn main() -> Result<()> {
+    let [speech, ..] = Presets::new(12., "en").styles()?;
+    let ink = [Rect::new(22., 14., 54., 10.), Rect::new(27., 27., 44., 10.)];
+    let mut builder = BodyBuilder::default();
+    let local = builder.build(&ink, speech.size, speech.outline, "Speaker 1")?;
+    let body = local.translated(Point::new(10., 4.))?;
+    let speaker = Point::new(170., 80.);
+    let options = TailOptions {
+        stroke_width: speech.stroke_width,
+        face: Some(Rect::new(150., 65., 42., 33.)),
+        ..Default::default()
+    };
+    let tail = body.tail(speaker, speech.tail, options)?.unwrap();
+    let outline = tail.body.as_deref().unwrap_or(body.path());
+    assert!(body.bounds().contains(body.center()));
+    assert!(path_data(outline).ends_with('Z'));
+    assert!(tail.tip.x < speaker.x);
+    Ok(())
+}
+```
+
+`Presets` reproduces the stand-alone styles. Use the selected type size
+for the body's em. Project, speaker and per-line overrides are a separate
+resolution step. Retain the builder across trials. `translated` consumes
+its input and reuses the geometry allocations. Clone only to keep both
+positions. For a shout, draw a tail's optional replacement outline when
+present. Leave the stored body alone while comparing candidates. Use
+`body.neck(&next, stroke_width)` for consecutive balloons. A connector
+can be absent and a neck can be empty, including for concentric bodies.
+
+The sampled contours use portable trigonometric routines. Redistributors
+can access the original notices through `lettering::CONTOUR_NOTICES` or
+[data/CONTOUR_NOTICES.txt](data/CONTOUR_NOTICES.txt).

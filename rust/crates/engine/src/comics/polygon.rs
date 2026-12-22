@@ -25,7 +25,7 @@ pub(super) fn edges(p: &[Point]) -> impl Iterator<Item = (Point, Point)> + '_ {
 fn cross(a: Point, b: Point, q: Point) -> f64 {
     (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)
 }
-fn at(a: Point, b: Point, t: f64) -> Point {
+pub(super) fn at(a: Point, b: Point, t: f64) -> Point {
     Point::new(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y))
 }
 

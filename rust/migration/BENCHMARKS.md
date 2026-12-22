@@ -15216,3 +15216,63 @@ TOML
   cat report.json
 )
 ```
+### Direct body and connector replay (#2605)
+
+Keep `$forms` from the [original balloon baseline](#original-balloon-geometry-and-numeric-baseline-2605).
+Use the same pinned compiler for native and bare module builds. The
+example reads one input per line. Each invocation of the operation gets
+typed data. Input decoding, constructing the list of speaker targets
+and mapping the native output back to the control fields are excluded.
+The `move` operation includes a clone to retain both positions.
+`retained` reuses the clearance and scallop buffers. Timings for the
+two original hosts include the same 1.x JS geometry on each kernel.
+The import-free bare WASM run checks correctness only.
+
+```sh
+(
+  cd rust
+  for arch in native wasm32-unknown-unknown; do
+    if [ "$arch" = native ]; then set --; else set -- --target "$arch"; fi
+    cargo build --locked --release --no-default-features -p postext-engine \
+      --example comic_dialogue "$@"
+  done
+  root=${CARGO_TARGET_DIR:-target}
+  native="$root/release/examples/comic_dialogue"
+  module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+  for suite in presets balloons; do
+    inputs="$forms/wasm/$suite-inputs.jsonl"
+    env PATH="" "$native" "--$suite" < "$inputs" > "$forms/$suite-direct"
+    node migration/comics/wasm.mjs "$module" < "$inputs" > "$forms/$suite-module"
+  done
+  proof=migration/results/comics-contours-before.json
+  python3 -B migration/comics/audit.py "$forms" --contours --before "$proof" --require \
+    --presets "$forms/presets-module" --balloons "$forms/balloons-module" --smoke
+  python3 -B migration/comics/audit.py "$forms" --contours --before "$proof" --require \
+    --presets "$forms/presets-direct" --balloons "$forms/balloons-direct" --output "$forms/direct.json"
+)
+```
+
+[First exact direct replay](results/comics-contours-first.json) on
+the M4, five warmups then 101 trials. Medians of the per-case p50,
+p95 and p99 in ms. Allocation calls and requested bytes refer to the
+median trial in each case, then the median over cases. The native
+measurement example is 3,427,712 bytes and the bare module 3,164,367
+bytes, including text and dictionary support.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nine styles | 0.000292 | 0.000334 | 0.000334 | 17 | 416 |
+| Body, separate scratch | 0.062854 | 0.064146 | 0.067626 | 3.5 | 4,568 |
+| Body, retained scratch | 0.062772 | 0.064938 | 0.066959 | 2.5 | 3,056 |
+| Clone and move | 0.000167 | 0.000209 | 0.000209 | 2.5 | 3,056 |
+| Eight tail proposals | 0.002376 | 0.002459 | 0.002459 | 7 | 6,560 |
+| Neck | 0.000583 | 0.000605 | 0.000625 | 1 | 616 |
+| Thirteen path strings | 0.008750 | 0.008875 | 0.009125 | 17.5 | 10,888 |
+
+The first correct full search still costs more than either original
+median (0.056021 and 0.054834 ms for the body). Preserve this result
+as the starting point for the search optimization. The package lock
+adds one direct edge to `pxfm`. Two clean builds produced the original
+1,368,433-byte optimized legacy WASM module with SHA-256
+`7b17c9ff55cfe48c726737b8662a9e72d844920423386ab33a7db53e06058851`.
+The generated package changed only its aggregate source stamp.

@@ -10441,3 +10441,26 @@ keep the flags from the pair generator in place of `--before`. Omit
 `--output` for these untimed checks. The verifier always checks the
 frozen reference and the current host agreement before comparing the
 direct result. `--require` rejects any mismatched projection.
+### Balloon bodies and connectors (#2587, #2605)
+
+[Replay procedure](BENCHMARKS.md#direct-body-and-connector-replay-2605)
+and [first direct report](results/comics-contours-first.json).
+Compare each input and both original outputs with their pre-port digests.
+Require identical numeric fields, command and vertex order, presence of
+a core or replacement outline, and SVG strings. No contour tolerance,
+coordinate normalization or fixture substitution is applied. Both native
+Rust without a host program in PATH and the bare WASM module agreed on
+all 108 styles, 96 bodies and their translations, 3,690 original hull
+vertices, 5,616 core samples, 768 speaker proposals, 480 tails, 36
+replacement outlines, 96 joins, 53 dash patterns and 1,248 path strings.
+[ADR 241](DECISIONS.md#241--preserve-side-selection-at-a-sampled-vertex-2605-2587)
+retains the rejected numerical approaches and the remaining differences
+in isolated arithmetic probes. The original input digests and
+the geometric controls remain unchanged.
+
+Run `cargo test --locked --no-default-features -p postext-engine --test comic_balloons`
+from `rust`. This also covers coincident exits, large and invalid inputs,
+unpainted reserves, negative coordinate ties, all 13 sides of a burst,
+supplementary seeds, and the half-perimeter sample that previously moved.
+These cases begin with fixed line ink rectangles. Font-dependent line
+selection, collision search and the final VDT require separate end-to-end gates.
