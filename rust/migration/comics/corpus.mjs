@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const root = new URL('../../../', import.meta.url);
 
-const scripts = [
+export const scripts = [
   'balloon-kinds', 'comic-double-spread', 'comic-epub-guided-view', 'comic-page-splitters',
   'manga-action-slants', 'manga-right-to-left', 'newspaper-daily-strip', 'one-page-six-languages',
   'pepper-and-carrot-page', 'splash-inset-broken-border', 'tebeo-album-page', 'yonkoma',

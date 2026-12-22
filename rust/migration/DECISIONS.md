@@ -6229,3 +6229,35 @@ Keep the inputs and expected results separate from timing samples.
 Additional checks must exercise invalid scripts, actual pages, shifts
 between revisions, accessibility, warnings, rendering and publication
 before switching a host to a native implementation.
+
+## 237 — Keep the full image and the source crop separate (#2587)
+
+**Context.** [The comic frame controls](results/comics-art-before.json)
+contain protected art, inset panels, overlays and lettering anchors.
+An authored crop is a restriction on the source. A clipping polygon
+is a restriction on the physical page. Mirroring and fit can expose a
+letterbox as well as remove part of the picture.
+
+**Decision.** Share fractional crop normalization and composition with
+ordinary pictures. Keep a separate comic fit policy for protected areas,
+focal points, letterbox recovery and reflection. Record both the visible
+source in the original, unmirrored image and the physical rectangle
+of the full image. Use the latter to project anchors, faces, avoidance
+rectangles and tail targets. An overlay follows its underlying picture
+when present. Clip the result to the frame at paint time.
+
+Build frames in reading order from the typed script, retaining the
+source panel index independently of the physical index. An inset has
+its own layer and consumes no split cell. Resolve a viewer leaf before
+calculating margins, gutters and frame style dimensions. Position a
+strip in its flow slot at the caller's coordinates. The frame builder
+accepts prepared metadata and looks up only referenced resources.
+It never opens an image or asks a device to measure the page.
+
+**Verification.** Check the crop kernel separately, then the strip
+width, aspect, padding and height contracts. Compare complete panel
+and frame records, including unpainted source slots, image identifiers,
+alternative text, warnings and split handles. Keep these controls
+independent of the eventual shaping pass. A spread declaration here
+exercises the grid of one frame. It still requires a separate two-sheet
+projection and reading order check.

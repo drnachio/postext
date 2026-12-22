@@ -14625,3 +14625,52 @@ do
     --require --before "rust/migration/results/comics-$mode.json" --output "$out/checked.json"
 done
 ```
+
+### Original comic artwork and physical frame baseline (#2587)
+
+The [original report](results/comics-art-before.json) precedes the
+native frame builder. [Materials](comics/materials.mjs) reads the
+repository's own trusted recipe constants and bundled preset, with 974
+resource records over 145 chapters. It opens local bitmap headers to
+obtain missing dimensions. It runs only the design and art constants,
+through the declarations of `ART` and `ALT`, never remote imports or
+the font and canvas drivers. Keep this helper confined to trusted test
+code. It is not part of the engine or a document loader.
+
+[Six additional drawings](comics/art.mjs) cover missing art, SVG with
+and without dimensions, cropped rasters, mirroring, overlaid foregrounds,
+insets, duplicate identifiers and overrides. Two physical views use a
+fixed content box and a fitted viewer leaf. Strips use the supplied
+measure and height limit. The spread flag is retained. The test removes
+the lettering instructions after reading the scripts to isolate physical
+frame costs. Both 1.x hosts match on all 562 views, 2,210 frames,
+2,128 art placements, 28 foreground overlays, 2,114 alternatives and
+234 protected-area warnings.
+
+Use the same host builds as the [script baseline](#comic-source-and-grid-baseline-2587).
+From the repository root, with `POSTEXT_NATIVE_PATH` set, run the
+following commands once per fresh capture.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/panels.mjs "$out/$host"
+done
+python3 -B rust/migration/comics/audit.py "$out" --art \
+  --before rust/migration/results/comics-art-before.json --output "$out/art.json"
+```
+
+The same M4 host, five warmups and 101 samples per case yield these
+medians over the per-case p50, p95 and p99 in ms. Both paths use the
+same TypeScript functions. Sub-microsecond figures are sensitive to
+timer granularity. The size operation covers four views. The frame
+operation covers both views of every script in one chapter, including
+empty chapters. It excludes materials, parsing, style setup, exchange
+serialization and reading the associated warning records.
+
+| Operation | 1.x WASM | 1.x Node |
+| --- | --- | --- |
+| Crop, 720 inputs | 0.000166 / 0.000209 / 0.000375 | 0.000167 / 0.000209 / 0.000416 |
+| Strip measures, 16 inputs | 0.004417 / 0.007646 / 0.013084 | 0.004584 / 0.007084 / 0.011688 |
+| Frames, 151 inputs | 0.039917 / 0.086292 / 0.176583 | 0.041500 / 0.083292 / 0.171083 |

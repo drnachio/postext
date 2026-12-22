@@ -65,6 +65,34 @@ def samples(record):
 
 
 def fields(suite, control):
+    if suite == "crops":
+        c = control["crop"]
+        return Counter(crops=1, letterbox=c["letterbox"], fallback=c["fallback"], outside=len(control["outside"]),
+                       points=len(control["points"]), rectangles=len(control["boxes"]))
+    if suite == "sizes":
+        return Counter(strips=1, measures=len(control["views"]),
+                       padding=sum("padding" in view for view in control["views"]))
+    if suite == "plates":
+        counts = Counter(chapters=1)
+        for view in control:
+            for page in view:
+                comic = page["comic"]
+                check(not comic["balloons"], "unexpected lettering")
+                counts["frames"] += len(comic["frames"])
+                counts["panels"] += len(comic["panels"])
+                counts["warnings"] += len(page["warnings"])
+                counts["views"] += 1
+                counts[comic["direction"]] += 1
+                counts["leaves"] += "leaf" in page
+                counts["insets"] += sum(frame["layer"] > 1 for frame in comic["frames"])
+                for panel in comic["panels"]:
+                    counts["art"] += "art" in panel
+                    counts["overlays"] += "pop" in panel
+                    counts["alternatives"] += "altText" in panel
+                    if "art" in panel:
+                        counts["mirrored"] += panel["art"]["mirrored"]
+                        counts["letterbox"] += panel["art"]["letterbox"]
+        return counts
     if suite == "grids":
         return Counter(grids=1, issues=len(control["parsed"]["issues"]), leaves=len(control["leaves"]),
                        views=len(control["layout"]), cells=sum(len(v["cells"]) for v in control["layout"]),
@@ -90,7 +118,7 @@ def audit(args, suite, old):
         captures[host] = [read(base / f"{suite}-{kind}.jsonl") for kind in ("inputs", "results")]
     (inputs, wasm), (other, node) = captures.values()
     check(inputs == other and inputs.keys() == wasm.keys() == node.keys(), suite, "inconsistent inputs")
-    path = args.scripts if suite == "scripts" else args.grids
+    path = getattr(args, suite)
     rust = read(path) if path else {}
     if path:
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
@@ -148,7 +176,8 @@ def audit(args, suite, old):
 def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
     result = {"samples": 101, "percentiles": [50, 95, 99]}
-    for suite in ("grids", "scripts"):
+    suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
+    for suite in suites:
         result[suite] = audit(args, suite, previous[suite]["rows"] if previous else {})
     if args.output:
         check(not args.smoke, "a smoke check has no timings")
@@ -159,6 +188,10 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("controls", type=Path)
+    p.add_argument("--art", action="store_true")
+    p.add_argument("--crops", type=Path)
+    p.add_argument("--sizes", type=Path)
+    p.add_argument("--plates", type=Path)
     p.add_argument("--scripts", type=Path)
     p.add_argument("--grids", type=Path)
     p.add_argument("--output", type=Path)
