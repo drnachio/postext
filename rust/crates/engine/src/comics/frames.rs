@@ -119,6 +119,7 @@ impl FrameLayout {
             direction,
             frame: self.frame,
             dpi: self.dpi,
+            side: None,
             leaf: self.leaf,
             length: source.length.utf16,
             split,

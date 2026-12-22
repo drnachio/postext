@@ -10281,3 +10281,25 @@ Shared crop code also runs under the regular picture, plate and
 resource geometry tests. Frame-level measurements leave pagination,
 the two halves of a spread, dialogue, drawing and
 publication to separate checks.
+
+### Spread projection, transfer and outlines (#2587)
+
+[34 pairs](results/comics-sheets-direct.json) match both 1.x hosts for
+the two physical halves, warnings, continuation checks, ownership and
+the reconstructed join. All 175 physical pieces have frame descriptors.
+The joined exchange view retains its 92 left descriptors, including
+their clipped coordinates. Rust keeps all 112 uncut panel frames for
+editing. The [native tests](../crates/engine/tests/comic_sheets.rs)
+place a warning exactly on the spine, reverse reading direction and
+clip an oblique handle. They check the shared source image, hit both
+halves of a join and move an illustrated strip through a rotated slot.
+
+All 75 strip placements, 2,210 outlines and border paths, 6,630 SVG
+pictures and 238 deliberately rough strokes reproduce the controls
+exactly. Compare the raw vertices before rounding. Check XML structure
+and accessible names independently. The raster feature test actually
+renders a rounded panel and checks RGBA inside and outside the clip.
+The native link adapter has explicit URL and opacity types and rejects
+unsupported schemes. This does not authorize loading external resources.
+Only the caller provides image addresses. These checks cover panel
+pictures, leaving final dialogue and the enclosing publication open.

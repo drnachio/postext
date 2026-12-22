@@ -148,6 +148,7 @@ fn sizes(v: &Value, rec: &mut Recorder, count: usize) -> Result<Value> {
 
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let count = if std::env::args().any(|a| a == "--smoke") { 1 } else { 101 };
+    let suite = std::env::args().skip(1).find(|a| a != "--smoke").unwrap_or_default();
     for line in io::stdin().lock().lines() {
         let v: Value = serde_json::from_str(&line?)?;
         let mut rec = Recorder::default();
@@ -156,7 +157,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         } else if v.get("attrs").is_some() {
             sizes(&v, &mut rec, count)?
         } else if v.get("resources").is_some() {
-            frames::plates(&v, &mut rec, count)?
+            frames::plates(&v, &mut rec, count, &suite)?
         } else {
             return Err(Error::Layout("unknown artwork control".into()).into());
         };

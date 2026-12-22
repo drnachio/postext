@@ -86,6 +86,8 @@ pub struct Sheet {
     pub frame: Rect,
     /// Effective writing direction of the grid.
     pub direction: Direction,
+    /// Which physical half of a spread this page represents, if any.
+    pub side: Option<super::Side>,
     /// Optional fitted page in a viewer.
     pub leaf: Option<Leaf>,
     /// Effective pixels per inch.
@@ -113,5 +115,48 @@ impl Sheet {
     /// Find a frame by its chapter-local exchange identifier.
     pub fn frame_by_id(&self, id: &str) -> Option<&PanelBox> {
         self.panels.iter().find(|p| &*p.frame_id == id)
+    }
+}
+
+impl PanelBox {
+    pub(super) fn translate(&mut self, by: Point) {
+        self.bounds = self.bounds.translate(by);
+        for p in &mut self.polygon {
+            *p = *p + by;
+        }
+        for picture in self.art.iter_mut().chain(&mut self.overlay) {
+            let b = &mut picture.placement.bounds;
+            *b = b.translate(by);
+        }
+    }
+}
+
+impl Divider {
+    pub(super) fn translate(&mut self, by: Point) {
+        self.parent = self.parent.translate(by);
+        for p in &mut self.segment {
+            *p = *p + by;
+        }
+    }
+}
+
+impl Sheet {
+    /// Move the composition in sheet coordinates. Original image fractions,
+    /// the viewer leaf and source positions are independent of this move.
+    pub fn translate(&mut self, by: Point) {
+        self.frame = self.frame.translate(by);
+        for panel in &mut self.panels {
+            panel.translate(by);
+        }
+        for divider in &mut self.dividers {
+            divider.translate(by);
+        }
+    }
+
+    /// Place a local strip into a flow slot. The flow transform determines
+    /// the slot's origin on paper. The strip already has its physical axes.
+    pub fn placed(mut self, slot: Rect, flow_to_page: crate::Transform) -> Self {
+        self.translate(flow_to_page.bounds(slot).origin());
+        self
     }
 }

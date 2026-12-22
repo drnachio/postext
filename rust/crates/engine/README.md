@@ -3731,3 +3731,51 @@ Use `Script::strip` to resolve floating or inline strip attributes.
 Compute its width, offset and extent using the available measure,
 writing mode, page density and height limit. The functions return
 layout pixels and do not require a canvas.
+
+## Project a spread and draw a panel
+
+Resolve the two physical pages once. Give the spread the complete
+width of the left sheet, including the area outside trim. Supply
+the same lookup used for ordinary pages. Both physical halves use
+the same original picture and source positions.
+
+```rust
+use postext_engine::{Result, Styles, comics::{FrameLayout, PanelSvg, Script, SpreadLayout, SvgTarget}};
+use serde_json::json;
+
+fn spread() -> Result<()> {
+    let styles = Styles::resolve(&json!({}), "en")?;
+    let left = FrameLayout::from_page(&styles, 1)?;
+    let right = FrameLayout::from_page(&styles, 2)?;
+    let pair = SpreadLayout::new(left, &right, styles.page.width)?;
+    let script = Script::parse(":::page{spread}\n::panel{#bay alt=\"Moonlit bay\"}\n:::")?.unwrap();
+    let spread = pair.layout(&script, 0, |_| None)?;
+    let panel = spread.whole.frame_by_id("cm0:bay").unwrap();
+    let curves = panel.paths(0)?;
+    assert!(!curves.clip.is_empty());
+    let options = PanelSvg {
+        label: panel.alt.as_deref(),
+        target: SvgTarget::Standalone { width: Some(480.) },
+        ..PanelSvg::new("clip-bay")
+    };
+    let svg = panel.svg(0, options, |_| None)?;
+    assert!(svg.contains("Moonlit bay"));
+    assert!(spread.right.continues(&spread.right.panels[0]));
+    Ok(())
+}
+```
+
+Pass the absolute UTF-16 position of the opening fence to `paths`
+and `svg`. A rough stroke is reproducible at that position. Use
+`whole` for editing, `left` and `right` for individual page display.
+`joined()` reconstructs the exchange painting surface, while
+`legacy_frames()` preserves its historical left-only frame descriptors.
+Use the complete native panel list for hit testing. `Sheet::placed`
+moves a local strip into a column, including mirrored or vertical flow.
+
+Supply a unique clip id and a publisher-controlled `SvgImage` for each
+available picture. The callback can return a relative publication URL,
+an HTTP(S) URL or a base64 PNG, JPEG, GIF, WebP or AVIF data URL.
+Missing main art gets a placeholder. Missing foreground art is skipped.
+An empty or omitted label makes the SVG decorative. A clip, a border
+and an optional foreground form a panel picture. Dialogue is separate.

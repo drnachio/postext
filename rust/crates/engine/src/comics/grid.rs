@@ -182,15 +182,8 @@ impl Cut {
             (Point::new(x(s), r.y), Point::new(x(e), r.bottom()))
         };
         let d = end - start;
-        // Normalize before squaring. Keeping this operation order on
-        // all targets avoids platform-specific hypot rounding in cuts.
-        let scale = d.x.abs().max(d.y.abs());
-        let len = if scale == 0. {
-            1.
-        } else {
-            let ratio = d.x.abs().min(d.y.abs()) / scale;
-            (1. + ratio * ratio).sqrt() * scale
-        };
+        let len = super::polygon::length(d);
+        let len = if len == 0. { 1. } else { len };
         let mut normal = Point::new(-d.y / len, d.x / len);
         let forward = if axis == Axis::Rows {
             normal.y

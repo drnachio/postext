@@ -1,4 +1,6 @@
 //! Project native frames to the public 1.x chapter transcript.
+#[path = "comic_sheets.rs"]
+mod sheets;
 use super::{input_rect, number, point, rect, samples};
 use postext_engine::{
     Document, Rect, Result,
@@ -101,6 +103,8 @@ struct View {
     index: usize,
     offset: usize,
     content: Rect,
+    paper: Paper,
+    settings: Value,
 }
 
 impl View {
@@ -123,6 +127,8 @@ impl View {
             page: FrameLayout::page(&settings, locale, dpi, paper)?,
             strip: FrameLayout::fixed(&settings, locale, dpi, Paper::slot(content))?,
             content,
+            paper,
+            settings,
             index: input["index"].as_u64().unwrap() as usize,
             offset: input["sourceOffset"].as_u64().unwrap() as usize,
         })
@@ -144,7 +150,7 @@ impl View {
     }
 }
 
-pub(super) fn plates(v: &Value, rec: &mut super::Recorder, count: usize) -> Result<Value> {
+pub(super) fn plates(v: &Value, rec: &mut super::Recorder, count: usize, suite: &str) -> Result<Value> {
     let doc = Document::markdown(v["text"].as_str().unwrap());
     let chapter = doc.parse(0)?;
     let scripts: Vec<_> = chapter.comics().map(|(index, c)| (chapter.range(index).unwrap().start.utf16, c)).collect();
@@ -159,6 +165,14 @@ pub(super) fn plates(v: &Value, rec: &mut super::Recorder, count: usize) -> Resu
         .collect();
     let mut views =
         v["views"].as_array().unwrap().iter().map(|q| View::new(q, &v["settings"])).collect::<Result<Vec<_>>>()?;
+    let bench = sheets::Bench { scripts: &scripts, pictures: &pictures, rec, count };
+    match suite {
+        "--spreads" => return bench.spreads(&views, v["key"].as_str().unwrap().starts_with("drawing/")),
+        "--transfers" => return bench.transfers(&views[0]),
+        "--outlines" | "--strokes" => return bench.outlines(&mut views, suite == "--strokes"),
+        "" | "--plates" => {}
+        _ => return Err(postext_engine::Error::Layout("unknown sheet suite".into())),
+    }
     let placed = samples(rec, count, "frames", || {
         views
             .iter_mut()

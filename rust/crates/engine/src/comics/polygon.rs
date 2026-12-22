@@ -8,7 +8,18 @@ pub(super) fn corners(r: Rect) -> [Point; 4] {
     [r.origin(), Point::new(r.right(), r.y), Point::new(r.right(), r.bottom()), Point::new(r.x, r.bottom())]
 }
 
-fn edges(p: &[Point]) -> impl Iterator<Item = (Point, Point)> + '_ {
+/// Normalize before squaring to keep divider cuts and stroke samples
+/// independent of the platform's implementation of hypot.
+pub(super) fn length(d: Point) -> f64 {
+    let scale = d.x.abs().max(d.y.abs());
+    if scale == 0. {
+        return 0.;
+    }
+    let ratio = d.x.abs().min(d.y.abs()) / scale;
+    (1. + ratio * ratio).sqrt() * scale
+}
+
+pub(super) fn edges(p: &[Point]) -> impl Iterator<Item = (Point, Point)> + '_ {
     p.iter().copied().zip(p.iter().cycle().copied().skip(1))
 }
 fn cross(a: Point, b: Point, q: Point) -> f64 {
@@ -111,4 +122,36 @@ pub(super) fn clip_segment(poly: &[Point], start: Point, end: Point) -> [Point; 
         }
     }
     [at(start, end, lo), at(start, end, lo.max(hi))]
+}
+
+/// Join two clipped pieces by their outer convex boundary. A collinear
+/// vertex at the spine would otherwise introduce a visible corner in
+/// the reconstructed border.
+pub(super) fn hull(mut points: Vec<Point>) -> Vec<Point> {
+    if points.len() < 3 {
+        return points;
+    }
+    points.sort_unstable_by(|a, b| {
+        a.x.partial_cmp(&b.x)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.y.partial_cmp(&b.y).unwrap_or(std::cmp::Ordering::Equal))
+    });
+    let mut result = Vec::with_capacity(points.len() + 2);
+    fn append<'a>(result: &mut Vec<Point>, chain: impl Iterator<Item = &'a Point>) {
+        let start = result.len();
+        for &p in chain {
+            while result.len() >= start + 2 {
+                let i = result.len();
+                if cross(result[i - 2], result[i - 1], p) > EPS {
+                    break;
+                }
+                result.pop();
+            }
+            result.push(p);
+        }
+        result.pop();
+    }
+    append(&mut result, points.iter());
+    append(&mut result, points.iter().rev());
+    result
 }

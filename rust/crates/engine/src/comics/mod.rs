@@ -17,6 +17,9 @@ mod script;
 mod settings;
 mod sheet;
 mod split;
+mod spread;
+mod stroke;
+mod svg;
 
 pub use art::{ArtBox, Artwork, Fit};
 pub use edit::{merge_cells, move_divider, split_cell};
@@ -29,5 +32,10 @@ pub use script::{Kind, Panel, Placement, Properties, Role, Script, Utterance, Wr
 pub use settings::{BorderStyle, FrameLayout, Leaf, PanelStyle, Paper};
 pub use sheet::{Letterbox, PanelBox, Sheet};
 pub use split::{Axis, MIN_PERCENT, Size, Split, SplitIssue, SplitItem, SplitList};
+
+pub use spread::{Side, Spread, SpreadLayout};
+
+pub use stroke::PanelPaths;
+pub use svg::{PanelSvg, SvgImage, SvgTarget};
 
 pub(crate) type Index = Option<std::sync::Arc<[(usize, Script)]>>;

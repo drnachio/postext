@@ -1,6 +1,5 @@
 use std::fmt::{Display, Formatter, Result};
 
-#[cfg(feature = "publication")]
 /// Text or a quoted attribute, independent of the XML-based output format.
 pub(crate) struct Xml<'a>(pub &'a str);
 /// XML in attribute values quoted exclusively with double quotes or element text.
@@ -10,7 +9,6 @@ impl Display for DoubleQuoted<'_> {
         escape(self.0, f, false)
     }
 }
-#[cfg(feature = "publication")]
 impl Display for Xml<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         escape(self.0, f, true)

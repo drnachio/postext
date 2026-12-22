@@ -103,3 +103,12 @@ A middle edit with two columns takes 6.130 ms in Rust and
   session handle, revision token or mutable cache across backends.
   Request approval for any proposed exception before counting it as
   a pass.
+
+* #2587 now projects the uncut art onto both physical sheets, reconstructs
+  the compatibility join, transfers a local strip into physical page
+  coordinates, and exposes native clip and border paths and standalone
+  or inline SVG. The [spread and drawing checks](results/comics-sheets-direct.json)
+  cover 34 pairs, 75 strip placements and 6,630 SVG pictures against
+  both existing hosts. Native callers can query all frames even when the
+  joined interchange view omits right-only descriptors. Lettering,
+  book flow, interactive integration and complete exports remain open.

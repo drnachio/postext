@@ -14750,3 +14750,46 @@ the preceding pass's prepared geometry. All exclude lettering.
 | Outlines | 0.004083 / 0.004583 / 0.004917 | 0.004125 / 0.004667 / 0.005375 |
 | SVG | 0.043834 / 0.046000 / 0.051042 | 0.042833 / 0.047333 / 0.051458 |
 | Rough strokes | 0.011417 / 0.014542 / 0.016959 | 0.011666 / 0.012584 / 0.016875 |
+
+### Native two-sheet projection and panel pictures
+
+Use the same fresh `out` directory as the spread baseline above.
+The [Rust transcript](../crates/engine/examples/comic_art.rs) preloads
+the scripts, resource metadata and page styles. Each timer excludes
+JSON, interchange frame projection, printing, comparison and input
+processing. The SVG timer includes link resolution and string creation.
+Transfer includes cloning the local strip, as required to retain it
+for another view. Run from the repository root.
+
+```sh
+(
+  cd rust
+  cargo build --locked --release --no-default-features -p postext-engine --example comic_art
+  bin=$(cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+  for suite in spreads transfers outlines strokes
+  do
+    env PATH="" "$bin/comic_art" --"$suite" < "$out/wasm/$suite-inputs.jsonl" > "$out/$suite"
+  done
+)
+python3 -B rust/migration/comics/audit.py "$out" --sheets --require \
+  --spreads "$out/spreads" --transfers "$out/transfers" \
+  --outlines "$out/outlines" --strokes "$out/strokes" \
+  --before rust/migration/results/comics-sheets-before.json --output "$out/rust.json"
+```
+
+The [initial Rust run](results/comics-sheets-direct.json) agrees on
+all four suites. Median per-case percentiles in ms and median allocator
+requests and requested bytes include storage for the returned values.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spread | 0.005958 | 0.006083 | 0.006167 | 111 | 32,272 |
+| Join | 0.000958 | 0.001000 | 0.001042 | 28 | 9,352 |
+| Transfer | 0.001042 | 0.001084 | 0.001084 | 43 | 21,144 |
+| Outlines | 0.007750 | 0.008375 | 0.008584 | 25 | 2,774 |
+| SVG | 0.047250 | 0.047875 | 0.050750 | 123 | 38,874 |
+| Rough strokes | 0.001916 | 0.002041 | 0.002084 | 13 | 21,264 |
+
+In this first pass the two string operations are slower than on both
+original hosts. SVG coordinates are rounded to the nearest thousandth
+and then converted back to floating point for general decimal formatting.
