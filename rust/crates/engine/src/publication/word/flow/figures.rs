@@ -249,6 +249,11 @@ impl Writer<'_> {
         let gap = self.figure_gap();
         let span = res.placement_in(doc).spans_page(styles.page.columns, true);
         let crossing = self.band(s, span)?;
+        if let Some(name) = self.anchors.get(res.id())
+            && (!explicit || s.source.outline.targets.get(res.id()).is_some_and(|t| t.block == id))
+        {
+            self.review.anchor(name, &mut self.body)?;
+        }
         if crossing
             && res.metadata()["table"]["model"]["rows"].is_array()
             && (!above || res.metadata()["caption"].as_str().is_none_or(str::is_empty))

@@ -15,6 +15,10 @@ const SOURCE: &str = "Before.\n\n::resource{id=\"a\"}\n\n::resource{id=\"b\"}\n\
 const DESIGNS: [Format; 3] = [Format::DocxSemantic, Format::Docx, Format::DocxFacsimile];
 
 fn project(bytes: Option<&'static [u8]>, vector: bool) -> Document {
+    project_text(bytes, vector, SOURCE)
+}
+
+fn project_text(bytes: Option<&'static [u8]>, vector: bool, source: &str) -> Document {
     let mut files = BTreeMap::<String, Arc<[u8]>>::new();
     if let Some(b) = bytes {
         files.insert("asset".into(), b.into());
@@ -42,7 +46,7 @@ fn project(bytes: Option<&'static [u8]>, vector: bool) -> Document {
         "configVersion":CONFIG_VERSION,"config":{"layout":{"layoutType":"single"}},
         "chapters":[{"file":"chapter.md","title":"Dawn"}],"resources":resources});
     files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
-    files.insert("chapter.md".into(), SOURCE.as_bytes().into());
+    files.insert("chapter.md".into(), source.as_bytes().into());
     OpenOptions::default().from_provider(Arc::new(files)).unwrap()
 }
 
@@ -782,5 +786,27 @@ fn word_caption_without_a_number_keeps_one_stop_and_no_sequence_field() {
             assert!(!pkg.story().contains("SEQ figure"));
             assert_eq!(pkg.map()["snapshot"]["resources"]["a"]["caption"], "One *red* spot 🏮.");
         }
+    }
+}
+
+#[test]
+fn flowing_references_have_one_bookmark_each_and_reopen_unchanged() {
+    let source = "See :ref{id=\"fig:a\" style=page}, :ref{id=\"port\" style=pageNumber} and :ref{id=\"dock\"}.\n\nThe [dock]{#dock} in the [port]{#port}.\n\n::resource{id=\"a\"}\n\nAgain :ref{id=\"a\"}.";
+    let doc = project_text(Some(PNG), false, source);
+    let view = compose(&doc);
+    for format in [Format::DocxSemantic, Format::Docx] {
+        let publication = view.export(format).unwrap();
+        let package = Package::new(&publication.bytes);
+        let text = package.story();
+        for (name, count) in [("a", 2), ("port", 1), ("dock", 1)] {
+            assert_eq!(text.matches(&format!(r#"w:name="{name}""#)).count(), 1, "{format:?} {name}");
+            assert_eq!(text.matches(&format!(r#"w:anchor="{name}""#)).count(), count, "{format:?} {name}");
+        }
+        assert_eq!(text.matches(" PAGEREF ").count(), 1);
+        assert!(text.contains(" PAGEREF port "));
+        assert!(!text.contains(">?<"));
+        let revision = WordDocument::open(publication.bytes).unwrap().apply(&doc).unwrap();
+        assert!(!revision.changed());
+        assert_eq!(revision.document.chapter(0).unwrap().source.text(), source);
     }
 }

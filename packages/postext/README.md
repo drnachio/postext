@@ -58,6 +58,13 @@ review alongside the press checks. For an insertion point within
 a text block, check `session.capabilities().caretAt` and call
 `session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
 
+When `session.capabilities().referencePlacement` is true,
+`session.target('fig:map', true)` adds a `location` pair and
+`pageLabel` to the logical record. Use that page and fragment
+to navigate to the figure, even if it shares a block with its
+citation. The pair is null for a known unplaced figure. An
+unknown key returns null for the whole record.
+
 When `session.capabilities().previewGlyphs` is true,
 `session.preview(edit, true)` requests the proposed lines' runs and
 glyphs before a commit. Keep the second argument omitted for the

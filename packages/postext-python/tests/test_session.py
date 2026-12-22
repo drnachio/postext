@@ -677,3 +677,18 @@ def test_predicted_and_committed_inline_targets_are_revision_local(library):
         assert "accessibleText" not in s.line(0, 0, 0)
         assert s.edit(0, a, a + 4, "107.50")["statistics"]["parsedBlocks"] == 1
         assert b"107.50" in s.export("html-flow", embedFonts=False)
+
+
+def test_lookup_named_fragment_and_label(library):
+    with library.session() as s:
+        assert s.capabilities()["referencePlacement"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Before.\n\n:::pagebreak\n\nThe [dock]{#port}.", config={"layout": {"layoutType": "single"}})
+        s.compose()
+        assert s.target("missing", placement=True) is None
+        logical = s.target("port")
+        assert logical["title"] == "dock"
+        assert "location" not in logical
+        assert s.target("#sec:port", placement=True) == {
+            **logical, "location": [1, 0], "pageLabel": s.page(1)["label"]
+        }

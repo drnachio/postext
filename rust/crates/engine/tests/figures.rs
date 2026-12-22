@@ -357,3 +357,27 @@ fn resource_counter_resets_follow_the_named_heading_and_its_ancestors() -> Resul
     }
     Ok(())
 }
+
+#[test]
+fn the_first_placement_owns_the_number_on_both_sides_of_a_reference() -> Result<()> {
+    let source = "Read :ref{id=\"map\" style=page}.\n\n:::pagebreak\n\n::resource{id=\"map\"}\n\n:::pagebreak\n\nSee :ref{id=\"fig:map\" style=pageNumber}.\n\n::resource{id=\"map\"}";
+    let doc = book(&[source])?.with_config(json!({"layout":{"layoutType":"single"},
+        "resourceTypes":[{"id":"figure","name":"map","shortLabel":"mp."}]}))?;
+    let e = engine();
+    let view = e.compose(&doc)?;
+    let loc = view.reference_location("#fig:map").unwrap();
+    assert_eq!(loc.page, 1);
+    assert_eq!(Some(loc), view.reference_location("map"));
+    assert_eq!(view.fragment(loc).unwrap().anchor.as_deref(), Some("map"));
+    assert_eq!(view.reference_page("map").unwrap().label.as_ref(), "2");
+    assert_eq!(view.statistics().passes, 1);
+    let lines = view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.text().to_owned()).collect::<Vec<_>>();
+    assert!(lines.contains(&"Read mp.\u{a0}1.".into()), "{lines:?}");
+    assert!(lines.contains(&"See mp.\u{a0}1.".into()), "{lines:?}");
+
+    let unplaced = e.compose(&book(&["Read :ref{id=\"fig:map\"}."])?)?;
+    assert!(unplaced.reference_target("map").is_some());
+    assert!(unplaced.reference_location("map").is_none());
+    assert!(unplaced.reference_page("#fig:map").is_none());
+    Ok(())
+}

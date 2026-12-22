@@ -184,8 +184,11 @@ impl<'a> Book<'a> {
         self.locate(self.view.fragment(loc)?, loc).filter(|&t| t != i)
     }
     pub fn target(&self, key: &str) -> Option<usize> {
-        let k = key.trim_start_matches('#');
-        self.objects.get(k).copied().or_else(|| self.view.anchor(k).and_then(|id| self.blocks.get(&id).copied()))
+        if let Some(at) = self.view.reference_location(key) {
+            return self.locate(self.view.fragment(at)?, at);
+        }
+        // Generated objects can have private anchors outside the outline.
+        self.objects.get(key.trim_start_matches('#')).copied()
     }
     pub fn note(&self, chapter: usize, key: &str) -> Option<usize> {
         self.notes.get(&(chapter, key)).copied()

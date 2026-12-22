@@ -166,8 +166,7 @@ impl Projection<'_> {
         Ok(text)
     }
     fn target(&self, key: &str) -> Option<usize> {
-        let block = self.view.reference_target(key).map(|s| s.block).or_else(|| self.view.anchor(key))?;
-        self.view.locations(block).first().map(|loc| loc.page)
+        self.view.reference_location(key).map(|loc| loc.page)
     }
     fn run(&mut self, l: &crate::Line, r: &GlyphRun, source: Option<&markup::Text>, origin: f64) -> Result<Run> {
         let font = self.view.fonts().get(r.font).ok_or_else(|| Error::Export("unregistered IDML font".into()))?;
@@ -191,7 +190,7 @@ impl Projection<'_> {
             ..Default::default()
         };
         let span = |i: u32| source?.spans.get(i as usize);
-        if let Some(s) = r.hyperlink_span().and_then(span) {
+        if let Some(s) = r.hyperlink_span().or(r.span).and_then(span) {
             if let Some(link) = s.hyperlink() {
                 if let Some(id) = link.strip_prefix('#') {
                     out.page_link = self.target(id);

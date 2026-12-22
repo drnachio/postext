@@ -74,6 +74,13 @@ Combine it with `glyphs=True` for positioned glyphs. With
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.
 
+`session.target("fig:map")` looks up a logical destination. With
+`session.capabilities().get("referencePlacement")`, pass
+`placement=True` to include `location` as a zero-based page and
+fragment pair plus `pageLabel` as printed. A missing key returns
+`None`. A known unplaced figure returns a record with `None` for
+both placement fields.
+
 With `session.capabilities().get("previewGlyphs")`, call
 `session.preview(0, start, end, replacement, glyphs=True)` for the
 positioned lines of an isolated paragraph before committing. The

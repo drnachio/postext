@@ -291,6 +291,18 @@ The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
 
+### Following a named destination
+
+`{"op":"target","key":"fig:map"}` returns the logical block, title,
+number and label, or `null` for an unknown name. When the capabilities record
+includes `referencePlacement: true`, add `"placement":true` to
+also receive `location` as a zero-based `[page, fragment]` and
+`pageLabel` as printed. Both are null for a known unplaced target.
+Supply `revision` to reject stale lookups. A placed figure can share
+its block with a paragraph, so use the returned fragment for jumps.
+The [engine guide](../engine/README.md#following-a-reference)
+explains label selection and target priority.
+
 ### Word divisions and interactive review
 
 When `capabilities.wordDivisions` is true, the lines returned by

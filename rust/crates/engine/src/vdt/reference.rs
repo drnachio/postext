@@ -15,7 +15,7 @@ pub enum ReferenceKind {
 }
 
 /// Numbering and content of a named destination in this revision.
-/// Use [Snapshot::locations] for its actual placement.
+/// Use [Snapshot::reference_location] for its actual placement.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReferenceTarget {
     /// Block owning the destination.
@@ -36,8 +36,11 @@ pub(crate) fn unprefixed(key: &str) -> Option<&str> {
     matches!(prefix, "sec" | "fig" | "tbl" | "eq" | "lst").then_some(rest)
 }
 pub(crate) fn find<'a, T>(map: &'a BTreeMap<Arc<str>, T>, key: &str) -> Option<&'a T> {
+    find_entry(map, key).map(|(_, value)| value)
+}
+pub(crate) fn find_entry<'a, T>(map: &'a BTreeMap<Arc<str>, T>, key: &str) -> Option<(&'a Arc<str>, &'a T)> {
     let key = key.trim_start_matches('#');
-    map.get(key).or_else(|| map.get(unprefixed(key)?))
+    map.get_key_value(key).or_else(|| map.get_key_value(unprefixed(key)?))
 }
 
 impl Snapshot {
@@ -45,6 +48,29 @@ impl Snapshot {
     /// Exact identifiers take precedence over a stripped prefix.
     pub fn reference_target(&self, key: &str) -> Option<&ReferenceTarget> {
         find(&self.targets, key)
+    }
+    /// Locate the first placed fragment of a named destination in this revision.
+    ///
+    /// Text anchors use their owning block. A figure placed by a citation can
+    /// share a block with text and other figures. Only the matching object
+    /// qualifies in that case. Missing and unplaced destinations return `None`.
+    /// The search visits only the owning block's indexed locations.
+    pub fn reference_location(&self, key: &str) -> Option<super::Location> {
+        let (key, target) = find_entry(&self.targets, key)?;
+        let locations = self.locations(target.block);
+        if !matches!(target.kind, ReferenceKind::Resource(_)) {
+            return locations.first().copied();
+        }
+        locations.iter().copied().find(|&at| {
+            self.fragment(at).is_some_and(|f| {
+                matches!(f.role, super::Role::Figure | super::Role::Table) && f.anchor.as_ref() == Some(key)
+            })
+        })
+    }
+    /// Borrow the destination page. Its zero-based index and printed label
+    /// remain available even when a reference prints only the resource number.
+    pub fn reference_page(&self, key: &str) -> Option<&super::Page> {
+        self.page(self.reference_location(key)?.page)
     }
     /// Logical destinations and their resolved editorial numbers.
     pub fn reference_targets(&self) -> impl Iterator<Item = (&str, &ReferenceTarget)> {
@@ -72,7 +98,7 @@ pub(crate) fn resolve(settings: &mut Value, config: &Value, locale: &str) {
     }
 }
 
-fn letter_case(text: &str, case: Option<&str>) -> String {
+pub(crate) fn letter_case(text: &str, case: Option<&str>) -> String {
     match case {
         Some("upper") => text.to_uppercase(),
         Some("lower") => text.to_lowercase(),
@@ -100,12 +126,6 @@ fn already_worded(number: &str, template: &str) -> bool {
     let number = number.to_lowercase();
     (!before.is_empty() && number.starts_with(&before)) || (!after.is_empty() && number.ends_with(&after))
 }
-pub(crate) fn page_style(attrs: &Attributes, defaults: &Value) -> bool {
-    if attrs.get("text").is_some_and(|s| !s.is_empty()) {
-        return false;
-    }
-    matches!(style(attrs, defaults), "page" | "pageNumber")
-}
 fn style<'a>(attrs: &'a Attributes, defaults: &'a Value) -> &'a str {
     attrs
         .get("style")
@@ -120,6 +140,12 @@ fn style<'a>(attrs: &'a Attributes, defaults: &'a Value) -> &'a str {
         .unwrap_or("default")
 }
 impl ReferenceTarget {
+    pub(crate) fn needs_folio(&self, attrs: &Attributes, defaults: &Value) -> bool {
+        if matches!(self.kind, ReferenceKind::Resource(_)) || attrs.get("text").is_some_and(|s| !s.is_empty()) {
+            return false;
+        }
+        matches!(style(attrs, defaults), "page" | "pageNumber") || (self.title.is_empty() && self.number.is_empty())
+    }
     pub(crate) fn render(&self, attrs: &Attributes, defaults: &Value, folio: Option<&str>) -> String {
         if let Some(text) = attrs.get("text").filter(|s| !s.is_empty()) {
             return text.clone();

@@ -1116,3 +1116,27 @@ fn page_designs_are_opt_in_and_review_preserves_revision_guards() {
     assert_eq!(json(&mut h, review, &[]), candidate);
     assert_eq!(json(&mut h, json!({"op":"pageDesign","page":0,"revision":1}), &[])["revision"], 1);
 }
+
+#[test]
+fn reference_placement_is_an_optional_revision_scoped_address() {
+    let mut h = Host::default();
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), b"")["referencePlacement"], true);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(
+        &mut h,
+        json!({"op":"open","config":{"layout":{"layoutType":"single"}}}),
+        b"Before.\n\n:::pagebreak\n\nThe [dock]{#port}.",
+    );
+    json(&mut h, json!({"op":"compose"}), b"");
+    let plain = json(&mut h, json!({"op":"target","key":"port"}), b"");
+    assert_eq!(plain, json!({"block":[0,2],"number":"","label":"","title":"dock"}));
+    let mut query = json!({"op":"target","key":"#sec:port","placement":true,"revision":0});
+    let mut placed = json(&mut h, query.clone(), b"");
+    assert_eq!(placed.as_object_mut().unwrap().remove("location"), Some(json!([1, 0])));
+    assert_eq!(placed.as_object_mut().unwrap().remove("pageLabel"), Some(json!("2")));
+    assert_eq!(plain, placed);
+    query["key"] = "absent".into();
+    assert!(json(&mut h, query.clone(), b"").is_null());
+    query["placement"] = json!("yes");
+    err(call(&mut h, query, b""), "configuration");
+}

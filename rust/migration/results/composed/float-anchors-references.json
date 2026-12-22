@@ -1,0 +1,7495 @@
+{
+  "summary": {
+    "figures": 132,
+    "lines": 132,
+    "pages": 132,
+    "all": 132,
+    "cycles": 0,
+    "overlaps": 0,
+    "states": 132
+  },
+  "samples": 101,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "rows": [
+    {
+      "key": "1-top-steady",
+      "inputs": "4100a0bc0d1b9339f5f0c16d8e705eadd2e534b6fd964884ea3f7bd1cb6073ef",
+      "controls": [
+        {
+          "host": "a7cd7ef462c2de3e47e56364ab0c8e26f764bf68254660e0b915ddfb8635b8aa",
+          "rust": "33b83921732229c93fefd54d2bfa15ad59081ec980a1c09e1e4bb7ee118783dc",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "f1de9d70fa1f9809727d825fb5f5550a742252abede5f6cb1a2a115625a46c44",
+          "rust": "9af2afe5be2c396a7ae2ecf641ef343cd6b1d8dbb1a4b427b65e0e933a778a85",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.737333,
+        2.418542,
+        3.1105
+      ],
+      "node": [
+        0.72375,
+        1.85975,
+        2.853584
+      ],
+      "ms": {
+        "compose": [
+          0.354958,
+          0.389917,
+          0.522708
+        ],
+        "edit": [
+          0.037583,
+          0.045625,
+          0.063625
+        ]
+      },
+      "requests": {
+        "compose": [
+          2487,
+          2487,
+          2487
+        ],
+        "edit": [
+          502,
+          521,
+          521
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626596,
+          626596,
+          626596
+        ],
+        "edit": [
+          95456,
+          103189,
+          103189
+        ]
+      }
+    },
+    {
+      "key": "1-top-edge",
+      "inputs": "d6db653f3bb47a885aa72c7052da7cb10d93cf3de85339dd99a51be608f068d2",
+      "controls": [
+        {
+          "host": "56d62095fa221883cd81713cff6b3a0743b0c3935bb72e980515f93e1138c40b",
+          "rust": "8d1e633ad1108fe83b9ba28d2e63782ca1a87fc2aef8f60165346fed8a98e242",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "73600173da4c8f91382dfbd31470ebbb8cd27023a8d87b96053bf89c671d9e84",
+          "rust": "4a0ba773f751633925dfac91088103f815ad011e86a6bb497601350d7697a593",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.590375,
+        1.080459,
+        2.192666
+      ],
+      "node": [
+        0.4945,
+        0.681041,
+        1.94425
+      ],
+      "ms": {
+        "compose": [
+          0.391125,
+          0.411,
+          0.508833
+        ],
+        "edit": [
+          0.040209,
+          0.043541,
+          0.054
+        ]
+      },
+      "requests": {
+        "compose": [
+          2746,
+          2746,
+          2746
+        ],
+        "edit": [
+          540,
+          559,
+          559
+        ]
+      },
+      "bytes": {
+        "compose": [
+          691281,
+          691281,
+          691281
+        ],
+        "edit": [
+          100313,
+          108046,
+          108046
+        ]
+      }
+    },
+    {
+      "key": "1-top-after",
+      "inputs": "b65e6244bdb34567272243b7fc26861a79dd4911f08a0e5c8066b3ab4c670bf5",
+      "controls": [
+        {
+          "host": "95cb834ff185f520cd57b9b120f539443ff9ac0e9641a45c4ce3ebc615b1639d",
+          "rust": "a7916c8da8cc1100ace39791f1ac8da46cc3ab673fc792fc19bf3a636c8904bb",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "1f7440da6a07be84b862502784cb4360b16230d8d8602c656e4bc6e0a74ba6fd",
+          "rust": "94e2c8ef6d4e6b52a9f20d9dc8e41111eca58e2963c077f89aa04985005dc740",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.579625,
+        2.19075,
+        4.034792
+      ],
+      "node": [
+        0.479541,
+        1.749583,
+        2.186292
+      ],
+      "ms": {
+        "compose": [
+          0.434625,
+          0.508583,
+          0.628625
+        ],
+        "edit": [
+          0.043458,
+          0.054792,
+          0.211375
+        ]
+      },
+      "requests": {
+        "compose": [
+          2994,
+          2994,
+          2994
+        ],
+        "edit": [
+          567,
+          586,
+          586
+        ]
+      },
+      "bytes": {
+        "compose": [
+          757565,
+          757565,
+          757565
+        ],
+        "edit": [
+          106769,
+          114502,
+          114502
+        ]
+      }
+    },
+    {
+      "key": "1-top-shorter",
+      "inputs": "a04b09ac0856fa391fa2b755ddd7c81113d381c7a4c29c24937ea7d7c145bca5",
+      "controls": [
+        {
+          "host": "ae8d0b37109d5b1cc3e427442bbc62838556b230ca89cb7e0e7bb8ff26fab2a3",
+          "rust": "816093c4b6fb8a71b1a94e7e1aa008cc6d557e60c1745232091c901b9c0d67fe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "21a20cd002e636edd71ff23b1e7be08638810f6f142ead553b965b930f51a596",
+          "rust": "e1579d73d44591d24147dc8672d789c60c92e0c3f0f58bc44d43fb6a5ed90b2d",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.524333,
+        1.157375,
+        3.025708
+      ],
+      "node": [
+        0.481209,
+        0.664875,
+        1.125041
+      ],
+      "ms": {
+        "compose": [
+          0.398625,
+          0.433958,
+          0.4865
+        ],
+        "edit": [
+          0.03925,
+          0.043,
+          0.056375
+        ]
+      },
+      "requests": {
+        "compose": [
+          2746,
+          2746,
+          2746
+        ],
+        "edit": [
+          540,
+          563,
+          563
+        ]
+      },
+      "bytes": {
+        "compose": [
+          691281,
+          691281,
+          691281
+        ],
+        "edit": [
+          100313,
+          108846,
+          108846
+        ]
+      }
+    },
+    {
+      "key": "1-top-taller",
+      "inputs": "b58382a04b4dd51fb3f85e26fea6c6e5f918bcf2c79aeb33fe0d5da8e5dc3359",
+      "controls": [
+        {
+          "host": "d093966f2ae0443b97e54157fd1d3cb6422d2e4f21f24bfae36831f97bbad9eb",
+          "rust": "2522ad93749765723ef55879e9c6466722951e408792dc8fb9d082a7b63864ea",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5513c3b52a8eabc5c4ff339d535e5dcb2f2fc418d46a38814329e6d01c960eb2",
+          "rust": "2173986660eadbb74a477768e0c1832e0efda205be70275da4925aab706e2a16",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.433375,
+        0.868666,
+        2.242875
+      ],
+      "node": [
+        0.397333,
+        1.433458,
+        2.708958
+      ],
+      "ms": {
+        "compose": [
+          0.396459,
+          0.459875,
+          1.1185
+        ],
+        "edit": [
+          0.037541,
+          0.0445,
+          0.131166
+        ]
+      },
+      "requests": {
+        "compose": [
+          2729,
+          2729,
+          2729
+        ],
+        "edit": [
+          523,
+          544,
+          544
+        ]
+      },
+      "bytes": {
+        "compose": [
+          687856,
+          687856,
+          687856
+        ],
+        "edit": [
+          96888,
+          106797,
+          106797
+        ]
+      }
+    },
+    {
+      "key": "1-top-pair",
+      "inputs": "613f3b52579906eaa3c1bdae33efb03b16a742044a1c6e7eaeb44ff9da122798",
+      "controls": [
+        {
+          "host": "1d0d3c35c9f58e4fde68b25dd2314dfbc927a66d4d4a91d26d259a501c02a24e",
+          "rust": "7d7b052eff8bdea72cfc75c3f6580ae49fecbf68af1189d45e03d362dcdb0be3",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "02ab20bbf962f8da42fceaf21aef4517f458e757d1536a9ca4345567a069d7a7",
+          "rust": "bca91d8d1ecb8322d97670e058162acd7712d7ee1356c6b20fb5462e5b957aef",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.458208,
+        1.257375,
+        1.614583
+      ],
+      "node": [
+        0.423167,
+        0.842583,
+        2.149833
+      ],
+      "ms": {
+        "compose": [
+          0.40575,
+          0.464209,
+          0.521792
+        ],
+        "edit": [
+          0.046417,
+          0.053,
+          0.07475
+        ]
+      },
+      "requests": {
+        "compose": [
+          2838,
+          2838,
+          2838
+        ],
+        "edit": [
+          622,
+          641,
+          641
+        ]
+      },
+      "bytes": {
+        "compose": [
+          700413,
+          700413,
+          700413
+        ],
+        "edit": [
+          108573,
+          116306,
+          116306
+        ]
+      }
+    },
+    {
+      "key": "1-top-note",
+      "inputs": "da050dc169cd1c4fccc7899719ad9bf51bc1aeb1686c8e0d0faed6341f7f679c",
+      "controls": [
+        {
+          "host": "368b20299647a67e79f5c800d93706802baccb9ad910c288effb0daa73f486e5",
+          "rust": "b620543724a878675ccb0cecb272ff9c916f556d5084f5b2ac04343c649abee9",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e240cb51d8214e4ff929fbbcb405366a4119f17f34c8e0f80d0bc013087102d5",
+          "rust": "5f7e01af42d7ee4f0703ca880c7f1e588ffed3b01d8b617fa7279b4fdb59cefe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.665667,
+        3.071083,
+        4.625916
+      ],
+      "node": [
+        0.763166,
+        1.907625,
+        3.899
+      ],
+      "ms": {
+        "compose": [
+          0.498792,
+          0.563583,
+          0.643791
+        ],
+        "edit": [
+          0.049375,
+          0.057583,
+          0.067291
+        ]
+      },
+      "requests": {
+        "compose": [
+          3011,
+          3011,
+          3011
+        ],
+        "edit": [
+          649,
+          668,
+          668
+        ]
+      },
+      "bytes": {
+        "compose": [
+          752583,
+          752583,
+          752583
+        ],
+        "edit": [
+          129097,
+          136830,
+          136830
+        ]
+      }
+    },
+    {
+      "key": "1-top-ref",
+      "inputs": "f6b86e2f388b97c27f34ad6c0975bbed8d1028969fbec5b830331d1e40bc4100",
+      "controls": [
+        {
+          "host": "ae0d5398b7d8969fa90df576bc4c885f0dd8c81ba4793bef84976cea93d25f4a",
+          "rust": "9f0a7cced1ce7268096f29c0b108d28531c75eb2ec80d19ef61c0425fcf08896",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "49184c7301508653db9d4399e3c2471980b3e95fd26a1d51e5ee3c7cae8fe3b8",
+          "rust": "ad249fc2fbe5441d38d1ed1eda63f9cda96fe8221437a447f69851706cddb4fc",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.547916,
+        1.851708,
+        4.6895
+      ],
+      "node": [
+        0.469667,
+        0.603833,
+        0.707666
+      ],
+      "ms": {
+        "compose": [
+          0.458458,
+          0.5075,
+          0.7935
+        ],
+        "edit": [
+          0.0435,
+          0.048167,
+          0.070417
+        ]
+      },
+      "requests": {
+        "compose": [
+          2905,
+          2905,
+          2905
+        ],
+        "edit": [
+          567,
+          586,
+          586
+        ]
+      },
+      "bytes": {
+        "compose": [
+          725670,
+          725670,
+          725670
+        ],
+        "edit": [
+          103851,
+          111584,
+          111584
+        ]
+      }
+    },
+    {
+      "key": "1-top-opening",
+      "inputs": "c2c90492d5b3bf5ad5f90d8b2752330d3ffdc679f080b4ceaf40cc19182e6d63",
+      "controls": [
+        {
+          "host": "33f58937ae15606a2ef7f413cb93389c83c8782e07581c97ac769d211d803182",
+          "rust": "be1cc14803edef1e74b6c09042affc3a53a823f3e1d0c666e04628d51e809450",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "01317b5444f5ae45a5f5e4f0e764f6a573c0b625721515019093c217145ac316",
+          "rust": "3aefc90c0fbe5c55c8f26458faf49b8f9e89850dd4274bd68305192f1396a703",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.455917,
+        0.800125,
+        1.52675
+      ],
+      "node": [
+        0.454,
+        1.348875,
+        4.492625
+      ],
+      "ms": {
+        "compose": [
+          0.397375,
+          1.206833,
+          3.231958
+        ],
+        "edit": [
+          0.041,
+          0.18,
+          0.724917
+        ]
+      },
+      "requests": {
+        "compose": [
+          2742,
+          2742,
+          2742
+        ],
+        "edit": [
+          537,
+          556,
+          556
+        ]
+      },
+      "bytes": {
+        "compose": [
+          694191,
+          694191,
+          694191
+        ],
+        "edit": [
+          98234,
+          105967,
+          105967
+        ]
+      }
+    },
+    {
+      "key": "1-top-break",
+      "inputs": "a39824d1eb58f54f39f52a82e6f881377f7b9dcd48c4f721797a886bc6a1527e",
+      "controls": [
+        {
+          "host": "f59278cbb8164b7715d5f6c35e2286d46dd5cb5141b3fc5486faa517a6121569",
+          "rust": "4aef8653093db459ccd9e114d4c30f0530384d253d25051bd20d9881d0b22c79",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e77a7d6e618eced4a896ed220b95c27035f03b10b681d168d67fef793d269968",
+          "rust": "6c58fd34bad4b39da1a2b1ff252b809b5db0c2a7053e1fcbba5df5d4f158034a",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.461833,
+        0.674084,
+        2.54375
+      ],
+      "node": [
+        0.486125,
+        0.910708,
+        2.846792
+      ],
+      "ms": {
+        "compose": [
+          0.396583,
+          1.08425,
+          1.289416
+        ],
+        "edit": [
+          0.041417,
+          0.126875,
+          0.186959
+        ]
+      },
+      "requests": {
+        "compose": [
+          2755,
+          2755,
+          2755
+        ],
+        "edit": [
+          544,
+          563,
+          563
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692313,
+          692313,
+          692313
+        ],
+        "edit": [
+          100705,
+          108438,
+          108438
+        ]
+      }
+    },
+    {
+      "key": "1-top-title",
+      "inputs": "b366e01b3ca511aa344742f0a40f25b129ba28c896395667371c2bcee327dbfa",
+      "controls": [
+        {
+          "host": "2c164f638d87b7e4dec444034211f98993cee96f968f7b1670249b4c47a95955",
+          "rust": "7c7af2e7c7eac68816d829820ae54e9ebdf657499b8e5074430578be0d9d36f1",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "60c16d61c9c632e19fc2d72a45c8f7959f67cba91382d3937919bc5a6f611a1a",
+          "rust": "b9f87bab2e348c0bcaad74e4b06d597bd9b1b81aeddd8db3260cd84bcfc20680",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.555167,
+        0.997166,
+        3.79825
+      ],
+      "node": [
+        0.505542,
+        1.017833,
+        2.475583
+      ],
+      "ms": {
+        "compose": [
+          0.397292,
+          0.421416,
+          0.475
+        ],
+        "edit": [
+          0.041,
+          0.044458,
+          0.052167
+        ]
+      },
+      "requests": {
+        "compose": [
+          2842,
+          2842,
+          2842
+        ],
+        "edit": [
+          558,
+          577,
+          577
+        ]
+      },
+      "bytes": {
+        "compose": [
+          718435,
+          718435,
+          718435
+        ],
+        "edit": [
+          102497,
+          110230,
+          110230
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-steady",
+      "inputs": "a49e427b77d9f3ff8d3c123f01e9b26a890bcea3c8855c2c38632507e7186289",
+      "controls": [
+        {
+          "host": "a7cd7ef462c2de3e47e56364ab0c8e26f764bf68254660e0b915ddfb8635b8aa",
+          "rust": "33b83921732229c93fefd54d2bfa15ad59081ec980a1c09e1e4bb7ee118783dc",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "f1de9d70fa1f9809727d825fb5f5550a742252abede5f6cb1a2a115625a46c44",
+          "rust": "9af2afe5be2c396a7ae2ecf641ef343cd6b1d8dbb1a4b427b65e0e933a778a85",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.400083,
+        0.62625,
+        2.450166
+      ],
+      "node": [
+        0.349,
+        0.467125,
+        0.624417
+      ],
+      "ms": {
+        "compose": [
+          0.353459,
+          0.361375,
+          0.37975
+        ],
+        "edit": [
+          0.037,
+          0.039375,
+          0.040917
+        ]
+      },
+      "requests": {
+        "compose": [
+          2487,
+          2487,
+          2487
+        ],
+        "edit": [
+          502,
+          521,
+          521
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626596,
+          626596,
+          626596
+        ],
+        "edit": [
+          95456,
+          103189,
+          103189
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-edge",
+      "inputs": "33e73843789e38b7a6f3d12d6fca182f3451d87db0ae64de0aa2d4dc4b90062c",
+      "controls": [
+        {
+          "host": "fa73eaae07c7ff988c7ff70bc8ff2d63f921190f7b2b0e0d52d5597c35428006",
+          "rust": "d523a184cf4843c3e0caca423d6262bd2bebf25ab4608975aa78623c79f966fe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "148febd5e9795c9ae6be8d07367a17bc51341b1ff896e4aafcee1b72b1ad3000",
+          "rust": "d54c0d5634906051163b661b018ef647a6644c6df2cbf32af4e22bc09d7040a7",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.434958,
+        0.985959,
+        2.950125
+      ],
+      "node": [
+        0.38075,
+        0.486125,
+        0.612583
+      ],
+      "ms": {
+        "compose": [
+          0.39125,
+          0.395042,
+          0.396042
+        ],
+        "edit": [
+          0.040459,
+          0.041334,
+          0.041541
+        ]
+      },
+      "requests": {
+        "compose": [
+          2746,
+          2746,
+          2746
+        ],
+        "edit": [
+          540,
+          559,
+          559
+        ]
+      },
+      "bytes": {
+        "compose": [
+          691281,
+          691281,
+          691281
+        ],
+        "edit": [
+          100313,
+          108046,
+          108046
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-after",
+      "inputs": "0a3fd1b0e7a41ae4c26ab1c43f2bde0e6445b4672f9c5c84e94beca237414609",
+      "controls": [
+        {
+          "host": "95cb834ff185f520cd57b9b120f539443ff9ac0e9641a45c4ce3ebc615b1639d",
+          "rust": "a7916c8da8cc1100ace39791f1ac8da46cc3ab673fc792fc19bf3a636c8904bb",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "1f7440da6a07be84b862502784cb4360b16230d8d8602c656e4bc6e0a74ba6fd",
+          "rust": "94e2c8ef6d4e6b52a9f20d9dc8e41111eca58e2963c077f89aa04985005dc740",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.4825,
+        0.944083,
+        3.290166
+      ],
+      "node": [
+        0.407,
+        0.591209,
+        1.974208
+      ],
+      "ms": {
+        "compose": [
+          0.437917,
+          0.486583,
+          0.55825
+        ],
+        "edit": [
+          0.044209,
+          0.051583,
+          0.062041
+        ]
+      },
+      "requests": {
+        "compose": [
+          2994,
+          2994,
+          2994
+        ],
+        "edit": [
+          567,
+          586,
+          586
+        ]
+      },
+      "bytes": {
+        "compose": [
+          757565,
+          757565,
+          757565
+        ],
+        "edit": [
+          106769,
+          114502,
+          114502
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-shorter",
+      "inputs": "dbe5a17bf78027d9fa2276d95e36b208c4ee3adcb1ed2de81692ba63c846c24f",
+      "controls": [
+        {
+          "host": "1948de097edcbf81bab613996cd74fd46b97baddfe41e8a0b09aaa95f3fabd22",
+          "rust": "530ff0cdb690491371751cc5676ef8fc4b5624bf4b2ef1cbf5f51d038ead2a03",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              4800000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "21a20cd002e636edd71ff23b1e7be08638810f6f142ead553b965b930f51a596",
+          "rust": "e1579d73d44591d24147dc8672d789c60c92e0c3f0f58bc44d43fb6a5ed90b2d",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.427917,
+        0.530667,
+        0.584083
+      ],
+      "node": [
+        0.420209,
+        1.1385,
+        1.360666
+      ],
+      "ms": {
+        "compose": [
+          0.391208,
+          0.403917,
+          0.470292
+        ],
+        "edit": [
+          0.037125,
+          0.038709,
+          0.043208
+        ]
+      },
+      "requests": {
+        "compose": [
+          2750,
+          2750,
+          2750
+        ],
+        "edit": [
+          544,
+          563,
+          563
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692081,
+          692081,
+          692081
+        ],
+        "edit": [
+          101113,
+          108846,
+          108846
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-taller",
+      "inputs": "c7397d08e82d7ee300bfd3b8ec61ad9018eb3b629397930f06a1a76b39d02600",
+      "controls": [
+        {
+          "host": "d093966f2ae0443b97e54157fd1d3cb6422d2e4f21f24bfae36831f97bbad9eb",
+          "rust": "2522ad93749765723ef55879e9c6466722951e408792dc8fb9d082a7b63864ea",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5513c3b52a8eabc5c4ff339d535e5dcb2f2fc418d46a38814329e6d01c960eb2",
+          "rust": "2173986660eadbb74a477768e0c1832e0efda205be70275da4925aab706e2a16",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.433791,
+        1.666125,
+        4.344083
+      ],
+      "node": [
+        0.373875,
+        0.632708,
+        1.108875
+      ],
+      "ms": {
+        "compose": [
+          0.38975,
+          0.399167,
+          0.413584
+        ],
+        "edit": [
+          0.037375,
+          0.038042,
+          0.040208
+        ]
+      },
+      "requests": {
+        "compose": [
+          2729,
+          2729,
+          2729
+        ],
+        "edit": [
+          523,
+          544,
+          544
+        ]
+      },
+      "bytes": {
+        "compose": [
+          687856,
+          687856,
+          687856
+        ],
+        "edit": [
+          96888,
+          106797,
+          106797
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-pair",
+      "inputs": "05c78740baa76c82ab951a1bc27a1f94cad0e639168c9c49d41438f4d34e67e6",
+      "controls": [
+        {
+          "host": "cdfee8540f72d4cc01269950d4254c6d6c4eff2769b2dabe22df0afa4e0f75bc",
+          "rust": "e36f4c668b98f8fbf9589ab916dfe347bca1f0286b8eab8f22945b75fd91ed77",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "6a81ba5c1f9a9d1762f588d24cccb225a20f2712f655e3f6ade4834ff9b5aac6",
+          "rust": "6ad1d1f5cbb4f3a0aaa615884eb89e0ad34de0ff7ac73e584d48bbb1d37e222d",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.451917,
+        0.843583,
+        3.239125
+      ],
+      "node": [
+        0.396875,
+        0.632208,
+        2.762375
+      ],
+      "ms": {
+        "compose": [
+          0.392833,
+          0.409125,
+          0.446917
+        ],
+        "edit": [
+          0.044334,
+          0.048875,
+          0.055833
+        ]
+      },
+      "requests": {
+        "compose": [
+          2838,
+          2838,
+          2838
+        ],
+        "edit": [
+          622,
+          641,
+          641
+        ]
+      },
+      "bytes": {
+        "compose": [
+          700413,
+          700413,
+          700413
+        ],
+        "edit": [
+          108573,
+          116306,
+          116306
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-note",
+      "inputs": "02eccd80e1294ace9a53104ff7432ce4f126c631e34afcf10721b920671aae23",
+      "controls": [
+        {
+          "host": "368b20299647a67e79f5c800d93706802baccb9ad910c288effb0daa73f486e5",
+          "rust": "b620543724a878675ccb0cecb272ff9c916f556d5084f5b2ac04343c649abee9",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e240cb51d8214e4ff929fbbcb405366a4119f17f34c8e0f80d0bc013087102d5",
+          "rust": "5f7e01af42d7ee4f0703ca880c7f1e588ffed3b01d8b617fa7279b4fdb59cefe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.441959,
+        0.604834,
+        2.781667
+      ],
+      "node": [
+        0.419958,
+        0.598,
+        3.000375
+      ],
+      "ms": {
+        "compose": [
+          0.478458,
+          0.494583,
+          0.513708
+        ],
+        "edit": [
+          0.046459,
+          0.04775,
+          0.05075
+        ]
+      },
+      "requests": {
+        "compose": [
+          3013,
+          3013,
+          3013
+        ],
+        "edit": [
+          651,
+          670,
+          670
+        ]
+      },
+      "bytes": {
+        "compose": [
+          752983,
+          752983,
+          752983
+        ],
+        "edit": [
+          129497,
+          137230,
+          137230
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-ref",
+      "inputs": "4bb9f52771a0e2d34ec523d317cc7e31763f910c0686bb174f12c8ad42173410",
+      "controls": [
+        {
+          "host": "4b69df82b9c3250bec737e731ef13e0e5ca48ebb7fcf3967c99e41332325190d",
+          "rust": "21e4b8aa31b01dec2758e7ff7d67bf079a81e51760d153f45e7d1025b9f35dad",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              4800000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "b39562be8c75dc5c28b9142acf3ae583979eefe233f23cf2b410d6e1e7a35a57",
+          "rust": "d851722aa385c1539be8830b41830096f74d92224265f018a037e34e43842222",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              4800000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.400583,
+        0.534625,
+        2.412417
+      ],
+      "node": [
+        0.367083,
+        0.550667,
+        3.123125
+      ],
+      "ms": {
+        "compose": [
+          0.435167,
+          0.446792,
+          0.45225
+        ],
+        "edit": [
+          0.040917,
+          0.041667,
+          0.043334
+        ]
+      },
+      "requests": {
+        "compose": [
+          2909,
+          2909,
+          2909
+        ],
+        "edit": [
+          571,
+          590,
+          590
+        ]
+      },
+      "bytes": {
+        "compose": [
+          726470,
+          726470,
+          726470
+        ],
+        "edit": [
+          104651,
+          112384,
+          112384
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-opening",
+      "inputs": "38ecfecb9a4f18de4baae40987ae8067536f6a261f7a51e0612d3c87d52f920f",
+      "controls": [
+        {
+          "host": "e0eb41ccc9750e37a668b3bf6a34eadec3783a66378be28eb0ad1ca931720a08",
+          "rust": "28f3287ea829e3f4b1370bab0efd6e23f36f8532b85c9afbae2736298f4539fd",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "cba6a69674342b432ab2203a68c19515d160efaf314e27ea635850f79ba743bc",
+          "rust": "1812880b215382fc7116fc00b1b5c17f2ada5d4080c84187ab9b8ba2656450e8",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.397958,
+        0.642541,
+        2.387416
+      ],
+      "node": [
+        0.355042,
+        0.467,
+        0.795625
+      ],
+      "ms": {
+        "compose": [
+          0.381458,
+          0.394292,
+          0.4145
+        ],
+        "edit": [
+          0.039,
+          0.040584,
+          0.042666
+        ]
+      },
+      "requests": {
+        "compose": [
+          2742,
+          2742,
+          2742
+        ],
+        "edit": [
+          537,
+          556,
+          556
+        ]
+      },
+      "bytes": {
+        "compose": [
+          694191,
+          694191,
+          694191
+        ],
+        "edit": [
+          98234,
+          105967,
+          105967
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-break",
+      "inputs": "8b27827ed469afbadeffeb1781829e56c06d0d5ea112ba399d0d483b6c90e02e",
+      "controls": [
+        {
+          "host": "2e1a28dd88b4cc57dd39c111b27e1cd7f99a929d4cc6ffc7cbb26ce430d96130",
+          "rust": "d347c3ae68fd7ea2a6643442b6ff1290ccc34303d0032f3ff965d71d502547df",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              4800000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "7a24829d481d88e7b8ef1cd3dc7685ce8f1062666879d1c3b97d8942b8ed9f9b",
+          "rust": "b605a4f1eed698649d155ae74f1df6e87835db8a6c90b13b6002b642959aeded",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              4800000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.398208,
+        0.61225,
+        1.885667
+      ],
+      "node": [
+        0.341875,
+        0.438416,
+        2.612875
+      ],
+      "ms": {
+        "compose": [
+          0.388041,
+          0.398167,
+          0.409792
+        ],
+        "edit": [
+          0.040792,
+          0.041792,
+          0.046417
+        ]
+      },
+      "requests": {
+        "compose": [
+          2759,
+          2759,
+          2759
+        ],
+        "edit": [
+          548,
+          567,
+          567
+        ]
+      },
+      "bytes": {
+        "compose": [
+          693113,
+          693113,
+          693113
+        ],
+        "edit": [
+          101505,
+          109238,
+          109238
+        ]
+      }
+    },
+    {
+      "key": "1-bottom-title",
+      "inputs": "2857a28c5c8b2f310a8f0091f9cbfd4982e74dd2104079ebe983418e6dbf37d6",
+      "controls": [
+        {
+          "host": "2c164f638d87b7e4dec444034211f98993cee96f968f7b1670249b4c47a95955",
+          "rust": "7c7af2e7c7eac68816d829820ae54e9ebdf657499b8e5074430578be0d9d36f1",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "60c16d61c9c632e19fc2d72a45c8f7959f67cba91382d3937919bc5a6f611a1a",
+          "rust": "b9f87bab2e348c0bcaad74e4b06d597bd9b1b81aeddd8db3260cd84bcfc20680",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.417583,
+        0.577125,
+        2.785
+      ],
+      "node": [
+        0.369792,
+        0.51525,
+        2.959167
+      ],
+      "ms": {
+        "compose": [
+          0.398292,
+          0.408083,
+          0.42675
+        ],
+        "edit": [
+          0.041666,
+          0.04325,
+          0.049667
+        ]
+      },
+      "requests": {
+        "compose": [
+          2842,
+          2842,
+          2842
+        ],
+        "edit": [
+          558,
+          577,
+          577
+        ]
+      },
+      "bytes": {
+        "compose": [
+          718435,
+          718435,
+          718435
+        ],
+        "edit": [
+          102497,
+          110230,
+          110230
+        ]
+      }
+    },
+    {
+      "key": "1-auto-steady",
+      "inputs": "3d516ebca3199ad5bb146bdfeea3c25bbebbfdf837a78f2e791e6160ec6a30ef",
+      "controls": [
+        {
+          "host": "a7cd7ef462c2de3e47e56364ab0c8e26f764bf68254660e0b915ddfb8635b8aa",
+          "rust": "33b83921732229c93fefd54d2bfa15ad59081ec980a1c09e1e4bb7ee118783dc",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "f1de9d70fa1f9809727d825fb5f5550a742252abede5f6cb1a2a115625a46c44",
+          "rust": "9af2afe5be2c396a7ae2ecf641ef343cd6b1d8dbb1a4b427b65e0e933a778a85",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.342625,
+        0.366125,
+        0.495042
+      ],
+      "node": [
+        0.305417,
+        0.4105,
+        0.671541
+      ],
+      "ms": {
+        "compose": [
+          0.347833,
+          0.354875,
+          0.4
+        ],
+        "edit": [
+          0.036334,
+          0.037959,
+          0.04175
+        ]
+      },
+      "requests": {
+        "compose": [
+          2487,
+          2487,
+          2487
+        ],
+        "edit": [
+          502,
+          521,
+          521
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626596,
+          626596,
+          626596
+        ],
+        "edit": [
+          95456,
+          103189,
+          103189
+        ]
+      }
+    },
+    {
+      "key": "1-auto-edge",
+      "inputs": "d98acd190a029a5eba6e542f290b4e636b25bbcf58557a9f1f6f3e9de653e6a5",
+      "controls": [
+        {
+          "host": "56d62095fa221883cd81713cff6b3a0743b0c3935bb72e980515f93e1138c40b",
+          "rust": "8d1e633ad1108fe83b9ba28d2e63782ca1a87fc2aef8f60165346fed8a98e242",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "73600173da4c8f91382dfbd31470ebbb8cd27023a8d87b96053bf89c671d9e84",
+          "rust": "4a0ba773f751633925dfac91088103f815ad011e86a6bb497601350d7697a593",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.392292,
+        0.5155,
+        2.118125
+      ],
+      "node": [
+        0.34475,
+        0.45325,
+        2.329458
+      ],
+      "ms": {
+        "compose": [
+          0.383958,
+          0.397291,
+          0.4115
+        ],
+        "edit": [
+          0.039083,
+          0.040042,
+          0.045958
+        ]
+      },
+      "requests": {
+        "compose": [
+          2746,
+          2746,
+          2746
+        ],
+        "edit": [
+          540,
+          559,
+          559
+        ]
+      },
+      "bytes": {
+        "compose": [
+          691281,
+          691281,
+          691281
+        ],
+        "edit": [
+          100313,
+          108046,
+          108046
+        ]
+      }
+    },
+    {
+      "key": "1-auto-after",
+      "inputs": "bd16cc8035882eed1485bb1036529808669c627b4992c337d5d0da95d513b152",
+      "controls": [
+        {
+          "host": "95cb834ff185f520cd57b9b120f539443ff9ac0e9641a45c4ce3ebc615b1639d",
+          "rust": "a7916c8da8cc1100ace39791f1ac8da46cc3ab673fc792fc19bf3a636c8904bb",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "1f7440da6a07be84b862502784cb4360b16230d8d8602c656e4bc6e0a74ba6fd",
+          "rust": "94e2c8ef6d4e6b52a9f20d9dc8e41111eca58e2963c077f89aa04985005dc740",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.419583,
+        0.566875,
+        2.258708
+      ],
+      "node": [
+        0.368792,
+        0.603709,
+        2.602041
+      ],
+      "ms": {
+        "compose": [
+          0.421667,
+          0.435916,
+          0.450291
+        ],
+        "edit": [
+          0.041917,
+          0.042792,
+          0.045
+        ]
+      },
+      "requests": {
+        "compose": [
+          2994,
+          2994,
+          2994
+        ],
+        "edit": [
+          567,
+          586,
+          586
+        ]
+      },
+      "bytes": {
+        "compose": [
+          757565,
+          757565,
+          757565
+        ],
+        "edit": [
+          106769,
+          114502,
+          114502
+        ]
+      }
+    },
+    {
+      "key": "1-auto-shorter",
+      "inputs": "8b0a4576d32af1579635fd39d002dac2370a36deba5b0a0ca56a376638c3cbbf",
+      "controls": [
+        {
+          "host": "ae8d0b37109d5b1cc3e427442bbc62838556b230ca89cb7e0e7bb8ff26fab2a3",
+          "rust": "816093c4b6fb8a71b1a94e7e1aa008cc6d557e60c1745232091c901b9c0d67fe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "21a20cd002e636edd71ff23b1e7be08638810f6f142ead553b965b930f51a596",
+          "rust": "e1579d73d44591d24147dc8672d789c60c92e0c3f0f58bc44d43fb6a5ed90b2d",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.366834,
+        0.387916,
+        0.432792
+      ],
+      "node": [
+        0.335583,
+        0.406875,
+        0.465292
+      ],
+      "ms": {
+        "compose": [
+          0.385083,
+          0.395625,
+          0.398041
+        ],
+        "edit": [
+          0.036,
+          0.036917,
+          0.039625
+        ]
+      },
+      "requests": {
+        "compose": [
+          2746,
+          2746,
+          2746
+        ],
+        "edit": [
+          540,
+          563,
+          563
+        ]
+      },
+      "bytes": {
+        "compose": [
+          691281,
+          691281,
+          691281
+        ],
+        "edit": [
+          100313,
+          108846,
+          108846
+        ]
+      }
+    },
+    {
+      "key": "1-auto-taller",
+      "inputs": "8495d79d3cd5e7da0acb8bb5ceea9e7fade85153c52833665fc2822dc86723fd",
+      "controls": [
+        {
+          "host": "d093966f2ae0443b97e54157fd1d3cb6422d2e4f21f24bfae36831f97bbad9eb",
+          "rust": "2522ad93749765723ef55879e9c6466722951e408792dc8fb9d082a7b63864ea",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5513c3b52a8eabc5c4ff339d535e5dcb2f2fc418d46a38814329e6d01c960eb2",
+          "rust": "2173986660eadbb74a477768e0c1832e0efda205be70275da4925aab706e2a16",
+          "figures": [
+            [
+              3,
+              0,
+              "ship",
+              true,
+              1600000,
+              11200000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 4,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              3
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.359625,
+        0.418084,
+        2.032
+      ],
+      "node": [
+        0.328875,
+        0.397917,
+        0.4445
+      ],
+      "ms": {
+        "compose": [
+          0.38675,
+          0.396166,
+          0.397709
+        ],
+        "edit": [
+          0.03675,
+          0.037667,
+          0.037875
+        ]
+      },
+      "requests": {
+        "compose": [
+          2729,
+          2729,
+          2729
+        ],
+        "edit": [
+          523,
+          544,
+          544
+        ]
+      },
+      "bytes": {
+        "compose": [
+          687856,
+          687856,
+          687856
+        ],
+        "edit": [
+          96888,
+          106797,
+          106797
+        ]
+      }
+    },
+    {
+      "key": "1-auto-pair",
+      "inputs": "1c46c3c51d0ec67f929f4f1e74f8e42c1545fe543aedf1d270a4dd5dc3557d71",
+      "controls": [
+        {
+          "host": "1d0d3c35c9f58e4fde68b25dd2314dfbc927a66d4d4a91d26d259a501c02a24e",
+          "rust": "7d7b052eff8bdea72cfc75c3f6580ae49fecbf68af1189d45e03d362dcdb0be3",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "02ab20bbf962f8da42fceaf21aef4517f458e757d1536a9ca4345567a069d7a7",
+          "rust": "bca91d8d1ecb8322d97670e058162acd7712d7ee1356c6b20fb5462e5b957aef",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              5,
+              0,
+              "pier",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 6,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              5
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.398667,
+        0.525334,
+        2.239542
+      ],
+      "node": [
+        0.366125,
+        0.490625,
+        1.110417
+      ],
+      "ms": {
+        "compose": [
+          0.39725,
+          0.413375,
+          0.4245
+        ],
+        "edit": [
+          0.04575,
+          0.048667,
+          0.05175
+        ]
+      },
+      "requests": {
+        "compose": [
+          2838,
+          2838,
+          2838
+        ],
+        "edit": [
+          622,
+          641,
+          641
+        ]
+      },
+      "bytes": {
+        "compose": [
+          700413,
+          700413,
+          700413
+        ],
+        "edit": [
+          108573,
+          116306,
+          116306
+        ]
+      }
+    },
+    {
+      "key": "1-auto-note",
+      "inputs": "8dd54b2bca0aa44a22e8f6adf20ba085484af27f0393c5e3f57f2a505b242f95",
+      "controls": [
+        {
+          "host": "368b20299647a67e79f5c800d93706802baccb9ad910c288effb0daa73f486e5",
+          "rust": "b620543724a878675ccb0cecb272ff9c916f556d5084f5b2ac04343c649abee9",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e240cb51d8214e4ff929fbbcb405366a4119f17f34c8e0f80d0bc013087102d5",
+          "rust": "5f7e01af42d7ee4f0703ca880c7f1e588ffed3b01d8b617fa7279b4fdb59cefe",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              6400000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.428333,
+        0.538167,
+        2.251875
+      ],
+      "node": [
+        0.413291,
+        0.579792,
+        2.534084
+      ],
+      "ms": {
+        "compose": [
+          0.48575,
+          0.506541,
+          0.539416
+        ],
+        "edit": [
+          0.048083,
+          0.051791,
+          0.054583
+        ]
+      },
+      "requests": {
+        "compose": [
+          3011,
+          3011,
+          3011
+        ],
+        "edit": [
+          649,
+          668,
+          668
+        ]
+      },
+      "bytes": {
+        "compose": [
+          752583,
+          752583,
+          752583
+        ],
+        "edit": [
+          129097,
+          136830,
+          136830
+        ]
+      }
+    },
+    {
+      "key": "1-auto-ref",
+      "inputs": "2dce255ceb8b5278e9f673452d17a6d6a7e597119891a09db78c72be77431d79",
+      "controls": [
+        {
+          "host": "ae0d5398b7d8969fa90df576bc4c885f0dd8c81ba4793bef84976cea93d25f4a",
+          "rust": "9f0a7cced1ce7268096f29c0b108d28531c75eb2ec80d19ef61c0425fcf08896",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "49184c7301508653db9d4399e3c2471980b3e95fd26a1d51e5ee3c7cae8fe3b8",
+          "rust": "ad249fc2fbe5441d38d1ed1eda63f9cda96fe8221437a447f69851706cddb4fc",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.406542,
+        0.52875,
+        0.696208
+      ],
+      "node": [
+        0.354,
+        0.4655,
+        2.404125
+      ],
+      "ms": {
+        "compose": [
+          0.442167,
+          0.450458,
+          0.483792
+        ],
+        "edit": [
+          0.041459,
+          0.044917,
+          0.052667
+        ]
+      },
+      "requests": {
+        "compose": [
+          2905,
+          2905,
+          2905
+        ],
+        "edit": [
+          567,
+          586,
+          586
+        ]
+      },
+      "bytes": {
+        "compose": [
+          725670,
+          725670,
+          725670
+        ],
+        "edit": [
+          103851,
+          111584,
+          111584
+        ]
+      }
+    },
+    {
+      "key": "1-auto-opening",
+      "inputs": "2c125abcc01f94213860767a2e0f3f41922c5230fdff7a422087a8ec2ee756df",
+      "controls": [
+        {
+          "host": "33f58937ae15606a2ef7f413cb93389c83c8782e07581c97ac769d211d803182",
+          "rust": "be1cc14803edef1e74b6c09042affc3a53a823f3e1d0c666e04628d51e809450",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "01317b5444f5ae45a5f5e4f0e764f6a573c0b625721515019093c217145ac316",
+          "rust": "3aefc90c0fbe5c55c8f26458faf49b8f9e89850dd4274bd68305192f1396a703",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.412583,
+        0.710375,
+        1.30025
+      ],
+      "node": [
+        0.332167,
+        0.483625,
+        0.720583
+      ],
+      "ms": {
+        "compose": [
+          0.386667,
+          0.395042,
+          0.412417
+        ],
+        "edit": [
+          0.039291,
+          0.040042,
+          0.04125
+        ]
+      },
+      "requests": {
+        "compose": [
+          2742,
+          2742,
+          2742
+        ],
+        "edit": [
+          537,
+          556,
+          556
+        ]
+      },
+      "bytes": {
+        "compose": [
+          694191,
+          694191,
+          694191
+        ],
+        "edit": [
+          98234,
+          105967,
+          105967
+        ]
+      }
+    },
+    {
+      "key": "1-auto-break",
+      "inputs": "7969c8028942569fb829655f3bc7e0417ee98034f159a9084e7f833d17fc4a85",
+      "controls": [
+        {
+          "host": "f59278cbb8164b7715d5f6c35e2286d46dd5cb5141b3fc5486faa517a6121569",
+          "rust": "4aef8653093db459ccd9e114d4c30f0530384d253d25051bd20d9881d0b22c79",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e77a7d6e618eced4a896ed220b95c27035f03b10b681d168d67fef793d269968",
+          "rust": "6c58fd34bad4b39da1a2b1ff252b809b5db0c2a7053e1fcbba5df5d4f158034a",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.376792,
+        0.489584,
+        2.607333
+      ],
+      "node": [
+        0.319667,
+        0.417917,
+        2.338584
+      ],
+      "ms": {
+        "compose": [
+          0.38675,
+          0.39825,
+          0.413291
+        ],
+        "edit": [
+          0.039834,
+          0.041209,
+          0.044916
+        ]
+      },
+      "requests": {
+        "compose": [
+          2755,
+          2755,
+          2755
+        ],
+        "edit": [
+          544,
+          563,
+          563
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692313,
+          692313,
+          692313
+        ],
+        "edit": [
+          100705,
+          108438,
+          108438
+        ]
+      }
+    },
+    {
+      "key": "1-auto-title",
+      "inputs": "83fbbfca6b71a86fddc5853d5510d086190363a9805fe9ade9134bf01d8310e8",
+      "controls": [
+        {
+          "host": "2c164f638d87b7e4dec444034211f98993cee96f968f7b1670249b4c47a95955",
+          "rust": "7c7af2e7c7eac68816d829820ae54e9ebdf657499b8e5074430578be0d9d36f1",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "60c16d61c9c632e19fc2d72a45c8f7959f67cba91382d3937919bc5a6f611a1a",
+          "rust": "b9f87bab2e348c0bcaad74e4b06d597bd9b1b81aeddd8db3260cd84bcfc20680",
+          "figures": [
+            [
+              4,
+              0,
+              "ship",
+              true,
+              1600000,
+              8000000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 5,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              4
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.392708,
+        0.548125,
+        2.088041
+      ],
+      "node": [
+        0.349042,
+        0.594792,
+        3.667542
+      ],
+      "ms": {
+        "compose": [
+          0.396792,
+          0.406,
+          0.409083
+        ],
+        "edit": [
+          0.040708,
+          0.041334,
+          0.044041
+        ]
+      },
+      "requests": {
+        "compose": [
+          2842,
+          2842,
+          2842
+        ],
+        "edit": [
+          558,
+          577,
+          577
+        ]
+      },
+      "bytes": {
+        "compose": [
+          718435,
+          718435,
+          718435
+        ],
+        "edit": [
+          102497,
+          110230,
+          110230
+        ]
+      }
+    },
+    {
+      "key": "2-top-steady",
+      "inputs": "e0027bf41a586bae1fcdae22566c29bc7bff867c9552c7fa08fc33109b0ccf66",
+      "controls": [
+        {
+          "host": "48a77dedda1bfe2833b764790443bffb99dc8426937ce904cde8c959af75dc8a",
+          "rust": "64ffed0607d5f8591694dd074c0ce9bdbacfab05d1f9b2d6e9d8456b924a1a2a",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "532bae6df9ce973367eb352cf4c86842712eecb59bfe06f7ed3dc0b059a59777",
+          "rust": "cffb9ac88f5b9a153c6e411810163b595624d654df6e011b0fed6347789c3522",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.346958,
+        0.498458,
+        0.807708
+      ],
+      "node": [
+        0.294584,
+        0.378792,
+        0.594708
+      ],
+      "ms": {
+        "compose": [
+          0.347625,
+          0.358417,
+          0.366833
+        ],
+        "edit": [
+          0.033875,
+          0.035459,
+          0.038875
+        ]
+      },
+      "requests": {
+        "compose": [
+          2452,
+          2452,
+          2452
+        ],
+        "edit": [
+          467,
+          486,
+          486
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626914,
+          626914,
+          626914
+        ],
+        "edit": [
+          95774,
+          103507,
+          103507
+        ]
+      }
+    },
+    {
+      "key": "2-top-edge",
+      "inputs": "b945a4a5258a0980bf05d495f42ef51cfdfda1a662152d31a98f16e011142ac3",
+      "controls": [
+        {
+          "host": "c326421e15df3f98a677f44b04264c04a29e46590a2090f964edbab294459dc9",
+          "rust": "5efa8ed0bdbb8c92187294e9ed68d019869175f41d84053323706a1f399580e0",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "19aaf240f47538a7bf8075d897cd097d73cb273fb220204cffe6c706b2dee01a",
+          "rust": "b9d003ab4a496be381af8778a82a3ea440b30fb811bafced4882603079ee89b6",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.370209,
+        0.519625,
+        0.855958
+      ],
+      "node": [
+        0.354625,
+        0.669125,
+        2.861125
+      ],
+      "ms": {
+        "compose": [
+          0.385084,
+          0.396791,
+          0.412875
+        ],
+        "edit": [
+          0.037416,
+          0.038,
+          0.042292
+        ]
+      },
+      "requests": {
+        "compose": [
+          2715,
+          2715,
+          2715
+        ],
+        "edit": [
+          509,
+          528,
+          528
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692631,
+          692631,
+          692631
+        ],
+        "edit": [
+          101663,
+          109396,
+          109396
+        ]
+      }
+    },
+    {
+      "key": "2-top-after",
+      "inputs": "02958b29962210ca38071c5a68b69a6e6157b150ad1b6efc06c7ebaea770fe3d",
+      "controls": [
+        {
+          "host": "e1ea9c45c1c636b2ae8765e5df50f818562bf6ff583c8e45e18c4c65a5d39122",
+          "rust": "77b51cca6b0858e2a27ce7fb0d042dc8ed4e12695117cc58f5cc6996266d87c8",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e43ff8b38bea0865784ba39bb76cd48cc0fe44366b1c27572db84c59d57fd181",
+          "rust": "20089028675ab5ba437bb0a0734a4229af30371a443652a4def4ce586f513515",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.400333,
+        0.478875,
+        2.304083
+      ],
+      "node": [
+        0.353916,
+        0.440375,
+        0.541417
+      ],
+      "ms": {
+        "compose": [
+          0.422458,
+          0.4305,
+          0.438542
+        ],
+        "edit": [
+          0.039792,
+          0.0405,
+          0.044708
+        ]
+      },
+      "requests": {
+        "compose": [
+          2959,
+          2959,
+          2959
+        ],
+        "edit": [
+          532,
+          551,
+          551
+        ]
+      },
+      "bytes": {
+        "compose": [
+          758083,
+          758083,
+          758083
+        ],
+        "edit": [
+          107287,
+          115020,
+          115020
+        ]
+      }
+    },
+    {
+      "key": "2-top-shorter",
+      "inputs": "2b263547ed60a5f4a9e6182bf947a41353dcfcc6c34a16e2d14dc6c7ad29ee56",
+      "controls": [
+        {
+          "host": "59b8e940e963ecfaec673b00bae2f00f59f942b89ea707d9441f139cd8702408",
+          "rust": "a14974b6a2754168b44834c5d0cb4aacf1b27c9d0c980b8b127d5497a7272982",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "2dbb97004fc48aa42a732ddefb2f25b506469d7b9888a41992807554e4a6c810",
+          "rust": "8618e9314a8e7f501bfebc4c11ce044fc50b03c8e92a6dc4578097ea1d4e23cc",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.3585,
+        0.453167,
+        0.583542
+      ],
+      "node": [
+        0.320875,
+        0.39675,
+        2.18725
+      ],
+      "ms": {
+        "compose": [
+          0.384375,
+          0.394083,
+          0.406667
+        ],
+        "edit": [
+          0.033125,
+          0.035041,
+          0.040834
+        ]
+      },
+      "requests": {
+        "compose": [
+          2715,
+          2715,
+          2715
+        ],
+        "edit": [
+          509,
+          529,
+          529
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692631,
+          692631,
+          692631
+        ],
+        "edit": [
+          101663,
+          109428,
+          109428
+        ]
+      }
+    },
+    {
+      "key": "2-top-taller",
+      "inputs": "526d448398787066d761986116a1f87cba7aa8009cdbb0157f22a895a4f1475a",
+      "controls": [
+        {
+          "host": "fa3b48ec1f171673db8ab5f896d0ce6ce497b4bbb3dc46dd4a2faeea6100d198",
+          "rust": "dabd72f51359fc8836a938a58c903d2870ec5afa3d9dcf9c56bb1841dc2042ac",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5570d38ce83539541a88ce840f2646a6052f47a9e7478e899dcd9d448a26dbb3",
+          "rust": "de24febecef0d1fc222c49d8b2a228f81f5de63616d9206135bcd07075d1f12b",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.347625,
+        0.375958,
+        0.542417
+      ],
+      "node": [
+        0.324291,
+        0.499334,
+        2.255125
+      ],
+      "ms": {
+        "compose": [
+          0.383666,
+          0.394291,
+          0.420291
+        ],
+        "edit": [
+          0.033875,
+          0.036042,
+          0.038417
+        ]
+      },
+      "requests": {
+        "compose": [
+          2695,
+          2695,
+          2695
+        ],
+        "edit": [
+          489,
+          509,
+          509
+        ]
+      },
+      "bytes": {
+        "compose": [
+          690286,
+          690286,
+          690286
+        ],
+        "edit": [
+          99318,
+          107115,
+          107115
+        ]
+      }
+    },
+    {
+      "key": "2-top-pair",
+      "inputs": "010279304da9a561b8e1e9600d57c46c90a244f9bab4bbca2ec85c47ba26b7c6",
+      "controls": [
+        {
+          "host": "56bea55d884813e3488551b52facf37d63cba2f0e2d5f84f92c670e827622b6f",
+          "rust": "9d767c0f803bcf782ad38f5d3fd128c5a4945d4bb2833b9921af8814fb3d1ecc",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e13d84b1bc5dfe1177ad1576beac3a1aa5d3788c9940ad848535762533f84191",
+          "rust": "c7ff6175c33b1f7ddbdc0ca38c49780a4e5cdc685471a8d070a9f01b0de0afc2",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.389542,
+        0.506917,
+        2.493875
+      ],
+      "node": [
+        0.355834,
+        0.459875,
+        0.635208
+      ],
+      "ms": {
+        "compose": [
+          0.396833,
+          0.406875,
+          0.416125
+        ],
+        "edit": [
+          0.042083,
+          0.042833,
+          0.044834
+        ]
+      },
+      "requests": {
+        "compose": [
+          2792,
+          2792,
+          2792
+        ],
+        "edit": [
+          576,
+          595,
+          595
+        ]
+      },
+      "bytes": {
+        "compose": [
+          699882,
+          699882,
+          699882
+        ],
+        "edit": [
+          108042,
+          115775,
+          115775
+        ]
+      }
+    },
+    {
+      "key": "2-top-note",
+      "inputs": "199cc062150246fc75b3bf6a6c8d9b73382004f80e69d5038b62694ea3763699",
+      "controls": [
+        {
+          "host": "d96765bf7fe609f49cfe154fdcd4c81380abab125d34c0f2850f0b39fff95fbb",
+          "rust": "4b8e1953ce2f46bd99f9515fb8f108b09f0f5f5fcdbd0bf903a080e193d11898",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "1406f1385497ab99c86c3afc00eee15258d170e220330019ca4ceb77b2ec1e39",
+          "rust": "399caf0d1183cc590ef5c43f80c050d557e1c9317020f34d97f32612bb789dd1",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.412708,
+        0.609,
+        2.586917
+      ],
+      "node": [
+        0.369083,
+        0.481334,
+        0.572167
+      ],
+      "ms": {
+        "compose": [
+          0.480625,
+          0.496917,
+          0.533958
+        ],
+        "edit": [
+          0.045584,
+          0.048417,
+          0.061875
+        ]
+      },
+      "requests": {
+        "compose": [
+          2979,
+          2979,
+          2979
+        ],
+        "edit": [
+          617,
+          636,
+          636
+        ]
+      },
+      "bytes": {
+        "compose": [
+          753757,
+          753757,
+          753757
+        ],
+        "edit": [
+          130271,
+          138004,
+          138004
+        ]
+      }
+    },
+    {
+      "key": "2-top-ref",
+      "inputs": "601804315336caf4d28206267c50a824941bc6aae3600df14212e40a678512e6",
+      "controls": [
+        {
+          "host": "8bcad98bf7ca20dd0c8b369d14ac85448270e0000e7660980c851651a6dab0e7",
+          "rust": "6f590c8dcd900d11151290a29b8a4c86348a5b1127a29670b4ce483942fe62a5",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "ac96c253214577d1ddb22b7f811bff4cc5055973932a86f1242605ca3f65357c",
+          "rust": "996cb7cd70f10d23af26bbfd5f31b92d3727b7d603efcf1371b8b6ffc224e274",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.371709,
+        0.418083,
+        0.554708
+      ],
+      "node": [
+        0.319833,
+        0.368625,
+        2.078375
+      ],
+      "ms": {
+        "compose": [
+          0.438833,
+          0.452416,
+          0.494542
+        ],
+        "edit": [
+          0.039166,
+          0.041625,
+          0.045875
+        ]
+      },
+      "requests": {
+        "compose": [
+          2874,
+          2874,
+          2874
+        ],
+        "edit": [
+          536,
+          555,
+          555
+        ]
+      },
+      "bytes": {
+        "compose": [
+          727020,
+          727020,
+          727020
+        ],
+        "edit": [
+          105201,
+          112934,
+          112934
+        ]
+      }
+    },
+    {
+      "key": "2-top-opening",
+      "inputs": "af6365d18a2b5ea836162ffc956c2f2d791c84913722ac2d73a74d4fe6b6e1a7",
+      "controls": [
+        {
+          "host": "9894c545492e9b315cd2c841cfa35d8d2c3cc7faf9032b3bb6dfe76c8d586536",
+          "rust": "5da7fc8b621f361ccb1c3690130f257e8162555136baf8ae1798fc10d5d8de2e",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "0c1e4d1dd8100ce13e58219113bc61cfd85fae0559890e9bdce3adcafa0a3e11",
+          "rust": "78f54d6276a1a145a5574298799bc14e7164a5976bcaf6cd0af875442e3327c2",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.354792,
+        0.381583,
+        0.573375
+      ],
+      "node": [
+        0.303625,
+        0.324959,
+        0.344708
+      ],
+      "ms": {
+        "compose": [
+          0.385459,
+          0.4205,
+          0.461417
+        ],
+        "edit": [
+          0.037708,
+          0.043958,
+          0.046875
+        ]
+      },
+      "requests": {
+        "compose": [
+          2712,
+          2712,
+          2712
+        ],
+        "edit": [
+          507,
+          526,
+          526
+        ]
+      },
+      "bytes": {
+        "compose": [
+          697653,
+          697653,
+          697653
+        ],
+        "edit": [
+          101696,
+          109429,
+          109429
+        ]
+      }
+    },
+    {
+      "key": "2-top-break",
+      "inputs": "9001e19b6000a7e715f71fc2c69f2cd62cddf0a3695017c585d3b38643902f3d",
+      "controls": [
+        {
+          "host": "d91ddcf1d4520a09b5db54f3af6daffc970ea1da7e65ae958a63b12972d58828",
+          "rust": "52a647fab13cab19274865444d63ca43fdaf615ed8bfbfc5c2854fdc63b39cde",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "c40969cb3f1d955dfe889f407f66dcd61d172efd57320df5424b19cba69cd713",
+          "rust": "4c19be927311f727797e41f2126631929d229320d3c1e99bd1f7a9edff13c91e",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.354458,
+        0.385625,
+        0.546875
+      ],
+      "node": [
+        0.309292,
+        0.334792,
+        0.482125
+      ],
+      "ms": {
+        "compose": [
+          0.385542,
+          0.39925,
+          0.402959
+        ],
+        "edit": [
+          0.037083,
+          0.03875,
+          0.041542
+        ]
+      },
+      "requests": {
+        "compose": [
+          2724,
+          2724,
+          2724
+        ],
+        "edit": [
+          513,
+          532,
+          532
+        ]
+      },
+      "bytes": {
+        "compose": [
+          693663,
+          693663,
+          693663
+        ],
+        "edit": [
+          102055,
+          109788,
+          109788
+        ]
+      }
+    },
+    {
+      "key": "2-top-title",
+      "inputs": "9a34711fd23756f6c5f2020b9b1e219d5d80f3c12d37b9f64606aa482d1f090b",
+      "controls": [
+        {
+          "host": "32cfc49ca6542a59b2f4e006abf32b04ef4305bd76509a3a36f4c62cb0b36b9a",
+          "rust": "badd45751221f13affd11489a937e292b5628a028b972beb6907de17a616bf64",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5ff68617ee738b6f947608ac762b9e09f594027a016688e566b2e301d10aafe7",
+          "rust": "ec0746aa850e3d5038ed8ffeccddac19eace254fd9e9ee7f35d998ac308042a0",
+          "figures": [
+            [
+              2,
+              1,
+              "ship",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.368542,
+        0.407875,
+        0.594458
+      ],
+      "node": [
+        0.322292,
+        0.396667,
+        0.588542
+      ],
+      "ms": {
+        "compose": [
+          0.398084,
+          0.411334,
+          0.451917
+        ],
+        "edit": [
+          0.038125,
+          0.039292,
+          0.039583
+        ]
+      },
+      "requests": {
+        "compose": [
+          2808,
+          2808,
+          2808
+        ],
+        "edit": [
+          524,
+          543,
+          543
+        ]
+      },
+      "bytes": {
+        "compose": [
+          719017,
+          719017,
+          719017
+        ],
+        "edit": [
+          103079,
+          110812,
+          110812
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-steady",
+      "inputs": "4689977eca826ca739c2287b778e97a95897f122bf3880b2de6476870859a094",
+      "controls": [
+        {
+          "host": "48a77dedda1bfe2833b764790443bffb99dc8426937ce904cde8c959af75dc8a",
+          "rust": "64ffed0607d5f8591694dd074c0ce9bdbacfab05d1f9b2d6e9d8456b924a1a2a",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "532bae6df9ce973367eb352cf4c86842712eecb59bfe06f7ed3dc0b059a59777",
+          "rust": "cffb9ac88f5b9a153c6e411810163b595624d654df6e011b0fed6347789c3522",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.32975,
+        0.452542,
+        2.258083
+      ],
+      "node": [
+        0.27925,
+        0.339083,
+        0.523916
+      ],
+      "ms": {
+        "compose": [
+          0.349167,
+          0.365625,
+          0.399333
+        ],
+        "edit": [
+          0.033042,
+          0.034958,
+          0.038208
+        ]
+      },
+      "requests": {
+        "compose": [
+          2452,
+          2452,
+          2452
+        ],
+        "edit": [
+          467,
+          486,
+          486
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626914,
+          626914,
+          626914
+        ],
+        "edit": [
+          95774,
+          103507,
+          103507
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-edge",
+      "inputs": "6f20efad97e39acb846aa7d469eb4e95208fb4e84197c93797d5e1991300e39f",
+      "controls": [
+        {
+          "host": "9c5879535b202fd5521dd9bfae06b5b43332a5f91db801eeeaf4f08df7e82736",
+          "rust": "1f3203ff292455760a815a0d8673ddc57ac0fa1cf542deca4fb0d5b19db433e1",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "f0eee4ccb9f046e3cebf75b7b787d057c947cf4626dc98ee98742c06be87c2eb",
+          "rust": "bed0a4e4b4e1ff3f7e74bac4f188dbd750e02c65aa8ba0c2eb84f78313f352cb",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.371875,
+        0.48,
+        0.570583
+      ],
+      "node": [
+        0.333333,
+        0.49025,
+        2.507875
+      ],
+      "ms": {
+        "compose": [
+          0.382959,
+          0.392958,
+          0.408958
+        ],
+        "edit": [
+          0.037042,
+          0.037583,
+          0.037667
+        ]
+      },
+      "requests": {
+        "compose": [
+          2715,
+          2715,
+          2715
+        ],
+        "edit": [
+          509,
+          528,
+          528
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692631,
+          692631,
+          692631
+        ],
+        "edit": [
+          101663,
+          109396,
+          109396
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-after",
+      "inputs": "bf1d9eb96854647bdbefeca81fa6c994341c30c787ce7edeff7fd7dd7c58c9ec",
+      "controls": [
+        {
+          "host": "711f7f280e027019516d2e9669c58b49098efee3dcbe7fc27586ee23cc931af9",
+          "rust": "cc52ea44143cb392ea88b5a65b73423f9a4cb09eb041ea32581f3a8b1cfd1e6a",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "707fd577ea0b44dc534f56972df5db852ac97658c615a30b0ac8dead54acfc10",
+          "rust": "2fbc95dd94ba096a0dcd06ac978f2fc39df8b46c7920c813fad239d7da08ebcd",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.459542,
+        1.332916,
+        2.735333
+      ],
+      "node": [
+        0.361333,
+        0.63025,
+        2.587875
+      ],
+      "ms": {
+        "compose": [
+          0.421208,
+          0.433916,
+          0.474292
+        ],
+        "edit": [
+          0.039,
+          0.041458,
+          0.044709
+        ]
+      },
+      "requests": {
+        "compose": [
+          2963,
+          2963,
+          2963
+        ],
+        "edit": [
+          536,
+          555,
+          555
+        ]
+      },
+      "bytes": {
+        "compose": [
+          758915,
+          758915,
+          758915
+        ],
+        "edit": [
+          108119,
+          115852,
+          115852
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-shorter",
+      "inputs": "624a78250dabb68958a193e35e9e1de2507e2cb0cbfc0ddc158b9667c1d29ced",
+      "controls": [
+        {
+          "host": "0c51e3a198d51c7bfe0844257b2b3bfc217d2cd248f1b4a48418e5178b5ab85a",
+          "rust": "7ef7e394a202f761bf46f5f0b99de518b24cec1728aeedb58ac5c81be9cc00f8",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              9959000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "9461b434f930644b0efd927e20e47eecb969fb5adce2dc61523df5892dbefe27",
+          "rust": "1a489d9ff90a7d13b5e73003e83fcdf5557e01d993ec3fc3b07df025c4618a37",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              9959000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.380292,
+        0.779584,
+        3.186083
+      ],
+      "node": [
+        0.337791,
+        0.469,
+        0.848709
+      ],
+      "ms": {
+        "compose": [
+          0.385709,
+          0.396334,
+          0.4085
+        ],
+        "edit": [
+          0.033375,
+          0.035166,
+          0.039666
+        ]
+      },
+      "requests": {
+        "compose": [
+          2719,
+          2719,
+          2719
+        ],
+        "edit": [
+          513,
+          532,
+          532
+        ]
+      },
+      "bytes": {
+        "compose": [
+          693431,
+          693431,
+          693431
+        ],
+        "edit": [
+          102463,
+          110196,
+          110196
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-taller",
+      "inputs": "d086b0ab6d87077f1c185f70cdadb7ce599f5b7942775efeaeafc791835240a1",
+      "controls": [
+        {
+          "host": "fa3b48ec1f171673db8ab5f896d0ce6ce497b4bbb3dc46dd4a2faeea6100d198",
+          "rust": "dabd72f51359fc8836a938a58c903d2870ec5afa3d9dcf9c56bb1841dc2042ac",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5570d38ce83539541a88ce840f2646a6052f47a9e7478e899dcd9d448a26dbb3",
+          "rust": "de24febecef0d1fc222c49d8b2a228f81f5de63616d9206135bcd07075d1f12b",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.388417,
+        0.530084,
+        0.646042
+      ],
+      "node": [
+        0.329625,
+        0.429083,
+        2.649417
+      ],
+      "ms": {
+        "compose": [
+          0.384291,
+          0.396208,
+          0.418792
+        ],
+        "edit": [
+          0.034041,
+          0.034875,
+          0.040333
+        ]
+      },
+      "requests": {
+        "compose": [
+          2695,
+          2695,
+          2695
+        ],
+        "edit": [
+          489,
+          509,
+          509
+        ]
+      },
+      "bytes": {
+        "compose": [
+          690286,
+          690286,
+          690286
+        ],
+        "edit": [
+          99318,
+          107115,
+          107115
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-pair",
+      "inputs": "dace3f2be305d6be189f9003eac3d8ba7dca1a4e33155fe3252267322d8abfc5",
+      "controls": [
+        {
+          "host": "8ff1f0c9df76a1a12a164f184742c01e8a96a11b8e5ed6e8cfa4071ea8feb6ca",
+          "rust": "f8fb76495757508d49ca52bfacd972abd917efc066e1c29f57a57115046a641f",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "689790a3a81bc013faa3b2051d4ab1b4092ea05846c0b2f48bcc5769a5b78217",
+          "rust": "cdb995df8fd003cad106cb3bc043966599e20c4fda1a39b4a8692e4cfc8af9ea",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.385084,
+        0.497875,
+        2.545542
+      ],
+      "node": [
+        0.344333,
+        0.46725,
+        0.562625
+      ],
+      "ms": {
+        "compose": [
+          0.393042,
+          0.40325,
+          0.439583
+        ],
+        "edit": [
+          0.042125,
+          0.043042,
+          0.04575
+        ]
+      },
+      "requests": {
+        "compose": [
+          2792,
+          2792,
+          2792
+        ],
+        "edit": [
+          576,
+          595,
+          595
+        ]
+      },
+      "bytes": {
+        "compose": [
+          699882,
+          699882,
+          699882
+        ],
+        "edit": [
+          108042,
+          115775,
+          115775
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-note",
+      "inputs": "2b334fb86ca7046eedf724a888cb5a084a95cf2a9c9ca76ca82c1a3e31919c07",
+      "controls": [
+        {
+          "host": "337ead22f6466c9ab052f5f31022c2f41864530aa0fecfdf07c6327a896abd55",
+          "rust": "e49714ecce7432f7c578a8d25a71440f1e833eef775c49c226a0985ba96c99af",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              8359000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "8972daae427c61b0f7105bc0e37d7e0fe2ed29feabbf9f3aff4a09643891eef5",
+          "rust": "c2d31aca36eed64eac8f026baf4be19698c7ad2a139778c2dee8b79638ba29c3",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              8359000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.3985,
+        0.479583,
+        2.245125
+      ],
+      "node": [
+        0.351875,
+        0.421875,
+        0.716
+      ],
+      "ms": {
+        "compose": [
+          0.483583,
+          0.499542,
+          0.542625
+        ],
+        "edit": [
+          0.044958,
+          0.047542,
+          0.050708
+        ]
+      },
+      "requests": {
+        "compose": [
+          2982,
+          2982,
+          2982
+        ],
+        "edit": [
+          620,
+          639,
+          639
+        ]
+      },
+      "bytes": {
+        "compose": [
+          754493,
+          754493,
+          754493
+        ],
+        "edit": [
+          131007,
+          138740,
+          138740
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-ref",
+      "inputs": "334c3786ea22386cbec9e37566cfb19fa0094c7c6ac00bb7e0adb5e690aa55c2",
+      "controls": [
+        {
+          "host": "ffd2f20fd879de3d0e2c4f64fe97ecc7d263aeb3dc0b0e6939b30f0b638c8036",
+          "rust": "bc6f740e2484f61cf847906de12b838e082d0357d64af89fd3c4457cac69998c",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "6e07108872430a85592c123140b143fdcb71e86de479c6aa39e74c0f88886db1",
+          "rust": "5e41326c8dce63ca1d3a960144f6e7f2bdd5b7ea9f58a6d57c1e6e542bc483de",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.371333,
+        0.421,
+        0.440916
+      ],
+      "node": [
+        0.327916,
+        0.830584,
+        2.905375
+      ],
+      "ms": {
+        "compose": [
+          0.442125,
+          0.453709,
+          0.467125
+        ],
+        "edit": [
+          0.040041,
+          0.0415,
+          0.043208
+        ]
+      },
+      "requests": {
+        "compose": [
+          2878,
+          2878,
+          2878
+        ],
+        "edit": [
+          540,
+          559,
+          559
+        ]
+      },
+      "bytes": {
+        "compose": [
+          727820,
+          727820,
+          727820
+        ],
+        "edit": [
+          106001,
+          113734,
+          113734
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-opening",
+      "inputs": "4ef9a00aeb90a44fc8533e17726a56107236f30dcbbd9df01b04a35930ecea1f",
+      "controls": [
+        {
+          "host": "b741f5ead22ca8c7598cdefaad4aef9f2e260dc6c9c33eda858195a847555ada",
+          "rust": "c1626aa4e03498dd78fc68a1ac9a8bfe5e88dd4d1d770b6939578b6773cad684",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "902e66a99cb4180e294380c7b893cdb000dce83894b6d2834ddb0a750dc6bc48",
+          "rust": "00f2e03040de7c0a0947faea51d6b5348f35210d5012b541a7c3e21affe20407",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.351333,
+        0.389167,
+        2.201542
+      ],
+      "node": [
+        0.322959,
+        0.46925,
+        2.420875
+      ],
+      "ms": {
+        "compose": [
+          0.385291,
+          0.39425,
+          0.406583
+        ],
+        "edit": [
+          0.037958,
+          0.038708,
+          0.038791
+        ]
+      },
+      "requests": {
+        "compose": [
+          2712,
+          2712,
+          2712
+        ],
+        "edit": [
+          507,
+          526,
+          526
+        ]
+      },
+      "bytes": {
+        "compose": [
+          697653,
+          697653,
+          697653
+        ],
+        "edit": [
+          101696,
+          109429,
+          109429
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-break",
+      "inputs": "7c9bfdbd92388000db565cf215fd1964752e17b389b84a6fe7c5047d4fbba400",
+      "controls": [
+        {
+          "host": "be7b9796c4a0946fb396cb45f424380eedc5a8b3ce80dbb4e4e5462854977ab3",
+          "rust": "ee4855c3cd4495afecc5d62d1b60cc9511735764fe8abce9076fc4b55d585673",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "d2e64e97e55bcf71a1102cce60e98ff30a01b9835841bd5da5370770905dcbe5",
+          "rust": "dcb9ada0b4fe5398525f65493f9c450ef65d79fa50b54c6fce02d58c6153015d",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.375417,
+        0.531625,
+        2.51075
+      ],
+      "node": [
+        0.305916,
+        0.343,
+        0.408667
+      ],
+      "ms": {
+        "compose": [
+          0.38525,
+          0.401709,
+          0.426292
+        ],
+        "edit": [
+          0.037666,
+          0.041583,
+          0.043375
+        ]
+      },
+      "requests": {
+        "compose": [
+          2728,
+          2728,
+          2728
+        ],
+        "edit": [
+          517,
+          536,
+          536
+        ]
+      },
+      "bytes": {
+        "compose": [
+          694463,
+          694463,
+          694463
+        ],
+        "edit": [
+          102855,
+          110588,
+          110588
+        ]
+      }
+    },
+    {
+      "key": "2-bottom-title",
+      "inputs": "ded145431875489eea8ce69dcaac9fe9aeace28492f46f8b8fa2b42d58edcc58",
+      "controls": [
+        {
+          "host": "352188d4103f802bca7a3252260e8c2444163d25c7a98a0448c5eee02ab9483e",
+          "rust": "7634869f39e1a526a3454441b9c10bd65207032f6e1dfe0f834f56b59bc578dc",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "d73c9bb04fe0129fb791ec24afe3562f27166bd2e83680d79899db13fc178b3b",
+          "rust": "50f8db645b5a2b90768eb0a3924f4e9c014026ba6e6aa536bfc9313513c64212",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.378875,
+        0.485958,
+        0.844459
+      ],
+      "node": [
+        0.325833,
+        0.438375,
+        2.37525
+      ],
+      "ms": {
+        "compose": [
+          0.394833,
+          0.402292,
+          0.426916
+        ],
+        "edit": [
+          0.0385,
+          0.039375,
+          0.042
+        ]
+      },
+      "requests": {
+        "compose": [
+          2811,
+          2811,
+          2811
+        ],
+        "edit": [
+          527,
+          546,
+          546
+        ]
+      },
+      "bytes": {
+        "compose": [
+          719785,
+          719785,
+          719785
+        ],
+        "edit": [
+          103847,
+          111580,
+          111580
+        ]
+      }
+    },
+    {
+      "key": "2-auto-steady",
+      "inputs": "999938d8dae23a8b6879b20d6f2d4307921e38e8ab99047f480057726a4c8b1e",
+      "controls": [
+        {
+          "host": "48a77dedda1bfe2833b764790443bffb99dc8426937ce904cde8c959af75dc8a",
+          "rust": "64ffed0607d5f8591694dd074c0ce9bdbacfab05d1f9b2d6e9d8456b924a1a2a",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "532bae6df9ce973367eb352cf4c86842712eecb59bfe06f7ed3dc0b059a59777",
+          "rust": "cffb9ac88f5b9a153c6e411810163b595624d654df6e011b0fed6347789c3522",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.318584,
+        0.396625,
+        2.555
+      ],
+      "node": [
+        0.28475,
+        0.3985,
+        0.946917
+      ],
+      "ms": {
+        "compose": [
+          0.346208,
+          0.354375,
+          0.365333
+        ],
+        "edit": [
+          0.034125,
+          0.034708,
+          0.034792
+        ]
+      },
+      "requests": {
+        "compose": [
+          2452,
+          2452,
+          2452
+        ],
+        "edit": [
+          467,
+          486,
+          486
+        ]
+      },
+      "bytes": {
+        "compose": [
+          626914,
+          626914,
+          626914
+        ],
+        "edit": [
+          95774,
+          103507,
+          103507
+        ]
+      }
+    },
+    {
+      "key": "2-auto-edge",
+      "inputs": "df4212328d6b37cfb2c012d669f07af79aa74ef8b20deabf6bcfef2ab1bd90c1",
+      "controls": [
+        {
+          "host": "c326421e15df3f98a677f44b04264c04a29e46590a2090f964edbab294459dc9",
+          "rust": "5efa8ed0bdbb8c92187294e9ed68d019869175f41d84053323706a1f399580e0",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "19aaf240f47538a7bf8075d897cd097d73cb273fb220204cffe6c706b2dee01a",
+          "rust": "b9d003ab4a496be381af8778a82a3ea440b30fb811bafced4882603079ee89b6",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.363208,
+        1.228,
+        2.958209
+      ],
+      "node": [
+        0.318209,
+        0.373125,
+        2.26725
+      ],
+      "ms": {
+        "compose": [
+          0.384625,
+          0.418292,
+          0.43225
+        ],
+        "edit": [
+          0.037167,
+          0.040625,
+          0.041708
+        ]
+      },
+      "requests": {
+        "compose": [
+          2715,
+          2715,
+          2715
+        ],
+        "edit": [
+          509,
+          528,
+          528
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692631,
+          692631,
+          692631
+        ],
+        "edit": [
+          101663,
+          109396,
+          109396
+        ]
+      }
+    },
+    {
+      "key": "2-auto-after",
+      "inputs": "93990dc181473c7f218b5034ee4df727802eda505f35f130e195e4772565d536",
+      "controls": [
+        {
+          "host": "711f7f280e027019516d2e9669c58b49098efee3dcbe7fc27586ee23cc931af9",
+          "rust": "cc52ea44143cb392ea88b5a65b73423f9a4cb09eb041ea32581f3a8b1cfd1e6a",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "707fd577ea0b44dc534f56972df5db852ac97658c615a30b0ac8dead54acfc10",
+          "rust": "2fbc95dd94ba096a0dcd06ac978f2fc39df8b46c7920c813fad239d7da08ebcd",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.402375,
+        0.539541,
+        2.558958
+      ],
+      "node": [
+        0.342,
+        0.397041,
+        2.293
+      ],
+      "ms": {
+        "compose": [
+          0.421,
+          0.432917,
+          0.45325
+        ],
+        "edit": [
+          0.039708,
+          0.040542,
+          0.043083
+        ]
+      },
+      "requests": {
+        "compose": [
+          2963,
+          2963,
+          2963
+        ],
+        "edit": [
+          536,
+          555,
+          555
+        ]
+      },
+      "bytes": {
+        "compose": [
+          758915,
+          758915,
+          758915
+        ],
+        "edit": [
+          108119,
+          115852,
+          115852
+        ]
+      }
+    },
+    {
+      "key": "2-auto-shorter",
+      "inputs": "6a3d91cca35da466b57aa517ef12062088a46a077d6acf0688d9c6d4bfc2bfb8",
+      "controls": [
+        {
+          "host": "59b8e940e963ecfaec673b00bae2f00f59f942b89ea707d9441f139cd8702408",
+          "rust": "a14974b6a2754168b44834c5d0cb4aacf1b27c9d0c980b8b127d5497a7272982",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "9461b434f930644b0efd927e20e47eecb969fb5adce2dc61523df5892dbefe27",
+          "rust": "1a489d9ff90a7d13b5e73003e83fcdf5557e01d993ec3fc3b07df025c4618a37",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              9959000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.358125,
+        0.411917,
+        2.326083
+      ],
+      "node": [
+        0.31025,
+        0.344583,
+        0.414333
+      ],
+      "ms": {
+        "compose": [
+          0.383791,
+          0.395459,
+          0.4035
+        ],
+        "edit": [
+          0.032667,
+          0.034375,
+          0.034458
+        ]
+      },
+      "requests": {
+        "compose": [
+          2715,
+          2715,
+          2715
+        ],
+        "edit": [
+          509,
+          532,
+          532
+        ]
+      },
+      "bytes": {
+        "compose": [
+          692631,
+          692631,
+          692631
+        ],
+        "edit": [
+          101663,
+          110196,
+          110196
+        ]
+      }
+    },
+    {
+      "key": "2-auto-taller",
+      "inputs": "b9c7ab83db202e632b023249c237058c7363f465b28f94f8a923591d02f54edf",
+      "controls": [
+        {
+          "host": "fa3b48ec1f171673db8ab5f896d0ce6ce497b4bbb3dc46dd4a2faeea6100d198",
+          "rust": "dabd72f51359fc8836a938a58c903d2870ec5afa3d9dcf9c56bb1841dc2042ac",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "5570d38ce83539541a88ce840f2646a6052f47a9e7478e899dcd9d448a26dbb3",
+          "rust": "de24febecef0d1fc222c49d8b2a228f81f5de63616d9206135bcd07075d1f12b",
+          "figures": [
+            [
+              1,
+              1,
+              "ship",
+              true,
+              17200000,
+              13159000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 2,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              1
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.356084,
+        0.374917,
+        0.460125
+      ],
+      "node": [
+        0.318375,
+        1.277375,
+        2.324416
+      ],
+      "ms": {
+        "compose": [
+          0.384292,
+          0.393583,
+          0.405541
+        ],
+        "edit": [
+          0.033334,
+          0.034958,
+          0.0365
+        ]
+      },
+      "requests": {
+        "compose": [
+          2695,
+          2695,
+          2695
+        ],
+        "edit": [
+          489,
+          509,
+          509
+        ]
+      },
+      "bytes": {
+        "compose": [
+          690286,
+          690286,
+          690286
+        ],
+        "edit": [
+          99318,
+          107115,
+          107115
+        ]
+      }
+    },
+    {
+      "key": "2-auto-pair",
+      "inputs": "2ee181be90b5fae0bcf87c39ef94f4f79b041081ad69bb65a59774ca36fbc07f",
+      "controls": [
+        {
+          "host": "56bea55d884813e3488551b52facf37d63cba2f0e2d5f84f92c670e827622b6f",
+          "rust": "9d767c0f803bcf782ad38f5d3fd128c5a4945d4bb2833b9921af8814fb3d1ecc",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "e13d84b1bc5dfe1177ad1576beac3a1aa5d3788c9940ad848535762533f84191",
+          "rust": "c7ff6175c33b1f7ddbdc0ca38c49780a4e5cdc685471a8d070a9f01b0de0afc2",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ],
+            [
+              2,
+              1,
+              "pier",
+              true,
+              17200000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 2."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ],
+            [
+              "emptyCaption",
+              "pier",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.37275,
+        0.483541,
+        2.333709
+      ],
+      "node": [
+        0.33475,
+        0.468166,
+        2.565916
+      ],
+      "ms": {
+        "compose": [
+          0.395666,
+          0.405417,
+          0.410042
+        ],
+        "edit": [
+          0.040417,
+          0.043542,
+          0.048583
+        ]
+      },
+      "requests": {
+        "compose": [
+          2792,
+          2792,
+          2792
+        ],
+        "edit": [
+          576,
+          595,
+          595
+        ]
+      },
+      "bytes": {
+        "compose": [
+          699882,
+          699882,
+          699882
+        ],
+        "edit": [
+          108042,
+          115775,
+          115775
+        ]
+      }
+    },
+    {
+      "key": "2-auto-note",
+      "inputs": "8587b65d36385b1f5e7e19f3f5014d7a355b137fbdf91e3862b36ee9940d4720",
+      "controls": [
+        {
+          "host": "337ead22f6466c9ab052f5f31022c2f41864530aa0fecfdf07c6327a896abd55",
+          "rust": "e49714ecce7432f7c578a8d25a71440f1e833eef775c49c226a0985ba96c99af",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              8359000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "8972daae427c61b0f7105bc0e37d7e0fe2ed29feabbf9f3aff4a09643891eef5",
+          "rust": "c2d31aca36eed64eac8f026baf4be19698c7ad2a139778c2dee8b79638ba29c3",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              8359000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.391584,
+        0.540125,
+        2.399708
+      ],
+      "node": [
+        0.365917,
+        0.585459,
+        3.011833
+      ],
+      "ms": {
+        "compose": [
+          0.481666,
+          0.493709,
+          0.509875
+        ],
+        "edit": [
+          0.044792,
+          0.046167,
+          0.0485
+        ]
+      },
+      "requests": {
+        "compose": [
+          2980,
+          2980,
+          2980
+        ],
+        "edit": [
+          618,
+          637,
+          637
+        ]
+      },
+      "bytes": {
+        "compose": [
+          754093,
+          754093,
+          754093
+        ],
+        "edit": [
+          130607,
+          138340,
+          138340
+        ]
+      }
+    },
+    {
+      "key": "2-auto-ref",
+      "inputs": "4dca2694f81818d0b8ef5627a1d3fa19cc11c558ce1ebfa02a69a6f6a24637b2",
+      "controls": [
+        {
+          "host": "8bcad98bf7ca20dd0c8b369d14ac85448270e0000e7660980c851651a6dab0e7",
+          "rust": "6f590c8dcd900d11151290a29b8a4c86348a5b1127a29670b4ce483942fe62a5",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "ac96c253214577d1ddb22b7f811bff4cc5055973932a86f1242605ca3f65357c",
+          "rust": "996cb7cd70f10d23af26bbfd5f31b92d3727b7d603efcf1371b8b6ffc224e274",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.370125,
+        0.48925,
+        3.755625
+      ],
+      "node": [
+        0.328209,
+        0.476792,
+        1.823417
+      ],
+      "ms": {
+        "compose": [
+          0.440917,
+          0.45225,
+          0.455334
+        ],
+        "edit": [
+          0.037333,
+          0.040042,
+          0.040291
+        ]
+      },
+      "requests": {
+        "compose": [
+          2874,
+          2874,
+          2874
+        ],
+        "edit": [
+          536,
+          555,
+          555
+        ]
+      },
+      "bytes": {
+        "compose": [
+          727020,
+          727020,
+          727020
+        ],
+        "edit": [
+          105201,
+          112934,
+          112934
+        ]
+      }
+    },
+    {
+      "key": "2-auto-opening",
+      "inputs": "f21900fa6f2ce5d3299f14f25b7d094ac6869bf60b7c3a5903699bc5a519db68",
+      "controls": [
+        {
+          "host": "9894c545492e9b315cd2c841cfa35d8d2c3cc7faf9032b3bb6dfe76c8d586536",
+          "rust": "5da7fc8b621f361ccb1c3690130f257e8162555136baf8ae1798fc10d5d8de2e",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "0c1e4d1dd8100ce13e58219113bc61cfd85fae0559890e9bdce3adcafa0a3e11",
+          "rust": "78f54d6276a1a145a5574298799bc14e7164a5976bcaf6cd0af875442e3327c2",
+          "figures": [
+            [
+              0,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              0
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.360084,
+        0.503708,
+        1.631792
+      ],
+      "node": [
+        0.306,
+        0.321625,
+        0.410708
+      ],
+      "ms": {
+        "compose": [
+          0.386292,
+          0.412166,
+          0.470875
+        ],
+        "edit": [
+          0.03825,
+          0.043791,
+          0.050625
+        ]
+      },
+      "requests": {
+        "compose": [
+          2712,
+          2712,
+          2712
+        ],
+        "edit": [
+          507,
+          526,
+          526
+        ]
+      },
+      "bytes": {
+        "compose": [
+          697653,
+          697653,
+          697653
+        ],
+        "edit": [
+          101696,
+          109429,
+          109429
+        ]
+      }
+    },
+    {
+      "key": "2-auto-break",
+      "inputs": "2a3bef70712d210bd50ea7050382dae186bd9468eabc68ced627f3a93de0c386",
+      "controls": [
+        {
+          "host": "d91ddcf1d4520a09b5db54f3af6daffc970ea1da7e65ae958a63b12972d58828",
+          "rust": "52a647fab13cab19274865444d63ca43fdaf615ed8bfbfc5c2854fdc63b39cde",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "c40969cb3f1d955dfe889f407f66dcd61d172efd57320df5424b19cba69cd713",
+          "rust": "4c19be927311f727797e41f2126631929d229320d3c1e99bd1f7a9edff13c91e",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              1600000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.36425,
+        0.460667,
+        2.48725
+      ],
+      "node": [
+        0.317125,
+        0.341084,
+        0.699291
+      ],
+      "ms": {
+        "compose": [
+          0.382667,
+          0.393125,
+          0.40975
+        ],
+        "edit": [
+          0.03825,
+          0.039,
+          0.04425
+        ]
+      },
+      "requests": {
+        "compose": [
+          2724,
+          2724,
+          2724
+        ],
+        "edit": [
+          513,
+          532,
+          532
+        ]
+      },
+      "bytes": {
+        "compose": [
+          693663,
+          693663,
+          693663
+        ],
+        "edit": [
+          102055,
+          109788,
+          109788
+        ]
+      }
+    },
+    {
+      "key": "2-auto-title",
+      "inputs": "2cffb357bd40cce21066eb7a3f42aa0c94ff5b2237665a7c1fdb88ad76aa7951",
+      "controls": [
+        {
+          "host": "352188d4103f802bca7a3252260e8c2444163d25c7a98a0448c5eee02ab9483e",
+          "rust": "7634869f39e1a526a3454441b9c10bd65207032f6e1dfe0f834f56b59bc578dc",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        },
+        {
+          "host": "d73c9bb04fe0129fb791ec24afe3562f27166bd2e83680d79899db13fc178b3b",
+          "rust": "50f8db645b5a2b90768eb0a3924f4e9c014026ba6e6aa536bfc9313513c64212",
+          "figures": [
+            [
+              2,
+              0,
+              "ship",
+              true,
+              1600000,
+              11559000,
+              14400000,
+              4441000,
+              [
+                "Figura 1."
+              ]
+            ]
+          ],
+          "pages": 3,
+          "warnings": [
+            [
+              "emptyCaption",
+              "ship",
+              2
+            ]
+          ],
+          "diagnostics": [],
+          "changes": {}
+        }
+      ],
+      "wasm": [
+        0.367833,
+        0.448291,
+        0.530208
+      ],
+      "node": [
+        0.322167,
+        0.429833,
+        2.248917
+      ],
+      "ms": {
+        "compose": [
+          0.392,
+          0.402042,
+          0.411125
+        ],
+        "edit": [
+          0.039167,
+          0.039959,
+          0.042583
+        ]
+      },
+      "requests": {
+        "compose": [
+          2811,
+          2811,
+          2811
+        ],
+        "edit": [
+          527,
+          546,
+          546
+        ]
+      },
+      "bytes": {
+        "compose": [
+          719785,
+          719785,
+          719785
+        ],
+        "edit": [
+          103847,
+          111580,
+          111580
+        ]
+      }
+    }
+  ]
+}

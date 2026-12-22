@@ -9294,3 +9294,86 @@ earlier publication projections and diagnostics remain unchanged.
 The 12 resource label differences are tracked in #2582. The
 reservation ceiling still applies to new cases including complex
 notes and page-wide groups.
+
+## Named resource destinations in the VDT and publications (#2582)
+
+[ADR 215](DECISIONS.md#215--separate-a-resource-label-from-its-placed-destination)
+and the [measurements](BENCHMARKS.md#named-fragment-lookup-and-label-feedback-2582)
+cover 96 initial documents and their edited versions. Rust, both
+1.x builders and both session backends agree on 192/192 paragraph
+projections, figure sets and page counts. There are 192 verified
+destinations, up from 72 using a block's first location. The 48
+anchor and heading states retain their previous Rust results.
+The [new lookup](../crates/engine/README.md#following-a-reference)
+returns the same placement for a bare name and an unambiguous
+typed alias. A declared resource owns the first declared placement,
+including when a reference allocates its number first. A known
+resource with no placement has no physical address. Inline anchors
+use their owning block's start.
+
+Use [the baseline session recipe](BENCHMARKS.md#resource-labels-and-destinations-before-2582)
+on the new files, replacing `--before` with `--placed` on
+`resource-sessions.mjs` and adding `--require` to `resource-exports.py`.
+Run both commands a second time with `--described` and new output
+paths. Compare every binary pair, reopen the files and match the
+independently observed labels and link targets against the saved
+1.x projections.
+
+- [Original controls after the fix](results/composed/resource-exports-after.json)
+  cover 90 outputs per session host. HTML and EPUB point at the
+  actual object or text paragraph. In PDF the implicit citation
+  and picture share a block on one page. The annotation covers
+  “Fig. 1” and jumps to (16, 64) pt, the picture's top left.
+  The prefixed reference now changes physical page from 1 to 0.
+  IDML links join each source in a story to its document-wide
+  destination and page. Opening the files in InDesign is a separate
+  check.
+- Both editable DOCX variants use a single bookmark per destination.
+  The only `PAGEREF` in the nine examples belongs to the text
+  anchor. An independent Word reader test reopens two references
+  to a single image and two named spans in a paragraph with zero
+  applied edits. The inline anchor loses its `docxLink` warning.
+  The numbering directive still raises `docxSource`. All other
+  diagnostic lists are unchanged in the original controls.
+- JATS and BITS point to `ship` with the requested resource label.
+  BRF and PEF now retain the prefixed reference. The source-based
+  Braille reader uses the anchor's text where the final printed
+  page is unavailable.
+- The eight original figures lack alternative text. Each triggers
+  `pdfMissingAlt`, and each original PDF with a figure fails
+  veraPDF UA-1. The text-only case passes. The prefix control
+  reports ISO 14289-1 clause 7.3 test 1. Keep this failure visible.
+- [Described pictures](results/composed/resource-described.json)
+  supply a blue sailboat and a Spanish description in the same slot.
+  The 99 outputs per host include nine PDF 1.7 and nine PDF 2.0
+  files. Check the figure alternatives via their structure elements
+  and the link text and coordinates in both versions. All 36 profile
+  checks pass. EPUBCheck reports zero errors and warnings on nine
+  original and nine described EPUBs. These are automated file checks.
+  Human assessment of alternatives and reading order remains separate.
+
+Run the external validators from the described output's `wasm`
+directory. The second version uses the extension `.pdf2` to keep
+its path distinct. Require nine passes for each profile.
+
+~~~sh
+for profile in ua1 2u
+do
+  verapdf --format text --flavour "$profile" ./*.pdf
+done
+for profile in ua2 4
+do
+  verapdf --nonpdfext --format text --flavour "$profile" ./*.pdf2
+done
+for file in ./*.epub
+do
+  epubcheck "$file"
+done
+~~~
+
+Regression runs preserve all 2,885 publication projections and
+diagnostic lists. The 11,287 inline controls and 512 retained
+paragraph snapshots match their established checks. The integration
+suite compares 14,371 replies from 1,570 sessions per host, including
+WASM, a browser, a worker and Python against Node. Legacy target
+records omit placement and unrecognized names remain null.

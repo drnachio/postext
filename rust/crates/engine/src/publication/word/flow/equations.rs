@@ -12,7 +12,7 @@ impl Writer<'_> {
         id: BlockId,
         range: SourceRange,
         tex: &str,
-        anchor: Option<&String>,
+        anchors: &[String],
     ) -> Result<()> {
         let numbering = &s.source.outline.numbering;
         let tagged = numbering.tagged(id).unwrap_or(tex);
@@ -46,13 +46,13 @@ impl Writer<'_> {
         }
         self.body.push_str("</w:pPr>");
         let (open, close) = self.review.delimit(f, s.origin(range, "math", false), None)?;
-        if let Some(name) = anchor {
+        for name in anchors {
             self.review.anchor(name, &mut self.body)?
         }
         for (_, key) in labels(tex) {
             if numbering.get(key).is_some_and(|t| t.block == id)
                 && let Some(name) = self.anchors.get(key)
-                && Some(name) != anchor
+                && !anchors.contains(name)
             {
                 self.review.anchor(name, &mut self.body)?;
             }

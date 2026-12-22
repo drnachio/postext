@@ -53,11 +53,7 @@ impl ResourceLabel {
             Some("full") => &self.full,
             _ => &self.short,
         };
-        let label = match attrs.get("case").map(String::as_str) {
-            Some("upper") => label.to_uppercase(),
-            Some("lower") => label.to_lowercase(),
-            _ => label.clone(),
-        };
+        let label = reference::letter_case(label, attrs.get("case").map(String::as_str));
         if label.is_empty() {
             return self.number.clone();
         }
@@ -162,7 +158,7 @@ impl Outline {
         };
         let scope = doc.config()["numbering"]["scope"].as_str();
         out.through_document = scope == Some("document");
-        let mut refs = false;
+        let mut refs = Vec::new();
         let mut counters = [0u32; 6];
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
@@ -281,7 +277,14 @@ impl Outline {
                         }
                     }
                     BlockKind::Resource(key) => {
-                        out.explicit.insert(key.clone());
+                        // Only the first declaration can supersede an earlier
+                        // citation. Keep its assigned number in either order.
+                        if out.explicit.insert(key.clone())
+                            && let Some(dest) = out.targets.get_mut(key)
+                            && matches!(dest.kind, ReferenceKind::Resource(_))
+                        {
+                            dest.block = id;
+                        }
                         out.register_resource(
                             id,
                             key,
@@ -308,7 +311,6 @@ impl Outline {
                 for span in b.text.spans.iter() {
                     match &span.role {
                         Inline::Reference(key) => {
-                            refs = true;
                             let raw = key.trim_start_matches('#');
                             if let Some(resource) =
                                 doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?))
@@ -324,8 +326,8 @@ impl Outline {
                                     &counters,
                                 );
                             }
-                            if reference::page_style(&span.attrs, &out.defaults) {
-                                out.dependent = true
+                            if !out.dependent && out.resource_key(key).is_none() {
+                                refs.push((key.as_ref(), &span.attrs));
                             }
                         }
                         #[cfg(feature = "csl")]
@@ -359,14 +361,12 @@ impl Outline {
                 },
             );
         }
-        if refs
-            && out
-                .targets
-                .values()
-                .any(|d| d.title.is_empty() && d.kind == ReferenceKind::Anchor && d.number.is_empty())
-        {
-            out.dependent = true;
-        }
+        // Forward references can name numbered statements or inline tables.
+        // Wait for their kinds to be known before scheduling a feedback pass.
+        out.dependent = out.dependent
+            || refs.into_iter().any(|(key, attrs)| {
+                reference::find(&out.targets, key).is_some_and(|dest| dest.needs_folio(attrs, &out.defaults))
+            });
         out
     }
 
@@ -400,9 +400,7 @@ impl Outline {
         Some((key, resource))
     }
     pub(crate) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
-        let key = key.trim_start_matches('#');
-        let (key, d) =
-            self.targets.get_key_value(key).or_else(|| self.targets.get_key_value(reference::unprefixed(key)?))?;
+        let (key, d) = reference::find_entry(&self.targets, key)?;
         matches!(d.kind, ReferenceKind::Resource(_)).then_some(key)
     }
 
@@ -424,11 +422,6 @@ impl Outline {
         headings: &[u32; 6],
     ) {
         if self.resources.contains_key(key) {
-            if self.explicit.contains(key)
-                && let Some(dest) = self.targets.get_mut(key)
-            {
-                dest.block = id;
-            }
             return;
         }
         let Some(resource) = model.or_else(|| doc.resource(key).map(|r| r.metadata())) else { return };
@@ -540,10 +533,9 @@ impl Outline {
         attrs: &crate::markup::Attributes,
         folio: impl FnOnce(BlockId) -> Option<&'a str>,
     ) -> Option<String> {
-        let dest = reference::find(&self.targets, key)?;
+        let (key, dest) = reference::find_entry(&self.targets, key)?;
         if matches!(dest.kind, ReferenceKind::Resource(_))
-            && !reference::page_style(attrs, &self.defaults)
-            && let Some(s) = reference::find(&self.resources, key)
+            && let Some(s) = self.resources.get(key)
         {
             return Some(s.reference(attrs));
         }

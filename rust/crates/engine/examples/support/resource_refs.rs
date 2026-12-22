@@ -67,9 +67,11 @@ pub fn cases() -> Vec<Value> {
 
 pub fn target(v: &Snapshot, key: &str) -> Value {
     let target = v.reference_target(key).expect("known destination");
-    let at = v.locations(target.block).first().copied().expect("placed destination");
+    let at = v.reference_location(key).expect("placed destination");
+    let page = v.reference_page(key).unwrap();
+    assert_eq!(page.index, at.page);
     let f = v.fragment(at).unwrap();
     json!({"block":target.block.index,"resource":matches!(target.kind,ReferenceKind::Resource(_)),
-        "page":at.page,"folio":v.page(at.page).unwrap().label.as_ref(),"fragment":at.fragment,
+        "page":at.page,"folio":page.label.as_ref(),"fragment":at.fragment,
         "role":format!("{:?}",f.role),"anchor":f.anchor.as_deref()})
 }

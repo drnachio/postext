@@ -506,6 +506,11 @@ for(const library of [web,addon]){
     assert.ok(b.carets(0,0,0).length>0);
     assert.equal(b.block(0,0).text,'One word here.');
     assert.equal(b.target('absent'),null);
+    assert.equal(b.target('absent',true),null);
+    assert.equal(a.capabilities().referencePlacement,true);
+    const dusk=a.target('dusk');
+    assert.ok(dusk && !('location' in dusk));
+    assert.deepEqual(a.target('#sec:dusk',true),{...dusk,location:[0,0],pageLabel:a.page(0).label});
     assert.throws(()=>b.request('summary',{get revision(){b.close();return 0;}}),e=>e.code==='busy');
     assert.equal(b.request('summary',{op:'edit',version:999}).revision,0);
     const old=a.export('epub');

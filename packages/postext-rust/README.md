@@ -55,6 +55,12 @@ client. Use `edit_with` and `compose_with` to report progress and check a
 snapshot committed. Operations return `engine::Error`. They never invoke
 a command as a fallback.
 
+To navigate directly on the immutable tree, use
+`snapshot.reference_location("fig:map")` for a page and fragment
+address or `snapshot.reference_page("fig:map")` for a borrowed page.
+`snapshot.reference_target("fig:map")` exposes the logical number
+and label even for an unplaced resource.
+
 | Feature | What it adds |
 | --- | --- |
 | `publication` (default) | Fixed and reflowable HTML and EPUB, SVG, BRF, PEF, JATS and BITS with citation support |

@@ -43,15 +43,21 @@ def word(path):
 def idml(path):
     with ZipFile(path) as archive:
         root = ET.fromstring(archive.read("designmap.xml"))
-        pages = [e.get("DestinationPage") for e in elements(root, "HyperlinkPageDestination")]
+        destinations = {e.get("Self"): e for e in elements(root, "HyperlinkPageDestination")}
+        pages = [e.get("DestinationPage") for e in destinations.values()]
         ids, stories = [], []
         for name in archive.namelist():
             if name.startswith("Stories/") and name.endswith(".xml"):
                 story = ET.fromstring(archive.read(name))
                 ids.extend(e.get("Self") for e in elements(story, "HyperlinkTextSource"))
                 stories.append("".join(content(e) for e in elements(story, "Content")))
-        for entry in elements(root, "Hyperlink"):
-            check(entry.get("Source") in ids, (path, entry.get("Self")))
+        links = elements(root, "Hyperlink")
+        check(sorted(ids) == sorted(e.get("Source") for e in links), (path, ids))
+        for entry in links:
+            dest, = elements(entry, "Destination")
+            target = destinations[content(dest)]
+            check(entry.get("DestinationUniqueKey") == target.get("DestinationUniqueKey"),
+                  (path, entry.get("Self")))
     return [next(s for s in stories if "Véase" in s), pages, len(ids)]
 
 
@@ -63,7 +69,7 @@ def scholarly(path):
     return [content(link), rid, link.get("ref-type")]
 
 
-def inspect(folder, key, pdf):
+def inspect(folder, key, pdf, described):
     def path(ext):
         return folder / (key + "." + ext)
 
@@ -82,13 +88,28 @@ def inspect(folder, key, pdf):
                      if "⠧⠮⠁⠎⠑" in content(e)]
     if pdf:
         import pymupdf
-        with pymupdf.open(path("pdf")) as book:
-            entry["pdf"] = [[i, t.get("page")] for i, p in enumerate(book) for t in p.get_links()]
+        for ext in (["pdf", "pdf2"] if described else ["pdf"]):
+            with pymupdf.open(stream=path(ext).read_bytes(), filetype="pdf") as book:
+                links = [[i, t.get("page")] for i, p in enumerate(book) for t in p.get_links()]
+                annotations = [[p.get_textbox(t["from"]), round(t["to"].x * 100000),
+                                round(t["to"].y * 100000)] for p in book for t in p.get_links()]
+                if ext == "pdf":
+                    entry.update(pdf=links, annotations=annotations)
+                else:
+                    check(links == entry["pdf"] and annotations == entry["annotations"], (key, ext))
+                if described:
+                    version = book.metadata["format"]
+                    check(version == ("PDF 1.7" if ext == "pdf" else "PDF 2.0"), version)
+                    alt = [book.xref_get_key(i, "Alt")[1] for i in range(1, book.xref_length())
+                           if book.xref_get_key(i, "S")[1] == "/Figure"]
+                    check(alt == ([] if key == "anchor-folio" else ["Velero azul con una vela triangular."]),
+                          (key, version, alt))
+                    entry[version] = alt
     entry["diagnostics"] = json.loads(path("diagnostics.json").read_text())
     return entry
 
 
-def require(record, expected, here, key):
+def require(record, expected, here, key, host):
     dest = "p" if key == "anchor-folio" else "figure"
     for ext in ["html", "epub"]:
         label, _, kind = record[ext]
@@ -107,7 +128,11 @@ def require(record, expected, here, key):
         for ext in ["jats", "bits"]:
             check(record[ext] == [expected, "ship", "fig"], (key, ext, record[ext]))
     if "pdf" in record:
-        check(record["pdf"] and all(n == here for _, n in record["pdf"]), (key, record["pdf"]))
+        line, = [l for l in host["lines"] if l[2].startswith("Véase ")]
+        origin = host["figures"][0][4:6] if host["figures"] else host["lines"][0][5:7]
+        check(record["pdf"] == [[line[0], here]], (key, record["pdf"]))
+        annotation, = record["annotations"]
+        check(annotation[1:] == origin and annotation[0].split() == expected.split(), (key, annotation, origin))
 
 
 def main(args):
@@ -118,11 +143,11 @@ def main(args):
         key = data.name.removesuffix(".diagnostics.json")
         for path in data.parent.glob(key + ".*"):
             check(path.read_bytes() == (args.input / "node" / path.name).read_bytes(), path)
-        entry = inspect(data.parent, key, not args.without_pdf)
+        entry = inspect(data.parent, key, not args.without_pdf, args.described)
         label, = [l[2][6:-1] for l in controls[key]["lines"] if l[2].startswith("Véase ")]
         page = controls[key]["figures"][0][0] if controls[key]["figures"] else 0
         if args.require:
-            require(entry, label, page, key)
+            require(entry, label, page, key, controls[key])
         records[key] = dict(expected=label, page=page, **entry)
     check(len(records) == 9, "missing outputs")
     if args.require:
@@ -140,4 +165,5 @@ if __name__ == "__main__":
         p.add_argument(name, type=Path)
     p.add_argument("--without-pdf", action="store_true")
     p.add_argument("--require", action="store_true")
+    p.add_argument("--described", action="store_true")
     main(p.parse_args())

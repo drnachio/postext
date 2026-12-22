@@ -165,7 +165,10 @@ export class NativeSession {
     return this.request<{left: number | null; right: number | null}>('spread', { spread });
   }
   block(chapter: number, block: number) { return this.request<SourceBlock>('block', { chapter, block }); }
-  target(key: string) { return this.request<ReferenceTarget | null>('target', { key }); }
+  /** Request a destination's physical fragment when capabilities().referencePlacement is set. */
+  target(key: string, placement = false) {
+    return this.request<ReferenceTarget | null>('target', placement ? { key, placement } : { key });
+  }
   page(page: number, glyphs = false, designs = false) {
     return this.request<Page>('page', designs ? { page, glyphs, designs, revision: this.revision } : { page, glyphs });
   }

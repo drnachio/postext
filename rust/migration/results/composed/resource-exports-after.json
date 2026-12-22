@@ -1,0 +1,810 @@
+{
+  "after-default": {
+    "expected": "Fig. 1",
+    "page": 0,
+    "epub": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase Fig. 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .FIG' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠋⠊⠛⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "Fig. 1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "after-page": {
+    "expected": "Fig. 1",
+    "page": 0,
+    "epub": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase Fig. 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .FIG' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠋⠊⠛⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "Fig. 1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "after-words": {
+    "expected": "la costa",
+    "page": 0,
+    "epub": [
+      "la costa",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "la costa",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase la costa.El café está listo.",
+      [
+        "pg0"
+      ],
+      3
+    ],
+    "jats": [
+      "la costa",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "la costa",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase la costa.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase la costa.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE LA COSTA'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠇⠁⠀⠉⠕⠎⠞⠁⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "la costa",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "anchor-folio": {
+    "expected": "1",
+    "page": 0,
+    "epub": [
+      "1",
+      "c1b1",
+      "p"
+    ],
+    "html": [
+      "1",
+      "c1b1",
+      "p"
+    ],
+    "idml": [
+      "El puerto.Véase 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "ship",
+      "ship",
+      null
+    ],
+    "bits": [
+      "ship",
+      "ship",
+      null
+    ],
+    "docx": [
+      "Véase .",
+      [
+        "ship"
+      ],
+      [
+        "PAGEREF ship \\h"
+      ]
+    ],
+    "docx-semantic": [
+      "Véase .",
+      [
+        "ship"
+      ],
+      [
+        "PAGEREF ship \\h"
+      ]
+    ],
+    "brf": ".V!ASE PUERTO'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠏⠥⠑⠗⠞⠕⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [],
+      "epub": [],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn"
+      ],
+      "bits": [],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [],
+      "pdf": []
+    }
+  },
+  "before-page": {
+    "expected": "Fig. 1",
+    "page": 1,
+    "epub": [
+      "Fig. 1",
+      "o2",
+      "figure"
+    ],
+    "html": [
+      "Fig. 1",
+      "o2",
+      "figure"
+    ],
+    "idml": [
+      "Véase Fig. 1.Barcos.El café está listo.",
+      [
+        "pg1"
+      ],
+      1
+    ],
+    "jats": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .FIG' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠋⠊⠛⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        0,
+        1
+      ]
+    ],
+    "annotations": [
+      [
+        "Fig. 1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "custom-capital": {
+    "expected": "Lám. 1",
+    "page": 0,
+    "epub": [
+      "Lám. 1",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "Lám. 1",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase Lám. 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "Lám. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Lám. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Lám. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Lám. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .L(M' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠇⠷⠍⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "Lám. 1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "implicit-page": {
+    "expected": "Fig. 1",
+    "page": 0,
+    "epub": [
+      "Fig. 1",
+      "o2",
+      "figure"
+    ],
+    "html": [
+      "Fig. 1",
+      "o2",
+      "figure"
+    ],
+    "idml": [
+      "Véase Fig. 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .FIG' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠋⠊⠛⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        0,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "Fig. 1",
+        1600000,
+        6400000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [],
+      "docx-semantic": [],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "prefix-folio": {
+    "expected": "Fig. 1",
+    "page": 0,
+    "epub": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "Fig. 1",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase Fig. 1.El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "Fig. 1",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase Fig. 1.",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE .FIG' #A'",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠨⠋⠊⠛⠄⠀⠼⠁⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "Fig. 1",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  },
+  "unnumbered-page": {
+    "expected": "lám.",
+    "page": 0,
+    "epub": [
+      "lám.",
+      "o1",
+      "figure"
+    ],
+    "html": [
+      "lám.",
+      "o1",
+      "figure"
+    ],
+    "idml": [
+      "Barcos.Véase lám..El café está listo.",
+      [
+        "pg0"
+      ],
+      1
+    ],
+    "jats": [
+      "lám.",
+      "ship",
+      "fig"
+    ],
+    "bits": [
+      "lám.",
+      "ship",
+      "fig"
+    ],
+    "docx": [
+      "Véase lám..",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "docx-semantic": [
+      "Véase lám..",
+      [
+        "ship"
+      ],
+      []
+    ],
+    "brf": ".V!ASE L(M''",
+    "pef": "⠨⠧⠮⠁⠎⠑⠀⠇⠷⠍⠄⠄",
+    "pdf": [
+      [
+        1,
+        0
+      ]
+    ],
+    "annotations": [
+      [
+        "lám.",
+        1600000,
+        1600000
+      ]
+    ],
+    "diagnostics": {
+      "html-flow": [
+        "missing-alt"
+      ],
+      "epub": [
+        "missing-alt"
+      ],
+      "brf": [],
+      "pef": [],
+      "jats": [
+        "noArticleMetadata",
+        "missingTitle",
+        "missingIssn",
+        "missingAltText"
+      ],
+      "bits": [
+        "missingAltText"
+      ],
+      "docx": [
+        "docxSource"
+      ],
+      "docx-semantic": [
+        "docxSource"
+      ],
+      "idml": [
+        "image.svg"
+      ],
+      "pdf": [
+        "pdfMissingAlt"
+      ]
+    }
+  }
+}

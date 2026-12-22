@@ -333,6 +333,16 @@ class Session:
         """Look up a logical block, its source and all of its page fragments."""
         return self.request("block", chapter=chapter, block=block)
 
+    def target(self, key: str, *, placement: bool = False) -> Optional[Record]:
+        """Resolve a name, optionally returning its page, fragment and printed folio.
+
+        With referencePlacement support, an unplaced target has null location
+        and pageLabel. A missing target returns None.
+        """
+        if placement:
+            return self.request("target", key=key, placement=True)
+        return self.request("target", key=key)
+
     def opening(self, page: int, fragment: int, *, revision: Optional[int] = None) -> Optional[Record]:
         """Read a paragraph's opening. The letter and hanging mark index the fragment's lines."""
         if revision is None:

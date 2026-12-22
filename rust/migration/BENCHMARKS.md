@@ -12637,3 +12637,37 @@ page link for these references. Both Word variants lack bookmarks
 for the cited objects and the inline anchor. A page-form citation
 leaves a question mark in the text. Keep the independent archive,
 XML and PDF inspections alongside byte comparisons.
+
+## Named fragment lookup and label feedback (#2582)
+
+Repeat [the original case matrix](#resource-labels-and-destinations-before-2582)
+with `--before rust/migration/results/composed/resource-refs-before.json`
+on the Python layout comparison. This locks the inputs and both 1.x
+projections and retains the original Rust projections for anchors.
+Use the same 101-sample protocol in a separate run with no concurrent
+builds. [Recorded results](results/composed/resource-refs-after.json)
+include both 1.x hosts, native allocation counts, requested bytes,
+pass counts, diagnostics and the actual destination of every case.
+
+| Control | Fresh p50 / p95 / p99 ms | Edit p50 / p95 / p99 ms | Fresh bytes p50 |
+| --- | ---: | ---: | ---: |
+| after-page | 0.094125 / 0.095166 / 0.096667 | 0.006791 / 0.007917 / 0.008542 | 133,978 |
+| before-page | 0.092792 / 0.096250 / 0.099792 | 0.005750 / 0.007875 / 0.007917 | 118,006 |
+| implicit-page | 0.083833 / 0.087583 / 0.090875 | 0.005250 / 0.007334 / 0.008167 | 102,850 |
+| anchor-folio | 0.088542 / 0.097958 / 0.117167 | 0.007500 / 0.007958 / 0.010416 | 133,037 |
+
+For the 24 resource cases with an extra pass in the original build
+(`page`, `folio`, `upper`, `policy`), the median of case p50s for a
+fresh composition fell from 0.109375 to 0.092646 ms. Summed median
+requested bytes fell from 3,793,006 to 3,110,182. Both states of
+all 24 now resolve without folio feedback. The text anchor retains
+its second pass and its fresh median increased from 0.086667 to
+0.088542 ms, with 96 more requested bytes. The pending lookup for
+a forward name has a cost. Keep these short, warm controls separate
+from book and cold start measurements.
+
+Repeat [the float matrix](#figure-slots-before-2581) without
+`--references` and with
+`--before rust/migration/results/composed/float-anchors-after.json`.
+[All 132 states](results/composed/float-anchors-references.json)
+now match, including the 12 earlier label differences.

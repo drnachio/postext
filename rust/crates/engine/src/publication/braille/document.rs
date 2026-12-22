@@ -195,10 +195,10 @@ impl Writer<'_> {
             return s.clone();
         }
         let outline = &self.book.outline;
-        if let Some(s) = outline.resources.get(key) {
+        if let Some(s) = outline.resource_key(key).and_then(|k| outline.resources.get(k)) {
             return s.reference(attrs);
         }
-        outline.targets.get(key).map(|t| t.title.to_string()).unwrap_or_default()
+        crate::vdt::reference::find(&outline.targets, key).map(|t| t.title.to_string()).unwrap_or_default()
     }
     fn spans(&mut self, text: &Text, prefix: &str) -> String {
         let mut words = Words::default();

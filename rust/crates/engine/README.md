@@ -1685,6 +1685,37 @@ beside their semantic spans and UTF-16 ranges. The fragment exposes a
 caption, and table cells retain text before wrapping. Explicit anchors
 and automatic illustrations can share the source of a paragraph.
 
+### Following a reference
+
+Use `view.reference_target(key)` for its title, number, label and
+owning block. Use `reference_location` for the first placed fragment
+or `reference_page` to borrow the page itself. Both accept the same
+keys as `reference_target`, including an optional leading `#` and
+typed aliases such as `fig:map`. Exact keys take priority. Addresses
+are local to the current snapshot.
+
+~~~rust
+use postext_engine::{Snapshot, vdt::Location};
+
+fn jump_to_map(view: &Snapshot) -> Option<(Location, &str)> {
+    let at = view.reference_location("fig:map")?;
+    let page = view.page(at.page)?;
+    Some((at, &page.label))
+}
+~~~
+
+A citation, two figures and an anchor can share a block. Choose the
+object by its named placement. The first declared placement takes
+precedence over a citation. A resource with no placement can have
+a number without a page. Text anchors identify the start of their
+owning block. To select a particular word, use its source range.
+
+The number printed inside the reference is independent of the page
+label. A resource accepts the short label, `style=full` or
+`style=number`. Page styles fall back to the short label on
+resources and still request a folio for headings and text anchors.
+An explicit `text` overrides the label.
+
 ### Placed resource text and table geometry
 
 A figure, a table and its citation can share a chapter address. A

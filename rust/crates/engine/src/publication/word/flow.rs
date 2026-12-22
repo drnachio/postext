@@ -14,6 +14,14 @@ use crate::{
 };
 use std::{fmt::Write, sync::Arc};
 
+fn can_place(resource: &crate::Resource) -> bool {
+    let d = resource.metadata();
+    d["bitmap"].is_object()
+        || !d["svg"].is_null()
+        || d["video"]["poster"].is_object()
+        || d["table"]["model"]["rows"].is_array()
+}
+
 #[derive(Copy, Clone, PartialEq)]
 enum SectionEnd {
     Band,
@@ -59,16 +67,41 @@ impl Writer<'_> {
         }
         result
     }
+    fn reserve_figure(&mut self, key: &str) {
+        if !self.anchors.contains_key(key) {
+            let name = self.reserve(key);
+            self.anchors.insert(key.to_owned(), name);
+        }
+    }
+
     pub(super) fn flow(&mut self, source: &Manuscript<'_>, job: &mut Job<'_>) -> Result<()> {
         self.body.push_str("<w:body>");
         let mut chapter_names = vec![];
-        let mut anchors = std::collections::BTreeMap::new();
+        let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
         for (c, chapter) in source.document.chapters().enumerate() {
             job.cancel.check()?;
             let name = self.reserve(&format!("chapter_{}", chapter.file));
             self.anchors.insert(chapter.file.to_string(), name.clone());
             chapter_names.push(name);
             for (index, b) in source.chapters[c].blocks().enumerate() {
+                if b.footnote.is_some() {
+                    continue;
+                }
+                // Reserve bookmarks for the figures this story will actually
+                // place, including those after the first referring paragraph.
+                if let BlockKind::Resource(key) = &b.kind
+                    && source.document.resource(key).is_some_and(can_place)
+                {
+                    self.reserve_figure(key);
+                } else {
+                    for span in b.text.spans.iter() {
+                        if let crate::Inline::Reference(key) = &span.role
+                            && let Some((key, _)) = source.outline.cited_float(source.document, key)
+                        {
+                            self.reserve_figure(key);
+                        }
+                    }
+                }
                 if let BlockKind::Math(tex) = &b.kind {
                     for (_, key) in crate::math::numbering::labels(tex) {
                         if !self.anchors.contains_key(key) && source.outline.numbering.get(key).is_some() {
@@ -82,7 +115,15 @@ impl Writer<'_> {
                 {
                     let name = self.reserve(key);
                     self.anchors.entry(key.clone()).or_insert_with(|| name.clone());
-                    anchors.insert(BlockId { chapter: c, index }, name);
+                    anchors.entry(BlockId { chapter: c, index }).or_default().push(name);
+                }
+                for a in b.annotations.iter().filter(|a| a.name.as_ref() == "anchor") {
+                    let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
+                    if !key.is_empty() && !self.anchors.contains_key(key) {
+                        let name = self.reserve(key);
+                        self.anchors.insert(key.into(), name.clone());
+                        anchors.entry(BlockId { chapter: c, index }).or_default().push(name);
+                    }
                 }
             }
         }
@@ -120,18 +161,12 @@ impl Writer<'_> {
                 let r = chapter.range(index).unwrap();
                 if b.is_markdown_table() {
                     self.band(&mut s, false)?;
-                    self.literal_table(&mut s, id, r, anchors.get(&id))?;
+                    self.literal_table(&mut s, id, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
                     continue;
                 }
                 if let BlockKind::Resource(key) = &b.kind
                     && let Some(resource) = source.document.resource(key)
-                    && {
-                        let d = resource.metadata();
-                        d["bitmap"].is_object()
-                            || !d["svg"].is_null()
-                            || d["video"]["poster"].is_object()
-                            || d["table"]["model"]["rows"].is_array()
-                    }
+                    && can_place(resource)
                 {
                     s.last_list = None;
                     self.figure(&mut s, id, resource, true)?;
@@ -156,7 +191,7 @@ impl Writer<'_> {
                     )?;
                     continue;
                 }
-                self.paragraph(&mut s, id, b, r, anchors.get(&id))?;
+                self.paragraph(&mut s, id, b, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
                 for span in b.text.spans.iter() {
                     if let crate::Inline::Reference(key) = &span.role
                         && let Some((key, resource)) = source.outline.cited_float(source.document, key)
@@ -193,13 +228,7 @@ impl Writer<'_> {
         Ok(Some(number))
     }
 
-    fn literal_table(
-        &mut self,
-        s: &mut Story<'_>,
-        id: BlockId,
-        range: SourceRange,
-        anchor: Option<&String>,
-    ) -> Result<()> {
+    fn literal_table(&mut self, s: &mut Story<'_>, id: BlockId, range: SourceRange, anchors: &[String]) -> Result<()> {
         let doc = s.source.document;
         let raw = doc.chapter(id.chapter).unwrap().source.slice(range.start.utf8..range.end.utf8)?;
         let text = crate::Source::new(raw.into_owned());
@@ -211,7 +240,7 @@ impl Writer<'_> {
             s.cancel.check()?;
             let sub = parsed.range(i).unwrap();
             let at = SourceRange { chapter: id.chapter, start: range.start + sub.start, end: range.start + sub.end };
-            self.paragraph(s, id, b, at, if i == 0 { anchor } else { None })?;
+            self.paragraph(s, id, b, at, if i == 0 { anchors } else { &[] })?;
         }
         Ok(())
     }
@@ -222,7 +251,7 @@ impl Writer<'_> {
         id: BlockId,
         b: &Block,
         r: SourceRange,
-        anchor: Option<&String>,
+        anchors: &[String],
     ) -> Result<()> {
         let mut p = String::new();
         let mut replacement = None;
@@ -287,7 +316,7 @@ impl Writer<'_> {
             }
             BlockKind::Math(tex) => {
                 s.no_indent = true;
-                return self.display_equation(s, id, r, tex, anchor);
+                return self.display_equation(s, id, r, tex, anchors);
             }
             BlockKind::Code(language) => {
                 role = format!("code:{language}");
@@ -306,7 +335,7 @@ impl Writer<'_> {
         s.no_indent = matches!(b.kind, BlockKind::Heading(_));
         let (runs, f) = self.runs(s, id, r, replacement.as_ref().unwrap_or(&b.text), false)?;
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{p}</w:pPr>"#)?;
-        if let Some(name) = anchor {
+        for name in anchors {
             self.review.anchor(name, &mut self.body)?;
         }
         if s.no_indent

@@ -58,6 +58,8 @@ export interface Capabilities {
   rubyReadings?: boolean;
   /** Positioned predictions, code frames and vertical typography on detailed lines. */
   previewGlyphs?: boolean;
+  /** Named target queries can return the placed fragment and its printed folio. */
+  referencePlacement?: boolean;
   /** Authored link targets on detailed glyph runs, including predictions. */
   runLinks?: boolean;
   /** Logical text for labels, formulas and swatches in detailed lines. */
@@ -893,6 +895,10 @@ export interface SourceBlock {
 }
 export interface ReferenceTarget {
   block: Block;
+  /** Zero-based in this revision. Null for a known, unplaced target. */
+  location?: readonly [page: number, fragment: number] | null;
+  /** Printed folio of the placed fragment when placement was requested. */
+  pageLabel?: string | null;
   title: string;
   number: string;
   label: string;

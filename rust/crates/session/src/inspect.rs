@@ -296,8 +296,19 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
             Ok(json!({"block":block(id),"kind":b.kind.name(),"source":view.source(id).map(source),
                 "text":t.value.as_ref(),"attrs":b.attrs,"locations":view.locations(id).iter().map(|l|[l.page,l.fragment]).collect::<Vec<_>>()}))
         }
-        "target"=>Ok(view.reference_target(text(v,"key")?).map_or(Value::Null,|t|json!({"block":block(t.block),
-            "title":t.title.as_ref(),"number":t.number.as_ref(),"label":t.label.as_ref()}))),
+        "target"=>{
+            let key=text(v,"key")?;
+            let placement=flag(v,"placement",false)?;
+            let Some(t)=view.reference_target(key) else {return Ok(Value::Null)};
+            let mut item=json!({"block":block(t.block),"title":t.title.as_ref(),
+                "number":t.number.as_ref(),"label":t.label.as_ref()});
+            if placement {
+                let at=view.reference_location(key);
+                item["location"]=json!(at.map(|p|[p.page,p.fragment]));
+                item["pageLabel"]=json!(at.and_then(|p|view.page(p.page)).map(|p|p.label.as_ref()));
+            }
+            Ok(item)
+        }
         "fonts"=>Ok(Value::Array(view.fonts().iter().map(|(id,face)| {
             let d=face.descriptor();
             json!({"id":id.index(),"family":d.family.as_ref(),"index":d.index,"weight":d.weight,"italic":d.italic,

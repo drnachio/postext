@@ -164,7 +164,8 @@ impl Writer<'_> {
                     }
                     // Ask the shared resolver for the page position. Only
                     // a slot that varies with the folio becomes a field.
-                    let name = key.trim_start_matches('#');
+                    let name = crate::vdt::reference::find_entry(&s.source.outline.targets, key)
+                        .map_or_else(|| key.trim_start_matches('#'), |(k, _)| k.as_ref());
                     if label.contains('?')
                         && let Some(target) = self.anchors.get(name)
                         && let Some(known) = s.source.outline.reference_text(key, &span.attrs, |_| Some("\u{fffc}"))
