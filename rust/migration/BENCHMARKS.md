@@ -11638,3 +11638,23 @@ during the timed loop. Exclude file access, PDF generation and checks.
 The Rust allocator records 210 requests for 682,130 bytes per sample.
 This is allocation traffic. It does not measure live memory or the
 cost of editing a retained paragraph.
+
+### Edition layout after #2570
+
+The [same three hosts](#edition-layout-before-2570) now agree on the
+line and the period. [Records](results/config/edition-ink-native.json)
+include both original face hashes and the exact samples.
+
+| Host | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|
+| WASM | .305000 | .959500 | 1.527583 |
+| Addon | .279000 | .802167 | 1.422541 |
+| Native Rust | .026792 | .066458 | .081833 |
+
+The newly breakable line is more expensive. Rust allocates 247 times
+for 683,722 bytes (37 requests and 1,592 bytes more). Median time
+increased by 0.003709 ms. Upper percentiles also increased. The
+machine was shared with the test suite. These short measurements
+do not establish a general latency bound. The shared WASM artifact
+changed from 1,367,671 to 1,368,879 bytes before compression and
+from 566,608 to 567,047 bytes with raw DEFLATE.

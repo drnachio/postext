@@ -167,6 +167,66 @@ pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
     input.spans = spans;
 }
 
+// A CJK word with a legal cut is measured as the sum of its cells
+// and embedded non-CJK runs, including punctuation glued to a cell.
+// The cut policy stays in quote_breaks. Contextual shaping at paint
+// time may select a different form for that same punctuation.
+pub(super) fn quoted_width(
+    worker: &mut Typesetter,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    p: &Piece,
+) -> Result<Option<f64>> {
+    use postext_measure::cjk::classes::is_cjk_here;
+    let input = ctx.input;
+    let range = &p.units;
+    if input.boundaries.is_empty()
+        || range.len() < 2
+        || ctx.style.writing.vertical()
+        || (input.boundaries.binary_search(&(range.start as u32)).is_err()
+            && input.boundaries.binary_search(&(range.end as u32)).is_err())
+    {
+        return Ok(None);
+    }
+    let edges = &input.clusters;
+    let first = edges.partition_point(|&e| e as usize <= range.start);
+    let last = edges.partition_point(|&e| e as usize <= range.end);
+    if last < first + 2 || edges[last - 1] as usize != range.end {
+        return Ok(None);
+    }
+    let start = |i: usize| if i == 0 { 0 } else { edges[i - 1] as usize };
+    if start(first) != range.start {
+        return Ok(None);
+    }
+    let scalar = |i: usize| {
+        let end = *edges.get(i)? as usize;
+        char::decode_utf16(input.units[start(i)..end].iter().copied()).next()?.ok().map(u32::from)
+    };
+    let enclosed = ctx.style.cjk["enclosedAsCjk"] != false;
+    let mut width = 0.;
+    let mut run = range.start;
+    let mut add = |from, to| ink.measure(worker, ctx, &Piece::new(from..to, p.slot, p.level, false, 0.));
+    for i in first..last {
+        let Some(cp) = scalar(i) else { return Ok(None) };
+        if !is_cjk_here(cp, i.checked_sub(1).and_then(scalar), scalar(i + 1), enclosed) {
+            continue;
+        }
+        let at = start(i);
+        if run < at {
+            width += add(run, at)?;
+        }
+        run = start(i + 1);
+        width += add(at, run)?;
+    }
+    if run == range.start {
+        return Ok(None);
+    }
+    if run < range.end {
+        width += add(run, range.end)?;
+    }
+    Ok(Some(width))
+}
+
 fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkDashMetrics {
     let spec = &ctx.faces.specs[slot];
     let face = spec.faces[0];

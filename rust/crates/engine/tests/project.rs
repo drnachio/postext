@@ -578,3 +578,53 @@ fn unknown_keys_follow_the_selected_configuration_through_save_and_edit() -> Res
     assert_eq!(doc.unknown_config_keys(), found);
     Ok(())
 }
+
+#[test]
+fn the_edition_selects_files_and_the_editorial_language_selects_text_rules() -> Result<()> {
+    for (config, lang, keep) in [
+        (json!({}), "en-us", false),
+        (json!({"locale":"ko_kr"}), "ko_kr", true),
+        (json!({"bodyText":{"hyphenation":{"locale":"ko"}}}), "ko", true),
+        (json!({"locale":"ja","bodyText":{"hyphenation":{"locale":"ko"}}}), "ja", false),
+    ] {
+        let manifest = json!({"version":2,"id":"kr","name":"Ink","locale":"de","configVersion":29,
+            "chapters":{"de":[{"file":"d.md","title":"D"}],"ko":[{"file":"k.md","title":"한지"}]},"config":config});
+        let open = OpenOptions { locale: Some("ko-KR".into()), ..Default::default() };
+        let doc = open.from_provider(Arc::new(files(manifest, &[("d.md", "D"), ("k.md", "한지.")])))?;
+        assert_eq!(doc.locale(), "ko");
+        assert_eq!(doc.chapter(0).unwrap().file.as_ref(), "k.md");
+        let s = doc.resolved_styles()?;
+        assert_eq!(s.locale.as_ref(), lang);
+        assert_eq!(s.body.text.shaping_language(), lang);
+        assert_eq!(s.headings[0].text.shaping_language(), lang);
+        assert_eq!(s.body.cjk["wordBreak"] == "keep-all", keep);
+        assert_eq!(open.open(doc.to_bundle()?.into())?.resolved_styles()?.body, s.body);
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_text_defaults_survive_an_in_memory_archive_and_temporary_overrides() -> Result<()> {
+    for locale in ["ar", "es", "ko", "ja", "pt-BR"] {
+        let book = Document::book(
+            "Direct",
+            locale,
+            vec![Chapter::new("x.md", "", "Text.")],
+            json!({"bodyText":{"hyphenation":{"enabled":false}}}),
+        )?;
+        let initial = book.resolved_styles()?;
+        assert_eq!(initial.locale.as_ref(), locale);
+        assert_eq!(initial.body.rtl, locale == "ar");
+        assert_eq!(initial.body.cjk["wordBreak"] == "keep-all", locale == "ko");
+        assert_eq!(book.with_config(json!({}))?.resolved_styles()?.locale, initial.locale);
+        let reopened = Document::from_bundle(&book.to_bundle()?)?;
+        assert_eq!(reopened.manifest(), book.manifest());
+        assert_eq!(reopened.resolved_styles()?.body, initial.body);
+        assert_eq!(reopened.resolved_styles()?.page.right_binding, initial.page.right_binding);
+        // A more specific setting replaces this default.
+        let temporary = book.with_config(json!({"locale":"de"}))?;
+        assert_eq!(temporary.resolved_styles()?.locale.as_ref(), "de");
+        assert_eq!(temporary.to_bundle()?, book.to_bundle()?);
+    }
+    Ok(())
+}

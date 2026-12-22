@@ -218,9 +218,11 @@ impl Styles {
     pub fn print(&self) -> &crate::color::PrintPolicy {
         self.print.get_or_init(|| crate::color::PrintPolicy::resolve(&self.settings, self.page.dpi))
     }
-    /// Resolve a project without measuring or opening fonts.
+    /// Resolve a project without measuring or opening fonts. Edition
+    /// selection chooses content. In the absence of an editorial locale or
+    /// an explicit dictionary, the factory text language governs layout.
     pub fn for_document(doc: &Document) -> Result<Self> {
-        Self::resolve(doc.config(), doc.locale())
+        Self::resolve(doc.config(), doc.default_text_language())
     }
     /// Resolve raw editorial settings and a default content language.
     pub fn resolve(config: &Value, locale: &str) -> Result<Self> {

@@ -113,7 +113,7 @@ pub(super) fn set(
     // Supply it once, before the first optimal trial. An indivisible
     // word wider than every available measure already rules out that
     // trial. Its internal space can hang only on the plain path.
-    let prepared = !cells.is_empty() || input.hang_spaces;
+    let prepared = !cells.is_empty() || input.hang_spaces || !input.boundaries.is_empty();
     let supplied = if prepared { exceptional_words(worker, ink, ctx, &options, &cells)? } else { vec![] };
     if input.hang_spaces && !supplied.is_empty() && options.tracking_per_char == 0. {
         let widest = widths.sizes.iter().copied().fold(0., f64::max);
@@ -333,7 +333,8 @@ fn exceptional_words(
             piece.rotation = u8::from(ctx.style.writing.vertical());
             pieces.clear();
             let with_cells = cells.split(worker, ink, ctx, &piece, &mut pieces)?;
-            if !with_cells {
+            let quoted = if with_cells { None } else { super::cjk::quoted_width(worker, ink, ctx, &piece)? };
+            if !with_cells && quoted.is_none() {
                 let tracking = opts.tracking_per_char > 0. || opts.letter_spacing_px != 0.;
                 if raw.iter().all(|u| *u < 128)
                     || (!tracking || simple_grapheme_count(raw).is_some())
@@ -343,8 +344,13 @@ fn exceptional_words(
                 }
             }
             let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
-            let width =
-                if with_cells { pieces.iter().map(|p| p.width).sum() } else { ink.measure(worker, ctx, &piece)? };
+            let width = if let Some(width) = quoted {
+                width
+            } else if with_cells {
+                pieces.iter().map(|p| p.width).sum()
+            } else {
+                ink.measure(worker, ctx, &piece)?
+            };
             let combined = pieces.iter().filter(|p| p.combined).map(|p| p.units.len() - 1).sum::<usize>();
             result.push(WordAdvance {
                 start: a as u32,

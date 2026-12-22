@@ -347,9 +347,12 @@ impl Document {
             .expect("static project paths and settings")
     }
 
-    /// Build a project entirely in memory. Use [OpenOptions::from_provider]
-    /// to include assets or edition-specific manifest fields.
-    pub fn book(name: &str, locale: &str, chapters: Vec<Chapter>, config: Value) -> Result<Self> {
+    /// Build a project entirely in memory. The caller supplies both a
+    /// served edition and a default text language through `locale`. The
+    /// project records this default so reopening it preserves the layout.
+    /// A locale or dictionary in the settings takes precedence.
+    /// Use [OpenOptions::from_provider] for assets and edition metadata.
+    pub fn book(name: &str, locale: &str, chapters: Vec<Chapter>, mut config: Value) -> Result<Self> {
         if chapters.is_empty() || name.trim().is_empty() || locale.trim().is_empty() {
             return Err(Error::Manifest("a book needs a name, language and chapter".into()));
         }
@@ -362,6 +365,17 @@ impl Document {
             if file != &*chapter.file || file == "preset.json" || !names.insert(file) {
                 return Err(Error::InvalidPath(chapter.file.to_string()));
             }
+        }
+        // A manifest locale alone selects files. Preserve the author's
+        // text default as the lowest-priority layout setting. In
+        // particular it must not override a chapter's spoken language.
+        let body = &config["bodyText"];
+        let hyphen = &body["hyphenation"];
+        if (body.is_null() || body.is_object())
+            && (hyphen.is_null() || hyphen.is_object())
+            && [&config["locale"], &hyphen["tag"], &hyphen["locale"]].into_iter().all(Value::is_null)
+        {
+            config["bodyText"]["hyphenation"]["locale"] = Value::from(locale.trim());
         }
         let specs: Vec<_> = chapters.iter().map(|c| json!({"file":&*c.file, "title":&*c.title})).collect();
         let manifest = json!({"id":"book", "name":name, "version":2, "locale":locale,
@@ -412,6 +426,15 @@ impl Document {
     /// Language actually served, which can differ from the requested language.
     pub fn locale(&self) -> &str {
         &self.project.tag
+    }
+    // Replacement settings supplied through with_config may omit the
+    // stored language. A direct caller still supplied a text default.
+    pub(crate) fn default_text_language(&self) -> &str {
+        if self.project.synthetic {
+            self.locale()
+        } else {
+            crate::style::defaults()["bodyText"]["hyphenation"]["locale"].as_str().expect("factory hyphenation locale")
+        }
     }
     /// Edition-specific name, identifiers, start state, cover file and view.
     pub fn metadata(&self) -> &Value {

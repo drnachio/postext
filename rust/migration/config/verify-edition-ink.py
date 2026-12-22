@@ -145,6 +145,15 @@ def compare(args):
     expected = DIFFERENCES if args.capture_before else {}
     for k, found in changes.items():
         assert sorted(found) == sorted(expected.get(k, "").split()), (k, found)
+    if not args.capture_before:
+        baseline = json.loads((Path(__file__).parent.parent / "results/config/edition-ink-before.json").read_text())
+        assert report["fonts"] == baseline["fonts"]
+        assert report["cases"].keys() == baseline["cases"].keys()
+        for name, result in report["cases"].items():
+            old = baseline["cases"][name]
+            assert result["original"] == old["original"], name
+            assert result["edition"] == old["edition"] and result["text"] == old["text"]
+            assert result["rust"]["pdf"]["pages"] == old["original"]["pdf"]["pages"]
     counts = report["projects"]["counts"]
     assert counts["tag"] == (92 if args.capture_before else 0)
     assert counts["language"] == (91 if args.capture_before else 0)

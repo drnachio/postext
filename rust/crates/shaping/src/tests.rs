@@ -18,6 +18,19 @@ fn tag_u32(b: &[u8; 4]) -> u32 {
 }
 
 #[test]
+fn language_keys_normalize_the_locale_before_shaping() {
+    let mut reg = ShaperRegistry::new();
+    assert_eq!(reg.intern_language("  "), 0);
+    let ko = reg.intern_language("ko_kr");
+    assert_ne!(ko, 0);
+    assert_eq!(reg.intern_language(" ko-KR "), ko);
+    assert_ne!(reg.intern_language("ko"), ko);
+    let zh = reg.intern_language("zh-Hant-TW");
+    assert_eq!(reg.intern_language("ZH_hant_tw"), zh);
+    assert_ne!(reg.intern_language("zh-Hans-TW"), zh);
+}
+
+#[test]
 fn invalid_face_returns_zero() {
     let mut reg = ShaperRegistry::new();
     assert_eq!(reg.create_face(b"not a font".to_vec(), 0), 0);

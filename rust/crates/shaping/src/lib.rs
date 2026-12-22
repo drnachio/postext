@@ -307,15 +307,25 @@ impl ShaperRegistry {
         true
     }
 
-    /// Interns a BCP 47 language tag and returns a non-zero `lang_id` (`0` if empty).
+    /// Intern a BCP 47 tag. Case and underscore-separated locale spellings
+    /// share a key. An absent language uses the font default (id zero).
     pub fn intern_language(&mut self, tag: &str) -> u32 {
+        let tag = tag.trim();
         if tag.is_empty() {
             return 0;
         }
-        let lower = tag.to_ascii_lowercase();
-        if let Some(pos) = self.lang_tags.iter().position(|t| *t == lower) {
+        let normalized;
+        let tag = if tag.contains('_') {
+            normalized = tag.replace('_', "-");
+            normalized.as_str()
+        } else {
+            tag
+        };
+        // Most lookups repeat a previous paragraph's language.
+        if let Some(pos) = self.lang_tags.iter().position(|t| t.eq_ignore_ascii_case(tag)) {
             return (pos + 1) as u32;
         }
+        let lower = tag.to_ascii_lowercase();
         let Ok(lang) = Language::from_str(&lower) else {
             return 0;
         };

@@ -84,7 +84,8 @@ fn the_fallback_is_local_to_the_publication() -> Result<()> {
     ] {
         let p = compose(&mut c, "4.0", locale, true)?;
         assert_eq!(period(&p, 1).0, expected, "{locale}");
-        assert_eq!(period(&compose(&mut c, "4.0", locale, false)?, 1).0, None);
+        let off = period(&compose(&mut c, "4.0", locale, false)?, 1);
+        assert_eq!((off.0, off.1), (None, 90), "{locale}");
     }
     Ok(())
 }

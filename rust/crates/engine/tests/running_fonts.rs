@@ -181,3 +181,56 @@ fn korean_header_spaces_keep_their_shaped_advances_in_the_display_list() {
         assert!((pt - width).abs() < 1e-6, "{mode} {title} measured {pt} instead of {width}");
     }
 }
+
+#[test]
+fn a_cell_can_charge_a_separate_advance_and_paint_the_contextual_glyph() {
+    use postext_engine::{OpenOptions, ShapeOptions, Typesetter};
+    use std::{collections::BTreeMap, sync::Arc};
+    const KR: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-sans-kr-running.ttf");
+    let mut engine = Engine::new();
+    let font = FontDescriptor::new("Korean").style(700, false);
+    engine.register_font(font.clone(), KR).unwrap();
+    let mut worker = Typesetter::default();
+    let face = worker.register_font(font, KR).unwrap();
+    let mut shape = |tag: &str, text: &str| {
+        let opts = ShapeOptions { language: tag.into(), ..Default::default() };
+        worker.shape(face, text, &opts).unwrap().last().unwrap().id
+    };
+    let default = shape("en-US", "한지.");
+    let local = shape("ko-KR", "한지.");
+    assert_ne!(default, local);
+    assert_eq!(local, shape("ko_kr", "한지."));
+    assert_eq!(default, shape("ko", "."));
+    for (locale, rule, mode, source, width, glyph) in [
+        (None, None, "document", "한지.", 17.320, default),
+        (None, Some("keep-all"), "document", "한지.", 17.320, default),
+        (Some("ko_kr"), None, "document", "한지.", 17.328, local),
+        (Some("ko"), Some("normal"), "document", "한지.", 17.320, local),
+        (Some("ko"), None, "host", "한지.", 17.320, default),
+        (None, None, "document", ":::paragraphs{lang=ko}\n한지.\n:::", 17.320, local),
+        (None, Some("keep-all"), "document", ":::paragraphs{lang=ko}\n한지.\n:::", 17.328, local),
+    ] {
+        let mut cfg = json!({"header":{"elements":[]},"footer":{"elements":[]},
+            "bodyText":{"fontFamily":"Korean","fontWeight":700,"shapingLanguage":mode}});
+        if let Some(locale) = locale {
+            cfg["locale"] = locale.into();
+        }
+        if let Some(rule) = rule {
+            cfg["cjk"] = json!({"wordBreak":rule});
+        }
+        let m = json!({"version":2,"id":"kr","name":"Ink","locale":"ko","configVersion":29,
+            "chapters":[{"file":"k.md","title":"한지"}],"config":cfg});
+        let files: BTreeMap<String, Arc<[u8]>> = BTreeMap::from([
+            ("preset.json".into(), Arc::from(serde_json::to_vec(&m).unwrap())),
+            ("k.md".into(), Arc::from(source.as_bytes())),
+        ]);
+        let book = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+        let view = engine.compose(&book).unwrap();
+        let line = &view.page(0).unwrap().fragments[0].lines[0].line;
+        let pt = line.advance * 72. / view.styles().page.dpi;
+        assert!((pt - width).abs() < 1e-6, "{locale:?} {rule:?} {mode} {source} {pt}");
+        assert_eq!(line.glyphs.last().unwrap().id, glyph);
+        assert_eq!(line.text.as_ref(), "한지.");
+    }
+}

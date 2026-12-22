@@ -4978,3 +4978,21 @@ and later paint the contextual glyph. The advance of a cell, the
 position of a glyph, the natural width of its outline and the embedded
 font's nominal advance are separate observations. Compare all of them.
 Keep the original host record when a writer and a line builder disagree.
+
+### The default text language of a native author
+
+`Document::book` accepts an explicit default text language. Applying
+the empty-preset fallback to this constructor changed the direction
+of an Arabic paragraph and decimal alignment in two Spanish tab tests.
+Preserve the caller's choice when resolving replacement settings.
+For an authored book with no language setting, persist this choice in
+`bodyText.hyphenation.locale`, the lowest-priority existing text tag,
+so a subsequent reader can select the same defaults. It leaves the
+catalogue and spoken language priority intact. Existing presets keep
+their original settings on disk.
+
+Use the document painter's Latin script for neutral eight-bit lines
+with automatic script context enabled. Retain the unscripted case for
+an explicit opt-out. The Naskh probes identified twelve changes in
+glyphs and origins when the opt-out was overlooked. A context tag
+from surrounding letters still takes precedence.

@@ -67,6 +67,16 @@ of values, resource references, content and print requirements.
   selection scores the exact key, language and script, region, then manifest
   language and declaration order. The small built-in matcher does not implement
   every ICU likely-subtag alias. Unknown language labels fall back to English.
+- `document.locale()` identifies the served edition. Read
+  `document.resolved_styles()?.locale` for the text defaults of a
+  project. An explicit editorial locale takes precedence over a
+  dictionary tag. With neither, a preset uses the factory text default
+  (`en-us`). Declare `config.locale` to select locale-specific paragraph
+  direction, punctuation and word breaks. The native `Document::book`
+  constructor also takes a default text language. It stores that choice
+  in `bodyText.hyphenation.locale` when neither setting was supplied.
+  Use `TextStyle::shaping_language()` for the actual OpenType request.
+  It is empty in host mode.
 - `language::right_to_left(locale)` infers the base direction from
   the script. Use `styles.body.rtl` for the effective paragraph default
   and `styles.page.right_binding` for the spine. The two can differ

@@ -8308,3 +8308,50 @@ verapdf --format text --flavour ua1 "$out"/test-*/*.pdf
   Ninety differences belong to empty designs. One chapter is affected
   by the OpenType language discrepancy. This comparison does not render
   the archived books.
+
+### Edition selection and OpenType after #2570
+
+Repeat the [before procedure](#edition-selection-and-opentype-before-2570)
+without `--capture-before`. Also repeat the
+[metadata procedure](#edition-metadata-before-2569) without
+`--capture-before` or `--period-control`. Use the rebuilt WASM and
+native kernels for both original hosts.
+
+- [32 cases](results/config/edition-ink-native.json) now agree on
+  document and passage shaping languages, Korean word breaks, original
+  full-word and isolated probes, layout width, embedded periods and
+  expanded glyph outlines. All 96 page comparisons at 72, 144 and
+  288 dpi are pixel-exact. Absolute PDF origins agree to 0.0001 pt.
+  Both original hosts still reproduce the original record. All
+  2,445 selected project configurations agree on both tags and the
+  word-break flag, with no change in served editions.
+- The [24 publication cases](results/config/editions-period.json) and
+  [12 CLI projects](results/config/editions-cli-period.json) agree
+  across the three hosts. The old 1.x paint and operators stay fixed.
+  Ten native streams split the first syllable from the second. The
+  verifier reverses only that exact operator sequence in memory and
+  requires the full old stream digest. Eight of these pages also now
+  use the old 1.x period outline. The two legacy files retain the
+  old raster. All 96 tagged lettering PDFs, 36 tagged publication files
+  and 81 earlier running-space PDFs pass veraPDF 1.28.0 UA-1.
+- The 49 layout profiles (2,885 cases), 61 object projections and 512
+  retained Naskh controls preserve their previous captures. Replay
+  the [inline checks](#inline-text-comparisons-in-ci-2451) for the
+  additional 9,365 controls. Native integration tests cover the
+  underscore spelling on the offline bold subset, project reopening,
+  a local language change and a line whose period paints a localized
+  glyph while retaining the measured cell width.
+
+Two actual books have layout tag differences in the before record.
+Render them with `pdf FILE --offline --json --font-dir DIR -o OUT`
+in both original modes, and with an empty executable search path in
+the native command before and after the change. Use the same cached
+Nunito and Fredoka static cuts in DIR. The previous and revised native
+page text, operators and pixels at 72 dpi match within each book.
+[The Lantern](../../docs/examples/open-bundle/lantern.postext) has
+two pages with matching extracted text and different cross-host
+rasters. In [Our World](../../apps/web/public/docs-examples/our-world-before.postext)
+both original modes have three pages and three `contentInConfig`
+warnings. Both native runs produce one page with just a title and
+folio and no warnings. Track the missing content in
+[#2571](https://github.com/drnachio/postext/issues/2571).

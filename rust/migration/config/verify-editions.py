@@ -57,6 +57,18 @@ def inspect(path, row):
                     operators=sha256(page.read_contents()).hexdigest()), np.frombuffer(raster.samples, np.uint8)
 
 
+def original_operators(path):
+    # The break after the first Hangul syllable splits one display run.
+    # Prove that reversing exactly that split restores the entire old stream.
+    split = (b"54.51968504 66.29291339 Tm <0001> Tj\nET\nQ\nq\n0 0 0 rg\n"
+             b"BT /F0 8 Tf\n1 0 0 -1 61.87968504 66.29291339 Tm [<00020003>] TJ")
+    joined = b"54.51968504 66.29291339 Tm [<000100020003>] TJ"
+    with pdf.open(path) as doc:
+        stream = doc[0].read_contents()
+    assert stream.count(split) == 1
+    return sha256(stream.replace(split, joined)).hexdigest()
+
+
 def compare(args):
     dirs = {h: Path(str(args.prefix) + "-" + h) for h in HOSTS}
     inputs = {h: records(path) for h, path in dirs.items()}
@@ -112,9 +124,14 @@ def compare(args):
             old = baseline["cases"][name]
             for host in ("original", "rust"):
                 for k in ("origins", "text", "tagged", "paint", "operators", "period"):
-                    if not args.period_control and name.rsplit("-", 1)[0] in PERIOD and k in ("paint", "operators", "period"):
-                        continue
-                    assert result[host][k] == old[host][k], (host, name, k)
+                    case = name.rsplit("-", 1)[0]
+                    layout_changed = host == "rust" and not args.period_control
+                    if layout_changed and case in (PERIOD | {"legacy"}) and k == "operators":
+                        assert original_operators(dirs["rust"] / (name + ".pdf")) == old[host][k], name
+                    elif layout_changed and case in PERIOD and k in ("paint", "period"):
+                        assert result[host][k] == old["original"][k], (name, k)
+                    else:
+                        assert result[host][k] == old[host][k], (host, name, k)
     return report
 
 

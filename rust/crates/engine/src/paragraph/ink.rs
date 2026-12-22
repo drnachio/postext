@@ -350,6 +350,14 @@ impl Ink {
             prefix += p.width;
             n += p.units.len() + usize::from(p.hyphen);
         }
+        // The 1.x painter uses Latin for a neutral, eight-bit line in
+        // document mode. Keep the requested context policy, including
+        // the explicit opt-out on a line of digits in an Arabic book.
+        let latin_line = !vertical
+            && style.script_context
+            && !style.text.host_shaping
+            && !style.rtl
+            && (word.is_ascii() || word.chars().all(|c| u32::from(c) <= 0xff));
         let mut order = vec![];
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
         let mut letter_edges = Vec::new();
@@ -447,7 +455,10 @@ impl Ink {
                     group_advance += shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>();
                 }
             }
-            for (j, part) in pieces.into_iter().enumerate() {
+            for (j, mut part) in pieces.into_iter().enumerate() {
+                if latin_line && !p.space && p.context_script == 0 && part.script == 0 {
+                    part.script = u32::from_be_bytes(*b"Latn");
+                }
                 let logical_part = &logical[part.text.clone()];
                 let (paint, inserted) = elongate(logical_part, part.unit, &p.kashida);
                 // A tab advances to the requested stop without asking
