@@ -14967,3 +14967,28 @@ curl -fsSL "$ref/LICENSE" -o "$source_dir/LICENSE"
 curl -fsSL "$ref/icu4c/source/data/brkitr/dictionaries/cjdict.txt" -o "$source_dir/cjdict.txt"
 python3 -B rust/migration/comics/pack-words.py "$source_dir"
 ```
+
+### Inline lettering cases (#2587, #2601)
+
+The [supplemental baseline](results/comics-dialogue-inline-before.json)
+adds 30 small chapters with nested direction isolates, superscript
+and subscript, explicitly oriented text, adjacent tate-chu-yoko,
+chips, swatches, references, equations, hard breaks, ruby and locale
+transformations. The two hosts agree on 60 preparations, 1,232
+styled positions, 323 candidate line ends and 132 segments. Eight
+preparations change when removing lexical hints. Reuse the fresh
+TypeScript build above and write new captures to a separate directory.
+
+```sh
+more=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/dialogue.mjs "$more/$host" --inline
+done
+python3 -B rust/migration/comics/audit.py "$more" --letters \
+  --before rust/migration/results/comics-dialogue-inline-before.json --output "$more/before.json"
+```
+
+The same 101-sample aggregation gives p50 preparation times of
+0.010584 ms with WASM and 0.010979 ms with the addon. Break selection
+with word hints takes 0.008605 and 0.009292 ms respectively.

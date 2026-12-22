@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {p,capture} from './capture.mjs';
 import {plates} from './art.mjs';
+import {inline} from './inline.mjs';
 
 const root=process.env.POSTEXT_LETTER_DIST;
 assert(root,'set POSTEXT_LETTER_DIST to a fresh tsc output directory');
@@ -37,11 +38,12 @@ const controls=[
   ['he','*הלילה* **عَرَبِيّ** *sky* 1234 🌍'],
 ];
 function* entries(){
-  for(const {key,text,settings} of plates(p))
+  const extra=process.argv.includes('--inline');
+  if(!extra)for(const {key,text,settings} of plates(p))
     yield {key,text,locale:settings.locale,vertical:settings.writingMode==='vertical-rl'};
-  for(const [i,[locale,line]] of controls.entries()){
+  for(const [i,[locale,line]] of (extra?inline:controls).entries()){
     const text='Before 🌍\n\n:::page\n::panel{#label}\nAda: '+line+'\n:::';
-    yield {key:'letter/'+i,text,locale,vertical:i%2===0};
+    yield {key:(extra?'inline/':'letter/')+i,text,locale,vertical:i%2===0};
   }
 }
 function segmentation(value,japanese){
