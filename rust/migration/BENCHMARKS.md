@@ -15315,3 +15315,52 @@ from 0.008750 to 0.008459 ms. The combined dialogue probe grew by
 8,288 bytes natively to 3,436,000 and by 11,788 bytes in WASM to
 3,176,155. This experiment starts with measured ink and excludes
 line choice, speaker placement and whole-page output.
+### Dialogue line ranking and setting baseline (#2606)
+
+Use the verified unbundled output and original addon from the
+[dialogue procedure](#comic-dialogue-preparation-and-word-baseline-2601-2587).
+Set `POSTEXT_LETTER_DIST` and `POSTEXT_NATIVE_PATH` as there. Use
+[15 pinned fonts](comics/rank-faces.json) from the episode preset and
+the bundled Open Sans files. The driver checks their SHA-256 digests
+before registering face data. An unregistered font request fails the
+capture. The six families are Comic Neue, Bangers, Noto Sans JP, Noto
+Sans SC, Playpen Sans Arabic and Open Sans. No system font is requested.
+The cases deliberately vary size, tracking, aspect, emphasis, locale,
+writing mode and length. They include the 180 nonempty utterances in
+the twelve translations of episode 8. Their controlled styles exercise
+the line algorithm separately from project-level style resolution.
+
+```sh
+lines=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/rank.mjs "$lines/$host" --episode
+done
+python3 -B rust/migration/comics/audit.py "$lines" --lines \
+  --before rust/migration/results/comics-lines-before.json --output "$lines/report.json"
+```
+
+Both original hosts agree on all 227 inputs, 9,037 distinct width
+queries within items, 1,681 boundaries, 57 internal forced breaks,
+28 vertical items, 18 horizontal RTL items, 23 rich items, 681
+requests, 5,837 ranked candidates, 33,107 candidate lines and 781
+word cuts. The separate setting pass compares up to three candidates
+per input and records 628 alternatives, 2,066 lines, 30 readings and
+2,096 ink rectangles. Check [the original per-input report](results/comics-lines-before.json)
+before examining a direct result.
+
+Five warmups then 101 trials on the same M4. Median of each input's
+p50, p95 and p99 in milliseconds. Each host runs the original JS
+ranking on its selected paragraph kernel. `search` starts with
+measured widths and a new line cache. `aspect` and `narrow` reuse
+the search and their own warm alternatives. `full` clears the
+prepared object's break cache before the measurement, line ranking
+and final text layout. `reuse` retains that cache and still typesets
+the selected lines. Neither includes font loading or JSON encoding.
+
+| Operation | 1.x WASM p50 / p95 / p99 | 1.x Node addon p50 / p95 / p99 |
+| --- | --- | --- |
+| First search | 0.061917 / 0.066875 / 0.078583 | 0.059833 / 0.065209 / 0.069375 |
+| Other aspect | 0.005000 / 0.005333 / 0.005541 | 0.005083 / 0.005250 / 0.005541 |
+| Narrow | 0.004459 / 0.004583 / 0.004833 | 0.004584 / 0.004792 / 0.005125 |
+| Full | 0.108084 / 0.112834 / 0.123958 | 0.107375 / 0.112750 / 0.118250 |
+| Reuse | 0.020458 / 0.022167 / 0.028625 | 0.020750 / 0.022458 / 0.027625 |

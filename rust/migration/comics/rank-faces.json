@@ -1,0 +1,17 @@
+[
+  {"family": "Comic Neue", "weight": 700, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Bold.woff2", "sha256": "2f677ea266f4dee905facaf442cf2ab7d2cf5fc58ab6848febcc932271acecd6"},
+  {"family": "Comic Neue", "weight": 700, "italic": true, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-BoldItalic.woff2", "sha256": "003184c0bb8c08147aa5011d4226eff6df457350d47011fb3892a3b212c698e4"},
+  {"family": "Comic Neue", "weight": 400, "italic": true, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Italic.woff2", "sha256": "cbf133e91a040008cea5e20696d80796ad2d3a0011bb9aaee7331aa71c8c3755"},
+  {"family": "Comic Neue", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Regular.woff2", "sha256": "41981a1d14a4f3189b3c7556fa78a9713f07394ac8bf438e0d7fdbc5f406c4e4"},
+  {"family": "Bangers", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/Bangers-Regular.woff2", "sha256": "7543ce78be53b789d6330ba4aa2cfc66703de66499186eb04d54bf3f1fe7246a"},
+  {"family": "Noto Sans JP", "weight": 700, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/NotoSansJP-Bold.woff2", "sha256": "f16d546037d7cff312520587807422816c53378a02e1cf7da38c4c9aaf51a321"},
+  {"family": "Noto Sans JP", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/NotoSansJP-Regular.woff2", "sha256": "73bb3a0c073f4e58c53c2c0eeede0f0b47ae0c37924600a58d7024398c994720"},
+  {"family": "Noto Sans SC", "weight": 700, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/NotoSansSC-Bold.woff2", "sha256": "e545d509d11da881e856d8be60f8011512dfebe3d82770a6455bcc993d2541b0"},
+  {"family": "Noto Sans SC", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/NotoSansSC-Regular.woff2", "sha256": "f55c7b4b1c8edb1094ca7090c1b935e1dedd0c0f197420d3db17347208f04ce4"},
+  {"family": "Playpen Sans Arabic", "weight": 700, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/PlaypenSansArabic-Bold.woff2", "sha256": "77d587d24ea5a9d7848b2f435fc4c1a4dffbde37c9495e91e011104cdd9a9e36"},
+  {"family": "Playpen Sans Arabic", "weight": 400, "italic": false, "path": "apps/web/public/presets/pepper-carrot/fonts/PlaypenSansArabic-Regular.woff2", "sha256": "16159bff37a3fd41279b0efd01464f788f5b69f2b42df8db357705042c634560"},
+  {"family": "Open Sans", "weight": 400, "italic": false, "path": "packages/postext-cli/fonts/OpenSans-400.ttf", "sha256": "47ed1cfaa7ffca04a04ab850b2938fd52c09d1b44cfa3e2980878e166b0cbd87"},
+  {"family": "Open Sans", "weight": 400, "italic": true, "path": "packages/postext-cli/fonts/OpenSans-400i.ttf", "sha256": "1bc0594a83762b2c25d38915a34464b7fec6088298ca22d151757bf98d6700ec"},
+  {"family": "Open Sans", "weight": 700, "italic": false, "path": "packages/postext-cli/fonts/OpenSans-700.ttf", "sha256": "75367e6da7d914eaed87883ba51b2a2b5816b5cdbb39f96ec5c81a5b032bfd5a"},
+  {"family": "Open Sans", "weight": 700, "italic": true, "path": "packages/postext-cli/fonts/OpenSans-700i.ttf", "sha256": "6d3884d0d57c1b67e9c50c54eca7b69c535c114e76bd7a9cfda0258588185553"}
+]

@@ -6417,3 +6417,43 @@ WASM differences on all 29,925 operations. Every geometry comparison
 still uses exact numbers and strings, including for the four affected
 paths. This is measured agreement on the recorded inputs. Keep testing
 the target-specific math paths in `pxfm` on new platforms.
+## 242 — Separate dialogue ranking from final line paint (#2606, #2587)
+
+**Decision.** Accept the prepared string, its UTF-16 opportunities
+and an in-process fallible advance provider. The provider belongs to
+one preparation, face choice and writing mode. Retain the width of
+a substring by boundary pair within that search. An aspect change
+rescales the score. A different length constraint can require different
+breaks. Neither changes the face. Keep only a bounded number of
+alternative sets, and release the entire measurement cache at the end
+of the operation. Native callers can borrow the ranking or retain
+individual immutable line groups for subsequent painting.
+
+A width is meaningful only in context. The first letter of an Arabic
+run, kerning over a cut, CJK punctuation, tracking, orientation and
+ruby can all make the answer differ from subtracting two prefix
+widths. Use an actual measure of the selected substring. A separate
+prefix of text **classifications** suffices for punctuation-only and
+one-character penalties. Keep Unicode classification, source ranges,
+and width measurement separate.
+
+Use a segmented triangular table for legal positions. No entry may
+cross an explicit newline. Bound storage and work before a long
+utterance can allocate a dense matrix or run an unbounded search.
+Retain two rows of running costs plus the chosen predecessor indices.
+Visit possible starts and cuts in original order and update only on
+strict improvement. Preserve discovery order when scores and line
+counts tie. Cancellation discards an unfinished set without publishing
+a partial ranking. Invalid cut positions and invalid metrics are
+structured errors.
+
+**Independent checks.** The [original line report](results/comics-lines-before.json)
+retains host digests for prepared text, intervals, the measured width
+table, all ranked choices at three constraints and the top three
+actually typeset alternatives. Check ranks with those widths first.
+Then check the native measure and line layout using the same font
+bytes. The first gate alone does not establish glyph, bidi, annotation
+or painting parity. Reuse the CJK classifier with enclosed numbers
+disabled for the script test and keep the original forced-line
+exception to the lone-line penalty. [ADR 241](#241--preserve-side-selection-at-a-sampled-vertex-2605-2587)
+also applies to the oval profile used in the search.

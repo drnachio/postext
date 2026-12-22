@@ -66,7 +66,51 @@ def samples(record):
     return result
 
 
-def fields(suite, control):
+def rank_fields(req, control):
+    pts = req["pts"]
+    total = len(req["prepared"]["text"].encode("utf-16-le")) // 2
+    table = {(a, b): v for a, b, v in req["widths"]}
+    check(len(table) == len(req["widths"]) and (0, total) in table, req["key"], "width table")
+    check(pts[-1]["forced"] and pts[-1]["end"] == total and len(control) == 3, req["key"], "last break")
+    forced = {i + 1 for i, p in enumerate(pts) if p["forced"]}
+    counts = Counter(items=1, widths=len(table), boundaries=len(pts), forced=len(forced) - 1,
+                     vertical=int(req["opts"]["vertical"]), rtl=int(req.get("base") == "rtl"),
+                     rich=int(req["rich"]), trials=len(control))
+    for group in control:
+        order = [(c["score"], len(c["lines"])) for c in group]
+        check(group and sorted(order) == order, req["key"], "ranking")
+        check(len({tuple(c["breaks"]) for c in group}) == len(group), req["key"], "duplicate")
+        for c in group:
+            ids = c["breaks"]
+            check(forced <= set(ids) and ids == sorted(set(ids)), req["key"], "forced or reversed break")
+            a = 0
+            for index, line in zip(ids, c["lines"], strict=True):
+                pt = pts[index - 1]
+                end = pt["end"]
+                check(line == dict(start=a, end=end, width=table[a, end]), req["key"], line)
+                a = pt["next"]
+            counts.update(candidates=1, lines=len(ids), wordCuts=c["wordCuts"])
+    return counts
+
+
+def shape_fields(req, control):
+    check(0 < len(control) <= 3, req["key"], "shape count")
+    counts = Counter(items=1, shapes=len(control))
+    for c in control:
+        lines = len(c["block"]["lines"])
+        readings = len(c.get("rubies", []))
+        check(lines == len(c["lines"]) and lines + readings == len(c["ink"]), req["key"], "ink")
+        if any(m.get("ruby") for m in req["prepared"]["style"]):
+            check(readings, req["key"], "lost reading")
+        counts.update(lines=lines, readings=readings, ink=len(c["ink"]), vertical=int(c["vertical"]))
+    return counts
+
+
+def fields(suite, control, req):
+    if suite == "ranking":
+        return rank_fields(req, control)
+    if suite == "typeset":
+        return shape_fields(req, control)
     if suite == "presets":
         check(set(control) == {"speech", "thought", "whisper", "shout", "radio", "inner", "caption", "note", "sfx"},
               "missing preset")
@@ -278,7 +322,7 @@ def audit(args, suite, old):
             if args.separator_fix and suite == "dialogue" and key == "letter/18":
                 comparison = dict(ref, original=digest(before_separator_fix(control)))
             check(comparison == old[key]["proof"], key, "control changed")
-        counts.update(fields(suite, control))
+        counts.update(fields(suite, control, req))
         row = rows[key] = dict(proof=ref, wasm=w["ms"], node=n["ms"])
         if not args.smoke:
             check(n["count"] == w["count"] == 101, key, "host sample count")
@@ -330,6 +374,8 @@ def main(args):
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
     if args.letters:
         suites = ("segments", "dialogue")
+    if args.lines:
+        suites = ("ranking", "typeset")
     if args.contours:
         suites = ("presets", "balloons")
     if args.sheets:
@@ -350,6 +396,9 @@ if __name__ == "__main__":
     group.add_argument("--sheets", action="store_true")
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
+    group.add_argument("--lines", action="store_true")
+    p.add_argument("--ranking", type=Path)
+    p.add_argument("--typeset", type=Path)
     p.add_argument("--presets", type=Path)
     p.add_argument("--balloons", type=Path)
     p.add_argument("--dialogue", type=Path)
