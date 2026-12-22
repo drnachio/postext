@@ -3605,3 +3605,43 @@ ordinary vector backend can pass their visitor to
 while streaming. Both stop on the first visitor error and avoid
 building an intermediate list. Consumers matching raw commands
 should handle the new variant before enabling video artwork.
+
+## Edit a comic panel grid
+
+A split expression describes rows (`/`) and columns (`|`). A star
+shares left-over space. A slanted percentage such as `30~45` describes
+the same edge at its two ends. Panel indices follow reading order.
+Positions and gutter widths use layout pixels.
+
+```rust
+use postext_engine::{Point, Rect, Result, comics::{
+    Direction, Edges, Grid, Split, move_divider,
+}};
+
+fn panels() -> Result<()> {
+    let source = "30 | * [50 / *]";
+    let split = Split::parse(source)?;
+    assert!(split.issues.is_empty());
+    let grid = Grid {
+        frame: Rect::new(0., 0., 200., 120.),
+        bleed: Rect::new(-8., -6., 218., 134.),
+        row_gutter: 4.,
+        column_gutter: 4.,
+        direction: Direction::Rtl,
+    };
+    let page = grid.layout(&split.tree, |i| if i == 0 { Edges::ALL } else { Edges::NONE })?;
+    assert_eq!(page.hit(Point::new(180., 30.)), Some(0));
+    assert_eq!(page.hit(Point::new(140., 30.)), None);
+    let next = move_divider(source, &[1], 0, 60., Some(55.))?;
+    assert_eq!(next, "30 | * [60~55 / *]");
+    Ok(())
+}
+```
+
+Read `Split::issues` for recoverable errors, including the authored
+range of a malformed size. `SplitList::visit` visits every size in
+source order, with byte and UTF-16 offsets. `split_cell` and
+`merge_cells` return a new expression. `Geometry::cells` and
+`Geometry::lines` expose the final polygons and divider limits.
+Use `Geometry::hit` or `Cell::contains` in an editor. The lower-level
+convex edge predicate retains the legacy empty-constraint convention.

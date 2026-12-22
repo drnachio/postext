@@ -14534,3 +14534,36 @@ python3 -B "$idml/posters.py" "$out/inputs" "$out/wasm" "$out/native" \
   --sessions "$out/sessions" --before rust/migration/results/idml-posters-placed.json \
   --output "$out/summary.json"
 ```
+
+### Native comic grid replay (#2587)
+
+Repeat the [source baseline](#comic-source-and-grid-baseline-2587).
+The [native report](results/comics-grids.json) pins the same input
+and 1.x output digests and checks all control fields without rounding.
+The timings cover the public Rust operations. File reads, exchange
+serialization and equivalence assertions are outside the timers.
+
+```sh
+(
+  cd rust
+  cargo build --locked --offline --release --no-default-features -p postext-engine --example comic_grid
+  bin=$(cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+  env PATH="" "$bin/comic_grid" < "$out/wasm/grids-inputs.jsonl" > "$out/grids"
+)
+python3 -B rust/migration/comics/audit.py "$out" --grids "$out/grids" \
+  --before rust/migration/results/comics-before.json --require --output "$out/checked-grids.json"
+```
+
+Same Apple M4 and sampling protocol, with no concurrent build during
+the direct measurement. These operations are short enough that timer
+resolution matters. Data below are medians, in ms, of the per-case
+percentiles and of the allocation counts and volumes.
+
+| Operation | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Parse one split | 0.000208 | 0.000250 | 0.000292 | 3 | 736 |
+| Move a divider | 0.000583 | 0.000625 | 0.000708 | 7 | 815.5 |
+| Four views | 0.002375 | 0.002792 | 0.002917 | 58 | 7,072 |
+
+These numbers exclude the art, speaker and text stages. A JS consumer
+paying for a complete JSON projection would have a different cost.

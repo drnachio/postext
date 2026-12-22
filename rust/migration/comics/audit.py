@@ -31,7 +31,7 @@ def compare(a, b, path, changes):
         delta = abs(a - b)
         if delta:
             changes["maxDelta"] = max(changes["maxDelta"], delta)
-        if delta <= 1e-8:
+        if delta == 0:
             return
     elif type(a) is type(b):
         if isinstance(a, list) and len(a) == len(b):

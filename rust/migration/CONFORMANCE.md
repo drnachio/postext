@@ -10187,3 +10187,31 @@ and every other non-timing field. Repeat the earlier four-host capture
 and pass `--require --require-placement --before
 rust/migration/results/idml-alternatives-preserved.json` to
 `alternatives.py`.
+
+## Comic split expressions and physical panels (#2587)
+
+The [native grid](../crates/engine/src/comics/grid.rs) reads the
+existing split grammar and returns the panel polygons, raw and clipped
+bounds, touched edges, handles, gutter widths, logical paths and drag
+limits. The new [public operations](../crates/engine/README.md#edit-a-comic-panel-grid)
+take UTF-8 strings and layout coordinates. The [example](../crates/engine/examples/comic_grid.rs)
+projects each field to the existing exchange shape for testing.
+
+[All 63 expressions](results/comics-grids.json) match both 1.x hosts
+on the entire projection, including the sixteen syntax and overflow
+issues and 1,202 divider moves, splits and merges. The 252 layouts
+produce 920 polygons and 3,680 edge predicate answers. The first
+direct implementation of the unit normal using the platform hypotenuse
+differed in 120 coordinates across five expressions, by at most
+2.274 × 10⁻¹³ px. Scaling before squaring eliminates all 120. The
+comparison now rejects any numeric difference in these projections.
+
+Ten cells in the stress inputs have empty polygons and two reduce to
+a segment. The original convex half-plane predicate accepts points in
+an empty set of constraints. The separate physical hit test requires a
+noncollapsed cell. [Rust tests](../crates/engine/tests/comic_grid.rs)
+cover these cases, 289 generated pairs of slants with reflected targets,
+active bleed sides, constrained edits and excessive depth or numbers.
+The parser accepts at most 64 nested brackets, returning a structured
+limit error on deeper input. This check covers the grid API independently
+of source binding, image selection and lettering.

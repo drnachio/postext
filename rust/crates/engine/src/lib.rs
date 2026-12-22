@@ -6,6 +6,7 @@
 pub mod citations;
 pub use postext_parse::code;
 pub mod color;
+pub mod comics;
 pub mod composed;
 pub mod config;
 mod error;
