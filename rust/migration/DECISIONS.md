@@ -6954,3 +6954,42 @@ less of the sides. The crop has to reach the native display list
 and publication backends, even when the file and intrinsic dimensions
 have not changed. The host can return an unsettled layout. Preserve that
 observation separately from a usable native result.
+
+## 257 — Keep the designed heading attached to its source block (#2614, #2617)
+
+**Context.** In chapter 10 of the guide, a heading occupies 1,495 px of
+a two-column sheet. The original title still has two ordinary lines.
+The subsequent paragraph moves by 1,170 px when only those lines and
+the usual title spacing contribute to the reservation. A comparison
+restricted to the composed frames on later pages misses this error.
+The [archive survey](CONFORMANCE.md#advanced-heading-use-in-projects-2617)
+also finds several inline designs on the same sheet. A single optional
+page opener would lose these uses.
+
+**Decision.** Resolve the level and named style on the authored
+heading. Measure its slot in the logical writing frame before the
+page cut, using the same lengths, fonts, substitution and placement
+primitives as final drawing. Preserve the separate observations made
+by the [measurement pass](../../packages/postext/src/pipeline/pages/headerFooter/designMeasure.ts)
+and [page pass](../../packages/postext/src/pipeline/pages/headerFooter/pageOpener.ts).
+The former uses provisional page values and distinguishes intrinsic
+depth, explicit minimum, moving text and decorations excluded from
+the reservation. The latter resolves final page and resource values
+against the assigned rectangle. Honor the page grid once. Keep the
+column that owns the heading and limit the columns around it.
+
+Retain one logical heading and one source identity through pagination,
+outline, running title, hit testing and accessible publication.
+Expose ordered artwork and positioned lines by reference. Do not send
+the covered title to the display list a second time. Reuse the native
+drawing operations and the same resolved assets in each output.
+Preserve diagnostics for elements that cannot be laid out. Bindings
+must not calculate a band or reconstruct one from a painted bitmap.
+
+**Consequences.** A retained revision must check the actual heading
+context, including attributes, resources and page assignment.
+Changing a lead can move the rest of a chapter even when the outline
+has the same title. Keep independent comparisons of the reservation,
+placed artwork, ordinary body and composed pages. A match for one
+does not clear the others. Retain the distinct part-page and hidden
+heading paths, with regression cases for each.

@@ -11213,3 +11213,50 @@ done
 All 56 pixel probes, four caption and alternative checks and eight
 veraPDF inspections passed. The probes check the crop and semantic
 ownership. They do not compare whole-page rasterization.
+
+### Advanced heading use in projects (#2617)
+
+The [inventory](results/heading-uses.json) records the number of page
+openers, inline overlays and unmeasured families per enabled archive,
+in that order. The capture digest covers every path, original archive
+digest, declared kinds, resolved page, column, style, source range,
+reservation height, primitive kinds, missing face reports and
+convergence flag. The two original engines produced byte-identical
+records. Files with the same content at different paths count as
+separate examples. Only the default locale of each archive is built.
+
+Of 602 tracked archives, 429 enable an advanced design on a numbered
+level or a named heading. They declare 340 level and 518 named designs.
+606 specify a minimum height. All 429 use at least one such slot in the
+original build. The 511 chapter documents cover 3,060 sheets. There
+are 464 page openers and 1,057 inline overlays, with 4,262 text
+elements, 1,013 boxes, 710 rules and 571 images. Two more slots are
+synthesized defaults. The checker counts those separately.
+
+This is a usage census. The 132-face [profile](composed/named-faces.json)
+covers every requested measurement in 85 archives with 271 advanced
+slots. At least one family was reported unmeasured in each of the
+other 344 archives. A report applies to the whole archive. It cannot
+identify a particular missing glyph or title. Both original hosts
+reported unresolved pagination for chapter 0 of the Spanish exam paper.
+The survey leaves optional math and music engines inactive. The hosts
+also warned about missing Arabic hyphenation patterns. Keep these
+outcomes visible when selecting smaller, fully provisioned controls.
+
+From the repository root, use the compiled modules and Node add-on
+from the [placement probes](BENCHMARKS.md#panel-placement-probes-2607).
+Set `POSTEXT_NAMED_FONTS` to the directory verified by
+[prepare-named](composed/prepare-named.mjs). No fonts are fetched by
+the capture. Only run it on the versioned local fixtures.
+
+```sh
+d=$(mktemp -d)
+git ls-files -z -- '*.postext' > "$d/files"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/openers/survey.mjs \
+    < "$d/files" > "$d/$host.jsonl"
+done
+python3 -B rust/migration/openers/survey.py "$d/wasm.jsonl" "$d/native.jsonl" \
+  --check rust/migration/results/heading-uses.json
+```
