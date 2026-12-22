@@ -8,6 +8,7 @@ mod drawing;
 mod fit;
 mod geometry;
 mod penalty;
+pub mod placement;
 mod prepare;
 mod rank;
 mod setting;

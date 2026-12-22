@@ -15633,3 +15633,48 @@ The two original hosts agree on 205 placement units with 764
 alternatives, 68 deferred alternatives, 45,408 interior samples,
 62,578 origins, 9,168 edge anchors, 2,497 evaluations, 17,525 named
 terms and 36 overflow diagnostics. See [ADR 244](DECISIONS.md#244--keep-the-panel-shape-choices-and-search-separate-2607-2587).
+### Native panel geometry and origins (#2607)
+
+Run from the root with `probes` from the preceding section. The
+comparator verifies both original transcripts against the same
+frozen pre-port digests before selecting the scene, all origins and
+each edge probe.
+
+```sh
+(cd rust && for arch in native wasm32-unknown-unknown; do
+  if test "$arch" = native; then set --; else set -- --target "$arch"; fi
+  cargo build --locked --release --no-default-features -p postext-engine \
+    --example comic_dialogue "$@"
+done)
+dir=${CARGO_TARGET_DIR:-rust/target}
+env PATH="" "$dir/release/examples/comic_dialogue" --origins \
+  < "$probes/wasm/placement-inputs.jsonl" > "$probes/direct.jsonl"
+node rust/migration/comics/wasm.mjs \
+  "$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  < "$probes/wasm/placement-inputs.jsonl" > "$probes/bare.jsonl"
+for host in direct bare; do
+  set -- --smoke
+  if test "$host" = direct; then set -- --output "$probes/origins.json"; fi
+  python3 -B rust/migration/comics/audit.py "$probes" --probes \
+    --before rust/migration/results/comics-placement-before.json \
+    --origins "$probes/$host.jsonl" --require "$@"
+done
+```
+
+[Native measurements](results/comics-origins-direct.json). Same M4,
+one unrelated single-threaded original panel run in progress, five
+warmups and 101 samples per panel. Median per-panel percentiles
+in ms. Counts include the returned origin vectors and exclude the
+reused scratch buffer's initial growth. Scene construction borrows
+the input panel. Both operations exclude interchange, fixed-edge
+probes and font work.
+
+| Stage | p50 | p95 | p99 | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scene | 0.000208 | 0.000250 | 0.000250 | 6 | 241 |
+| Origins | 0.0049795 | 0.005042 | 0.005125 | 6 | 5,720 |
+
+The combined dialogue fixture executables are 4,779,136 bytes
+native and 4,591,077 bytes bare WASM. These include previous
+probes and the test exchange code. The bare check has no imports
+and contributes correctness evidence only.

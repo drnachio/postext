@@ -5,6 +5,8 @@ mod balloons;
 mod dialogue;
 #[path = "support/display.rs"]
 mod display;
+#[path = "support/placement.rs"]
+mod placement;
 #[path = "support/ranking.rs"]
 mod ranking;
 #[path = "support/setting.rs"]
@@ -14,7 +16,9 @@ mod setting;
 mod wasm;
 
 fn project(row: &serde_json::Value, timer: &mut impl dialogue::Timer) -> postext_engine::Result<serde_json::Value> {
-    if row.get("widths").is_some() {
+    if row.get("panel").is_some() {
+        placement::project(row, timer)
+    } else if row.get("widths").is_some() {
         ranking::project(row, timer)
     } else if row.get("fontSizePx").is_some() || row.get("ink").is_some() {
         balloons::project(row, timer)

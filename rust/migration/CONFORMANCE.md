@@ -10594,3 +10594,22 @@ The Rust tests separately check a missing supplementary character in
 an isolate, rebased source intervals, compressed punctuation, a turned
 ellipsis, ruby, heterogeneous faces, cancellation, invalid indices
 and direct drawing via [the public API](../crates/engine/README.md#paint-lettering-and-find-missing-glyphs).
+### Panel edges and ordered candidates (#2607)
+
+The [native replay](BENCHMARKS.md#native-panel-geometry-and-origins-2607)
+and the same code compiled to bare WASM match both 1.x hosts for all
+152 scenes. Check the original outline after page clipping, visible
+and border insets, every speaker and standalone face, mouth filtering,
+contact flags, foreign art and occluders, trim and sheet edges. Retain
+62,578 origins in their actual order. Check all six logical edge
+requests with and without border contact for each of 764 alternatives,
+including alternatives held back until a retry. All 9,168 edge probes
+match. Scoring and search are separate gates.
+
+[Native tests](../crates/engine/tests/comic_placement.rs) cover reversed
+winding, a coincident clipping vertex, empty intersections, full
+collapse of the inset, contacts at one quarter of a face width,
+duplicate identifiers, RTL, oversized shapes, half-pixel ties,
+non-finite coordinates and extreme aspect ratios. The scene and
+the grid divider share distance and convexity predicates. Their
+clipping policies differ as recorded in ADR 244.

@@ -91,10 +91,10 @@ fn read(s: &Value) -> Style {
     style
 }
 
-fn point(p: Point) -> Value {
+pub(super) fn point(p: Point) -> Value {
     json!({"x":p.x,"y":p.y})
 }
-fn rect(r: Rect) -> Value {
+pub(super) fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 fn path(p: &[PathElement]) -> Value {

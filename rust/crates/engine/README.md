@@ -4094,3 +4094,41 @@ painter uses the selected faces and each block's shaping language.
 If a glyph is missing, supply adequate coverage and repeat
 measurement and placement before publishing. The paint observer can
 inspect the unscaled OpenType data during the operation.
+## Plan lettering inside a clipped panel
+
+Use the same page coordinates for a panel, the artwork and the
+speaker anchors. The returned offsets translate the local shape
+and its lettering together. The input stays available for inspection.
+
+```rust
+use postext_engine::{Point, Rect, Result, comics::lettering::placement::*};
+
+fn main() -> Result<()> {
+    let mut panel = PanelArea::new(0, vec![
+        Point::new(0., 0.), Point::new(200., 0.),
+        Point::new(180., 120.), Point::new(0., 120.),
+    ]);
+    panel.inset = 6.;
+    panel.border = 2.;
+    let scene = panel.scene()?;
+    let bounds = Rect::new(-30., -12., 60., 24.);
+    let at = scene.position(bounds, Position::TopStart, true, None)?;
+    assert_eq!(bounds.translate(at).origin(), Point::new(1., 1.));
+    let mut buffer = OriginBuilder::default();
+    let points = buffer.generate(&scene, OriginSpec {
+        bounds, em: 14., target: Some(Point::new(96., 88.)), effect: false,
+    })?;
+    assert!(!points.is_empty());
+    Ok(())
+}
+```
+
+`Scene::live` respects the page limit. `visible` removes the lettering
+margin and `border` removes half a stroke. Failed insets fall back to
+the live shape. `position` returns a proposed logical alignment.
+A proposal may still overlap art or exceed the panel. Keep candidate
+order and original subpixel positions when scoring these options.
+A single variant is limited to 65,536 regular grid visits, with a
+separate bound on polygon clipping work. A non-advancing step
+returns `Error::Limit`. The borrowed output from `generate` lasts
+until the buffer is reused.

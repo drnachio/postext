@@ -46,7 +46,7 @@ pub extern "C" fn fixture_run() -> usize {
         let control: Value =
             if let Some(result) = LETTERING.with_borrow_mut(|ctx| ctx.as_mut().map(|r| r.project(&row, &mut ()))) {
                 result.expect("setting")
-            } else if row.get("locale").is_some() || row.get("ink").is_some() {
+            } else if row.get("panel").is_some() || row.get("locale").is_some() || row.get("ink").is_some() {
                 super::project(&row, &mut ()).expect("lettering")
             } else {
                 let text = row["text"].as_str().unwrap();
