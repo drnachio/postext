@@ -180,6 +180,7 @@ pub(super) fn label(
         gap: 0.,
         paths: Default::default(),
         plain_swatch: false,
+        named_swatch: false,
     };
     Ok(Label { parts, words: shaped, frame: super::border(frame, width) })
 }

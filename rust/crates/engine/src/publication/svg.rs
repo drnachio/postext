@@ -163,7 +163,9 @@ impl Writer<'_> {
                     write!(s, r#" xml:lang="{}""#, Xml(&fragment.language))?;
                 }
             }
-            Owner::Line(Some(_), l) => write!(s, r#" role="img" aria-label="{}""#, Xml(l.text()))?,
+            Owner::Line(Some(_), l) if l.line.display_equation().is_none() => {
+                write!(s, r#" role="img" aria-label="{}""#, Xml(&l.line.accessible_text()))?
+            }
             Owner::Reading(i, reading, part) => write!(
                 s,
                 r#" data-reading="{i}" data-base="{} {}" data-rt="{}" lang="{}" aria-hidden="true""#,

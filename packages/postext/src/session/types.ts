@@ -60,6 +60,8 @@ export interface Capabilities {
   previewGlyphs?: boolean;
   /** Authored link targets on detailed glyph runs, including predictions. */
   runLinks?: boolean;
+  /** Logical text for labels, formulas and swatches in detailed lines. */
+  accessibleObjects?: boolean;
   /** Typed word cuts, indexed findings and opt-in content review. */
   wordDivisions?: boolean;
   /** Inspect unrecognized settings before loading fonts or composing. */
@@ -255,6 +257,8 @@ export interface WordBreakInfo {
 }
 /** Extra properties when glyphs are requested. All indices are zero-based. */
 export interface LineDetail {
+  /** Present for lines with atomic boxes. Offsets always index the original text. */
+  accessibleText?: string;
   glyphs?: Glyph[];
   runs?: Run[];
   /** Vertical lines only. Same coordinate space as baseline, which remains the central axis. */
@@ -316,6 +320,8 @@ export type Glyph = readonly [
 ];
 /** Inline object. The label uses the chip's own coordinates. */
 export interface InlineBox {
+  /** Logical label, blank field description, or colour name. Omitted on code frames. */
+  accessibleName?: string;
   kind?: 'label' | 'swatch' | 'other';
   style: string;
   field: string | null;

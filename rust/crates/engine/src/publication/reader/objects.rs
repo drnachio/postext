@@ -20,17 +20,9 @@ fn round(px: f64) -> N {
     N((px * 1000.).round() / 1000.)
 }
 
-fn colour(c: Color) -> String {
-    let mut hex = c.hex();
-    if c.a != 255 {
-        write!(hex, "{:02x}", c.a).unwrap()
-    }
-    hex
-}
-
 fn sample(out: &mut String, span: &Span, style: &ParagraphStyle) -> Result<()> {
     let swatch = swatch::resolve(span, style);
-    let fill = swatch.fill.map(colour);
+    let fill = swatch.fill.map(Color::css_hex);
     write!(out, "<span class=\"pt-swatch\" role=\"img\" aria-label=\"{}\"", fill.as_deref().unwrap_or("?"))?;
     if fill.is_some() || !swatch.plain {
         out.push_str(" style=\"");
@@ -52,7 +44,7 @@ fn sample(out: &mut String, span: &Span, style: &ParagraphStyle) -> Result<()> {
                 }
             }
             if let Some(ink) = swatch.stroke {
-                write!(out, ";border-color:{}", colour(ink))?
+                write!(out, ";border-color:{}", ink.css_hex())?
             }
             if swatch.radius > 0. {
                 write!(out, ";border-radius:{}em", em(swatch.radius))?
@@ -90,17 +82,7 @@ impl Reader<'_> {
             out.push_str(" pt-chip-empty")
         }
         out.push_str("\" dir=\"auto\"");
-        if let Some(field) = Field::parse(&span.attrs) {
-            let name = field.tooltip.as_deref().filter(|s| !s.trim().is_empty()).unwrap_or(&field.name);
-            let role = if empty { "img" } else { "group" };
-            write!(
-                out,
-                " data-pt-field=\"{}\" data-pt-kind=\"{}\" role=\"{role}\" aria-label=\"{}\"",
-                Xml(&field.name),
-                field.kind.name(),
-                Xml(name)
-            )?;
-        }
+        field(out, &span.attrs, empty)?;
         out.push('>');
         if !empty {
             let words = chip::label_text(label);
@@ -116,4 +98,37 @@ impl Reader<'_> {
         out.push_str("</span>");
         Ok(())
     }
+}
+
+fn field(out: &mut String, attrs: &crate::markup::Attributes, empty: bool) -> Result<()> {
+    if let Some(field) = Field::parse(attrs) {
+        let name = field.tooltip.as_deref().filter(|s| !s.trim().is_empty()).unwrap_or(&field.name);
+        let role = if empty { "img" } else { "group" };
+        write!(
+            out,
+            " data-pt-field=\"{}\" data-pt-kind=\"{}\" role=\"{role}\" aria-label=\"{}\"",
+            Xml(&field.name),
+            field.kind.name(),
+            Xml(name)
+        )?;
+    }
+    Ok(())
+}
+
+/// A fixed sheet already paints this object in its SVG. Give the
+/// transparent selection layer its words and a named hit area only.
+pub(super) fn fixed(out: &mut String, chip: &crate::Chip) -> Result<()> {
+    match chip.kind {
+        crate::InlineBoxKind::Swatch => write!(
+            out,
+            r#"<span class="pt-swatch" role="img" aria-label="{}" style="display:inline-block;width:100%;height:100%"></span>"#,
+            Xml(&chip.accessible_name())
+        )?,
+        crate::InlineBoxKind::Label => {
+            out.push_str("<span class=\"pt-chip\" dir=\"auto\" style=\"display:inline-block;width:100%;height:100%\"");
+            field(out, &chip.attrs, chip.text().is_empty())?;
+            write!(out, ">{}</span>", Xml(chip.text()))?
+        }
+    }
+    Ok(())
 }

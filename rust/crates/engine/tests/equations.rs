@@ -270,3 +270,23 @@ fn adjacent_formulas_are_distinct_and_inherit_their_own_foreground() {
             .any(|r| r.equation.is_some() && r.color == Color::rgb(18, 52, 86))
     );
 }
+
+#[test]
+#[cfg(feature = "publication")]
+fn typed_formula_and_label_names_leave_the_author_offsets_alone() {
+    use postext_engine::Format;
+    let v = view("Use $x+1$, :chip[Esc] and :swatch{color=#18ac}.\n\n$$a<b$$", json!({}));
+    let reading: Vec<_> = v.pages().flat_map(|p| p.lines()).map(|(_, l)| l.line.accessible_text()).collect();
+    let joined = reading.join(" ");
+    assert!(joined.contains("Use x+1, Esc and #1188aacc.") && joined.contains("a<b"), "{joined:?}");
+    let display = v.pages().flat_map(|p| p.lines()).find(|(_, l)| l.line.display_equation().is_some()).unwrap().1;
+    assert_eq!(display.text(), "");
+    assert_eq!(&*display.line.text, "\u{fffc}");
+    for format in [Format::Svg, Format::Html, Format::HtmlReflowable] {
+        let written = String::from_utf8(v.export(format).unwrap().bytes).unwrap();
+        assert!(!written.contains(['\u{2064}', '\u{e1a0}', '\u{fffc}']), "{format:?}");
+        for label in ["x+1", "a&lt;b"] {
+            assert!(written.contains(&format!("role=\"math\" aria-label=\"{label}\"")), "{format:?} {label}");
+        }
+    }
+}

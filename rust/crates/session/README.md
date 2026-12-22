@@ -880,6 +880,17 @@ if (session.capabilities().runLinks) {
 }
 ```
 
+If `capabilities().accessibleObjects` is true, a detailed line
+containing a label, formula or colour sample includes `accessibleText`.
+The formula contributes its source TeX.
+Every `run.chip` also carries `accessibleName`. Both values come
+from the typed native line. They are present in glyph predictions
+and positioned output. No extra strings are sent on ordinary
+lines or requests that omit glyphs. Read
+`line.accessibleText ?? line.text` for speech. Keep `line.text`
+for all byte, UTF-16 and cluster lookups. A swatch has no label
+glyphs and can still supply an accessible colour.
+
 Read `chip.label`, `chip.field` and `chip.attributes` on proposed
 or committed runs. The label is positioned inside the chip. Its
 transform is relative to the predicted line or to the committed

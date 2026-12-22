@@ -14,6 +14,11 @@ impl Color {
     pub fn hex(self) -> String {
         format!("#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
     }
+    /// Display colour in lowercase CSS hex notation with alpha when non-opaque.
+    /// The channels are independent of any print profile.
+    pub fn css_hex(self) -> String {
+        if self.a == 255 { self.hex() } else { format!("#{:02x}{:02x}{:02x}{:02x}", self.r, self.g, self.b, self.a) }
+    }
     /// Normalized sRGB components.
     pub fn channels(self) -> [f64; 3] {
         [self.r, self.g, self.b].map(|n| n as f64 / 255.)

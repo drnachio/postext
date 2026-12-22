@@ -13,7 +13,36 @@ use std::fmt::Write;
 // supply the visible ink. Clip a detached opening to its own slice.
 fn field(out: &mut String, piece: &Piece<'_>, runs: &[&GlyphRun], separator: bool) -> Result<()> {
     let b = piece.bounds;
-    let x = piece.line.origin().x;
+    let origin = piece.line.origin();
+    if let [run] = runs
+        && run.chip.is_some()
+        && let Some(ink) = run.ink
+        && b.width > 0.
+        && b.height > 0.
+    {
+        let area = ink.translate(origin);
+        write!(
+            out,
+            r#"<span class="pt-object" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%;">"#,
+            N((area.x - b.x) * 100. / b.width),
+            N((area.y - b.y) * 100. / b.height),
+            N(area.width * 100. / b.width),
+            N(area.height * 100. / b.height)
+        )?;
+        return Ok(());
+    }
+    if piece.line.line.writing.vertical() && b.height > 0. {
+        let top = runs.iter().map(|r| origin.y + r.start).fold(b.bottom(), f64::min).max(b.y);
+        let bottom = runs.iter().map(|r| origin.y + r.start + r.advance).fold(b.y, f64::max).min(b.bottom());
+        write!(
+            out,
+            r#"<span class="pt-field" style="position:absolute;left:0;top:{}%;height:{}%;">"#,
+            N((top - b.y) * 100. / b.height),
+            N((bottom - top).max(0.) * 100. / b.height)
+        )?;
+        return Ok(());
+    }
+    let x = origin.x;
     let left = runs.iter().map(|r| x + r.start).fold(b.right(), f64::min).max(b.x);
     let right = runs.iter().map(|r| x + r.start + r.advance).fold(b.x, f64::max).min(b.right());
     let percent = |n: f64| N(n * 100. / b.width);
@@ -75,7 +104,12 @@ impl Reader<'_> {
                 .filter(|_| line.role != LineRole::Marker && !matches!(item.read.first.role, Role::Note(_)))
         });
         let fields = !l.tabs().is_empty() && r.width > 0.;
-        if text.is_some() || fields {
+        let boxes = l.runs.iter().any(|r| r.chip.is_some());
+        let positioned = fields || (boxes && r.width > 0. && r.height > 0.);
+        if let Some(eq) = l.display_equation() {
+            let tex = eq.formula.tex();
+            super::inline::math(out, tex, tex)?;
+        } else if text.is_some() || positioned || boxes {
             let mut runs: Vec<_> = l.runs.iter().filter(|r| !r.is_leader()).collect();
             runs.sort_by_key(|r| r.text.start);
             let mut start = range.start;
@@ -87,6 +121,8 @@ impl Reader<'_> {
                 k += 1;
                 let mut end = a.text.end;
                 while k < runs.len()
+                    && a.chip.is_none()
+                    && runs[k].chip.is_none()
                     && runs[k].span == a.span
                     && end == runs[k].text.start
                     && !separator
@@ -106,7 +142,7 @@ impl Reader<'_> {
                     write!(out, "{}", Xml(&l.text[start..a.text.start]))?
                 }
                 let value = &l.text[start.max(a.text.start)..end];
-                if fields {
+                if positioned {
                     field(out, &piece, &runs[first..k], separator)?;
                 }
                 if let Some(j) = a.span.map(|x| x as usize)
@@ -121,14 +157,20 @@ impl Reader<'_> {
                             && p.index == self.book.call_page(i, j)
                             && seen.insert((i, j)),
                     )?;
-                    marked(out, span, value, false)?;
+                    if let Some(chip) = a.chip.as_deref() {
+                        super::objects::fixed(out, chip)?;
+                    } else {
+                        marked(out, span, value, false)?;
+                    }
                     if link {
                         out.push_str("</a>")
                     }
+                } else if let Some(chip) = a.chip.as_deref() {
+                    super::objects::fixed(out, chip)?;
                 } else {
                     write!(out, "{}", Xml(value))?
                 }
-                if fields {
+                if positioned {
                     out.push_str("</span>");
                 }
                 start = end;

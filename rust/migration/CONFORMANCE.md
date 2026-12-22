@@ -9082,3 +9082,43 @@ overlay. The two corrected PDF forms are present in Rust, but
 both URIs are absent from page annotations and the colour squares
 are artifacts. EPUBCheck 5.4.0 reports no errors or warnings and
 veraPDF passes UA-1, 2u, UA-2 and 4 even in this state.
+
+### Fixed names and activation areas (#2578)
+
+Run the [object and link verifier](composed/fixed-objects-check.py)
+on the [same edition](#fixed-objects-before-projection-2578).
+Each fixed reader spreads 27 named SVG lines over three pages.
+HTML and EPUB each expose 24 readable labels, twelve swatches,
+two fields (`row.price` and `answer`) and two URI links. No typed
+marker reaches a name or the selectable copy. The line geometry
+and vector artwork match 17f7a7787 after excluding the updated SVG
+names. The first page PNG is byte-identical. In both fixed editions
+the link rectangles agree with both PDF variants to within
+0.00005 pt on every edge.
+
+Both PDFs have twelve tagged figures with colour alternatives,
+bounding boxes, two annotated targets and two form fields. Clicking
+a field activates the field even if the source also contains an
+outer link. An unsafe URI cannot acquire a PDF action through a box.
+All 18 full-page raster comparisons with 17f7a7787 are identical
+at 72, 144 and 288 dpi. veraPDF passes PDF/UA-1, PDF/A-2u, PDF/UA-2
+and PDF/A-4. EPUBCheck 5.4.0 accepts both EPUBs.
+
+The structure tree contains the authored labels `بغداد` and `مصر 21`
+as whole logical `ActualText` values. The test reads those entries
+directly. Plain text extraction remains reader-dependent. For
+example, PyMuPDF returns `دادغب` and `21 رصم` in paint order.
+Poppler's layout mode also emits directional controls. Moving the
+replacement to a single marked-content sequence did not recover
+both strings in both readers. Removing per-run mappings broke a
+ligature. Keep these extraction checks separate from tagged reading.
+
+The [binding comparison](results/composed/inline-reader-fixed.json)
+uses the same title for the snapshot and the edition. Six outputs
+match directly between Rust, WebAssembly and Node. Each binding also
+compares 26 retained publications with fresh opens. Edits change a
+number, colour, blank field and Arabic word. A combined equation,
+label and swatch regression checks that actual TeX survives both
+inline and display projection. A typed replacement leaves the
+source, glyph and UTF-16 indices untouched. An authored scalar
+without such a run stays in the text.

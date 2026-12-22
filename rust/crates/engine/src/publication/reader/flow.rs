@@ -382,7 +382,7 @@ impl Reader<'_> {
             if matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..)) {
                 out.push_str(r#" style="list-style-type:none""#);
             }
-            if matches!(f.role, Role::Formula) {
+            if matches!(f.role, Role::Formula) && !t.spans.iter().any(|s| matches!(s.role, crate::Inline::Math(_))) {
                 write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
             }
             out.push('>');

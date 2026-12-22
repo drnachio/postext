@@ -36,6 +36,7 @@ pub(super) fn detail(
         let (f, role) = owner?;
         if l.runs.iter().any(|r| r.hyperlink_span().is_some()) { view.line_text(f, role) } else { None }
     });
+    let mut boxes = false;
     for (i, run) in l.runs.iter().enumerate() {
         if let Some(href) = text.and_then(|t| run.hyperlink(t)) {
             value["runs"][i]["href"] = json!(href);
@@ -47,12 +48,18 @@ pub(super) fn detail(
             value["runs"][i]["leader"] = Value::Bool(true);
         }
         if let Some(eq) = &run.equation {
+            boxes = true;
             value["runs"][i]["equation"] = objects::equation(view, owner, l, map, run, eq);
         }
         if let Some(chip) = &run.chip {
-            value["runs"][i]["chip"] =
-                frame(view, chip, chip.placement(run.start, l.baseline, l.writing.vertical()).then(map));
+            let mut item = frame(view, chip, chip.placement(run.start, l.baseline, l.writing.vertical()).then(map));
+            item["accessibleName"] = Value::String(chip.accessible_name().into_owned());
+            value["runs"][i]["chip"] = item;
+            boxes = true;
         }
+    }
+    if boxes {
+        value["accessibleText"] = Value::String(l.accessible_text().into_owned());
     }
 }
 

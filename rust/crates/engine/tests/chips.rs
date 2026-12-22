@@ -208,3 +208,41 @@ fn atomic_glyph_runs_resolve_their_containing_markdown_link() {
     }
     assert_eq!(links, [Some("https://example.org/"), Some("#sea")]);
 }
+
+#[test]
+fn svg_names_and_copy_order_use_the_typed_object_without_mutating_the_line() {
+    let v = view(
+        "Before :swatch{color=#18ac} :chip[**hot** & *cold*] :chip[ ]{field=q tooltip=\"Your name\"} after.",
+        fields(),
+    );
+    let mut name = String::new();
+    for (_, line) in v.pages().flat_map(|p| p.lines()) {
+        name.push_str(&line.line.accessible_text());
+        name.push(' ');
+    }
+    assert_eq!(name.split_whitespace().collect::<Vec<_>>().join(" "), "Before #1188aacc hot & cold Your name after.");
+    let lines = v.pages().flat_map(|p| p.lines()).map(|(_, l)| l.text()).collect::<String>();
+    assert_eq!(lines.matches('\u{2064}').count(), 1);
+    assert_eq!(lines.matches('\u{e1a0}').count(), 2);
+    let sample =
+        v.pages().flat_map(|p| p.lines()).flat_map(|(_, l)| l.line.runs.iter()).find_map(|r| r.chip.as_ref()).unwrap();
+    assert_eq!(sample.accessible_name(), "#1188aacc");
+}
+
+#[test]
+fn explicit_transparency_and_an_unresolved_colour_are_distinct() {
+    let v = view(":swatch{color=missing} :swatch{color=#0000} :swatch{color=#000}", fields());
+    let words = v
+        .pages()
+        .flat_map(|p| p.lines())
+        .flat_map(|(_, l)| l.line.runs.iter())
+        .filter_map(|r| r.chip.as_ref())
+        .map(|b| b.accessible_name())
+        .collect::<Vec<_>>();
+    assert_eq!(words, ["?", "#00000000", "#000000"]);
+    let v = view("Typed \u{2064} and \u{e1a0} are ordinary text.", fields());
+    for (_, l) in v.pages().flat_map(|p| p.lines()) {
+        assert!(matches!(l.line.accessible_text(), std::borrow::Cow::Borrowed(_)));
+        assert_eq!(l.line.accessible_text(), l.text());
+    }
+}

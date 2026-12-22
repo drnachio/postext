@@ -20,6 +20,7 @@ struct Context<'a> {
     annotation: bool,
     vertical: bool,
     nested: bool,
+    swatch: bool,
     widget: bool,
     marks: bool,
 }
@@ -273,6 +274,36 @@ impl<'a> Output<'a> {
                     p.annots.push(widget);
                     p.state.widget = true;
                     p.state.tag = None;
+                } else if self.target.press.is_none()
+                    && let (Some(item), Some(line), Some(span)) = (p.state.item, p.state.line, run.hyperlink_span())
+                    && let Some(target) = self.link(item, line.role, span as usize)
+                {
+                    // The run itself has no text glyphs. The nested label
+                    // has its own local spans, unrelated to the outer link.
+                    let span = span as usize;
+                    p.state.tag = self.tags.inline(p.state.tag, span, "Link");
+                    p.links.push(Link {
+                        node: p.state.tag,
+                        span,
+                        item,
+                        rect: p.state.map.bounds(chip.bounds()),
+                        target,
+                        text: chip.accessible_name().into_owned(),
+                        row: p.row,
+                    });
+                }
+                if chip.kind == crate::InlineBoxKind::Swatch && p.state.tag.is_some() {
+                    let rect = path::bounds(p.state.map.bounds(chip.bounds()), self.scale, p.height);
+                    p.state.tag = self.tags.swatch(p.state.tag, p.id, &rect, &chip.accessible_name())?;
+                    p.state.swatch = true;
+                    self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
+                } else if let Some(label) = &chip.label
+                    && p.state.tag.is_some()
+                    && label.line.runs.iter().any(|r| r.rtl())
+                {
+                    // A mixed-direction label can paint its digits first.
+                    // Give the structure reader its full logical value.
+                    p.state.tag = self.tags.actual(p.state.tag, chip.text(), "");
                 }
             }
             Owner::Registration => p.state.marks = true,
@@ -307,6 +338,9 @@ impl<'a> Output<'a> {
             Command::Push(g) => self.push(p, g)?,
             Command::Pop => {
                 let prev = p.stack.pop().ok_or_else(|| Error::Export("unbalanced PDF group".into()))?;
+                if p.state.swatch && !prev.swatch {
+                    p.end(self.target.tagged);
+                }
                 if p.state.nested
                     && !prev.nested
                     && let Some(l) = prev.line
@@ -322,7 +356,9 @@ impl<'a> Output<'a> {
                     // The Type 3 glyph already painted the same paths.
                     return Ok(());
                 }
-                self.tags.begin(&mut p.data, None, p.index, p.id)?;
+                if !p.state.swatch {
+                    self.tags.begin(&mut p.data, None, p.index, p.id)?;
+                }
                 p.data.push_str("q\n");
                 let op = match brush {
                     Brush::Fill(color, winding) => {
@@ -354,7 +390,9 @@ impl<'a> Output<'a> {
                     path::path(&mut p.data, shape, self.scale)?;
                 }
                 writeln!(p.data, "{op}\nQ")?;
-                p.end(self.target.tagged);
+                if !p.state.swatch {
+                    p.end(self.target.tagged);
+                }
             }
             Command::Glyphs(r) => self.letters(p, r)?,
             Command::Equation(ink) => {

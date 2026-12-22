@@ -39,6 +39,7 @@ function line(a,b,key){
   for(const field of ['readings','tabs']){
     assert.deepEqual(a[field],b[field]?.map(r=>({...r,source:null})),key+' '+field);
   }
+  assert.equal(a.accessibleText,b.accessibleText,key);
   assert.equal(a.runs.length,b.runs.length,key);
   for(const [i,r] of a.runs.entries()){
     const {equation,chip,...run}=r,{equation:placed,chip:box,...full}=b.runs[i];
@@ -80,7 +81,10 @@ function predicted(key,p,page){
   }
   if(key==='leader')assert.ok(first.runs.some(r=>r.leader),key);
   if(key==='rtl')assert.equal(first.rtl,true,key);
-  if(key==='math')assert.equal(first.runs.find(r=>r.equation).equation.tex,'x+1',key);
+  if(key==='math'){
+    assert.equal(first.runs.find(r=>r.equation).equation.tex,'x+1',key);
+    assert.ok(first.accessibleText.includes('x+1')&&!first.accessibleText.includes('\ufffc'),key);
+  }
   if(key.startsWith('code')){
     const parts=p.lines.flatMap(l=>(l.codeBoxes??[]).map(b=>Buffer.from(l.text).subarray(...b.bytes).toString()));
     if(key==='code')assert.deepEqual(parts,['echo cacao','exit'],key);
@@ -191,6 +195,15 @@ function inlinePredictions(cases,data,fixture,checks){
       assert.equal(recomposed.reflow,'publication',name);
       assert.equal(recomposed.revision,1,name);
       assert.equal(caps.runLinks,true,name);
+      assert.equal(caps.accessibleObjects,true,name);
+      if(key==='link')assert.ok(!('accessibleText' in current),name);
+      else {
+        for(const [item,term] of [[old,key==='field'?'52,5':'#1188aacc'],[current,key==='field'?'107,50':'#a74120']]){
+          assert.equal(item.runs.find(r=>r.chip).chip.accessibleName,term,name);
+          assert.equal(item.accessibleText,'Café '+term+'.',name);
+          assert.ok(item.text.includes(key==='field'?'\ue1a0':'\u2064'),name);
+        }
+      }
       assert.deepEqual(old,same,name);
       assert.equal(p.preservesFlow,true,name);
       assert.equal(update.reflow,'paragraph',name);

@@ -42,6 +42,11 @@ if __name__ == "__main__":
     for ext in ("html", "epub"):
         if (rust / ("ua1-flow." + ext)).read_bytes() != (sessions / ("source." + ext)).read_bytes():
             raise ValueError("session publication differs", ext)
+    if (sessions / "source.fixed.html").exists():
+        for ext, filename in [("fixed.html", "ua1-book.html"), ("fixed.epub", "ua1-fixed.epub"),
+                              ("svg", "page.svg"), ("pdf", "ua1-book.pdf")]:
+            if (rust / filename).read_bytes() != (sessions / ("source." + ext)).read_bytes():
+                raise ValueError("fixed session publication differs", ext)
     if {r["n"] for r in (a, b, c, d)} != {101} or {r["warmup"] for r in (a, b, c, d)} != {5}:
         raise ValueError("sample size")
     print(json.dumps(dict(node=a["node"], legacyVersion=a["version"], n=101, warmup=5, unit="ms",

@@ -655,7 +655,7 @@ def test_predicted_and_committed_inline_targets_are_revision_local(library):
         "chipStyles": [{"id": "amount", "minWidth": {"value": 55, "unit": "pt"}}],
     }
     with library.session() as s:
-        assert s.capabilities()["runLinks"]
+        assert s.capabilities()["runLinks"] and s.capabilities()["accessibleObjects"]
         s.register_font(FONT.read_bytes(), family="EB Garamond")
         s.open(source, config=settings)
         s.compose()
@@ -671,5 +671,9 @@ def test_predicted_and_committed_inline_targets_are_revision_local(library):
         preview = s.preview(0, a, a + 4, "107.50", glyphs=True)
         chip = next(r["chip"] for r in preview["lines"][0]["runs"] if "chip" in r)
         assert chip["field"] == "price" and chip["label"]["text"] == "107.50"
+        assert chip["accessibleName"] == "107.50"
+        assert old["accessibleText"] == "Café prices 52.5."
+        assert preview["lines"][0]["accessibleText"] == "Café prices 107.50."
+        assert "accessibleText" not in s.line(0, 0, 0)
         assert s.edit(0, a, a + 4, "107.50")["statistics"]["parsedBlocks"] == 1
         assert b"107.50" in s.export("html-flow", embedFonts=False)

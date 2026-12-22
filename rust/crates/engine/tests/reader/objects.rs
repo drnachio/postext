@@ -131,3 +131,30 @@ fn the_face_used_only_in_a_label_must_be_authorised_before_embedding() {
         assert_eq!(html.contains("@font-face{font-family:\"Label\""), allowed);
     }
 }
+
+#[test]
+fn labelled_objects_in_fixed_formats_keep_the_glyph_order_and_area_of_each_link() {
+    let config = json!({"layout":{"layoutType":"single"},"chipStyles":[{"id":"badge"}]});
+    let view = compose(
+        &[
+            "Key [:swatch{color=#18ac}](https://example.net/map) and [:chip[**H** & *C*]](https://example.net/city). Field :chip[ ]{field=q tooltip=\"Your name\"}.",
+        ],
+        config,
+    );
+    let files = archive(&view, Format::EpubFixed);
+    let html = String::from_utf8(view.export(Format::Html).unwrap().bytes).unwrap();
+    for text in [html.as_str(), std::str::from_utf8(&files["OEBPS/pages/page-0001.xhtml"]).unwrap()] {
+        assert!(!text.contains(['\u{2064}', '\u{e1a0}']));
+        assert_eq!(text.matches("class=\"pt-swatch\"").count(), 1);
+        assert!(text.contains("aria-label=\"#1188aacc\"") && text.contains("aria-label=\"Your name\""));
+        assert!(text.contains("data-pt-field=\"q\""));
+        assert_eq!(text.matches("href=\"https://example.net/").count(), 2);
+        assert!(!text.contains("**H**"));
+        let overlay = text.split("class=\"copy\"").nth(1).unwrap();
+        assert!(!overlay.contains("background-color:#1188aacc"));
+    }
+    let svg = std::str::from_utf8(&files["OEBPS/art/page-1.svg"]).unwrap();
+    assert!(!svg.contains(['\u{2064}', '\u{e1a0}']));
+    assert_eq!(svg.matches("H &amp; C").count(), 1);
+    assert_eq!(svg.matches("Your name").count(), 1);
+}

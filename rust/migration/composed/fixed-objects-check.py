@@ -90,6 +90,37 @@ def overlay(path, old):
                 linkCount=len(links), fields=fields)
 
 
+def rectangles(path, sizes):
+    files, _ = fixed(path)
+    positions = {}
+
+    def bounds(node, x, y, w, h):
+        values = {k: float(v) * 0.01 for k, v in
+                  re.findall(r"(?:^|;)(left|top|width|height):([0-9.-]+)%", node.get("style", ""))}
+        return x + w * values["left"], y + h * values["top"], w * values["width"], h * values["height"]
+
+    for i, (page, size) in enumerate(zip(files, sizes, strict=True)):
+        for line in plain(page, "line"):
+            for box in plain(line, "pt-object"):
+                anchors = [n.get("href") for n in box if n.get("href")]
+                if anchors:
+                    check(len(anchors) == 1, "anchor count", anchors)
+                    x, y, w, h = bounds(box, *bounds(line, 0, 0, *size))
+                    positions[anchors[0]] = [i, x, y, x + w, y + h]
+    return positions
+
+
+def geometry(path, new, out):
+    with fitz.open(new / "ua1-book.pdf") as doc:
+        sizes = [(p.rect.width, p.rect.height) for p in doc]
+    expected = rectangles(new / path, sizes)
+    check(set(expected) == set(targets), "overlay targets", expected)
+    for name in ("ua1-book.pdf", "ua2-book.pdf"):
+        for url, area in out[name]["areas"].items():
+            check(all(abs(a - b) < 0.00005 for a, b in zip(expected[url], area, strict=True)),
+                  "box placement in points", path, name, url, expected[url], area)
+
+
 def proof(path, old):
     with fitz.open(old) as a, fitz.open(path) as b:
         check(len(a) == len(b) == 3, path)
@@ -115,6 +146,9 @@ def proof(path, old):
             check(clean(after.get_text()), path, "placeholder")
         check(fields == {"row.price": "52,5", "answer": ""}, path, fields)
         check(set(links) == set(targets), path, links)
+        logical = [b.xref_get_key(k, "ActualText")[1] for k in range(1, b.xref_length())
+                   if b.xref_get_key(k, "ActualText")[0] == "string"]
+        check(Counter(logical) == Counter(["بغداد", "مصر 21"]), "logical values", path, logical)
         figures = []
         for i in range(1, b.xref_length()):
             if b.xref_get_key(i, "S") == ("name", "/Figure"):
@@ -134,4 +168,6 @@ if __name__ == "__main__":
     for file in ("ua1-book.pdf", "ua2-book.pdf", "ua1-fixed.epub", "ua1-book.html"):
         fn = proof if file.endswith("pdf") else overlay
         out[file] = fn(new / file, old / file)
+    for file in ("ua1-fixed.epub", "ua1-book.html"):
+        geometry(file, new, out)
     print(json.dumps(out, indent=2))

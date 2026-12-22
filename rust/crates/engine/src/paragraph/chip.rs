@@ -28,6 +28,7 @@ pub struct Chip {
     pub kind: InlineBoxKind,
     pub(crate) paths: crate::paint::FramePaths,
     pub(crate) plain_swatch: bool,
+    pub(crate) named_swatch: bool,
     /// Resolved style identifier.
     pub style: Arc<str>,
     /// Original object attributes, including field type and constraints.
@@ -153,6 +154,7 @@ impl Composer {
         Ok(Chip {
             kind: InlineBoxKind::Label,
             plain_swatch: false,
+            named_swatch: false,
             paths: crate::paint::FramePaths::new(
                 Rect::new(0., 0., width, ascent + descent),
                 radius,

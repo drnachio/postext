@@ -388,6 +388,16 @@ advance includes the gap. `Chip::placement` maps its local ink box
 into the line. Paint the supplied paths once and retain the original
 source interval for selection. A swatch has no text field or label.
 
+Call `chip.accessible_name()` for a box description. It returns
+the label's words, the tooltip or name of a blank field, or the
+colour sample's CSS hex value. The name `?` means the palette
+lookup failed. Transparent black returns `#00000000`. Call
+`line.accessible_text()` on a `Line` to expand these objects in
+logical order for speech. Formulas use the original TeX expression.
+Ordinary lines borrow the original text.
+Use `line.text` for selections and run offsets. A colour name can
+be longer than its single unit in the underlying line.
+
 Use `Format::HtmlReflowable` or `Format::Epub` for a reading edition.
 A `:swatch{color=sea}` is an image named with the resolved display
 colour, or `?` for an unresolved key. A chip's CSS keeps its

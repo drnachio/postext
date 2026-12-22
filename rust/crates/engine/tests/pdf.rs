@@ -593,3 +593,30 @@ fn pdf_language_uses_hyphens_and_keeps_private_use_and_extensions() {
         assert!(pdf.contains(&format!("<rdf:li>{expected}</rdf:li>")), "{given}");
     }
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn swatches_own_a_figure_and_outer_links_own_the_box_without_claiming_inner_text_twice() {
+    let source = r#"Key [:swatch{color=#18ac size=11pt gap=9pt}](https://example.net/map) and [:chip[**H** & *C*]](https://example.net/city).
+
+[:chip[forbidden]](javascript:bad) :swatch{color=missing} :swatch{color=#0000 border=none}.
+
+[:chip[ ]{field=q}](https://example.net/widget)"#;
+    for conformance in [json!(["pdfua-1", "pdfa-2u"]), json!(["pdfua-2", "pdfa-4"])] {
+        let v = view(source, json!({"pdfGeneration":{"conformance":conformance}}));
+        let bytes = v.export(Format::Pdf).unwrap().bytes;
+        assert_eq!(bytes, v.export(Format::Pdf).unwrap().bytes);
+        let pdf = inspect(&bytes);
+        for term in ["/Subtype /Link ", "/S /Link ", "/URI (https://example.net/"] {
+            assert_eq!(pdf.matches(term).count(), 2, "{term}");
+        }
+        for term in ["/S /Figure ", "/Placement /Inline", "/Type /OBJR "] {
+            assert_eq!(pdf.matches(term).count(), 3, "{term}");
+        }
+        for term in ["/Contents (#1188aacc)", "/Contents (H & C)", "/Subtype /Widget ", "/S /Form ", "/Alt <FEFF003F>"]
+        {
+            assert_eq!(pdf.matches(term).count(), 1, "{term}");
+        }
+        assert!(!pdf.contains("/URI (javascript:") && !pdf.contains("/URI (https://example.net/widget)"));
+    }
+}

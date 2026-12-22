@@ -12202,3 +12202,43 @@ The corresponding peak memory footprints are 8,438,144, 8,257,944
 and 8,208,768 bytes. These small differences and timings taken
 during concurrent compilation are descriptive. A single run does
 not isolate the cost of the transport.
+
+### Fixed objects and annotations (#2578)
+
+Use the [same three-page publication](#reading-editions-with-typed-inline-objects-2577-and-2578).
+Pass `--fixed` as the last argument to `reader-objects.mjs`
+with the new binaries. Match the opened document title as well
+as the export metadata because the embedded SVG reads the title
+of the snapshot. Retain the previous files from 17f7a7787 in
+`$old`. Use a fresh output directory for the new measurements.
+
+```sh
+python3 -B rust/migration/composed/fixed-objects-check.py \
+  "$out/wasm" "$out/native" "$old" "$out/rust"
+```
+
+The [previous files](results/composed/inline-reader-after.json)
+already include the empty-bracket correction. Both passes time 101
+exports with five warm-ups. The medians for allocations and requested
+bytes are measured inside Rust. Each row uses the same fixed edition.
+
+| Format | p50 before in ms | p50 now | p95 | p99 | Output bytes | Allocations | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed HTML | 0.43175 | 0.44742 | 0.48446 | 0.52500 | 129,181 | 630 | 1,386,009 |
+| Fixed EPUB | 2.85913 | 3.09725 | 3.47954 | 3.60658 | 38,034 | 1,159 | 1,861,256 |
+| PDF/UA-1 and A-2u | 6.05400 | 6.38821 | 7.39058 | 8.59963 | 108,548 | 2,524 | 1,624,611 |
+
+The fixed copies include physical offsets on lines that contain
+objects. PDF adds 4,249 bytes for structure, accessible names,
+logical words and the link annotations. These are measurements of
+publication from retained geometry. They exclude shaping and input
+resolution.
+
+The [reproduction record](results/composed/inline-reader-fixed.json)
+includes direct Rust, both session hosts and 1.149.1 controls.
+Run [preview-timing.mjs](composed/preview-timing.mjs) with the
+same 301 measured edits as #2575. All 13 metric-only replies retain
+their hashes. The detailed label prediction grows from 3,025 to
+3,080 bytes and the committed line from 3,225 to 3,280. The formula
+prediction grows from 4,353 to 4,396 and the line from 4,633 to
+4,676. The remaining eleven pairs retain their sizes.

@@ -1,0 +1,289 @@
+{
+  "node": "v24.22.1",
+  "legacyVersion": "1.149.1",
+  "n": 101,
+  "warmup": 5,
+  "unit": "ms",
+  "legacyPages": 3,
+  "pages": 3,
+  "legacyWasm": [
+    {
+      "name": "book.html",
+      "bytes": 34427,
+      "p50": 0.307166,
+      "p95": 1.162833,
+      "p99": 2.228875
+    },
+    {
+      "name": "flow.epub",
+      "bytes": 6648,
+      "p50": 1.101916,
+      "p95": 2.644375,
+      "p99": 6.9215
+    },
+    {
+      "name": "fixed.epub",
+      "bytes": 8046,
+      "p50": 1.688,
+      "p95": 3.701417,
+      "p99": 4.192125
+    }
+  ],
+  "legacyNode": [
+    {
+      "name": "book.html",
+      "bytes": 34427,
+      "p50": 0.285209,
+      "p95": 0.574917,
+      "p99": 0.986625
+    },
+    {
+      "name": "flow.epub",
+      "bytes": 6648,
+      "p50": 0.915833,
+      "p95": 1.268834,
+      "p99": 1.375792
+    },
+    {
+      "name": "fixed.epub",
+      "bytes": 8046,
+      "p50": 1.480458,
+      "p95": 1.91925,
+      "p99": 2.238
+    }
+  ],
+  "native": [
+    {
+      "name": "book.html",
+      "bytes": 129181,
+      "crc32": 662943275,
+      "p50": 0.447417,
+      "p95": 0.484459,
+      "p99": 0.525,
+      "allocations": 630,
+      "allocatedBytes": 1386009
+    },
+    {
+      "name": "flow.html",
+      "bytes": 8053,
+      "crc32": 4059900905,
+      "p50": 0.025542,
+      "p95": 0.026,
+      "p99": 0.028166,
+      "allocations": 324,
+      "allocatedBytes": 49174
+    },
+    {
+      "name": "flow.epub",
+      "bytes": 4445,
+      "crc32": 2132149759,
+      "p50": 0.112042,
+      "p95": 0.162875,
+      "p99": 0.193666,
+      "allocations": 581,
+      "allocatedBytes": 541093
+    },
+    {
+      "name": "fixed.epub",
+      "bytes": 38034,
+      "crc32": 1710151400,
+      "p50": 3.09725,
+      "p95": 3.479541,
+      "p99": 3.606583,
+      "allocations": 1159,
+      "allocatedBytes": 1861256
+    },
+    {
+      "name": "book.pdf",
+      "bytes": 108548,
+      "crc32": 1751843521,
+      "p50": 6.388208,
+      "p95": 7.390584,
+      "p99": 8.599625,
+      "allocations": 2524,
+      "allocatedBytes": 1624611
+    }
+  ],
+  "sessions": {
+    "wasm": [
+      {
+        "name": "open-and-compose",
+        "p50": 1.703,
+        "p95": 5.757375,
+        "p99": 6.313125
+      },
+      {
+        "name": "html-flow",
+        "p50": 0.126333,
+        "p95": 0.144042,
+        "p99": 0.1605,
+        "bytes": 8053
+      },
+      {
+        "name": "epub",
+        "p50": 0.153042,
+        "p95": 0.303208,
+        "p99": 0.376875,
+        "bytes": 4445
+      },
+      {
+        "name": "html",
+        "p50": 0.914667,
+        "p95": 1.030291,
+        "p99": 1.461459,
+        "bytes": 129181
+      },
+      {
+        "name": "epub-fixed",
+        "p50": 4.088583,
+        "p95": 4.6015,
+        "p99": 4.875125,
+        "bytes": 38034
+      },
+      {
+        "name": "svg",
+        "p50": 0.508291,
+        "p95": 0.901,
+        "p99": 0.963833,
+        "bytes": 56784
+      },
+      {
+        "name": "pdf",
+        "p50": 8.835334,
+        "p95": 14.18075,
+        "p99": 18.245667,
+        "bytes": 108548
+      }
+    ],
+    "node": [
+      {
+        "name": "open-and-compose",
+        "p50": 1.022208,
+        "p95": 1.309666,
+        "p99": 2.282916
+      },
+      {
+        "name": "html-flow",
+        "p50": 0.031959,
+        "p95": 0.041,
+        "p99": 0.056125,
+        "bytes": 8053
+      },
+      {
+        "name": "epub",
+        "p50": 0.113916,
+        "p95": 0.215292,
+        "p99": 0.397292,
+        "bytes": 4445
+      },
+      {
+        "name": "html",
+        "p50": 0.495292,
+        "p95": 0.554291,
+        "p99": 0.602875,
+        "bytes": 129181
+      },
+      {
+        "name": "epub-fixed",
+        "p50": 3.081583,
+        "p95": 4.741458,
+        "p99": 5.80975,
+        "bytes": 38034
+      },
+      {
+        "name": "svg",
+        "p50": 0.261584,
+        "p95": 0.331917,
+        "p99": 0.472334,
+        "bytes": 56784
+      },
+      {
+        "name": "pdf",
+        "p50": 6.443042,
+        "p95": 9.048916,
+        "p99": 9.624125,
+        "bytes": 108548
+      }
+    ]
+  },
+  "legacyFiles": {
+    "book.html": {
+      "bytes": 34427,
+      "sha256": "bbce956c7a16a1bd5da1f0311118991459c85c16e05eb778e4d55381f8761842",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 0,
+      "chips": 0
+    },
+    "flow.epub": {
+      "bytes": 6648,
+      "sha256": "b81f90a3820eb250ad2dac04548b3ded0cac045d41c32a4e70f8f4e94ae91992",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 12,
+      "chips": 24
+    },
+    "fixed.epub": {
+      "bytes": 8046,
+      "sha256": "577bf5ab754ab9fa7dd63016b8a7df33d5a5f714d7f90cc0e943a5826634037a",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 0,
+      "chips": 0
+    }
+  },
+  "files": {
+    "page.png": {
+      "bytes": 60846,
+      "sha256": "681d367529b99ca0f322cde58a692fb2727713dc73bc3ceb263dd60f9d4b450d"
+    },
+    "page.svg": {
+      "bytes": 56784,
+      "sha256": "89ae46d67da8c040b72656c445a475ddf7d6e98d0c6477c62185aebb8e3f80cc",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 0,
+      "chips": 0
+    },
+    "ua1-book.html": {
+      "bytes": 129181,
+      "sha256": "27c0ef126faaebf403eb45250cd52c3c25e72e0b011f124c9748a6d39bc0c3d5",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 12,
+      "chips": 0
+    },
+    "ua1-book.pdf": {
+      "bytes": 108548,
+      "sha256": "aebd60c47357f3088c6fdfdd9e23d337bef3e4583a27aeca2842e67d85013bf2"
+    },
+    "ua1-fixed.epub": {
+      "bytes": 38034,
+      "sha256": "975b936e8aa75715678a4fad4780796eb983c568de030ea0199497884258ff39",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 12,
+      "chips": 0
+    },
+    "ua1-flow.epub": {
+      "bytes": 4445,
+      "sha256": "0e8a87ac30c256566f46f501fce2fb25ad18fb786e44da2e79e8084d72dee645",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 12,
+      "chips": 24
+    },
+    "ua1-flow.html": {
+      "bytes": 8053,
+      "sha256": "4442891849630aec00719fd00b0c571282a55d59bf8f3e26061b56a320ff3ef3",
+      "swatchMarkers": 0,
+      "labelMarkers": 0,
+      "swatches": 12,
+      "chips": 24
+    },
+    "ua2-book.pdf": {
+      "bytes": 108185,
+      "sha256": "59eafeaca32b99c41341665f9316115587c47f580f32ab6489fe5910229a36d8"
+    }
+  }
+}

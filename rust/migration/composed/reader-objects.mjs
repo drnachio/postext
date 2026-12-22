@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const [wasmPath,addonPath,output,mode]=process.argv.slice(2);
-if(!output)throw Error('reader-objects.mjs module.wasm addon.node new-folder [--before]');
+if(!output)throw Error('reader-objects.mjs module.wasm addon.node new-folder [--before|--fixed]');
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
 const wasm=await WebAssembly.compile(readFileSync(wasmPath));
@@ -39,13 +39,17 @@ function measure(data,name,run,check,setup){
 mkdirSync(output);
 const packet={node:process.version,n:101,warmup:5,unit:'ms',hosts:{}};
 const reference=new Map();
+const fixed=mode==='--fixed';
+// Standalone SVG uses the document title even if publication metadata
+// supplies the same title for the chapter assets.
+const documentName=fixed?title:'x.md';
 for(const [host,library] of [['wasm',await SessionLibrary.fromWasm(wasm)],['node',new SessionLibrary(require(resolve(addonPath)))]]){
   const s=open(library),data=[];
   packet.hosts[host]=data;
-  const consume=session=>session.open(markdown,{name:'x.md',locale:language,config});
+  const consume=session=>session.open(markdown,{name:documentName,locale:language,config});
   measure(data,'open-and-compose',session=>{consume(session);return session.compose()},null,()=>open(library));
   consume(s);s.compose();
-  const exportAs=(session,format)=>Buffer.from(session.export(format,{metadata,embedFonts:false}));
+  const exportAs=(session,format)=>Buffer.from(session.export(format,{metadata,embedFonts:format==='pdf'}));
   let text=markdown;
   for(const [key,a,b] of [['source'],['price','52,5','107,50'],['colour','#18ac','#a74120'],
     ['value','[ ]','[ready]'],['rtl','بغداد','الجزائر']]){
@@ -56,9 +60,16 @@ for(const [host,library] of [['wasm',await SessionLibrary.fromWasm(wasm)],['node
       text=text.replace(a,b);
     }
     const other=open(library);
-    other.open(text,{name:'x.md',locale:language,config});
+    other.open(text,{name:documentName,locale:language,config});
     other.compose();
-    for(const [format,ext] of [['html-flow','html'],['epub','epub']]){
+    const files=[['html-flow','html'],['epub','epub']];
+    if(fixed){
+      files.push(['html','fixed.html'],['epub-fixed','fixed.epub'],['svg','svg']);
+      // An edited revision has a distinct XMP instance identifier.
+      // Compare only like revisions, as in session-previews.mjs.
+      if(key==='source')files.push(['pdf','pdf']);
+    }
+    for(const [format,ext] of files){
       const got=exportAs(s,format),name=key+'.'+ext;
       assert.ok(got.equals(exportAs(other,format)),host+' retained '+name);
       if(!reference.has(name)){
@@ -70,6 +81,7 @@ for(const [host,library] of [['wasm',await SessionLibrary.fromWasm(wasm)],['node
         measure(data,format,()=>exportAs(s,format),sample=>assert.ok(sample.equals(got)));
         data.at(-1).bytes=got.length;
       }
+      if(fixed&&(ext==='svg'||ext==='fixed.html'))assert.doesNotMatch(got.toString(),/[\u2064\ue1a0]/);
       if(ext==='html'&&mode!=='--before'){
         const html=got.toString();
         assert.doesNotMatch(html,/[\u2064\ue1a0]/);

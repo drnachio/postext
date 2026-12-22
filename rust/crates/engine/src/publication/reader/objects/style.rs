@@ -1,5 +1,4 @@
 //! The style id and declaration values are separate trust boundaries.
-use super::colour;
 use crate::{Color, ParagraphStyle, Result, paragraph::chip::LabelStyle};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -48,14 +47,14 @@ fn declarations(css: &mut String, v: &Value, body: &ParagraphStyle) -> Result<()
     let c = LabelStyle::new(v, body);
     let em = |px: f64| super::round(px / c.size);
     if v["backgroundEnabled"] != false {
-        write!(css, "background-color:{};", colour(c.background))?;
+        write!(css, "background-color:{};", c.background.css_hex())?;
     }
     if c.border > 0. {
         let (property, kind) = match v["underline"].as_str() {
             Some(kind @ ("solid" | "dashed" | "dotted" | "double")) => ("border-bottom", kind),
             _ => ("border", "solid"),
         };
-        write!(css, "{property}:{}px {kind} {};", super::round(c.border * 96. / body.dpi), colour(c.stroke))?;
+        write!(css, "{property}:{}px {kind} {};", super::round(c.border * 96. / body.dpi), c.stroke.css_hex())?;
     }
     if c.radius > 0. {
         write!(css, "border-radius:{}em;", em(c.radius))?;
@@ -80,7 +79,7 @@ fn declarations(css: &mut String, v: &Value, body: &ParagraphStyle) -> Result<()
         write!(css, "font-size:{}em;", super::round(c.size / body.text.size))?;
     }
     if !v["color"].is_null() {
-        write!(css, "color:{};", colour(Color::read(&v["color"], body.text.color)))?;
+        write!(css, "color:{};", Color::read(&v["color"], body.text.color).css_hex())?;
     }
     if v["bold"] == true {
         css.push_str("font-weight:bold;")

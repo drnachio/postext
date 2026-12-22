@@ -393,6 +393,18 @@ impl Tags {
         (Some(base), Some(text))
     }
 
+    /// One inline figure for the entire sample, including its outline.
+    /// The caller has already mapped its border box to physical points.
+    pub fn swatch(&mut self, parent: Option<usize>, page: Ref, area: &str, name: &str) -> Result<Option<usize>> {
+        let Some(parent) = parent else { return Ok(None) };
+        let figure = self.child(Some(parent), "Figure");
+        write!(
+            self.nodes[figure].attrs,
+            " /Alt <FEFF{}> /Pg {page} /A << /O /Layout /BBox {area} /Placement /Inline >>",
+            utf16(name)
+        )?;
+        Ok(Some(figure))
+    }
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;
         if let Some(&node) = self.links.get(&(parent, span)) {
