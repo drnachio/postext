@@ -15,7 +15,7 @@ def check(ok, detail):
 def read(path):
     raw = [json.loads(row) for row in path.read_text().splitlines()]
     result = {row["key"]: row for row in raw}
-    check(len(raw) == len(result) == 66, path)
+    check(len(raw) == len(result), path)
     return result
 
 
@@ -46,6 +46,7 @@ def mismatch(u, v):
 def report(args):
     inputs, wasm, node, rust = map(read, [args.inputs, args.wasm, args.node, args.rust])
     check(inputs.keys() == wasm.keys() == node.keys() == rust.keys(), "requests")
+    check(len(inputs) == (96 if args.references else 66), "case count")
     counts = Counter()
     rows = []
     for key, req in inputs.items():
@@ -68,6 +69,15 @@ def report(args):
             controls.append(dict(host=digest(host), rust=digest(current), figures=current["figures"],
                                  pages=current["pages"], warnings=host["warnings"],
                                  diagnostics=current["diagnostics"], changes=diff))
+            if args.references:
+                target = current["target"]
+                figures = current["figures"]
+                check(target["resource"] == bool(figures), key)
+                valid = not figures or (target["role"] == "Figure" and
+                                        [target["page"], target["anchor"]] == [figures[0][0], figures[0][2]])
+                controls[-1].update(target=target, placed=valid, passes=current["passes"])
+                counts["validDestinations"] += int(valid)
+                counts["resourceFeedback"] += int(bool(figures) and current["passes"] > 1)
         perf = {name: {metric: percentiles(r[name][metric]) for metric in ("compose", "edit")}
                 for name in ("ms", "requests", "bytes")}
         rows.append(dict(key=key, inputs=digest(req), controls=controls, wasm=w["ms"], node=n["ms"], **perf))
@@ -82,9 +92,13 @@ def report(args):
                 check(old["host"] == new["host"], (b["key"], i, "original 1.x input or output changed"))
                 check(set(new["diagnostics"]) <= set(old["diagnostics"]), (b["key"], i, "new diagnostic"))
                 check(new["changes"].keys() <= old["changes"].keys(), (b["key"], i, new["changes"]))
-                if "float-convergence" not in old["diagnostics"] and not old["changes"]:
+                if args.references:
+                    if not new["target"]["resource"]:
+                        check(old["rust"] == new["rust"], (b["key"], i, "anchor changed"))
+                    check(new["placed"] and not new["changes"], (b["key"], i, "resource projection"))
+                elif "float-convergence" not in old["diagnostics"] and not old["changes"]:
                     check(old["rust"] == new["rust"], (b["key"], i, "stable control changed"))
-        check(counts["cycles"] == 0, counts)
+        check(counts["cycles"] == 0 and counts["resourceFeedback"] == 0, counts)
     with args.output.open("x") as f:
         print(json.dumps(out, indent=2, ensure_ascii=False), file=f)
 
@@ -94,4 +108,5 @@ if __name__ == "__main__":
     for name in ("inputs", "wasm", "node", "rust", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--before", type=Path)
+    parser.add_argument("--references", action="store_true")
     report(parser.parse_args())

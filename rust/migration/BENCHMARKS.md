@@ -12595,3 +12595,45 @@ and figure sets match both 1.x hosts. Body projections agree
 in 120 states. In each remaining state a resource reference
 prints a folio in Rust and an abbreviated figure label in 1.x.
 Track the distinction in #2582.
+
+## Resource labels and destinations before #2582
+
+Repeat [the figure commands](#figure-slots-before-2581) at
+5a0607641 with the new probes, adding `--references` to both
+invocations of the Rust example and to `float-anchors.py`.
+Keep the same hardware, fonts, build profiles, five warmups and
+101 samples. [Full baseline](results/composed/resource-refs-before.json)
+includes 96 cases in two states apiece. Both 1.x builders agree.
+All 192 page counts and figure sets agree with Rust, 140 body
+projections match and 72 targets lead to the intended fragment
+using the first location for their block. A citation takes over a
+declared target in 96 states and a paragraph precedes its own
+implicit figure in 24. There are 48 resource controls with a
+folio feedback pass.
+
+| Control | Fresh p50 / p95 / p99 ms | Edit p50 / p95 / p99 ms | Fresh bytes p50 |
+| --- | ---: | ---: | ---: |
+| after-page | 0.109584 / 0.118708 / 0.134375 | 0.007000 / 0.007959 / 0.009500 | 160,659 |
+| before-page | 0.108167 / 0.110958 / 0.112125 | 0.005791 / 0.007875 / 0.007917 | 144,705 |
+| implicit-page | 0.097709 / 0.103084 / 0.105416 | 0.006375 / 0.007375 / 0.008167 | 126,404 |
+| anchor-folio | 0.086667 / 0.100834 / 0.122875 | 0.006667 / 0.007541 / 0.010000 | 132,941 |
+
+Use the release WASM and Node session artifacts with raster and
+IDML enabled, the built TypeScript session package and PyMuPDF.
+Run in fresh output locations. Both files supplied to the session
+runner are the original JSON Lines from the Rust example.
+
+~~~sh
+node "$scripts/resource-sessions.mjs" "$wasm" "$addon" "$out/inputs" "$out/native-rust" "$out/sessions" --before
+python3 -B "$scripts/resource-exports.py" "$out/sessions" "$out/wasm" "$out/exports.json"
+~~~
+
+The [export baseline](results/composed/resource-exports-before.json)
+checks 192 session states and 90 serialized outputs per host.
+All byte pairs agree. The prefixed reference points back to its
+paragraph in HTML and EPUB and its own page in PDF. Both Braille
+encodings lose the label. None of the nine IDML files carries a
+page link for these references. Both Word variants lack bookmarks
+for the cited objects and the inline anchor. A page-form citation
+leaves a question mark in the text. Keep the independent archive,
+XML and PDF inspections alongside byte comparisons.

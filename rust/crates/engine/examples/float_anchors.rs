@@ -1,5 +1,7 @@
 //! Inspect real figure slots before timing a fresh solve and a retained
 //! edit. --inputs prints the exact host requests without building a book.
+#[path = "support/resource_refs.rs"]
+mod resource_refs;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{Chapter, Edit, Engine, OpenOptions, Result, Snapshot, vdt::Role};
@@ -155,7 +157,17 @@ fn probe(engine: &Engine, case: &Value, count: usize) -> Result<Value> {
             rec = timings::Recorder::default()
         }
     }
-    Ok(json!({"key":case["key"],"controls":originals.iter().map(control).collect::<Vec<_>>(),
+    let controls = originals
+        .iter()
+        .map(|view| {
+            let mut data = control(view);
+            if let Some(key) = case["refKey"].as_str() {
+                data["target"] = resource_refs::target(view, key);
+            }
+            data
+        })
+        .collect::<Vec<_>>();
+    Ok(json!({"key":case["key"],"controls":controls,
         "ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes}))
 }
 
@@ -167,7 +179,9 @@ fn main() -> Result<()> {
     for name in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(name, &bytes[..])?;
     }
-    for case in cases() {
+    let inputs_to_measure =
+        if std::env::args().any(|a| a == "--references") { resource_refs::cases() } else { cases() };
+    for case in inputs_to_measure {
         if inputs { println!("{case}") } else { println!("{}", probe(&engine, &case, count)?) }
     }
     Ok(())

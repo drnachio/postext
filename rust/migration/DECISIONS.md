@@ -5443,3 +5443,39 @@ that no body or figure rectangle intersects a figure, all retained
 edits match a separate layout, and previously stable projections
 remain stable. Track unresolved text, note and label differences
 separately from slot placement.
+
+## 215 — Separate a resource label from its placed destination
+
+**Context.** #2582. The public [span contract](../../packages/postext/src/parse/types/inlineSpan.ts)
+and [label resolver](../../packages/postext/src/pipeline/resources/resourceLayout/refSpans.ts)
+distinguish resource numbers, full labels and short labels from
+anchor styles. With a page restart, a citation on folio 8 of a
+figure on folio 7 can incorrectly read “pág. 8”. A forward citation
+can read “pág. 8” even when its destination is correct. A figure
+placed by its first citation can share a block with the referring
+paragraph. A block ID alone then identifies two possible targets.
+
+**Decision.** Resolve the key to one catalog entry before choosing
+a style. Prefer an exact name to its typed alias. A declared
+placement owns its resource even if a citation allocated the
+number first. Other mentions do not move the destination.
+Apply the resource contract for all such references, including
+those with a page default. Only references whose text actually
+depends on pagination need folio feedback. Keep ordinary heading
+and inline anchor behavior, including restarts and page fields.
+
+Resolve navigation on the immutable snapshot. Select the matching
+object fragment in the block's reverse index and expose its page
+and printed label separately. Return no placement when the object
+is missing. Never redirect a link to the paragraph just because it
+shares the block. Make placement opt-in on the session wire so the
+original target response stays stable. Reuse this lookup for page
+links and reserve stable bookmark names for reflowable formats.
+
+**Verification.** Exercise forward and backward references, first
+mention placement, named anchors, aliases and case overrides. Check
+the original 1.x labels, the placed fragment, retained edits, both
+session hosts and the destinations recovered from exported files.
+Keep layout feedback, serialized destination and displayed text
+as separate assertions. Source-only formats can encode an editable
+field or a logical label when their reader determines pagination.
