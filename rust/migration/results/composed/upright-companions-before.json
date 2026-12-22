@@ -1,0 +1,2850 @@
+{
+  "observations": "80a005d6c666805888ecabbe1a611074e50cffdd1bccab7698b7c4a2e7c665b0",
+  "cases": 304,
+  "matches": 304,
+  "fields": {
+    "text": 304,
+    "ranges": 304,
+    "boxes": 304,
+    "baselines": 304,
+    "origins": 304
+  },
+  "differences": [],
+  "costs": {
+    "v-0-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.225208,
+          0.379834,
+          0.527292
+        ],
+        "addon": [
+          0.217292,
+          0.303958,
+          0.338209
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.196917,
+          0.207541,
+          0.232208
+        ],
+        "edit": [
+          0.008459,
+          0.009625,
+          0.019834
+        ],
+        "first": [
+          0.19525,
+          0.205625,
+          0.2285
+        ],
+        "open": [
+          0.007959,
+          0.00825,
+          0.009
+        ]
+      },
+      "requests": {
+        "compose": [
+          8821,
+          8821,
+          8821
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          920688,
+          920688,
+          920688
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.187917,
+          0.309125,
+          0.563833
+        ],
+        "addon": [
+          0.176,
+          0.221291,
+          0.307042
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.199958,
+          0.207458,
+          0.250458
+        ],
+        "edit": [
+          0.005625,
+          0.005917,
+          0.009125
+        ],
+        "first": [
+          0.198292,
+          0.20575,
+          0.247208
+        ],
+        "open": [
+          0.00825,
+          0.008583,
+          0.010584
+        ]
+      },
+      "requests": {
+        "compose": [
+          8808,
+          8808,
+          8808
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          917188,
+          917188,
+          917188
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.260541,
+          0.38225,
+          0.444291
+        ],
+        "addon": [
+          0.166042,
+          0.228708,
+          0.304875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.1945,
+          0.203709,
+          0.233125
+        ],
+        "edit": [
+          0.005792,
+          0.006667,
+          0.008416
+        ],
+        "first": [
+          0.192917,
+          0.201792,
+          0.228416
+        ],
+        "open": [
+          0.008041,
+          0.008416,
+          0.012625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8807,
+          8807,
+          8807
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          917024,
+          917024,
+          917024
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-0-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.17275,
+          0.396625,
+          0.58975
+        ],
+        "addon": [
+          0.155,
+          0.175959,
+          0.470584
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.202125,
+          0.220625,
+          0.286209
+        ],
+        "edit": [
+          0.006041,
+          0.007667,
+          0.012125
+        ],
+        "first": [
+          0.200125,
+          0.218167,
+          0.283
+        ],
+        "open": [
+          0.008291,
+          0.009875,
+          0.012166
+        ]
+      },
+      "requests": {
+        "compose": [
+          8814,
+          8814,
+          8814
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          919402,
+          919402,
+          919402
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33308,
+          33308,
+          33308
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.229208,
+          0.408375,
+          0.68325
+        ],
+        "addon": [
+          0.2335,
+          0.33225,
+          0.421958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.210583,
+          0.26,
+          0.415417
+        ],
+        "edit": [
+          0.008959,
+          0.0125,
+          0.068166
+        ],
+        "first": [
+          0.208875,
+          0.257208,
+          0.410667
+        ],
+        "open": [
+          0.008167,
+          0.011,
+          0.013917
+        ]
+      },
+      "requests": {
+        "compose": [
+          8818,
+          8818,
+          8818
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1570478,
+          1570478,
+          1570478
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.223542,
+          0.356916,
+          0.500625
+        ],
+        "addon": [
+          0.223917,
+          0.359708,
+          0.669958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.210042,
+          0.312167,
+          0.5525
+        ],
+        "edit": [
+          0.005958,
+          0.012417,
+          0.015208
+        ],
+        "first": [
+          0.208,
+          0.309208,
+          0.548959
+        ],
+        "open": [
+          0.008083,
+          0.013292,
+          0.040291
+        ]
+      },
+      "requests": {
+        "compose": [
+          8805,
+          8805,
+          8805
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1567026,
+          1567026,
+          1567026
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.12075,
+          0.256834,
+          0.582042
+        ],
+        "addon": [
+          0.12725,
+          0.183333,
+          0.243458
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.203,
+          0.210458,
+          0.230833
+        ],
+        "edit": [
+          0.005917,
+          0.006292,
+          0.007291
+        ],
+        "first": [
+          0.2015,
+          0.208916,
+          0.228792
+        ],
+        "open": [
+          0.007834,
+          0.008125,
+          0.00875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1566862,
+          1566862,
+          1566862
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-1-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.121375,
+          0.162416,
+          0.365375
+        ],
+        "addon": [
+          0.125875,
+          0.156875,
+          0.257666
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.2085,
+          0.215417,
+          0.230667
+        ],
+        "edit": [
+          0.006125,
+          0.006334,
+          0.00725
+        ],
+        "first": [
+          0.206834,
+          0.213792,
+          0.228833
+        ],
+        "open": [
+          0.008,
+          0.008167,
+          0.0085
+        ]
+      },
+      "requests": {
+        "compose": [
+          8811,
+          8811,
+          8811
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1569240,
+          1569240,
+          1569240
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.117584,
+          0.205375,
+          0.284667
+        ],
+        "addon": [
+          0.131709,
+          0.472,
+          0.543958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.212333,
+          0.237542,
+          0.258625
+        ],
+        "edit": [
+          0.008625,
+          0.00975,
+          0.012792
+        ],
+        "first": [
+          0.210708,
+          0.235583,
+          0.256083
+        ],
+        "open": [
+          0.008042,
+          0.009417,
+          0.012208
+        ]
+      },
+      "requests": {
+        "compose": [
+          8817,
+          8817,
+          8817
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1815602,
+          1815602,
+          1815602
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.108875,
+          0.1465,
+          0.26025
+        ],
+        "addon": [
+          0.137625,
+          0.451125,
+          0.495417
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.216584,
+          0.248708,
+          0.276458
+        ],
+        "edit": [
+          0.005833,
+          0.006959,
+          0.013375
+        ],
+        "first": [
+          0.214875,
+          0.245833,
+          0.272
+        ],
+        "open": [
+          0.008291,
+          0.010125,
+          0.012625
+        ]
+      },
+      "requests": {
+        "compose": [
+          8803,
+          8803,
+          8803
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1812054,
+          1812054,
+          1812054
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.106458,
+          0.120334,
+          0.152042
+        ],
+        "addon": [
+          0.125583,
+          0.500083,
+          0.573542
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.21525,
+          0.233958,
+          0.267333
+        ],
+        "edit": [
+          0.006083,
+          0.007167,
+          0.012875
+        ],
+        "first": [
+          0.213584,
+          0.231791,
+          0.26425
+        ],
+        "open": [
+          0.008125,
+          0.009125,
+          0.0125
+        ]
+      },
+      "requests": {
+        "compose": [
+          8802,
+          8802,
+          8802
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1811890,
+          1811890,
+          1811890
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-2-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.112209,
+          0.287125,
+          0.485625
+        ],
+        "addon": [
+          0.130916,
+          0.533083,
+          0.743208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.21975,
+          0.267167,
+          0.298333
+        ],
+        "edit": [
+          0.006208,
+          0.010958,
+          0.015959
+        ],
+        "first": [
+          0.218042,
+          0.260625,
+          0.2935
+        ],
+        "open": [
+          0.008209,
+          0.010417,
+          0.012542
+        ]
+      },
+      "requests": {
+        "compose": [
+          8809,
+          8809,
+          8809
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          1814268,
+          1814268,
+          1814268
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33323,
+          33323,
+          33323
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-acute": {
+      "hostBuildMs": {
+        "wasm": [
+          0.191833,
+          0.241834,
+          0.314209
+        ],
+        "addon": [
+          0.197958,
+          0.267333,
+          0.336208
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.199666,
+          0.247167,
+          0.33725
+        ],
+        "edit": [
+          0.008583,
+          0.010459,
+          0.012875
+        ],
+        "first": [
+          0.197958,
+          0.245459,
+          0.33475
+        ],
+        "open": [
+          0.008125,
+          0.011,
+          0.037
+        ]
+      },
+      "requests": {
+        "compose": [
+          8817,
+          8817,
+          8817
+        ],
+        "edit": [
+          136,
+          136,
+          136
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          987126,
+          987126,
+          987126
+        ],
+        "edit": [
+          16733,
+          16733,
+          16733
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-full": {
+      "hostBuildMs": {
+        "wasm": [
+          0.103667,
+          0.115583,
+          0.122708
+        ],
+        "addon": [
+          0.111459,
+          0.12125,
+          0.141375
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.218583,
+          0.232166,
+          0.27775
+        ],
+        "edit": [
+          0.00575,
+          0.00725,
+          0.01325
+        ],
+        "first": [
+          0.216917,
+          0.223208,
+          0.273167
+        ],
+        "open": [
+          0.009083,
+          0.009708,
+          0.012333
+        ]
+      },
+      "requests": {
+        "compose": [
+          8804,
+          8804,
+          8804
+        ],
+        "edit": [
+          64,
+          64,
+          64
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          983674,
+          983674,
+          983674
+        ],
+        "edit": [
+          10487,
+          10487,
+          10487
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-half": {
+      "hostBuildMs": {
+        "wasm": [
+          0.105084,
+          0.187417,
+          0.299041
+        ],
+        "addon": [
+          0.109625,
+          0.166208,
+          0.317291
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.221792,
+          0.272167,
+          0.539416
+        ],
+        "edit": [
+          0.006084,
+          0.00925,
+          0.013417
+        ],
+        "first": [
+          0.219208,
+          0.269625,
+          0.536541
+        ],
+        "open": [
+          0.009208,
+          0.012334,
+          0.017875
+        ]
+      },
+      "requests": {
+        "compose": [
+          8803,
+          8803,
+          8803
+        ],
+        "edit": [
+          63,
+          63,
+          63
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          983510,
+          983510,
+          983510
+        ],
+        "edit": [
+          10347,
+          10347,
+          10347
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "v-3-japan-word": {
+      "hostBuildMs": {
+        "wasm": [
+          0.105042,
+          0.148833,
+          0.204125
+        ],
+        "addon": [
+          0.192125,
+          0.209834,
+          0.327167
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.199292,
+          0.293334,
+          0.4145
+        ],
+        "edit": [
+          0.006125,
+          0.009334,
+          0.012417
+        ],
+        "first": [
+          0.197583,
+          0.289417,
+          0.410625
+        ],
+        "open": [
+          0.008166,
+          0.01175,
+          0.032291
+        ]
+      },
+      "requests": {
+        "compose": [
+          8810,
+          8810,
+          8810
+        ],
+        "edit": [
+          65,
+          65,
+          65
+        ],
+        "open": [
+          416,
+          416,
+          416
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          985888,
+          985888,
+          985888
+        ],
+        "edit": [
+          12045,
+          12045,
+          12045
+        ],
+        "open": [
+          33329,
+          33329,
+          33329
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "pdf": {
+    "reader": "1.27.2.3",
+    "fontTools": "4.63.0",
+    "counts": {
+      "hostGlyphZero": 0,
+      "identical72dpi": 94,
+      "identical144dpi": 118,
+      "identical288dpi": 94,
+      "glyphs": 2845,
+      "display": 2845,
+      "compared": 2669,
+      "position": 2237,
+      "turn": 2609,
+      "outline": 2435
+    },
+    "differences": [
+      [
+        "h-0-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-japan-acute",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-japan-ligature",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-full",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-0-japan-reversed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-0-japan-doubleBang",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-0-japan-doubleAsk",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-0-japan-half",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-triple",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-latin",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-explicit",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-0-japan-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-japan-tripleNumber",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-word",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-aside",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-sides",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-japan-mixed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline",
+        "turn"
+      ],
+      [
+        "v-0-japan-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-mainland-acute",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-mainland-ligature",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-full",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-reversed",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-doubleBang",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-half",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-triple",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-latin",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-explicit",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-mainland-tripleNumber",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-word",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-aside",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-sides",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-mainland-mixed",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-mainland-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-taiwan-acute",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-0-taiwan-ligature",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-full",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-reversed",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-doubleBang",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-doubleAsk",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-half",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-triple",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-latin",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-explicit",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-taiwan-tripleNumber",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-word",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-aside",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-sides",
+        "72",
+        "288",
+        "position"
+      ],
+      [
+        "v-0-taiwan-mixed",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-0-taiwan-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "h-1-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-1-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-japan-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-japan-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-full",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-japan-reversed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-japan-doubleBang",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-japan-doubleAsk",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-japan-half",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-japan-triple",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-explicit",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-1-japan-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-japan-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-aside",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-mixed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-japan-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-japan-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-mainland-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-mainland-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-full",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-reversed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-doubleBang",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-half",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-triple",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-explicit",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-1-mainland-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-mainland-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-aside",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-mainland-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-mixed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-mainland-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-mainland-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-mainland-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-taiwan-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-1-taiwan-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-full",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-reversed",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-doubleBang",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-half",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-triple",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-explicit",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-taiwan-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-taiwan-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-aside",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-1-taiwan-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-mixed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-taiwan-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-1-taiwan-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-1-taiwan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-2-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-2-japan-single",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "h-2-japan-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "h-2-japan-aside",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "h-2-japan-mixed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "h-2-japan-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "h-2-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-japan-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-japan-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-full",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-reversed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-doubleBang",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-doubleAsk",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-half",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-triple",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-explicit",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-2-japan-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-japan-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-aside",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-japan-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-mixed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-japan-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-japan-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-japan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-mainland-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-mainland-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-full",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-reversed",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-doubleBang",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-half",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-triple",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-explicit",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-2-mainland-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-mainland-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-aside",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-mixed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-mainland-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-mainland-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-mainland-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-taiwan-acute",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-2-taiwan-ligature",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-full",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-reversed",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-doubleBang",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-half",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-triple",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-latin",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-explicit",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-single",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-taiwan-tripleNumber",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-taiwan-word",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-aside",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position"
+      ],
+      [
+        "v-2-taiwan-sides",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-mixed",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-taiwan-emphasis",
+        "72",
+        "144",
+        "288",
+        "outline",
+        "position",
+        "turn"
+      ],
+      [
+        "v-2-taiwan-voiced",
+        "72",
+        "144",
+        "288",
+        "outline"
+      ],
+      [
+        "v-2-taiwan-two",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "h-3-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-japan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-japan-full",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-3-japan-reversed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-3-japan-doubleBang",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-3-japan-doubleAsk",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-3-japan-half",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-japan-explicit",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline"
+      ],
+      [
+        "v-3-japan-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-japan-mixed",
+        "encoded",
+        "72",
+        "144",
+        "288",
+        "position",
+        "outline",
+        "turn"
+      ],
+      [
+        "v-3-japan-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-mainland-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-mainland-full",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-reversed",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-doubleBang",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-doubleAsk",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-triple",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-explicit",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-mainland-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-mainland-mixed",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-mainland-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-taiwan-decomposed",
+        "72",
+        "144",
+        "288",
+        "length"
+      ],
+      [
+        "v-3-taiwan-explicit",
+        "72",
+        "144",
+        "288",
+        "position"
+      ],
+      [
+        "v-3-taiwan-single",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-taiwan-mixed",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ],
+      [
+        "v-3-taiwan-emphasis",
+        "72",
+        "144",
+        "288",
+        "position",
+        "turn"
+      ]
+    ]
+  }
+}

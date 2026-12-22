@@ -13,19 +13,22 @@ compare, timings = shared["compare"], shared["timings"]
 PIN = "7c7820f143c6644b6ac7e810bd55a4855eca17f461e95b6617a4112d45cc7cb2"
 
 
+COMPANIONS = "80a005d6c666805888ecabbe1a611074e50cffdd1bccab7698b7c4a2e7c665b0"
+
+
 def check(ok, *message):
     if not ok:
         raise ValueError(message)
 
 
-def records(path, pin=False):
+def records(path, count, pin=None):
     data = path.read_bytes()
     if pin:
         body = re.sub(rb',"times":\[[0-9eE.,+\-]*\]}\n', b',"times":[]}\n', data)
-        check(hashlib.sha256(body).hexdigest() == PIN, path)
+        check(hashlib.sha256(body).hexdigest() == pin, path)
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
-    check(len(result) == len(rows) == 376, path)
+    check(len(result) == len(rows) == count, path)
     return result
 
 
@@ -128,12 +131,14 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pdf", nargs=3, type=Path, metavar=("WASM", "ADDON", "RUST"))
+    parser.add_argument("--companions", action="store_true", help="compare the 304 cluster and number controls")
     parser.add_argument("--require-display", action="store_true", help="enforce every native PDF origin and turn")
     args = parser.parse_args()
     if args.require_display and not args.pdf:
         parser.error("--require-display needs --pdf")
-    control, addon = records(args.wasm, True), records(args.addon, True)
-    rows = records(args.rust)
+    count, pin = (304, COMPANIONS) if args.companions else (376, PIN)
+    control, addon = records(args.wasm, count, pin), records(args.addon, count, pin)
+    rows = records(args.rust, count)
     check(list(control) == list(rows), "case order")
     counts, differences = Counter(), []
     for key, row in control.items():
@@ -146,7 +151,7 @@ def main():
             if match:
                 differences.append([key, *match])
             counts[field] += not match
-    result = {"observations": PIN, "cases": len(rows),
+    result = {"observations": pin, "cases": len(rows),
               "matches": len(rows) - len({d[0] for d in differences}),
               "fields": counts, "differences": differences, "costs": timings(control, addon, rows)}
     if args.pdf:
@@ -154,8 +159,8 @@ def main():
         print(result["pdf"]["counts"])
         if args.require_display:
             pdf = result["pdf"]["counts"]
-            check(result["matches"] == 376 and pdf["hostGlyphZero"] == 0, "source or control change")
-            check(pdf["display"] == pdf["glyphs"] and pdf["glyphs"] >= 3794, "physical PDF origins", pdf)
+            check(result["matches"] == count and pdf["hostGlyphZero"] == 0, "source or control change")
+            check(pdf["display"] == pdf["glyphs"] and pdf["glyphs"] >= (count if args.companions else 3794), "physical PDF origins", pdf)
     print(result["matches"], "matching lines", dict(counts))
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

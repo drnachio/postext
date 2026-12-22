@@ -11918,3 +11918,11 @@ Native vertical kana takes 8,816 requests for 1,570,913 bytes, an
 edit 63 for 10,707. Explicit upright takes 8,818 for 1,816,432 bytes
 and 136 for 16,880 respectively. All 24 timed rows and the separate
 source and printed results use the same inputs.
+
+The [companion runs](results/composed/upright-companions-before.json)
+add 16 measured rows under the same protocol at `bfcbf2ef6`. The
+Japanese Noto Serif JP fullwidth pair takes .22354 / .35692 / .50063 ms
+to build in 1.x WASM, .22392 / .35971 / .66996 in the 1.x addon and
+.21004 / .31217 / .55250 to compose in Rust. Native edits take
+.00596 / .01242 / .01521 ms and 64 requests for 10,487 bytes.
+These samples include substantial tail variation.

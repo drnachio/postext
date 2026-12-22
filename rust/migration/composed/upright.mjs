@@ -11,13 +11,30 @@ const examples={
   ruby:'{先生|せん|せい}の本',tracked:'のはカナの'
 };
 
-export function* cases(pt,margins){
+// Compare complete and decomposed cells, narrow number and punctuation
+// groups, explicit choices and source-preserving substitutions.
+function companions(font) {
+  const values={
+    acute:':upright[é]の',decomposed:':upright[e\u0301]の',ligature:':upright[fi]の',
+    full:'の！？本',reversed:'の？！本',doubleBang:'の！！本',doubleAsk:'の？？本',
+    half:'の!?本',triple:'の！！！本',latin:'のWow!?本',explicit:':tcy[！？]の',
+    single:'の1本',tripleNumber:'の123本',word:'のa12b本',aside:'の:sideways[12]本',
+    sides:'の（本）「語」',mixed:'の「本」？！12本',emphasis:'の**12**本'
+  };
+  if(font===1||font===2){
+    values.voiced='がのと';
+    values.two='か\u3099のと';
+  }
+  return values;
+}
+
+export function* cases(pt,margins,extra=false){
   for(const [font,fontFamily] of families.entries()){
     for(const [mode,region,locale] of [
       ['h','japan','ja'],['v','japan','ja'],['v','mainland','zh'],['v','taiwan','zh-TW']
     ]){
-      const samples={...examples};
-      if(mode==='v'&&region==='japan'){
+      const samples=extra?companions(font):{...examples};
+      if(!extra&&mode==='v'&&region==='japan'){
         Object.assign(samples,{large:'日本の本',frame:'の本',accent:':upright[e\u0301]の',outline:'の'});
         if(font<2)samples.nonbmp='𠮷の𠀋';
         if(font===1||font===2){
@@ -39,7 +56,8 @@ export function* cases(pt,margins){
             firstLineIndent:pt(0),textAlign:'left',snapToGrid:false,hyphenation:{enabled:false},
             ...(name==='tracked'?{letterSpacing:pt(1.25)}:{})},
           ...(frame?{pageTemplates:[{id:'p',frames:[{name:'body',flow:true,width:pt(247),height:pt(179)}]}]}:{})};
-        const measure=region==='japan'&&(name==='kana'||mode==='v'&&['large','forced','link','tracked'].includes(name));
+        const measure=region==='japan'&&(extra?mode==='v'&&['full','acute','word','half'].includes(name):
+          name==='kana'||mode==='v'&&['large','forced','link','tracked'].includes(name));
         yield {key,markdown,config,measure};
       }
     }

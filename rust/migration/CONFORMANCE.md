@@ -8794,3 +8794,19 @@ The embedded-font tests exercise both the original and compact CID
 assignments. All 376 files pass veraPDF under PDF/UA-1. The 1.x
 raster counts are unchanged. Differences in the composition itself
 remain independent of this representation change.
+
+The [companion packet](results/composed/upright-companions-before.json)
+preserves an additional 304 pages at `bfcbf2ef6`. Repeat the previous
+commands in a new directory with `--companions` on the Node generator
+and Python comparison. Use the same `--upright` Rust binary and cache.
+The cases pair precomposed characters with decomposed sequences,
+narrow marks with fullwidth pairs, isolated numbers with embedded
+digits, and automatic orientation with explicit choices. All 304
+line projections and 2,845 printed placements against the native
+display list pass. Full rasters match on 94 / 118 / 94 pages at
+72 / 144 / 288 dpi. In 24 pages the original host uses one glyph
+per scalar of a decomposed cluster. In 24 Japanese vertical pages
+the original host draws fullwidth exclamation and question mark
+pairs with their narrow counterparts. The older Rust code scales
+the fullwidth outlines. Preserve the authored characters in the
+VDT and in accessible text regardless of the drawn marks.

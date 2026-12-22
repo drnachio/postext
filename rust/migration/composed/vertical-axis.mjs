@@ -82,7 +82,7 @@ function* cases(){
     }
   }
 }
-for(const {key,markdown,config,measure} of dash?(upright??dash).cases(pt,margins):cases()){
+for(const {key,markdown,config,measure} of dash?(upright??dash).cases(pt,margins,process.argv.includes('--companions')):cases()){
   const build=()=>p.buildDocument({markdown},config);
   const observed=project(build()),times=[];
   if(measure&&process.argv.includes('--measure'))for(let i=-5;i<101;i++){
