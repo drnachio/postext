@@ -13699,3 +13699,62 @@ allocation requests. In 24 it removes two. All 202 heading
 pairs retain their allocation profiles. The separate 424-pair
 review retains every query allocation count and byte volume.
 An edit saves two requests and 80 bytes on 253 of those pairs.
+
+### Media review in retained sessions and command reports (#2589)
+
+The [initial run](results/composed/media-adapters-before.json)
+uses the 424 unmodified request pairs and both 1.x captures
+from the resource review above. The original bindings were
+built at 221d03111 and used the public diagnostics query. The
+direct Rust command was built at cf7292ab7, after the heading
+and float corrections. From the repository root, with the
+original addon in `POSTEXT_NATIVE_PATH`, run the following
+commands. Use fresh output names throughout.
+
+~~~sh
+m=rust/migration/composed
+for mode in wasm node
+do
+  session="$lib/postext_session.wasm"
+  if test "$mode" = node
+  then session="$lib/postext-session.node"
+  fi
+  node "$m/media-sessions.mjs" "$out/inputs" "$out/wasm" "$out/native" \
+    "$session" "$out/read-$mode" --legacy
+done
+for mode in wasm native rust
+do
+  python3 -B "$m/media-commands.py" "$mode" "$out/inputs" "$out/check-$mode" --binary "$cli"
+done
+python3 -B "$m/media-adapters.py" "$out/inputs" \
+  --sessions "$out/read-wasm" "$out/read-node" \
+  --commands "$out/check-wasm" "$out/check-native" "$out/check-rust" \
+  --output "$out/adapter-report.json"
+~~~
+
+The session query has 101 samples after five warmups for
+each revision. The old diagnostic slice exposes 18 of 744
+expected media findings. Median per-state p50 is 0.000875 ms
+in WASM and 0.000833 ms through the addon. JSON lengths count
+the UTF-8 bytes of the projected values. Input creation, reading
+the original text back, validation and encoding the length
+sample happen outside the timer.
+
+The separate command run uses the compact declarations from
+[BundleResourceSpec](../../packages/postext/src/bundle/types.ts),
+the Lora file and actual PNG and MP4 assets. Every check starts
+a new process. Timings include startup and exit. The original
+clients agree on all 30 cases. Rust matches every page count
+and six ordered media lists. It reports 22 findings against 40.
+Medians across these jobs are 287.636 ms for 1.x with WASM,
+263.884 ms for 1.x with the addon and 5.705 ms for the incomplete
+native command. The reader retains the extra four native overflows
+and two different missing glyph reports.
+
+Passing `--editor-shape` to the command probe deliberately
+puts expanded editor entries into an archive without the
+declared files. The original loader discards nested video
+poster identifiers, while the native reader preserves them.
+This changes four page counts. Omitting the named PNG from a
+standard declaration also reveals different missing-file
+handling. See [#2598](https://github.com/drnachio/postext/issues/2598).

@@ -5941,3 +5941,34 @@ or absence of an earlier reference. Require no change to the
 separate heading matches, plate and rotation checks, video
 posters and resource destination corpus. Inspect both initial
 and retained pages and compare fresh solves.
+
+## 229 — One media review for direct and retained clients
+
+**Context.** #2589. A source warning, the picture and an
+earlier vacated column can be in three different locations.
+The original native diagnostic slice cannot encode those
+three roles, a caption label or a resource key. A client
+reconstructing the finding from a page must also know the
+previous column, source spelling, placement policy and which
+chapter first used the resource. The [baseline](results/composed/media-adapters-before.json)
+records 18 of the 744 expected findings in this slice.
+
+**Decision.** Add a revision-checked optional `mediaNotices`
+operation to the existing session protocol. Return a resource
+key, the discriminant and payload of the typed Rust notice,
+both source encodings and a nullable zero-based physical page.
+Absence of the capability is distinct from an empty result.
+Keep the existing static diagnostic codes for older clients
+and align their source and page when present. Use the typed
+notices for the command's content report, preserving warning
+severity, printed page labels, message spelling and line
+references. Emit each event once. A direct Rust consumer can
+retain the native notice without encoding a session reply.
+
+**Verification.** Use two 1.x captures as independent oracles,
+inspect both revisions and try a stale query. Compare the
+CLI clients as processes with the same project bytes. Preserve
+unrelated diagnostics. Measure retained query costs separately
+from startup, layout and publication. Keep the distinction
+between a manifest entry and editor metadata visible in
+[#2598](https://github.com/drnachio/postext/issues/2598).
