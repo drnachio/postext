@@ -14897,3 +14897,73 @@ cargo build --manifest-path "$testdir/Cargo.toml" --target-dir "$testdir/target"
 python3 -B rust/migration/comics/compare_icu.py "$out/wasm" \
   "$testdir/target/release/segment-trial" --output "$out/alternative.json"
 ```
+
+### Pinned lexical costs in Rust (#2601)
+
+The independent lexical [transcript](results/comics-words.json)
+contains 323 native word probes and the two host references for the
+following dialogue stage. With the original `out` from the dialogue
+baseline, prepare an additional fresh directory. The test binary
+provides the same comparison on a bare WASM target. Its three test
+exports transfer fixtures in a Rust-owned buffer. The runner rejects
+any module import. The graphics or measurement interfaces do not
+participate.
+
+```sh
+mkdir "$out/stress"
+node rust/migration/comics/word-cases.mjs "$out/stress"
+(
+  cd rust
+  cargo build --locked --release --no-default-features -p postext-engine --example comic_dialogue
+  cargo build --locked --release --target wasm32-unknown-unknown \
+    --no-default-features -p postext-engine --example comic_dialogue
+  root=$(cd "${CARGO_TARGET_DIR:-target}" && pwd)
+  bin="$root/release/examples/comic_dialogue"
+  module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+  env PATH="" "$bin" --segments < "$out/wasm/segments-inputs.jsonl" > "$out/direct"
+  node migration/comics/wasm.mjs "$module" < "$out/wasm/segments-inputs.jsonl" > "$out/bare"
+  env PATH="" "$bin" --smoke --segments < "$out/stress/words-inputs.jsonl" > "$out/stress/direct"
+  node migration/comics/wasm.mjs "$module" < "$out/stress/words-inputs.jsonl" > "$out/stress/bare"
+  python3 -B migration/comics/word_cases.py "$out/stress" "$out/stress/direct" "$out/stress/bare" \
+    --binary "$bin" --before migration/results/comics-words-extra.json --output "$out/checked.json"
+  for host in direct bare
+  do
+    python3 -B migration/comics/audit.py "$out" --letters --segments "$out/$host" \
+      --smoke --require --before migration/results/comics-dialogue-before.json
+  done
+  python3 -B migration/comics/audit.py "$out" --letters --segments "$out/direct" \
+    --require --before migration/results/comics-dialogue-before.json --output "$out/words.json"
+)
+```
+
+Per-input median p50 / p95 / p99 in ms, M4, 101 samples after
+five warmups. The lexical time covers one complete request and borrowed
+result. A new workspace starts without reusable vectors. Times exclude
+JSON, the benchmark allocator's readout and output comparison.
+
+| Strategy | p50 | p95 | p99 | p50 requests | p50 bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| New workspace | 0.000625 | 0.000667 | 0.000750 | 5 | 768 |
+| Retained workspace | 0.000500 | 0.000542 | 0.000584 | 0 | 0 |
+
+For [101 first calls](results/comics-words-extra.json) in separate
+processes on the longest extra string (38 scalars), the internal
+p50 / p95 / p99 are 0.033584 / 0.043000 / 0.047083 ms with 10 requests
+and 3,736 requested bytes. The entire process including startup,
+reading a fixture, smoke replays and output costs 2.394458 / 2.942542 /
+3.361334 ms. The OS file cache was not flushed. The release word
+example weighed 2,378,720 bytes on arm64 and 1,998,926 bytes as raw
+WASM, including the 1,586,759 bytes of immutable word data. Neither
+size describes an application that omits word hinting.
+
+To reproduce the table independently, fetch the two pinned inputs.
+The [packer](comics/pack-words.py) verifies both digests before parsing.
+With no output path it compares every byte of the table and notices.
+
+```sh
+source_dir=$(mktemp -d)
+ref=https://raw.githubusercontent.com/unicode-org/icu/release-78.3
+curl -fsSL "$ref/LICENSE" -o "$source_dir/LICENSE"
+curl -fsSL "$ref/icu4c/source/data/brkitr/dictionaries/cjdict.txt" -o "$source_dir/cjdict.txt"
+python3 -B rust/migration/comics/pack-words.py "$source_dir"
+```

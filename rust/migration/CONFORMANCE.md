@@ -10303,3 +10303,30 @@ The native link adapter has explicit URL and opacity types and rejects
 unsupported schemes. This does not authorize loading external resources.
 Only the caller provides image addresses. These checks cover panel
 pictures, leaving final dialogue and the enclosing publication open.
+
+### Japanese and Chinese word hints (#2601)
+
+[Decision 239](DECISIONS.md#239--make-comic-word-hints-independent-of-the-host-2601-2587)
+pins [ICU 78.3](https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/data/brkitr/rules/word.txt)
+as the lexical reference. The 315,964 word costs are indexed by
+initial BMP character and suffix length. The only active state is
+per-call scratch, which can be retained between jobs. The
+[notices](../crates/engine/data/CJ_WORDS_LICENSE.txt) accompany
+the packed data. The build downloads nothing.
+
+Direct Rust and a WASM module with no imports match all 2,445 segment
+ends and classifications from 323 strings in the frozen comic examples.
+In an initial 565-case extension, both targets incorrectly separated
+the combining marks of decomposed Japanese voicing. The lookup now
+preserves the mark with its preceding word. It allows adjacent Katakana
+on either side to join without losing internal dictionary boundaries.
+The original 565 controls are byte-identical in the expanded suite of
+[5,191 inputs](results/comics-words-extra.json). All 38,584 segment
+ends and statuses match, including 29,974 word-like segments.
+
+[Property tests](../crates/engine/tests/cjk_words.rs) verify monotonic
+UTF-8 and UTF-16 boundaries after normalization and across successive
+requests. The long-run test covers 49,152 characters without recursion.
+These results cover the lexical hints required by comic lettering.
+Other ICU services, arbitrary-script dictionaries and general word
+selection have separate contracts.

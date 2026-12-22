@@ -1,0 +1,39 @@
+{
+  "proof": {
+    "inputs": "76ad4483195511c070f4ff4608fd710bd435a919442acbe9aa2ee284d1ffc11e",
+    "results": "60b6a0b59ee3f84370297f3b4ebd1ac67442551bc4436e5ea1cf8894087dcdcf",
+    "strings": 5191,
+    "segments": 38584,
+    "words": 29974
+  },
+  "cold": {
+    "key": "stress/364",
+    "characters": 38,
+    "samples": 101,
+    "quantiles": [
+      50,
+      95,
+      99
+    ],
+    "ms": [
+      0.033584,
+      0.043,
+      0.047083
+    ],
+    "requests": [
+      10,
+      10,
+      10
+    ],
+    "bytes": [
+      3736,
+      3736,
+      3736
+    ],
+    "processMs": [
+      2.394458,
+      2.942542,
+      3.361334
+    ]
+  }
+}

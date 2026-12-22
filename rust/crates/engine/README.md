@@ -3779,3 +3779,17 @@ an HTTP(S) URL or a base64 PNG, JPEG, GIF, WebP or AVIF data URL.
 Missing main art gets a placeholder. Missing foreground art is skipped.
 An empty or omitted label makes the SVG decorative. A clip, a border
 and an optional foreground form a panel picture. Dialogue is separate.
+
+### CJK word hints
+
+`language::CjkWords::default().segment(text)` returns borrowed word
+and punctuation ends in UTF-8 bytes and UTF-16 units. Retain the
+workspace across calls to reuse its scratch storage. These are the
+lexical hints used to price cuts in comic dialogue. They have no
+effect on the normal paragraph breaker or the existing SEA dictionaries.
+
+The data table is derived from the [ICU 78.3 word costs](https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/data/brkitr/dictionaries/cjdict.txt).
+Include the [Unicode and dictionary notices](data/CJ_WORDS_LICENSE.txt)
+when redistributing the table in a source or binary package. The SDK
+source packer includes this directory. The table is read from static
+memory on both native and WASM targets.

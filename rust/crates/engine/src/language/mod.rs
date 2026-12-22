@@ -1,6 +1,8 @@
 //! Native hyphenation and dictionary word boundaries. Decompress one
 //! dictionary on first use and share the compiled trie across workers.
 mod breaks;
+mod cjk_words;
+pub use cjk_words::{CjkWords, WordEnd};
 mod rules;
 mod syllables;
 pub(crate) mod tag;

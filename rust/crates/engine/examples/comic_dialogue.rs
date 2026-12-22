@@ -1,0 +1,62 @@
+//! Word and dialogue tests use the same Rust engine in both targets.
+#[cfg(target_arch = "wasm32")]
+#[path = "support/comic_wasm.rs"]
+mod wasm;
+
+#[cfg(target_arch = "wasm32")]
+fn main() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[path = "support/timings.rs"]
+mod timings;
+
+#[cfg(not(target_arch = "wasm32"))]
+fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
+    native::run()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native {
+    use super::timings::Recorder;
+    use postext_engine::language::CjkWords;
+    use serde_json::{Value, json};
+    use std::io::{self, BufRead};
+
+    fn segments(s: &str, rec: &mut Recorder, count: usize) -> Value {
+        let mut words = CjkWords::default();
+        let first = rec.time("fresh", || words.segment(s)).to_vec();
+        for _ in 1..5 {
+            assert_eq!(words.segment(s), first);
+        }
+        for _ in 0..count {
+            let w = rec.time("warm", || words.segment(s));
+            assert_eq!(w, first);
+            let mut new = CjkWords::default();
+            assert_eq!(rec.time("new", || new.segment(s)), first);
+        }
+        first.iter().map(|w| json!([w.end.utf16, w.word])).collect()
+    }
+
+    pub(super) fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let count = if std::env::args().any(|a| a == "--smoke") { 1 } else { 101 };
+        let segment = std::env::args().any(|a| a == "--segments");
+        for line in io::stdin().lock().lines() {
+            let v: Value = serde_json::from_str(&line?)?;
+            let mut rec = Recorder::default();
+            let control = if segment {
+                segments(v["text"].as_str().unwrap(), &mut rec, count)
+            } else {
+                return Err("expected --segments".into());
+            };
+            let first = rec.samples.remove("fresh").map(|v| v[0]);
+            let first_requests = rec.requests.remove("fresh").map(|v| v[0]);
+            let first_bytes = rec.bytes.remove("fresh").map(|v| v[0]);
+            println!(
+                "{}",
+                json!({"key":v["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes,
+            "first":first,"firstRequests":first_requests,"firstBytes":first_bytes})
+            );
+        }
+        Ok(())
+    }
+}
