@@ -5401,3 +5401,45 @@ exercise cancellation, bidirectional edits, column and grid settings,
 later destinations and notes. Measure provisional delivery separately
 from completion. Check the original 1.x document operation separately
 from retained range edits.
+
+## 214 — Preserve the text anchor when reserving a figure slot
+
+**Context.** #2581. A figure queued after body text cannot make
+room by removing the very lines that made it eligible. In an
+eight-group Spanish document the Rust trial fits the figure by
+moving its preceding text, then moves the figure to follow it.
+This releases the original lines. Repeating the operation eight
+times can end at a foot slot on a page where the figure should
+have been at the head. Reference convergence and reservation
+convergence are independent. The former can be true even with
+a `float-convergence` warning.
+
+**Decision.** Keep the occupied depth at the queue's text
+anchor with its column and page. Measure that depth relative
+to the start of the body after the previous reservation. When
+trying a regular column slot after the text, preserve room through
+the anchor in addition to the proposed head and foot. If the
+candidate cannot fit, use the normal next-column or next-page
+search. There the explicit top, bottom and automatic rules apply
+to a fresh frame. Do not give the new slot the characteristics
+of the displaced paragraph's old column.
+
+The existing 1.x coordinator has a separate constraint for
+stacking a second band. Keep three lines of space for text on a
+frame with a previous floating band. See `minTextPx` in
+`packages/postext/src/pipeline/build/pass/floats/floatMeasure.ts`,
+the fresh and strict branches of `floatPlace.ts` and `fitsStrict`
+in `pipeline/floats/floatSlots.ts`. Keep the existing allowance
+for a single large plate in a fresh frame. Retain the guards
+for preceding figures, full-sheet turns, spans and notes. Keep
+the retry ceiling and report unresolved interactions. Do not
+discard a warning based on a page count or repeated trial count.
+
+**Verification.** Use identical SVG dimensions and captions on
+both builders. Check single and double columns with the figure
+before, at and after a fit boundary. Test the reference, note,
+heading, manual break, opener and second-figure variants. Check
+that no body or figure rectangle intersects a figure, all retained
+edits match a separate layout, and previously stable projections
+remain stable. Track unresolved text, note and label differences
+separately from slot placement.

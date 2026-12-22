@@ -12518,3 +12518,54 @@ requested bytes at 5,000 pages. Variation in full pass time does
 not establish an improvement on this path. These figures are for
 the engine and retained session calls. Resource IO, UI paint and
 unrelated background tasks fall outside the timed interval.
+
+## Figure slots before #2581
+
+The [native probe](../crates/engine/examples/float_anchors.rs)
+generates 66 documents using the same Lora files and 16 pt
+grid as [the text reflow control](#height-changes-in-ordinary-flow-before-2580).
+A second composition changes a short paragraph. Compare 132
+states including the 100 by 14 SVG metadata in `resource.svg`.
+The SVG body occupies 20.16 pt at a width of 144 pt and the
+caption brings the figure to 44.41 pt. Both 1.x kernels agree on
+all recorded fields. Each measurement uses five warmups then
+101 samples on the 32 GiB Apple M4 with Node 24.22.1. The native
+recording uses 553db7f55 plus the probe. Each host invokes
+`buildDocument` with the original text. The Rust probe measures
+composition of an adopted document, then records retained edits
+separately. Verify every timed result outside its clock.
+
+~~~sh
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example float_anchors)
+bin=rust/target/release/examples/float_anchors
+scripts=rust/migration/composed
+env PATH="" "$bin" --inputs > "$out/inputs"
+env PATH="" "$bin" > "$out/native-rust"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$scripts/float-anchors.mjs" < "$out/inputs" > "$out/$host"
+done
+python3 -B "$scripts/float-anchors.py" "$out/inputs" "$out/wasm" "$out/native" \
+  "$out/native-rust" "$out/summary.json"
+~~~
+
+Set `POSTEXT_NATIVE_PATH` to the 1.x addon for the native builder.
+[Original controls](results/composed/float-anchors-before.json)
+contain the input and result digests, exact differences, projected
+figures, diagnostics and individual time and allocation percentiles.
+Coordinates use 0.00001 pt increments. Figure records include
+physical page, column, identifier, floating state, rectangle and
+caption lines. Body records include the same page and column,
+text, UTF-16 range, rectangle and baseline. Note text, titles and
+caption glyphs are outside this projection.
+
+The 132 states have 85 matching sets of figures, 104 matching
+body streams and 120 matching page counts. All three projections
+match on 81 states. The native solver reports 42 reservation cycles even
+though the independent reference pass stabilizes. In five of
+these cases the figure coordinates alone already agree. At
+one column and eight groups, the top case takes 0.415875 ms p50,
+3,008 requests and 788,450 requested bytes. The stable seven-group
+control takes 0.347708 ms, 2,487 requests and 626,772 bytes.
+The initial controls include 12 uses of a resource page number
+where the host prints an abbreviated label, and 12 note cases.
