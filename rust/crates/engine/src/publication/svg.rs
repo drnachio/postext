@@ -154,6 +154,10 @@ impl Writer<'_> {
         }
         s.push_str("<g");
         match group.owner {
+            Owner::Balloon(paint) => {
+                let placed = paint.placed();
+                write!(s, r#" role="img" aria-label="{}""#, Xml(&placed.balloon.plain_text()))?;
+            }
             Owner::Video(img) if !img.decorative && self.video_link.is_none() => {
                 write!(s, r#" role="img" aria-label="{}""#, Xml(img.alternative(self.view.document())))?;
             }
@@ -199,6 +203,14 @@ impl Writer<'_> {
         if group.transform != Transform::IDENTITY {
             write!(s, r#" transform="{}""#, Matrix(group.transform))?;
         }
+        if let Some(clip) = group.contour_clip() {
+            let id = self.clips;
+            self.clips += 1;
+            write!(self.defs, r#"<clipPath id="p{}c{id}"><path d=""#, self.page)?;
+            contours(&mut self.defs, clip)?;
+            self.defs.push_str("\"/></clipPath>");
+            write!(s, r#" clip-path="url(#p{}c{id})""#, self.page)?;
+        }
         if let Some(clip) = group.clip {
             let id = self.clips;
             self.clips += 1;
@@ -221,7 +233,7 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn letters(&mut self, letters: Letters<'_>) -> Result<()> {
+    fn letters(&mut self, letters: Letters<'_>, halo: Option<(Color, f64)>) -> Result<()> {
         if !letters.face.embedding().outlines {
             return Err(Error::Export(format!(
                 "outline embedding restricted for {}",
@@ -230,7 +242,14 @@ impl Writer<'_> {
         }
         let font = letters.run.font;
         self.body.push_str("<g");
-        paint(&mut self.body, "fill", letters.run.color)?;
+        if let Some((ink, width)) = halo {
+            let width = width * letters.face.metrics().units_per_em as f64 / letters.run.size;
+            paint(&mut self.body, "fill", ink)?;
+            paint(&mut self.body, "stroke", ink)?;
+            write!(self.body, r#" aria-hidden="true" stroke-linejoin="round" stroke-width="{}""#, N(width))?;
+        } else {
+            paint(&mut self.body, "fill", letters.run.color)?;
+        }
         self.body.push('>');
         for glyph in letters.glyphs {
             let key = (font, glyph.id);
@@ -293,7 +312,26 @@ impl Writer<'_> {
             }
             Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
             Command::Qr(_) => op.expand_qr(|part| self.visit(part))?,
-            Command::Glyphs(letters) => self.letters(letters)?,
+            Command::Glyphs(letters) => self.letters(letters, None)?,
+            Command::Halo(letters, ink, width) => self.letters(letters, Some((ink, width)))?,
+            Command::Dashed(d) => {
+                self.body.push_str("<path d=\"");
+                contours(&mut self.body, d.path)?;
+                self.body.push('"');
+                paint(&mut self.body, "stroke", d.color)?;
+                write!(
+                    self.body,
+                    r#" fill="none" stroke-width="{}" stroke-linejoin="round" stroke-dasharray=""#,
+                    N(d.width)
+                )?;
+                for (i, len) in d.lengths().enumerate() {
+                    if i > 0 {
+                        self.body.push(' ');
+                    }
+                    write!(self.body, "{}", N(len))?;
+                }
+                self.body.push_str("\"/>");
+            }
             Command::Equation(ink) => {
                 ink.check_embedding()?;
                 write!(

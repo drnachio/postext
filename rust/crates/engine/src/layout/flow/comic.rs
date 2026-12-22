@@ -45,7 +45,7 @@ pub(super) fn compose(
         let catalogue = Catalogue::from_styles(plan.styles, sheet.dpi)?;
         let page = SheetPlan::new(script, &sheet, &frame, &catalogue);
         let (text, ink) = letter(plan, worker, id, page, cancel, diagnostics)?;
-        return Ok((Comic::single(sheet, text, ink), None));
+        return Ok((Comic::single(sheet, text, ink, source.start.utf16), None));
     }
     let opposite = FrameLayout::from_page(plan.styles, index + 1)?;
     let right = plan.styles.page.right_binding;
@@ -55,7 +55,7 @@ pub(super) fn compose(
     let catalogue = Catalogue::from_styles(plan.styles, pair.whole.dpi)?;
     let page = SheetPlan::spread(script, &pair, &layout, &catalogue);
     let (text, ink) = letter(plan, worker, id, page, cancel, diagnostics)?;
-    let [a, b] = Comic::facing(pair, text, ink);
+    let [a, b] = Comic::facing(pair, text, ink, source.start.utf16);
     Ok(if right { (b, Some(a)) } else { (a, Some(b)) })
 }
 

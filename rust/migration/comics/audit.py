@@ -467,6 +467,40 @@ def check_alternatives(path, inputs, reference):
     print("full panel alternatives", dict(counts))
 
 
+def drawing_evidence(key, native, other, expected, changes, counts, record):
+    """Compare unrounded traces. Independently account for the one observed sum."""
+    ref = other["control"]
+    check(native == ref and digest(native) == digest(ref), key, "changed native vs bare WASM command stream")
+    counts["uncutMatched"] += 1
+    counts["listCommands"] += native["count"]
+    for raw in native["raw"]:
+        for part in raw:
+            counts["native_" + part[0]] += 1
+            if part[0] == "glyphs":
+                counts["positioned"] += len(part[2])
+    if "display" in other:
+        values = sorted(other["display"])
+        check(len(values) == 101 and all(math.isfinite(x) and x >= 0 for x in values), key, "WASM samples")
+        record["bare"] = dict(display=[values[i] for i in (50, 95, 99)])
+    if key != "comic-double-spread/content.en.md":
+        check(not changes["mismatches"], key, changes)
+        return
+    page = 1
+    index = 19
+    before = expected[page]["ops"][index]
+    now = native["pages"][page]["ops"][index]
+    check(before[:2] == now[:2] == ["text", "my beret!"], key, "right leaf draw")
+    matches = [item for item in native["raw"][page] if item[:3] == ["balloon", 3, 2]]
+    check(len(matches) == 1, key, "lettering origin")
+    _, _, _, matrix, dx, x, lines = matches[0]
+    line, inset = lines[1]
+    check(matrix == [1, 0, 0, 1, dx, 0] and line == now[1], key, "expected translation")
+    check(changes["mismatches"] == 1 and changes["first"][0][0] == "1.ops.19.3.4", key, changes)
+    check((x + dx) + inset == before[3][4] and (x + inset) + dx == now[3][4], key, "addition order", changes)
+    check(changes["maxDelta"] == math.ulp(before[3][4]), key, changes)
+    record["addition"] = dict(board=x, offset=dx, inset=inset, original=before[3][4], rust=now[3][4])
+
+
 def audit(args, suite, old):
     captures = {}
     source = {"widths": "ranking", "origins": "placement", "scoring": "placement"}.get(suite, suite)
@@ -477,6 +511,11 @@ def audit(args, suite, old):
     check(inputs == other and inputs.keys() == wasm.keys() == node.keys(), suite, "inconsistent inputs")
     path = getattr(args, suite)
     rust = read(path) if path else {}
+    peers = {}
+    if args.drawing_peer:
+        check(suite == "drawing" and rust and old, "use --drawings --drawing and --before with --drawing-peer")
+        peers = read(args.drawing_peer)
+        check(peers.keys() == inputs.keys(), "missing bare WASM cases")
     if path:
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
     if old:
@@ -564,10 +603,18 @@ def audit(args, suite, old):
         if "control" in direct:
             changes = dict(mismatches=0, first=[], maxDelta=0)
             actual = direct["control"]
+            if suite == "drawing":
+                row["uncut"] = dict(sha256=digest(actual), commands=actual["count"])
+                actual = actual["pages"]
             if suite == "glyphs" and actual and isinstance(actual[0], dict):
                 # See positions.mjs for the independent source and affine checks.
                 actual = [choice["commands"] for choice in actual]
             compare(control, actual, [], changes)
+            if peers:
+                drawing_evidence(key, direct["control"], peers[key], control, changes, counts, row)
+                if "uncut" in old[key]:
+                    check(row["uncut"] == old[key]["uncut"] and changes == old[key]["comparison"],
+                          key, "uncut or projected native command change")
             row["comparison"] = changes
             counts["matched"] += changes["mismatches"] == 0
             counts["different"] += changes["mismatches"]
@@ -587,6 +634,8 @@ def audit(args, suite, old):
     if args.require and path:
         check(counts["matched"] == len(rows), suite, counts)
     if not args.smoke:
+        if peers:
+            print("bare display", summarize([r["bare"] for r in rows.values()], "display"))
         for host in (("rust",) if suite == "widths" else ("wasm", "node", "rust")):
             if host == "rust" and not path:
                 continue
@@ -675,6 +724,7 @@ if __name__ == "__main__":
     p.add_argument("--book", type=Path)
     group.add_argument("--drawings", action="store_true")
     p.add_argument("--drawing", type=Path)
+    p.add_argument("--drawing-peer", type=Path)
     p.add_argument("--catalogue", type=Path)
     p.add_argument("--illustrated", type=Path)
     group.add_argument("--sheets", action="store_true")

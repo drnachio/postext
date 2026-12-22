@@ -160,3 +160,20 @@ impl Sheet {
         self
     }
 }
+impl PanelBox {
+    pub(crate) fn authored_alt(&self) -> Option<&Arc<str>> {
+        let alt = match (&self.alt, &self.art, &self.overlay) {
+            (Some(alt), _, _) => Some(alt),
+            (None, None, Some(pop)) => pop.picture.alt.as_ref(),
+            _ => None,
+        };
+        alt.filter(|s| !s.trim().is_empty())
+    }
+    /// Verbal alternative for an illustration, falling back to the
+    /// one-based panel label when the source has no description.
+    pub fn alternative(&self) -> std::borrow::Cow<'_, str> {
+        self.authored_alt()
+            .map(|s| s.trim())
+            .map_or_else(|| std::borrow::Cow::Owned(format!("Panel {}", self.index + 1)), std::borrow::Cow::Borrowed)
+    }
+}

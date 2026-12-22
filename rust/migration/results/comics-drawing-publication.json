@@ -1,0 +1,196 @@
+{
+  "counts": {
+    "interiors": 20,
+    "illustrated": 4,
+    "labels": 14,
+    "pdf": 9,
+    "tagged": 42,
+    "utterances": 24
+  },
+  "pages": {
+    "cut/0.json": {
+      "pixels": [
+        907,
+        643
+      ],
+      "svg": {
+        "extent": [
+          907,
+          643
+        ],
+        "mean": 0.4096546473685745,
+        "maximum": 143,
+        "different": 42210,
+        "channels": 1749603
+      },
+      "basic": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.4183091821401769,
+        "maximum": 96,
+        "different": 66615,
+        "channels": 1749603
+      },
+      "ua1": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.41948144807707805,
+        "maximum": 96,
+        "different": 67984,
+        "channels": 1749603
+      },
+      "ua2": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.41948144807707805,
+        "maximum": 96,
+        "different": 67984,
+        "channels": 1749603
+      }
+    },
+    "rough/0.json": {
+      "pixels": [
+        907,
+        643
+      ],
+      "svg": {
+        "extent": [
+          907,
+          643
+        ],
+        "mean": 0.5747258092264359,
+        "maximum": 152,
+        "different": 39627,
+        "channels": 1749603
+      },
+      "basic": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.7472055089068778,
+        "maximum": 239,
+        "different": 61297,
+        "channels": 1749603
+      },
+      "ua1": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.7482228825625014,
+        "maximum": 239,
+        "different": 62851,
+        "channels": 1749603
+      },
+      "ua2": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.7482228825625014,
+        "maximum": 239,
+        "different": 62851,
+        "channels": 1749603
+      }
+    },
+    "spread/1.json": {
+      "pixels": [
+        907,
+        643
+      ],
+      "svg": {
+        "extent": [
+          907,
+          643
+        ],
+        "mean": 0.3916408465234685,
+        "maximum": 128,
+        "different": 34415,
+        "channels": 1749603
+      },
+      "basic": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.3312882979738832,
+        "maximum": 167,
+        "different": 44879,
+        "channels": 1749603
+      },
+      "ua1": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.45517125885129367,
+        "maximum": 167,
+        "different": 261884,
+        "channels": 1749603
+      },
+      "ua2": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.45517125885129367,
+        "maximum": 167,
+        "different": 261884,
+        "channels": 1749603
+      }
+    },
+    "spread/2.json": {
+      "pixels": [
+        907,
+        643
+      ],
+      "svg": {
+        "extent": [
+          907,
+          643
+        ],
+        "mean": 0.35578757009447287,
+        "maximum": 143,
+        "different": 18912,
+        "channels": 1749603
+      },
+      "basic": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.3659024361526586,
+        "maximum": 174,
+        "different": 43180,
+        "channels": 1749603
+      },
+      "ua1": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.36739534625855125,
+        "maximum": 174,
+        "different": 44698,
+        "channels": 1749603
+      },
+      "ua2": {
+        "extent": [
+          908,
+          643
+        ],
+        "mean": 0.36739534625855125,
+        "maximum": 174,
+        "different": 44698,
+        "channels": 1749603
+      }
+    }
+  }
+}

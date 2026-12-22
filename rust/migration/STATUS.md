@@ -143,6 +143,9 @@ A middle edit with two columns takes 6.130 ms in Rust and
   places single pages and facing spreads. The two original book hosts
   and both Rust targets agree on all 47 book projections. The
   [book example](../crates/engine/README.md#read-comic-pages-from-a-book)
-  edits a script and locates individual glyphs. Rich text panels,
-  strips, interactive integration, display and complete publication
-  support remain open.
+  edits a script and locates individual glyphs. The [drawing checks](CONFORMANCE.md#physical-paint-and-reading-order-for-comic-pages-2612)
+  cover the native display list, clipping, reading order, visible
+  regions, SVG, CPU pixels and tagged PDF. The single observed
+  right-leaf rounding difference stays in the strict comparison.
+  Rich text panels, strips, interactive integration and complete
+  publication support remain open.

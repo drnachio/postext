@@ -34,6 +34,8 @@ struct Figure {
 #[derive(Default)]
 pub(super) struct Tags {
     figures: BTreeMap<usize, Option<Figure>>,
+    panels: BTreeMap<(usize, usize), usize>,
+    balloons: BTreeMap<(usize, usize, usize), usize>,
     nodes: Vec<Node>,
     destinations: Vec<Ref>,
     items: Vec<Option<usize>>,
@@ -160,6 +162,7 @@ impl Tags {
                     }
                 }
                 Role::Table => "Table",
+                Role::Figure if f.comic().is_some() => "Div",
                 Role::Figure | Role::Diagram | Role::Score => "Figure",
                 Role::Formula => "Formula",
                 Role::Quote => "BlockQuote",
@@ -191,6 +194,9 @@ impl Tags {
             };
             let item_nodes = first_node..t.nodes.len();
             t.items.push(Some(node));
+            if let Some(board) = f.comic() {
+                t.comic(i, node, board, log)?;
+            }
             if f.resource_note.is_some() {
                 // A resource note follows the entire table or figure. It
                 // is neither a row nor a numbered chapter footnote.
@@ -337,6 +343,42 @@ impl Tags {
     }
     pub fn destination(&self, item: usize) -> Option<Ref> {
         self.destinations.get(self.item(item).unwrap_or(0)).copied()
+    }
+    // Allocate structure in panel reading order. Paint order moves
+    // foreground images and effects above the remaining panel content.
+    fn comic(&mut self, item: usize, root: usize, board: &crate::Comic, log: &mut Vec<Diagnostic>) -> Result<()> {
+        for entry in board.reading_order() {
+            match entry {
+                crate::ComicReading::Illustration(panel) => {
+                    let figure = self.child(Some(root), "Figure");
+                    let alt = panel.alternative();
+                    if matches!(alt, std::borrow::Cow::Owned(_)) {
+                        log.push(Diagnostic::warning(
+                            "pdfMissingAlt",
+                            format!("using a label for comic panel {}", panel.index + 1),
+                        ));
+                    }
+                    write!(self.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(&alt))?;
+                    self.panels.insert((item, panel.index), figure);
+                }
+                crate::ComicReading::Balloon(p, _) => {
+                    let text = p.balloon.plain_text();
+                    if text.is_empty() {
+                        continue;
+                    }
+                    let para = self.child(Some(root), "P");
+                    let node = self.actual(Some(para), &text, "").unwrap();
+                    self.balloons.insert((item, p.panel.index(), p.index), node);
+                }
+            }
+        }
+        Ok(())
+    }
+    pub fn panel(&self, item: usize, panel: usize) -> Option<usize> {
+        self.panels.get(&(item, panel)).copied()
+    }
+    pub fn balloon(&self, item: usize, panel: usize, index: usize) -> Option<usize> {
+        self.balloons.get(&(item, panel, index)).copied()
     }
     pub fn item(&self, i: usize) -> Option<usize> {
         self.items.get(i).copied().flatten()

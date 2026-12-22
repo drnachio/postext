@@ -46,6 +46,16 @@ fn slice<'a>(r: Letters<'a>, line: &'a PlacedLine, at: usize, n: usize) -> Resul
 
 impl<'a> Output<'a> {
     pub(super) fn letters(&mut self, p: &mut Page<'a>, r: Letters<'a>) -> Result<()> {
+        if let Some((ink, at)) = p.state.lettering {
+            let command = ink.commands().get(at).ok_or(Error::InvalidPosition)?;
+            p.state.lettering = Some((ink, at + 1));
+            if r.glyphs.is_empty() {
+                return Ok(());
+            }
+            p.units.clear();
+            p.units.extend(command.line_text().encode_utf16());
+            return self.marked(p, p.state.tag, r, Reading::Original);
+        }
         if p.state.widget || r.glyphs.is_empty() {
             return Ok(());
         }

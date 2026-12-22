@@ -48,7 +48,8 @@ pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
 pub use numerals::{DigitSystem, format_numeral, parse_number_format};
 pub use paint::{
-    Brush, Command, DisplayList, EquationInk, GlyphCache, Group, Letters, Owner, Path, PathElement, QrInk, Winding,
+    BalloonInk, Brush, Command, Dashed, DisplayList, EquationInk, GlyphCache, Group, Letters, Owner, Path, PathElement,
+    QrInk, Winding,
 };
 pub use paragraph::{
     Chip, CodeBox, Composer, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line, ListingLine,
@@ -71,7 +72,7 @@ pub use style::{
     TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{
-    Column, Comic, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment, FrameText,
-    HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, Snapshot,
-    Statistics, TaskBox, VisualDocument,
+    Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment,
+    FrameText, HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem,
+    Snapshot, Statistics, TaskBox, VisualDocument,
 };

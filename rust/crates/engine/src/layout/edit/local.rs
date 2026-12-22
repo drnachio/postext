@@ -402,7 +402,52 @@ impl Change {
                 damage.push(Damage { page: loc.page, bounds: bounds.expand(margin), block: Some(id) });
             }
         }
+        self.repaint_shifted(old, chapter, &mut pages, &mut damage, job)?;
         self.commit(old, doc, entries, pages, damage, reused_paragraphs)
+    }
+
+    // A shifted UTF-16 position changes rough strokes even when every
+    // line, image placement and balloon survives. The chapter's sparse
+    // list deliberately excludes solid borders and unplaced directives.
+    fn repaint_shifted(
+        &self,
+        old: &Snapshot,
+        chapter: &ChapterIndex,
+        pages: &mut Sequence<Arc<crate::Page>, usize>,
+        damage: &mut Vec<Damage>,
+        job: &mut Job<'_>,
+    ) -> Result<()> {
+        let Some(blocks) = &chapter.seeded else { return Ok(()) };
+        let prev = old.source(self.id).ok_or(Error::InvalidPosition)?.end;
+        let next = self.parsed.range(self.id.index).ok_or(Error::InvalidPosition)?.end;
+        if prev.utf16 == next.utf16 {
+            return Ok(());
+        }
+        let start = blocks.partition_point(|&i| i <= self.id.index);
+        for &index in &blocks[start..] {
+            job.cancel.check()?;
+            let at = self.parsed.range(index).ok_or(Error::InvalidPosition)?.start.utf16;
+            let entry = chapter.entries.get(index).ok_or(Error::InvalidPosition)?;
+            for loc in entry.locations.iter() {
+                let original = pages.get(loc.page).ok_or(Error::InvalidPosition)?;
+                let f = original.fragments.get(loc.fragment).ok_or(Error::InvalidPosition)?;
+                let Some(board) = f.comic().and_then(|b| b.relocated(at)) else {
+                    continue;
+                };
+                let mut page = original.as_ref().clone();
+                Arc::make_mut(&mut page.fragments)[loc.fragment].object =
+                    Some(Arc::new(crate::vdt::Object::Comic(board)));
+                let change = Damage { page: page.index, bounds: page.bounds, block: None };
+                match damage.binary_search_by_key(&page.index, |d| d.page) {
+                    Ok(i) => damage[i] = change,
+                    Err(i) => damage.insert(i, change),
+                }
+                job.page(&page, Some(pages.len()))?;
+                let count = page.finding_lines().count();
+                *pages = pages.replace(page.index, Arc::new(page), count);
+            }
+        }
+        Ok(())
     }
 
     pub(in crate::layout) fn commit(
@@ -421,6 +466,7 @@ impl Change {
             entries,
             wrapped: chapter.wrapped.clone(),
             frames: chapter.frames.clone(),
+            seeded: chapter.seeded.clone(),
         });
         let chapters = old.chapters.replace(id.chapter, index, Offset::ZERO);
         let statistics = Statistics {

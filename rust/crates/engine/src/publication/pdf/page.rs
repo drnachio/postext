@@ -17,6 +17,8 @@ struct Context<'a> {
     item: Option<usize>,
     tag: Option<usize>,
     line: Option<&'a PlacedLine>,
+    lettering: Option<(&'a crate::comics::lettering::LetterPaint, usize)>,
+    panel: Option<Rect>,
     annotation: bool,
     vertical: bool,
     nested: bool,
@@ -40,6 +42,7 @@ struct Page<'a> {
     height: f64,
     state: Context<'a>,
     stack: Vec<Context<'a>>,
+    halos: Option<crate::GlyphCache>,
     data: String,
     annots: Vec<Ref>,
     links: Vec<Link>,
@@ -79,6 +82,7 @@ impl<'a> Output<'a> {
             height,
             state: Context::default(),
             stack: vec![],
+            halos: None,
             data: String::new(),
             annots: vec![],
             links: vec![],
@@ -329,6 +333,20 @@ impl<'a> Output<'a> {
                 p.state.grouped_ink = true;
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
             }
+            Owner::ContourClip(c) => {
+                path::path(&mut p.data, crate::Path::Contours(c), self.scale)?;
+                p.data.push_str("W n\n");
+            }
+            Owner::ComicPanel(panel) | Owner::ComicOverlay(panel) => {
+                p.state.tag = p.state.item.and_then(|i| self.tags.panel(i, panel.index));
+                p.state.panel = Some(p.state.map.bounds(panel.bounds));
+            }
+            Owner::Balloon(paint) => {
+                let placed = paint.placed();
+                let ink = paint.letters;
+                p.state.tag = p.state.item.and_then(|i| self.tags.balloon(i, placed.panel.index(), placed.index));
+                p.state.lettering = Some((ink, 0));
+            }
             Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::VideoOverlay => (),
         }
         Ok(())
@@ -417,6 +435,47 @@ impl<'a> Output<'a> {
                     p.end(self.target.tagged);
                 }
             }
+            Command::Dashed(d) => {
+                self.tags.begin(&mut p.data, None, p.index, p.id)?;
+                p.data.push_str("q\n0 J 1 j\n");
+                self.inks.set(&mut p.data, d.color, true, false)?;
+                write!(p.data, "{} w [", Num(d.width * self.scale))?;
+                for len in d.lengths() {
+                    write!(p.data, "{} ", Num(len * self.scale))?;
+                }
+                p.data.push_str("] 0 d\n");
+                path::path(&mut p.data, crate::Path::Contours(d.path), self.scale)?;
+                p.data.push_str("S\nQ\n");
+                p.end(self.target.tagged);
+            }
+            Command::Halo(letters, ink, width) => {
+                if !letters.face.embedding().outlines {
+                    return Err(Error::Export(format!(
+                        "outline embedding restricted for {}",
+                        letters.face.descriptor().family
+                    )));
+                }
+                let data = &mut p.data;
+                self.tags.begin(data, None, p.index, p.id)?;
+                data.push_str("q\n1 j\n");
+                self.inks.set(data, ink, true, false)?;
+                self.inks.set(data, ink, false, false)?;
+                writeln!(data, "{} w", Num(width * letters.face.metrics().units_per_em as f64 / letters.run.size))?;
+                let cache = p.halos.get_or_insert_with(|| crate::GlyphCache::new(self.book.view.fonts(), 1 << 20));
+                for glyph in letters.glyphs {
+                    self.cancel.check()?;
+                    let vertices = cache.outline(letters.run.font, glyph.id)?;
+                    if vertices.is_empty() {
+                        continue;
+                    }
+                    data.push_str("q\n");
+                    path::transform(data, letters.placement(glyph).then(Transform::scale(self.scale, self.scale)))?;
+                    path::contours(data, vertices.iter().copied())?;
+                    data.push_str("B\nQ\n");
+                }
+                data.push_str("Q\n");
+                p.end(self.target.tagged);
+            }
             Command::Glyphs(r) => self.letters(p, r)?,
             Command::Equation(ink) => {
                 let tag = self.tags.equation(p.state.tag, &ink.equation.formula)?;
@@ -472,7 +531,13 @@ impl<'a> Output<'a> {
             }
             Command::Image(image) if p.state.grouped_ink => self.image(&mut p.data, image)?,
             Command::Image(image) => {
-                self.tags.place(p.state.tag, p.id, p.state.map.bounds(image.destination()), self.scale, p.height);
+                self.tags.place(
+                    p.state.tag,
+                    p.id,
+                    p.state.panel.unwrap_or_else(|| p.state.map.bounds(image.destination())),
+                    self.scale,
+                    p.height,
+                );
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
                 self.image(&mut p.data, image)?;
                 p.end(self.target.tagged);

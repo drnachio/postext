@@ -3,7 +3,7 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
 mod comic;
-pub use comic::Comic;
+pub use comic::{Comic, ComicReading};
 mod composed;
 pub(crate) use composed::{ModuleDirectory, ModuleWindow};
 mod design_role;
@@ -73,6 +73,8 @@ pub(crate) type FrameIndex = std::collections::BTreeMap<Arc<str>, (usize, usize)
 #[derive(Clone, Debug)]
 pub(crate) struct ChapterIndex {
     pub frames: Option<Arc<FrameIndex>>,
+    // Ordered block indexes whose paint depends on the absolute source offset.
+    pub seeded: Option<Arc<[usize]>>,
     pub parsed: Arc<ParsedChapter>,
     pub entries: Sequence<Arc<Entry>>,
     // Authored indexes with a synthetic opening and closing directive.

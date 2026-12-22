@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 
 #[derive(Default)]
 pub(super) struct Replay {
+    pub drawing: bool,
     pub typeset: bool,
     pub glyphs: bool,
     pub alternatives: bool,
@@ -114,7 +115,7 @@ impl Replay {
 
     pub fn project(&mut self, row: &Value, rec: &mut impl Timer) -> Result<Value> {
         if row["markdown"].is_string() && row.get("ordinal").is_none() {
-            return super::illustrated::book(row, &self.faces, rec);
+            return super::illustrated::book(row, &self.faces, rec, self.drawing);
         }
         if row.get("ordinal").is_some() {
             return super::illustrated::project(row, &mut self.letterer, &mut self.faces, rec);

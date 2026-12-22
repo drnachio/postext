@@ -3,6 +3,8 @@
 mod balloons;
 #[path = "support/catalogue.rs"]
 mod catalogue;
+#[path = "support/comic_drawing.rs"]
+mod comic_drawing;
 #[path = "support/illustrated.rs"]
 mod illustrated;
 #[path = "support/illustrated_input.rs"]
@@ -149,6 +151,7 @@ mod native {
         }) {
             let mut replay =
                 super::setting::Replay::load(std::path::Path::new(&args.next().expect("font root")), panels, books)?;
+            replay.drawing = std::env::args_os().any(|a| a == "--drawing");
             replay.alternatives = alternatives;
             replay.typeset = std::env::args_os().any(|a| a == "--typeset");
             replay.glyphs = std::env::args_os().any(|a| a == "--glyphs" || a == "--panel-paint");

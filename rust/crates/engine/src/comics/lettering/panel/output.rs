@@ -316,3 +316,25 @@ impl PanelPlan<'_> {
         Ok(Lettered { base: self.base, data })
     }
 }
+impl Balloon {
+    /// Logical text of the selected lines for reading and speech. Do not
+    /// synthesize a word space between adjacent East Asian characters.
+    /// Include the shaped readings after the base text in source order.
+    pub fn plain_text(&self) -> String {
+        let east = |c: char| matches!(c as u32,0x2e80..=0x9fff|0xf900..=0xfaff|0xff00..=0xffef);
+        let mut out = String::new();
+        for block in std::iter::once(&self.text.block).chain(self.text.readings.iter().map(|r| &r.block)) {
+            for line in &block.lines {
+                let s = line.text.trim();
+                let Some(first) = s.chars().next() else { continue };
+                if let Some(last) = out.chars().next_back()
+                    && !(east(last) && east(first))
+                {
+                    out.push(' ');
+                }
+                out.push_str(s);
+            }
+        }
+        out
+    }
+}

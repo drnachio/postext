@@ -177,6 +177,16 @@ fn index(
     }
     Sequence::from_items(chapters.into_iter().zip(locations).zip(work.measured).enumerate().map(
         |(chapter, ((parsed, places), records))| {
+            let seeds: Vec<_> = parsed
+                .comics()
+                .filter_map(|(i, _)| {
+                    places[i]
+                        .iter()
+                        .any(|loc| pages[loc.page].fragments[loc.fragment].comic().is_some_and(crate::Comic::seeded))
+                        .then_some(i)
+                })
+                .collect();
+            let seeded = (!seeds.is_empty()).then(|| seeds.into());
             let entries =
                 Sequence::from_items(places.into_iter().zip(records).enumerate().map(|(index, (loc, measured))| {
                     let sensitive = work.sensitive.contains(&BlockId { chapter, index });
@@ -184,7 +194,7 @@ fn index(
                 }));
             let wrapped = parsed.exchange_blocks(doc).filter_map(|(i, _, wrapped)| wrapped.then_some(i)).collect();
             let frames = links.remove(&chapter).map(Arc::new);
-            (Arc::new(ChapterIndex { parsed, entries, wrapped, frames }), Offset::ZERO)
+            (Arc::new(ChapterIndex { parsed, entries, wrapped, frames, seeded }), Offset::ZERO)
         },
     ))
 }

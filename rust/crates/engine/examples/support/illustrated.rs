@@ -24,7 +24,7 @@ enum Boards {
     Pair(Box<Spread>),
 }
 
-fn round(n: f64, scale: f64) -> f64 {
+pub(super) fn round(n: f64, scale: f64) -> f64 {
     let y = n * scale;
     let low = y.floor();
     let value = if y - low >= 0.5 { low + 1. } else { low };
@@ -235,7 +235,7 @@ pub(super) fn project(
 
 // Exercise the public book path, with no precomputed geometry, host
 // callbacks, parsed fences or expected page numbers in its inputs.
-pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer) -> Result<Value> {
+pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawing: bool) -> Result<Value> {
     use postext_engine::{
         CONFIG_VERSION, Chapter, Engine, OpenOptions, Snapshot,
         vdt::{BlankReason, DecorationSource},
@@ -252,6 +252,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer) -> Res
     )?;
     let engine = Engine::with_fonts(faces.fonts().clone());
     let mut session = engine.session(doc)?;
+    if drawing {
+        return super::comic_drawing::project(session.compose()?, rec);
+    }
     let project = |snapshot: &Snapshot| -> Result<Value> {
         let mut pages = Vec::new();
         for p in snapshot.pages() {

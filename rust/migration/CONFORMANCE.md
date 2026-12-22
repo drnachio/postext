@@ -10935,3 +10935,82 @@ jump (9) and object (115) captures. All 136 changed page content
 coordinates now match the corresponding original fields exactly.
 There were no other changed values. The separate 562 standalone sheet
 jobs retain their prior two power-function exceptions.
+
+### Physical paint and reading order for comic pages (#2612)
+
+Use the [drawing replay](BENCHMARKS.md#native-command-lists-for-illustrated-books-2612).
+The [native command probe](../crates/engine/examples/support/comic_drawing.rs)
+checks the envelope of each group, contour, image handle, transform,
+dash pattern, direction, tracking and actual paint text. It projects
+rounded corners to the original arc calls after checking the native
+outline. Balloon paths follow the interchange precision of the original
+two-decimal SVG and, on a translated leaf, the three-decimal move.
+These conversions happen only in the comparison. The uncut traces
+also include each full-precision path, placed glyph matrix, cluster
+and source interval. A halo emits a decorative fill and stroke in the
+Canvas projection. Its underlying text remains a separate command.
+
+The [evidence](results/comics-drawing-direct.json) covers 48 books,
+136 illustrated pages and 3,344 Canvas submissions. Direct and import-free
+WASM agree on all projections and on the additional raw evidence from
+6,373 native commands, with 404 clip paths, 836 outline submissions,
+376 positioned balloons, 1,128 glyph runs and 9,756 positioned glyphs.
+The original submitted text calls cannot vouch for a browser's actual
+fallback, glyph stream or pixels. The raw glyph comparison is between
+the two Rust targets.
+
+The strict original comparison passes 47 of 48 books. One scalar on
+the right leaf of `comic-double-spread/content.en.md` differs. The
+line “my beret!” has a board origin of 1688.6972144729941 px, a leaf
+translation of −963.779527559055 px and an inset of 17.5655 px.
+The original moves the text box before adding the inset and submits
+742.4831869139391 px. The shared board positions the line before
+translating the group and submits 742.483186913939 px. The checker
+reconstructs both values exactly from the recorded operands, requires
+the same position and one unit in the last place and retains the
+mismatch in the report. `--require` continues to fail on it.
+
+The [integration cases](../crates/engine/tests/comic_paint.rs) exercise
+a directional spread, mirrored slanted art, rough lines, a pop-out,
+joined dialogue, double outlines, dashes, an angled effect and its
+halo. A region crossing multiple tiles equals the corresponding full
+CPU pixels byte for byte at 96 and 137 dpi. A missing file fails on
+export. Neither composition nor list inspection reads the image.
+An edit before a seeded border initially left stale geometry when the
+paragraph still fit. A sparse chapter index now identifies the later
+fences whose strokes actually depend on the UTF-16 shift. The tests
+move a rough edge immediately and 20 breaks later, check both revisions
+against fresh layout, retain the intervening pages and cancel during
+delivery. A byte change with zero UTF-16 shift retains the same page.
+
+To repeat the independent output check, use the repository's existing
+CLI SVG codec and an environment with PyMuPDF, NumPy, Pillow and
+veraPDF. Only the optional fixture capture writes artifacts to disk.
+
+```sh
+dir=$(mktemp -d)
+POSTEXT_COMIC_CAPTURE="$dir" cargo test --locked --manifest-path rust/Cargo.toml \
+  --all-features -p postext-engine --test comic_paint
+node rust/migration/comics/drawing-svg.mjs "$dir"
+python3 -B rust/migration/comics/drawing-publication.py "$dir"
+for flavour in ua1 2u ua2 4; do
+  case "$flavour" in ua1|2u) file=ua1 ;; *) file=ua2 ;; esac
+  verapdf --format text --flavour "$flavour" "$dir"/*/"$file.pdf"
+done
+```
+
+The [artifact report](results/comics-drawing-publication.json)
+checks 20 exact colour samples across a reflected picture and the
+two sides of the slanted divider, 14 SVG labels, 42 tagged items in
+logical tree order and 24 physical utterances in nine PDFs, including
+the halo without a repeated text layer. Each crossing illustration
+has one description per book. veraPDF 1.28.0 passed all 12 checks of
+the six dual-profile files (A-2u and UA-1, A-4 and UA-2). The plain
+PDF is inspected separately. The optional renderers have distinct
+pixel grids and antialiasing. At 96 dpi the CPU rounds the physical
+height to 907 pixels and MuPDF uses 908. The report compares every
+shared RGB channel, unscaled, recording the differing count, maximum
+and mean absolute error per page and renderer. Across these cases
+the maximum reaches 239 of 255 and the highest mean is 0.749 or less.
+This is evidence about specific output fixtures. Pixel identity
+across rasterizers and manual assistive-technology review remain open.

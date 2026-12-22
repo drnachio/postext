@@ -36,6 +36,7 @@ fn paint(c: Color) -> sk::Paint<'static> {
 struct Layer {
     parent: sk::Pixmap,
     clip: Option<Rect>,
+    contour: Option<sk::Path>,
     ink: sk::PixmapPaint,
 }
 pub(super) struct Surface {
@@ -51,7 +52,11 @@ impl Surface {
     fn push(&mut self, group: Group<'_>) -> Result<()> {
         // The root clip is the intersection already used for this tile.
         let clip = if matches!(group.owner, Owner::Page(_)) { None } else { group.clip };
-        let layer = if clip.is_some() || group.opacity < 1.0 || group.blend != Blend::Normal {
+        let contour = group
+            .contour_clip()
+            .map(|vertices| outline(vertices).ok_or_else(|| Error::Export("empty clip contour".into())))
+            .transpose()?;
+        let layer = if clip.is_some() || contour.is_some() || group.opacity < 1.0 || group.blend != Blend::Normal {
             let back = sk::Pixmap::new(self.pixels.width(), self.pixels.height()).ok_or(Error::Limit("layer"))?;
             let blend_mode = match group.blend {
                 Blend::Normal => sk::BlendMode::SourceOver,
@@ -60,7 +65,7 @@ impl Surface {
                 Blend::DestinationIn => sk::BlendMode::DestinationIn,
             };
             let ink = sk::PixmapPaint { opacity: group.opacity as f32, blend_mode, ..Default::default() };
-            Some(Layer { parent: std::mem::replace(&mut self.pixels, back), clip, ink })
+            Some(Layer { parent: std::mem::replace(&mut self.pixels, back), clip, contour, ink })
         } else {
             None
         };
@@ -72,10 +77,17 @@ impl Surface {
         let (map, layer) = self.stack.pop().ok_or_else(|| Error::Export("unbalanced drawing group".into()))?;
         if let Some(layer) = layer {
             let child = std::mem::replace(&mut self.pixels, layer.parent);
-            let mask = if let Some(c) = layer.clip {
+            let mask = if layer.clip.is_some() || layer.contour.is_some() {
                 let mut m = sk::Mask::new(child.width(), child.height()).ok_or(Error::Limit("clip"))?;
-                if let Some(r) = rect(c) {
+                if let Some(r) = layer.clip.and_then(rect) {
                     m.fill_path(&sk::PathBuilder::from_rect(r), sk::FillRule::Winding, true, mapping(self.map));
+                }
+                if let Some(path) = &layer.contour {
+                    if layer.clip.is_some() {
+                        m.intersect_path(path, sk::FillRule::Winding, true, mapping(self.map));
+                    } else {
+                        m.fill_path(path, sk::FillRule::Winding, true, mapping(self.map));
+                    }
                 }
                 Some(m)
             } else {
@@ -148,17 +160,38 @@ impl Surface {
                 self.map = saved;
                 result?;
             }
-            Command::Glyphs(l) => {
-                let ink = paint(l.run.color);
+            Command::Dashed(d) => {
+                if let Some(path) = outline(d.path) {
+                    let pattern = d.lengths().map(|n| n as f32).collect();
+                    let dash =
+                        sk::StrokeDash::new(pattern, 0.).ok_or_else(|| Error::Export("invalid dash pattern".into()))?;
+                    let stroke = sk::Stroke {
+                        width: d.width as f32,
+                        line_join: sk::LineJoin::Round,
+                        dash: Some(dash),
+                        ..Default::default()
+                    };
+                    self.pixels.stroke_path(&path, &paint(d.color), &stroke, mapping(self.map), None);
+                }
+            }
+            Command::Glyphs(l) | Command::Halo(l, _, _) => {
+                let (ink, halo) = if let Command::Halo(_, color, width) = op {
+                    let stroke = sk::Stroke {
+                        width: (width * l.face.metrics().units_per_em as f64 / l.run.size) as f32,
+                        line_join: sk::LineJoin::Round,
+                        ..Default::default()
+                    };
+                    (paint(color), Some(stroke))
+                } else {
+                    (paint(l.run.color), None)
+                };
                 for glyph in l.glyphs {
                     if let Some(path) = renderer.path(l.run.font, glyph.id)? {
-                        self.pixels.fill_path(
-                            &path,
-                            &ink,
-                            sk::FillRule::Winding,
-                            mapping(l.placement(glyph).then(self.map)),
-                            None,
-                        );
+                        let t = mapping(l.placement(glyph).then(self.map));
+                        self.pixels.fill_path(&path, &ink, sk::FillRule::Winding, t, None);
+                        if let Some(ref stroke) = halo {
+                            self.pixels.stroke_path(&path, &ink, stroke, t, None);
+                        }
                     }
                 }
             }

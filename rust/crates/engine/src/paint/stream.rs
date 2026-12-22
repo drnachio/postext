@@ -4,6 +4,7 @@ use crate::{
     vdt::{Decoration, Fragment, Object, Table, TableRules},
 };
 
+mod comic;
 mod video;
 struct Stream<'a, 'b> {
     view: &'a Snapshot,
@@ -288,7 +289,9 @@ impl<'a> Stream<'a, '_> {
     fn paint_fragment(&mut self, f: &'a Fragment, location: Option<Location>, by: Transform) -> Result<()> {
         let bounds = f.paint_bounds();
         let bounds = if location.is_some() { bounds } else { by.bounds(bounds) };
-        if !self.visible.intersects(bounds) {
+        // Comic effects and cut-outs can extend beyond the frame.
+        // Query their own bounds inside the dedicated drawing pass.
+        if f.comic().is_none() && !self.visible.intersects(bounds) {
             return Ok(());
         }
         // Facing content has no second semantic identity. In particular
@@ -313,7 +316,7 @@ impl<'a> Stream<'a, '_> {
             }
         }
         match f.object.as_deref() {
-            Some(Object::Comic(_)) => return Err(Error::Unsupported("comic display list".into())),
+            Some(Object::Comic(sheet)) => self.comic(sheet, mapping)?,
             Some(Object::Image(img)) => self.image(img, mapping)?,
             Some(Object::Table(table)) => self.table(table)?,
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
@@ -477,12 +480,22 @@ impl Snapshot {
     /// Collect a clipped display list. A region outside the page gives an
     /// empty stream. Coordinates remain in page space when zooming or panning.
     pub fn display_region(&self, page: usize, region: Rect) -> Result<DisplayList<'_>> {
-        let bounds = self.page(page).ok_or(Error::InvalidPosition)?.bounds;
+        let sheet = self.page(page).ok_or(Error::InvalidPosition)?;
+        let bounds = sheet.bounds;
         let mut commands = vec![];
+        // Repeated full-page lists can reserve one buffer. A small viewport
+        // must never inherit the allocation size of the whole comic.
+        let hint = sheet.comic().filter(|_| region == bounds).map(crate::Comic::command_count);
+        if let Some(size) = hint.and_then(|n| n.get()) {
+            commands.try_reserve_exact(*size).map_err(|_| Error::Limit("display list"))?;
+        }
         self.paint(page, Some(region), |command| {
             commands.push(command);
             Ok(())
         })?;
+        if let Some(count) = hint {
+            count.get_or_init(|| commands.len());
+        }
         Ok(DisplayList { page, bounds, visible: bounds.intersection(region), commands })
     }
 }

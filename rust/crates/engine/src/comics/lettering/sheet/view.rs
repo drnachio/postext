@@ -35,6 +35,62 @@ pub struct PlacedBalloon<'a> {
 }
 
 impl PlacedBalloon<'_> {
+    /// Rotate clockwise and lean the balloon about the centre of its
+    /// projected bounds. This maps physical page coordinates to the
+    /// visible result, after moving the uncut art by [Self::offset].
+    pub fn effect(self) -> crate::Transform {
+        use super::super::angle;
+        if self.balloon.rotate == 0. && self.balloon.skew == 0. {
+            return crate::Transform::IDENTITY;
+        }
+        let rotate = self.balloon.rotate * std::f64::consts::PI / 180.;
+        let skew = self.balloon.skew * std::f64::consts::PI / 180.;
+        let a = angle::cos(rotate);
+        let b = angle::sin(rotate);
+        let t = angle::skew_tan(skew);
+        let c = -t * a - b;
+        let d = a - t * b;
+        let p = self.bounds().center();
+        crate::Transform([a, b, c, d, p.x - (a * p.x + c * p.y), p.y - (b * p.x + d * p.y)])
+    }
+    /// Transform from uncut board coordinates to this physical view,
+    /// including the artistic lean and rotation.
+    pub fn transform(self) -> crate::Transform {
+        crate::Transform::translation(self.offset).then(self.effect())
+    }
+    /// Conservative ink bounds in page pixels, including the control
+    /// hull of a joined outline, tail, double stroke, halo and glyphs.
+    /// Pass the ink paired with this balloon by [crate::Comic::balloons].
+    pub fn paint_bounds(self, ink: &super::super::LetterPaint) -> Rect {
+        use PathElement::{Close, Cubic, Line, Move, Quad};
+        let b = self.balloon;
+        let mut area = b.bounds;
+        if let Some(shape) = &b.shape {
+            let mut include = |p: Point| area = area.union(Rect::new(p.x, p.y, 0., 0.));
+            for &op in &shape.path {
+                match op {
+                    Move(p) | Line(p) => include(p),
+                    Quad(a, p) => {
+                        include(a);
+                        include(p);
+                    }
+                    Cubic(a, c, p) => {
+                        include(a);
+                        include(c);
+                        include(p);
+                    }
+                    Close => {}
+                }
+            }
+            let width = b.style.stroke_width;
+            let edge = shape.double_gap.map_or(width * 1.5, |gap| 2. * width + gap);
+            area = area.expand(edge.max(0.));
+        }
+        if let Some(actual) = ink.ink_bounds() {
+            area = area.union(actual.expand(b.style.outline.halo));
+        }
+        self.transform().bounds(area)
+    }
     /// Physical bounds in page pixels.
     pub fn bounds(self) -> Rect {
         self.balloon.bounds.translate(self.offset)
@@ -78,12 +134,18 @@ impl<'a> LetteringView<'a> {
     pub fn owner(self, index: usize) -> Option<&'a PanelBox> {
         self.whole.panels.get(index).filter(|p| p.index == index)
     }
+    pub(crate) fn place(self, panel: &'a Lettered, index: usize) -> PlacedBalloon<'a> {
+        PlacedBalloon { panel, index, balloon: &panel.balloons()[index], offset: self.by }
+    }
     /// All visible balloons in panel and script order.
     pub fn balloons(self) -> impl Iterator<Item = PlacedBalloon<'a>> + 'a {
         self.text.panels().iter().flat_map(move |panel| {
-            panel.balloons().iter().enumerate().filter_map(move |(index, balloon)| {
-                self.visible(balloon.bounds).then_some(PlacedBalloon { panel, index, balloon, offset: self.by })
-            })
+            panel
+                .balloons()
+                .iter()
+                .enumerate()
+                .filter(move |(_, balloon)| self.visible(balloon.bounds))
+                .map(move |(index, _)| self.place(panel, index))
         })
     }
     /// Placement diagnostics on this page, with their original panel

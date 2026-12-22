@@ -30,6 +30,25 @@ pub enum Blend {
     DestinationIn,
 }
 
+/// A borrowed display group for one utterance. The original panel,
+/// ordinal and physical page identify the placement without storing
+/// a second copy of the position on every display command.
+#[derive(Clone, Copy, Debug)]
+pub struct BalloonInk<'a> {
+    board: &'a crate::Comic,
+    panel: &'a crate::comics::lettering::panel::Lettered,
+    index: usize,
+    /// Shaped text on the original sheet, before the group transform.
+    pub letters: &'a crate::comics::lettering::LetterPaint,
+}
+impl<'a> BalloonInk<'a> {
+    /// Physical balloon, panel, source text and offsets. The group
+    /// transform already includes the translation to the physical leaf.
+    pub fn placed(self) -> crate::comics::lettering::sheet::PlacedBalloon<'a> {
+        self.board.lettering().place(self.panel, self.index)
+    }
+}
+
 /// A named drawing scope. Consumers can keep tags, selection provenance
 /// or debugging information without using text as a lookup key.
 #[derive(Clone, Copy, Debug)]
@@ -54,6 +73,14 @@ pub enum Owner<'a> {
     Chip(&'a crate::Chip, &'a GlyphRun),
     /// An image owned by a primary cell at zero-based row and column.
     CellImage(usize, usize),
+    /// One panel's background, clipped illustration and subsequent border.
+    ComicPanel(&'a crate::comics::PanelBox),
+    /// A foreground cut-out, drawn after the last panel.
+    ComicOverlay(&'a crate::comics::PanelBox),
+    /// Dialogue, caption, note or sound effect in uncut board coordinates.
+    Balloon(BalloonInk<'a>),
+    /// An additional clip scoped to this group. Apply the nonzero rule.
+    ContourClip(&'a [PathElement]),
     /// A video poster or fallback, followed by its printable controls.
     Video(&'a Image),
     /// Controls in unmirrored poster-relative coordinates.
@@ -84,6 +111,14 @@ pub struct Group<'a> {
     pub blend: Blend,
 }
 impl<'a> Group<'a> {
+    /// An optional nonrectangular clip in this group's local coordinates.
+    /// Apply it after the transform and intersect with the current clip.
+    pub fn contour_clip(&self) -> Option<&'a [PathElement]> {
+        match self.owner {
+            Owner::ContourClip(c) => Some(c),
+            _ => None,
+        }
+    }
     /// A group with identity mapping and ordinary source-over painting.
     pub fn new(owner: Owner<'a>) -> Self {
         Self { owner, transform: Transform::IDENTITY, clip: None, opacity: 1.0, blend: Blend::Normal }
@@ -112,6 +147,31 @@ impl Letters<'_> {
     }
 }
 
+/// A path with a repeating dash pattern, round joins and flat caps.
+/// Each value in `pattern` is multiplied by `factor` in the path's
+/// coordinate space. An odd-length pattern repeats to give an even
+/// sequence of painted and unpainted lengths.
+#[derive(Clone, Copy, Debug)]
+pub struct Dashed<'a> {
+    /// Ordered path segments.
+    pub path: &'a [PathElement],
+    /// Stroke colour.
+    pub color: crate::Color,
+    /// Full thickness of the stroke.
+    pub width: f64,
+    /// Authored alternating lengths.
+    pub pattern: &'a [f64],
+    /// Physical scaling of the pattern.
+    pub factor: f64,
+}
+impl Dashed<'_> {
+    /// Actual lengths, including a second copy for an odd-length pattern.
+    pub fn lengths(&self) -> impl Iterator<Item = f64> + '_ {
+        let n = self.pattern.len();
+        self.pattern.iter().cycle().take(if n.is_multiple_of(2) { n } else { n * 2 }).map(|len| self.factor * len)
+    }
+}
+
 /// One drawing operation. Each Push has exactly one Pop in a complete
 /// list. Image bytes stay deferred until a renderer resolves the image.
 #[derive(Clone, Copy, Debug)]
@@ -123,6 +183,11 @@ pub enum Command<'a> {
     Pop,
     /// Paint pre-shaped glyphs, without measuring text again.
     Glyphs(Letters<'a>),
+    /// Decorative glyph fill and centered outline of the specified full
+    /// stroke width. The subsequent glyph pass owns the logical text.
+    Halo(Letters<'a>, crate::Color, f64),
+    /// A repeating dashed path with round joins and flat caps.
+    Dashed(Dashed<'a>),
     /// Paint a TeX formula in place of its text marker.
     Equation(EquationInk<'a>),
     /// Draw a vector primitive.

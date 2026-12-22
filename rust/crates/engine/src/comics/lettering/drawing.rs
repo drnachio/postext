@@ -36,6 +36,10 @@ pub struct LetterDraw {
     substitute: Option<Arc<str>>,
 }
 impl LetterDraw {
+    /// Complete logical line that owns the glyph cluster offsets.
+    pub fn line_text(&self) -> &str {
+        &self.logical
+    }
     /// Logical characters to retain when copying or extracting text.
     pub fn text(&self) -> &str {
         &self.logical[self.run.text.clone()]

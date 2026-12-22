@@ -4481,3 +4481,71 @@ sheet convention. The search reserves full punctuation cells in both
 modes. Final lines in a book can use the document's compression, hanging
 and inter-script spacing. The engine resolves pictures from project
 metadata without reading their pixel data during pagination.
+
+## Draw comic pages and read them in script order
+
+`Snapshot::paint` streams a visible region. `display_list` and
+`display_region` retain commands that borrow their snapshot. The
+following program uses the engine, `serde_json`, a supplied Comic Neue
+file and the Rust standard library. The SVG export needs the `publication`
+feature. The same display operations are available with no default
+features.
+
+```rust
+use postext_engine::{ComicReading, Command, Document, Engine, Format, Owner, Result};
+
+fn main() -> Result<()> {
+    let source = ":::page\n::panel\nAlex{whisper}: Wind.\nsfx{rotate=-8}: WHAM!\n:::";
+    let mut engine = Engine::new();
+    let font = std::fs::read(std::env::args_os().nth(1).unwrap()).unwrap();
+    engine.register_font("Comic Neue", font)?;
+    let document = Document::markdown(source).with_config(
+        serde_json::json!({"bodyText":{"fontFamily":"Comic Neue"},
+                           "comics":{"lettering":{"fontFamily":"Comic Neue"}}})
+    )?;
+    let snapshot = engine.compose(&document)?;
+    let comic = snapshot.page(0).unwrap().comic().unwrap();
+    let mut words = Vec::new();
+    for stop in comic.reading_order() {
+        match stop {
+            ComicReading::Illustration(panel) => println!("{}", panel.alternative()),
+            ComicReading::Balloon(p, _) => words.push(p.balloon.plain_text().to_string()),
+            _ => {}
+        }
+    }
+    assert_eq!(words, ["Wind.", "WHAM!"]);
+    let mut bounds = Vec::new();
+    snapshot.paint(0, None, |op| {
+        if let Command::Push(group) = op {
+            if let Owner::Balloon(ink) = group.owner {
+                bounds.push(ink.placed().paint_bounds(ink.letters));
+            }
+        }
+        Ok(())
+    })?;
+    assert_eq!(bounds.len(), 2);
+    let output = snapshot.export(Format::Svg)?;
+    assert!(!output.bytes.is_empty());
+    Ok(())
+}
+```
+
+Custom renderers save the full state at `Push` and restore it at
+`Pop`. Apply the child transform first, then intersect both `clip` and
+`contour_clip()` with the enclosing clip. The contour uses nonzero
+winding. Images have local destinations, so a group can reflect the
+entire picture under a stationary panel clip. Foreground images and
+speech are outside that clip. Use `Dashed::lengths` for a repeating
+pattern with round joins and flat ends. A `Halo` fills and strokes
+glyph outlines before the actual `Glyphs` pass. Only the latter
+contributes text. `Letters::placement` gives the transform for each
+outline in the current group.
+
+`Comic::reading_order` visits one picture description per illustrated
+panel in reading order and each visible caption, utterance and sound
+effect on the leaf that owns it. A crossing illustration is described
+on the first side. The stream can place a sound effect last to preserve
+stacking. To compute a hit or dirty region without drawing, use
+`BalloonInk::placed` and `PlacedBalloon::paint_bounds`. These bounds
+include control points, joined contours, tails, halos and the physical
+transform. They are conservative. Use the actual path for containment.

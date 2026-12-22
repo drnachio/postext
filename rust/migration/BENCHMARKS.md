@@ -16550,3 +16550,57 @@ transform. This also pins the absolute UTF-16 seed for a rough border.
 The recorder observes path construction, drawing state, image handles
 and text calls using the registered file faces. No browser raster
 output, fallback glyph stream or image decoding is inferred.
+
+### Native command lists for illustrated books (#2612)
+
+Use the [original commands](#original-graphic-commands-for-comic-books-2612)
+and the same native and bare example builds and fonts as in the
+[book replay](#native-book-flow-around-comic-pages-2611). To check
+the stored results without writing or updating a reference, run
+
+```sh
+src=rust/migration/comics
+d="$work/drawing"
+input="$d/wasm/drawing-inputs.jsonl"
+/usr/bin/time -l env PATH="" "$bin" --drawing --illustrated "$POSTEXT_SHEET_FONTS" \
+  < "$input" > "$d/direct.jsonl"
+node "$src/wasm.mjs" "$module" --illustrated --drawing --bench-display \
+  < "$input" > "$d/bare.jsonl"
+python3 -B "$src/audit.py" "$d" --drawings --drawing "$d/direct.jsonl" \
+  --drawing-peer "$d/bare.jsonl" --before rust/migration/results/comics-drawing-direct.json
+```
+
+On the M4, five warm-ups then 101 trials per book. Numbers below
+are medians of the 48 per-book percentiles in milliseconds. One
+operation builds lists for all illustrated pages of a book on a
+retained snapshot. Image bytes, composition, rasterization, JSON,
+result traversal for verification and initialization are outside
+the timed region. Bare WASM includes one JS call to a fixture export
+that returns the command count. It has no imports. The 1.x timing
+covers its panel and lettering display items. That list omits some
+effects and clipping from the more detailed original Canvas replay.
+See [what the projection measures](CONFORMANCE.md#physical-paint-and-reading-order-for-comic-pages-2612).
+
+| [Command generation](results/comics-drawing-direct.json) | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| 1.x with WASM | 0.020750 | 0.0319165 | 0.041542 |
+| 1.x with Node add-on | 0.021062 | 0.027791 | 0.0329795 |
+| Direct Rust | 0.0008125 | 0.0008545 | 0.0008545 |
+| Bare Wasm | 0.0022915 | 0.002417 | 0.0031665 |
+
+These tiny intervals are sensitive to timer quantization. Two more
+native processes gave p50 of 0.0007915 and 0.0008125 ms. The largest
+individual book p99 over all three processes was 0.014459 ms. Median
+peak RSS was 95,420,416 bytes and peak footprint 88,965,600 bytes for
+the entire fixture process including fonts and verification. The
+first implementation stored a redundant reference in each balloon
+group, moving every command on this 64-bit target from 144 to 160
+bytes. Keeping the original panel and ordinal restores 144 bytes.
+Storing the observed full-page command count as a reservation hint
+avoids growing the buffer on repeat visits. Region requests do not
+reserve a full page. Compared with the initial probe without either
+change, median allocations fell from 9 requests and 34,336 requested
+bytes to 3 and 12,440, with identical projected and uncut controls.
+The native and bare release replay executables were 10,215,488 and
+10,923,544 bytes respectively. Both include the other lettering
+experiments. Neither is the distributed line-breaker module.
