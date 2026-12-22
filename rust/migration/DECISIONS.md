@@ -5092,3 +5092,24 @@ from coordinates. A consumer interested only in design identity or
 the origin of a configuration warning need not transfer body glyphs.
 Expose typed `contentInConfig` findings for a supplied configuration or
 the composed revision. Keep both review and classification in Rust.
+
+## 203 — Give vertical lines a family axis and resolve automatic orientation
+
+**Decision for #2572 and #2483.** A vertical line has a central
+axis in native sheet coordinates. The alphabetic baseline in flow
+coordinates also needs the primary family's regular central metric
+times the paragraph's em. Keep that offset with the line. Use its
+opposite sign when placing a sideways horizontal baseline on the
+clockwise-turned sheet. Reuse it for inline labels. Neither the first
+glyph, its weight, fallback nor the em of a leading label can choose
+the axis. A spacer retains its explicit baseline. Preserve the existing
+exchange query for callers and make a stored metric available without
+looking up faces during paint.
+
+The CJK solver records forced sideways, forced upright and combined
+orientation. An absent override still requires automatic orientation.
+Resolve it from the shared vertical character rules before shaping
+the final runs. Keep the chosen breaks and advance of every solver
+segment. Test the actual outline transform, including frame and page
+transforms, independently from the line's exchange rectangle. Reject
+changes that recover old dimensions by reinstating missing glyphs.

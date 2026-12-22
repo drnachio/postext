@@ -8574,3 +8574,45 @@ the staged SDK. The 9,365 inline comparisons passed. Relative to the
 previous section publication run, 2,885 layout projections and their
 warning counts were unchanged, as were 512 full and retained Arabic
 records. That comparison preserves the open named-font discrepancies.
+
+### Alphabetic baselines and rotated letters (#2572)
+
+The [initial run](results/composed/vertical-axis-before.json) uses the
+engine at `b527733b1`. The 144 cases cover 13 pinned faces, a horizontal
+control, a turned page and a named frame, two sizes and pitches, leading
+emphasis, fallback, code and a link. The [capture](composed/vertical-axis.mjs)
+applies the display item's rotation about its own centre. The
+[Rust consumer](../crates/engine/examples/vertical_axis.rs) walks the
+display stack and transforms the actual first A outline origin.
+Both hosts produce the same observations and PDF page rasters.
+The [comparator](composed/vertical-axis.py) verifies the original bytes
+excluding elapsed samples, checks line fields to 1e-8 px, and compares
+origins extracted by PyMuPDF 1.27.2.3 within 0.0001 pt for 32-bit
+coordinate readback. A separate 144 dpi RGB test requires exact pixels.
+
+```sh
+# Set POSTEXT_NATIVE_PATH to the 1.x native addon and cache to the
+# font directory used for named-faces.json. Run at the repository root.
+out=$(mktemp -d)
+export POSTEXT_NATIVE_PATH POSTEXT_THREADS=1
+for mode in wasm native
+do
+  POSTEXT_ENGINE="$mode" node rust/migration/composed/vertical-axis.mjs \
+    "$cache" --measure --pdf "$out/$mode-pdf" > "$out/$mode"
+done
+(cd rust && cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf --example vertical_axis)
+mkdir "$out/rust-pdf"
+PATH="" rust/target/release/examples/vertical_axis "$cache" --measure \
+  --pdf "$out/rust-pdf" < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/vertical-axis.py \
+  "$out/wasm" "$out/native" "$out/rust" "$out/summary.json" \
+  --pdf "$out/wasm-pdf" "$out/native-pdf" "$out/rust-pdf"
+```
+
+Initially, text and source matched in 144, bounds in 140, baselines
+in 96 and A origins in 44. PDF confirmed 24 upright A glyphs among the
+96 sideways samples. Only 35 full-page rasters matched. Both 1.x
+hosts emit a zero glyph for 中 in 12 EB Garamond cases. Rust uses a
+covering face throughout. That changes the measured ideograph width
+and following A origin on four horizontal sheets.

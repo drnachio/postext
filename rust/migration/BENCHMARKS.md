@@ -11829,3 +11829,23 @@ The same unstripped release build with IDML import grew from
 13,020,192 to 13,056,897 bytes for the standalone WASM module,
 12,534,096 to 12,568,160 bytes for the Node addon and 12,095,248 to
 12,112,800 bytes for the shared library on macOS arm64.
+
+### Vertical alphabetic axis (#2572)
+
+[Baseline](results/composed/vertical-axis-before.json) on the M4
+with 13 pre-registered faces, 27 timed cases and 101 warm repetitions
+per case after five warmups. [Procedure](CONFORMANCE.md#alphabetic-baselines-and-rotated-letters-2572).
+Host build uses 1.x `buildDocument`. Native compose uses the already
+opened document. Retained edit alternates ABC and ADC, checking each
+snapshot against an independent composition outside the timer. File
+output and validation are separate. Times are p50 / p95 / p99 in ms.
+
+| 12 pt on 16 pt, vertical | 1.x WASM | 1.x addon | Native compose | Native edit |
+| --- | --- | --- | --- | --- |
+| EB Garamond ABC | .2002 / .3159 / .4093 | .1737 / .2522 / .3688 | .1616 / .1655 / .1942 | .00367 / .00388 / .00413 |
+| Klee One after code | .0863 / .1575 / .1947 | .0719 / .0917 / .1036 | .1897 / .1956 / .1980 | .00729 / .00750 / .00871 |
+| Zen Maru Gothic after bold 中 | .0539 / .0912 / .1262 | .0514 / .0831 / .1281 | .1940 / .1994 / .2031 | .00604 / .00617 / .00625 |
+
+For the last row, full composition initially requests 1,135,160 bytes
+in 8,703 allocations. The retained operation requests 6,529 in 64.
+The initial run measures an incorrectly upright ABC on this line.
