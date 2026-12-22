@@ -3931,3 +3931,52 @@ length the search keeps up to four groups of alternatives and all
 previously requested widths. Explicit newlines split the width table.
 The source for the scoring logarithm carries the same notices as the
 contour functions.
+
+## Measure lettering from registered fonts
+
+Pass the same font library used for the rest of the publication. Face
+data can come from memory. Set the family on the preset before resolving
+the style. The example uses a complete WOFF2 file supplied by the caller.
+
+```rust
+use postext_engine::{Result, Typesetter, comics::lettering::*};
+
+fn dialogue(bytes: &[u8]) -> Result<Vec<LineChoice>> {
+    let mut faces = Typesetter::default();
+    faces.register_font("Lettering", bytes)?;
+    let mut prefs = Presets::new(16., "en");
+    prefs.family = Some("Lettering");
+    let styles = prefs.styles()?;
+    let style = &styles[0];
+    let opts = LetterOptions::new(style, "en", false);
+    let mut buf = LetterWorker::default();
+    let raw = LetterText::plain("The tide is coming in!");
+    let text = buf.prepare(&mut faces, &raw, opts)?;
+    let cuts = text.break_points(opts.breaks);
+    let mut measure = buf.measure(&mut faces, &text, opts)?;
+    let s = LineSettings::from_style(style, opts.locale, opts.vertical);
+    let mut fit = LineSearch::new(text.text(), &cuts, s, |r| measure.width(r))?;
+    fit.rank(s.default_aspect(), Some(144.))?;
+    Ok(fit.into_ranked())
+}
+
+fn main() -> Result<()> {
+    let file = std::env::args_os().nth(1).expect("path to the regular font");
+    let bytes = std::fs::read(file).expect("read the supplied font");
+    assert!(!dialogue(&bytes)?.is_empty());
+    Ok(())
+}
+```
+
+For an authored item start with `LetterText::read(item)`. Keep the
+prepared value to map fitted intervals back to the source. Share
+`Typesetter` and `LetterWorker` across utterances on one thread.
+Registration order and available weights are part of the input.
+For document-specific shaping, set `opts.language` to the language
+used for measurement. The default is the stand-alone convention.
+
+The font-backed search accepts at most 32,768 prepared UTF-16 units
+per item. It returns an error on an unregistered family or an interval
+that splits a Unicode scalar. A missing glyph in a registered face
+is a separate coverage check. Candidate widths alone do not describe
+the final positioned glyphs.

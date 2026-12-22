@@ -9,6 +9,7 @@ mod geometry;
 mod penalty;
 mod prepare;
 mod rank;
+mod setting;
 mod style;
 mod tail;
 
@@ -23,6 +24,7 @@ pub use fit::{Axes, fit_superellipse};
 pub use geometry::{Boundary, append_path, path_data};
 pub use prepare::{Preparer, TextPolicy};
 pub use rank::{LineChoice, LineSearch, LineSettings, RankedLine};
+pub use setting::{CjkRegion, LetterMeasure, LetterOptions, LetterWorker};
 pub use style::{BodyKind, Dash, Outline, Presets, Style, TailKind, TailStyle};
 pub use tail::{Tail, TailOptions};
 

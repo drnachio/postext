@@ -292,9 +292,10 @@ def before_separator_fix(control):
 
 def audit(args, suite, old):
     captures = {}
+    source = "ranking" if suite == "widths" else suite
     for host in ("wasm", "native"):
         base = args.controls / host
-        captures[host] = [read(base / f"{suite}-{kind}.jsonl") for kind in ("inputs", "results")]
+        captures[host] = [read(base / f"{source}-{kind}.jsonl") for kind in ("inputs", "results")]
     (inputs, wasm), (other, node) = captures.values()
     check(inputs == other and inputs.keys() == wasm.keys() == node.keys(), suite, "inconsistent inputs")
     path = getattr(args, suite)
@@ -322,8 +323,18 @@ def audit(args, suite, old):
             if args.separator_fix and suite == "dialogue" and key == "letter/18":
                 comparison = dict(ref, original=digest(before_separator_fix(control)))
             check(comparison == old[key]["proof"], key, "control changed")
-        counts.update(fields(suite, control, req))
-        row = rows[key] = dict(proof=ref, wasm=w["ms"], node=n["ms"])
+        if suite == "widths":
+            # The original ranking inputs include the complete direct
+            # measurements. Verify their digest above before projection.
+            fields_to_check = ("prepared", "pts", "base", "widths", "rich", "japanese")
+            control = {f: req[f] for f in fields_to_check if f in req}
+            counts.update(items=1, widths=len(req["widths"]), boundaries=len(req["pts"]),
+                          units=len(req["prepared"]["source"]))
+        else:
+            counts.update(fields(suite, control, req))
+        row = rows[key] = dict(proof=ref)
+        if suite != "widths":
+            row.update(wasm=w["ms"], node=n["ms"])
         if not args.smoke:
             check(n["count"] == w["count"] == 101, key, "host sample count")
         if not rust:
@@ -350,7 +361,7 @@ def audit(args, suite, old):
     if args.require and path:
         check(counts["matched"] == len(rows), suite, counts)
     if not args.smoke:
-        for host in ("wasm", "node", "rust"):
+        for host in (("rust",) if suite == "widths" else ("wasm", "node", "rust")):
             if host == "rust" and not path:
                 continue
             series = [r[host]["ms"] if host == "rust" else r[host] for r in rows.values()]
@@ -374,14 +385,19 @@ def main(args):
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
     if args.letters:
         suites = ("segments", "dialogue")
+    if args.widths:
+        check(args.lines and previous, "--widths requires --lines and --before")
     if args.lines:
         suites = ("ranking", "typeset")
+        if args.widths:
+            suites += ("widths",)
     if args.contours:
         suites = ("presets", "balloons")
     if args.sheets:
         suites = ("spreads", "transfers", "outlines", "strokes")
     for suite in suites:
-        result[suite] = audit(args, suite, previous[suite]["rows"] if previous else {})
+        source = "ranking" if suite == "widths" else suite
+        result[suite] = audit(args, suite, previous[source]["rows"] if previous else {})
     if args.output:
         check(not args.smoke, "a smoke check has no timings")
         with args.output.open("x") as stream:
@@ -397,6 +413,7 @@ if __name__ == "__main__":
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
     group.add_argument("--lines", action="store_true")
+    p.add_argument("--widths", type=Path)
     p.add_argument("--ranking", type=Path)
     p.add_argument("--typeset", type=Path)
     p.add_argument("--presets", type=Path)

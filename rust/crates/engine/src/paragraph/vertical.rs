@@ -39,18 +39,18 @@ pub(super) fn stands_upright(cp: u32, text: &[u16], at: usize, end: usize, enclo
         )
 }
 
-struct Cell {
-    start: usize,
-    end: usize,
-    ems: f64,
-    combined: bool,
+pub(crate) struct Cell {
+    pub start: usize,
+    pub end: usize,
+    pub ems: f64,
+    pub combined: bool,
 }
 
 #[derive(Default)]
-pub(super) struct Cells(Vec<Cell>);
+pub(crate) struct Cells(Vec<Cell>);
 
 impl Cells {
-    pub fn new(ctx: &Context<'_>) -> Self {
+    pub(super) fn new(ctx: &Context<'_>) -> Self {
         let style = ctx.style;
         if !style.writing.vertical() {
             return Self::default();
@@ -63,14 +63,43 @@ impl Cells {
             return Self::default();
         }
         let enclosed = style.cjk["enclosedAsCjk"] != false;
+        let mut cells = Self::default();
+        cells.fill(s, &input.clusters, region, digits, enclosed, Some(input));
+        cells
+    }
+
+    /// The same cell plan for a resolved design run, with styling
+    /// already split at explicit orientations.
+    pub(crate) fn design(
+        &mut self,
+        s: &[u16],
+        clusters: &[u32],
+        region: CjkRegion,
+        digits: u8,
+        enclosed: bool,
+    ) -> &[Cell] {
+        self.fill(s, clusters, region, digits, enclosed, None);
+        &self.0
+    }
+
+    fn fill(
+        &mut self,
+        s: &[u16],
+        clusters: &[u32],
+        region: CjkRegion,
+        digits: u8,
+        enclosed: bool,
+        input: Option<&super::Input>,
+    ) {
         let mut runs = upright_digit_runs(s, digits).peekable();
-        let mut cells = Vec::new();
+        let cells = &mut self.0;
+        cells.clear();
         let mut at = 0;
-        let mut clusters = input.clusters.iter().copied().peekable();
+        let mut clusters = clusters.iter().copied().peekable();
         while at < s.len() {
             while clusters.next_if(|&end| end as usize <= at).is_some() {}
             let mut end = clusters.peek().map_or(at + 1, |&e| e as usize);
-            if let Some((range, kind)) = input.orientation(at) {
+            if let Some((range, kind)) = input.and_then(|source| source.orientation(at)) {
                 use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY};
                 let combined = *kind == ORIENT_TCY;
                 if combined || *kind == ORIENT_SIDEWAYS {
@@ -96,14 +125,13 @@ impl Cells {
             if combined {
                 cells.push(Cell { start: at, end, ems: 1., combined });
             } else if stands_upright(cp, s, at, end, enclosed)
-                && input.advances.binary_search_by_key(&(at as u32), |v| v.0).is_err()
+                && input.is_none_or(|source| source.advances.binary_search_by_key(&(at as u32), |v| v.0).is_err())
             {
                 let ems = vertical_cell_ems(region, cjk_class_of(cp, enclosed));
                 cells.push(Cell { start: at, end, ems, combined });
             }
             at = end;
         }
-        Self(cells)
     }
 
     pub fn is_empty(&self) -> bool {
@@ -113,7 +141,7 @@ impl Cells {
     // The breaker sees one indivisible word with a measured advance.
     // Paint and hit testing see its actual runs. Never divide a cluster
     // or combine across a font, direction or inline object boundary.
-    pub fn split(
+    pub(super) fn split(
         &self,
         worker: &mut Typesetter,
         ink: &mut Ink,

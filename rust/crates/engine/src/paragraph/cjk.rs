@@ -38,6 +38,15 @@ pub(super) enum Route {
 // A word space is a run that touches no CJK cell. Web spaces adjacent
 // to such cells are part of the CJK composer's spacing rules.
 pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
+    route_for(text, style.writing.vertical(), style.rtl, plain)
+}
+
+/// The same language and spacing classifier governs unbounded design lines.
+pub(crate) fn design_cells(text: &str, vertical: bool) -> bool {
+    route_for(text, vertical, false, false) == Route::Cells
+}
+
+fn route_for(text: &str, vertical: bool, rtl: bool, plain: bool) -> Route {
     use postext_measure::cjk::classes::is_cjk_code_point;
     use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
     if text.is_ascii() || !text.chars().any(|c| c >= '\u{1100}' && is_cjk_code_point(c as u32, false)) {
@@ -60,7 +69,7 @@ pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
         }
         let cp = c as u32;
         let cjk = !c.is_ascii() && is_cjk_code_point(cp, false);
-        let hangul = cjk && !style.writing.vertical() && c.script() == Script::Hangul;
+        let hangul = cjk && !vertical && c.script() == Script::Hangul;
         let cell = cjk && !hangul;
         if cell
             && (matches!(
@@ -85,7 +94,7 @@ pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
     // direction is resolved after the composer chooses those breaks.
     if letters > spaces {
         Route::Cells
-    } else if sequence || !plain || style.writing.vertical() || style.rtl {
+    } else if sequence || !plain || vertical || rtl {
         Route::Quoted
     } else {
         // The horizontal plain breaker leaves isolated characters
@@ -248,7 +257,7 @@ fn turn_segment(flags: u32, text: &[u16], at: usize, end: usize, enclosed: bool)
 
 // The language policy and punctuation region can disagree. A Korean
 // paragraph keeps proportional marks even in a Japanese page template.
-fn mark_routing(language: &str, units: &[u16]) -> CjkRouteMode {
+pub(crate) fn mark_routing(language: &str, units: &[u16]) -> CjkRouteMode {
     let tag = language.trim().split(['-', '_']).next().unwrap_or_default();
     if tag.eq_ignore_ascii_case("zh") {
         return CjkRouteMode::Chinese;
@@ -271,8 +280,11 @@ fn mark_routing(language: &str, units: &[u16]) -> CjkRouteMode {
     mode
 }
 
-fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize, center: f64) -> CjkDashMetrics {
-    let spec = &ctx.faces.specs[slot];
+pub(crate) fn dash_metrics(
+    worker: &mut Typesetter,
+    spec: &postext_measure::FontSpec<'_>,
+    center: f64,
+) -> CjkDashMetrics {
     let face = spec.faces[0];
     let scale = spec.px / f64::from(face.upem);
     let measure = |worker: &mut Typesetter, c| {
@@ -388,7 +400,7 @@ pub(super) fn set(
     let center = if vertical { ctx.faces.central_em } else { worker.fonts.family_center(ctx.faces.ids[0][0]) };
     for (i, metric) in metrics.iter_mut().enumerate() {
         if present & (1u16 << i) != 0 {
-            *metric = dash_metrics(worker, ctx, i, center);
+            *metric = dash_metrics(worker, &ctx.faces.specs[i], center);
         }
     }
     let params = CjkParams {

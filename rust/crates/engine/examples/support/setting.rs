@@ -1,0 +1,128 @@
+//! Font-file replay. Decode original utterances and settings only.
+//! The program does not supply the recorded break list or advances.
+use super::dialogue::{Timer, candidates, show};
+use postext_engine::{FontDescriptor, Result, Typesetter, comics::lettering::*};
+use serde_json::{Value, json};
+
+#[derive(Default)]
+pub(super) struct Replay {
+    faces: Typesetter,
+    buffer: LetterWorker,
+    breaker: Breaker,
+}
+
+fn number(n: &Value) -> usize {
+    n.as_u64().unwrap() as usize
+}
+fn string(s: &Value) -> &str {
+    s.as_str().unwrap()
+}
+
+fn read(t: &Value) -> Result<LetterText> {
+    let s = string(&t["text"]);
+    let mut at = 0;
+    let mut raw = LetterText::default();
+    let mut buf = [0u8; 4];
+    for c in s.chars() {
+        let m = &t["style"][at];
+        let marks = Marks {
+            bold: m["bold"] == true,
+            italic: m["italic"] == true,
+            baseline: m["script"].as_str().map(|b| if b == "sup" { Baseline::Super } else { Baseline::Sub }),
+            orientation: m["orient"].as_str().map(|o| match o {
+                "tcy" => Orientation::Combined(number(&m["orientId"])),
+                "upright" => Orientation::Upright,
+                "sideways" => Orientation::Sideways,
+                _ => panic!(),
+            }),
+            ruby: m.get("ruby").map(|r| Reading {
+                id: number(&r["id"]),
+                text: string(&r["text"]).into(),
+                group: r["group"] == true,
+            }),
+        };
+        let mut offsets = [0; 2];
+        for offset in &mut offsets[..c.len_utf16()] {
+            *offset = number(&t["source"][at]);
+            at += 1;
+        }
+        raw.append(c.encode_utf8(&mut buf), &marks, &offsets[..c.len_utf16()])?;
+    }
+    assert_eq!(show(&raw, 0), *t);
+    Ok(raw)
+}
+
+fn style(s: &Value, locale: &str) -> Result<Style> {
+    let size = s["fontSizePx"].as_f64().unwrap();
+    let mut style = Presets::new(size, locale).styles()?.into_iter().find(|f| f.id.as_ref() == s["id"]).unwrap();
+    style.size = size;
+    style.family = string(&s["fontFamily"]).into();
+    style.color = string(&s["color"]).into();
+    style.line_height = s["lineHeight"].as_f64().unwrap();
+    style.weight = number(&s["fontWeight"]) as u16;
+    style.italic = s["italic"].as_bool();
+    style.max_column_chars = number(&s["maxColumnChars"]);
+    style.letter_spacing = s["letterSpacing"].as_f64().unwrap_or_default();
+    style.uppercase = s["textTransform"] == "uppercase";
+    style.align_start = s["align"] == "start";
+    style.preserve_emphasis = s["emphasis"] == "as-written";
+    style.aspect = s["aspect"].as_f64();
+    Ok(style)
+}
+
+impl Replay {
+    pub fn register(&mut self, info: &Value, data: &[u8]) -> Result<()> {
+        let mut d = FontDescriptor::new(string(&info["family"]));
+        d.weight = number(&info["weight"]) as u16;
+        d.italic = info["italic"] == true;
+        self.faces.register_font(d, data)?;
+        Ok(())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn load(root: &std::path::Path) -> std::result::Result<Self, Box<dyn std::error::Error>> {
+        let mut replay = Self::default();
+        let data = std::fs::read(root.join("rust/migration/comics/rank-faces.json"))?;
+        let faces: Vec<Value> = serde_json::from_slice(&data)?;
+        for face in faces {
+            let path = std::path::Path::new(string(&face["path"]));
+            assert!(path.components().all(|c| matches!(c, std::path::Component::Normal(_))));
+            replay.register(&face, &std::fs::read(root.join(path))?)?;
+        }
+        Ok(replay)
+    }
+
+    pub fn project(&mut self, row: &Value, rec: &mut impl Timer) -> Result<Value> {
+        let locale = string(&row["locale"]);
+        let style = style(&row["style"], locale)?;
+        let mut options = LetterOptions::new(&style, locale, row["opts"]["vertical"] == true);
+        options.mirrored = row["opts"]["mirrored"] == true;
+        let raw = read(&row["raw"])?;
+        let prepared = self.buffer.prepare(&mut self.faces, &raw, options)?;
+        let pts = self.breaker.breaks(&prepared, options.breaks);
+        let mut measure = self.buffer.measure(&mut self.faces, &prepared, options)?;
+        let mut q = Vec::new();
+        let end = prepared.sources().len();
+        q.push(0..end);
+        for j in 0..pts.len() {
+            let start = if j == 0 { 0 } else { pts[j - 1].next };
+            for pt in &pts[j..] {
+                if start != 0 || pt.end != end {
+                    q.push(start..pt.end)
+                }
+                if pt.forced {
+                    break;
+                }
+            }
+        }
+        let advances =
+            rec.sample("widths", || q.iter().map(|r| measure.width(r.clone())).collect::<Result<Vec<_>>>())?;
+        let widths: Value = q.iter().zip(advances).map(|(r, w)| json!([r.start, r.end, w])).collect();
+        let mut result = json!({"prepared":show(&prepared,0),"pts":candidates(&pts),"widths":widths,"rich":measure.rich(),
+            "japanese":options.breaks.japanese});
+        if !options.vertical {
+            result["base"] = if measure.right_to_left() { "rtl" } else { "ltr" }.into()
+        }
+        Ok(result)
+    }
+}

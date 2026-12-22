@@ -8,7 +8,7 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn candidates(points: &[BreakPoint]) -> Value {
+pub(super) fn candidates(points: &[BreakPoint]) -> Value {
     points
         .iter()
         .map(|b| {
@@ -43,7 +43,7 @@ fn mark(m: &Marks) -> Value {
     v
 }
 
-fn show(t: &LetterText, base: usize) -> Value {
+pub(super) fn show(t: &LetterText, base: usize) -> Value {
     let spans: Value = t.runs().iter().flat_map(|run| std::iter::repeat_n(mark(&run.marks), run.units.len())).collect();
     let source: Value = t.sources().iter().map(|n| Value::from(base + n)).collect();
     json!({"text":t.text(),"style":spans,"source":source})

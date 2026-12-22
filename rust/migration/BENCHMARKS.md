@@ -15412,3 +15412,38 @@ Both contain the preparation, word data and balloon example.
 These timings isolate ranking. The warm values are a few clock ticks.
 No conclusion about end-to-end editing latency or face measurement
 follows from them.
+
+### Registered dialogue advances (#2606)
+
+Use the original `$lines` directory and the two example builds
+from [line selection](#direct-dialogue-line-selection-2606). Run in
+the repository root. Native code gets the repository directory to
+load the 15 named font files. The bare module receives each descriptor
+and byte buffer once. The measurement operation has no file or host
+callback. The runner constructs all legal intervals again from Rust
+breaks, including the total across hard breaks.
+
+```sh
+root=${CARGO_TARGET_DIR:-rust/target}
+inputs="$lines/wasm/ranking-inputs.jsonl"
+module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+env PATH="" "$root/release/examples/comic_dialogue" --widths "$PWD" \
+  < "$inputs" > "$lines/widths-direct"
+node rust/migration/comics/wasm.mjs "$module" --widths < "$inputs" > "$lines/widths-module"
+proof=rust/migration/results/comics-lines-before.json
+python3 -B rust/migration/comics/audit.py "$lines" --lines --before "$proof" \
+  --widths "$lines/widths-module" --smoke --require
+python3 -B rust/migration/comics/audit.py "$lines" --lines --before "$proof" \
+  --widths "$lines/widths-direct" --require --output "$lines/widths.json"
+```
+
+The [native measurement](results/comics-widths-direct.json) includes
+all requested advances of one prepared item and the returned width
+vector. Font registration, preparation, boundary enumeration and
+exchange are outside the timer. Five warmups and 101 repetitions per
+item on the same M4. The medians of the item percentiles are
+0.003167 / 0.003250 / 0.003292 ms. Median four allocation requests,
+480 bytes. The release executable is 4,465,456 bytes and the bare
+module 4,270,007 bytes, with font decoding and CJK composition. The
+original `full` measurement also includes selection and setting.
+There is no isolated reference timer for these width vectors.

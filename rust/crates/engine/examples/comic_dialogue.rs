@@ -5,6 +5,8 @@ mod balloons;
 mod dialogue;
 #[path = "support/ranking.rs"]
 mod ranking;
+#[path = "support/setting.rs"]
+mod setting;
 #[cfg(target_arch = "wasm32")]
 #[path = "support/comic_wasm.rs"]
 mod wasm;
@@ -77,10 +79,18 @@ mod native {
     pub(super) fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let count = if std::env::args().any(|a| a == "--smoke") { 1 } else { 101 };
         let segment = std::env::args().any(|a| a == "--segments");
+        let mut args = std::env::args_os();
+        let mut replay = if args.any(|arg| arg == "--widths") {
+            Some(super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")))?)
+        } else {
+            None
+        };
         for line in io::stdin().lock().lines() {
             let v: Value = serde_json::from_str(&line?)?;
             let mut rec = Recorder::default();
-            let control = if segment {
+            let control = if let Some(replay) = replay.as_mut() {
+                replay.project(&v, &mut Repeat { rec: &mut rec, count })?
+            } else if segment {
                 segments(v["text"].as_str().unwrap(), &mut rec, count)
             } else {
                 super::project(&v, &mut Repeat { rec: &mut rec, count })?

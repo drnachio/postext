@@ -1,9 +1,24 @@
 // Differential replay of the Rust example without a WASI host or imports.
 import {strict as assert} from 'node:assert';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const compiled=new WebAssembly.Module(readFileSync(process.argv[2]));
 assert.deepEqual(WebAssembly.Module.imports(compiled),[]);
-const {memory,fixture_buffer,fixture_run,fixture_result}=new WebAssembly.Instance(compiled).exports;
+const {memory,fixture_buffer,fixture_run,fixture_result,fixture_face}=new WebAssembly.Instance(compiled).exports;
+if(process.argv.includes('--widths')){
+  const faces=JSON.parse(readFileSync(new URL('./rank-faces.json',import.meta.url)));
+  for(const face of faces){
+    const info=Buffer.from(JSON.stringify(face));
+    const data=readFileSync(new URL('../../../'+face.path,import.meta.url));
+    assert.equal(createHash('sha256').update(data).digest('hex'),face.sha256);
+    const at=fixture_buffer(info.length+data.length);
+    assert(at);
+    const view=new Uint8Array(memory.buffer,at,info.length+data.length);
+    view.set(info);
+    view.set(data,info.length);
+    assert(fixture_face(info.length),face.path);
+  }
+}
 // Node readline also splits at U+2028 and U+2029, both legal inside
 // a fixture string. Only LF separates records on the Rust side.
 for(const line of readFileSync(0,'utf8').split('\n')){

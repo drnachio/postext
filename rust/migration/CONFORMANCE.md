@@ -10507,3 +10507,30 @@ All 3,456 trial optima and ties agree. Integration tests exercise
 surrogate interiors, cancellation mid-measure, retry, eviction, forced
 empty lines, mandatory heights above sixteen, non-monotone advances
 and the two bounds on vertical length.
+
+### Registered dialogue advances (#2587, #2606)
+
+With the [same face files](comics/rank-faces.json) the native and
+bare-module examples reconstruct the prepared text, attributes,
+6,650 source positions, base directions, 1,681 boundaries and 9,037
+candidate advances for all 227 inputs. The checker verifies the
+original input and ranking digests before projecting these fields.
+See the [independent replay](BENCHMARKS.md#registered-dialogue-advances-2606).
+
+The initial comparison had 2,745 width differences on 46 items.
+Initializing the em of every participating font slot, including
+runs without dashes, left 17 on nine items. Three involved a
+sideways space adjoining an upright digit in the Japanese title.
+Use the same cell plan as the paragraph breaker for mixed runs.
+Fourteen were rounding in the sum of directional pieces. Resolve
+the line before cutting at word separators so the level of a
+neutral at a word edge has its full context. That exposed two
+Arabic whole-title cases where treating LF as a paragraph boundary
+changed the shaping of the adjacent words. For the total advance,
+give LF the bidi context of its measured space. Preserve the LF
+and its original forced cut everywhere else.
+
+All comparisons are exact. The original measurements exercise the
+stand-alone language convention. Document-specific punctuation,
+final glyph and ink placement, and selected page positions require
+independent checks.
