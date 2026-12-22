@@ -27,7 +27,11 @@ pub extern "C" fn fixture_run() -> usize {
     DATA.with_borrow_mut(|bytes| {
         let row: Value = serde_json::from_slice(bytes).expect("fixture");
         let text = row["text"].as_str().unwrap();
-        let control: Value = CjkWords::default().segment(text).iter().map(|w| json!([w.end.utf16, w.word])).collect();
+        let control: Value = if row.get("locale").is_some() {
+            super::dialogue::project(&row, &mut ()).expect("dialogue")
+        } else {
+            CjkWords::default().segment(text).iter().map(|w| json!([w.end.utf16, w.word])).collect()
+        };
         bytes.clear();
         serde_json::to_writer(&mut *bytes, &json!({"key":row["key"],"control":control})).unwrap();
         bytes.len()

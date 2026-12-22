@@ -22,7 +22,7 @@ use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
 pub use figure::{Figure, FigureWord, FigureWords};
 pub use front::FrontMatter;
 pub use model::{
-    Annotation, Attributes, Block, BlockId, BlockKind, Inline, ListKind, Marks, ParsedChapter, Span, Text,
+    Annotation, Attributes, Block, BlockId, BlockKind, Inline, Isolate, ListKind, Marks, ParsedChapter, Span, Text,
 };
 use postext_parse::{ChapterArena, ChapterParser, arena::*};
 use serde_json::Value;
@@ -101,14 +101,16 @@ impl Parser {
         item.text
     }
 
-    pub(crate) fn balloon(raw: &str) -> Text {
+    pub(crate) fn balloon(raw: &str) -> (Text, Box<[Isolate]>) {
         let mut item = Block::new(BlockKind::Paragraph, Offset::ZERO);
         let mut options = Options::new(&Value::Null);
         options.space_breaks = false;
         options.balloon = true;
-        inline::read_snippet(&mut item, raw, &options);
+        let mut isolates = Vec::new();
+        inline::read_lines(&mut item, raw, 0, &options, true, Some(&mut isolates));
         item.text.mark_escapes(raw);
-        item.text
+        isolates.retain(|d| !d.range.is_empty());
+        (item.text, isolates.into_boxed_slice())
     }
 
     /// Parse a table cell. Each authored newline is an unconditional

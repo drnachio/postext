@@ -10,6 +10,10 @@ use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 /// Code delimiters protect punctuation without switching the lettering
 /// face. [Text::original] points into the supplied UTF-16 content.
 pub fn balloon_text(content: &str) -> Text {
+    inline_text(content).0
+}
+
+pub(super) fn inline_text(content: &str) -> (Text, Box<[crate::markup::Isolate]>) {
     if content.contains('\t') { Parser::balloon(&content.replace('\t', " ")) } else { Parser::balloon(content) }
 }
 
@@ -234,7 +238,7 @@ fn items(body: &str, mut lines: &[Line<'_>], stray: bool) -> Vec<Utterance> {
         let end = last.trimmed().end.max(start);
         let from = line.start.utf8 + line.raw.len() - words.len();
         let to = last.start.utf8 + last.raw.trim_end_matches(space).len();
-        let text = balloon_text(&body[from..to.max(from)]);
+        let (text, isolates) = inline_text(&body[from..to.max(from)]);
         result.push(Utterance {
             key: key.into(),
             role,
@@ -243,6 +247,7 @@ fn items(body: &str, mut lines: &[Line<'_>], stray: bool) -> Vec<Utterance> {
             label: label..if unlabelled { label } else { label + units(key) },
             content: start..end,
             text,
+            isolates,
             stray: stray || unlabelled,
         });
     }

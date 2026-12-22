@@ -10408,3 +10408,36 @@ on private copies and verifies the previous SHA-256 across all
 or segmentation. Omit the flag for data collected at `4d2aaafd9`.
 The 171 original chapters and 30 inline cases keep their previous
 proofs, including the separate #2602 check.
+
+### Dialogue and lettering parity (#2587, #2601, #2603, #2604)
+
+The [native guide](../crates/engine/README.md#prepare-dialogue-and-query-line-candidates)
+uses independent text, preparation and breaking APIs. Raw text retains
+direction isolates in opening order. The snippet reader separates
+adjacent upright cells, preserves the source of escaped characters
+and applies the lettering rules for references, literal mentions,
+paired readings and repeated markers. The first and last UTF-16
+positions of a scalar are always handled together for slicing. The
+left CJK penalty class keeps the neutral weight used by 1.x after a
+supplementary letter. The legality check sees the entire scalar.
+
+The [normal](results/comics-dialogue.json), [inline](results/comics-dialogue-inline.json)
+and [caller-styled](results/comics-dialogue-styled.json) runs contain
+233 input chapters, 1,887 utterances, 3,774 prepared variants and
+22,685 candidates. The two generated suites above bring the total
+to 4,454 inputs, 6,108 utterances, 12,216 variants, 141,780 prepared
+UTF-16 units, 42,750 candidates and 2,076 lexical controls. All text,
+marks, source maps, reconstructed markup, segment ends, penalties,
+forbidden and mandatory boundaries and interior flags agree in the
+two original hosts, direct Rust and the independent import-free WASM
+build. There is no tolerance for a changed candidate. The separate
+orientation and direction checks include adjacent marks, nesting
+and reading IDs. These controls precede shaping and contour fit.
+
+Follow the [native replay](BENCHMARKS.md#native-lettering-replay-2587-2601-2603)
+commands for the generated suites too. Use `$pairs` as the directory,
+pass `--smoke` to the executable and both Python invocations, and
+keep the flags from the pair generator in place of `--before`. Omit
+`--output` for these untimed checks. The verifier always checks the
+frozen reference and the current host agreement before comparing the
+direct result. `--require` rejects any mismatched projection.

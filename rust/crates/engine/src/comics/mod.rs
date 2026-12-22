@@ -8,6 +8,7 @@ mod art;
 mod edit;
 mod frames;
 mod grid;
+pub mod lettering;
 mod measure;
 mod parse;
 mod picture;

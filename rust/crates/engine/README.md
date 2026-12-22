@@ -3793,3 +3793,54 @@ Include the [Unicode and dictionary notices](data/CJ_WORDS_LICENSE.txt)
 when redistributing the table in a source or binary package. The SDK
 source packer includes this directory. The table is read from static
 memory on both native and WASM targets.
+
+## Prepare dialogue and query line candidates
+
+Use `comics::lettering` with either parsed content or styled text supplied
+by an editor. The following example needs neither a font nor a drawing
+surface. It returns legal boundaries before fitting to a particular face
+and contour.
+
+```rust
+use postext_engine::{Result, comics::{
+    Script,
+    lettering::{Breaker, BreakPolicy, CjkLineBreakLevel, LetterText, Preparer, TextPolicy},
+}};
+
+fn main() -> Result<()> {
+    let source = ":::page\n::panel\nAda: :tcy[24]時、**雨**が降る。\n:::";
+    let script = Script::parse(source)?.expect("comic page");
+    let raw = LetterText::read(&script.panels[0].items[0])?;
+    let mut preparer = Preparer::default();
+    let mut breaker = Breaker::default();
+    let policy = TextPolicy { locale: "ja", vertical: true, ..Default::default() };
+    let text = preparer.prepare(&raw, policy);
+    let points = breaker.breaks(&text, BreakPolicy {
+        japanese: true, level: CjkLineBreakLevel::JaStrict, ..Default::default()
+    });
+    assert_eq!(text.text(), "24時、雨が降る");
+    assert_eq!(text.sources()[0], source.find("24").unwrap());
+    assert!(points.last().unwrap().forced);
+    assert_eq!(text.markup(0..2)?, ":tcy[24]");
+    Ok(())
+}
+```
+
+An utterance's positions are relative to its fence. Add the enclosing
+chapter range's `start.utf16` once for chapter coordinates. Each output
+unit maps to one input unit. Multiple units may point to a single
+source position after capitalization, punctuation replacement, chip
+expansion or insertion of direction controls. `LetterText::append`
+accepts one caller-supplied position per UTF-16 unit. `runs()` permits
+direct borrowing by UTF-8 byte ranges and exposes the corresponding
+UTF-16 ranges, annotation IDs, reading, orientation and baseline.
+`markup` validates UTF-16 boundaries and reconstructs display markup.
+Ruby and direction information are also available directly.
+
+Use `TextPolicy::with_advances` with the stop and ellipsis advances
+from the chosen face. Both must be in the same units. Keep the
+preparer, breaker and their optional output buffers between trials.
+`prepare_into` and `breaks_into` replace output in place. A candidate's
+`end` excludes dropped space. `next` is the next line's start. Respect
+`forced` before selecting by fit and penalty. Retain the prepared string
+with its candidates, as their offsets refer to that version.

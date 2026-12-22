@@ -1,4 +1,6 @@
 //! Word and dialogue tests use the same Rust engine in both targets.
+#[path = "support/dialogue.rs"]
+mod dialogue;
 #[cfg(target_arch = "wasm32")]
 #[path = "support/comic_wasm.rs"]
 mod wasm;
@@ -21,6 +23,27 @@ mod native {
     use postext_engine::language::CjkWords;
     use serde_json::{Value, json};
     use std::io::{self, BufRead};
+
+    struct Repeat<'a> {
+        rec: &'a mut Recorder,
+        count: usize,
+    }
+    impl super::dialogue::Timer for Repeat<'_> {
+        fn sample<T: PartialEq + std::fmt::Debug>(
+            &mut self,
+            key: &'static str,
+            mut f: impl FnMut() -> postext_engine::Result<T>,
+        ) -> postext_engine::Result<T> {
+            let value = f()?;
+            for _ in 1..5 {
+                assert_eq!(f()?, value);
+            }
+            for _ in 0..self.count {
+                assert_eq!(self.rec.time(key, &mut f)?, value);
+            }
+            Ok(value)
+        }
+    }
 
     fn segments(s: &str, rec: &mut Recorder, count: usize) -> Value {
         let mut words = CjkWords::default();
@@ -46,7 +69,7 @@ mod native {
             let control = if segment {
                 segments(v["text"].as_str().unwrap(), &mut rec, count)
             } else {
-                return Err("expected --segments".into());
+                super::dialogue::project(&v, &mut Repeat { rec: &mut rec, count })?
             };
             let first = rec.samples.remove("fresh").map(|v| v[0]);
             let first_requests = rec.requests.remove("fresh").map(|v| v[0]);

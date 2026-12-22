@@ -87,6 +87,8 @@ pub struct Utterance {
     pub styles: Vec<String>,
     /// Text as displayed, before line composition.
     pub text: Text,
+    /// Nested directional spans in the displayed text, in opening order.
+    pub isolates: Box<[crate::markup::Isolate]>,
     /// Found outside a panel or missing its label.
     pub stray: bool,
 }

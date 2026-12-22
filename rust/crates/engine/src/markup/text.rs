@@ -16,7 +16,6 @@ pub(super) struct Builder {
 }
 
 impl Builder {
-    #[cfg(feature = "csl")]
     pub(super) fn position(&self) -> usize {
         self.units
     }
@@ -50,6 +49,8 @@ impl Builder {
             && s.role == role
             && s.attrs == *attrs
             && !matches!(role, Inline::Ruby(..))
+            // Adjacent combining groups remain two independent vertical cells.
+            && !(at != self.next && matches!(&role, Inline::Mark(name) if &**name == "tcy"))
         {
             s.range.end += units;
         } else {

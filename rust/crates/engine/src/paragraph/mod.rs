@@ -4,7 +4,7 @@
 mod accessible;
 mod address;
 mod capitals;
-pub(crate) use capitals::capitalized;
+pub(crate) use capitals::{capitalized, uppercase as upper_unit};
 pub(crate) mod chip;
 mod code;
 pub use code::CodeBox;

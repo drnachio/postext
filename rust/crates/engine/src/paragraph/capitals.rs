@@ -44,7 +44,7 @@ fn single(mut chars: impl Iterator<Item = char>) -> Option<u16> {
     (c.len_utf16() == 1 && chars.next().is_none()).then_some(c as u16)
 }
 
-fn uppercase(unit: u16, strip_accents: bool) -> u16 {
+pub(crate) fn uppercase(unit: u16, strip_accents: bool) -> u16 {
     if unit <= 127 {
         return u16::from((unit as u8).to_ascii_uppercase());
     }

@@ -110,5 +110,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   or inline SVG. The [spread and drawing checks](results/comics-sheets-direct.json)
   cover 34 pairs, 75 strip placements and 6,630 SVG pictures against
   both existing hosts. Native callers can query all frames even when the
-  joined interchange view omits right-only descriptors. Lettering,
+  joined interchange view omits right-only descriptors. The
+  [lettering controls](CONFORMANCE.md#dialogue-and-lettering-parity-2587-2601-2603-2604)
+  now compare 6,108 spoken and display items through candidate
+  generation in native Rust and bare WASM. Contour fitting, placement,
   book flow, interactive integration and complete exports remain open.

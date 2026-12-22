@@ -15028,3 +15028,80 @@ Both hosts agree on 32 explicit input maps and 64 treatments with
 901 UTF-16 units, 290 break candidates and 19 segmentation controls.
 Median per-input p50 for preparation of both treatments on the M4
 is 0.010834 ms on the WASM host and 0.010584 ms on the addon host.
+
+### Native lettering replay (#2587, #2601, #2603)
+
+Use the original, inline and explicit-span host captures above in
+`$out`, `$more` and `$styled`. Build the `comic_dialogue` example in
+release mode for the normal target and `wasm32-unknown-unknown` with
+`--locked --no-default-features` as in the word benchmark. The binary
+takes JSONL only for measurement. The measured operations use typed
+Rust references and ordinary return values. Input decoding, Markdown
+parsing, projecting a style per UTF-16 unit, serializing and asserting
+the results are outside the corresponding times. The explicit input
+case includes the public `append` length checks. A preparer and a
+breaker are shared across utterances in each trial and discarded
+between trials. Word hints are enabled in `breaks` and disabled in
+`simple`. Both use the same paragraph legality rules.
+
+```sh
+(
+  cd rust
+  root=${CARGO_TARGET_DIR:-"$PWD/target"}
+  bin="$root/release/examples/comic_dialogue"
+  module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+  for dir in "$out" "$more" "$styled"
+  do
+    set -- --separator-fix
+    suffix=
+    if test "$dir" = "$more"
+    then
+      set --
+      suffix=-inline
+    elif test "$dir" = "$styled"
+    then
+      set --
+      suffix=-styled
+    fi
+    for kind in segments dialogue
+    do
+      input="$dir/wasm/$kind-inputs.jsonl"
+      env PATH="" "$bin" "--$kind" < "$input" > "$dir/$kind-direct"
+      node migration/comics/wasm.mjs "$module" < "$input" > "$dir/$kind-module"
+    done
+    proof="migration/results/comics-dialogue$suffix-before.json"
+    python3 -B migration/comics/audit.py "$dir" --letters --before "$proof" "$@" --require \
+      --segments "$dir/segments-module" --dialogue "$dir/dialogue-module" --smoke
+    python3 -B migration/comics/audit.py "$dir" --letters --before "$proof" "$@" --require \
+      --segments "$dir/segments-direct" --dialogue "$dir/dialogue-direct" --output "$dir/summary.json"
+  done
+)
+```
+
+The bare module has zero imports. Only LF separates its JSONL records.
+A reader that split at U+2028 truncated `letter/18` and `styled/1`
+inside a string, triggering a parse error in the harness. Replaying
+the unchanged records with the LF reader fixes that transport error.
+The bare run is a correctness check. The two JavaScript timing
+columns below run 1.x lettering with the selected paragraph engine.
+
+Median per-chapter sample percentiles in ms for the [171 original
+chapters](results/comics-dialogue.json) on the M4, five warmups then
+101 samples per chapter. The two host columns show p50. Each host's
+p95, p99 and the allocator deltas for each Rust operation are in the
+report. [Thirty inline](results/comics-dialogue-inline.json) and
+[32 explicit](results/comics-dialogue-styled.json) cases remain
+separate. Requested bytes include reallocations and output ownership.
+
+| Stage | 1.x WASM | 1.x addon | Native p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Read | 0.004875 | 0.004875 | 0.002334 | 0.002500 | 0.002625 | 33 | 8,057 |
+| Prepare both treatments | 0.098416 | 0.098791 | 0.007292 | 0.007375 | 0.007875 | 64 | 16,406 |
+| Breaks with hints | 0.056666 | 0.055334 | 0.006250 | 0.006875 | 0.007791 | 38 | 7,856 |
+| Breaks without hints | 0.050084 | 0.049709 | 0.005333 | 0.005542 | 0.006625 | 38 | 7,856 |
+| Reconstruct markup | 0.003208 | 0.003000 | 0.001583 | 0.001667 | 0.001709 | 45 | 2,700 |
+
+The release transcript drivers were 3,226,688 native bytes and
+2,981,262 WASM bytes including the parser, lexicon, JSON projection and
+test transport. These figures do not represent the installed size of
+a consumer, page layout latency, glyph shaping or the cost of painting.

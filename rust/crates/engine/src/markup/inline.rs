@@ -1,5 +1,6 @@
 //! Inline reader for runs the compact arena leaves to its caller. Every
 //! transformation emits its source position at the same time as the text.
+mod balloon;
 use super::{Annotation, Attributes, Block, BlockKind, Inline, Marks, Options, extended::attrs, gfm, text::Builder};
 use postext_parse::arena::OPT_PLUS_UNDERLINE;
 use postext_parse::edges::{is_ruby_base_char, trim_line};
@@ -29,14 +30,21 @@ fn east(c: char) -> bool {
 
 pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>) {
     let title = matches!(item.kind, BlockKind::Heading(_));
-    read_lines(item, raw, offset, opts, title)
+    read_lines(item, raw, offset, opts, title, None)
 }
 
 pub(super) fn read_snippet(item: &mut Block, raw: &str, opts: &Options<'_>) {
-    read_lines(item, raw, 0, opts, true)
+    read_lines(item, raw, 0, opts, true, None)
 }
 
-fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, snippet: bool) {
+pub(super) fn read_lines(
+    item: &mut Block,
+    raw: &str,
+    offset: usize,
+    opts: &Options<'_>,
+    snippet: bool,
+    mut isolates: Option<&mut Vec<super::Isolate>>,
+) {
     let quote = matches!(item.kind, BlockKind::Quote);
     let list = matches!(item.kind, BlockKind::ListItem(..));
     let mut builder = Builder::new(raw.len());
@@ -84,7 +92,7 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
             item.attrs.insert("breaks".to_owned(), value);
             t = words.trim_end();
         }
-        append_line(&mut builder, &mut annotations, t, begin, opts, snippet);
+        append_line(&mut builder, &mut annotations, t, begin, opts, snippet, isolates.as_deref_mut());
         previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
@@ -93,7 +101,7 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
 }
 
 pub(super) fn append(out: &mut Builder, annotations: &mut Vec<Annotation>, raw: &str, at: usize, opts: &Options<'_>) {
-    append_line(out, annotations, raw, at, opts, true);
+    append_line(out, annotations, raw, at, opts, true, None);
 }
 
 fn append_line(
@@ -103,15 +111,17 @@ fn append_line(
     at: usize,
     opts: &Options<'_>,
     snippet: bool,
+    isolates: Option<&mut Vec<super::Isolate>>,
 ) {
     let mut reader =
-        Reader { out, annotations, opts, snippet, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
+        Reader { out, annotations, isolates, opts, snippet, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
     reader.scan(raw, at, &Format::default(), 0);
 }
 
 struct Reader<'a, 'b> {
     out: &'a mut Builder,
     annotations: &'a mut Vec<Annotation>,
+    isolates: Option<&'a mut Vec<super::Isolate>>,
     opts: &'a Options<'b>,
     // Titles and resource fields permit a break immediately before a word.
     snippet: bool,
@@ -263,6 +273,7 @@ impl Reader<'_, '_> {
                         let after = tail.trim_start_matches(' ');
                         size = Some(tail.len() - after.len());
                         if !self.out.is_empty()
+                            && !(self.opts.balloon && (self.out.ends_with('\u{2028}') || after.starts_with('\u{2028}')))
                             && !self.out.ends_with(' ')
                             && !self.out.ends_with('\t')
                             && !after.starts_with('\t')
@@ -337,9 +348,25 @@ impl Reader<'_, '_> {
                     '[' => size = self.bracket(tail, at, f, depth),
                     ':' if before != Some(':') => size = self.mark(tail, at, f, depth),
                     '{' => size = self.ruby(tail, at, f),
-                    '@' if !before.is_some_and(|v| {
-                        (v.is_alphanumeric() && !crate::citations::east(v)) || matches!(v, '_' | '\\' | '@' | ']' | '-')
-                    }) =>
+                    '@' if self.opts.balloon
+                        && !before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '\\')) =>
+                    {
+                        if let Some((id, len)) = balloon::reference(tail) {
+                            self.object(
+                                "\u{2063}",
+                                at..at + units(&tail[..len]),
+                                Inline::Reference(id.into()),
+                                f,
+                                Attributes::new(),
+                            );
+                            size = Some(len);
+                        }
+                    }
+                    '@' if !self.opts.balloon
+                        && !before.is_some_and(|v| {
+                            (v.is_alphanumeric() && !crate::citations::east(v))
+                                || matches!(v, '_' | '\\' | '@' | ']' | '-')
+                        }) =>
                     {
                         let token = tail
                             .split(|ch: char| !(ch.is_alphanumeric() || "@_.:-".contains(ch)))
@@ -394,12 +421,33 @@ impl Reader<'_, '_> {
                         }
                     }
                     '*' | '_' | '~' | '^' | '+' => {
-                        if c == '~' && (tail.starts_with("~\\eqref{") || tail.starts_with("~\\ref{")) {
+                        // Each group of four script delimiters emits two
+                        // marked literals. A final triple emits one. The
+                        // mapper consumes the first visible positions.
+                        if self.opts.balloon
+                            && matches!(c, '~' | '^')
+                            && tail.as_bytes().get(1) == Some(&(c as u8))
+                            && tail.as_bytes().get(2) == Some(&(c as u8))
+                        {
+                            let count = tail.bytes().take_while(|&b| b == c as u8).count();
+                            let body = 2 * (count / 4) + usize::from(count % 4 == 3);
+                            let literal = (count % 4) % 3;
+                            let role = Inline::Mark(if c == '~' { "sub" } else { "sup" }.into());
+                            self.out.push(&tail[..body], at, &f.marks, role, &f.attrs, None);
+                            if literal > 0 {
+                                self.emit(&tail[..literal], at + body, f);
+                            }
+                            size = Some(count);
+                        } else if c == '~' && (tail.starts_with("~\\eqref{") || tail.starts_with("~\\ref{")) {
                             self.emit("\u{a0}", at, f);
                             size = Some(1);
-                        } else if let Some((marker, body, len)) =
+                        } else if let Some((marker, body, len)) = if self.opts.balloon {
+                            let before =
+                                if before == Some(c) && raw[..pos - 1].ends_with('\\') { None } else { before };
+                            balloon::delimiter(tail, before, self.opts.has(OPT_PLUS_UNDERLINE), &mut self.fuel)
+                        } else {
                             delimiter(tail, before, self.opts.has(OPT_PLUS_UNDERLINE), &mut self.fuel)
-                        {
+                        } {
                             let mut inner = f.clone();
                             match marker {
                                 "**" | "__" => inner.marks.bold = true,
@@ -414,7 +462,12 @@ impl Reader<'_, '_> {
                                 "~" => inner.role = Inline::Mark("sub".into()),
                                 _ => (),
                             }
-                            self.scan(body, at + marker.len(), &inner, depth + 1);
+                            let literals =
+                                if self.opts.balloon { body.bytes().take_while(|&b| b == c as u8).count() } else { 0 };
+                            if literals > 0 {
+                                self.emit(&body[..literals], at, &inner);
+                            }
+                            self.scan(&body[literals..], at + marker.len() + literals, &inner, depth + 1);
                             size = Some(len);
                         }
                     }
@@ -490,7 +543,9 @@ impl Reader<'_, '_> {
             self.object("\u{e1a0}", at..at + units(&t[..used]), Inline::Object("gap".into(), inner.into()), f, props);
             return Some(used);
         }
-        if let Some(id) = text.strip_prefix('^').filter(|s| valid_id(s)) {
+        if !self.opts.balloon
+            && let Some(id) = text.strip_prefix('^').filter(|s| valid_id(s))
+        {
             self.object("\u{e1a6}", at..at + units(&t[..=end]), Inline::Footnote(id.into()), f, Attributes::new());
         } else if let Some(id) = ref_id(text) {
             self.object("\u{2063}", at..at + units(&t[..=end]), Inline::Reference(id.into()), f, Attributes::new());
@@ -519,7 +574,8 @@ impl Reader<'_, '_> {
             });
             self.scan(text, at + 1, f, depth + 1);
             return Some(n);
-        } else if text.contains('@')
+        } else if !self.opts.balloon
+            && text.contains('@')
             && text.split(';').all(|part| crate::citations::cluster_item(part.trim()).is_some())
         {
             let source = &t[..=end];
@@ -586,7 +642,11 @@ impl Reader<'_, '_> {
         } else {
             None
         };
-        let blob = if t[n..].starts_with('{') {
+        let has_attrs = t[n..].starts_with('{')
+            && (!self.opts.balloon
+                || matches!(name, "chip" | "conum")
+                || !matches!(name, "tcy" | "upright" | "sideways") && !balloon::compact_ruby(&t[n..]));
+        let blob = if has_attrs {
             let end = close(&t[n..], '{', '}', &mut self.fuel)?;
             let blob = &t[n + 1..n + end];
             n += end + 1;
@@ -660,7 +720,21 @@ impl Reader<'_, '_> {
                     "ref" | "anchor" | "index" | "swatch" | "icon" => return None,
                     _ => inner.role = Inline::Mark(name.into()),
                 }
+                let mark = if matches!(name, "rtl" | "ltr")
+                    && let Some(spans) = self.isolates.as_deref_mut()
+                {
+                    let i = spans.len();
+                    spans.push(super::Isolate { rtl: name == "rtl", range: self.out.position()..self.out.position() });
+                    Some(i)
+                } else {
+                    None
+                };
                 self.scan(body, inner_at, &inner, depth + 1);
+                if let Some(i) = mark
+                    && let Some(spans) = self.isolates.as_deref_mut()
+                {
+                    spans[i].range.end = self.out.position();
+                }
             }
         }
         Some(n)

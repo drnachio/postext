@@ -281,6 +281,16 @@ impl Text {
     }
 }
 
+/// Directional isolate in display-text coordinates. Nested isolates
+/// remain distinct even if both use the same direction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Isolate {
+    /// Half-open UTF-16 range in the displayed inline text.
+    pub range: Range<usize>,
+    /// Right-to-left when true, left-to-right otherwise.
+    pub rtl: bool,
+}
+
 /// An inline annotation anchored to the source before layout.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Annotation {
