@@ -10,7 +10,9 @@ mod panels;
 pub(super) use pages::Pages;
 mod region;
 mod rejoin;
+mod resume;
 pub(super) use region::{Region, region};
+pub(super) use resume::resume;
 
 use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
 use crate::{
@@ -423,17 +425,23 @@ fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagin
     placement_with(plan, items, &floats::Space::default(), job)
 }
 
-fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, job: &Job<'_>) -> Result<Pagination> {
+fn run_config(plan: &Geometry<'_>) -> FlowRunConfig {
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
     let columns = if page.flow { frames.len() as u32 } else { 1 };
     let grid = plan.styles.body.text.leading;
-    let config = FlowRunConfig {
+    FlowRunConfig {
         col_height: page.writing.depth(frames[0]),
         baseline_grid: grid,
         body_line_height: grid,
         cols_per_page: columns,
-    };
+    }
+}
+
+fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, job: &Job<'_>) -> Result<Pagination> {
+    let page = &plan.styles.page;
+    let config = run_config(plan);
+    let columns = config.cols_per_page;
     let mut out = Pagination::default();
     let mut flow = Flow::default();
     let mut after_part = None;
@@ -744,6 +752,7 @@ pub(super) fn paginate(
         work.unreserved = false;
         placed = floats.place(&geometry, &items, job, diagnostics)?;
     }
+    work.tail = resume::eligible(plan, work, &items);
     let count = placed
         .slices
         .last()

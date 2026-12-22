@@ -1,7 +1,7 @@
 //! Transactional inline editing. Positions always belong to the supplied
 //! revision. The normal document pass is the correctness fallback.
 mod local;
-pub(super) use local::independent;
+pub(super) use local::{Change, independent};
 
 use super::{Revision, compose_reusing};
 use crate::{
@@ -68,11 +68,14 @@ pub enum Reflow {
     Unchanged,
     /// The flow and its dependencies are identical.
     Paragraph,
-    /// A bounded region was laid out again.
+    /// Layout stopped at a region boundary or an unchanged successor.
     Region,
-    /// The publication flow was recomputed. Natural paragraphs can be reused.
+    /// Layout continued to the end of the publication. Unaffected pages
+    /// before the edit and natural paragraphs can be reused.
     Publication,
 }
+
+pub(super) type Recomposition = (Snapshot, Vec<Damage>, Reflow);
 
 /// Result of an atomic edit. Old pages that survive the update can still
 /// refer to different absolute offsets in the new source.
@@ -188,7 +191,7 @@ impl Session {
         edit: &Edit<'_>,
         old: Option<&Snapshot>,
         job: &mut Job<'_>,
-    ) -> Result<(Snapshot, Vec<Damage>, Reflow)> {
+    ) -> Result<Recomposition> {
         job.send(Stage::Parse, 0, None)?;
         let mut change = None;
         if let Some(previous) = old {
@@ -201,11 +204,14 @@ impl Session {
                     let (snapshot, damage) = candidate.publish(previous, doc, None, job)?;
                     return Ok((snapshot, damage, Reflow::Paragraph));
                 }
-                if candidate.safe(previous)
-                    && let Some(region) = super::flow::region(previous, candidate.id, &candidate.measured, job)?
-                {
-                    let (snapshot, damage) = candidate.publish(previous, doc, Some(region), job)?;
-                    return Ok((snapshot, damage, Reflow::Region));
+                if candidate.safe(previous) {
+                    if let Some(region) = super::flow::region(previous, candidate.id, &candidate.measured, job)? {
+                        let (snapshot, damage) = candidate.publish(previous, doc, Some(region), job)?;
+                        return Ok((snapshot, damage, Reflow::Region));
+                    }
+                    if let Some(update) = super::flow::resume(previous, doc, candidate, self.options.max_pages, job)? {
+                        return Ok(update);
+                    }
                 }
             }
         }

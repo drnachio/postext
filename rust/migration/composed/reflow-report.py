@@ -11,14 +11,14 @@ def check(ok, detail):
         raise ValueError(detail)
 
 
-def summary(folder, key, pages, samples, previous, tails):
+def summary(folder, key, pages, samples, previous, tails, resume):
     path = folder / f"{key}-{pages}.json"
     data = json.loads(path.read_text())
     check((data["key"], data["pages"], data["rounds"]) == (key, pages, samples), path)
     wide = key.startswith("tail")
     start = {"tail-front": 0, "tail-back": pages - 1}.get(key, pages // 2)
     retained = previous is not None and not wide
-    resumed = previous is not None and tails
+    resumed = wide and previous is not None and (tails or resume)
     check(len(data["work"]) == (2 if wide else 1), path)
     for work in data["work"]:
         count = pages + int(wide and not work["removed"])
@@ -27,7 +27,7 @@ def summary(folder, key, pages, samples, previous, tails):
                         parse=1, measured=1, passes=1, events=damage if retained or resumed else count,
                         shared=count - damage, composed=damage, damage=damage)
         check(all(work[k] == v for k, v in expected.items()), (path, expected, work))
-        if tails:
+        if tails or resumed:
             per_page = 8 if key == "tail-columns" else 4
             touched = per_page * (pages - start if resumed else pages)
             check(work["paragraphs"] == touched - int(resumed), (path, touched, work))
@@ -75,7 +75,9 @@ def main():
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--tails", action="store_true")
     cases.add_argument("--settle", action="store_true")
+    cases.add_argument("--resume", action="store_true", help="verify the original four cases after #2583")
     args = parser.parse_args()
+    check(not args.resume or args.prior is not None, "pass the #2580 session result with --prior")
     sizes = [32 if args.settle else 8] if args.smoke else [100, 500, 1000, 5000]
     samples = 3 if args.smoke else 101
     matrix = ("tail-front", "tail", "tail-back", "tail-columns") if args.tails else ("one", "two", "columns", "tail")
@@ -97,7 +99,7 @@ def main():
         sample = sessions[i]
         for host in hosts + ([before] if before else []):
             check(sample["controls"] == host[i]["controls"], (key, pages, "host page or source mismatch"))
-        record = summary(args.folder, key, pages, samples, args.prior, args.tails)
+        record = summary(args.folder, key, pages, samples, args.prior, args.tails, args.resume)
         # Compare work on both directions independently. The edit can add
         # or remove a final page even when every earlier page is unchanged.
         for w in sample["work"]:

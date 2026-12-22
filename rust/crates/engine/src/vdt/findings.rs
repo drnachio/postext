@@ -65,6 +65,11 @@ impl Findings {
         n > 0 && ranges[n - 1].0.chapter == id.chapter && ranges[n - 1].1 > id.index
     }
 
+    pub(crate) fn touches_tail(&self, start: BlockId, page: usize) -> bool {
+        self.index.pages.last().is_some_and(|&last| last >= page)
+            || self.index.protected.last().is_some_and(|(at, end)| at.chapter == start.chapter && *end > start.index)
+    }
+
     pub(crate) fn on_page(&self, page: usize) -> bool {
         self.index.pages.binary_search(&page).is_ok()
     }

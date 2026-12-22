@@ -2,15 +2,10 @@
 //! heading or widow state. Stop at such a boundary only after placing
 //! the successor again and comparing its first fragment in physical space.
 use super::{
-    Content, FIT_EPS, Geometry, Item, LineRole, Page, PageBreak, PageRole, Pagination, Region, Role, balance,
-    bands::Bands, fragment, placement,
+    FIT_EPS, Geometry, Item, LineRole, Page, PageRole, Pagination, Region, Role, bands::Bands, fragment, placement,
+    resume,
 };
-use crate::{
-    BlockId, Error, Fragment, Result, Snapshot,
-    layout::{Measured, edit},
-    runtime::Job,
-    vdt::Location,
-};
+use crate::{BlockId, Error, Fragment, Result, Snapshot, layout::Measured, runtime::Job, vdt::Location};
 use std::sync::Arc;
 
 // Keep a failed speculative layout small even when there is no stable
@@ -49,38 +44,14 @@ impl Window<'_> {
         let prior = entry.measured.as_deref()?;
         let source = self.old.block(block)?;
         let styles = self.old.styles();
-        let style = &prior.style;
-        if entry.sensitive
-            || self.old.diagnostics.covers(block)
-            || prior.opening.is_some()
-            || prior.paragraph.opening.is_some()
-            || style.span
-            || style.hidden
-            || style.keep_next
-            || style.break_before != PageBreak::Auto
-            || balance::adjustable(styles, style)
-            || !edit::independent(source, style.math.enabled, styles.page.writing.vertical())
-            || prior.text != source.text
-            || prior.length != source.length.utf16
-        {
+        if entry.sensitive || self.old.diagnostics.covers(block) || !resume::ordinary(styles, prior, source) {
             return None;
         }
         let record = if block == self.id { self.measured } else { prior };
         if record.paragraph.lines.len() > LINE_LIMIT || prior.paragraph.lines.len() > LINE_LIMIT {
             return None;
         }
-        Some(Item {
-            id: block,
-            role: Role::Paragraph,
-            anchor: None,
-            style: style.clone(),
-            content: Content::Text {
-                paragraph: record.paragraph.clone(),
-                kind: LineRole::Body,
-                marker: None,
-                generated: None,
-            },
-        })
+        Some(resume::item(block, record))
     }
 
     // Visit each source block once, including a paragraph split across
@@ -192,31 +163,35 @@ impl Window<'_> {
     }
 }
 
-pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Region>> {
+pub(super) fn boundary(old: &Snapshot, id: BlockId) -> Option<(usize, BlockId)> {
     if !old.unreserved || !old.styles().page.flow || old.styles().page.side.is_some() {
-        return Ok(None);
+        return None;
     }
-    let Some(loc) = old.locations(id).first() else { return Ok(None) };
+    let loc = old.locations(id).first()?;
     // A replacement on the first row could pull back onto the previous
     // page. Re-enter before an unchanged paragraph in that case.
     let mut first = loc.page;
-    let mut expected = loop {
-        let Some(page) = ordinary(old, first) else { return Ok(None) };
+    loop {
+        let page = ordinary(old, first)?;
         let start = &page.fragments[0];
         if start.block.chapter != id.chapter || (page.columns.len() > 1 && old.styles().page.balance) {
-            return Ok(None);
+            return None;
         }
         if start.first_line == 0
             && start.column == 0
             && (start.block.index < id.index || (first == 0 && id.chapter == 0 && start.block.index == 0))
         {
-            break start.block;
+            return Some((first, start.block));
         }
         if first == 0 || loc.page - first + 1 >= PAGE_LIMIT {
-            return Ok(None);
+            return None;
         }
         first -= 1;
-    };
+    }
+}
+
+pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Region>> {
+    let Some((first, mut expected)) = boundary(old, id) else { return Ok(None) };
     let plan = Geometry { styles: old.styles(), max_pages: PAGE_LIMIT + 1 };
     let mut window = Window { old, id, first, measured, items: Vec::new() };
     let mut row = 0;

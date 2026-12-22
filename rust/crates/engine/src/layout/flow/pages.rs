@@ -100,21 +100,31 @@ impl Pages {
         self.deliver(plan, worker, page, None, job)
     }
     pub(super) fn build(&self, style: &PageStyle, columns: Arc<[Column]>, fragments: Arc<[Fragment]>) -> Page {
-        let index = self.ready.len();
+        let mut page =
+            Self::body(style, self.ready.len(), self.number_at, &self.format, self.is_decimal, columns, fragments);
+        page.section = self.ready.last().and_then(|p| p.section.clone());
+        page
+    }
+
+    pub(super) fn body(
+        style: &PageStyle,
+        index: usize,
+        number: i64,
+        format: &Arc<str>,
+        is_decimal: bool,
+        columns: Arc<[Column]>,
+        fragments: Arc<[Fragment]>,
+    ) -> Page {
         Page {
             index,
-            number: self.number_at,
-            label: if self.is_decimal && self.number_at == 0 {
-                "".into()
-            } else {
-                crate::format_numeral(self.number_at, &self.format).into()
-            },
-            number_format: self.format.clone(),
+            number,
+            label: if is_decimal && number == 0 { "".into() } else { crate::format_numeral(number, format).into() },
+            number_format: format.clone(),
             role: PageRole::Body,
             blank_reason: None,
             part: None,
             part_band: None,
-            section: self.ready.last().and_then(|p| p.section.clone()),
+            section: None,
             composed: None,
             bounds: style.sheet(),
             trim: style.trim(),

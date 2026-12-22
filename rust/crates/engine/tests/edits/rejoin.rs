@@ -128,13 +128,13 @@ fn local_commit_can_be_cancelled_after_either_provisional_page() {
 }
 
 #[test]
-fn reserved_or_dependent_flow_and_a_moving_tail_use_the_publication_driver() {
+fn reserved_or_dependent_flow_restarts_but_plain_text_resumes_in_the_publication_driver() {
     let (engine, config) = setup();
     let unit = run(&[PORT, SHORT, DAWN], 12);
-    for source in [
-        format!("{unit}\n\nFinal.[^n]\n\n[^n]: Al final."),
-        format!("{unit}\n\n:::toc\n\n# Final"),
-        run(&[PORT, SHORT, DAWN, SUN], 24),
+    for (source, first) in [
+        (format!("{unit}\n\nFinal.[^n]\n\n[^n]: Al final."), 0),
+        (format!("{unit}\n\n:::toc\n\n# Final"), 0),
+        (run(&[PORT, SHORT, DAWN, SUN], 24), 3),
     ] {
         let mut session = engine.session(book(&source, &config)).unwrap();
         let before = session.compose().unwrap();
@@ -148,8 +148,12 @@ fn reserved_or_dependent_flow_and_a_moving_tail_use_the_publication_driver() {
             })
             .unwrap();
         assert_eq!(update.reflow, Reflow::Publication, "{:?}", source.lines().last());
-        assert_eq!(seen.first(), Some(&0));
-        assert_eq!(seen.len(), update.snapshot.page_count() * update.snapshot.statistics().passes);
+        assert_eq!(seen.first(), Some(&first));
+        assert_eq!(seen.len(), (update.snapshot.page_count() - first) * update.snapshot.statistics().passes);
+        if first > 0 {
+            assert!(seen.into_iter().eq(first..update.snapshot.page_count()));
+            assert_eq!(update.snapshot.statistics().reused_paragraphs, 4 * (24 - first) - 1);
+        }
         compare(&engine, &update.snapshot);
     }
 }
@@ -336,3 +340,6 @@ fn ordinary_edits_preserve_running_page_numbers_and_later_named_destinations() {
     shared(&before, &after, &[4]);
     compare(&engine, &after);
 }
+
+#[path = "rejoin/resume.rs"]
+mod resume;

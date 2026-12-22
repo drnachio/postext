@@ -6,11 +6,12 @@ use crate::{
     Snapshot, Source, Statistics,
     layout::{Measured, SheetPlan, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
+    sequence::Sequence,
     vdt::{ChapterIndex, Entry, LineRole, Role},
 };
 use std::sync::Arc;
 
-pub(super) struct Change {
+pub(in crate::layout) struct Change {
     pub id: BlockId,
     pub parsed: Arc<ParsedChapter>,
     pub measured: Arc<Measured>,
@@ -360,13 +361,6 @@ impl Change {
                 entries = entries.replace(index, updated, Offset::ZERO);
             }
         }
-        let index = Arc::new(ChapterIndex {
-            parsed: self.parsed.clone(),
-            entries,
-            wrapped: chapter.wrapped.clone(),
-            frames: chapter.frames.clone(),
-        });
-        let chapters = old.chapters.replace(id.chapter, index, Offset::ZERO);
         let mut pages = old.pages.clone();
         let mut damage = vec![];
         let mut reused_paragraphs = 0;
@@ -408,13 +402,34 @@ impl Change {
                 damage.push(Damage { page: loc.page, bounds: bounds.expand(margin), block: Some(id) });
             }
         }
+        self.commit(old, doc, entries, pages, damage, reused_paragraphs)
+    }
+
+    pub(in crate::layout) fn commit(
+        &self,
+        old: &Snapshot,
+        doc: &Document,
+        entries: Sequence<Arc<Entry>>,
+        pages: Sequence<Arc<crate::Page>, usize>,
+        damage: Vec<Damage>,
+        reused_paragraphs: usize,
+    ) -> Result<(Snapshot, Vec<Damage>)> {
+        let id = self.id;
+        let chapter = old.chapters.get(id.chapter).ok_or(Error::InvalidPosition)?;
+        let index = Arc::new(ChapterIndex {
+            parsed: self.parsed.clone(),
+            entries,
+            wrapped: chapter.wrapped.clone(),
+            frames: chapter.frames.clone(),
+        });
+        let chapters = old.chapters.replace(id.chapter, index, Offset::ZERO);
         let statistics = Statistics {
             reused_paragraphs,
             parsed_blocks: 1,
             measured: self.measurements,
             passes: 1,
             composed_pages: damage.len(),
-            reused_pages: old.page_count() - damage.len(),
+            reused_pages: pages.len() - damage.len(),
             converged: true,
             ..Statistics::default()
         };

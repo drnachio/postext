@@ -92,6 +92,9 @@ pub struct VisualDocument {
     // The original flow had neither reservations nor paragraph loosening.
     // Keep this fact even when a later local edit reports a single pass.
     pub(crate) unreserved: bool,
+    // Earliest block in the final chapter that can be paginated from
+    // retained measurements after an independently verified page break.
+    pub(crate) tail: Option<BlockId>,
     pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,

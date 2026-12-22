@@ -382,6 +382,7 @@ fn compose_reusing(
     crate::quality::running::findings(&result, &mut diagnostics);
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let unreserved = work.unreserved && stats.passes == 1;
+    let tail = work.tail.filter(|_| unreserved && stats.converged);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| {
         let count = page.finding_lines().count();
@@ -397,6 +398,7 @@ fn compose_reusing(
         pages,
         restarts,
         unreserved,
+        tail,
         sheets,
         targets: Arc::new(outline.targets),
         #[cfg(feature = "csl")]

@@ -232,6 +232,14 @@ source geometry, including visual reordering.
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
 
+An `edit` reply names the changed physical pages in `damage` and gives
+a half-open pair `removedPages` for the old pages to discard. For
+example, after a book shrinks from 501 to 500 pages, `[500, 501]`
+evicts the old last page. `reflow: "publication"` can describe a
+change confined to the end of a long book. Consult `statistics` for
+the amount of reuse. Source offsets in an unchanged page can still
+move. Obtain them from the new revision.
+
 Use `capabilities.manuscriptFormats` when available to discover exports
 that work immediately after opening the document. For example, request
 `{"op":"export","format":"pef","braille":{"code":"ueb","grade":2,"duplex":true},"metadata":{"date":"2026-03-01"}}`.

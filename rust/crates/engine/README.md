@@ -1359,14 +1359,27 @@ page is shared.
 The current local attempt inspects at most eight body pages and
 one successor. It accepts up to 256 ordinary text blocks including
 that successor and up to 1,024 lines per paragraph. These limits
-bound speculative placement and may change. The normal publication
-driver handles unproven boundaries, including long repagination,
-loose paragraphs, reserved notes or floats and page-dependent
-references. It reuses unchanged chapters, equivalent paragraph
-measurements and identical pages while visiting document flow.
-Inspect `Update::reflow`, `Update::damage` and `statistics()` after
-commit. Provisional page callbacks can be cancelled even after
-the first page of a region has arrived.
+bound speculative placement and may change.
+
+For a longer change, a single pass can resume from a stored page
+boundary in the final chapter. The original layout must prove that
+every remaining item is an independent, ordinary paragraph and the
+affected pages have no pending reservations or layout findings.
+The engine reuses the prefix and carries the pagination cursor over
+groups of paragraphs. A later unchanged paragraph starting at the
+same page boundary can end the operation with `Reflow::Region`.
+Reaching the end of the book yields `Reflow::Publication`, even if
+the edit affects only the last page. The full driver still handles
+unproven boundaries, loose paragraphs, reserved notes or floats,
+running elements and page-dependent references.
+
+On an edit, `Stage::Page` can start at any physical page. Read
+`page.index`, which is zero based. A resumed pass sends only changed
+pages and can leave `Progress::total` unknown. You can cancel even
+after receiving provisional pages. Keep the previous snapshot until
+success. Then repaint `Update::damage`, drop the old page indices in
+`Update::removed_pages` and use the new snapshot for source offsets.
+Check `statistics()` for actual reuse.
 
 Independent template pages can retain their story assignment, styles and
 object dimensions. A change that preserves line heights can update only

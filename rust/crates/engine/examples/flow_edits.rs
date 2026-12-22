@@ -41,12 +41,66 @@ fn check(snapshot: &Snapshot, target: &Snapshot, first: usize, last: usize, all:
     }
 }
 
+fn engine() -> Result<Engine> {
+    let mut engine = Engine::new();
+    let font = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
+    for family in ["Lora", "EB Garamond", "Open Sans"] {
+        engine.register_font(family, &font[..])?;
+    }
+    Ok(engine)
+}
+
+// An edit speedup should not conceal work shifted to opening the document.
+// Start with an empty engine each time. The retained control stays outside
+// the clock and all comparisons run after the three measured operations.
+fn prepare(raw: &str, config: &Value, n: usize, rounds: usize) -> Result<()> {
+    let target = engine()?.compose(&book(raw, config)?)?;
+    assert_eq!(target.page_count(), n);
+    let cancel = CancellationToken::new();
+    let mut result = timings::Recorder::default();
+    let mut first = Vec::new();
+    for i in 0..rounds + 5 {
+        let mut warm = timings::Recorder::default();
+        let meter = if i < 5 { &mut warm } else { &mut result };
+        let engine = meter.time("engineAndFonts", engine)?;
+        let mut session = meter.time("open", || engine.session(book(raw, config)?))?;
+        let mut delivered = None;
+        let view = meter.time("compose", || {
+            let at = Instant::now();
+            session.compose_with(&cancel, |event| {
+                if event.page.is_some_and(|p| p.index == 0) && delivered.is_none() {
+                    delivered = Some((at.elapsed().as_secs_f64() * 1e9).round() / 1e6);
+                }
+            })
+        })?;
+        let delay = delivered.expect("missing first page");
+        if i >= 5 {
+            first.push(delay)
+        }
+        check(&view, &target, 0, n - 1, i == 0);
+    }
+    println!(
+        "{}",
+        json!({"pages":n,"rounds":rounds,"first":first,
+        "ms":result.samples,"requests":result.requests,"bytes":result.bytes})
+    );
+    Ok(())
+}
+
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let key = args.next().ok_or("expected a case")?;
     let n: usize = args.next().ok_or("expected a page count")?.parse()?;
     let rounds: usize = args.next().unwrap_or_else(|| "101".into()).parse()?;
-    let require = args.next().is_some_and(|s| s == "--require");
+    let mode = args.next();
+    let require = match mode.as_deref() {
+        Some("--require") => true,
+        None | Some("--prepare") => false,
+        _ => return Err("expected --require or --prepare".into()),
+    };
+    if args.next().is_some() {
+        return Err("unexpected argument".into());
+    }
     assert!(n >= 8 && n.is_multiple_of(4) && rounds > 0);
     let data: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow.json"))?;
     let scenario = match key.as_str() {
@@ -75,6 +129,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         groups[n / 2 + 11] = unit.rsplit_once("\n\n").unwrap().0;
     }
     let raw = groups.join("\n\n");
+    if mode.as_deref() == Some("--prepare") {
+        prepare(&raw, &config, n, rounds)?;
+        return Ok(());
+    }
     let mid = match key.as_str() {
         "tail-front" => 0,
         "tail-back" => n - 1,
@@ -83,11 +141,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let start = (unit.len() + 2) * (mid / per_group) + unit.find(a).unwrap();
     let mut changed = raw.clone();
     changed.replace_range(start..start + a.len(), b);
-    let mut engine = Engine::new();
-    let font = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
-    for family in ["Lora", "EB Garamond", "Open Sans"] {
-        engine.register_font(family, &font[..])?;
-    }
+    let engine = engine()?;
     let mut meter = timings::Recorder::default();
     let mut session = engine.session(book(&raw, &config)?)?;
     let mut view = meter.time("compose", || session.compose())?;

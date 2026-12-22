@@ -50,7 +50,9 @@ for(const n of (mode==='--smoke'?[settle?32:8]:[100,500,1000,5000])){
           assert.equal(u.statistics.measured,1,key);
           assert.ok(u.statistics.converged,key);
           assert.equal(u.pages,n+Number(tail&&i%2===0),key);
+          assert.deepEqual(u.removedPages,[n,n+Number(tail&&i%2===1)],key+' removed pages');
           const damage=tail?u.pages-mid:settle?12:key==='two'?2:1;
+          assert.equal(u.statistics.reusedPages,u.pages-damage,key);
           assert.equal(u.statistics.composedPages,damage,key);
           assert.equal(u.damage.length,damage,key);
           for(let j=0;j<damage;j++)assert.equal(u.damage[j].page,mid+j,key);

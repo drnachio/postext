@@ -177,17 +177,42 @@ impl<T, E: Copy + Default + Add<Output = E>> Sequence<T, E> {
     }
 
     pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.iter_from(0)
+    }
+
+    /// Descend once to the start of a suffix. The stack holds the right
+    /// siblings that still need visiting, never the skipped leaves.
+    pub fn iter_from(&self, mut start: usize) -> impl Iterator<Item = &T> {
         let mut stack = Vec::new();
-        if let Some(node) = self.0.as_deref() {
+        if let Some(mut node) = self.0.as_deref().filter(|n| start < n.count) {
+            while start > 0 {
+                let Kind::Branch(left, right) = &node.kind else { unreachable!("start inside a leaf") };
+                if start < left.count {
+                    stack.push(right.as_ref());
+                    node = left;
+                } else {
+                    start -= left.count;
+                    node = right;
+                }
+            }
             stack.push(node);
         }
+        Self::walk::<false>(stack)
+    }
+
+    pub fn iter_rev(&self) -> impl Iterator<Item = &T> {
+        Self::walk::<true>(self.0.as_deref().into_iter().collect())
+    }
+
+    fn walk<const REVERSE: bool>(mut stack: Vec<&Node<T, E>>) -> impl Iterator<Item = &T> {
         std::iter::from_fn(move || {
             while let Some(node) = stack.pop() {
                 match &node.kind {
                     Kind::Leaf(value) => return Some(value),
                     Kind::Branch(a, b) => {
-                        stack.push(b);
-                        stack.push(a);
+                        let (first, last) = if REVERSE { (b, a) } else { (a, b) };
+                        stack.push(last);
+                        stack.push(first);
                     }
                 }
             }
@@ -206,6 +231,18 @@ mod tests {
             assert_balanced(a);
             assert_balanced(b);
         }
+    }
+
+    #[test]
+    fn suffix_iteration_matches_a_slice_across_splices() {
+        let items = |range: Range<usize>| Sequence::from_items(range.map(|n| (n, 1usize)));
+        let tree = items(0..147).splice(8..121, items(200..283));
+        let flat: Vec<_> = (0..8).chain(200..283).chain(121..147).collect();
+        assert!(tree.iter_rev().eq(flat.iter().rev()));
+        for start in 0..=flat.len() + 1 {
+            assert!(tree.iter_from(start).eq(flat.iter().skip(start)));
+        }
+        assert_eq!(items(0..0).iter_from(0).next(), None);
     }
 
     #[test]
