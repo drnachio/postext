@@ -258,7 +258,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         return super::float_growth::measure(&engine, doc, edit, rec, super::float_growth::project);
     }
     if let Some(edit) = row.get("inspectMixed") {
-        return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::project);
+        let project =
+            if row["includeChildren"] == true { super::mixed::project::<true> } else { super::mixed::project::<false> };
+        return super::float_growth::measure(&engine, doc, edit, rec, project);
     }
     let mut session = engine.session(doc)?;
     if drawing {

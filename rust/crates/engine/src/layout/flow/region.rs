@@ -100,7 +100,8 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         used = used.max(s.y + s.depth);
     }
     let mut page = page.clone();
-    Arc::make_mut(&mut page.columns)[0].used = used;
+    Arc::make_mut(&mut page.columns)[0].used =
+        super::bands::occupied(plan.styles.page.writing.depth(column.bounds), used);
     page.fragments = fragments.into();
     Ok(Some(page))
 }

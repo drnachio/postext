@@ -4,6 +4,12 @@ use super::{Column, Fragment, Geometry, Item, Pagination, Rect, Slice, append};
 use crate::WritingMode;
 use std::sync::Arc;
 
+// Report the depth consumed from the available column space. Use the
+// identical subtraction order during a single-page retained reflow.
+pub(super) fn occupied(depth: f64, spent: f64) -> f64 {
+    depth - (depth - spent)
+}
+
 #[derive(Clone, Copy, Default)]
 struct Position {
     bottom: f64,
@@ -57,7 +63,7 @@ impl<'a> Bands<'a> {
         }
     }
 
-    fn cap(&self) -> Option<f64> {
+    fn cap(&self) -> Option<super::Cut> {
         self.layout.caps.get(&(self.page, self.band)).copied()
     }
 
@@ -67,7 +73,7 @@ impl<'a> Bands<'a> {
         if s.wide || s.floating {
             return super::fragment(geometry, item, s, frame);
         }
-        let cap = self.cap();
+        let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
         let top = self.start + self.layout.space.top(self.page as u32, s.column as u32);
         if cap.is_none() && top == 0. {
             return super::fragment(geometry, item, s, frame);
@@ -88,7 +94,8 @@ impl<'a> Bands<'a> {
     }
 
     fn emit(&mut self, end: Option<f64>) {
-        let cap = self.cap();
+        let late = self.cap().is_some_and(|cut| cut.after_layout);
+        let cap = self.cap().map(|cut| cut.depth);
         for (c, &frame) in self.frames.iter().enumerate() {
             let depth = self.mode.depth(frame);
             let measure = self.mode.measure(frame);
@@ -98,12 +105,20 @@ impl<'a> Bands<'a> {
             let visible = end.or(cap).unwrap_or(limit).min(top + free);
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
-            let height = if !self.mode.vertical() && (end.is_some() || cap.is_some() || self.start > 0.) {
+            let position = self.used[c];
+            let left = self.layout.heading_space.get(&(self.page, self.band, c)).copied().unwrap_or(0.);
+            let spent = (position.bottom - begin).max(0.) + left;
+            let full = depth - begin;
+            let occupied = occupied(full, spent);
+            let mut height = if !self.mode.vertical() && (end.is_some() || cap.is_some() || self.start > 0.) {
                 ((frame.y + visible) - (frame.y + self.start)) - (begin - self.start)
             } else {
                 visible - begin
             }
             .max(0.);
+            if late && end.is_none() {
+                height = height.max(occupied);
+            }
             let bounds = self.mode.physical(frame, 0., self.start, measure, (limit - self.start).max(0.));
             let flow_bounds = self.mode.physical(frame, 0., begin, measure, height);
             self.columns.push(Column {
@@ -113,15 +128,15 @@ impl<'a> Bands<'a> {
                 bounds,
                 flow_bounds,
                 used: {
-                    let position = self.used[c];
-                    let left = self.layout.heading_space.get(&(self.page, self.band, c)).copied().unwrap_or(0.);
-                    let spent = (position.bottom - begin).max(0.) + left;
-                    if !position.snapped && end.is_none() && cap == Some(visible) && spent < height {
+                    if late && end.is_none() {
+                        height - ((full - spent) - (full - height)).max(0.)
+                    } else if !position.snapped && end.is_none() && cap == Some(visible) && spent < height {
                         // Trim the unspent space by the cut, then consume
                         // the laid out blocks. This is the same arithmetic
                         // that establishes the cursor within the band.
-                        let full = depth - begin;
                         height - ((full - (full - height)) - spent).max(0.)
+                    } else if end.is_none() && cap.is_none() && begin == 0. && free == depth && !position.snapped {
+                        occupied
                     } else {
                         spent
                     }

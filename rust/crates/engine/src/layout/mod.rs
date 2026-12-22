@@ -91,6 +91,9 @@ struct Numbering {
 #[derive(Clone)]
 enum Control {
     Sheets(Arc<flow::fixed::Set>),
+    // Close the current run. Unlike an explicit break, a fence never
+    // requests a trailing blank page when nothing follows it.
+    PageFence,
     Comic { fence: usize, spread: bool },
     Break { target: PageBreak, force: bool, manual: bool },
     Part(Arc<crate::PageStyle>),

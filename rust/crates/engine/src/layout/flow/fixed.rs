@@ -253,6 +253,7 @@ impl Prepared {
         mut trials: Trials<'_, '_>,
     ) -> Result<()> {
         let start = BlockId { chapter: self.chapter, index: self.source.blocks.start };
+        let close = BlockId { chapter: self.chapter, index: self.source.blocks.end - 1 };
         let mut stories = (0..self.plan.stories.len()).map(|_| vec![]).collect::<Vec<Vec<Item>>>();
         let mut loose = vec![];
         for item in list.drain(self.start..) {
@@ -322,7 +323,10 @@ impl Prepared {
             }
         }
         list.push(Item::control(start, Control::Sheets(Arc::new(sheets)), plan.styles));
-        list.append(&mut loose);
+        if !loose.is_empty() {
+            list.append(&mut loose);
+            list.push(Item::control(close, Control::PageFence, plan.styles));
+        }
         Ok(())
     }
 }

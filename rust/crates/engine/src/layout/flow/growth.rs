@@ -11,7 +11,12 @@ fn forced(last: &Slice, next: &Slice, items: &[Item]) -> bool {
     items[last.item].id.chapter != following.id.chapter
         || following.style.break_before != PageBreak::Auto
         || items[last.item + 1..next.item].iter().any(|it| {
-            matches!(&it.content, Content::Control(Control::Break { .. } | Control::Comic { .. } | Control::Sheets(_)))
+            matches!(
+                &it.content,
+                Content::Control(
+                    Control::Break { .. } | Control::PageFence | Control::Comic { .. } | Control::Sheets(_)
+                )
+            )
         })
 }
 
@@ -60,7 +65,7 @@ pub(super) fn fill(
         }
         let Some(last) = all.iter().rfind(|s| !s.floating) else { continue };
         let more = flow.slices[end..].iter().find(|s| !s.floating).is_some_and(|next| !forced(last, next, items));
-        let cut = flow.caps.get(&(page, 0)).copied();
+        let cut = flow.caps.get(&(page, 0)).map(|cut| cut.depth);
         let bottom = |c| {
             all.iter()
                 .filter(|s| !s.floating && s.column == c)

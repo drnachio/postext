@@ -85,6 +85,14 @@ A middle edit with two columns takes 6.130 ms in Rust and
 - Use the original font registrations before an explicitly substituted
   run. Keep both reports. A second run helps distinguish changes in
   shaping from changes in position.
+- [Recovered page fences](CONFORMANCE.md#recovered-prose-keeps-its-own-pages-2618)
+  keep unassigned text separate from the next paragraph and respect
+  the page limit at the last delimiter. All 112 sequences and 266
+  column records match. A [separate ordinary-text comparison](CONFORMANCE.md#ordinary-pages-and-design-reservations-before-migration-2614-2617-2618)
+  found four guide states with outstanding heading and body differences.
+  [The archive survey](CONFORMANCE.md#advanced-heading-use-in-projects-2617)
+  counts 1,521 advanced heading placements. Keep this gate independent
+  of the composed-frame comparison.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

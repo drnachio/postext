@@ -41,6 +41,13 @@ struct Slice {
     wide: bool,
     floating: bool,
 }
+#[derive(Clone, Copy)]
+struct Cut {
+    depth: f64,
+    // A band that was already level only loses the space below its
+    // text. A balanced band receives the limit before placing text.
+    after_layout: bool,
+}
 #[derive(Default)]
 struct Pagination {
     slices: Vec<Slice>,
@@ -50,7 +57,7 @@ struct Pagination {
     numbers: BTreeMap<usize, Numbering>,
     // Each closing row belongs to one column band. A spanning
     // item can leave several differently capped bands on one page.
-    caps: BTreeMap<(usize, usize), f64>,
+    caps: BTreeMap<(usize, usize), Cut>,
     // A heading refund returns the box height, keeping any collapsed
     // space in that column without stretching its last text fragment.
     heading_space: BTreeMap<(usize, usize, usize), f64>,
@@ -70,7 +77,7 @@ struct Padding {
 
 impl Pagination {
     fn last_cut(&self, page: usize) -> Option<f64> {
-        self.caps.range((page, 0)..=(page, usize::MAX)).next_back().map(|(_, h)| *h)
+        self.caps.range((page, 0)..=(page, usize::MAX)).next_back().map(|(_, cut)| cut.depth)
     }
     // A numbering directive waits through parity blanks. When a
     // composed fence emits several pages, the 1.x boundary is the
@@ -159,6 +166,7 @@ struct Flow {
     band: usize,
     balance: bool,
     manual_end: bool,
+    closing: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
     openings: Vec<FlowOpening>,
@@ -420,10 +428,15 @@ impl Flow {
             && self.output.cursor.page_index == section
             && !items.is_empty()
         {
-            let target = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), space);
-            if let Some(cap) = target {
+            let key = (section as usize, self.band);
+            if self.closing
+                && let Some(cap) = balance::level(&self.output, cfg, space)
+            {
+                out.caps.insert(key, Cut { depth: cap + self.top, after_layout: true });
+            } else if let Some(cap) = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), space)
+            {
                 solve(cap, &mut self.output, true);
-                out.caps.insert((section as usize, self.band), cap + self.top);
+                out.caps.insert(key, Cut { depth: cap + self.top, after_layout: false });
             }
         }
         trials.check()?;
@@ -580,6 +593,10 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                         after_part = Some(PageBreak::for_parity(after["parity"].as_str()));
                     }
                 }
+                Control::PageFence => {
+                    let reserved = space.occupied_before(flow.cursor.page_index, i);
+                    flow.page_with_floats(PageBreak::Page, false, columns, &mut out, reserved);
+                }
                 Control::Break { target, force, manual } => {
                     let before = flow.cursor.page_index;
                     flow.page_with_floats(
@@ -675,12 +692,15 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         // authored block for a heading's minimum-space test.
         flow.manual_end =
             matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
+        flow.closing = items.get(end).is_none_or(|next| {
+            matches!(
+                next.content,
+                Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
+            )
+        });
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
                 panels::can_split(next, config)
-                    // An explicit fixed sheet freezes the preceding
-                    // text just like an authored page separator.
-                    || matches!(&next.content,Content::Control(Control::Sheets(_)))
                     || flow.manual_end
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096

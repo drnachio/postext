@@ -11023,8 +11023,8 @@ figure remains in a text column or its own spanning band. A heading
 may follow an advancing strip to the next column. A tall atomic
 figure that defeats the trial cuts leaves the next span on a fresh
 page. Only a whole-block tail can be sent back through closing
-column balancing. Authored separators and fixed sheets freeze the
-preceding flow. The figure's caption, including its optional coloured
+column balancing. Authored manual separators freeze the preceding
+flow. A fixed sheet [closes the preceding band](#recovered-prose-keeps-its-own-pages-2618). The figure's caption, including its optional coloured
 bar, follows the flow axes. The artwork remains upright.
 
 Exercise the following additional controls with the same four
@@ -11320,3 +11320,69 @@ checks run in a separate validation pass. Keep these differences
 visible without suppressing a native diagnostic or inferring
 preflight parity. The direct transition independently requires
 the entire fresh and retained diagnostic lists to agree.
+
+### Recovered prose keeps its own pages (#2618)
+
+Repeat the [mixed and recovery matrices](BENCHMARKS.md#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618).
+The original [block dispatcher](../../packages/postext/src/pipeline/build/pass/blocks/blockDispatch.ts)
+closes a flow segment when entering an unresolved template and before
+the first block after it. The native [measurement pass](../crates/engine/src/layout/measure.rs)
+now retains those boundaries. A [placed sheet](../crates/engine/src/layout/flow/fixed.rs)
+also closes unassigned text before returning to ordinary prose.
+A fence can advance the cursor without demanding an extra physical sheet.
+The [tests](../crates/engine/tests/fixed_recovery.rs) check a final
+page at the configured limit, empty, adjacent and cyclic templates,
+an explicit separator, two consecutive undo and redo cycles, and
+two columns on both sides of a sheet.
+
+An explicit manual separator still freezes the preceding columns.
+A composed page closes that band. If an unobstructed band is already
+within one line of level, [cutting its columns](../../packages/postext/src/pipeline/build/pass/bands.ts)
+after placement keeps the occupied height under each painted line.
+On the default 300 dpi page, the first column retains 50 px while
+the untouched neighbour gets (236.22047244094486 + 49.99999999999999)
+− 236.22047244094486 = 49.99999999999997 px. Applying that smaller
+height before the first placement had moved even the first baseline.
+The native [solver](../crates/engine/src/layout/flow/balance.rs)
+now distinguishes the two operations. Local page reflow and full
+composition also use the same remaining-space arithmetic.
+
+[The recovery replay](results/heading-recover-direct.json) preserves
+all 112 page sequences, all 266 column rectangles and occupied depths,
+and 106 complete body traces. Six states expose the child paragraph
+of a callout at the original column level. The [1.x commit](../../packages/postext/src/pipeline/build/pass/callouts/calloutCommit.ts)
+adds the children to the column separately from their frame. Rust
+records the parent and the column. The original top-level adapter
+excludes those children. Keep its result, then replay every input
+with descendants and a separate [slot validation](openers/validation.mjs).
+
+```sh
+# Use out, target and the font and module variables from the original run.
+d="$out/recover"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/openers/validation.mjs \
+    < "$d/$host/mixed-inputs.jsonl" > "$d/slots-$host"
+done
+cmp "$d/slots-wasm" "$d/slots-native"
+python3 -B rust/migration/openers/nested.py "$d" --emit > "$d/all-input"
+env PATH="" "$target/release/examples/comic_dialogue" --named "$POSTEXT_NAMED_FONTS" --smoke \
+  < "$d/all-input" > "$d/all-native"
+node rust/migration/comics/wasm.mjs "$target/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  --named < "$d/all-input" > "$d/all-wasm"
+python3 -B rust/migration/openers/nested.py "$d" "$d/all-native" "$d/all-wasm" "$d/slots-wasm"
+```
+
+[The check](openers/nested.py) verifies the two addition orders
+without an epsilon. All six lines have identical text, UTF-16 ranges,
+baseline, vertical position, width, height and hyphen flag. The
+[original shift](../../packages/postext/src/pipeline/callouts/calloutLayout/geometry.ts)
+adds the frame origin to the local inset plus indentation. The
+[native callout](../crates/engine/src/layout/inset.rs) first places
+the inset on the page and then positions the line within it. These
+produce x 252.16535433070862 and 252.16535433070865 respectively.
+The public slot validator and direct snapshots agree on all 68
+diagnostic codes and source intervals. The native frame solver
+additionally reports `frame-overflow` at 44..653 and `raggedLine`
+at 44..76 on both revisions of the overset story. The slot validator
+does not measure text. Neither code is removed from the comparison.

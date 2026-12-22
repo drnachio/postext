@@ -2,6 +2,45 @@ use super::{Content, FlowRunConfig, FlowRunOutput, Item, Pagination, Plan, Role,
 use crate::{Composer, Measures, Result, Statistics, runtime::Job};
 use std::collections::BTreeSet;
 
+// A trailing band already within one line of level closes on the grid
+// *after* placement. No second solve or cursor adjustment is needed.
+// Slices in this run are ordered by column. An unused column ends at 0.
+pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, space: &super::floats::Space) -> Option<f64> {
+    let grid = cfg.baseline_grid;
+    let page = initial.cursor.page_index;
+    if grid <= 0. || space.available(page, 0, true, cfg.col_height) != cfg.col_height {
+        return None;
+    }
+    let mut smallest = f64::INFINITY;
+    let mut tallest = 0_f64;
+    let mut painted = 0_f64;
+    let mut bottom = 0_f64;
+    let mut column = 0;
+    for (loc, depths) in initial
+        .slices_u32
+        .as_chunks::<{ super::SLICE_U32_STRIDE }>()
+        .0
+        .iter()
+        .zip(initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0)
+    {
+        if loc[3] != column {
+            smallest = smallest.min(bottom);
+            if loc[3] > column + 1 {
+                smallest = 0.;
+            }
+            column = loc[3];
+            bottom = 0.;
+        }
+        let y = depths[0];
+        bottom = bottom.max(y + depths[3]);
+        tallest = tallest.max(bottom);
+        painted = painted.max(y + depths[2]);
+    }
+    smallest = smallest.min(if column + 1 < cfg.cols_per_page { 0. } else { bottom });
+    let cut = ((painted.max(tallest) - 0.01) / grid).ceil() * grid;
+    (tallest - smallest <= grid + 0.5 && cut > 0. && cut < cfg.col_height - 0.01).then_some(cut)
+}
+
 pub(super) fn cap(
     initial: &FlowRunOutput,
     config: FlowRunConfig,

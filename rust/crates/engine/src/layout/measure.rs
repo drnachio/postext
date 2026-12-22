@@ -313,6 +313,16 @@ pub(super) fn all(
                 lists.active = None;
                 continue;
             }
+            // A missing or cyclic template leaves both delimiters in
+            // ordinary flow. Keep the recovered text on sheets of its
+            // own. The container still takes part in the name stack.
+            if active.is_none()
+                && scopes.is_empty()
+                && matches!(&b.kind, BlockKind::Begin(n) | BlockKind::End(n) if &**n == "composedPage")
+            {
+                list.push(Item::control(id, Control::PageFence, plan.styles));
+                lists.active = None;
+            }
             let frame = active.as_ref().and_then(|p| p.format(index));
             let scoped;
             let (plan, measure) = if part_end.is_some() && active.is_none() {

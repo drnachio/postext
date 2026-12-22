@@ -280,6 +280,7 @@ impl Floats {
                 item.content,
                 Content::Control(
                     crate::layout::Control::Break { .. }
+                        | crate::layout::Control::PageFence
                         | crate::layout::Control::Sheets(_)
                         | crate::layout::Control::Comic { .. }
                 )

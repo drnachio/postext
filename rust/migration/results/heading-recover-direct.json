@@ -1,0 +1,1130 @@
+{
+  "reference": {
+    "inputs": "e392bbfbdb901a196d768273a718e36d572f2fc71ae18911778d419ec773cbe8",
+    "control": "c21e1921cf09e8df05c4cd401d58b8b621d9585c1578e4ba292198c0f4239854"
+  },
+  "native": "e3da3d312ff053630f1b9918603e5e45798debb433164879812fcfaeb1f9f443",
+  "counts": {
+    "states": 112,
+    "exact": 48,
+    "ordinaryPages": 244,
+    "body": 276,
+    "heads": 0,
+    "slots": 0,
+    "columns": 266,
+    "pages": 308,
+    "equal_headingHeights": 112,
+    "equal_headingLines": 112,
+    "equal_headingSpans": 112,
+    "equal_reservations": 112,
+    "equal_artwork": 112,
+    "equal_bodyText": 106,
+    "equal_bodySources": 106,
+    "equal_bodyPlacement": 106,
+    "equal_columnFrames": 112,
+    "equal_pages": 112,
+    "equal_columns": 112,
+    "equal_heads": 112,
+    "equal_body": 106,
+    "equal_slots": 112,
+    "equal_warnings": 50
+  },
+  "differences": {
+    "recover/unknown/only/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/only/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/before/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/before/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/after/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/after/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/both/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/both/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/none/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/none/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/blank/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/blank/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/pair/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown', 'templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/unknown/pair/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown', 'templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/unknown/end/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown', 'templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/unknown/end/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown', 'templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/unknown/bound/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/bound/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/unbound/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/unbound/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/explicit/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/explicit/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/nested/0": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/nested/1": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/overflow/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/overflow/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/columns/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/unknown/columns/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/cycle/bound/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/cycle/bound/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/cycle/unbound/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/cycle/unbound/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/cycle/nested/0": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "recover/cycle/nested/1": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "recover/loose/only/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/only/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/before/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/before/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/after/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/after/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/both/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/both/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/none/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/none/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/blank/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/blank/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/pair/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty', 'slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/loose/pair/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty', 'slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/loose/end/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty', 'slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/loose/end/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty', 'slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/loose/explicit/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/explicit/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/nested/0": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/nested/1": {
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535",
+          "[[0, 0, 'paragraph', {'text': 'A page of bearings.', 'source': [0, 19], 'frame': {'x': 227.16535"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/overflow/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/overflow/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/columns/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/loose/columns/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/flow/none/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/flow/none/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/flow/blank/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/flow/blank/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "recover/flow/overflow/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow', 'raggedLine']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "recover/flow/overflow/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow', 'raggedLine']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.1252705,
+            0.159833,
+            0.34597900000000004
+          ],
+          "changed": [
+            0.1220005,
+            0.15675,
+            0.3344165
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.1236665,
+            0.1610835,
+            0.312104
+          ],
+          "changed": [
+            0.1194995,
+            0.157667,
+            0.29468700000000003
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.08641650000000001,
+            0.09222949999999999,
+            0.0964995
+          ],
+          "edit": [
+            0.007125,
+            0.007333,
+            0.008812
+          ]
+        },
+        "requests": {
+          "compose": [
+            849.5,
+            849.5,
+            849.5
+          ],
+          "edit": [
+            81.5,
+            81.5,
+            81.5
+          ]
+        },
+        "bytes": {
+          "compose": [
+            209029.5,
+            209029.5,
+            209029.5
+          ],
+          "edit": [
+            24845.5,
+            24845.5,
+            24845.5
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.113792,
+            0.123458,
+            0.13033299999999998
+          ],
+          "edit": [
+            0.009896,
+            0.011312,
+            0.014062
+          ]
+        }
+      }
+    }
+  }
+}

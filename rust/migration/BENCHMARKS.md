@@ -17023,3 +17023,32 @@ Add `--smoke` to the host, native and checker commands and omit
 frozen original input and control digests. `--check` also enforces
 the recorded native digests and all per-case differences, excluding
 timings. `--require` fails for any remaining raw difference.
+
+### Cost of separating unassigned prose (#2618)
+
+Same 56 books, M4 and unchanged hosted samples as the
+[recovery baseline](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618).
+[The new measurements](results/heading-recover-direct.json) include
+the extra physical pages and their furniture. Medians of each
+case's p50 / p95 / p99, in ms, using 101 samples after five warmups.
+
+| Operation | Original native | Native with boundaries | Original bare WASM | Bare WASM with boundaries |
+| --- | ---: | ---: | ---: | ---: |
+| Full composition | .075250 / .078000 / .086333 | .086417 / .092230 / .096500 | .107292 / .113188 / .120063 | .113792 / .123458 / .130333 |
+| Retained edit | .007000 / .007188 / .008480 | .007125 / .007333 / .008812 | .009605 / .010000 / .012396 | .009896 / .011312 / .014062 |
+
+The native full operation requests 209,029.5 bytes versus 204,148.5.
+For the edit the medians are 24,845.5 versus 25,069. Fractional
+medians arise from the two middle cases. Process peak RSS was
+183,255,040 bytes native and 491,192,320 with the Node WASM driver.
+Test executables were 10,510,320 and 11,252,235 bytes. Correctness
+tests were also running on the machine. Do not interpret small
+timing changes here as a speedup or a stable regression budget.
+
+Use `--recover --check rust/migration/results/heading-recover-direct.json`
+with the comparator. All 112 states have the original page sequence
+and columns, up from 49 and six respectively. The full comparison
+moves from three to 48 exact states. The [child and diagnostic
+audit](CONFORMANCE.md#recovered-prose-keeps-its-own-pages-2618)
+retains the remaining strict differences and checks the origins and
+source intervals independently.

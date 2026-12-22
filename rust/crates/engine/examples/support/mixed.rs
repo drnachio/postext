@@ -8,7 +8,7 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-pub(super) fn project(snapshot: &Snapshot) -> Value {
+pub(super) fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
     let mut pages = vec![];
     let mut columns = vec![];
     let mut heads = vec![];
@@ -32,7 +32,7 @@ pub(super) fn project(snapshot: &Snapshot) -> Value {
                     Role::ListItem(_) => "listItem",
                     _ => continue,
                 };
-                if f.parent.is_some() {
+                if !INCLUDE_CHILDREN && f.parent.is_some() {
                     continue;
                 }
                 let rows = f.lines.iter().filter(|l| l.role == LineRole::Body).map(|l| {
@@ -51,6 +51,16 @@ pub(super) fn project(snapshot: &Snapshot) -> Value {
             }
         }
     }
-    let warnings = snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
+    let warnings = snapshot
+        .diagnostics()
+        .iter()
+        .map(|d| {
+            if INCLUDE_CHILDREN {
+                json!([d.code, d.source.map(|r| r.start.utf16), d.source.map(|r| r.end.utf16)])
+            } else {
+                json!(d.code)
+            }
+        })
+        .collect::<Vec<_>>();
     json!({"pages":pages,"columns":columns,"heads":heads,"body":body,"slots":slots,"warnings":warnings})
 }
