@@ -10891,3 +10891,47 @@ fields in two jobs. The 152 ordinary solves, 152 scan controls, 18
 crossing layouts, 152 selected panels, 769 draws and 5,884 glyphs
 remain equal to the original controls. The original unselected Arabic
 spare and two missing synthetic glyphs are still observable.
+### Authored comic pages in a book (#2611)
+
+The [book comparison](BENCHMARKS.md#native-book-flow-around-comic-pages-2611)
+reads 47 complete publications. The book probe calls the public session
+API, visits every physical leaf, uses `Snapshot::page_source` to locate
+each fence and verifies that the two projections of a spread borrow
+the same Rust allocation. The comparison covers index, size, content
+rectangle, folio label and value, parity, binding, column count,
+presence of running content and the full original comic field. This
+includes the panel polygons, fitted artwork, dividers, direction, text
+blocks and runs, group identifiers, outlines, tips and source offsets.
+Ordinary prose contributes the surrounding flow, without a claim about
+every prose glyph in this test.
+
+Both 1.x hosts, direct Rust and import-free WASM agree on all fields
+across 172 physical pages. There are 135 comic pages including 22
+spread sides, six parity blanks, 402 physical panels, 372 pictures,
+267 dividers and 373 balloons. The direct host had three different
+margin cases before reflecting the resolved rectangle. The original
+Arabic chapter needed the document shaping language. Japanese and
+Simplified Chinese required the selected design lines to receive
+the document's CJK composition. A forced document region changed a
+Japanese vertical effect in a different language and is deliberately
+kept separate from the lettering locale.
+
+The [book tests](../crates/engine/tests/comic_book.rs) also check
+source relocation across distinct UTF-8 and UTF-16 changes, a real
+edit inside the script versus a fresh full composition, physical
+ownership across both bindings, unavailable pictures and fonts, a
+page limit reached between two sides and cancellation during delivery.
+The last published revision survives cancellation. Artwork decoding,
+rich text frames, strips, interactive selection, publication consumers
+and the display stream have their own acceptance checks under #2587.
+The mirrored content change also went through the 48 existing layout
+series (2,824 projections) and the separate 61-case object check.
+All 49 comparison reports were byte-identical to the pre-change reports
+with the prior content formula. The 48 previously open layout cases
+remain visible. Comparing the raw Rust rows before the checker, 7,033
+floating-point values moved, with a maximum absolute change of
+5.116e-13 px. These were confined to the bound (3,318), named (3,591),
+jump (9) and object (115) captures. All 136 changed page content
+coordinates now match the corresponding original fields exactly.
+There were no other changed values. The separate 562 standalone sheet
+jobs retain their prior two power-function exceptions.

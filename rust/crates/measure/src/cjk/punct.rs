@@ -68,7 +68,7 @@ impl CjkParaStartBracket {
 }
 
 /// Resolved CJK composition settings matching `CjkComposition`.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CjkCompositionCfg {
     pub region: CjkRegion,
     pub punctuation_width: CjkPunctWidth,

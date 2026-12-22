@@ -260,6 +260,7 @@ pub(crate) fn slots<'a>(
 ) -> impl Iterator<Item = Slot<'a>> + use<'a> {
     let area = page.content;
     let (section, owner) = slot_settings(styles, page, header);
+    let hide = page.comic().is_some() && styles.settings["comics"]["runningHeads"] != true;
     let odd = page.index.is_multiple_of(2);
     let first = page.index == 0;
     let trim = page.trim;
@@ -269,7 +270,7 @@ pub(crate) fn slots<'a>(
         Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
     };
     section["elements"].as_array().into_iter().flatten().enumerate().filter_map(move |(ordinal, v)| {
-        if section["enabled"] == false || !visible(v, role, odd, first) {
+        if hide || section["enabled"] == false || !visible(v, role, odd, first) {
             return None;
         }
         let id = v["id"].as_str().map(Arc::from);

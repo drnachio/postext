@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
+mod comic;
 mod fitting;
 pub(super) mod fixed;
 mod floats;
@@ -154,6 +155,16 @@ struct Flow {
     output: FlowRunOutput,
 }
 impl Flow {
+    fn reserve(&mut self, out: &mut Pagination, entry: (usize, usize), max_pages: usize) -> Result<()> {
+        let p = self.cursor.page_index;
+        if p as usize >= max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        out.fixed.insert(p as usize, entry);
+        self.cursor.page_index = p.checked_add(1).ok_or(Error::Limit("pages"))?;
+        Ok(())
+    }
+
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
         self.page_with_floats(how, force, ncol, out, false);
     }
@@ -530,6 +541,16 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                         out.requested_pages = destination + 1;
                     }
                 }
+                Control::Comic { spread, .. } => {
+                    flow.page(PageBreak::Page, false, columns, &mut out);
+                    if *spread {
+                        flow.pad(PageBreak::Even, &mut out);
+                    }
+                    flow.reserve(&mut out, (i, 0), plan.max_pages)?;
+                    if *spread {
+                        flow.reserve(&mut out, (i, 1), plan.max_pages)?;
+                    }
+                }
                 Control::Sheets(set) => {
                     flow.page(PageBreak::Page, false, columns, &mut out);
                     for (n, leaf) in set.pages.iter().enumerate() {
@@ -538,12 +559,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                         if leaf.info.half == Some(0) {
                             flow.pad(PageBreak::Even, &mut out);
                         }
-                        let p = flow.cursor.page_index;
-                        if p as usize >= plan.max_pages {
-                            return Err(Error::Limit("pages"));
-                        }
-                        out.fixed.insert(p as usize, (i, n));
-                        flow.cursor.page_index = p.checked_add(1).ok_or(Error::Limit("pages"))?;
+                        flow.reserve(&mut out, (i, n), plan.max_pages)?;
                     }
                 }
                 Control::Number(change) => {
@@ -848,6 +864,7 @@ pub(super) fn paginate(
     let mut parts = super::parts::Marks::new(plan);
     let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
+    let mut facing = None;
     for index in first..count {
         job.cancel.check()?;
         if let Some((_, change)) = changes.next_if(|(at, _)| **at == index) {
@@ -857,9 +874,24 @@ pub(super) fn paginate(
             }
         }
         if let Some(&(i, n)) = placed.fixed.get(&index) {
-            let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };
-            let leaf = &set.pages[n];
-            let mut page = pages.compose_sheet(leaf, leaf.resolve_marks(&labels, worker, stats, job)?);
+            let mut page = match &items[i].content {
+                Content::Control(Control::Sheets(set)) => {
+                    let leaf = &set.pages[n];
+                    pages.compose_sheet(leaf, leaf.resolve_marks(&labels, worker, stats, job)?)
+                }
+                Content::Control(Control::Comic { fence, .. }) => {
+                    let id = items[i].id;
+                    let board = if n == 0 {
+                        let (first, second) = comic::compose(plan, worker, id, *fence, index, job.cancel, diagnostics)?;
+                        facing = second;
+                        first
+                    } else {
+                        facing.take().ok_or(Error::InvalidPosition)?
+                    };
+                    comic::page(&pages, plan.styles, id, board, facing.is_none())
+                }
+                _ => return Err(Error::InvalidPosition),
+            };
             let begin = from;
             while placed.slices.get(from).is_some_and(|s| s.page == index) {
                 from += 1

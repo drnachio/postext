@@ -10,7 +10,7 @@ use postext_measure::{
 use std::ops::Range;
 
 impl LetterMeasure<'_> {
-    pub(super) fn compose_cells(&mut self, range: Range<usize>) -> Result<Option<f64>> {
+    pub(super) fn compose_cells(&mut self, range: Range<usize>, measuring: bool) -> Result<Option<f64>> {
         let b = &mut *self.buffer;
         let text = &b.text[range.clone()];
         let opts = self.options;
@@ -52,7 +52,7 @@ impl LetterMeasure<'_> {
                 }
             }
         }
-        let composition = CjkCompositionCfg {
+        let mut composition = opts.composition.copied().unwrap_or(CjkCompositionCfg {
             vertical: opts.vertical,
             region: CjkRegion::Mainland,
             punctuation_width: CjkPunctWidth::Fullwidth,
@@ -68,7 +68,18 @@ impl LetterMeasure<'_> {
             enclosed_as_cjk: opts.breaks.enclosed_as_cjk,
             latin_spacing_edge_western: false,
             grid_full_lines: false,
-        };
+        });
+        composition.vertical = opts.vertical;
+        if measuring {
+            // The search promises enough room for every full cell. Only
+            // the actual design line can trade that room for compression.
+            composition.punctuation_width = CjkPunctWidth::Fullwidth;
+            composition.compress_adjacent = false;
+            composition.trim_line_start = false;
+            composition.hanging = CjkHanging::None;
+            composition.latin_spacing_is_px = false;
+            composition.latin_spacing_val = 0.;
+        }
         let em = style.size;
         let params = CjkParams {
             fonts: &self.faces.fonts,

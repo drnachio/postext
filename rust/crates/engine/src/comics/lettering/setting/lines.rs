@@ -47,7 +47,7 @@ impl LetterMeasure<'_> {
         if !cjk::design_cells(self.slice(range)?, self.options.vertical) {
             return Ok(None);
         }
-        let Some(width) = self.compose_cells(range.clone())? else { return Ok(None) };
+        let Some(width) = self.compose_cells(range.clone(), false)? else { return Ok(None) };
         let out = &self.buffer.cjk.out;
         let mut at = range.start;
         let mut lead = 0.;

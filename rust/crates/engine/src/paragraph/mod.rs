@@ -156,6 +156,7 @@ pub struct Composer {
     ink: Ink,
     input: Input,
     labels: Option<Box<ruby::Labels>>,
+    lettering: Option<Box<(crate::comics::lettering::panel::Letterer, crate::comics::lettering::LetterPainter)>>,
 }
 impl Composer {
     /// Create a worker using the supplied font library.
@@ -173,7 +174,15 @@ impl Composer {
             ink: Ink::default(),
             input: Input::default(),
             labels: None,
+            lettering: None,
         }
+    }
+    pub(crate) fn lettering(
+        &mut self,
+    ) -> (&mut Typesetter, &mut crate::comics::lettering::panel::Letterer, &mut crate::comics::lettering::LetterPainter)
+    {
+        let (solve, paint) = self.lettering.get_or_insert_with(Default::default).as_mut();
+        (&mut self.worker, solve, paint)
     }
     /// Access direct shaping and font registration on this worker.
     pub fn typesetter(&mut self) -> &mut Typesetter {

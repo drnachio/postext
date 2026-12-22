@@ -313,6 +313,7 @@ impl<'a> Stream<'a, '_> {
             }
         }
         match f.object.as_deref() {
+            Some(Object::Comic(_)) => return Err(Error::Unsupported("comic display list".into())),
             Some(Object::Image(img)) => self.image(img, mapping)?,
             Some(Object::Table(table)) => self.table(table)?,
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,

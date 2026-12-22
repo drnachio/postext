@@ -26,6 +26,7 @@ fn ordinary(old: &Snapshot, index: usize) -> Option<&Page> {
     let page = old.page(index)?;
     if page.role != PageRole::Body
         || page.composed.is_some()
+        || page.comic().is_some()
         || page.part_band.is_some()
         || !page.note_areas.is_empty()
         || old.diagnostics.on_page(index)

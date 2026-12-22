@@ -53,6 +53,16 @@ pub struct LetterPaint {
     glyphs: Vec<Glyph>,
 }
 impl LetterPaint {
+    // Cached panel sources are relative to the first marked item.
+    // The VDT owns fence-relative source positions for all its panels.
+    pub(crate) fn offset_source(&mut self, base: usize) -> Result<()> {
+        let base = u32::try_from(base).map_err(|_| Error::InvalidPosition)?;
+        for g in &mut self.glyphs {
+            g.source_start = g.source_start.checked_add(base).ok_or(Error::InvalidPosition)?;
+            g.source_end = g.source_end.checked_add(base).ok_or(Error::InvalidPosition)?;
+        }
+        Ok(())
+    }
     /// Ordered draws. Index [Self::glyphs] with each draw's run interval.
     pub fn commands(&self) -> &[LetterDraw] {
         &self.commands

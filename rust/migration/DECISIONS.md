@@ -6794,3 +6794,30 @@ explicit diagnostic. Check both kinds of page independently, including
 ordinary prose, a following heading, a relocated fence, right binding
 and a missing picture. Test cancellation before publishing either half
 and retain the old snapshot on failure.
+## 252 — Resolve design text in its book context (#2611)
+
+**Context.** Measurements from the standalone sheet interface matched
+the corresponding captures. Feeding the same data through the first
+book implementation exposed 143 scalar differences across three
+asymmetric-margin controls. The maximum difference was about
+4.55e-13 px. Three chapter projections also differed. The displacement
+in a Japanese chapter exceeded 200 px despite identical panel geometry.
+
+**Decision.** Reflect the resolved rectangle with the same subtraction
+as `mirrorContentArea` in the original book. Resolve the shaping
+language and punctuation policy from the actual publication. Reuse
+the paragraph composer's CJK settings and pass them to the lettering
+worker. Reserve full punctuation cells, without hanging, compression
+or additional Han–Latin spacing, during width search. Apply the
+resolved punctuation settings to the selected lines. The lettering
+locale can change the vertical metric region independently of the
+document's region. Include the settings in panel equality and cache
+identity. A standalone catalogue retains the prior defaults.
+
+**Verification.** Replaying the 47 original captures with these changes
+preserves the visible lines, positions and widths in all twelve
+translations and the original right-binding geometry. The standalone
+sheet comparison remains separate. Making the shared CJK settings
+comparable changes the embedded source stamp. Rebuilding the shipped
+line-breaking module from the pinned inputs produces the same 1,368,433
+binary bytes.

@@ -134,6 +134,10 @@ pub(super) fn reserve(
     // identify both halves of a spread and every continuation separately.
     for (&page, &(item, k)) in &flow.fixed {
         job.cancel.check()?;
+        if matches!(items[item].content, Content::Control(Control::Comic { .. })) {
+            last_page = last_page.max(page as u32);
+            continue;
+        }
         let Content::Control(Control::Sheets(set)) = &items[item].content else { return Err(Error::InvalidPosition) };
         let leaf = &set.pages[k];
         let frame = (page as u32, 0);

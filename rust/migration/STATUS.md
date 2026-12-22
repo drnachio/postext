@@ -139,5 +139,10 @@ A middle edit with two columns takes 6.130 ms in Rust and
   separately preserves the original and corrected JS measurement
   results. [Sheet composition](../crates/engine/README.md#compose-all-lettering-on-a-page)
   handles the cast, obstacles and physical projection of spreads.
-  Book flow, rich text panels, interactive integration and complete
-  exports remain open.
+  [Native book flow](CONFORMANCE.md#authored-comic-pages-in-a-book-2611)
+  places single pages and facing spreads. The two original book hosts
+  and both Rust targets agree on all 47 book projections. The
+  [book example](../crates/engine/README.md#read-comic-pages-from-a-book)
+  edits a script and locates individual glyphs. Rich text panels,
+  strips, interactive integration, display and complete publication
+  support remain open.

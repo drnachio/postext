@@ -222,9 +222,16 @@ impl PageStyle {
     /// Content area for a zero-based physical page.
     pub fn content_area(&self, page: usize) -> Rect {
         let m = self.margins;
-        let x = if self.mirror && ((page % 2 == 1) != self.right_binding) { m.right } else { m.left };
         let t = self.trim_offset();
-        Rect::new(x + t, m.top + t, self.width - m.left - m.right, self.height - m.top - m.bottom)
+        let width = self.width - m.left - m.right;
+        // Reflect the resolved rectangle about the physical sheet. A
+        // separately converted right inset can differ by one rounding
+        // step, which propagates through a facing grid and its lettering.
+        let mut x = m.left + t;
+        if self.mirror && ((page % 2 == 1) != self.right_binding) {
+            x = self.sheet().width - (x + width);
+        }
+        Rect::new(x, m.top + t, width, self.height - m.top - m.bottom)
     }
     /// Text frames in reading order. Vertical columns of lines can stack
     /// into multiple bands separated by horizontal gutters.

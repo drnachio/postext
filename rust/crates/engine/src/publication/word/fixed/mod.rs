@@ -250,6 +250,7 @@ impl PageWriter<'_, '_> {
             self.text_box(None, &c.header, "callout", c.body, None)?;
         }
         match f.object.as_deref() {
+            Some(Object::Comic(_)) => return Err(crate::Error::Unsupported("comic page in fixed Word".into())),
             Some(Object::Table(t)) => self.table(f, t)?,
             Some(Object::Image(img)) => self.placed_image(img, false, f.transform)?,
             Some(Object::Vector { bounds, svg, alt }) => self.placed_image(

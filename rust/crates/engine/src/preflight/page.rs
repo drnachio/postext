@@ -193,6 +193,7 @@ impl Scan<'_> {
             }
             if let Some(o) = f.object.as_deref() {
                 let (part, id) = match o {
+                    Object::Comic(_) => ("comic", None),
                     Object::Image(img) => {
                         self.image(p, img, f.transform, source)?;
                         if img.svg.is_none() && !img.file.as_deref().is_some_and(|f| f.ends_with(".svg")) {

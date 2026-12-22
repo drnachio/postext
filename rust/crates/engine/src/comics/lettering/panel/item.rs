@@ -194,6 +194,9 @@ pub struct PanelPolicy {
     pub line_break: Option<CjkLineBreakLevel>,
     /// Optional vertical metrics region.
     pub region: Option<CjkRegion>,
+    /// Punctuation and spacing when composing the chosen lines.
+    /// The panel orientation and dialogue language are resolved separately.
+    pub composition: Option<postext_measure::CjkCompositionCfg>,
     /// Optional document shaping language.
     pub language: Option<Arc<str>>,
     /// Maximum automatic upright digit group in vertical text.
@@ -211,6 +214,7 @@ impl Default for PanelPolicy {
             line_break: None,
             region: None,
             language: None,
+            composition: None,
             upright_digits: 2,
         }
     }

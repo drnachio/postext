@@ -104,6 +104,9 @@ impl Pagination {
         let mut changes = self.numbers.iter().peekable();
         for (&index, &(i, n)) in &self.fixed {
             job.cancel.check()?;
+            if matches!(items[i].content, Content::Control(Control::Comic { .. })) {
+                continue;
+            }
             let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };
             let leaf = &set.pages[n];
             let mut label = None;

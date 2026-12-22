@@ -4422,3 +4422,62 @@ and at most 1,048,576 copied foreign clip points per panel.
 `plan.policy.limits` applies to text and search. A consumer can
 cancel between panels and during a long search. This operation
 handles lettering. Rich body flow in text panels is still separate.
+## Read comic pages from a book
+
+The book compositor handles `:::page` scripts between ordinary blocks.
+The chapter owns the original script. Each physical sheet exposes its
+own clipping geometry, visible balloons and source-bearing fragment.
+Both sides of a spread borrow the same board, panel text and glyphs.
+Use `Page::facing_page` for the other physical index. The first side
+can be on the right. A parity blank has its own number and no comic.
+The example accepts the same Comic Neue font file as above.
+
+```rust
+use postext_engine::{Document, Edit, Engine, Result};
+use serde_json::json;
+
+fn main() -> Result<()> {
+    let source = "Before.\n\n:::page\n::panel\nAna: Hello!\n:::\n\nAfter.";
+    let mut engine = Engine::new();
+    let bytes = std::fs::read(std::env::args_os().nth(1).unwrap()).unwrap();
+    engine.register_font("Comic Neue", bytes)?;
+    let document = Document::markdown(source).with_config(json!({
+        "bodyText":{"fontFamily":"Comic Neue"},
+        "comics":{"lettering":{"fontFamily":"Comic Neue"}}
+    }))?;
+    let mut session = engine.session(document)?;
+    let original = session.compose()?;
+    let page = original.page(1).unwrap();
+    let board = page.comic().unwrap();
+    let owner = page.fragments[0].block;
+    for (placed, drawing) in board.balloons() {
+        println!("{} {:?}", placed.balloon.id, placed.bounds());
+        for glyph in drawing.glyphs() {
+            let span = original.source_units(owner, glyph.source()).unwrap();
+            println!("{:?} {:?}", span.bytes(), glyph.origin + placed.offset);
+        }
+    }
+    let at = source.find("Hello").unwrap();
+    let update = session.edit(Edit::new(&original, 0, at..at + 5, "Welcome"))?;
+    let new_page = update.snapshot.page(1).unwrap();
+    assert_ne!(new_page.comic(), Some(board));
+    assert_eq!(original.page_count(), 3);
+    Ok(())
+}
+```
+
+`Comic::sheet` borrows the physical panels, dividers and artwork.
+`Comic::text` borrows the logical lettering of the whole board.
+`Comic::lettering` projects conflicts and visible geometry onto this
+sheet. `Comic::ink` addresses positioned runs on the uncut board by
+original panel and balloon index. In the VDT the glyph source offsets
+are relative to the fence. The example prints the baseline origins
+before any artistic rotation or skew. The logical panel data and the
+standalone lettering API retain their panel-local addressing.
+
+`Catalogue::from_styles` uses the book's shaping language, CJK design
+settings and upright digits. `Catalogue::resolve` keeps the standalone
+sheet convention. The search reserves full punctuation cells in both
+modes. Final lines in a book can use the document's compression, hanging
+and inter-script spacing. The engine resolves pictures from project
+metadata without reading their pixel data during pagination.

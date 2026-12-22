@@ -102,6 +102,7 @@ impl Projection<'_> {
     }
     pub(super) fn object(&mut self, items: &mut Vec<Item>, f: &Fragment, obj: &Object) -> Result<()> {
         match obj {
+            Object::Comic(_) => return Err(crate::Error::Unsupported("comic page in editable IDML".into())),
             Object::Image(img) => items.push(Item::Image(self.image(img, f.transform)?)),
             Object::Vector { bounds, svg, alt } => items.push(Item::Image(self.vector(svg, alt, *bounds, f.transform))),
             Object::Table(table) => {

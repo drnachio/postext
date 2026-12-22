@@ -29,6 +29,7 @@ pub use catalogue::{Catalogue, Character, StyleRequest};
 pub use drawing::{LetterDraw, LetterPaint, LetterPainter};
 pub use fit::{Axes, fit_superellipse};
 pub use geometry::{Boundary, append_path, path_data};
+pub use postext_measure::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, CjkPunctWidth};
 pub use prepare::{Preparer, TextPolicy};
 pub use rank::{LineChoice, LineMeasure, LineSearch, LineSettings, RankedLine};
 pub use setting::{

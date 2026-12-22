@@ -47,6 +47,10 @@ impl PanelPolicy {
         let mut options = LetterOptions::new(style, locale, vertical);
         options.mirrored = self.mirrored;
         options.language = self.language.as_deref();
+        options.composition = self.composition.as_ref();
+        if let Some(c) = self.composition {
+            options.breaks.enclosed_as_cjk = c.enclosed_as_cjk;
+        }
         options.upright_digits = self.upright_digits;
         if let Some(level) = self.line_break {
             options.breaks.level = level

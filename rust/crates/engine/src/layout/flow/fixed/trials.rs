@@ -158,6 +158,7 @@ impl Trials<'_, '_> {
                     Content::Display(d) => {
                         if let Some(obj) = d.object.as_deref() {
                             let r = match obj {
+                                Object::Comic(c) => c.sheet().frame,
                                 Object::Image(v) => v.bounds,
                                 Object::Table(t) => t.bounds,
                                 Object::Vector { bounds, .. } => *bounds,

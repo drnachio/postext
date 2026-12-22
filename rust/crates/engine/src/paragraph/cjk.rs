@@ -23,7 +23,7 @@ pub(super) fn region(style: &ParagraphStyle) -> CjkRegion {
     }
 }
 
-pub(super) fn upright_digits(style: &ParagraphStyle) -> u8 {
+pub(crate) fn upright_digits(style: &ParagraphStyle) -> u8 {
     style.cjk["uprightDigits"].as_u64().unwrap_or(2).min(4) as u8
 }
 
@@ -326,43 +326,12 @@ pub(crate) fn dash_metrics(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-pub(super) fn set(
-    worker: &mut Typesetter,
-    cjk: &mut CjkComposer,
-    direction: &mut super::direction::Cache,
-    lang: &mut crate::Languages,
-    ink: &mut Ink,
-    ctx: &Context<'_>,
-    widths: &Widths<'_>,
-    seeds: &[super::ruby::Seed],
-    lines: &mut Vec<Arc<Line>>,
-) -> Result<Option<bool>> {
-    let p = ctx.style;
+/// The same punctuation and inter-script spacing policies apply to
+/// paragraphs and to final design lines on a comic page.
+pub(crate) fn composition(p: &ParagraphStyle, vertical: bool) -> CjkCompositionCfg {
     let v = &p.cjk;
-    let input = ctx.input;
-    let vertical = p.writing.vertical();
-    let em = p.text.size;
-    let mut spans: Vec<_> = input
-        .spans
-        .iter()
-        .enumerate()
-        .map(|(i, s)| CjkSpanIn {
-            start: s.start,
-            len: s.len,
-            font_slot: s.font_slot,
-            bold: s.bold,
-            italic: s.italic,
-            caption_label: false,
-            inserted: false,
-            orient: input.orientation(s.start as usize).map_or(ORIENT_NONE, |(_, kind)| *kind),
-            style_key: i as u32,
-        })
-        .collect();
-    let region = region(p);
-    let level = level(p);
-    let composition = CjkCompositionCfg {
-        region,
+    CjkCompositionCfg {
+        region: region(p),
         vertical,
         punctuation_width: match v["punctuationWidth"].as_str() {
             Some("fullwidth") => CjkPunctWidth::Fullwidth,
@@ -391,7 +360,44 @@ pub(super) fn set(
         enclosed_as_cjk: v["enclosedAsCjk"] != false,
         latin_spacing_edge_western: v["latinSpacingEdge"] == "western",
         grid_full_lines: v["grid"]["enabled"] == true && v["grid"]["fullLines"] == true,
-    };
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn set(
+    worker: &mut Typesetter,
+    cjk: &mut CjkComposer,
+    direction: &mut super::direction::Cache,
+    lang: &mut crate::Languages,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    widths: &Widths<'_>,
+    seeds: &[super::ruby::Seed],
+    lines: &mut Vec<Arc<Line>>,
+) -> Result<Option<bool>> {
+    let p = ctx.style;
+    let input = ctx.input;
+    let vertical = p.writing.vertical();
+    let em = p.text.size;
+    let mut spans: Vec<_> = input
+        .spans
+        .iter()
+        .enumerate()
+        .map(|(i, s)| CjkSpanIn {
+            start: s.start,
+            len: s.len,
+            font_slot: s.font_slot,
+            bold: s.bold,
+            italic: s.italic,
+            caption_label: false,
+            inserted: false,
+            orient: input.orientation(s.start as usize).map_or(ORIENT_NONE, |(_, kind)| *kind),
+            style_key: i as u32,
+        })
+        .collect();
+    let region = region(p);
+    let level = level(p);
+    let composition = composition(p, vertical);
     let mut metrics = [CjkDashMetrics::default(); postext_measure::rich::tokenize::NATIVE_FONT_SLOTS];
     let mut present = 1u16;
     for span in &input.spans {

@@ -16454,3 +16454,59 @@ standalone WebAssembly module.
 
 The [geometry checks](CONFORMANCE.md#repeated-candidates-in-a-lettering-search-2610)
 also cover the full comparison corpus and directed repair cases.
+### Native book flow around comic pages (#2611)
+
+Keep `work` from the [two original captures](#original-book-flow-around-comic-pages-2611).
+Build the native and bare `comic_dialogue` probes as for the
+[standalone sheets](#native-illustrated-sheets-2608). No WASI or
+JavaScript imports are permitted in the module. Both probes receive
+the same 29 font files and the original source/config/resource rows.
+
+```sh
+src=rust/migration/comics
+bin="$dir/release/examples/comic_dialogue"
+module="$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+for suite in flow chapters; do
+  d="$work/$suite"
+  input="$d/wasm/book-inputs.jsonl"
+  /usr/bin/time -l env PATH="" "$bin" --illustrated "$POSTEXT_SHEET_FONTS" \
+    < "$input" > "$d/direct.jsonl"
+  node "$src/wasm.mjs" "$module" --illustrated < "$input" > "$d/bare.jsonl"
+  for target in direct bare; do
+    set --
+    if test "$target" = bare; then set -- --smoke; fi
+    python3 -B "$src/audit.py" "$d" --volumes --require "$@" \
+      --before "$src/../results/comics-book-$suite-before.json" \
+      --book "$d/$target.jsonl"
+  done
+done
+```
+
+M4, first of three consecutive invocations, 101 samples per book
+after warmup. The figures are the medians of the per-book percentiles.
+The [controls](results/comics-book-flow-direct.json) and
+[chapters](results/comics-book-chapters-direct.json) match in all
+three runs and in the untimed bare module. Requested storage counts
+allocations and reallocation requests during the Rust call. File
+loading, adapter projection and rasterization are outside the call.
+
+| Series | Direct Rust p50 ms | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 24 focused | 0.0276255 | 0.028750 | 0.0299795 | 477 | 73,117 |
+| 23 chapters | 0.249917 | 0.256291 | 0.262625 | 2,341 | 410,559 |
+
+The two other chapter p50s were 0.247458 and 0.244458 ms. The highest
+individual p99 in the first run was 1.704166 ms for the Arabic episode.
+Median process peak RSS across the three runs, including the adapter,
+was 79,380,480 bytes for the focused suite and 85,426,176 for chapters.
+The multipurpose probe now links the book engine and weighs 10,158,064
+bytes native and 10,824,342 in WASM.
+
+Each call to `Session::compose` runs the full book parser and pagination
+with a warm worker and existing resolved styles. The original host
+`buildDocument` also receives its config each time and uses a warm
+global panel cache. Its chapter p50s were 0.597083 and 0.593917 ms.
+The native book additionally retains positioned glyphs. Account for
+these differences in setup and work before comparing durations.
+Measuring a change to an actual utterance is a [separate workload](#reuse-during-a-search-2610)
+that misses the affected panel's cache.

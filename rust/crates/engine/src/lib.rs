@@ -71,7 +71,7 @@ pub use style::{
     TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{
-    Column, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment, FrameText,
+    Column, Comic, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment, FrameText,
     HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, Snapshot,
     Statistics, TaskBox, VisualDocument,
 };

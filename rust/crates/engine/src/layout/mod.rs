@@ -91,6 +91,7 @@ struct Numbering {
 #[derive(Clone)]
 enum Control {
     Sheets(Arc<flow::fixed::Set>),
+    Comic { fence: usize, spread: bool },
     Break { target: PageBreak, force: bool, manual: bool },
     Part(Arc<crate::PageStyle>),
     EndPart,

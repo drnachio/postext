@@ -149,6 +149,7 @@ impl Assets {
             }
             let Some(obj) = obj else { continue };
             match obj {
+                Object::Comic(_) => return Err(Error::Unsupported("comic page in reader publication".into())),
                 Object::Image(img) => add(Picture::Block(i), Some(img))?,
                 Object::Vector { .. } => add(Picture::Block(i), None)?,
                 Object::Table(t) => {

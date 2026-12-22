@@ -107,7 +107,12 @@ fn absolute(v: &Value, dpi: f64, default: f64) -> Result<f64> {
 impl Catalogue {
     /// Resolve directly from document styles at a sheet's effective DPI.
     pub fn from_styles(styles: &Styles, dpi: f64) -> Result<Self> {
-        Self::resolve(&styles.settings, &styles.locale, dpi)
+        let mut book = Self::resolve(&styles.settings, &styles.locale, dpi)?;
+        let body = &styles.body;
+        book.policy.language = (!body.text.host_shaping).then(|| styles.locale.clone());
+        book.policy.composition = Some(crate::paragraph::cjk::composition(body, false));
+        book.policy.upright_digits = crate::paragraph::cjk::upright_digits(body);
+        Ok(book)
     }
     /// Read the `comics`, `layout` and `colorPalette` sections of a
     /// configuration. Supply the resolved language, including any chapter

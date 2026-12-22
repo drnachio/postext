@@ -392,6 +392,12 @@ pub(super) fn all(
                 #[cfg(feature = "csl")]
                 BlockKind::Directive(name) if matches!(name.as_ref(), "references" | "bibliography") => continue,
                 BlockKind::Directive(name) => {
+                    if name.as_ref() == "page"
+                        && let Some((fence, script)) = c.comic_entry(index)
+                    {
+                        list.push(Item::control(id, Control::Comic { fence, spread: script.is_spread() }, plan.styles));
+                        continue;
+                    }
                     if let Some(item) = control(plan, id, b, name) {
                         list.push(item);
                         continue;

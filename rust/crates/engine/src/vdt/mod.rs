@@ -2,6 +2,8 @@
 //! a single immutable revision. Tree and page clones share their storage.
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
+mod comic;
+pub use comic::Comic;
 mod composed;
 pub(crate) use composed::{ModuleDirectory, ModuleWindow};
 mod design_role;

@@ -34,6 +34,9 @@ pub struct LetterOptions<'a> {
     pub region: CjkRegion,
     /// Rules used to identify possible cuts.
     pub breaks: BreakPolicy,
+    /// Optional CJK design rules for the final lines. Candidate widths
+    /// retain full punctuation cells irrespective of compression settings.
+    pub composition: Option<&'a postext_measure::CjkCompositionCfg>,
     /// Document-specific shaping language. Use the stand-alone
     /// font-file convention when none has been supplied.
     pub language: Option<&'a str>,
@@ -60,7 +63,17 @@ impl<'a> LetterOptions<'a> {
             level: if japanese { CjkLineBreakLevel::JaVeryStrict } else { CjkLineBreakLevel::Gb },
             ..BreakPolicy::default()
         };
-        Self { style, locale, vertical, mirrored: false, region, breaks, language: None, upright_digits: 2 }
+        Self {
+            style,
+            locale,
+            vertical,
+            mirrored: false,
+            region,
+            breaks,
+            composition: None,
+            language: None,
+            upright_digits: 2,
+        }
     }
 }
 
@@ -215,7 +228,7 @@ impl LetterMeasure<'_> {
         }
         if !text.contains('\n')
             && crate::paragraph::cjk::design_cells(text, self.options.vertical)
-            && let Some(width) = self.compose_cells(range.clone())?
+            && let Some(width) = self.compose_cells(range.clone(), true)?
         {
             return Ok(width);
         }

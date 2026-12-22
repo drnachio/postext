@@ -378,9 +378,12 @@ pub struct ParsedChapter {
 impl ParsedChapter {
     /// Borrow the typed page, spread or strip attached to a block.
     pub fn comic(&self, index: usize) -> Option<&crate::comics::Script> {
+        self.comic_entry(index).map(|p| p.1)
+    }
+    pub(crate) fn comic_entry(&self, index: usize) -> Option<(usize, &crate::comics::Script)> {
         let entries = self.comics.as_deref()?;
         let i = entries.binary_search_by_key(&index, |e| e.0).ok()?;
-        Some(&entries[i].1)
+        Some((i, &entries[i].1))
     }
     /// Block indices and comic scripts in source order. Enumerate this
     /// iterator for the zero-based comic fence number within the chapter.

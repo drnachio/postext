@@ -232,3 +232,50 @@ pub(super) fn project(
     assert_eq!(result, cached);
     project(&cached, requests)
 }
+
+// Exercise the public book path, with no precomputed geometry, host
+// callbacks, parsed fences or expected page numbers in its inputs.
+pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer) -> Result<Value> {
+    use postext_engine::{
+        CONFIG_VERSION, Chapter, Engine, OpenOptions, Snapshot,
+        vdt::{BlankReason, DecorationSource},
+    };
+    let text = row["markdown"].as_str().unwrap();
+    let locale = row["config"]["locale"].as_str().unwrap_or("en");
+    let manifest = json!({"id":"comic","name":"Comic","version":2,"locale":locale,
+        "configVersion":CONFIG_VERSION,"chapters":[{"file":"sample.md","title":"Sample"}],
+        "config":row["config"],"resources":row["resources"]});
+    let doc = OpenOptions::default().from_parts(
+        manifest,
+        vec![Chapter::new("sample.md", "Sample", text)],
+        Default::default(),
+    )?;
+    let engine = Engine::with_fonts(faces.fonts().clone());
+    let mut session = engine.session(doc)?;
+    let project = |snapshot: &Snapshot| -> Result<Value> {
+        let mut pages = Vec::new();
+        for p in snapshot.pages() {
+            let header = p.running.iter().any(|e| matches!(e.source, DecorationSource::Header(_)));
+            let footer = p.running.iter().any(|e| matches!(e.source, DecorationSource::Footer(_)));
+            let mut out = json!({"index":p.index,"label":p.label.as_ref(),"number":p.number,
+                "width":p.bounds.width,"height":p.bounds.height,"content":rect(p.content),
+                "parity":p.blank_reason==Some(BlankReason::Parity),"header":header,"footer":footer,"columns":p.columns.len()});
+            if let Some(c) = p.comic() {
+                let base = snapshot.page_source(p.index).unwrap().start.utf16;
+                if c.spread().is_some() {
+                    let opposite = snapshot.page(p.facing_page().unwrap()).unwrap().comic().unwrap();
+                    assert!(std::ptr::eq(c.spread().unwrap(), opposite.spread().unwrap()));
+                }
+                out["comic"] = page(c.sheet(), c.lettering(), p.index, base)?["comic"].take();
+            }
+            pages.push(out);
+        }
+        let binding = if snapshot.styles().page.right_binding { "right" } else { "left" };
+        Ok(json!({"binding":binding,"pages":pages}))
+    };
+    let before = project(&session.compose()?)?;
+    rec.sample("compose", || Ok(std::hint::black_box(session.compose()?).page_count()))?;
+    let result = project(&session.compose()?)?;
+    assert_eq!(before, result);
+    Ok(result)
+}

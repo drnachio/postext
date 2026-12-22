@@ -192,7 +192,11 @@ impl Floats {
         for group in items.split(|item| {
             matches!(
                 item.content,
-                Content::Control(crate::layout::Control::Break { .. } | crate::layout::Control::Sheets(_))
+                Content::Control(
+                    crate::layout::Control::Break { .. }
+                        | crate::layout::Control::Sheets(_)
+                        | crate::layout::Control::Comic { .. }
+                )
             )
         }) {
             let mut visible = group.iter().filter(|item| item.lines() > 0);

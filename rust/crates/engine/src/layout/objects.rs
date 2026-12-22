@@ -441,6 +441,8 @@ pub(super) fn build(
 
 pub(super) fn translated(object: &Object, delta: Point) -> Object {
     match object {
+        // Comic panels share the sheet transform of their owning fragment.
+        Object::Comic(c) => Object::Comic(c.clone()),
         Object::Image(image) => Object::Image(Image { bounds: image.bounds.translate(delta), ..image.clone() }),
         Object::Vector { bounds, svg, alt } => {
             Object::Vector { bounds: bounds.translate(delta), svg: svg.clone(), alt: alt.clone() }

@@ -157,6 +157,7 @@ impl Fragment {
     /// address each line, table cell and inner image separately.
     pub fn exchange_resource_line(&self, axes: Transform, column: Rect) -> Option<Rect> {
         let body = match self.object.as_deref()? {
+            super::Object::Comic(c) => c.sheet().frame,
             super::Object::Image(image) => image.bounds,
             super::Object::Table(table) => table.bounds,
             super::Object::Vector { bounds, .. } => *bounds,
@@ -407,6 +408,9 @@ impl ComposedPage {
 impl Page {
     /// Physical index of the other half of an authored spread.
     pub fn facing_page(&self) -> Option<usize> {
+        if self.comic().and_then(super::Comic::spread).is_some() {
+            return if self.fragments.first()?.last { self.index.checked_sub(1) } else { self.index.checked_add(1) };
+        }
         match self.composed.as_ref()?.half? {
             0 => self.index.checked_add(1),
             1 => self.index.checked_sub(1),
@@ -573,9 +577,13 @@ impl VisualDocument {
         let to = page.frame(name)?;
         self.linked_frame(to.continued_from_chapter.unwrap_or(page.first.chapter), to.continued_from.as_deref()?)
     }
-    /// Full original source of a composed page, including its fences.
+    /// Full original source of a composed or illustrated page, including its fences.
     pub fn page_source(&self, index: usize) -> Option<SourceRange> {
-        let page = self.page(index)?.composed.as_ref()?;
+        let physical = self.page(index)?;
+        if physical.comic().is_some() {
+            return self.source(physical.fragments.first()?.block);
+        }
+        let page = physical.composed.as_ref()?;
         let first = self.source(page.first)?;
         Some(SourceRange { end: self.source(page.last)?.end, ..first })
     }

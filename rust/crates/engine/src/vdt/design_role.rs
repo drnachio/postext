@@ -93,6 +93,9 @@ impl<'a> DesignRole<'a> {
         if page.role == PageRole::Blank {
             return Self::Blank;
         }
+        if page.comic().is_some() {
+            return Self::Comic;
+        }
         if page.part_band.is_some() {
             return Self::Part;
         }

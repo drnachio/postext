@@ -388,6 +388,8 @@ impl Table {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum Object {
+    /// A physical view of an illustrated page or spread.
+    Comic(super::Comic),
     /// Deferred image.
     Image(Image),
     /// Native table.

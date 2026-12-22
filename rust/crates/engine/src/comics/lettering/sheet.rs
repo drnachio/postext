@@ -105,8 +105,19 @@ impl<'a> SheetPlan<'a> {
         &self,
         worker: &mut Typesetter,
         cache: &mut Letterer,
+        lookup: impl FnMut(&str) -> Result<ArtNotes>,
+        cancel: &CancellationToken,
+        observe: impl FnMut(&PanelArea, &[LetterItem], &PanelPolicy),
+    ) -> Result<SheetText> {
+        self.compose_resolving(worker, cache, lookup, cancel, |_| Ok(()), observe)
+    }
+    pub(crate) fn compose_resolving(
+        &self,
+        worker: &mut Typesetter,
+        cache: &mut Letterer,
         mut lookup: impl FnMut(&str) -> Result<ArtNotes>,
         cancel: &CancellationToken,
+        mut resolve: impl FnMut(&mut LetterItem) -> Result<()>,
         mut observe: impl FnMut(&PanelArea, &[LetterItem], &PanelPolicy),
     ) -> Result<SheetText> {
         cancel.check()?;
@@ -150,7 +161,8 @@ impl<'a> SheetPlan<'a> {
             let mut budget = policy.limits.units;
             for (k, line) in lines.iter().enumerate() {
                 cancel.check()?;
-                let item = self.catalogue.item(b.panel, k, line)?;
+                let mut item = self.catalogue.item(b.panel, k, line)?;
+                resolve(&mut item)?;
                 budget = budget.checked_sub(item.text.sources().len()).ok_or(Error::Limit("panel text length"))?;
                 items.push(item);
             }
