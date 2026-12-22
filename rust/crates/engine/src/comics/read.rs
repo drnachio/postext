@@ -103,8 +103,7 @@ impl Line<'_> {
         let after = self.raw.trim_matches(space).strip_prefix("::panel")?;
         let header = self.trimmed();
         let properties = suffix(after, header.start + 7)?;
-        let text = properties.flag("text") == Some(true)
-            && !properties.get("text").is_some_and(|s| s.eq_ignore_ascii_case("none"));
+        let text = properties.enabled("text") == Some(true);
         Some(Panel { source: header.clone(), header, text: text.then_some(0..0), properties, items: Vec::new() })
     }
 }

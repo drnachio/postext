@@ -20,14 +20,8 @@ impl Safe {
         }
         let original = image.crop;
         let outer = original.unwrap_or(Rect::new(0., 0., 1., 1.));
-        let local = Rect::new(
-            (area.x - outer.x) / outer.width,
-            (area.y - outer.y) / outer.height,
-            area.width / outer.width,
-            area.height / outer.height,
-        );
         Some(Self {
-            area: super::normalized_crop(local)?,
+            area: crate::media::crop::within(area, outer)?,
             original,
             aspect: f64::from(h) * outer.height / (f64::from(w) * outer.width),
         })

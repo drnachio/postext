@@ -3686,3 +3686,48 @@ means the reader recovered text without an explicit panel. Inspect
 A script can also be read on its own with `Script::parse`.
 `balloon_text` handles a single line or joined continuations.
 No font or image is needed to read the script or edit the grid.
+
+## Resolve panel artwork in memory
+
+Prepare a `FrameLayout` from resolved publication styles for a physical
+page. `FrameLayout::fixed` accepts a custom frame or a measured strip
+slot. Provide a lookup over prepared `Picture` records, or use
+`Picture::lookup` with a loaded document. The callback receives only
+the identifiers requested by the current script.
+
+```rust
+use postext_engine::{Point, Result, Styles, comics::{FrameLayout, Picture, Script}};
+use serde_json::json;
+
+fn artwork() -> Result<()> {
+    let source = ":::page{split=\"* | *\"}\n::panel{#pier art=harbour}\n::panel\n:::";
+    let script = Script::parse(source)?.unwrap();
+    let styles = Styles::resolve(&json!({"page":{"dpi":144}}), "en")?;
+    let layout = FrameLayout::from_page(&styles, 0)?;
+    let harbour = Picture::read(&json!({
+        "kind":"bitmap", "id":"harbour", "file":"harbour.jpg",
+        "width":1800, "height":1400, "altText":"A fishing boat entering the harbour"
+    })).unwrap();
+    let sheet = layout.layout(&script, 0, |id| {
+        (id == "harbour").then(|| harbour.clone())
+    })?;
+    let pier = sheet.frame_by_id("cm0:pier").unwrap();
+    let centre = pier.art.as_ref().unwrap().placement.point(Point::new(0.5, 0.5));
+    assert_eq!(sheet.hit(centre).unwrap().index, 0);
+    assert_eq!(pier.alt.as_deref(), Some("A fishing boat entering the harbour"));
+    Ok(())
+}
+```
+
+`Sheet::panels` keeps physical geometry and source panel indices
+together. An inset consumes no split cell. `Sheet::hit` checks the
+padded outline and gives the topmost inset priority. For a renderer,
+`ArtBox::source` is the visible fraction of the original unmirrored
+picture. `ArtBox::bounds` positions the entire picture in the frame.
+Project original normalized points and rectangles with `point` and
+`rect`. Check `Sheet::warnings` for protected-area recovery.
+
+Use `Script::strip` to resolve floating or inline strip attributes.
+Compute its width, offset and extent using the available measure,
+writing mode, page density and height limit. The functions return
+layout pixels and do not require a canvas.

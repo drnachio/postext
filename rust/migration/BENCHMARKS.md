@@ -14674,3 +14674,39 @@ serialization and reading the associated warning records.
 | Crop, 720 inputs | 0.000166 / 0.000209 / 0.000375 | 0.000167 / 0.000209 / 0.000416 |
 | Strip measures, 16 inputs | 0.004417 / 0.007646 / 0.013084 | 0.004584 / 0.007084 / 0.011688 |
 | Frames, 151 inputs | 0.039917 / 0.086292 / 0.176583 | 0.041500 / 0.083292 / 0.171083 |
+
+### Native comic artwork and frames (#2587)
+
+Repeat the [physical frame baseline](#original-comic-artwork-and-physical-frame-baseline-2587)
+and use the same `out`. [The release replay](results/comics-art.json)
+uses a direct native metadata callback. Both hosts and Rust prepare
+the resource index and settings before measuring. Rust stores extra
+source associations and retains a single geometry for each panel
+and its frame. The exchange adapter expands these outside the timer.
+
+```sh
+(
+  cd rust
+  cargo build --locked --offline --release --no-default-features -p postext-engine --example comic_art
+  bin=$(cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+  for suite in crops sizes plates
+  do
+    env PATH="" "$bin/comic_art" < "$out/wasm/$suite-inputs.jsonl" > "$out/$suite"
+  done
+)
+python3 -B rust/migration/comics/audit.py "$out" --art --require \
+  --crops "$out/crops" --sizes "$out/sizes" --plates "$out/plates" \
+  --before rust/migration/results/comics-art-before.json --output "$out/verified-art.json"
+```
+
+The Rust figures below use the same per-case percentile aggregation
+in ms. Requested bytes include storage for the returned geometry.
+One crop is close to the granularity of the timer. The frame timer
+processes two views of a whole chapter, without any dialogue layout.
+Neither benchmark includes reading image bytes or generating glyphs.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Crop | 0.000042 | 0.000083 | 0.000084 | 0 | 0 |
+| Four sets of strip measurements | 0.000563 | 0.000605 | 0.000625 | 1 | 256 |
+| Frames in two views | 0.005208 | 0.005333 | 0.005500 | 117 | 20,992 |

@@ -22,28 +22,7 @@ pub(super) fn value(v: &Value, default: f64) -> f64 {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.0 && *n <= 1e7).unwrap_or(default)
 }
 
-/// Compose fractional image coordinates, including an optional authored crop.
-pub(super) fn crop(parent: Option<Rect>, child: Rect) -> Rect {
-    let r = parent.unwrap_or(Rect::new(0., 0., 1., 1.));
-    Rect::new(r.x + child.x * r.width, r.y + child.y * r.height, child.width * r.width, child.height * r.height)
-}
-pub(super) fn crop_rect(spec: &Value) -> Option<Rect> {
-    normalized_crop(Rect::new(
-        spec["x"].as_f64()?,
-        spec["y"].as_f64()?,
-        spec["width"].as_f64()?,
-        spec["height"].as_f64()?,
-    ))
-}
-fn normalized_crop(Rect { x, y, width, height }: Rect) -> Option<Rect> {
-    let right = (x + width).clamp(0., 1.);
-    let bottom = (y + height).clamp(0., 1.);
-    let x = x.clamp(0., 1.);
-    let y = y.clamp(0., 1.);
-    let w = right - x;
-    let h = bottom - y;
-    (w >= 0.02 && h >= 0.02 && (w < 1. - 1e-6 || h < 1. - 1e-6)).then(|| Rect::new(x, y, w, h))
-}
+pub(super) use crate::media::crop::{crop, crop_rect};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum ImageSlot {
     /// Running illustration. Resolve the physical size before applying a crop.

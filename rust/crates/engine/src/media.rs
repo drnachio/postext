@@ -1,5 +1,6 @@
 //! Image metadata without a raster decoder, device APIs or file I/O.
 //! Reads dimensions for preflight, not a validation of complete image data.
+pub(crate) mod crop;
 mod density;
 pub use postext_layout::qr;
 pub(crate) mod video;

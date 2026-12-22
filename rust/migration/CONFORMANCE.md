@@ -10256,3 +10256,28 @@ fresh parse equality. This gate covers reading and grid editing.
 Physical page and strip placement, artwork, lettering layout,
 publication and preflight need their own checks. Composition still
 reports an unsupported directive where there is no placement.
+
+## Comic frame and artwork controls (#2587)
+
+[ADR 237](DECISIONS.md#237--keep-the-full-image-and-the-source-crop-separate-2587)
+introduces the [in-memory frame API](../crates/engine/README.md#resolve-panel-artwork-in-memory).
+The [native transcript](results/comics-art.json) matches the [unchanged
+original](results/comics-art-before.json) without tolerances for every
+field, including 720 crops, 3,600 anchor projections, 2,160 exclusion
+rectangles and 64 strip size combinations. The full frame pass compares
+both physical views of 151 chapters, including 390 left-to-right and
+172 right-to-left layouts. It checks all 2,210 panel records and
+frame identifiers, 44 insets, 2,128 art placements, 28 foregrounds,
+2,114 alternatives, 256 fitted pages and 234 ordered protected-area
+warnings. This pass deliberately excludes text layout.
+
+[Direct Rust tests](../crates/engine/tests/comic_art.rs) cover metadata
+lookup without decoding, missing pictures, reflected anchors,
+callout backgrounds, overlapping insets, style inheritance, viewer
+density, invalid positions and 288 combinations of image and target
+geometry. For each combination the projection of the visible source
+recovers the intersection of the panel and the authored image crop.
+Shared crop code also runs under the regular picture, plate and
+resource geometry tests. Frame-level measurements leave pagination,
+the two halves of a spread, dialogue, drawing and
+publication to separate checks.

@@ -51,6 +51,10 @@ pub fn polygon_bounds(poly: &[Point]) -> Rect {
     Rect::new(lo.x, lo.y, hi.x - lo.x, hi.y - lo.y)
 }
 
+pub(super) fn contains(polygon: &[Point], bounds: Rect, p: Point) -> bool {
+    polygon.len() >= 3 && bounds.width > 0. && bounds.height > 0. && bounds.contains(p) && point_in_polygon(polygon, p)
+}
+
 fn close(a: Point, b: Point) -> bool {
     (a.x - b.x).abs() < 1e-6 && (a.y - b.y).abs() < 1e-6
 }

@@ -1,6 +1,6 @@
 //! Resolve a panel tree in a page, strip or uncut two-page frame.
 use super::polygon::{HalfPlane, clip_segment, corners};
-use super::{Axis, MIN_PERCENT, SplitList, point_in_polygon, polygon_bounds};
+use super::{Axis, MIN_PERCENT, SplitList, polygon_bounds};
 use crate::{Error, Point, Rect, Result};
 
 /// The page's visual reading direction. Panel zero still comes first.
@@ -83,11 +83,7 @@ impl Cell {
     /// Point on or inside a visible panel. An empty or collapsed
     /// panel cannot capture clicks.
     pub fn contains(&self, p: Point) -> bool {
-        self.polygon.len() >= 3
-            && self.bounds.width > 0.
-            && self.bounds.height > 0.
-            && self.bounds.contains(p)
-            && point_in_polygon(&self.polygon, p)
+        super::polygon::contains(&self.polygon, self.bounds, p)
     }
 }
 
@@ -159,7 +155,7 @@ fn touching(poly: &[Point], bounds: Rect) -> Edges {
         })
         .collect()
 }
-fn rectangular(poly: &[Point], bounds: Rect) -> bool {
+pub(super) fn rectangular(poly: &[Point], bounds: Rect) -> bool {
     poly.len() == 4
         && poly.iter().all(|p| {
             let x = p.x - bounds.x;
