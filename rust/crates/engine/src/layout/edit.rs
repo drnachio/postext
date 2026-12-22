@@ -113,7 +113,7 @@ impl Session {
     }
 
     /// Predict the paragraph and share its proposed text and attributed
-    /// spans. Resolve a proposed run with [crate::GlyphRun::hyperlink]
+    /// spans. Resolve a proposed run with [GlyphRun::hyperlink](super::super::GlyphRun::hyperlink)
     /// against this text. The committed snapshot still has the old targets.
     pub fn preview_with_text(&mut self, edit: Edit<'_>) -> Result<Option<(Preview, crate::markup::Text)>> {
         self.project_preview(edit, |p, text| (p, text.clone()))

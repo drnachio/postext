@@ -8986,3 +8986,17 @@ of the previous link and the fixed swatch colour independently.
 A shared error can survive comparison to a fresh native edition.
 The adaptive HTML sample still prints U+2064 in place of its colour
 sample in this capture. See #2577 for the separate 1.x comparison.
+
+### Package check after inline predictions
+
+The offline consumer comparison following 7e274c319 caught a broken
+`GlyphRun::hyperlink` doc link when Cargo embeds the engine under
+`postext::engine`. The module-relative link resolves in both builds
+with rustdoc warnings denied. The 741-file archive is 13.3 MiB and
+6.0 MiB compressed. The workspace, checkout SDK and extracted package
+agree on 6,669,586 bytes with SHA-256
+`c2be905945d4ba54b5089023d2bdf03337966e3acff710e1f4b3e28fa3e6e0e2`.
+All six packaged doctests pass. The native example with `PATH=""`
+returns a preview, one page, 48 glyphs, one highlight, one changed
+region, one small process text finding and 21,484 PDF and 256,097
+EPUB bytes.
