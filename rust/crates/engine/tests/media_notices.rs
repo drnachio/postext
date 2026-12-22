@@ -123,3 +123,43 @@ fn vacant_space_uses_the_previous_column_and_a_two_line_threshold() -> Result<()
     }
     Ok(())
 }
+
+#[test]
+fn a_heading_tests_minimum_space_but_the_illustration_moves_independently() -> Result<()> {
+    use postext_engine::vdt::Role;
+
+    for cols in [1, 2] {
+        let text = format!("Alba.\n\n## El puerto\n\n{ART}\n\nSur.");
+        let mut session = book(&text, picture(), cols, false)?;
+        let first = session.compose()?;
+        assert!(first.media_notices().is_empty());
+        let after = session.edit(Edit::new(&first, 0, 0..4, "La luz de la mañana en el puerto de Cádiz"))?.snapshot;
+        let heading = after.page(0).unwrap().fragments.iter().find(|f| f.role == Role::Heading(2)).unwrap();
+        assert_eq!(heading.column, 0);
+        let art = after.reference_location("ship").unwrap();
+        assert_eq!(art.page, usize::from(cols == 1));
+        assert_eq!(after.fragment(art).unwrap().column, usize::from(cols == 2));
+        assert_eq!(after.fragment(art).unwrap().bounds.y, 16.);
+        let findings = after.media_notices();
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].change, MediaChange::ResourceMoved { empty_px: 112, empty_mm: 39.5 });
+        assert_eq!(findings[0].page, Some(0));
+        assert!(first.media_notices().is_empty());
+    }
+    Ok(())
+}
+
+#[test]
+fn a_manual_separator_leaves_the_minimum_room_under_the_preceding_heading() -> Result<()> {
+    use postext_engine::vdt::Role;
+
+    for how in ["pagebreak", "columnbreak"] {
+        let source = format!("{}Alba.\n\n## El puerto\n\n:::{how}\n\n{ART}\n\nSur.", "Ría.\n\n".repeat(7));
+        let v = book(&source, picture(), 1, false)?.compose()?;
+        assert_eq!(v.page_count(), 3);
+        assert!(v.page(1).unwrap().fragments.iter().any(|f| f.role == Role::Heading(2)));
+        assert_eq!(v.reference_location("ship").unwrap().page, 2);
+        assert!(v.media_notices().is_empty());
+    }
+    Ok(())
+}

@@ -9772,3 +9772,38 @@ This verifies Postext import and archive structure. The
 still requires an actual InDesign result. The ordinary
 uncropped frame still has the two transform differences in
 [#2595](https://github.com/drnachio/postext/issues/2595).
+
+## Keeping a heading above an illustration (#2596)
+
+The native [line adapter](../crates/engine/src/layout/flow.rs)
+keeps the minimum room check on a heading when a manual break
+ends a run. A following atomic resource advances on its own.
+An unsplittable paragraph still asks for its preceding heading
+when the style requests it. See [ADR 227](DECISIONS.md#227--distinguish-heading-lookahead-from-text-rollback).
+
+The [404 heading states](results/composed/resource-transitions-heading.json)
+match both 1.x captures, up from 268. The revision changes
+136 heading placements, 132 sets of body lines and artwork,
+30 page counts and 120 warning lists. All 144 moved-resource
+warnings now carry the expected measurements. For the two
+original edited documents the heading stays in column zero.
+The next frame receives the picture at 16, followed by body
+at 144. The preceding column had 112 units available, or
+39.5 mm. The prior snapshot still has no warning.
+
+The [independent review](results/composed/resource-review-heading.json)
+matches all 848 ordered notice lists with no duplicate.
+The [reader](composed/resource-review.py) accepts changed
+geometry only with the same original document, the old and
+new transition digests and evidence that the mismatched
+fields now agree with 1.x. All 516 break states retain their
+earlier native digests, including 168 open differences in
+[#2597](https://github.com/drnachio/postext/issues/2597).
+
+Separate comparisons retain the 252 rotation, 408 sheet,
+192 reference, 132 float and 694 video states. The 2,885
+wider projections reproduce the previous native results,
+including open differences. The workspace passes 1,171 tests,
+the engine passes 984 with all features and 717 in the two
+minimal runs. Rustdoc, the separate UAX #9 runs and the
+captured IDML marks also pass.

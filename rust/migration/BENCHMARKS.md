@@ -13650,3 +13650,26 @@ vertical embed needs 0.038916 / 0.044792 / 0.070041 ms and
 include all three percentiles over 101 samples after five
 warmups, allocation counts, requested bytes and both 1.x
 builders. The host samples include concurrent work.
+
+### Heading and picture placement (#2596)
+
+Repeat the transition command above with
+`--before migration/results/composed/resource-transitions-before.json --require heading`.
+The [result](results/composed/resource-transitions-heading.json)
+pins every previously matching state and all independent break
+states. For the 84 affected heading pairs the median of
+per-pair p50 costs was 0.062834 to 0.064667 ms for composition
+and 0.027083 to 0.028188 ms for edits. The other 118 heading
+pairs took 0.069875 to 0.072771 and 0.027479 to 0.028979 ms
+with identical allocation counts and volumes. All 258 break
+pairs retain their original allocation profiles. Media review
+adds one 384-byte allocation on 60 heading pairs with new
+findings. Concurrent work affects these short runs.
+
+For the original 424 pairs, repeat the review command with
+`--before migration/results/composed/resource-review-typed.json --require`
+and `--transition-projection` followed by the before and
+heading transition reports in order. All 424 retain their
+original allocation counts and bytes in each operation.
+Median p50 review time stays at 0.000417 ms in the
+[second comparison](results/composed/resource-review-heading.json).

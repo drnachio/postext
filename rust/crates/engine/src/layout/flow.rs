@@ -143,6 +143,7 @@ struct Flow {
     cursor: FlowCursor,
     top: f64,
     balance: bool,
+    manual_end: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
     openings: Vec<FlowOpening>,
@@ -201,15 +202,19 @@ impl Flow {
                 (style.orphans > 1, BLK_FLAG_AVOID_ORPHANS),
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
-                // The kernel uses this flag both on the title (look ahead)
-                // and on the following block (roll back a trailing title).
+                // The title looks ahead for the minimum number of body
+                // lines. An atomic resource advances independently. Only
+                // the text path rolls a preceding heading back with it.
                 (
                     style.keep_next
-                        || i > 0 && matches!(items[i - 1].role, Role::Heading(_)) && items[i - 1].style.keep_next,
+                        || i > 0
+                            && matches!(items[i - 1].role, Role::Heading(_))
+                            && items[i - 1].style.keep_next
+                            && !matches!(item.role, Role::Figure | Role::Table),
                     BLK_FLAG_KEEP_WITH_NEXT,
                 ),
                 (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
-                (next.is_some(), BLK_FLAG_HAS_NEXT),
+                (next.is_some() || self.manual_end, BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
@@ -549,10 +554,14 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         }
         // A manual page or column break freezes the current flow.
         // Generated chapter boundaries still close a balanced band.
+        // A manual separator ends this native run but is still the next
+        // authored block for a heading's minimum-space test.
+        flow.manual_end =
+            matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
                 panels::can_split(next, config)
-                    || matches!(next.content, Content::Control(Control::Break { manual: true, .. }))
+                    || flow.manual_end
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
             });
