@@ -6457,3 +6457,42 @@ or painting parity. Reuse the CJK classifier with enclosed numbers
 disabled for the script test and keep the original forced-line
 exception to the lone-line penalty. [ADR 241](#241--preserve-side-selection-at-a-sampled-vertex-2605-2587)
 also applies to the oval profile used in the search.
+
+## 243 — Preserve the drawing request and its source when shaping lettering (#2606, #2587)
+
+**Decision.** Set a block once. Place its metric rectangles without
+shaping the losing placements again. After placement, expand the
+selected blocks into ordered runs of positioned glyphs. Each draw
+keeps a face, an affine transform from the horizontal baseline, a
+colour, a logical interval and a slice of the glyphs. Keep the text
+separate from any cell substitution. For example, a pair of tall
+punctuation marks can share a single compressed cell. Its paint text
+can differ from the source. Reading glyphs belong to the annotation
+and reference its base. Use the same UTF-16 offsets and font IDs as
+the rest of the publication.
+
+Use the existing shaper, glyph metrics, bidi permutation, vertical
+cell classifier and regional punctuation rules. A positioned glyph
+includes the OpenType offsets before applying the run transform.
+Keep a quarter turn exact. No dependency on a path backend, the DOM,
+Canvas or a glyph atlas. A consumer can query the geometry, reuse its
+own cache or ask for outlines. Preserve a missing glyph as ID zero
+with a queryable location. Callers need to know about missing coverage
+before publication. Substituting a different face after measuring the
+block can move the lettering outside its contour. Resolve that change
+before line selection, with a matching measurement policy.
+
+**Evidence.** The 1.x interchange has runs and metrics. It does not
+specify the actual glyphs selected inside a browser. Capture the
+original painter's submitted strings, direction, transform, colour,
+spacing and resolved face. Probe its own OpenType implementation
+separately on each exact request. Keep the raw cluster, advances
+and offsets in the comparison. A zero in this probe is a coverage
+result for the pinned file. Browser fallback, hinting and the final
+appearance of the raster are independent tests. Compare all calls,
+including empty ones, before changing any callers.
+
+The [reference](results/comics-glyphs-before.json) is bound to the
+exact [1.x blocks](results/comics-lines-before.json). Preserve both
+digests. No original host, projection or serialization is required
+to consume the native data.

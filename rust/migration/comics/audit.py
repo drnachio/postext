@@ -107,6 +107,21 @@ def shape_fields(req, control):
 
 
 def fields(suite, control, req):
+    if suite == "glyphs":
+        check(len(control) == len(req["control"]), req["key"], "alternatives")
+        blocks = [b for choice in control for b in choice]
+        calls = [f for b in blocks for f in b]
+        glyphs = [g for f in calls for g in f["glyphs"]]
+        missing = [g for g in glyphs if g["gid"] == 0]
+        if req["key"].startswith("episode/"):
+            check(not missing, req["key"], "new missing glyph in the published episode")
+        return dict(items=1, shapes=len(control), blocks=len(blocks), calls=len(calls),
+                    glyphs=len(glyphs), absent=len(missing), affected=int(bool(missing)),
+                    empty=sum(not f["text"] for f in calls),
+                    rtl=sum(f["rtl"] for f in calls), tracked=sum(f["tracking"] != 0 for f in calls),
+                    rotated=sum(f["transform"][1] != 0 for f in calls),
+                    scaled=sum(f["transform"][0] not in (0, 1) for f in calls),
+                    displaced=sum(bool(g["xOffset"] or g["yOffset"]) for g in glyphs))
     if suite == "ranking":
         return rank_fields(req, control)
     if suite == "typeset":
@@ -391,6 +406,14 @@ def main(args):
         suites = ("ranking", "typeset")
         if args.widths:
             suites += ("widths",)
+    if args.painting:
+        suites = ("glyphs",)
+        pinned = Path(__file__).parent.parent / "results" / "comics-lines-before.json"
+        expected = json.loads(pinned.read_text())["typeset"]["rows"]
+        actual = read(args.controls / "wasm" / "glyphs-inputs.jsonl")
+        check(actual.keys() == expected.keys(), "changed lettering inputs")
+        for key, row in actual.items():
+            check(digest(row["control"]) == expected[key]["proof"]["original"], key, "changed 1.x blocks")
     if args.contours:
         suites = ("presets", "balloons")
     if args.sheets:
@@ -413,6 +436,8 @@ if __name__ == "__main__":
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
     group.add_argument("--lines", action="store_true")
+    group.add_argument("--painting", action="store_true")
+    p.add_argument("--glyphs", type=Path)
     p.add_argument("--widths", type=Path)
     p.add_argument("--ranking", type=Path)
     p.add_argument("--typeset", type=Path)

@@ -2,28 +2,9 @@
 // the full in-process width and lettering comparison. Keep all original
 // candidates, including the ones the final placement does not choose.
 import {strict as assert} from 'node:assert';
-import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {p,capture} from './capture.mjs';
 import {plates} from './art.mjs';
-
-const root=process.env.POSTEXT_LETTER_DIST;
-assert(root,'set POSTEXT_LETTER_DIST to a fresh tsc output directory');
-const read=name=>import(pathToFileURL(join(root,name+'.js')));
-const engine=await read('knuthPlass/wasm/engine');
-assert.equal(engine.activeEngineKind(),p.activeEngineKind());
-const fonts=await read('shaping/index');
-const missing=new Set();
-await fonts.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
-const manifest=JSON.parse(readFileSync(new URL('./rank-faces.json',import.meta.url)));
-for(const {family,weight,italic,path,sha256} of manifest){
-  const packed=readFileSync(new URL('../../../'+path,import.meta.url));
-  assert.equal(createHash('sha256').update(packed).digest('hex'),sha256,path);
-  const bytes=path.endsWith('.woff2')?await fonts.decompressWoff2(packed):packed;
-  assert(fonts.noteMeasuredFace(family,weight,italic?'italic':'normal',bytes),path);
-}
+import {missing,read} from './faces.mjs';
 const T=await read('comics/lettering/text');
 const {shapeTextCandidates,defaultCjkLineBreak}=await read('comics/lettering/shape-text');
 const {measurerFor}=await read('comics/lettering/shape-text/measure');

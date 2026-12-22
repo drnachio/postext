@@ -15493,3 +15493,43 @@ the spans once per measure. Keep the filtering path for isolates.
 The release replay executable changed from 4,541,568 to 4,541,456
 bytes and the bare module from 4,363,702 to 4,364,119. The bare module
 is a correctness replay. Do not assign the native times to WASM.
+
+### Dialogue drawing baseline (#2606)
+
+Use the verified `$lines` directory and environment from the
+[1.x line run](#dialogue-line-ranking-and-setting-baseline-2606).
+Run from the repository root. The [driver](comics/glyphs.mjs) installs
+the same measured faces in the same order. It feeds the original
+Canvas backend the exact blocks retained for all choices. Use an
+in-memory recording context with exact signed quarter turns. Capture
+style and transform at each text call, including calls with no text.
+The second timer also resolves the face and asks the original shaper
+for the glyphs in the submitted text.
+
+```sh
+drawing=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/glyphs.mjs \
+    "$drawing/$host" "$lines/$host"
+done
+python3 -B rust/migration/comics/audit.py "$drawing" --painting \
+  --before rust/migration/results/comics-glyphs-before.json \
+  --output "$drawing/report.json"
+```
+
+[Original result](results/comics-glyphs-before.json), same M4,
+five warmups then 101 samples per input. The medians of the item
+p50 / p95 / p99 in ms are 0.004292 / 0.004667 / 0.004917 (WASM)
+and 0.004292 / 0.004792 / 0.004958 (Node) to record the commands.
+Including the shape probes, 0.027042 / 0.029041 / 0.031584 (WASM)
+and 0.022417 / 0.023709 / 0.026417 (Node). These timings include
+the recorder and JS objects. They exclude the input block layout,
+JSON, outline extraction, browser fallback and rasterization.
+
+Both hosts agree on 658 blocks and 3,296 calls, including two empty,
+166 RTL, 476 tracked, 114 turned and six scaled. Of 18,559 glyphs,
+237 have nonzero OpenType positioning offsets. There are 342 missing
+glyph occurrences in 22 synthetic Japanese and Chinese cases using
+episode subsets. No glyph is missing in the 180 actual translated
+utterances. The checker verifies the previous block digests and fails
+if a missing glyph appears in the translated episode. See [ADR 243](DECISIONS.md#243--preserve-the-drawing-request-and-its-source-when-shaping-lettering-2606-2587).
