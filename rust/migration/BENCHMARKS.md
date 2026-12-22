@@ -15716,3 +15716,40 @@ result batch. The direct evaluator walks translated segments and
 samples in place. The earlier host medians were 0.0667285 ms with
 WASM and 0.0669995 ms with the Node addon. The 1.x placement code
 runs in JavaScript in both hosts.
+### Crossing repair baseline (#2607)
+
+The original engine can reroute an existing set of balloons separately
+from page placement. [These controls](comics/crossings.mjs) reproduce
+the original `polish.test.ts` pair, reverse the supplied order, and
+exercise already settled tails, a pin, a caption, a shared target,
+unequal shapes, groups of three and four, and both reading directions.
+The original host prepares the bodies. The timer wraps only
+`uncrossTails`, including scene construction. The original implementation
+can reuse unit-identity caches across repetitions. Only the first call
+sees a cold cache.
+
+Use the same compiled source and environment as the panel probes.
+The driver imports the original placement function directly.
+
+```sh
+routed=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/crossings.mjs \
+    "$routed/$host"
+done
+python3 -B rust/migration/comics/audit.py "$routed" --routing \
+  --before rust/migration/results/comics-crossings-before.json \
+  --output "$routed/report.json"
+```
+
+[Original 1.x controls](results/comics-crossings-before.json). Of
+42 positions across 18 panels, 24 change in ten panels. Preserve
+the order of the input even when it differs from reading order.
+Rerouting the repaired first pair is idempotent. Median per-panel
+percentiles for 101 measured runs after five warmups on the M4
+during another single-threaded original panel run, in ms.
+
+| Host | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| WASM | 5.5001875 | 5.620604 | 6.032417 |
+| Node | 5.517521 | 5.739500 | 6.3167085 |

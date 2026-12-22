@@ -107,6 +107,11 @@ def shape_fields(req, control):
 
 
 def fields(suite, control, req):
+    if suite == "crossings":
+        start = req["crossed"]
+        check([p["id"] for p in start] == [p["id"] for p in control], req["key"], "changed placement order")
+        return Counter(scenes=1, units=len(start), changed=sum(a != b for a, b in zip(start, control)),
+                       adjusted=int(control != start), rtl=int(req["panel"]["direction"] == "rtl"))
     if suite in ("placement", "solve", "origins", "scoring"):
         units = req["units"]
         panel = req["panel"]
@@ -446,6 +451,8 @@ def main(args):
         suites = ("ranking", "typeset")
         if args.widths:
             suites += ("widths",)
+    if args.routing:
+        suites = ("crossings",)
     if args.probes:
         suites = ("placement",)
         if args.origins:
@@ -484,6 +491,8 @@ if __name__ == "__main__":
     group.add_argument("--letters", action="store_true")
     group.add_argument("--contours", action="store_true")
     group.add_argument("--lines", action="store_true")
+    group.add_argument("--routing", action="store_true")
+    p.add_argument("--crossings", type=Path)
     group.add_argument("--probes", action="store_true")
     group.add_argument("--solved", action="store_true")
     p.add_argument("--placement", type=Path)

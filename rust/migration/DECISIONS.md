@@ -6541,3 +6541,36 @@ Check those independently of the complete search. Separately time
 the search and the full panel, including a public cache hit and an
 uncached panel. Keep display, annotation, publication and whole-page
 acceptance in #2587.
+## 245 — Keep placement state local to one search (#2607)
+
+**Decision.** Accept a validated immutable contest and an optional
+number of primary variants for each unit. Keep the alternative bank
+and anchors immutable. An expansion request includes every spare
+variant in the second search. Record the request even if there are no
+spares or the original layout wins. This distinguishes the retry
+threshold from the outcome. A caller generating expensive alternatives
+lazily may run the first pass with just the primaries and inspect the
+result before creating them.
+
+Use unit and variant indices in trial layouts. Keep each search's
+candidate lists local to its panel and the input in reading order
+separate from the evolving placements. Check cancellation while
+enumerating trials. Limit both retained origins and evaluation work.
+An error returns no partial layout. Do not retain obsolete drafts in
+a process-wide cache.
+
+Reading order, large-body and speaker order each have specific
+conditions for execution. A strict comparison has an absolute
+tolerance of 1e-9 for local decisions and 1e-6 for repairs. Preserve
+the order of tied candidates, cost additions, and improvement passes
+under optimization. The saved per-item score from a trial can differ
+from a final score after a later move. Recompute final costs and
+diagnostics against the actual placements, preserving the original
+ordering of diagnostics before sorting the public result.
+
+**Evidence.** [The pre-port probe](results/comics-placement-before.json)
+includes the winning variant, level and position of every unit.
+[Independent crossing inputs](results/comics-crossings-before.json)
+exercise pair repair without providing the expected positions to
+the search. Keep the separate whole-panel timings and body, text,
+paint and source checks in #2607 and #2587.
