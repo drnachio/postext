@@ -14793,3 +14793,26 @@ requests and requested bytes include storage for the returned values.
 In this first pass the two string operations are slower than on both
 original hosts. SVG coordinates are rounded to the nearest thousandth
 and then converted back to floating point for general decimal formatting.
+
+### Emit rounded SVG coordinates once (#2587)
+
+[Direct decimal output](results/comics-sheets.json) emits the digits of
+the rounded thousandths using a small stack buffer. Use the same command
+as above with fresh paths. Check out `b3ead7d5a` for the initial version.
+Every reference comparison still passes and the allocator counts are
+unchanged. The formatting test also covers 10,000 signed positions
+and a large value outside the integer fast path.
+
+| Operation | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| Outlines | 0.003333 | 0.003375 | 0.003417 |
+| SVG | 0.026709 | 0.026875 | 0.030041 |
+
+Two more trials, with the second pair in reverse order, gave outline
+p50 values of 0.007916 and 0.007708 before, 0.003292 and 0.003250
+after. SVG p50 was 0.046834 and 0.046666 before, 0.026750 and
+0.026541 after. All six full runs matched all captured fields.
+The untouched spread operation moved from 0.005958 to 0.007875 in
+the first pair and ranged from 0.004583 to 0.004791 in the repeats.
+Use repeated comparisons at this scale. The numbers are isolated
+operation timings and cannot predict whole-book latency.

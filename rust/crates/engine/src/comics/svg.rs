@@ -89,7 +89,46 @@ impl fmt::Display for N {
         let v = self.0 * 1000.;
         let lower = v.floor();
         let n = if v - lower >= 0.5 { lower + 1. } else { lower };
-        if n == 0. { f.write_str("0") } else { write!(f, "{}", n / 1000.) }
+        // The layout coordinates are already rounded to thousandths.
+        // Emit those digits once, without an extra floating-point
+        // division and a general shortest-decimal conversion per vertex.
+        if n == 0. {
+            return f.write_str("0");
+        }
+        if !n.is_finite() || n.abs() >= 1e15 {
+            return write!(f, "{}", n / 1000.);
+        }
+        let scaled = n.abs() as u64;
+        let mut whole = scaled / 1000;
+        let mut fraction = (scaled % 1000) as u16;
+        let mut buf = [0u8; 18];
+        let mut start = 14;
+        loop {
+            start -= 1;
+            buf[start] = b'0' + (whole % 10) as u8;
+            whole /= 10;
+            if whole == 0 {
+                break;
+            }
+        }
+        if n < 0. {
+            start -= 1;
+            buf[start] = b'-';
+        }
+        let mut end = 14;
+        if fraction != 0 {
+            buf[14] = b'.';
+            end = 15;
+            for divisor in [100, 10, 1] {
+                buf[end] = b'0' + (fraction / divisor) as u8;
+                fraction %= divisor;
+                end += 1;
+                if fraction == 0 {
+                    break;
+                }
+            }
+        }
+        f.write_str(std::str::from_utf8(&buf[start..end]).map_err(|_| fmt::Error)?)
     }
 }
 
@@ -268,5 +307,25 @@ impl PanelBox {
         }
         out.push_str("</svg>");
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::N;
+
+    #[test]
+    fn exact_digits_survive_small_large_and_negative_coordinates() {
+        for base in [0., 1., 97., 9999., 99_999_999_999.] {
+            for thousandths in 0..1000 {
+                for sign in [1., -1.] {
+                    let scaled = (base * 1000. + f64::from(thousandths)) * sign;
+                    let v = scaled / 1000.;
+                    let expected = if scaled == 0. { "0".to_owned() } else { v.to_string() };
+                    assert_eq!(N(v).to_string(), expected);
+                }
+            }
+        }
+        assert_eq!(N(1e14).to_string(), "100000000000000");
     }
 }
