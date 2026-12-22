@@ -1,0 +1,54 @@
+{
+  "header": {
+    "elements": [
+      {
+        "kind": "text",
+        "id": "odd",
+        "parity": "odd",
+        "content": "El puerto",
+        "placement": {
+          "anchor": {
+            "to": "container",
+            "edge": "top-right"
+          }
+        }
+      },
+      {
+        "kind": "text",
+        "id": "even",
+        "parity": "even",
+        "content": "La mañana",
+        "placement": {
+          "anchor": {
+            "to": "container",
+            "edge": "top-left"
+          }
+        }
+      }
+    ]
+  },
+  "footer": {
+    "elements": [
+      {
+        "kind": "text",
+        "id": "folio",
+        "content": "{pageNumber}",
+        "placement": {
+          "anchor": {
+            "to": "container",
+            "edge": "bottom-center"
+          }
+        }
+      }
+    ]
+  },
+  "columnRule": {
+    "enabled": true,
+    "lineWidth": {
+      "value": 0.5,
+      "unit": "pt"
+    },
+    "color": "#162740"
+  },
+  "total": "{pageNumber}/{bookTotalPages}"
+}

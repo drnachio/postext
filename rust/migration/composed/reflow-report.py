@@ -15,10 +15,12 @@ def summary(folder, key, pages, samples, previous, tails, resume):
     path = folder / f"{key}-{pages}.json"
     data = json.loads(path.read_text())
     check((data["key"], data["pages"], data["rounds"]) == (key, pages, samples), path)
-    wide = key.startswith("tail")
-    start = {"tail-front": 0, "tail-back": pages - 1}.get(key, pages // 2)
+    folios = key.startswith("folio")
+    wide = key.startswith("tail") or folios
+    start = {"tail-front": 0, "tail-back": pages - 1, "folio-back": pages - 1,
+             "folio-total": 0}.get(key, pages // 2)
     retained = previous is not None and not wide
-    resumed = wide and previous is not None and (tails or resume)
+    resumed = wide and previous is not None and (tails or resume or folios and key != "folio-total")
     check(len(data["work"]) == (2 if wide else 1), path)
     for work in data["work"]:
         count = pages + int(wide and not work["removed"])
@@ -27,8 +29,8 @@ def summary(folder, key, pages, samples, previous, tails, resume):
                         parse=1, measured=1, passes=1, events=damage if retained or resumed else count,
                         shared=count - damage, composed=damage, damage=damage)
         check(all(work[k] == v for k, v in expected.items()), (path, expected, work))
-        if tails or resumed:
-            per_page = 8 if key == "tail-columns" else 4
+        if tails or resumed or folios:
+            per_page = 8 if key.endswith("-columns") else 4
             touched = per_page * (pages - start if resumed else pages)
             check(work["paragraphs"] == touched - int(resumed), (path, touched, work))
         elif retained:
@@ -75,6 +77,7 @@ def main():
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--tails", action="store_true")
     cases.add_argument("--settle", action="store_true")
+    cases.add_argument("--folios", action="store_true")
     cases.add_argument("--resume", action="store_true", help="verify the original four cases after #2583")
     args = parser.parse_args()
     check(not args.resume or args.prior is not None, "pass the #2580 session result with --prior")
@@ -83,8 +86,21 @@ def main():
     matrix = ("tail-front", "tail", "tail-back", "tail-columns") if args.tails else ("one", "two", "columns", "tail")
     if args.settle:
         matrix = ("settle",)
+    if args.folios:
+        matrix = ("folio", "folio-back", "folio-columns", "folio-total")
     keys = [(k, n) for n in sizes for k in matrix]
     sessions = checked(args.sessions, keys, samples)
+    if args.folios:
+        for record in sessions:
+            check(all(len(x["fields"]) == 64 for x in record["controls"]), record["key"])
+        if not args.smoke:
+            root = Path(__file__).resolve().parents[1] / "results/composed"
+            earlier = json.loads((root / "tail-session-after.json").read_text())["rows"]
+            by_input = {(r["key"], r["pages"]): r["controls"] for r in earlier}
+            for record in sessions:
+                key = record["key"].replace("folio", "tail").replace("-total", "-back")
+                controls = [{k: v for k, v in side.items() if k != "fields"} for side in record["controls"]]
+                check(controls == by_input[key, record["pages"]], "body moved after adding running matter")
     if args.tails and not args.smoke:
         old = Path(__file__).resolve().parents[1] / "results/composed/reflow-session-after.json"
         pinned = [r["controls"] for r in json.loads(old.read_text())["rows"] if r["key"] == "tail"]

@@ -12844,3 +12844,34 @@ The extra pass through the eligible suffix runs in reverse order
 and stops at the first unsupported block. A fresh continuous book
 still takes almost the full composition interval to its first
 page. Only a retained change can use the earlier boundary proof.
+
+## Running matter during a height change before #2584
+
+Repeat [the growing-page protocol](#growing-and-shrinking-the-end-of-a-book-before-2583)
+with `folio folio-back folio-columns folio-total` and `--folios`
+on the three scripts. At e1dd9634c with the extended probes, the
+[Rust executable](results/composed/folio-edits-native-before.json)
+and [paired session modules](results/composed/folio-edits-session-before.json)
+ran separately on the same M4. Both used five warmups and 101
+measured edits at 100, 500, 1,000 and 5,000 pages. Build the
+executable with `--no-default-features` and the session modules
+with raster and IDML. The source is unchanged from #2583. The
+[running elements](composed/reflow-folios.json) alternate the head
+on recto and verso. Every page displays its folio. The two-column
+case adds a rule. The last case prints the total beside the number.
+The tool checks the original body digests, the new side, printed
+number and label, and the rule count independently of the body.
+
+| At 5,000 pages | First affected page p50 ms | Full edit p50 / p95 / p99 ms | Requested bytes p50 | WASM p50 ms | Node addon p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Middle | 19.555750 | 35.866125 / 36.590375 / 41.986667 | 62,552,151 | 54.939542 | 40.307000 |
+| Last | 28.669500 | 40.262917 / 42.894167 / 51.450166 | 61,957,051 | 53.969084 | 42.478250 |
+| Middle, two columns | 31.602292 | 54.015125 / 57.429583 / 60.065958 | 102,024,568 | 82.769958 | 59.964583 |
+| Last, printed total | 10.256959 | 41.189792 / 43.474875 / 45.066417 | 66,103,704 | 67.245625 | 47.718583 |
+
+The last two single-column edits change the same source range.
+The plain folio permits 4,999 unchanged sheets. The field containing
+the total changes the first page too, so its first affected page
+arrives earlier. Each operation still reads 20,000 stored paragraphs
+and issues a callback for every page. The two-column case reads
+40,000 records.

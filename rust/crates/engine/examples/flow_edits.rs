@@ -104,13 +104,27 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     assert!(n >= 8 && n.is_multiple_of(4) && rounds > 0);
     let data: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow.json"))?;
     let scenario = match key.as_str() {
-        "tail-front" | "tail-back" | "tail-columns" | "settle" => "tail",
+        "tail-front" | "tail-back" | "tail-columns" | "settle" | "folio" | "folio-back" | "folio-columns"
+        | "folio-total" => "tail",
         other => other,
     };
-    let tail = key.starts_with("tail");
+    let folio = key.starts_with("folio");
+    let tail = folio || key.starts_with("tail");
+    let wide = key.ends_with("-columns");
     let case = data["cases"].as_array().unwrap().iter().find(|r| r["key"] == scenario).ok_or("unknown scenario")?;
     let mut config = data["config"].clone();
-    if let Some(width) = case["doubleWidth"].as_u64().or_else(|| (key == "tail-columns").then_some(332)) {
+    if folio {
+        let design: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow-folios.json"))?;
+        config["header"] = design["header"].clone();
+        config["footer"] = design["footer"].clone();
+        if wide {
+            config["layout"]["columnRule"] = design["columnRule"].clone();
+        }
+        if key == "folio-total" {
+            config["footer"]["elements"][0]["content"] = design["total"].clone();
+        }
+    }
+    if let Some(width) = case["doubleWidth"].as_u64().or_else(|| wide.then_some(332)) {
         config["layout"]["layoutType"] = json!("double");
         config["page"]["width"]["value"] = json!(width);
     }
@@ -118,7 +132,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let (a, b) = (text("old"), text("new"));
     let unit =
         case["pattern"].as_array().unwrap().iter().map(|k| text(k.as_str().unwrap())).collect::<Vec<_>>().join("\n\n");
-    let unit = if key == "tail-columns" { format!("{unit}\n\n{unit}") } else { unit };
+    let unit = if wide { format!("{unit}\n\n{unit}") } else { unit };
     let per_group = case["sheets"].as_u64().unwrap() as usize;
     let groups = n / per_group;
     let mut groups = vec![unit.as_str(); groups];
@@ -135,9 +149,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     let mid = match key.as_str() {
         "tail-front" => 0,
-        "tail-back" => n - 1,
+        "tail-back" | "folio-back" | "folio-total" => n - 1,
         _ => n / 2,
     };
+    let affected = if key == "folio-total" { 0 } else { mid };
     let start = (unit.len() + 2) * (mid / per_group) + unit.find(a).unwrap();
     let mut changed = raw.clone();
     changed.replace_range(start..start + a.len(), b);
@@ -169,7 +184,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             session.edit_with(before, &cancel, |progress| {
                 if let Some(page) = progress.page {
                     events += 1;
-                    if page.index == mid && delivered.is_none() {
+                    if page.index == affected && delivered.is_none() {
                         delivered = Some((at.elapsed().as_secs_f64() * 1e9).round() / 1e6);
                     }
                 }
@@ -190,7 +205,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         } else {
             mid + 1 + usize::from(key == "two")
         };
-        assert!(update.damage.iter().map(|d| d.page).eq(mid..end));
+        assert!(update.damage.iter().map(|d| d.page).eq(affected..end));
         assert_eq!(update.removed_pages, new.page_count().min(view.page_count())..view.page_count());
         assert_eq!(shared, new.page_count() - update.damage.len());
         assert_eq!(stats.composed_pages, update.damage.len());
@@ -203,6 +218,17 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         let old_page = view.fragment(view.locations(id)[0]).unwrap();
         assert_eq!(old_page.lines.len(), if i % 2 == 0 { 1 } else { 2 });
         check(new, &controls[i % 2], mid, end - 1, i < 2);
+        if require && folio {
+            assert_eq!(events, update.damage.len());
+            assert_eq!(
+                stats.reused_paragraphs,
+                match key.as_str() {
+                    "folio-total" => n * 4,
+                    "folio-columns" => (n - mid) * 8 - 1,
+                    _ => (n - mid) * 4 - 1,
+                }
+            );
+        }
         if require && !tail {
             assert_eq!(update.reflow, Reflow::Region);
             assert!(stats.reused_paragraphs < 64);

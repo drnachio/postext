@@ -5521,3 +5521,45 @@ Compare both directions to clean builds, previous output, the two
 movement, storage identity, work counts, cancellation, retries and
 ineligible layouts. Measure time to first change separately from
 complete delivery.
+
+## 217 — Resume page-local running matter with the original resolver
+
+**Context.** #2584. ADR 216 can keep a 4,999-page prefix, but an
+ordinary footer reading `{pageNumber}` still forces 20,000
+paragraphs through placement. A book total has a different
+dependency. An edit at the end can then change the first page.
+
+**Decision.** For the same verified body run, retain the last
+active chapter mark. Reuse an existing page's running matter
+when its physical index, folio, inherited heading, design, column
+frames and resource inputs remain the same. For an added page
+use the usual page builder, slot selection, drawing, shaping,
+strict font policy and column rules. Give this resolver the small
+read-only view of the document and style inputs it actually reads.
+Keep template and section content identification on the shared
+path. No second folio or text formatter belongs in the editor.
+
+Check every enabled header and footer definition, including the
+other parity and elements hidden on the first page. Text and
+image identifiers can both interpolate a total. A reference to
+`{pageCount}`, `{totalPages}` or `{bookTotalPages}` requires the
+complete count and an ordinary publication pass. A section change,
+a different master and a pending placement remain outside the
+continuation proof.
+
+**Diagnostics.** A new physical side or the next digit can first
+require another font. Keep per-page findings and distinct coverage
+in physical order. Only append a new diagnostic when no prior
+occurrence represents it. Changes that can remove or move an
+earlier finding still go through the ordinary driver. A strict
+failure on a new sheet invalidates the entire attempt. Caches and
+provisional pages must never make that failed revision observable
+as the committed result.
+
+**Evidence.** Repeat ADR 216 with alternating heads, a footer and
+a two-column rule. Keep a last-page total as a full-placement
+control. Pin the earlier body digests, the 1.x printed text,
+complete Rust pages and reverse addresses. Test a new parity
+with a previously unused font, inserted and removed pages, strict
+rollback, a heading or folio inherited from the preceding chapter,
+image placeholders and cancellation.

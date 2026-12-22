@@ -6,13 +6,14 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {inlineFace,families} from './inline-inputs.mjs';
-import {inputs,digest,projectSession,quantiles} from './reflow-inputs.mjs';
+import {inputs,digest,projectSession,quantiles,checkFolio} from './reflow-inputs.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
 const [wasmPath,addonPath,output,control,mode]=process.argv.slice(2);
 if(!control)throw Error('reflow-sessions.mjs module.wasm addon.node new.json --before|before.json [--smoke]');
 const tails=process.argv.includes('--tails'),settle=process.argv.includes('--settle');
+const folios=process.argv.includes('--folios');
 const previous=control==='--before'?null:JSON.parse(readFileSync(control));
 const wasm=await WebAssembly.compile(readFileSync(wasmPath));
 assert.deepEqual(WebAssembly.Module.imports(wasm),[]);
@@ -20,10 +21,18 @@ const libraries={wasm:await SessionLibrary.fromWasm(wasm),node:new SessionLibrar
 const packet={node:process.version,platform:process.platform,arch:process.arch,
   wasm:readFileSync(wasmPath).length,addon:readFileSync(addonPath).length,
   unit:'ms',percentiles:[50,95,99],warmups:5,samples:mode==='--smoke'?3:101,rows:[]};
+function fields(key,count,page){
+  const {decorations,index,label}=page;
+  const text=decorations.filter(d=>d.kind==='text').map(d=>d.line.text);
+  assert.equal(text.length,2,key+' slots');
+  assert.equal(decorations.filter(d=>d.kind==='fill').length,Number(key==='folio-columns'),key+' rules');
+  return checkFolio(key,count,index,label,...text);
+}
+
 const bytes=v=>Buffer.byteLength(JSON.stringify(v));
 const font=readFileSync(inlineFace);
 for(const n of (mode==='--smoke'?[settle?32:8]:[100,500,1000,5000])){
-  for(const {key,config,raw,changed,a,b,start,page:mid,tail} of inputs(n,tails,settle)){
+  for(const {key,config,raw,changed,a,b,start,page:mid,tail} of inputs(n,tails,settle,folios)){
     const row={key,pages:n};
     const before=previous?.rows.find(r=>r.key===key&&r.pages===n);
     for(const [host,library] of Object.entries(libraries)){
@@ -51,20 +60,31 @@ for(const n of (mode==='--smoke'?[settle?32:8]:[100,500,1000,5000])){
           assert.ok(u.statistics.converged,key);
           assert.equal(u.pages,n+Number(tail&&i%2===0),key);
           assert.deepEqual(u.removedPages,[n,n+Number(tail&&i%2===1)],key+' removed pages');
-          const damage=tail?u.pages-mid:settle?12:key==='two'?2:1;
+          const first=key==='folio-total'?0:mid;
+          const damage=tail?u.pages-first:settle?12:key==='two'?2:1;
           assert.equal(u.statistics.reusedPages,u.pages-damage,key);
           assert.equal(u.statistics.composedPages,damage,key);
           assert.equal(u.damage.length,damage,key);
-          for(let j=0;j<damage;j++)assert.equal(u.damage[j].page,mid+j,key);
+          for(let j=0;j<damage;j++)assert.equal(u.damage[j].page,first+j,key);
           const middle=projectSession(page);
-          const lastPage=projectSession(s.page(u.pages-1));
+          const final=s.page(u.pages-1);
+          const lastPage=projectSession(final);
+          if(folios){
+            fields(key,u.pages,page);
+            fields(key,u.pages,final);
+            fields(key,u.pages,s.page(0));
+          }
           const last=lastPage.at(-1);
           if(i<2){
-            const all=[];
-            for(let j=0;j<u.pages;j++)all.push(...projectSession(s.page(j)));
+            const all=[],slots=[];
+            for(let j=0;j<u.pages;j++){
+              const current=s.page(j);
+              all.push(...projectSession(current));
+              if(folios)slots.push(fields(key,u.pages,current));
+            }
             assert.equal(Buffer.from(s.source(0)).toString(),i%2?raw:changed);
             const sha256=digest(all);
-            seen.push({sha256,lines:all.length,middle,last});
+            seen.push({sha256,lines:all.length,middle,last,...folios?{fields:digest(slots)}:{}});
             work.push({reflow:u.reflow,preview:bytes(p),reply:bytes(u),page:bytes(page),statistics:u.statistics});
           }else{
             assert.deepEqual(middle,seen[i%2].middle,key+' repeated page');
