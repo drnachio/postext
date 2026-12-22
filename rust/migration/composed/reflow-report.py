@@ -22,7 +22,7 @@ def summary(folder, key, pages, samples, previous, tails):
     check(len(data["work"]) == (2 if wide else 1), path)
     for work in data["work"]:
         count = pages + int(wide and not work["removed"])
-        damage = count - start if wide else 1 + int(key == "two")
+        damage = count - start if wide else {"two": 2, "settle": 12}.get(key, 1)
         expected = dict(reflow="region" if retained else "publication",
                         parse=1, measured=1, passes=1, events=damage if retained or resumed else count,
                         shared=count - damage, composed=damage, damage=damage)
@@ -34,7 +34,7 @@ def summary(folder, key, pages, samples, previous, tails):
         elif retained:
             check(work["paragraphs"] < 64, path)
         elif not previous:
-            check(2*work["paragraphs"] == pages * {"one": 6, "two": 7, "columns": 14, "tail": 8}[key], path)
+            check(2*work["paragraphs"] == pages * {"one": 6, "two": 7, "columns": 14, "tail": 8, "settle": 8}[key] - 2*int(key == "settle"), path)
 
     def percentiles(series):
         check(len(series) == samples and all(isfinite(x) and x >= 0 for x in series), path)
@@ -72,11 +72,15 @@ def main():
     parser.add_argument("--prior", type=Path, help="first session result before retaining flow")
     parser.add_argument("--hosts", type=Path, nargs=2, metavar=("WASM", "NATIVE"))
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument("--tails", action="store_true")
+    cases = parser.add_mutually_exclusive_group()
+    cases.add_argument("--tails", action="store_true")
+    cases.add_argument("--settle", action="store_true")
     args = parser.parse_args()
-    sizes = [8] if args.smoke else [100, 500, 1000, 5000]
+    sizes = [32 if args.settle else 8] if args.smoke else [100, 500, 1000, 5000]
     samples = 3 if args.smoke else 101
     matrix = ("tail-front", "tail", "tail-back", "tail-columns") if args.tails else ("one", "two", "columns", "tail")
+    if args.settle:
+        matrix = ("settle",)
     keys = [(k, n) for n in sizes for k in matrix]
     sessions = checked(args.sessions, keys, samples)
     if args.tails and not args.smoke:

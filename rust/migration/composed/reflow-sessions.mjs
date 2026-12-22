@@ -12,7 +12,7 @@ const require=createRequire(new URL('../../../packages/postext-cli/package.json'
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
 const [wasmPath,addonPath,output,control,mode]=process.argv.slice(2);
 if(!control)throw Error('reflow-sessions.mjs module.wasm addon.node new.json --before|before.json [--smoke]');
-const tails=process.argv.includes('--tails');
+const tails=process.argv.includes('--tails'),settle=process.argv.includes('--settle');
 const previous=control==='--before'?null:JSON.parse(readFileSync(control));
 const wasm=await WebAssembly.compile(readFileSync(wasmPath));
 assert.deepEqual(WebAssembly.Module.imports(wasm),[]);
@@ -22,8 +22,8 @@ const packet={node:process.version,platform:process.platform,arch:process.arch,
   unit:'ms',percentiles:[50,95,99],warmups:5,samples:mode==='--smoke'?3:101,rows:[]};
 const bytes=v=>Buffer.byteLength(JSON.stringify(v));
 const font=readFileSync(inlineFace);
-for(const n of (mode==='--smoke'?[8]:[100,500,1000,5000])){
-  for(const {key,config,raw,changed,a,b,start,page:mid,tail} of inputs(n,tails)){
+for(const n of (mode==='--smoke'?[settle?32:8]:[100,500,1000,5000])){
+  for(const {key,config,raw,changed,a,b,start,page:mid,tail} of inputs(n,tails,settle)){
     const row={key,pages:n};
     const before=previous?.rows.find(r=>r.key===key&&r.pages===n);
     for(const [host,library] of Object.entries(libraries)){
@@ -50,7 +50,7 @@ for(const n of (mode==='--smoke'?[8]:[100,500,1000,5000])){
           assert.equal(u.statistics.measured,1,key);
           assert.ok(u.statistics.converged,key);
           assert.equal(u.pages,n+Number(tail&&i%2===0),key);
-          const damage=tail?u.pages-mid:key==='two'?2:1;
+          const damage=tail?u.pages-mid:settle?12:key==='two'?2:1;
           assert.equal(u.statistics.composedPages,damage,key);
           assert.equal(u.damage.length,damage,key);
           for(let j=0;j<damage;j++)assert.equal(u.damage[j].page,mid+j,key);

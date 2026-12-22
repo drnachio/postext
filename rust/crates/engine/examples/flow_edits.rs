@@ -50,10 +50,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     assert!(n >= 8 && n.is_multiple_of(4) && rounds > 0);
     let data: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow.json"))?;
     let scenario = match key.as_str() {
-        "tail-front" | "tail-back" | "tail-columns" => "tail",
+        "tail-front" | "tail-back" | "tail-columns" | "settle" => "tail",
         other => other,
     };
-    let tail = scenario == "tail";
+    let tail = key.starts_with("tail");
     let case = data["cases"].as_array().unwrap().iter().find(|r| r["key"] == scenario).ok_or("unknown scenario")?;
     let mut config = data["config"].clone();
     if let Some(width) = case["doubleWidth"].as_u64().or_else(|| (key == "tail-columns").then_some(332)) {
@@ -67,7 +67,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let unit = if key == "tail-columns" { format!("{unit}\n\n{unit}") } else { unit };
     let per_group = case["sheets"].as_u64().unwrap() as usize;
     let groups = n / per_group;
-    let raw = std::iter::repeat_n(unit.as_str(), groups).collect::<Vec<_>>().join("\n\n");
+    let mut groups = vec![unit.as_str(); groups];
+    if key == "settle" {
+        // Leave the twelfth affected page one line short. Its spare line
+        // absorbs the forward shift and restores a whole paragraph start.
+        assert!(n >= 32);
+        groups[n / 2 + 11] = unit.rsplit_once("\n\n").unwrap().0;
+    }
+    let raw = groups.join("\n\n");
     let mid = match key.as_str() {
         "tail-front" => 0,
         "tail-back" => n - 1,
@@ -122,7 +129,13 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
             _ => return Err("unexpected edit route".into()),
         };
         let shared = view.pages().zip(new.pages()).filter(|(p, q)| std::ptr::eq(*p, *q)).count();
-        let end = if tail { new.page_count() } else { mid + 1 + usize::from(key == "two") };
+        let end = if tail {
+            new.page_count()
+        } else if key == "settle" {
+            mid + 12
+        } else {
+            mid + 1 + usize::from(key == "two")
+        };
         assert!(update.damage.iter().map(|d| d.page).eq(mid..end));
         assert_eq!(update.removed_pages, new.page_count().min(view.page_count())..view.page_count());
         assert_eq!(shared, new.page_count() - update.damage.len());

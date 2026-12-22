@@ -12708,3 +12708,25 @@ paragraph records in one column and 40,000 in two. All 5,000 or
 survive. The last-page test spends more time reaching its first
 changed sheet than the corresponding middle edit. Peak resident
 memory includes the two independent full layouts used as controls.
+
+### A spare line after twelve pages (#2583)
+
+Repeat the four sizes with the single case `settle` and replace
+`--tails` by `--settle`. Its smoke run uses 32 pages. This control
+removes the last short paragraph from the twelfth affected page of
+the original `tail` input. A line can travel beyond the eight-page
+window of ADR 213 before that space absorbs it. All subsequent page
+objects must survive. Both directions change precisely 12 pages and
+keep the total unchanged.
+
+The [native baseline](results/composed/settle-native-before.json)
+uses a source archive of bea43e9bf with the extended example. The
+[session baseline](results/composed/settle-session-before.json)
+uses the same kernels as the four page-count cases. At 5,000 pages,
+the original native operation reads 19,999 stored paragraphs,
+requests 37,352,586 bytes at p50 and delivers all 5,000 pages.
+The first changed sheet arrives at 12.084083 ms p50 and the full
+update takes 22.872083 / 24.576292 / 28.828500 ms p50 / p95 / p99.
+A separate diagnostic build that continued all the way to the end
+still read 9,998 paragraphs beyond the prefix. Use the work counts
+for this control. Some measurements overlapped the 1.x runs.

@@ -5,10 +5,11 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
 const {config,text,cases}=JSON.parse(readFileSync(new URL('./reflow.json',import.meta.url)));
-export function* inputs(n,tails=false){
+export function* inputs(n,tails=false,settle=false){
   assert.ok(n>=8&&n%4===0);
   const tail=cases.find(c=>c.key==='tail');
-  const matrix=tails?[
+  assert.ok(!settle||n>=32);
+  const matrix=settle?[{...tail,key:'settle'}]:tails?[
     {...tail,key:'tail-front',page:0},
     tail,
     {...tail,key:'tail-back',page:n-1},
@@ -22,7 +23,9 @@ export function* inputs(n,tails=false){
     }
     const a=text.old,b=text.new;
     const unit=pattern.map(k=>text[k]).join('\n\n');
-    const raw=Array(n/sheets).fill(unit).join('\n\n');
+    const groups=Array(n/sheets).fill(unit);
+    if(settle)groups[page+11]=unit.slice(0,unit.lastIndexOf('\n\n'));
+    const raw=groups.join('\n\n');
     const start=(unit.length+2)*(page/sheets)+unit.indexOf(a);
     assert.equal(raw.slice(start,start+a.length),a);
     const changed=raw.slice(0,start)+b+raw.slice(start+a.length);

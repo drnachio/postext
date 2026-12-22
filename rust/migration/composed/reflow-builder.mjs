@@ -19,13 +19,14 @@ const bytes=readFileSync(inlineFace);
 for(const family of families)for(const weight of [400,600,700])for(const style of ['normal','italic'])
   shaping.noteMeasuredFace(family,weight,style,bytes);
 
-const sizes=option==='--smoke'?[8]:[100,500,1000,5000];
+const settle=process.argv.includes('--settle');
+const sizes=option==='--smoke'?[settle?32:8]:[100,500,1000,5000];
 const count=option==='--smoke'?3:101;
 const result={node:process.version,platform:process.platform,arch:process.arch,
   engine:host,version:p.POSTEXT_VERSION,unit:'ms',percentiles:[50,95,99],warmups:5,samples:count,rows:[]};
 const tails=process.argv.includes('--tails');
 for(const n of sizes){
-  for(const {key,config,raw,changed,page,tail} of inputs(n,tails)){
+  for(const {key,config,raw,changed,page,tail} of inputs(n,tails,settle)){
     const cache=p.createMeasurementCache(),tapes=p.createLayoutTapes();
     const build=markdown=>p.buildDocument({markdown},config,cache,{tapes});
     const clock=performance.now(),first=build(raw),compose=performance.now()-clock;
