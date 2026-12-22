@@ -456,15 +456,15 @@ impl Styles {
         self.of_in(b, &self.body)
     }
 
+    pub(crate) fn named_heading(&self, b: &Block, n: u8) -> Option<&Arc<ParagraphStyle>> {
+        self.named_headings.get(b.attrs.get("style")?)?.get(n.saturating_sub(1) as usize)
+    }
+
     pub(crate) fn of_in(&self, b: &Block, body: &Arc<ParagraphStyle>) -> Arc<ParagraphStyle> {
         let base = if b.footnote.is_some() {
             &self.note
         } else if let BlockKind::Heading(n) = b.kind
-            && let Some(h) = b
-                .attrs
-                .get("style")
-                .and_then(|k| self.named_headings.get(k))
-                .and_then(|v| v.get(n.saturating_sub(1) as usize))
+            && let Some(h) = self.named_heading(b, n)
         {
             h
         } else if let Some(style) =

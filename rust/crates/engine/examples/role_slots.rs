@@ -5,7 +5,7 @@ mod timings;
 use postext_engine::{
     Chapter, Command, Document, Engine, FontDescriptor, Page, Snapshot,
     paint::Owner,
-    vdt::{Decoration, DecorationSource, PageRole},
+    vdt::{Decoration, DecorationSource},
 };
 use serde_json::{Value, json};
 
@@ -52,11 +52,7 @@ fn pages(view: &Snapshot) -> Value {
     Value::Array(
         view.pages()
             .map(|page| {
-                let role = match page.role {
-                    PageRole::Blank => "blank",
-                    PageRole::Cover => "cover",
-                    PageRole::Body => "body",
-                };
+                let role = view.design_role(page.index).unwrap().as_str();
                 json!([role, page.label.as_ref(), ink(page, true), ink(page, false)])
             })
             .collect(),

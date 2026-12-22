@@ -86,10 +86,10 @@ impl Pages {
         {
             return Ok(());
         }
-        if [true, false]
-            .into_iter()
-            .any(|header| furniture::slots(plan.styles, &page, header).any(|s| furniture::needs_total(s.definition)))
-        {
+        let role = plan.design_role(&page);
+        if [true, false].into_iter().any(|header| {
+            furniture::slots(plan.styles, &page, header, role).any(|s| furniture::needs_total(s.definition))
+        }) {
             return Ok(());
         }
         self.deliver(plan, worker, page, None, job)

@@ -345,7 +345,14 @@ export function resolveDesignSlot(
     ? migrateLegacyHeaderFooterConfig(slot, legacyKind(kind)) ?? slot
     : slot;
   return {
-    elements: (maybeMigrated.elements ?? []).map((el, i) => resolveElement(el, i, kind)),
+    elements: (maybeMigrated.elements ?? []).map((el, i) => {
+      const resolved = resolveElement(el, i, kind);
+      // Existing native documents can have this key outside the 1.x schema.
+      if ((kind === 'header' || kind === 'footer') && 'hideOnFirstPage' in el && el.hideOnFirstPage === true) {
+        resolved.hideOnFirstPage = true;
+      }
+      return resolved;
+    }),
   };
 }
 

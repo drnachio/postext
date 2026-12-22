@@ -392,14 +392,15 @@ impl Writer<'_> {
                 self.body.push_str("</w:pPr></w:p>");
             }
             self.body.push_str("<w:sectPr>");
-            let opener = !continuous
-                && chapter == 0
-                && heading.is_some()
-                && self
-                    .styles
-                    .headings
-                    .first()
-                    .is_some_and(|h| h.span || h.break_before != crate::style::PageBreak::Auto);
+            let opener = if continuous {
+                None
+            } else {
+                story.source.chapters[chapter]
+                    .blocks()
+                    .find(|b| b.footnote.is_none())
+                    .map(|b| crate::DesignRole::leading(b, &self.styles))
+                    .filter(|&role| role != crate::DesignRole::Body || chapter == 0 && self.special_first_sheet())
+            };
             let mut start = String::new();
             if notes {
                 let conf = &self.styles.settings["footnotes"];
@@ -438,7 +439,7 @@ impl Writer<'_> {
                 self.body.push_str(&start);
                 self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
             } else {
-                self.furniture_refs(heading.unwrap_or(&Default::default()), meta, opener)?;
+                self.furniture_refs(heading.unwrap_or(&Default::default()), meta, opener, chapter == 0)?;
                 self.body.push_str(&start);
                 let page = &self.styles.page;
                 let t = |px| twips(px, page.dpi);
@@ -460,7 +461,7 @@ impl Writer<'_> {
                 } else {
                     self.body.push_str(r#"<w:cols w:space="720"/>"#);
                 }
-                if opener {
+                if opener.is_some() {
                     self.body.push_str("<w:titlePg/>");
                 }
                 if page.writing.vertical() {

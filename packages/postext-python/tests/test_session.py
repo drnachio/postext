@@ -605,6 +605,7 @@ def test_section_designs_are_optional_and_current_after_a_source_edit(library):
         design = page.pop("design")
         assert page == s.page(0)
         assert design == s.page_design(0)
+        assert design["role"] == "opener"
         assert design["section"]["style"] == "blue"
         assert design["hidden"][0]["title"] == "Ocean"
         assert [r["content"]["text"] for r in design["running"] if r["content"]] == [title, paragraph]

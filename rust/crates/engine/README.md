@@ -3372,6 +3372,28 @@ reservation can open a page by itself. It has no body glyphs or caret
 stops. An explicit `hidden` attribute accepts `true`, `yes`, `1`,
 `false`, `no` and `0`. Other spellings inherit the style or level.
 
+Use `snapshot.design_role(index)` to read the effective role at
+a physical, zero-based page index. This borrowed query returns
+`None` for an out-of-range page. `DesignRole::as_str()` is the
+case-sensitive label used by the `pages` filter. An inherited
+template role such as `island` is available as
+`DesignRole::Named("island")`. A sheet with no content can have
+design role `Blank` and physical `PageRole::Body`. To identify
+a mandatory or parity separator keep using `page.blank_reason`.
+
+The first heading in column reading order opens a page when
+its level or named style spans the page or requests a break.
+An earlier paragraph prevents that classification. A hidden
+heading retains its opening policy. The roles `part` and
+`composed` distinguish dividers and template instances.
+Specifying `comic` or `plate` on a template selects the
+corresponding running design. This alone does not lay out a
+comic script or enlarge a picture. An element with no filter
+or `all` applies to every role except `plate`, which requires an
+explicit match. `DesignRole::accepts` checks only that filter.
+Parity and the native `hideOnFirstPage` flag are applied separately,
+before measurement. The latter affects physical page zero only.
+
 `page.section` identifies the heading responsible for running matter.
 The chapter field still comes from a running level-one heading.
 `page.running` contains the effective header and footer elements,

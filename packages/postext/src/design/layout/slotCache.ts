@@ -4,7 +4,7 @@ import { cjkCompositionKey, getCjkComposition } from '../../measure/cjk/cjkPunct
 import { measureLanguageKey, measurementGeneration, onTextWidthCacheClear } from '../../measure/canvas.js';
 import { layoutVerticalTextElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, topoSort } from './geometry.js';
-import { type ResolvedTextPrimitive, type LayoutIssue, type LayoutContext, pageMatchesParity, pageMatchesRole } from './primitives.js';
+import { type ResolvedTextPrimitive, type LayoutIssue, type LayoutContext, elementOnPage } from './primitives.js';
 
 export interface CachedSlotPlan {
   candidates: ResolvedDesignElement[];
@@ -31,14 +31,15 @@ export function getStaticSlotPlan(
     slotPlanCache.set(elements, entry);
   }
   if (entry.hasFenceCond) return undefined;
-  const key = `${pageIndex & 1}|${pageRole ?? ''}|${startRight ? 1 : 0}`;
+  // Page zero may suppress a running element needed by later rectos.
+  const key = `${pageIndex === 0 ? 'first' : pageIndex & 1}|${pageRole ?? ''}|${startRight ? 1 : 0}`;
   let plan = entry.plans.get(key);
   if (!plan) {
     const candidates: ResolvedDesignElement[] = [];
     const placed: ResolvedPlacedDesignElement[] = [];
     for (let i = 0; i < elements.length; i++) {
       const raw = elements[i]!;
-      if (!pageMatchesParity(pageIndex, raw.parity) || !pageMatchesRole(raw.pages, pageRole)) continue;
+      if (!elementOnPage(raw, pageIndex, pageRole)) continue;
       const el = raw.kind !== 'connector' && isLogicalEdge(raw.placement.anchor.edge)
         ? { ...raw, placement: physicalPlacement(raw.placement, startRight) }
         : raw;

@@ -348,6 +348,11 @@ export function pageMatchesRole(filter: PageRoleFilter | undefined, role: PageRo
   return filter === role;
 }
 
+/** Running elements use the physical index, including any chapter offset. */
+export function elementOnPage(el: ResolvedDesignElement, pageIndex: number, role: PageRole | undefined): boolean {
+  return !(pageIndex === 0 && el.hideOnFirstPage) && pageMatchesParity(pageIndex, el.parity) && pageMatchesRole(el.pages, role);
+}
+
 export function colorHex(c: ColorValue | undefined): string {
   return c?.hex ?? '#000000';
 }

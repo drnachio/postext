@@ -18,7 +18,7 @@ import { mapPath, parseSvgPathCached, pathViewBox } from '../svgPath.js';
 import { boxOutline, outlineSubpath } from '../boxShape.js';
 import { layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutPathGroupElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
-import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
+import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, elementOnPage, applyPaletteOverrides } from './primitives.js';
 import { getStaticSlotPlan, cachedVerticalText } from './slotCache.js';
 import { mirroredTextSeams, typedRowSpaces } from './text.js';
 import { layoutTextElement } from './textElement.js';
@@ -259,7 +259,7 @@ export function layoutDesignSlot(
     if (staticPlan.issues.length > 0) issues.push(...staticPlan.issues);
   } else {
     candidates = drawnOnFence(slot.elements, context.placeholders, context.elementAttrs)
-      .filter((el) => pageMatchesParity(pageIndex, el.parity) && pageMatchesRole(el.pages, context.pageRole))
+      .filter((el) => elementOnPage(el, pageIndex, context.pageRole))
       .map((el) => (hasOverrides ? applyPaletteOverrides(el, overrides, context.placeholders.page.background ?? context.placeholders.tintPaper) : el))
       // Start and end edges read as the physical ones of this page (#936).
       .map((el) => (el.kind !== 'connector' && isLogicalEdge(el.placement.anchor.edge) ? { ...el, placement: physicalPlacement(el.placement, context.startRight === true) } : el));

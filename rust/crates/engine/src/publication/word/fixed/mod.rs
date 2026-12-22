@@ -134,6 +134,7 @@ impl PageWriter<'_, '_> {
             }
         }
         let styles = self.view.styles();
+        let design_role = self.view.design_role(page.index).ok_or(crate::Error::InvalidPosition)?;
         for header in [true, false] {
             let role = if header { "header" } else { "footer" };
             let mut placed = entries()
@@ -145,7 +146,7 @@ impl PageWriter<'_, '_> {
                     }
                 })
                 .peekable();
-            for slot in crate::layout::furniture::slots(styles, page, header) {
+            for slot in crate::layout::furniture::slots(styles, page, header, design_role) {
                 let expected = &slot.definition["kind"];
                 if placed.peek().is_some_and(|(d, s)| {
                     **s == slot.source

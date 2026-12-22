@@ -6,7 +6,7 @@ mod section;
 mod typeset;
 use super::Plan;
 use crate::{
-    Color, Composer, Page, Rect, Result,
+    Color, Composer, DesignRole, Page, Rect, Result,
     style::dim,
     vdt::{Decoration, DecorationSource, PlacedLine, RunningElement, RunningKind, RunningOwner},
 };
@@ -21,6 +21,12 @@ pub(crate) struct RunningChapter {
     pub number: Arc<str>,
 }
 
+impl<'a> Plan<'a> {
+    pub(super) fn design_role(&self, page: &Page) -> DesignRole<'a> {
+        DesignRole::classify(page, self.styles, |id| self.chapters.get(id.chapter)?.block(id.index))
+    }
+}
+
 /// Inputs read by page furniture. They never require the measured
 /// paragraph list, cross-reference map or the rest of the flow plan.
 pub(super) struct Design<'a> {
@@ -28,6 +34,7 @@ pub(super) struct Design<'a> {
     styles: &'a crate::Styles,
     strict: bool,
     title: &'a str,
+    role: DesignRole<'a>,
     opener: Option<(usize, u8, &'a str)>,
 }
 
@@ -45,6 +52,7 @@ impl<'a> Design<'a> {
             styles: plan.styles,
             strict: plan.strict,
             title: Self::title(plan.doc, plan.chapters.first().map(AsRef::as_ref)),
+            role: plan.design_role(page),
             opener: section::opener(plan, page),
         }
     }
@@ -52,7 +60,14 @@ impl<'a> Design<'a> {
     /// The entry proof excludes section or heading changes on the new
     /// sheet. An inline body edit cannot change the first chapter preamble.
     pub(super) fn retained(doc: &'a crate::Document, prior: &'a crate::Snapshot, strict: bool) -> Self {
-        Self { doc, styles: prior.styles(), strict, title: Self::title(doc, prior.chapter(0)), opener: None }
+        Self {
+            doc,
+            styles: prior.styles(),
+            strict,
+            title: Self::title(doc, prior.chapter(0)),
+            role: DesignRole::Body,
+            opener: None,
+        }
     }
 }
 
@@ -204,28 +219,18 @@ impl Slot<'_> {
     }
 }
 fn slot_settings<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> (&'a serde_json::Value, RunningOwner) {
-    use crate::composed::Side;
     let key = if header { "header" } else { "footer" };
-    if let Some(info) = &page.composed {
-        let side = if info.half.is_some() {
-            Side::Base
-        } else if page.index.is_multiple_of(2) {
-            Side::Recto
-        } else {
-            Side::Verso
-        };
-        if let Some(template) = styles.templates().resolve(&info.template, side) {
-            let t = template.settings();
-            if t[key] == false {
-                return (&t[key], RunningOwner::Document);
-            }
-            if t[key].is_object() {
-                let origin = t[if header { "headerPath" } else { "footerPath" }]
-                    .as_str()
-                    .map(Arc::from)
-                    .unwrap_or_else(|| format!("{}/{key}", template.path()).into());
-                return (&t[key], RunningOwner::Template(origin));
-            }
+    if let Some(template) = page.template(styles) {
+        let t = template.settings();
+        if t[key] == false {
+            return (&t[key], RunningOwner::Document);
+        }
+        if t[key].is_object() {
+            let origin = t[if header { "headerPath" } else { "footerPath" }]
+                .as_str()
+                .map(Arc::from)
+                .unwrap_or_else(|| format!("{}/{key}", template.path()).into());
+            return (&t[key], RunningOwner::Template(origin));
         }
     }
     if let Some(s) = &page.section {
@@ -237,10 +242,21 @@ fn slot_settings<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> (&
     (&styles.settings[key], RunningOwner::Document)
 }
 
+/// A flow section can know its role and side before the receiving
+/// application assigns page numbers. Keep the same test for fixed pages.
+pub(crate) fn visible(element: &serde_json::Value, role: DesignRole<'_>, odd: bool, first: bool) -> bool {
+    element["enabled"] != false
+        && role.accepts(element["pages"].as_str())
+        && !(element["parity"] == "odd" && !odd
+            || element["parity"] == "even" && odd
+            || element["hideOnFirstPage"] == true && first)
+}
+
 pub(crate) fn slots<'a>(
     styles: &'a crate::Styles,
     page: &Page,
     header: bool,
+    role: DesignRole<'a>,
 ) -> impl Iterator<Item = Slot<'a>> + use<'a> {
     let area = page.content;
     let (section, owner) = slot_settings(styles, page, header);
@@ -253,12 +269,7 @@ pub(crate) fn slots<'a>(
         Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
     };
     section["elements"].as_array().into_iter().flatten().enumerate().filter_map(move |(ordinal, v)| {
-        if section["enabled"] == false
-            || v["enabled"] == false
-            || v["parity"] == "odd" && !odd
-            || v["parity"] == "even" && odd
-            || v["hideOnFirstPage"] == true && first
-        {
+        if section["enabled"] == false || !visible(v, role, odd, first) {
             return None;
         }
         let id = v["id"].as_str().map(Arc::from);
@@ -317,7 +328,7 @@ impl Cache {
             }
         }
         for header in [true, false] {
-            for slot in slots(styles, page, header) {
+            for slot in slots(styles, page, header, plan.role) {
                 let v = slot.definition;
                 let size = slot.size(styles);
                 let title = plan.title;

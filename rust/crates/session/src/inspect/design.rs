@@ -121,6 +121,7 @@ pub(super) fn project(view: &Snapshot, page: &Page, glyphs: bool) -> Result<Valu
     }
     Ok(json!({
         "revision":view.revision(),"page":page.index,"section":section,"hidden":hidden,
+        "role":view.design_role(page.index).ok_or(Error::InvalidPosition)?.as_str(),
         "part":part,"partBand":band,"contents":contents,
         "running":page.running.iter().map(running).collect::<Vec<_>>(),
     }))

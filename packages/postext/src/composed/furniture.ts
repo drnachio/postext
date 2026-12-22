@@ -1,6 +1,7 @@
 import type { PageRole, ResolvedDesignElement } from '../types.js';
 import type { ContentWarning, VDTDesignSlot, VDTPage } from '../vdt.js';
-import { fenceDroppedIds, pageMatchesParity, pageMatchesRole } from '../design/layout.js';
+import { fenceDroppedIds } from '../design/layout.js';
+import { elementOnPage } from '../design/layout/primitives.js';
 
 /**
  * `folioMissing` (#1163): among the laid pages of one composed page template
@@ -54,7 +55,7 @@ export function expectedFurniture(
   for (const el of elements) {
     if (el.kind !== 'text' || dropped.has(el.id)) continue;
     if (slot === 'decoration' && !RUNNING_PLACEHOLDER.test(el.content)) continue;
-    if (!pageMatchesParity(pageNumberIndex, el.parity) || !pageMatchesRole(el.pages, role)) continue;
+    if (!elementOnPage(el, pageNumberIndex, role)) continue;
     out.push({ slot, id: el.id, folio: el.content.includes('{pageNumber}') });
   }
   return out;

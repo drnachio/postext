@@ -775,7 +775,16 @@ With `capabilities().pageDesigns`, `session.pageDesign(page, glyphs,
 revision)` loads design metadata alone. Supply the revision that owns
 previously retained page geometry. A stale query returns
 `stale-revision`. Use `session.page(page, glyphs, true)` for both
-in one request. The ordinary page projection is unchanged. For example,
+in one request. The ordinary page projection is unchanged.
+
+`design.role` gives the effective role used by the `pages` filter,
+including a custom template name. Older modules may omit this
+property. Use `running[].ordinal` and `running[].path` for the
+original slot and element after filtering. A blank design can
+belong to an ordinary empty page or a physical separator.
+Only an explicit `plate` filter selects artwork on a plate.
+
+For example,
 after `compose()` on an open document the following code walks
 the content of an independent lesson page with its actual paint.
 

@@ -250,3 +250,34 @@ fn the_same_missing_character_does_not_repeat_a_warning_after_the_prefix() {
     }
     assert_eq!(base.diagnostics(), warnings);
 }
+
+#[test]
+fn the_growing_body_ignores_opener_and_blank_slots_even_in_strict_mode() {
+    let (mut engine, mut config) = setup();
+    engine.options_mut().strict_fonts = true;
+    config["header"]["elements"] = json!([
+        {"id":"opening","kind":"text","pages":"opener","content":"家","fontFamily":"Lora"},
+        {"id":"pad","kind":"text","pages":"blank","parity":"even","content":"森","fontFamily":"Lora"},
+        {"id":"recto","kind":"text","pages":"body","parity":"odd","content":"A {pageNumber}","fontFamily":"Lora"},
+        {"id":"verso","kind":"text","pages":"body","parity":"even","content":"B {pageNumber}","fontFamily":"Lora"}
+    ]);
+    let raw = run(&[PORT, SHORT, DAWN, SUN], 1);
+    let at = raw.find(SHORT).unwrap();
+    let mut session = engine.session(book(&raw, &config)).unwrap();
+    let old = session.compose().unwrap();
+    assert_eq!(text(&old, 0), ["A 1"]);
+    for _ in 0..3 {
+        let v = session.snapshot().unwrap();
+        let change = Edit::new(v, 0, at..at + SHORT.len(), LONG);
+        let next = session.edit(change).unwrap().snapshot;
+        assert_eq!(next.statistics().reused_paragraphs, 3);
+        assert!(next.diagnostics().is_empty());
+        assert_eq!(next.design_role(1), Some(postext_engine::DesignRole::Body));
+        assert_eq!(text(&next, 1), ["B 2"]);
+        assert_eq!(next.page(1).unwrap().running[0].ordinal, 3);
+        compare(&engine, &next);
+        let back = session.edit(Edit::new(&next, 0, at..at + LONG.len(), SHORT)).unwrap();
+        compare(&engine, &back.snapshot);
+        assert!(old.pages().eq(back.snapshot.pages()));
+    }
+}

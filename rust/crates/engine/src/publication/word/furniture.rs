@@ -2,7 +2,7 @@
 //! the receiving office application paginates the edited text.
 use super::{Result, Writer, inline::text_run, styles, twips};
 use crate::{
-    Color,
+    Color, DesignRole,
     layout::{furniture::RunningChapter, running_text},
     style::pixels,
 };
@@ -39,11 +39,27 @@ impl Writer<'_> {
             as i64
     }
 
+    // A book that opens on a body paragraph has no heading-based
+    // override. The native first-sheet flag still needs a distinct part.
+    pub(super) fn special_first_sheet(&self) -> bool {
+        ["header", "footer"].iter().any(|key| {
+            let slot = &self.styles.settings[key];
+            slot["enabled"] != false
+                && slot["elements"].as_array().is_some_and(|elements| {
+                    elements.iter().any(|el| {
+                        el["hideOnFirstPage"] == true
+                            && crate::layout::furniture::visible(el, DesignRole::Body, true, false)
+                    })
+                })
+        })
+    }
+
     fn furniture(
         &self,
         header: bool,
         odd: bool,
         first: bool,
+        role: DesignRole<'_>,
         heading: &RunningChapter,
         meta: &Value,
     ) -> Result<String> {
@@ -56,11 +72,7 @@ impl Writer<'_> {
         let mut runs = String::new();
         let mut justify = String::new();
         for element in section["elements"].as_array().into_iter().flatten() {
-            if element["enabled"] == false
-                || element["parity"] == "even" && odd
-                || element["parity"] == "odd" && !odd
-                || first && element["hideOnFirstPage"] == true
-            {
+            if !crate::layout::furniture::visible(element, role, odd, first) {
                 continue;
             }
             if element["kind"] == "rule" {
@@ -112,14 +124,23 @@ impl Writer<'_> {
             r#"<w:p><w:pPr><w:pStyle w:val="{kind}"/>{border}<w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/>{justify}</w:pPr>{runs}</w:p>"#
         ))
     }
-    pub(super) fn furniture_refs(&mut self, heading: &RunningChapter, meta: &Value, opener: bool) -> Result<()> {
+    pub(super) fn furniture_refs(
+        &mut self,
+        heading: &RunningChapter,
+        meta: &Value,
+        opener: Option<DesignRole<'_>>,
+        start: bool,
+    ) -> Result<()> {
         for header in [true, false] {
             let (kind, prefix) = if header { ("header", "Hdr") } else { ("footer", "Ftr") };
             for (parity, odd, first) in [("default", true, false), ("even", false, false), ("first", true, true)] {
-                if first && !opener {
-                    continue;
-                }
-                let xml = self.furniture(header, odd, first, heading, meta)?;
+                let role = if first {
+                    let Some(role) = opener else { continue };
+                    role
+                } else {
+                    DesignRole::Body
+                };
+                let xml = self.furniture(header, odd, first && start, role, heading, meta)?;
                 let n = intern(if header { &mut self.headers } else { &mut self.footers }, xml);
                 write!(self.body, r#"<w:{kind}Reference w:type="{parity}" r:id="rId{prefix}{n}"/>"#)?;
             }

@@ -681,6 +681,9 @@ export interface RunningElement {
 
 /** Geometry and reading order for one physical page in an immutable revision. */
 export interface PageDesign {
+  /** Effective role for running elements, including custom template names.
+   * Older engines omit this field. Physical padding remains on the page. */
+  role?: string;
   revision: number;
   page: number;
   section: {

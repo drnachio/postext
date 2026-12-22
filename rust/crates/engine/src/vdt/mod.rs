@@ -4,6 +4,8 @@
 //! or the local resource field identified by [LineRole].
 mod composed;
 pub(crate) use composed::{ModuleDirectory, ModuleWindow};
+mod design_role;
+pub use design_role::DesignRole;
 mod findings;
 pub use composed::{
     ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, FramePanel, FrameSurface, FrameText,

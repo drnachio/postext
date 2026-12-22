@@ -1105,6 +1105,7 @@ fn page_designs_are_opt_in_and_review_preserves_revision_guards() {
     let info = json(&mut h, design.clone(), &[]);
     assert_eq!(enriched.as_object_mut().unwrap().shift_remove("design"), Some(info.clone()));
     assert_eq!(ordinary, enriched);
+    assert_eq!(info["role"], "body");
     assert_eq!(info["running"][0]["path"], "/header/elements/0");
     assert_eq!(info["running"][0]["content"], Value::Null);
     assert_eq!(json(&mut h, current.clone(), &[]), candidate);

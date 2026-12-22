@@ -113,6 +113,22 @@ describe('page role filter', () => {
     expect(pageMatchesRole('opener', 'opener')).toBe(true);
   });
 
+  it('keeps the native first-page option separate from odd parity and folio restarts', () => {
+    const source = box('later', { to: 'container', edge: 'top-left' }, { width: pt(10), height: pt(10) });
+    const native = { ...source, hideOnFirstPage: true };
+    const elements = [native, { ...source, id: 'ordinary', hideOnFirstPage: 'true' }];
+    for (const kind of ['header', 'footer', 'heading'] as const) {
+      const slot = resolveDesignSlot({ elements }, kind);
+      const context = { container, dpi: DPI, placeholders };
+      for (const page of [2, 0, 1, 0, 2]) {
+        for (const ctx of [context, { ...context, elementAttrs: new Map() }]) {
+          const ids = layoutDesignSlot(slot, ctx, page).primitives.map((p) => p.id);
+          expect(ids).toEqual(page > 0 || kind === 'heading' ? ['later', 'ordinary'] : ['ordinary']);
+        }
+      }
+    }
+  });
+
   it('layoutDesignSlot drops elements whose pages filter does not match the context role', () => {
     const elements: DesignElement[] = [
       { ...box('bodyOnly', { to: 'container', edge: 'top-left' }, { width: pt(10), height: pt(10) }), pages: 'body' },

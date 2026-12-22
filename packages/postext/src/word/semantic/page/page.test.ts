@@ -20,18 +20,32 @@ function unchanged(e: Exported, md: string[]): void {
   expect(r.chapters.map((c) => c.markdown)).toEqual(md);
 }
 
-/** The text of the default header each section of the export prints. */
-function defaultHeads(e: Exported): string[] {
+/** The text of the selected header for each section of the export. */
+function defaultHeads(e: Exported, type: 'default' | 'first' = 'default'): string[] {
   const rels = e.part('word/_rels/document.xml.rels');
   const target = (id: string): string => new RegExp(`Id="${id}"[^>]*Target="([^"]+)"|Target="([^"]+)"[^>]*Id="${id}"`).exec(rels)?.slice(1).find(Boolean) ?? '';
   return sectionsOf(e.doc, true).map((s) => {
-    const id = /<w:headerReference w:type="default" r:id="([^"]+)"/.exec(s)?.[1];
+    const id = new RegExp(`<w:headerReference w:type="${type}" r:id="([^"]+)"`).exec(s)?.[1];
     const xml = id ? e.part(`word/${target(id)}`) : '';
     return [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('');
   });
 }
 
 describe('semantic docx: pages (#1444)', () => {
+  it('reserves the first-sheet exception for the physical beginning of the book', async () => {
+    const md = ['First paragraph.\n', '# Chapter\n\nText.\n'];
+    const later = { ...head('Later').elements[0], hideOnFirstPage: true };
+    const opening = { ...head('Opening').elements[0], id: 'open', pages: 'opener' };
+    const e = await exportDocx(md, { config: cfg({ layout: { layoutType: 'single' }, header: { elements: [later, opening] } }) });
+    expect(exportProblems(e, md)).toEqual([]);
+    expect(defaultHeads(e)).toEqual(['Later', 'Later']);
+    const first = defaultHeads(e, 'first');
+    expect(first[0]).toBe('');
+    expect(first[1]).toContain('Opening');
+    expect(first[1]).toContain('Later');
+    unchanged(e, md);
+  });
+
   it('writes running heads for even and odd pages with the folio as a PAGE field', async () => {
     const md = ['# One\n\nText.\n', '# Two\n\nMore.\n'];
     const e = await exportDocx(md, { config: cfg({ layout: { layoutType: 'single' } }) });

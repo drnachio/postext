@@ -474,14 +474,18 @@ export interface ResolvedDesignConnectorElement extends Omit<DesignConnectorElem
 }
 
 /** A `DesignElement` with every default filled in. */
-export type ResolvedDesignElement =
+export type ResolvedDesignElement = (
   | ResolvedDesignTextElement
   | ResolvedDesignRuleElement
   | ResolvedDesignBoxElement
   | ResolvedDesignImageElement
   | ResolvedDesignPathElement
   | ResolvedDesignPathGroupElement
-  | ResolvedDesignConnectorElement;
+  | ResolvedDesignConnectorElement
+) & {
+  /** Native compatibility option read from existing running slots. */
+  hideOnFirstPage?: boolean;
+};
 
 /** A resolved design element placed by an anchor (see
  *  {@link PlacedDesignElement}). */

@@ -32,11 +32,35 @@ export function designCases(cases, data) {
     [{ op: 'font', family: 'EB Garamond' }, 'face'], [{ op: 'open', config: book }, 'designPart'],
     [{ op: 'compose' }], [page], [{ ...page, page: 1 }],
   ];
+  const roles = ['all', 'opener', 'blank', 'body', 'island', 'plate'];
+  const slots = { ...book, header: { elements: roles.map(pages => ({
+    ...element(pages, pages), pages,
+  })) } };
+  data.designFlow = 'First.\n\n# Second\n\nText.';
+  data.designBody = 'River';
+  cases['role-flow'] = [
+    [{ op: 'font', family: 'EB Garamond' }, 'face'], [{ op: 'open', config: slots }, 'designFlow'],
+    [{ op: 'compose' }], [page], [{ ...page, page: 1 }], [{ ...page, page: 2 }],
+    [{ op: 'edit', chapter: 0, start: 8, end: 16, unit: 'utf8', revision: 0 }, 'designBody'],
+    [{ ...page, revision: 1 }],
+  ];
+  const template = role => ({ id: role, role, frames: [
+    { name: 'text', width: { value: 160, unit: 'pt' }, height: { value: 100, unit: 'pt' } },
+  ] });
+  const sheets = ['island', 'plate'];
+  data.designSheets = sheets.map(id => `::::page{template=${id}}\n:::frame{slot=text}\nInside.\n:::\n::::`).join('\n\n');
+  cases['role-template'] = [
+    [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'open', config: { ...slots, pageTemplates: sheets.map(template) } }, 'designSheets'],
+    [{ op: 'compose' }], [page], [{ ...page, page: 1 }],
+  ];
   return output => {
     const section = output['section-design'];
     assert.equal(section[0][0].ownerId, 'blue');
     assert.deepEqual(section[0], section[5]);
     assert.deepEqual(section[4], section[6].design);
+    assert.equal(section[4].role, 'opener');
+    assert.equal(section[10].role, 'opener');
     assert.deepEqual(section[4].running.map(e => e.content.kind), ['heading', 'paragraph']);
     const { text, spans } = section[4].running[1].content;
     const mark = spans.find(s => s.bold);
@@ -50,5 +74,16 @@ export function designCases(cases, data) {
     assert.ok(part[3].contents.length);
     assert.equal(part[4].part.number, 'IV');
     assert.ok(part[4].partBand.text.includes('An island'));
+    assert.equal(part[4].role, 'part');
+    const flow = output['role-flow'], fixed = output['role-template'];
+    assert.equal(flow[6].pages, 1);
+    for (const [sheet, role] of [[flow[3], 'body'], [flow[4], 'blank'], [flow[5], 'opener'],
+      [flow[7], 'body'], [fixed[3], 'island'], [fixed[4], 'plate']]) {
+      assert.equal(sheet.role, role);
+      const shown = role === 'plate' ? [role] : ['all', role];
+      assert.deepEqual(sheet.running.map(el => el.id), shown);
+      assert.deepEqual(sheet.running.map(el => el.ordinal), shown.map(id => roles.indexOf(id)));
+      assert.ok(sheet.running.every(el => el.content === null));
+    }
   };
 }

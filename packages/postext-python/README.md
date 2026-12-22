@@ -69,7 +69,11 @@ When `session.capabilities().get("pageDesigns")` is true, call
 `session.page_design(0, revision=session.revision)` to read a page's
 design elements, section and part owners. Pass `designs=True` to
 `session.page` for the same information under `page["design"]`.
-Combine it with `glyphs=True` for positioned glyphs. With
+Read `design.get("role")` for the effective page role, including
+a template's custom name. Earlier libraries may omit that key.
+The original slot index is available as `item["ordinal"]` for
+each item in `design["running"]`. Combine the page request
+with `glyphs=True` for positioned glyphs. With
 `contentInConfig`, call `session.content_in_config(config, metadata=fields)`
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.

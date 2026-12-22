@@ -47,7 +47,10 @@ When `session.capabilities().pageDesigns` is true, use
 `session.pageDesign(index, false, revision)` to read section and
 part ownership, artwork and reading order without requesting the body.
 `session.page(index, true, true)` includes glyphs and the same design
-under `page.design`. With `contentInConfig`, inspect a proposed design
+under `page.design`. The optional `role` property gives the effective
+role for running elements, including custom template names. An element's
+`ordinal` points into the original slot, including any skipped siblings.
+With `contentInConfig`, inspect a proposed design
 using `session.contentInConfig(config, metadata)` or call
 `session.contentInConfig()` after composition for the active revision.
 

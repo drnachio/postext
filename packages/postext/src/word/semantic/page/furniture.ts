@@ -328,6 +328,12 @@ export function sectionFurniture(ctx: WriterContext, geo: PageGeometry, input: S
   });
   type Kind = 'default' | 'even' | 'first';
   let role = input.start !== 'continuous' && input.leads ? (firstPageRole(ctx, input.first) ?? (foot ? 'opener' : undefined)) : undefined;
+  // A chapter restart cannot trigger a book's physical first-sheet override.
+  const firstSheet = input.chapter === 0 && input.start === 'chapter';
+  const skipFirst = firstSheet && [slots.header, slots.footer].some(s => s.elements.some(el => el.hideOnFirstPage));
+  const visible = (s: ResolvedDesignSlot): ResolvedDesignSlot => ({ ...s, elements: s.elements.filter(el => !el.hideOnFirstPage) });
+  const firstSlots = skipFirst ? { header: visible(slots.header), footer: visible(slots.footer) } : slots;
+  if (skipFirst) role ??= 'body';
   type Variant = ReturnType<typeof variant>;
   const body = (s: typeof slots, v: DesignPlaceholderContext): [Kind, Variant][] => {
     const out: [Kind, Variant][] = [['default', variant(ctx, s, v, box(true), 'body', parity ? 'odd' : undefined)]];
@@ -360,7 +366,7 @@ export function sectionFurniture(ctx: WriterContext, geo: PageGeometry, input: S
   if (role && !foot && !firstSide(input)) {
     const own = role;
     const same = (side: Parity | undefined, i: number): boolean => {
-      const v = variant(ctx, slots, values, box(side !== 'even'), own, side);
+      const v = variant(ctx, firstSlots, values, box(side !== 'even'), own, side);
       const b = kinds[i]![1];
       return v.header === b.header && v.footer === b.footer;
     };
@@ -374,8 +380,8 @@ export function sectionFurniture(ctx: WriterContext, geo: PageGeometry, input: S
     // the opener's elements for a right-hand page, or for a left-hand one
     // when the design draws nothing on a right-hand opener.
     const side = firstSide(input);
-    const odd = variant(ctx, slots, values, box(side !== 'even'), role, parity ? (side ?? 'odd') : undefined);
-    kinds.push(['first', parity && !side && odd.empty ? variant(ctx, slots, values, box(false), role, 'even') : odd]);
+    const odd = variant(ctx, firstSlots, values, box(side !== 'even'), role, parity ? (side ?? 'odd') : undefined);
+    kinds.push(['first', parity && !side && odd.empty ? variant(ctx, firstSlots, values, box(false), role, 'even') : odd]);
   }
   let refs = '';
   for (const kind of ['header', 'footer'] as const) {
