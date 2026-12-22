@@ -25,7 +25,7 @@ impl Slot<'_> {
             &spec["svg"]
         };
         let dpi = plan.styles.page.dpi;
-        let mut img = objects::image(id, &spec, 1., 1., plan.styles, None, false).0;
+        let mut img = objects::image(id, &spec, 1., 1., plan.styles, None, objects::ImageSlot::Container).0;
         if img.file.is_none() && img.svg.is_none() {
             return None;
         }

@@ -239,7 +239,8 @@ fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, align: Alignment) -> Op
         return None;
     }
     let fraction = value["width"].as_f64().filter(|n| n.is_finite() && *n > 0.).unwrap_or(1.).min(1.);
-    let (mut img, _) = image(key, spec, (width * fraction).max(1.), f64::MAX, plan.styles, Some("left"), false);
+    let (mut img, _) =
+        image(key, spec, (width * fraction).max(1.), f64::MAX, plan.styles, Some("left"), super::ImageSlot::Container);
     img.file.as_deref().filter(|f| !f.is_empty())?;
     if img.alt.is_empty() && spec["altText"].is_null() {
         img.alt = text(&spec["caption"]).into();

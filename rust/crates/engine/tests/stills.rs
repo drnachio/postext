@@ -288,3 +288,40 @@ fn only_an_author_request_triggers_the_print_width_advice() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn the_same_crop_has_stable_coordinates_in_flow_and_on_an_independent_plate() -> Result<()> {
+    let mut resource = lamp();
+    resource["crop"] = json!({"x":0.1,"y":0.2,"width":0.8,"height":0.5});
+    let v = compose(resource.clone(), json!({"plate":"content"}), json!({}), INLINE)?;
+    let picture = art(&v).1;
+    let crop = picture.crop.unwrap();
+    let w = 200. * crop.width;
+    let h = 240. * crop.height;
+    // The original frame survives JSON and binary VDT projections.
+    // These equalities intentionally preserve the order of operations.
+    assert_eq!(picture.bounds.width, 144.);
+    assert_eq!(picture.bounds.height, 144. * h / w);
+    assert_ne!(picture.bounds.height, 144. * (h / w));
+
+    resource["bitmap"]["resolution"] = 150.into();
+    let v = compose(resource, json!({"position":"here"}), json!({}), INLINE)?;
+    let picture = art(&v).1;
+    let scale = 72. / 150.;
+    let natural = 200. * scale * crop.width;
+    let height = 240. * scale * crop.height;
+    assert_eq!(picture.bounds.width, natural);
+    assert_eq!(picture.bounds.height, natural * (height / natural));
+    Ok(())
+}
+
+#[test]
+fn an_extreme_resolution_cannot_create_a_non_finite_aspect() -> Result<()> {
+    let mut resource = lamp();
+    resource["bitmap"]["resolution"] = json!(1.0e-305);
+    let view = compose(resource, json!({"position":"here"}), json!({}), INLINE)?;
+    let picture = art(&view).1;
+    assert_eq!(picture.bounds.width, 144.);
+    close(picture.bounds.height, 172.8);
+    Ok(())
+}

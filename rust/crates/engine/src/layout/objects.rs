@@ -44,6 +44,16 @@ fn normalized_crop(Rect { x, y, width, height }: Rect) -> Option<Rect> {
     let h = bottom - y;
     (w >= 0.02 && h >= 0.02 && (w < 1. - 1e-6 || h < 1. - 1e-6)).then(|| Rect::new(x, y, w, h))
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ImageSlot {
+    /// Running illustration. Resolve the physical size before applying a crop.
+    Flow,
+    /// The author can override the width within a composed frame.
+    Frame,
+    /// Page art, table cells and furniture let their container set the width.
+    Container,
+}
+
 pub(super) fn image(
     id: &str,
     spec: &Value,
@@ -51,7 +61,7 @@ pub(super) fn image(
     height: f64,
     styles: &crate::Styles,
     align: Option<&str>,
-    standalone: bool,
+    slot: ImageSlot,
 ) -> (Image, f64) {
     if spec["kind"] == "video" {
         return Image::video_poster(id, spec, width);
@@ -68,19 +78,33 @@ pub(super) fn image(
     let w = value(&media["width"], 0.);
     let h = value(&media["height"], 0.);
     let known = w > 0. && h > 0.;
-    let sw = w * crop.map_or(1., |r| r.width);
-    let sh = h * crop.map_or(1., |r| r.height);
     let dpi = styles.page.dpi;
-    let normal = if bitmap && known {
-        let ppi =
-            crate::project::resolution::layout_resolution(media, &styles.settings["layout"]["bitmapResolution"], dpi);
-        sw * (dpi / ppi)
+    let ppi = if bitmap && known {
+        crate::project::resolution::layout_resolution(media, &styles.settings["layout"]["bitmapResolution"], dpi)
     } else {
-        width
+        dpi
     };
-    let mut dw = if standalone { value(&spec["displayWidth"], normal) } else { normal }.min(width);
+    // Match the source builder's operation order in running flow. The
+    // other slots derive their height from the placed width in pixels.
+    // Reassociating these products changes retained crops and baselines.
+    let flow = slot == ImageSlot::Flow;
+    let scale = if flow { dpi / ppi } else { 1. };
+    let sw = (w * scale) * crop.map_or(1., |r| r.width);
+    let sh = (h * scale) * crop.map_or(1., |r| r.height);
+    let normal = if !bitmap || !known {
+        width
+    } else if flow {
+        sw
+    } else {
+        sw * dpi / ppi
+    };
+    let mut dw = match slot {
+        ImageSlot::Container => normal,
+        ImageSlot::Flow | ImageSlot::Frame => value(&spec["displayWidth"], normal),
+    }
+    .min(width);
     let mut dh = if known {
-        dw * (sh / sw)
+        if flow { dw * (sh / sw) } else { dw * sh / sw }
     } else if bitmap || spec["svg"].is_object() {
         dw * 0.75
     } else {
@@ -319,7 +343,14 @@ pub(super) fn build(
                 width = width.min(limit);
             }
         }
-        let (img, h) = image(key, spec, width, max_height, plan.styles, align, plate.is_none() && !fit_across);
+        let slot = if ordinary {
+            ImageSlot::Flow
+        } else if plate.is_some() || fit_across {
+            ImageSlot::Container
+        } else {
+            ImageSlot::Frame
+        };
+        let (img, h) = image(key, spec, width, max_height, plan.styles, align, slot);
         if across && !fit_across {
             width = width.min(img.bounds.width.max(1.));
         }

@@ -20,7 +20,15 @@ pub(crate) fn layout_resolution(bitmap: &Value, policy: &Value, dpi: f64) -> f64
         }
         positive(&bitmap["fileResolution"]).filter(|n| (n - 72.).abs() >= 0.5 && (n - 96.).abs() >= 0.5)
     });
-    source.filter(|n| (dpi / n).is_normal()).unwrap_or(dpi)
+    source
+        .filter(|n| {
+            let scale = dpi / n;
+            // A finite scale can still overflow when applied to the two
+            // physical dimensions. Avoid an infinite / infinite aspect.
+            scale.is_normal()
+                && ["width", "height"].iter().all(|&key| positive(&bitmap[key]).is_none_or(|v| (v * scale).is_normal()))
+        })
+        .unwrap_or(dpi)
 }
 
 impl super::Resource {
