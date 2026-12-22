@@ -2,6 +2,8 @@
 //! placements. All shape geometry stays borrowed from the contest.
 mod choose;
 mod refine;
+
+const BIASES: [f64; 3] = [1., 3., 7.];
 use super::{Contest, Level, Pose, Reason, Score, cost::Footprint, pool::Pool};
 use crate::{CancellationToken, Error, Result, comics::Role};
 use std::ops::Range;
@@ -100,6 +102,7 @@ struct Search<'a> {
     c: &'a Contest<'a>,
     options: SearchOptions<'a>,
     pool: Pool,
+    memo: Vec<choose::Record>,
     bias: f64,
     expanded: bool,
     evaluations: usize,
@@ -210,7 +213,7 @@ impl<'a> Search<'a> {
             return Err(Error::Layout("invalid primary lettering alternatives".into()));
         }
         let pool = Pool::new(c)?;
-        Ok(Self { c, options, pool, bias: 1., expanded: false, evaluations: 0 })
+        Ok(Self { c, options, pool, memo: Vec::new(), bias: 1., expanded: false, evaluations: 0 })
     }
 
     fn count(&self, index: usize) -> usize {
@@ -229,6 +232,16 @@ impl<'a> Search<'a> {
     }
 
     fn score(&mut self, here: Footprint, layout: &[Entry], skip: Option<usize>) -> Result<Score> {
+        Ok(self.scores(here, layout, skip, [self.bias])?[0])
+    }
+
+    fn scores<const N: usize>(
+        &mut self,
+        here: Footprint,
+        layout: &[Entry],
+        skip: Option<usize>,
+        biases: [f64; N],
+    ) -> Result<[Score; N]> {
         if self.evaluations >= self.options.max_evaluations {
             return Err(Error::Limit("lettering evaluations"));
         }
@@ -238,8 +251,8 @@ impl<'a> Search<'a> {
         self.evaluations += 1;
         let others =
             layout.iter().filter(|e| e.index() != here.pose.unit && Some(e.index()) != skip).map(|p| p.footprint);
-        let score = self.c.evaluate(here, others, self.bias, None);
-        if !score.cost().is_finite() {
+        let score = self.c.evaluate(here, others, biases, None);
+        if !score.iter().all(|s| s.cost().is_finite()) {
             return Err(Error::Layout("non-finite lettering cost".into()));
         }
         Ok(score)
@@ -307,7 +320,7 @@ impl<'a> Search<'a> {
                 continue;
             }
             let sequence = self.sequence(order, mode);
-            for bias in [1., 3., 7.] {
+            for bias in BIASES {
                 self.bias = bias;
                 let mut run = Vec::with_capacity(order.len());
                 for &index in &sequence {

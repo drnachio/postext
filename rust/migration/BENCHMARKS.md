@@ -15819,3 +15819,62 @@ medians were 177.567625 ms on `control/foreign` (1.x 598.712 and
 336.103292 and 335.965375 ms). The latter is a production episode
 fixture. These times motivate separate checks for repeated
 evaluations and work on nearly constrained scenes.
+### Sharing height trials within the search (#2607)
+
+Repeat the preceding search and crossing recipe with the same
+inputs and the later binary. The [search results](results/comics-solve-shared.json)
+and [repairs](results/comics-crossings-shared.json) retain exact
+agreement on both Rust targets. The M4 still had another original
+panel run in progress. Median per-panel p50, p95 and p99 in ms.
+
+| Stage | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search | 0.5446045 | 0.5629995 | 0.6074585 | 38 | 34,265.5 |
+| Repair | 1.9823755 | 2.3242085 | 2.443417 | 42 | 45,616 |
+
+The same art, border and interaction costs feed three separately
+rounded endings for the three height biases. A job retains at most
+256 ordered candidate scan results for layouts with at most 16 units.
+A hit requires the same unit, exact variant range, level and ordered
+other poses. No cache entry crosses a panel job. Keep the comparison
+threshold across each complete range. Independent per-variant minima
+can change the winner when costs differ by less than the tolerance.
+The repair-only branch pays for the same bookkeeping. Its p95
+increased and its memory use rose. The slowest search medians fell
+to 55.009875 ms and 37.822 ms. Neither meets the 16 ms hypothesis.
+The native and WASM probes were 4,909,424 and 4,715,193 bytes.
+
+### Full panel baseline from registered fonts (#2607)
+
+Use the `solved` directory from the position search. The
+[pre-port hosts](results/comics-panels-before.json) agree for all
+152 calls, including the empty result. Start with a panel, the
+resolved item styles, text, source ranges, speaker information and
+policy. The 21 font files must already be registered. Do not supply
+measured unit geometry or expected placements.
+
+```sh
+python3 -B rust/migration/comics/audit.py "$solved" --solved --stage lettered \
+  --before rust/migration/results/comics-panels-before.json \
+  --output "$solved/panels-report.json"
+```
+
+The original fresh call clears the panel cache for each repetition.
+Font and text measurement caches survive. The next call is an exact
+panel cache hit and includes restoring source positions and cloning
+the public result. Five warmups, 101 samples, M4, Node 24.22.1.
+Other single-threaded test work and builds overlapped parts of the
+run. Median of per-panel percentiles in ms.
+
+| 1.x host | Call | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: |
+| WASM | Fresh | 11.7130625 | 12.2100415 | 14.784938 |
+| Node | Fresh | 11.1728125 | 11.8402915 | 12.4962915 |
+| WASM | Cached | 0.0172715 | 0.017875 | 0.019667 |
+| Node | Cached | 0.0175625 | 0.0178745 | 0.019812 |
+
+The 222 source items yield 221 output items in 205 groups with
+142 tails, 172 shapes, 570 text lines, 5,753 mapped units and 36
+diagnostics. These controls cover panel lettering. Project-level
+style resolution and painting the panel on a finished page need
+further comparisons.

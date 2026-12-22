@@ -57,20 +57,21 @@ impl Contest<'_> {
             self.validate(p)?
         }
         let others = layout.iter().filter(|p| p.unit != pose.unit).map(|p| self.placed(*p));
-        let result = self.evaluate(self.placed(pose), others, 1., detail);
+        let result = self.evaluate(self.placed(pose), others, [1.], detail)[0];
         if !result.cost().is_finite() {
             return Err(Error::Layout("invalid lettering cost".into()));
         }
         Ok(result)
     }
 
-    pub(super) fn evaluate(
+    pub(super) fn evaluate<const N: usize>(
         &self,
         here: Footprint,
         others: impl IntoIterator<Item = Footprint>,
-        bias: f64,
+        biases: [f64; N],
         mut detail: Option<&mut Terms>,
-    ) -> Score {
+    ) -> [Score; N] {
+        debug_assert!(N == 1 || detail.is_none());
         let item = &self.units[here.pose.unit];
         let shape = &item.variants[here.pose.variant];
         let area = shape.bodies.iter().map(|b| b.bounds.width * b.bounds.height * 0.8).sum();
@@ -88,8 +89,15 @@ impl Contest<'_> {
         for other in others {
             probe.pair(other, &self.units[other.pose.unit], &mut total);
         }
-        probe.preferences(self.first, bias, &mut total);
-        total.value
+        probe.preferences(&mut total);
+        // Only the final two terms depend on the height trial or
+        // follow it. Repeat those additions in their original order.
+        let common = total.value;
+        biases.map(|bias| {
+            total.value = common;
+            probe.height(self.first, bias, &mut total);
+            total.value
+        })
     }
 }
 
@@ -325,9 +333,8 @@ impl Probe<'_> {
         }
     }
 
-    fn preferences(&self, first: Option<usize>, bias: f64, total: &mut Total<'_>) {
+    fn preferences(&self, total: &mut Total<'_>) {
         let at = self.here.pose.at;
-        let b = self.here.bounds;
         let em = self.em;
         if let Some(tail) = self.here.tail {
             let from = tail.segment[0];
@@ -354,12 +361,18 @@ impl Probe<'_> {
                 self.crossed_figures(tail, d, total);
             }
         }
-        let s = self.scene;
-        if self.item.role == Role::Sound {
-            if let Some(p) = self.item.near {
-                total.add(Term::EffectDistance, 0.5 * length(at - p) / em)
-            }
-        } else if self.item.position.is_none() {
+        if self.item.role == Role::Sound
+            && let Some(p) = self.item.near
+        {
+            total.add(Term::EffectDistance, 0.5 * length(at - p) / em)
+        }
+    }
+
+    fn height(&self, first: Option<usize>, bias: f64, total: &mut Total<'_>) {
+        if self.item.role != Role::Sound && self.item.position.is_none() {
+            let b = self.here.bounds;
+            let s = self.scene;
+            let em = self.em;
             let note = self.item.role == Role::Note;
             let height = if note { (s.bounds.bottom() - b.bottom()).max(0.) } else { b.y - s.bounds.y };
             total.add(Term::Height, bias * (0.1 * height) / em);

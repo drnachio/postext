@@ -26,11 +26,29 @@ fn keeps_order(s: Score) -> bool {
     s.hard == 0. && s.order < ORDER_BASE && s.cover <= 16. && s.cover_art <= 6. && s.other_face < OTHER_FACE
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy)]
 enum Policy {
     Standard,
     PreserveOrder,
-    RestoreOrder,
+    RestoreOrder(f64),
+}
+
+#[derive(Clone, Copy)]
+struct Pick {
+    variant: usize,
+    offset: usize,
+    cost: f64,
+}
+
+// A range is a complete, ordered scan. Do not combine independent
+// per-variant winners. Comparisons with a tolerance are not transitive.
+pub(super) struct Record {
+    unit: usize,
+    variants: std::ops::Range<usize>,
+    level: Level,
+    others: Box<[Pose]>,
+    picks: [Pick; 3],
+    met: bool,
 }
 
 impl Search<'_> {
@@ -43,33 +61,66 @@ impl Search<'_> {
         variant: Option<usize>,
         policy: Policy,
     ) -> Result<(Option<Choice>, bool)> {
-        let mut met_avoid = false;
-        let mut best: Option<Choice> = None;
         let variants = variant.map_or_else(|| 0..self.count(index), |v| v..v + 1);
-        for vi in variants {
+        let selected = super::BIASES.iter().position(|&b| b == self.bias).expect("search bias");
+        let neighbours = || layout.iter().filter(|e| e.index() != index && Some(e.index()) != skip).map(Entry::pose);
+        let retain = matches!(policy, Policy::Standard) && layout.len() <= 16;
+        if retain
+            && let Some(r) = self.memo.iter().rev().find(|r| {
+                r.unit == index
+                    && r.variants == variants
+                    && r.level == level
+                    && r.others.iter().copied().eq(neighbours())
+            })
+        {
+            let Pick { variant, offset, cost } = r.picks[selected];
+            let met = r.met;
+            let pose = Pose { unit: index, variant, at: self.pool.points[offset].at, level };
+            let footprint = self.c.placed(pose);
+            let score = self.score(footprint, layout, skip)?;
+            return Ok((Some(Choice { entry: Entry { footprint, score }, cost }), met));
+        }
+
+        let mut met = false;
+        let mut best = None;
+        let cutoff = match policy {
+            Policy::RestoreOrder(c) => c,
+            _ => f64::INFINITY,
+        };
+        let mut picks = [Pick { variant: 0, offset: 0, cost: cutoff }; 3];
+        for vi in variants.clone() {
             let penalty = if self.c.units[index].variants[vi].reshaped { 1.5 } else { 0. };
             let span = self.pool.span(self.c, index, vi)?;
             for i in span {
                 let option = self.pool.points[i];
                 let pose = Pose { unit: index, variant: vi, at: option.at, level };
                 let footprint = self.c.placed(pose);
-                let score = self.score(footprint, layout, skip)?;
-                met_avoid |= score.violates(Reason::Avoid);
-                if policy != Policy::Standard && !keeps_order(score) {
+                let scores = self.scores(footprint, layout, skip, super::BIASES)?;
+                met |= scores[0].violates(Reason::Avoid);
+                if !matches!(policy, Policy::Standard) && !keeps_order(scores[0]) {
                     continue;
                 }
                 let extra = match policy {
                     Policy::Standard => option.extra,
-                    Policy::RestoreOrder if score.cover == 0. => 0.,
+                    Policy::RestoreOrder(_) if scores[0].cover == 0. => 0.,
                     _ => ORDER_OVER_AVOID,
                 };
-                let cost = score.cost() + penalty + extra;
-                if best.is_none_or(|b| cost < b.cost - 1e-9) {
-                    best = Some(Choice { entry: Entry { footprint, score }, cost });
+                for (j, score) in scores.into_iter().enumerate() {
+                    let cost = score.cost() + penalty + extra;
+                    if cost < picks[j].cost - 1e-9 {
+                        picks[j] = Pick { variant: vi, offset: i, cost };
+                        if j == selected {
+                            best = Some(Choice { entry: Entry { footprint, score }, cost })
+                        }
+                    }
                 }
             }
         }
-        Ok((best, met_avoid))
+        // Keep memory independent of how many repairs the caller requests.
+        if retain && self.memo.len() < 256 && picks.iter().all(|p| p.cost.is_finite()) {
+            self.memo.push(Record { unit: index, level, variants, others: neighbours().collect(), picks, met });
+        }
+        Ok((best, met))
     }
 
     pub(super) fn best(
@@ -129,11 +180,10 @@ impl Search<'_> {
             if level == Level::Border && !self.c.units[index].break_border {
                 continue;
             }
-            let (choice, _) = self.candidates(index, layout, None, level, None, Policy::RestoreOrder)?;
-            if let Some(c) = choice
-                && best.is_none_or(|b| c.cost < b.cost - 1e-9)
-            {
-                best = Some(c)
+            let cutoff = best.map_or(f64::INFINITY, |b| b.cost);
+            let (choice, _) = self.candidates(index, layout, None, level, None, Policy::RestoreOrder(cutoff))?;
+            if choice.is_some() {
+                best = choice
             }
         }
         Ok(best.map(|c| c.entry))
