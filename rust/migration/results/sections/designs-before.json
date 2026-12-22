@@ -1,0 +1,310 @@
+{
+  "reference": {
+    "our-world": "e487c4fa64d5e2e436be6e7ef3c73c29da79a8c6427f8315f92a66942e4687d7",
+    "one": "1ed72aa9a42006812b34ba6c6809886363c2cf1fc4d942b2c3929aec1ef611c1",
+    "silent": "ba130371e22b2ad1c19a01685cbf918dc58ee9192ae26d255b17f609c56e5eec",
+    "body": "d5b2651c83c2f34700e9339ef3f3b591e1a711929297b737419c925fbf8e7150",
+    "pair": "379d3eb9b5d543e87cf4bca277741034e185ccb87d18429d55d78110fee9a281",
+    "three": "cf0e0728fbc050f81815c47620fd4cf0964da75ce3b9533c6ab2cac44c2c2e57",
+    "visible": "1045d98e4725d4540f06fe84fe65dcc8fd0feeb6cb16a1090347d35bcad19990",
+    "force-visible": "bcaf8c706be2674a8c2db3a7403875c51c6866d372c28d9dfb17e393594683f2",
+    "force-hidden": "4ebacfe73bfa693f87458bda5b9b0a208ee8f89951e49f0a3f30e8e4b25cd6b2",
+    "force-level": "a5a5e3dc588f304914045b23cf327a42b10304a438451df8478630403b2833c7",
+    "level": "723cfb4e9bdfb3b7da332dd8dc173a80fec380fbd342369c312d0e1f1edb80db",
+    "following": "7686c208367840b1401b4f6c33dccc9e373012c143f319f6c4144a3f1fe6b12b",
+    "subheading": "133384a7c4708fc260dd717e854570784dc369cdc0df303d9c7e490ca815106a",
+    "short": "11a31ac3569cc83e529fbfb56a987ad367e2cf68db8888a5a247c5a3591d06a5",
+    "last-wins": "35b2c5445de03760d853d5d4e2438610bab7f628b040d2b0c22323a50620ddd0",
+    "sizes": "0c083f1b354f917c6242628a619d1f6b8ecb6f1a185c85271a139c3670117d44",
+    "cleared": "33a9bf5de7799398e9227f046ce0e5f57fd826eb01a6a223b190fa35f4ec374d",
+    "later": "ce833f3c18e95ba88150ed27e2bf4143438e6b339e1b271be004d5084ef5e956",
+    "manual": "a80a1aeea624224d21a7b5755c113fd7e6e4e19165bf912c67e9e94e198df812",
+    "same": "2fce63fc9fa18d01f73a77543b9c188fa7f36a6366b0bff99b5fdce7de4abf18",
+    "wide": "e2f369c10ab6bd9e04572e4f6426db429a1d99a8389b4518e11781c5c5bde7f9",
+    "many": "d7a27ee52fea78546a8a8f240c6901994f07fe6134bc38faa16132515bebb45e",
+    "parity": "6d9d0f984023d0ac7d3fa012ff1cbfd4df069dad61373946ac89622297dfea10",
+    "always": "45ae48f58cda83d1ad565ee73975f4daa190f4fec68c88f631dd741fa802ffa9",
+    "manual-odd": "76f2048ea173996c044928423bbfc4765be1bd47ea2b211a1c06c98941546e9a",
+    "blank-return": "0c381c3ebd1ba300b83146e0f81ab0e2aa8004aac37de7760f58b006ea298053",
+    "contents": "f18e19d861d71c815269160196e80939fa4d5bf829a793af5e1726e1264dfc97",
+    "visible-start": "7498c2c10a4cefb2585fcfc16ad0f9d30b357db8c5465d9aa689b02065591b63",
+    "end-part": "62808b0d458686b4579f3c2d048ea3d5324bdcea77e632f8ea3020682a29c505",
+    "design-page": "49a2bb84e51ac6e86a99ef6c652fd3e0531b4edd1956771965eb3de08cfafad8",
+    "design-container": "b21fa1108cc7fbd0ef15f20336a57c34199fd603408db6ef68324a4a93f8f940",
+    "design-content": "3a184995452c39785f29044e563c84fe2145a1df257578ed8d28f1906d8c19b5",
+    "design-outer": "17dc5d9032218822f8ed7e294e81fe0c919b54012ba180d412bc2f22770db428",
+    "design-top-right": "f72e35dcbdb8467ba486ee4e9b522531a1f8a658be199302ba2c4822ac7e71e9",
+    "design-bottom-right": "5f03b96f3356f41bf0ca15113e8f85c6b3a69dce15fd3f4964b03a2caa7b9695",
+    "design-bottom-left": "6c7828c37aa49e8649a803c543746a1118b09d4252d0f11f278c30c890471a80",
+    "design-center": "9988b2836baa86036c0c6708a033195c9877ac4b82d0b51176bd85efe67197b6",
+    "design-bottom": "a8fabdf4571492387ef88a021a48c925247440f426d4afc37bf33edc5c224055",
+    "design-centered": "d1b46682b0f0a52d836c66020697e38decdee06557c2daaf14e75120b45fba52",
+    "design-leading": "3714786b7aaf2a77a855946f5c0166d30eb2456cae15ba85661fe5ff9d38a921",
+    "design-fill": "ccf4feaa9857a953e1d5bfc006965e2780b4094e9367b780791a078121afe17f",
+    "design-hard": "7a884b299b79373d2047dd0d7977f70507cb59c42afeb4dfc19a127a572878f0",
+    "design-space": "40b53bbb1fac923571237e1e23a8fcc49e5d2652dadf526d438dd2d04bb5d418",
+    "design-caps": "83116f451c92c83784008355d88f1a32f5f60c91afabd6c3035b5d99ad15b5ba",
+    "design-wrap": "eba7b4052ca98b754abfc96133619280cdb866a673475d5c7d4ff4619f414fd6",
+    "design-clip": "1afed20c9afe0c3adfbaf5b0f443c94425a9908c0ecfd89b458e21e93ed1f3b0",
+    "design-ellipsis-end": "d03cc4a369ec005143e09889219a46a3d924cf6e3af5f71b7b190fd236d00b37",
+    "design-ellipsis-start": "45229d7644b30cb8af3228f8b87d69f0c9d635ab72e33d395cf5fdf29c3d8a3c",
+    "design-ellipsis-middle": "62530e11cf631a8c07e7d13596a69bc20008a75046324c19441b840d18aa602d",
+    "design-narrow": "816d9eeee7ede6b94eb50cbbf082355e368da0847c41a81be331d9a7cdd97042",
+    "design-short-clip": "e2e70e4fe9eb1d21c615ddea7d1e5b983dc8840c3f78f90cb29311b69e9ffddf",
+    "design-auto-clip": "091ee1e261dfd2ef07ce132d1d1758de47b3121d737825a3188843d6ecf2d001",
+    "design-inline": "6da2d8a15fb6461f42f13795afebb9afc7e80a3e9e7ff1a425cb1597cebcb8c8",
+    "design-inline-hard": "14d6e519403f51a6adef062bec5e6eef2f006e48f60f14206bb3f3127a7b17cf",
+    "design-inline-wrap": "be9937d19c8d2d6bd4233473fd8a0707262c6e857ea46f4721cd7792ec2ef8b7",
+    "design-literal": "f0f64e41cd56033363d117ac393b81f0f465954537eb0f23bbf0e5126eeaf454",
+    "design-inline-center": "6dc3fa175bf28b9aec83a0010a57eff4c2734e0e8ae6f809eddf7c48d72dc00d",
+    "design-disabled": "100b551ac06f24e684abc86e3d0ea02d709e35b034348e5566dbabcd65a7f653",
+    "design-allow": "758d00424b13ee2be4abcf6a25b00545caac7c3dceeb4d6864c0b5babf99b282",
+    "design-partial-allow": "c8dd88363ef9d2a3800f8260a3ac6ff080207e8e46c8c3053b43999defa68959",
+    "design-placeholder": "6e5f2d02bcab3af9e673e3554e6136b0494897a91fc5ab439e8eb31dae4cc8b8",
+    "design-shapes": "0c4d6eed0a5eb9fe8ca33b6b5a47c5ad888b83789c33c616b8507a5cb2522aea",
+    "design-template-true": "0a3d3236ff17f3c332331ce4536f1fc5eb8d332b124adef0d095d72a0dd0fa54",
+    "design-template-false": "49a50499f09e049b4b81b289a0d303fbbbfabf8aa5de7850f48f07a31de36546"
+  },
+  "fonts": [
+    [
+      "Open Sans",
+      400,
+      "normal",
+      "47ed1cfaa7ffca04a04ab850b2938fd52c09d1b44cfa3e2980878e166b0cbd87"
+    ],
+    [
+      "Open Sans",
+      400,
+      "italic",
+      "1bc0594a83762b2c25d38915a34464b7fec6088298ca22d151757bf98d6700ec"
+    ],
+    [
+      "Open Sans",
+      600,
+      "normal",
+      "733eb93b167e6d45de09aa768f6c0355647c2c26f5416dbc7407a08ed41e81c6"
+    ],
+    [
+      "Open Sans",
+      700,
+      "normal",
+      "75367e6da7d914eaed87883ba51b2a2b5816b5cdbb39f96ec5c81a5b032bfd5a"
+    ],
+    [
+      "Open Sans",
+      700,
+      "italic",
+      "6d3884d0d57c1b67e9c50c54eca7b69c535c114e76bd7a9cfda0258588185553"
+    ],
+    [
+      "EB Garamond",
+      400,
+      "normal",
+      "934aa932b4bc1a75d883f7c3d4d5bbc8278e5e7fcc96d5440bbffd61050cf958"
+    ],
+    [
+      "EB Garamond",
+      400,
+      "italic",
+      "9d2ca86044b885d085059c7e3bed21d6e31456a81a47761e7ade8cd390ebe71d"
+    ],
+    [
+      "EB Garamond",
+      700,
+      "normal",
+      "40b4eb8a3c92f651728bc285ac3acacec1005ef5436cf33a337ab5ffe86daf29"
+    ],
+    [
+      "EB Garamond",
+      700,
+      "italic",
+      "0091630894dabe073cfaecc65c10425d9e74dbf242943ea11f1c3cb533695dff"
+    ],
+    [
+      "Nunito",
+      400,
+      "normal",
+      "9ecbdba35fa74f10a1a916c31649b802a12deb9e66c7b1fe4650afcfd4d16971"
+    ],
+    [
+      "Nunito",
+      400,
+      "italic",
+      "49a2a2cbe1e0b58a4313217cc74fc122c8a4e5ba1539e67f2a87e0832d881281"
+    ],
+    [
+      "Nunito",
+      700,
+      "normal",
+      "1a025dfce6e6e03bbe31ba82277ec5ed96df8b8dd58b3df6267269490b90b1dc"
+    ],
+    [
+      "Nunito",
+      700,
+      "italic",
+      "4d6c0d42a74b753d33fba2c33f117264ca8c0e3f40df7a4313419ad5e6c95eae"
+    ],
+    [
+      "Fredoka",
+      400,
+      "normal",
+      "7fe52d17e4c5c80ec74c9b26cb635d593e72cfc30cc189dab7a0babece57e153"
+    ],
+    [
+      "Fredoka",
+      500,
+      "normal",
+      "69dd373c3a195748b359f4dedd3152bae62807e6815e993fbf5df7938b696b40"
+    ],
+    [
+      "Fredoka",
+      600,
+      "normal",
+      "594cd6463e8eccef94423fba8e0114c137492f6415af4b414b21b73abcb644a8"
+    ],
+    [
+      "Fredoka",
+      700,
+      "normal",
+      "a7d1d662d6afe2bc7f9ba11dc6247eb06d9587c2210fee04d9edb83d555670c2"
+    ]
+  ],
+  "cases": 64,
+  "pages": {
+    "original": 96,
+    "direct": 96
+  },
+  "mismatches": {
+    "pages": [],
+    "warnings": [
+      "our-world",
+      "design-leading",
+      "design-hard",
+      "design-space",
+      "design-wrap",
+      "design-clip",
+      "design-ellipsis-end",
+      "design-ellipsis-start",
+      "design-ellipsis-middle",
+      "design-narrow",
+      "design-auto-clip",
+      "design-inline",
+      "design-inline-hard",
+      "design-inline-wrap",
+      "design-literal",
+      "design-inline-center",
+      "design-allow",
+      "design-partial-allow",
+      "design-placeholder"
+    ],
+    "labels": [],
+    "headings": [],
+    "body": [],
+    "header": [
+      "our-world",
+      "design-leading",
+      "design-hard",
+      "design-space",
+      "design-wrap",
+      "design-ellipsis-end",
+      "design-ellipsis-start",
+      "design-ellipsis-middle",
+      "design-narrow",
+      "design-inline",
+      "design-inline-hard",
+      "design-inline-wrap",
+      "design-inline-center",
+      "design-shapes"
+    ],
+    "headerDesign": [
+      "our-world",
+      "design-page",
+      "design-container",
+      "design-content",
+      "design-outer",
+      "design-top-right",
+      "design-bottom-right",
+      "design-bottom-left",
+      "design-center",
+      "design-bottom",
+      "design-centered",
+      "design-leading",
+      "design-fill",
+      "design-hard",
+      "design-space",
+      "design-caps",
+      "design-wrap",
+      "design-clip",
+      "design-ellipsis-end",
+      "design-ellipsis-start",
+      "design-ellipsis-middle",
+      "design-narrow",
+      "design-short-clip",
+      "design-auto-clip",
+      "design-inline",
+      "design-inline-hard",
+      "design-inline-wrap",
+      "design-literal",
+      "design-inline-center",
+      "design-disabled",
+      "design-allow",
+      "design-partial-allow",
+      "design-placeholder",
+      "design-shapes"
+    ],
+    "footer": [],
+    "footerDesign": []
+  },
+  "matches": {
+    "pages": 64,
+    "warnings": 45,
+    "labels": 64,
+    "headings": 64,
+    "body": 64,
+    "header": 50,
+    "headerDesign": 30,
+    "footer": 64,
+    "footerDesign": 64
+  },
+  "our-world": {
+    "sha256": "5759fbe8b40fda31a575d56160431e1527d4eb54f3b3161c3daa37e99307d118",
+    "pages": [
+      3,
+      3
+    ],
+    "contentWarnings": [
+      3,
+      0
+    ],
+    "paintedGlyphs": 540,
+    "paintedImages": 0,
+    "samples": 101,
+    "composeMs": {
+      "wasm": [
+        0.7821250000000077,
+        1.796583000000055,
+        2.2956669999999804
+      ],
+      "addon": [
+        0.7556669999999883,
+        1.484499999999997,
+        1.6521249999999839
+      ],
+      "direct": [
+        0.435625,
+        0.651458,
+        0.662458
+      ]
+    },
+    "nativeAllocations": [
+      1878,
+      1878,
+      1878
+    ],
+    "nativeBytes": [
+      465861,
+      465861,
+      465861
+    ]
+  }
+}

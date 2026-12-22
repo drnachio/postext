@@ -11678,3 +11678,13 @@ page count and omitted the designs. Its first median of 0.0240 ms
 repeated at 0.0402/0.0440/0.0542 ms with the diagnostic projection
 split out, 315 allocations and 45,857 bytes. Both observations measure
 the cost of publishing incomplete output and cannot establish a speedup.
+
+[After source and slot ownership](results/sections/designs-before.json),
+the same command at `981901ca8` measured 0.4356/0.6515/0.6625 ms,
+1,878 allocations and 465,861 bytes. This is the intermediate cost of
+three pages and 540 glyphs, still missing the images and wrapped ink.
+For the extended 64 cases point `--baseline` at
+`rust/migration/results/sections/designs-before.json`. All 29 original
+signatures were rechecked on this run. The two fixed pages also compare
+the text inside each frame. All 64 body, heading and footer projections
+matched, along with 50 header content and 30 complete header projections.

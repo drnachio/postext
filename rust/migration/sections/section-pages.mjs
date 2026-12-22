@@ -118,6 +118,123 @@ const heading = (name, style = 'blue', extra = '') =>
 const first = heading('Ocean'),
   second = heading('Shore', 'gold'),
   page = ':::pagebreak';
+// Distinguish the physical slot, an element's box and its ink.
+function* designs() {
+  const size = (n) => (typeof n === 'number' ? pt(n) : n);
+  const place = (width, height = 'auto', edge = 'top-left', to = 'page', x = 7, y = 8, extra = {}) => ({
+    anchor: { edge, to },
+    offset: { x: pt(x), y: pt(y) },
+    size: { width: size(width), height: size(height), ...extra },
+  });
+  const control = (name, content, placement, extra = {}, check = undefined) => [
+    'design-' + name,
+    first,
+    (c) => {
+      c.headingStyles[1].header = { elements: [label(content, 'detail', { placement, ...extra })] };
+      if (check) c.checks = { contentInConfig: check };
+    },
+  ];
+  for (const to of ['page', 'container', 'content', 'outer']) {
+    yield control(to, 'Ink', place(14, 14, 'top-left', to, 1, 1));
+  }
+  for (const [edge, x, y] of [
+    ['top-right', -5, 6],
+    ['bottom-right', -5, -6],
+    ['bottom-left', 5, -6],
+    ['center', 3, 4],
+    ['bottom', -3, -4],
+  ]) {
+    yield control(edge, 'A title', place(116, 40, edge, 'page', x, y), {
+      align: 'right',
+      verticalAlign: 'bottom',
+    });
+  }
+  yield control('centered', 'A title', place(116, 40), { align: 'center', verticalAlign: 'middle' });
+  yield control('leading', 'A title\nMore', place(115, 56), { align: 'center', lineHeight: pt(17) });
+  yield control('fill', 'A title', place('fill', 'fill', 'top-left', 'container', 7, 1), {
+    align: 'center',
+    verticalAlign: 'middle',
+  });
+  yield control('hard', 'A title\nMore here.\nA', place(120), { align: 'right' });
+  yield control('space', '  First  line.  \nLast.  ', place(120));
+  yield control('caps', 'The Coast', place(126), { textTransform: 'uppercase' });
+  const prose = 'First water from the hills flows down to the sea.';
+  const marked = 'First **water** from the *hills* flows down to the sea.';
+  for (const overflow of ['wrap', 'clip', 'ellipsis-end', 'ellipsis-start', 'ellipsis-middle']) {
+    yield control(overflow, prose, place(56, 24), { overflow, verticalAlign: 'top' });
+  }
+  yield control('narrow', prose, place('auto', 'auto', 'top-left', 'page', 7, 8, { maxWidth: pt(56) }));
+  yield control('short-clip', 'X', place(56, 24), { overflow: 'clip' });
+  yield control('auto-clip', prose, place('auto'), { overflow: 'clip' });
+  yield control('inline', marked, place(250), { inlineMarks: true });
+  yield control('inline-hard', 'First **water**.\nThe *sea*.', place(250), { inlineMarks: true });
+  yield control('inline-wrap', marked, place(58), { inlineMarks: true });
+  yield control('literal', marked, place(250));
+  yield control('inline-center', '**River** and *sea*', place(210, 30), {
+    inlineMarks: true,
+    align: 'center',
+    verticalAlign: 'middle',
+  });
+  yield control('disabled', prose, place(252), {}, { enabled: false });
+  yield control('allow', prose, place(252), {}, { maxWords: 0, maxChars: 0, allow: [prose.toUpperCase()] });
+  yield control(
+    'partial-allow',
+    prose,
+    place(252),
+    {},
+    { maxWords: 1, maxChars: 12, allow: ['first water', 'first'] },
+  );
+  yield control('placeholder', '{chapterTitle} — {pageNumber}', place(120), {}, { maxWords: 0, maxChars: 0 });
+  yield [
+    'design-shapes',
+    first,
+    (c) => {
+      c.headingStyles[1].header = {
+        elements: [
+          {
+            kind: 'box',
+            id: 'box',
+            style: { backgroundColor: { model: 'hex', hex: '#223344' }, borderRadius: pt(3) },
+            placement: place(124, 48),
+          },
+          {
+            kind: 'rule',
+            id: 'h',
+            color: { model: 'hex', hex: '#ff0000' },
+            thickness: pt(2),
+            placement: place(88, 1, 'bottom-right', 'page', -6, -4),
+          },
+          {
+            kind: 'rule',
+            id: 'v',
+            direction: 'vertical',
+            color: { model: 'hex', hex: '#00ff00' },
+            thickness: pt(2),
+            placement: place(1, 63),
+          },
+          label('Title', 'over', { placement: place(120, 48), align: 'center', verticalAlign: 'middle' }),
+        ],
+      };
+    },
+  ];
+  for (const own of [true, false]) {
+    yield [
+      'design-template-' + own,
+      '::::page{template=p}\n:::frame{slot=body}\nStory.\n:::\n::::',
+      (c) => {
+        c.pageTemplates = [
+          {
+            id: 'p',
+            frames: [{ name: 'body', flow: true, width: pt(240), height: pt(94) }],
+            header: own ? slot('Heading') : false,
+            footer: own ? false : slot('Piece {pageNumber}'),
+          },
+        ];
+      },
+    ];
+  }
+}
+
 function* cases() {
   const path = 'apps/web/public/docs-examples/our-world-before.postext';
   const input = readFileSync(new URL(path, root));
@@ -200,7 +317,7 @@ function* cases() {
     yield ['visible-start', '# Opening\n\nIntro.\n\n' + first + '\n\nLater.\n\n# Ordinary\n\nLast.'];
     yield ['end-part', first + '\n\nBody.\n\n:::part{title="Break"}\n\nText.\n\n:::'];
   }
-  for (const [name, markdown, change] of authored()) {
+  for (const [name, markdown, change] of [...authored(), ...designs()]) {
     const raw = config();
     if (change) change(raw);
     const manifest = {
@@ -232,7 +349,9 @@ function furniture(page, kind) {
 }
 function project(doc) {
   return doc.pages.map((page, i) => {
-    const blocks = doc.blocks.filter((b) => b.pageIndex === i && b.containerId === undefined);
+    const blocks = doc.blocks.filter(
+      (b) => b.pageIndex === i && (b.containerId === undefined || page.composed),
+    );
     const headings = blocks
       .filter((b) => b.type === 'heading')
       .map((b) => ({
