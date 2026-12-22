@@ -151,10 +151,17 @@ struct Flow {
 }
 impl Flow {
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
+        self.page_with_floats(how, force, ncol, out, false);
+    }
+
+    fn page_with_floats(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination, reserved: bool) {
         let opening = out.parts.contains_key(&(self.cursor.page_index as usize));
         let ncol = if opening { 1 } else { ncol };
-        let occupied =
-            opening || self.cursor.blocks_in_col != 0 || self.cursor.used_height > FIT_EPS || self.top != 0.0;
+        let occupied = opening
+            || reserved
+            || self.cursor.blocks_in_col != 0
+            || self.cursor.used_height > FIT_EPS
+            || self.top != 0.0;
         if how == PageBreak::Column && self.cursor.col_index + 1 < ncol {
             self.cursor = FlowCursor {
                 page_index: self.cursor.page_index,
@@ -406,7 +413,14 @@ impl Flow {
                     Content::Inset(frame) => 0..frame.rows(),
                     _ => start..loc[5] as usize,
                 },
-                y: top + geo[0] + space.offset(loc[2], loc[3], wide),
+                y: {
+                    let origin = top + geo[0] + space.offset(loc[2], loc[3], wide);
+                    if isolated {
+                        floats::isolated_foot(&items[index], cfg).map_or(origin, |foot| origin.max(foot))
+                    } else {
+                        origin
+                    }
+                },
                 floating: isolated,
                 depth: if isolated { items[index].height() } else { geo[3] },
                 wide,
@@ -484,15 +498,22 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                         after_part = Some(PageBreak::for_parity(after["parity"].as_str()));
                     }
                 }
-                Control::Break { target, force, .. } => {
-                    flow.page(*target, *force, columns, &mut out);
+                Control::Break { target, force, manual } => {
+                    let before = flow.cursor.page_index;
+                    flow.page_with_floats(
+                        *target,
+                        *force,
+                        columns,
+                        &mut out,
+                        *manual && space.occupied_before(before, i),
+                    );
                     let destination = flow.cursor.page_index as usize;
                     if destination >= plan.max_pages {
                         return Err(Error::Limit("pages"));
                     }
                     // A final explicit page break opens a body page even
                     // when there is no subsequent slice to name it.
-                    if *target != PageBreak::Column {
+                    if *target != PageBreak::Column || *manual && flow.cursor.page_index > before {
                         out.requested_pages = destination + 1;
                     }
                 }

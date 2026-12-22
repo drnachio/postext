@@ -9807,3 +9807,39 @@ including open differences. The workspace passes 1,171 tests,
 the engine passes 984 with all features and 717 in the two
 minimal runs. Rustdoc, the separate UAX #9 runs and the
 captured IDML marks also pass.
+
+## A float before or after a manual break (#2597)
+
+[ADR 228](DECISIONS.md#228--separate-the-source-of-a-float-from-its-first-eligible-slot)
+preserves a declaration's block identity. The outline records
+the first eligible text reference and its order in the paragraph.
+The [reservation pass](../crates/engine/src/layout/flow/floats.rs)
+can release an ordinary float there. An isolated upright opener
+keeps the break and a requested bottom placement uses the same
+baseline rule as a queued picture. A final separator can close
+the citing column even if the body has no more text. Successive
+page breaks collapse on a still empty sheet. They advance past
+a head already reserved by an earlier citation.
+
+All [516 break states](results/composed/resource-transitions-after.json)
+now match, up from 348. This corrects the page count in 20 states,
+body lines in 88, sheet metadata in 72 and the physical picture
+or caption in 160. In the original vertical examples the first
+body line stays at 16 in flow coordinates. The uncited picture
+moves to the next sheet, at x = 96. A preceding citation keeps
+it at x = 16 on the citing sheet. Removing the citation changes
+the new destination and leaves the old revision readable.
+
+Both original builders agree across all 920 states, including
+the 404 heading controls. Every native solve settles on its
+first outer pass without a reported overlap. The [separate
+review](results/composed/resource-review-after.json) retains all
+848 ordered matches. The prior 252 rotation, 408 sheet, 192
+reference, 132 float and 694 video states remain exact. The
+2,885 broader native projections have no changes. The workspace,
+all features and minimal runs pass 1,174, 987 and 720 tests.
+Documentation, the separate UAX #9 runs and IDML marks pass.
+
+The scope here is a first text reference in the same chapter.
+Dedicated sheets, fixed frames, chapter transfers and the treatment
+of a reference inside a split paragraph require separate evidence.

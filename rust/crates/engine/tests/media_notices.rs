@@ -163,3 +163,70 @@ fn a_manual_separator_leaves_the_minimum_room_under_the_preceding_heading() -> R
     }
     Ok(())
 }
+
+fn placed(position: &str) -> Value {
+    let mut image = picture();
+    image["placement"] = json!({"position":position});
+    image
+}
+
+#[test]
+fn an_upright_picture_keeps_the_column_or_sheet_opened_by_the_break() -> Result<()> {
+    for (columns, how, page, x, y) in [
+        (1, "pagebreak", 1, 16., 16.),
+        (1, "columnbreak", 1, 16., 16.),
+        (2, "pagebreak", 1, 28., 16.),
+        (2, "columnbreak", 0, 28., 118.),
+    ] {
+        let text = format!("Alba.\n\n:::{how}\n\n{ART}");
+        let v = book(&text, placed("bottom"), columns, true)?.compose()?;
+        assert_eq!(v.page_count(), page + 1);
+        let location = v.reference_location("ship").unwrap();
+        assert_eq!(location.page, page);
+        let f = v.fragment(location).unwrap();
+        assert!(f.floating);
+        let r = f.page_bounds();
+        assert_eq!((r.x, r.y), (x, y));
+    }
+    Ok(())
+}
+
+#[test]
+fn a_float_uses_its_first_citation_and_keeps_its_declared_owner() -> Result<()> {
+    for vertical in [false, true] {
+        let text = format!("Alba. Véase :ref{{id=ship}}.\n\n:::pagebreak\n\n{ART}");
+        let mut session = book(&text, placed("auto"), 1, vertical)?;
+        let v = session.compose()?;
+        let location = v.reference_location("ship").unwrap();
+        assert_eq!(location.page, 0);
+        let f = v.fragment(location).unwrap();
+        assert!(f.floating);
+        assert_eq!(f.block.index, 2);
+        let r = f.page_bounds();
+        assert!((r.y - if vertical { 16. } else { 108.2 }).abs() < 1e-6);
+        assert_eq!(r.x, 16.);
+        assert_eq!(v.page_count(), 2);
+
+        let after = session.edit(Edit::new(&v, 0, 0..text.find('\n').unwrap(), "Alba."))?.snapshot;
+        let new = after.reference_location("ship").unwrap();
+        assert_eq!(new.page, 1);
+        assert_eq!(after.fragment(new).unwrap().page_bounds().x, if vertical { 96. } else { 16. });
+        assert_eq!(v.reference_location("ship").unwrap().page, 0);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_second_separator_skips_a_reserved_head_but_collapses_an_empty_page() -> Result<()> {
+    for (citation, count) in [("", 2), (" Véase :ref{id=ship}.", 3)] {
+        let text = format!("Alba.{citation}\n\n:::pagebreak\n\n:::pagebreak\n\n{ART}\n\nSur.");
+        let v = book(&text, placed("top"), 1, false)?.compose()?;
+        assert_eq!(v.page_count(), count);
+        let art = v.reference_location("ship").unwrap();
+        assert_eq!(art.page, 1);
+        assert_eq!(v.fragment(art).unwrap().bounds.y, 16.);
+        let last = v.page(count - 1).unwrap().fragments.iter().find(|f| !f.floating).unwrap();
+        assert_eq!(last.bounds.y, if citation.is_empty() { 144. } else { 16. });
+    }
+    Ok(())
+}

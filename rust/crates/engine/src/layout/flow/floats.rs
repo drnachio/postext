@@ -29,12 +29,18 @@ pub(super) struct Space {
     // cannot also accept the trial cut for a shorter band.
     deferred: std::collections::BTreeSet<u32>,
     heads: BTreeMap<u32, Reservations>,
+    // A prior citation can already occupy the fresh sheet when a
+    // second authored separator is processed.
+    released: BTreeMap<u32, usize>,
     initial_groups: bool,
     frames: Vec<FlowFrame>,
     placed: Vec<Slice>,
     notes: notes::Reservations,
 }
 impl Space {
+    pub(super) fn occupied_before(&self, page: u32, index: usize) -> bool {
+        self.released.get(&page).is_some_and(|&i| i < index)
+    }
     pub fn can_balance(&self, page: u32) -> bool {
         !self.initial_groups && !self.deferred.contains(&page)
     }
@@ -113,11 +119,37 @@ impl Space {
     }
 }
 
+fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64) -> f64 {
+    let baseline = d
+        .lines
+        .last()
+        .filter(|l| {
+            !matches!(d.frame, Some(Frame::Upright { .. }))
+                && matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
+        })
+        .map(|l| l.baseline());
+    ((height + 0.01) / grid).floor() * grid - baseline.map_or(depth, |v| v + 0.2 * grid)
+}
+
+pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig) -> Option<f64> {
+    let Content::Display(d) = &item.content else { return None };
+    (d.floating == Some(FloatPosition::Bottom))
+        .then(|| at_foot(d, cfg.col_height, item.height(), cfg.baseline_grid).max(0.))
+}
+
+struct Chapter {
+    start: (u32, u32),
+    end: u32,
+    last_item: usize,
+    bottom: f64,
+}
+
 struct Pending {
     anchor: usize,
     item: usize,
     position: FloatPosition,
     before: bool,
+    mention: usize,
 }
 pub(super) struct Floats {
     queue: Vec<Pending>,
@@ -137,17 +169,16 @@ impl Floats {
         let mut previous = None;
         let grid = plan.styles.body.text.leading;
         let height = plan.styles.page.writing.depth(plan.styles.page.content_area(0));
-        // Ordinary floats in an all-illustration section need an in-flow
-        // anchor. Cross-flow objects have their own sheet placement rules.
-        let cross_flow = |item: &Item| {
+        // Quarter turns and plates reserve an entire sheet independently.
+        let dedicated = |item: &Item| {
             let Content::Display(d) = &item.content else { return false };
-            matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
+            matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)))
         };
         let candidate = |item: &Item| {
             let Content::Display(d) = &item.content else { return false };
             d.floating.is_some()
                 && (d.depth + grid < height
-                    || cross_flow(item)
+                    || matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
                     || matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))))
         };
         let mut isolated = std::collections::BTreeSet::new();
@@ -160,24 +191,37 @@ impl Floats {
             let mut visible = group.iter().filter(|item| item.lines() > 0);
             if let Some(first) = visible.next()
                 && candidate(first)
-                && !cross_flow(first)
+                && !dedicated(first)
                 && !(first.style.span && plan.styles.page.columns > 1)
                 && visible.all(candidate)
             {
                 isolated.insert(first.id);
             }
         }
-        // In an isolated group the first picture keeps the break as its
-        // anchor. The body cut positions it, then we report its actual ink.
+        // A declared object keeps its BlockId and geometry. Only the
+        // reservation moves to the earlier text reference. The outline
+        // has already resolved aliases and the order within a paragraph.
+        let mut earlier = BTreeMap::new();
         items.retain_mut(|item| {
+            if let Content::Text { .. } = item.content
+                && let Some(declarations) = plan.outline.cited_declarations.get(&item.id)
+            {
+                for &(target, n) in declarations {
+                    earlier.entry(target).or_insert((regular, n));
+                }
+            }
+            // In an isolated group an uncited opener keeps the break
+            // as its anchor. The body cut positions it.
+            let citation = earlier.get(&item.id).filter(|_| !dedicated(item));
             if let Content::Display(d) = &item.content
                 && let Some(position) = d.floating
                 && candidate(item)
-                && !isolated.contains(&item.id)
+                && (citation.is_some() || !isolated.contains(&item.id))
             {
-                let before = previous != Some(item.id.chapter);
-                let anchor = if before { regular } else { regular - 1 };
-                queue.push(Pending { anchor, item: extra.len(), position, before });
+                let before = citation.is_none() && previous != Some(item.id.chapter);
+                let (anchor, mention) =
+                    citation.copied().unwrap_or_else(|| (if before { regular } else { regular - 1 }, usize::MAX));
+                queue.push(Pending { anchor, item: extra.len(), position, before, mention });
                 extra.push(item.clone());
                 return false;
             }
@@ -185,6 +229,9 @@ impl Floats {
             regular += 1;
             true
         });
+        if !earlier.is_empty() {
+            queue.sort_by_key(|f| (f.anchor, !f.before, f.mention));
+        }
         for n in &mut notes {
             n.item += regular;
         }
@@ -216,7 +263,31 @@ impl Floats {
             let start = (s.page as u32, s.column as u32);
             locations[s.item].get_or_insert(s);
             let chapter = items[s.item].id.chapter;
-            chapters.entry(chapter).or_insert((start, start.0)).1 = start.0;
+            let span =
+                chapters.entry(chapter).or_insert(Chapter { start, end: start.0, last_item: s.item, bottom: 0. });
+            if start.0 > span.end {
+                span.end = start.0;
+                span.bottom = 0.;
+            }
+            if start.0 == span.end {
+                span.bottom = span.bottom.max(s.y + s.depth);
+                span.last_item = s.item;
+            }
+        }
+        // The last non-empty paragraph can precede a manual break.
+        // On a single-column sheet this closes the old foot and
+        // offers a fresh head even in the absence of subsequent text.
+        if cols == 1 {
+            for (&chapter, span) in &mut chapters {
+                if items[span.last_item + 1..self.regular]
+                    .iter()
+                    .take_while(|i| i.id.chapter == chapter)
+                    .any(|i| matches!(i.content, Content::Control(crate::layout::Control::Break { manual: true, .. })))
+                {
+                    span.end += 1;
+                    span.bottom = 0.;
+                }
+            }
         }
         // Notes own the bottom of their column. A later illustration
         // reserves above them even when its citation preceded the note.
@@ -233,7 +304,7 @@ impl Floats {
                 .filter(|_| items[entry.anchor].id.chapter == item.id.chapter);
             let anchored = anchor
                 .map(|s| (s.page as u32, s.column as u32))
-                .or_else(|| chapters.get(&item.id.chapter).map(|&(start, _)| start));
+                .or_else(|| chapters.get(&item.id.chapter).map(|span| span.start));
             let (mut page, mut column) = anchored.unwrap_or((0, 0));
             let wide = item.style.span && cols > 1;
             if wide {
@@ -289,11 +360,6 @@ impl Floats {
                 });
                 continue;
             }
-            let baseline = d
-                .lines
-                .last()
-                .filter(|l| !upright && matches!(l.role, LineRole::Caption | LineRole::ResourceNote))
-                .map(|l| l.baseline());
             let mut first = true;
             let across = if wide { cols } else { d.columns as u32 };
             if entry.before
@@ -310,7 +376,7 @@ impl Floats {
             let mut closing = None;
             if (wide || cols == 1 && !entry.before)
                 && entry.position == FloatPosition::Top
-                && let Some(&(_, end)) = chapters.get(&item.id.chapter)
+                && let Some(span) = chapters.get(&item.id.chapter)
             {
                 // The head of the citing frame is already occupied. A
                 // top float waits for the next sheet if prose continues.
@@ -319,7 +385,7 @@ impl Floats {
                 let only_row = flow.caps.contains_key(&(page as usize))
                     && flow.slices.get(at).is_some_and(|s| s.depth <= grid + 0.01)
                     && flow.slices.get(at + 1).is_none_or(|s| s.page != page as usize);
-                if page < end || only_row {
+                if page < span.end || only_row {
                     page += 1;
                     first = false;
                 } else {
@@ -370,8 +436,7 @@ impl Floats {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
                     (head, Band { head: head + need, foot })
                 } else {
-                    let bottom = ((height - foot + 0.01) / grid).floor() * grid;
-                    let at = bottom - baseline.map_or(depth, |v| v + 0.2 * grid);
+                    let at = at_foot(d, height - foot, depth, grid);
                     (at, Band { head, foot: height - at + grid })
                 };
                 // The queue was released by an already placed paragraph.
@@ -392,6 +457,9 @@ impl Floats {
                 {
                     for c in range {
                         space.bands.insert((page, c), band);
+                    }
+                    if !entry.before && anchor.is_some_and(|s| s.page < page as usize) {
+                        space.released.entry(page).or_insert(entry.anchor);
                     }
                     if top && !wide && across > 1 {
                         // Such a group heads otherwise empty columns.
@@ -424,7 +492,7 @@ impl Floats {
             }
         }
         if !style.writing.vertical() && plan.styles.settings["layout"]["hugClosingFloats"] != false {
-            hug_closing(&mut space.placed, &flow.slices, items, cols, grid);
+            hug_closing(&mut space.placed, &chapters, items, cols, grid);
         }
         space.placed.append(&mut note_slices);
         let mut limits = space.notes.limits.clone();
@@ -464,6 +532,7 @@ impl Floats {
                 && next.frames == space.frames
                 && next.deferred == space.deferred
                 && next.heads == space.heads
+                && next.released == space.released
                 && !space.initial_groups
             {
                 space = next;
@@ -488,26 +557,17 @@ impl Floats {
 
 /// Lift a closing stack as a unit. Its full reservation is retained so
 /// this final adjustment can never attract more text into the frame.
-fn hug_closing(floats: &mut [Slice], body: &[Slice], items: &[Item], cols: u32, grid: f64) {
+fn hug_closing(floats: &mut [Slice], chapters: &BTreeMap<usize, Chapter>, items: &[Item], cols: u32, grid: f64) {
     if floats.is_empty() {
         return;
-    }
-    let mut last = BTreeMap::<usize, (usize, f64)>::new();
-    for s in body {
-        let v = last.entry(items[s.item].id.chapter).or_insert((s.page, 0.));
-        if s.page > v.0 {
-            *v = (s.page, 0.);
-        }
-        if s.page == v.0 {
-            v.1 = v.1.max(s.y + s.depth);
-        }
     }
     let mut stacks = BTreeMap::<usize, Vec<usize>>::new();
     for (i, s) in floats.iter().enumerate() {
         let chapter = items[s.item].id.chapter;
-        if let Some((page, bottom)) = last.get(&chapter)
-            && *page == s.page
-            && s.y >= bottom - 0.5
+        if let Some(span) = chapters.get(&chapter)
+            && span.end as usize == s.page
+            && span.bottom > 0.
+            && s.y >= span.bottom - 0.5
         {
             stacks.entry(chapter).or_default().push(i);
         }
@@ -517,7 +577,7 @@ fn hug_closing(floats: &mut [Slice], body: &[Slice], items: &[Item], cols: u32, 
         if indices.iter().any(|&i| cols > 1 && !floats[i].wide) {
             continue;
         }
-        let bottom = last[&chapter].1;
+        let bottom = chapters[&chapter].bottom;
         let mut y = ((bottom - 0.01) / grid).ceil() * grid + grid;
         let available = indices.iter().map(|&i| floats[i].y + floats[i].depth).fold(0., f64::max);
         let need = indices.iter().map(|&i| floats[i].depth + grid).sum::<f64>() - grid;

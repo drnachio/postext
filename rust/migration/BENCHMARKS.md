@@ -13673,3 +13673,29 @@ heading transition reports in order. All 424 retain their
 original allocation counts and bytes in each operation.
 Median p50 review time stays at 0.000417 ms in the
 [second comparison](results/composed/resource-review-heading.json).
+
+### First citations and manual separators (#2597)
+
+Use the transition command above with
+`--before migration/results/composed/resource-transitions-heading.json --require break`.
+The [after report](results/composed/resource-transitions-after.json)
+requires all previously matching projections, unchanged heading
+states and exact break results. For [media review](results/composed/resource-review-after.json)
+use the heading review as `--before` and the heading and after
+transition reports for `--transition-projection` with `--require`.
+
+On the M4, median per-input p50 times for the 84 affected
+pairs changed from 0.060709 to 0.064355 ms for composition and
+0.040167 to 0.040375 ms for an edit. For the other 174 break
+pairs they changed from 0.047855 to 0.050458 ms and 0.032250
+to 0.033334 ms. The original upright embed takes 0.022000 /
+0.026500 / 0.033000 ms to edit. The version with an earlier
+citation takes 0.033541 / 0.391875 / 0.678417 ms. Builds ran
+concurrently and affect these tails.
+
+The sparse citation and reservation indexes cost memory. In
+47 of the 174 already matching break pairs an edit adds four
+allocation requests. In 24 it removes two. All 202 heading
+pairs retain their allocation profiles. The separate 424-pair
+review retains every query allocation count and byte volume.
+An edit saves two requests and 80 bytes on 253 of those pairs.

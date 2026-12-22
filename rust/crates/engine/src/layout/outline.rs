@@ -121,6 +121,8 @@ pub(crate) struct Outline {
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
     pub explicit: BTreeSet<Arc<str>>,
+    // Text block to subsequent declarations and inline reference order.
+    pub(super) cited_declarations: BTreeMap<BlockId, Vec<(BlockId, usize)>>,
     pub index: BTreeMap<Arc<str>, Vec<BlockId>>,
     pub dependent: bool,
     pub diagnostics: Vec<Diagnostic>,
@@ -175,6 +177,7 @@ impl Outline {
             }
             let mut part_depth = 0usize;
             let mut outer_part = None;
+            let mut cited = BTreeMap::new();
             for (index, b) in chapter.blocks().enumerate() {
                 let id = BlockId { chapter: c, index };
                 let explicit = b.attrs.get("id").filter(|s| !s.is_empty());
@@ -283,6 +286,10 @@ impl Outline {
                             && let Some(dest) = out.targets.get_mut(key)
                             && matches!(dest.kind, ReferenceKind::Resource(_))
                         {
+                            if let Some(first) = cited.remove(key.as_ref()) {
+                                let (block, n) = first;
+                                out.cited_declarations.entry(block).or_default().push((id, n));
+                            }
                             dest.block = id;
                         }
                         out.register_resource(
@@ -308,7 +315,7 @@ impl Outline {
                     }
                     _ => (),
                 }
-                for span in b.text.spans.iter() {
+                for (n, span) in b.text.spans.iter().enumerate() {
                     match &span.role {
                         Inline::Reference(key) => {
                             let raw = key.trim_start_matches('#');
@@ -317,6 +324,9 @@ impl Outline {
                             {
                                 let resolved =
                                     if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
+                                if !key.starts_with('#') && !out.explicit.contains(&resolved) {
+                                    cited.entry(resource.id()).or_insert((id, n));
+                                }
                                 out.register_resource(
                                     id,
                                     &resolved,
