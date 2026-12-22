@@ -14,6 +14,7 @@ pub mod placement;
 mod prepare;
 mod rank;
 mod setting;
+pub mod sheet;
 mod style;
 mod tail;
 

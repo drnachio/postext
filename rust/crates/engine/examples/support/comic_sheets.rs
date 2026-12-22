@@ -1,8 +1,8 @@
 //! Compare complete halves, joins and physical placements with the public API.
 use super::{BTreeMap, Picture, Rect, Result, Script, Sheet, Value, View, frame, json, samples, show};
 use postext_engine::{
-    Point, Transform,
-    comics::{Kind, Side, SpreadLayout},
+    Transform,
+    comics::{Kind, Side},
 };
 
 pub(super) struct Bench<'a> {
@@ -25,21 +25,7 @@ fn half(sheet: &Sheet, start: usize, index: usize) -> Value {
 
 impl Bench<'_> {
     pub(super) fn spreads(self, views: &[View], all: bool) -> Result<Value> {
-        let jobs = views
-            .iter()
-            .map(|view| {
-                let mut l = view.paper;
-                l.mirror = true;
-                let mut r = l;
-                r.mirror = false;
-                r.trim = r.trim.translate(Point::new(7.25, 2.25));
-                r.bleed = r.bleed.translate(Point::new(7.25, 2.25));
-                r.content = r.content.translate(Point::new(3.75, 1.25));
-                let locale = view.settings["locale"].as_str().unwrap();
-                let page = |p| super::FrameLayout::page(&view.settings, locale, view.strip.dpi, p);
-                SpreadLayout::new(page(l)?, &page(r)?, l.trim.width + 2. * l.trim.x)
-            })
-            .collect::<Result<Vec<_>>>()?;
+        let jobs = views.iter().map(View::spread).collect::<Result<Vec<_>>>()?;
         let scripts: Vec<_> = self
             .scripts
             .iter()

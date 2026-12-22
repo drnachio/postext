@@ -4351,3 +4351,74 @@ For an existing `&Utterance`, `catalogue.select(item.into())` reads
 its style, speaker, role, color and font. Resolve again if the
 configuration, locale or effective density changes. A catalogue is
 independent of the current selection, page coordinates and font files.
+
+## Compose all lettering on a page
+
+Open a Markdown chapter, take its comic block, fit the panels and
+resolve the styles at the resulting density. This standalone example
+takes the preset `ComicNeue-Regular.woff2` as its first argument.
+The only file access is the caller's choice of font. The actual engine
+receives bytes, a string and geometry directly.
+
+```rust
+use postext_engine::{
+    Document, Rect, Result, Typesetter,
+    comics::{FrameLayout, Paper, Picture, lettering::{
+        Catalogue, LetterPainter, panel::Letterer, sheet::{ArtNotes, SheetPlan},
+    }},
+};
+use serde_json::Value;
+
+fn main() -> Result<()> {
+    let source = "# Issue one\n\n:::page{split=\"* | *\"}\n::panel\nA: Hello!\n::panel\nB: Again.\n:::";
+    let doc = Document::markdown(source);
+    let chapter = doc.parse(0)?;
+    let (index, script) = chapter.comics().next().unwrap();
+    let start = chapter.range(index).unwrap().start.utf16;
+    let paper = Paper::slot(Rect::new(0., 0., 520., 280.));
+    let layout = FrameLayout::page(&Value::Null, "en", 96., paper)?;
+    let sheet = layout.layout(script, 0, |id| Picture::lookup(&doc, id))?;
+    let catalogue = Catalogue::resolve(&Value::Null, "en", sheet.dpi)?;
+    let plan = SheetPlan::new(script, &sheet, &layout, &catalogue);
+    let mut fonts = Typesetter::default();
+    let path = std::env::args_os().nth(1).expect("path to the regular font");
+    fonts.register_font("Comic Neue", std::fs::read(path).unwrap())?;
+    let mut cache = Letterer::default();
+    let mut painter = LetterPainter::default();
+    let text = plan.compose(&mut fonts, &mut cache, |id| ArtNotes::lookup(&doc, id))?;
+    let view = text.view(&sheet);
+    assert_eq!(view.balloons().count(), 2);
+    for placed in view.balloons() {
+        let local = placed.panel.range(placed.index).unwrap();
+        let chapter_range = start + local.start .. start + local.end;
+        let body = placed.balloon;
+        let draw = painter.paint(&mut fonts, &body.prepared, &body.text)?;
+        assert!(!draw.glyphs().is_empty());
+        println!("{chapter_range:?} {:?} {} glyphs", placed.bounds(), draw.glyphs().len());
+    }
+    Ok(())
+}
+```
+
+`SheetPlan::compose_with` checks cancellation and accepts an observer
+of the solver inputs. A moved fence adds a different `start` to the
+same source ranges. A change to a previous balloon only invalidates
+later cached panels whose effective inputs change. The caller keeps
+the `Letterer` and `Typesetter` alive. Check `Lettered::shares_layout`
+to detect shared results. Read crop warnings on `Sheet::warnings` and
+placement warnings on `LetteringView::conflicts`.
+
+For a strip, call `view.translated(by)` once its final slot is known.
+For a spread, compose `SheetPlan::spread` against the uncut page and
+iterate `text.side(&spread, side)` for each physical page. A balloon's
+centre chooses its page. A conflict follows its owning panel. The
+translated path, bounds and tail tip are available directly. Apply
+`placed.offset` to the glyph commands from the original text exactly
+once. Ruby readings remain attached to the base and should not be
+announced a second time.
+
+A sheet job accepts up to 65,536 artwork annotations per picture
+and at most 1,048,576 copied foreign clip points per panel.
+`plan.policy.limits` applies to text and search. A consumer can
+cancel between panels and during a long search. This operation
+handles lettering. Rich body flow in text panels is still separate.

@@ -16189,3 +16189,88 @@ The median fractional width p50/p95/p99 in milliseconds was
 controls kept their widths. Other sheet tests ran concurrently.
 The 24-script timed baseline and the small 48-job replay have
 identical results before and after the correction.
+
+### Native illustrated sheets (#2608)
+
+Use the [project setup](#project-lettering-and-complete-sheet-baseline-2608)
+including the manifest and original host selections. Compile the
+current unbundled output after #2609. The original timed inputs,
+styles, solver requests and results on the 24 scripts are identical
+on both sides of that fix. The remaining 562-view comparison uses
+the [corrected second size](#corrected-fitted-css-measurement-2609).
+Build `comic_dialogue` as in the direct catalogue check.
+
+```sh
+src=rust/migration/comics
+proof=rust/migration/results
+bin="$dir/release/examples/comic_dialogue"
+module="$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+work=$(mktemp -d)
+for mode in timed broad axes examples; do
+  d="$work/$mode"
+  mkdir "$d"
+  set -- --smoke
+  case "$mode" in
+    timed) set -- ;;
+    axes|examples) set -- --smoke "--$mode" ;;
+  esac
+  for host in wasm native; do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/illustrated.mjs" \
+      "$d/$host" --illustrated "$@"
+  done
+  input="$d/wasm/illustrated-inputs.jsonl"
+  env PATH="" "$bin" --illustrated "$POSTEXT_SHEET_FONTS" "$@" \
+    < "$input" > "$d/direct.jsonl"
+  node "$src/wasm.mjs" "$module" --illustrated < "$input" > "$d/bare.jsonl"
+  if test "$mode" != broad; then
+    for target in direct bare; do
+      set -- --smoke
+      if test "$mode" = timed; then
+        if test "$target" = direct; then set -- --output "$d/result.json"; fi
+        set -- "$@" --before "$proof/comics-illustrated-before.json"
+      fi
+      python3 -B "$src/audit.py" "$d" --books --require \
+        --illustrated "$d/$target.jsonl" "$@"
+    done
+  fi
+done
+```
+
+The strict field comparison of the broad set reports two differences.
+Use the separate [power investigation](CONFORMANCE.md#complete-illustrated-sheets-2608-2587)
+below to check all original and direct values including those
+differences. This also fails when a difference disappears.
+
+[Direct results](results/comics-illustrated-direct.json) against the
+[original timing](results/comics-illustrated-before.json). Each target
+receives the original source, configuration, file bytes and resource
+descriptors. Parse, load the files, prepare typed metadata and the
+style catalogue before timing. Each fresh sample lays out the physical
+frame and any spread projections, fits the artwork, builds the
+effective inputs and performs lettering with the final panel cache
+cleared. The retained operation repeats these steps with that cache
+intact. The observer, transport, compatibility projection and deep
+equality assertions are outside the measured region. Rust and JS use
+their own internal cache policies. The bare module is checked for
+correctness. The 1.x times include JavaScript and the indicated kernel.
+
+M4, 101 samples after five warmups. Numbers are medians of the 24
+per-script statistics in milliseconds, allocation calls and requested
+bytes. The runs shared the machine with other verification work.
+
+| Job | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x + WASM fresh | 28.477230 | 29.712666 | 30.047834 | — | — |
+| 1.x + Node fresh | 34.186126 | 43.417854 | 47.180709 | — | — |
+| Rust fresh | 1.689333 | 1.723667 | 1.753583 | 1024.5 | 410228.5 |
+| 1.x + WASM retained | 0.051855 | 0.059271 | 0.074084 | — | — |
+| 1.x + Node retained | 0.074292 | 0.089667 | 0.121876 | — | — |
+| Rust retained | 0.003292 | 0.003833 | 0.004375 | 64 | 13038 |
+
+The fully retained operation is a repeat with unchanged inputs.
+Four fresh scripts exceed 16 ms at p50. The slowest are balloon
+kinds at 323.570250, tebeo at 65.766667, right-to-left manga at
+32.522750 and yonkoma at 22.802333. Test local edits and those long
+searches separately before drawing conclusions about interactive
+latency. With the earlier dialogue probes included, test executables
+are 5,341,472 bytes native and 5,262,906 bytes bare WebAssembly.

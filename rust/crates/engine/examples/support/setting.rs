@@ -89,10 +89,17 @@ impl Replay {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn load(root: &std::path::Path, panels: bool) -> std::result::Result<Self, Box<dyn std::error::Error>> {
+    pub fn load(
+        root: &std::path::Path,
+        panels: bool,
+        books: bool,
+    ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
         let mut replay = Self::default();
-        let data = std::fs::read(root.join("rust/migration/comics/rank-faces.json"))?;
-        let mut faces: Vec<Value> = serde_json::from_slice(&data)?;
+        let mut faces: Vec<Value> = if books {
+            serde_json::from_str(include_str!("../../../../migration/comics/sheet-faces.json"))?
+        } else {
+            serde_json::from_slice(&std::fs::read(root.join("rust/migration/comics/rank-faces.json"))?)?
+        };
         if panels {
             let extra = std::fs::read(root.join("rust/migration/comics/panel-faces.json"))?;
             faces.extend(serde_json::from_slice::<Vec<Value>>(&extra)?);
@@ -106,6 +113,9 @@ impl Replay {
     }
 
     pub fn project(&mut self, row: &Value, rec: &mut impl Timer) -> Result<Value> {
+        if row.get("ordinal").is_some() {
+            return super::illustrated::project(row, &mut self.letterer, &mut self.faces, rec);
+        }
         if row.get("items").is_some() {
             return super::panels::project(
                 row,

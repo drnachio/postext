@@ -154,17 +154,18 @@ fn alternatives(plan: &PanelPlan<'_>) -> Result<Value> {
     Ok(json!({"main":plan.primary(),"variants":variants,"pick":scoring::selection(plan.selection(),plan.units())}))
 }
 
-fn balloon(result: &Lettered, i: usize, b: &Balloon) -> Value {
-    let range = result.range(i).unwrap();
+pub(super) fn balloon(result: &Lettered, i: usize, b: &Balloon, start: usize) -> Value {
+    let local = result.range(i).unwrap();
+    let range = start + local.start..start + local.end;
     let mut main = block(&b.text.block);
     main["sourceStart"] = range.start.into();
     main["sourceEnd"] = range.end.into();
     if let Some(printed) = &b.printed {
         main["sourceText"] = json!(printed.text);
-        main["sourceMap"] = printed.offsets.iter().map(|x| Value::from(x + result.base())).collect();
+        main["sourceMap"] = printed.offsets.iter().map(|x| Value::from(x + result.base() + start)).collect();
     }
     let mut text = vec![main];
-    text.extend(b.text.readings.iter().map(|r| block(&r.block)));
+    text.extend(b.text.readings.iter().map(super::display::reading));
     let kind = match b.role {
         Role::Speech => "balloon",
         Role::Caption => "caption",
@@ -245,7 +246,7 @@ pub(super) fn project(
     // evicted it, so compare values here and identities across hits.
     assert_eq!(first, cached);
     assert!(cached.shares_layout(&letterer.compose_with(faces, &panel, &items, &policy, &cancel)?));
-    let balloons: Value = cached.balloons().iter().enumerate().map(|(i, b)| balloon(&cached, i, b)).collect();
+    let balloons: Value = cached.balloons().iter().enumerate().map(|(i, b)| balloon(&cached, i, b, 0)).collect();
     let diagnostics: Value =
         cached.conflicts().iter().map(|d| scoring::diagnostic(&d.detail, &d.item, cached.base())).collect();
     Ok(json!({"balloons":balloons,"diagnostics":diagnostics}))

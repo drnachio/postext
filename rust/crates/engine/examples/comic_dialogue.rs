@@ -3,6 +3,16 @@
 mod balloons;
 #[path = "support/catalogue.rs"]
 mod catalogue;
+#[path = "support/illustrated.rs"]
+mod illustrated;
+#[path = "support/illustrated_input.rs"]
+mod illustrated_input;
+#[path = "support/sheet_view.rs"]
+mod sheet_view;
+#[path = "support/utterance.rs"]
+mod utterance;
+use balloons::{point, rect};
+use placement::{num as number, read_rect as input_rect};
 #[path = "support/dialogue.rs"]
 mod dialogue;
 #[path = "support/display.rs"]
@@ -103,16 +113,25 @@ mod native {
         let solve = std::env::args_os().any(|a| a == "--solve");
         let segment = std::env::args_os().any(|a| a == "--segments");
         let alternatives = std::env::args_os().any(|a| a == "--alternatives");
+        let books = std::env::args_os().any(|a| a == "--illustrated");
         let panels = alternatives || std::env::args_os().any(|a| a == "--lettered" || a == "--panel-paint");
         let mut args = std::env::args_os();
         let mut replay = if args.any(|arg| {
             matches!(
                 arg.to_str(),
-                Some("--widths" | "--typeset" | "--glyphs" | "--lettered" | "--alternatives" | "--panel-paint")
+                Some(
+                    "--illustrated"
+                        | "--widths"
+                        | "--typeset"
+                        | "--glyphs"
+                        | "--lettered"
+                        | "--alternatives"
+                        | "--panel-paint"
+                )
             )
         }) {
             let mut replay =
-                super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")), panels)?;
+                super::setting::Replay::load(std::path::Path::new(&args.next().expect("font root")), panels, books)?;
             replay.alternatives = alternatives;
             replay.typeset = std::env::args_os().any(|a| a == "--typeset");
             replay.glyphs = std::env::args_os().any(|a| a == "--glyphs" || a == "--panel-paint");

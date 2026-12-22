@@ -1,0 +1,253 @@
+{
+  "before": "6be5cb9dd4d59c50257e26a7d0c9e904bc8fea475c969cc3c05f873b9a18b906",
+  "after": "29328eb1d223f3523b442591767302ca13d49b5db9cf67c654673e26fb473b78",
+  "exact": 560,
+  "differingValues": 12,
+  "maxDelta": 2.842170943040401e-14,
+  "totals": {
+    "jobs": 562,
+    "sheets": 586,
+    "spreads": 24,
+    "strips": 50,
+    "panels": 2254,
+    "lettered": 1900,
+    "items": 3610,
+    "balloons": 3610,
+    "lines": 8774,
+    "warnings": 793,
+    "overflow": 609,
+    "rtl": 744,
+    "vertical": 232,
+    "pins": 362,
+    "effects": 526,
+    "anchors": 2940,
+    "faces": 20,
+    "avoid": 4292,
+    "softAvoid": 3012,
+    "keepOut": 62,
+    "foreign": 1865,
+    "foreignTails": 1163,
+    "foreignArt": 6282,
+    "over": 40
+  },
+  "probes": {
+    "proofs": [
+      {
+        "key": "one-page-six-languages/content.zh.md/0/0",
+        "itemId": "1:0",
+        "box": {
+          "x": 103.74320736958661,
+          "y": 229.40804381348812,
+          "width": 83.9995984665807,
+          "height": 179.50203048326
+        },
+        "c": {
+          "x": 26.5625,
+          "y": 68.6375
+        },
+        "n": 2.2,
+        "best": {
+          "a": 41.99979923329035,
+          "b": 89.75101524163,
+          "area": 3769.524621132442
+        },
+        "b0": 78.13279687500001,
+        "i": 9,
+        "candidates": [
+          {
+            "dx": 35.97021507896124,
+            "qy": 0.5687024581721724,
+            "powered": 0.28889979389501697,
+            "denominator": 0.8564377862656574
+          },
+          {
+            "dx": 35.97021507896124,
+            "qy": 0.5687024581721724,
+            "powered": 0.28889979389501697,
+            "denominator": 0.8564377862656574
+          }
+        ]
+      },
+      {
+        "key": "tebeo-album-page/content.es.md/0/0",
+        "itemId": "6:1",
+        "box": {
+          "x": 316.0050122730929,
+          "y": 425.2151754991208,
+          "width": 175.25769198924715,
+          "height": 77.97240269801408
+        },
+        "c": {
+          "x": 59.45625,
+          "y": 21.84375
+        },
+        "n": 2.2,
+        "best": {
+          "a": 87.62884599462357,
+          "b": 38.98620134900704,
+          "area": 3416.3158339275237
+        },
+        "b0": 29.546015625,
+        "i": 18,
+        "candidates": [
+          {
+            "dx": 64.6125,
+            "qy": 0.7220410299667214,
+            "powered": 0.4884680129973991,
+            "denominator": 0.7373428152182246
+          }
+        ]
+      }
+    ],
+    "observed": [
+      {
+        "key": "one-page-six-languages/content.zh.md/0/0",
+        "itemId": "1:0",
+        "box": {
+          "x": 103.74320736958661,
+          "y": 229.40804381348812,
+          "width": 83.9995984665807,
+          "height": 179.50203048326
+        },
+        "tip": {
+          "x": 89.57654070291996,
+          "y": 319.1590590551181
+        }
+      },
+      {
+        "key": "tebeo-album-page/content.es.md/0/0",
+        "itemId": "6:1",
+        "box": {
+          "x": 316.0050122730929,
+          "y": 425.2151754991208,
+          "width": 175.25769198924715,
+          "height": 77.97240269801408
+        },
+        "tip": {
+          "x": 403.6338582677165,
+          "y": 518.1875781971348
+        }
+      }
+    ]
+  },
+  "operations": [
+    {
+      "key": "one-page-six-languages/content.zh.md/0/0",
+      "itemId": "1:0",
+      "x": 0.5687024581721724,
+      "y": 2.2,
+      "old": 0.28889979389501697,
+      "rounded": 0.288899793895017
+    },
+    {
+      "key": "tebeo-album-page/content.es.md/0/0",
+      "itemId": "6:1",
+      "x": 0.5115319870026009,
+      "y": 0.45454545454545453,
+      "old": 0.7373428152182246,
+      "rounded": 0.7373428152182248
+    }
+  ],
+  "differences": {
+    "one-page-six-languages/content.zh.md/0/0": {
+      "original": "2660250770b6307f15bebdba376624948f81e418fbcc39b242192af5831288e3",
+      "direct": "52959cc03cc532d483d4333c0a9de0a9c8c4430133fea02e72e7231fb3643e69",
+      "replay": {
+        "key": "one-page-six-languages/content.zh.md/0/0",
+        "itemId": "1:0",
+        "box": {
+          "x": 103.7432073695866,
+          "y": 229.40804381348812,
+          "width": 83.99959846658072,
+          "height": 179.50203048326
+        },
+        "tip": {
+          "x": 89.57654070291993,
+          "y": 319.1590590551181
+        }
+      },
+      "edits": [
+        {
+          "path": "requests.2.panel.foreign.0.x",
+          "original": 103.74320736958661,
+          "rust": 103.7432073695866
+        },
+        {
+          "path": "requests.2.panel.foreign.0.width",
+          "original": 83.9995984665807,
+          "rust": 83.99959846658072
+        },
+        {
+          "path": "requests.2.panel.foreignTails.0.0.x",
+          "original": 103.74320736958661,
+          "rust": 103.7432073695866
+        },
+        {
+          "path": "requests.2.panel.foreignTails.0.1.x",
+          "original": 89.57654070291996,
+          "rust": 89.57654070291993
+        },
+        {
+          "path": "requests.3.panel.foreign.2.x",
+          "original": 103.74320736958661,
+          "rust": 103.7432073695866
+        },
+        {
+          "path": "requests.3.panel.foreign.2.width",
+          "original": 83.9995984665807,
+          "rust": 83.99959846658072
+        },
+        {
+          "path": "requests.3.panel.foreignTails.1.0.x",
+          "original": 103.74320736958661,
+          "rust": 103.7432073695866
+        },
+        {
+          "path": "requests.3.panel.foreignTails.1.1.x",
+          "original": 89.57654070291996,
+          "rust": 89.57654070291993
+        },
+        {
+          "path": "pages.0.comic.balloons.2.bbox.x",
+          "original": 103.74320736958661,
+          "rust": 103.7432073695866
+        },
+        {
+          "path": "pages.0.comic.balloons.2.bbox.width",
+          "original": 83.9995984665807,
+          "rust": 83.99959846658072
+        },
+        {
+          "path": "pages.0.comic.balloons.2.tailTip.x",
+          "original": 89.57654070291996,
+          "rust": 89.57654070291993
+        }
+      ]
+    },
+    "tebeo-album-page/content.es.md/0/0": {
+      "original": "b6d5fc4dfb6186d6f780b609739b6666f44f89689ed0a6c681c5feca2d681362",
+      "direct": "8dec66132882d92d12c22e1f80027aee4bb58de6f2edc1cac8a8873114c7d734",
+      "replay": {
+        "key": "tebeo-album-page/content.es.md/0/0",
+        "itemId": "6:1",
+        "box": {
+          "x": 316.0050122730929,
+          "y": 425.2151754991208,
+          "width": 175.25769198924712,
+          "height": 77.97240269801408
+        },
+        "tip": {
+          "x": 403.6338582677165,
+          "y": 518.1875781971348
+        }
+      },
+      "edits": [
+        {
+          "path": "pages.0.comic.balloons.16.bbox.width",
+          "original": 175.25769198924715,
+          "rust": 175.25769198924712
+        }
+      ]
+    }
+  }
+}

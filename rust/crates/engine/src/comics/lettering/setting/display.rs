@@ -226,7 +226,7 @@ impl LetterMeasure<'_> {
     ) -> Result<LetterBlock> {
         let LetterOptions { style, mirrored, vertical, region, upright_digits, .. } = self.options;
         let face = self.face(0);
-        let central = self.worker.fonts.family_center(face.id);
+        let central = self.worker.fonts.lettering_center(face.id);
         let pitch = style.size * style.line_height;
         let baseline = if vertical { pitch / 2. + central * style.size } else { pitch * 0.8 };
         let explicit = self.explicit;

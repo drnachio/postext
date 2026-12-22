@@ -130,6 +130,14 @@ A middle edit with two columns takes 6.130 ms in Rust and
   5,884 positioned glyphs starting at styled text. One unused
   alternative differs in its last digits from the original hosts.
   [Direct integration](../crates/engine/README.md#compose-and-retain-a-complete-panel)
-  retains the logical input, selected paths and text. Document styles,
-  multi-panel page order, book flow, interactive integration and complete
+  retains the logical input, selected paths and text. For #2608
+  [complete illustrated sheets](CONFORMANCE.md#complete-illustrated-sheets-2608-2587)
+  match between direct Rust and bare WebAssembly for 562 jobs, 586
+  sheets and 3,610 balloons. The original hosts match completely
+  for 560 jobs. Two original power evaluations account for twelve
+  different coordinates. The [fitted size correction](CONFORMANCE.md#decimal-sizes-on-fitted-sheets-2609)
+  separately preserves the original and corrected JS measurement
+  results. [Sheet composition](../crates/engine/README.md#compose-all-lettering-on-a-page)
+  handles the cast, obstacles and physical projection of spreads.
+  Book flow, rich text panels, interactive integration and complete
   exports remain open.

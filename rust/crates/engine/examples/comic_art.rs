@@ -2,6 +2,8 @@
 //! conversion are outside all timed operations.
 #[path = "support/comic_frames.rs"]
 mod frames;
+#[path = "support/sheet_view.rs"]
+mod sheet_view;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{

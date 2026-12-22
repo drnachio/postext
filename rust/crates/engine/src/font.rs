@@ -144,6 +144,8 @@ pub struct FontFace {
     // The editorial metric uses the same fixed-size measurement as
     // an edition's exchange VDT. Keep the physical measurement public.
     composition_center: f64,
+    // A named-only file probe can measure glyph zero if 中 is missing.
+    replacement_center: bool,
     embedding: Embedding,
     postscript: Option<Arc<str>>,
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
@@ -231,7 +233,8 @@ impl FontFace {
         // repertoires. Neither a missing character nor a small substitute
         // should determine the central axis of the face.
         let upem = f64::from(metrics.units_per_em);
-        let ideograph = font.glyph_index('中').and_then(|id| font.glyph_bounding_box(id));
+        let probe = font.glyph_index('中');
+        let ideograph = probe.and_then(|id| font.glyph_bounding_box(id));
         let central_baseline = ideograph
             .filter(|b| f64::from(b.y_max) - f64::from(b.y_min) > upem * 0.6)
             .map(|b| (f64::from(b.y_max) + f64::from(b.y_min)) / (2. * upem))
@@ -241,7 +244,13 @@ impl FontFace {
         // For example, 840 and -79 at 1000 upem give an exact 0.3805
         // in design units but a value just below the tie at 100 px.
         let scale = 100. / upem;
-        let composition_center = ideograph
+        let replacement_center = probe.is_none();
+        let measured = if replacement_center {
+            font.glyph_bounding_box(postext_shaping::ttf_parser::GlyphId(0))
+        } else {
+            ideograph
+        };
+        let composition_center = measured
             .map(|b| (f64::from(b.y_max) * scale, f64::from(b.y_min) * scale))
             .filter(|(top, bottom)| top - bottom > 60.)
             .map(|(top, bottom)| (top + bottom) / 2. / 100.)
@@ -253,6 +262,7 @@ impl FontFace {
             metrics,
             central_baseline,
             composition_center,
+            replacement_center,
             embedding,
             postscript,
             prepared: Arc::default(),
@@ -451,16 +461,27 @@ impl FontLibrary {
     pub fn is_empty(&self) -> bool {
         self.faces.is_empty()
     }
-    /// Vertical centre in ems derived from the regular cut of a resolved family.
-    pub(crate) fn family_center(&self, id: FontId) -> f64 {
-        let Some(base) = self.get(id) else { return FontFace::DEFAULT_CENTRAL_BASELINE };
+    fn regular_cut(&self, id: FontId) -> Option<&FontFace> {
+        let base = self.get(id)?;
         let d = base.descriptor();
-        let regular = if d.weight == 400 && !d.italic {
+        Some(if d.weight == 400 && !d.italic {
             base
         } else {
             self.select(&d.family, 400, false).and_then(|id| self.get(id)).unwrap_or(base)
-        };
-        regular.composition_center
+        })
+    }
+
+    /// Vertical centre in ems derived from the regular cut of a resolved family.
+    pub(crate) fn family_center(&self, id: FontId) -> f64 {
+        self.regular_cut(id)
+            .filter(|f| !f.replacement_center)
+            .map_or(FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.composition_center)
+    }
+
+    /// The file measurer used for lettering probes the named family alone.
+    /// Include the ink of glyph zero when the face lacks the probe (ADR 249).
+    pub(crate) fn lettering_center(&self, id: FontId) -> f64 {
+        self.regular_cut(id).map_or(FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.composition_center)
     }
 
     /// Match a named family. Prefer the requested slant and then apply

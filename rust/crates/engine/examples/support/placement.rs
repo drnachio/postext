@@ -100,10 +100,10 @@ pub(super) fn read_panel(v: &Value) -> PanelArea {
 pub(super) fn poly(points: &[Point]) -> Value {
     points.iter().copied().map(point).collect()
 }
-fn rects(rs: &[Rect]) -> Value {
+pub(super) fn rects(rs: &[Rect]) -> Value {
     rs.iter().copied().map(rect).collect()
 }
-fn polygons(ps: &[Vec<Point>]) -> Value {
+pub(super) fn polygons(ps: &[Vec<Point>]) -> Value {
     ps.iter().map(|p| poly(p)).collect()
 }
 

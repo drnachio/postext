@@ -61,6 +61,12 @@ pub(super) fn block(b: &LetterBlock) -> Value {
     block
 }
 
+pub(super) fn reading(r: &RubyBlock) -> Value {
+    let mut v = block(&r.block);
+    v["artifact"] = true.into();
+    v
+}
+
 pub(super) fn project(set: &SetText) -> Value {
     let c = &set.choice;
     let lines: Value =
@@ -70,15 +76,7 @@ pub(super) fn project(set: &SetText) -> Value {
        "ink":ink,"inkBox":rect(set.ink_box),"em":set.block.face.size,"lineHeightPx":set.pitch,"aspect":c.aspect,
        "score":c.score,"wordCuts":c.word_cuts,"breakCost":c.break_cost});
     if !set.readings.is_empty() {
-        item["rubies"] = set
-            .readings
-            .iter()
-            .map(|r| {
-                let mut v = block(&r.block);
-                v["artifact"] = true.into();
-                v
-            })
-            .collect()
+        item["rubies"] = set.readings.iter().map(reading).collect()
     }
     item
 }

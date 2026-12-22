@@ -10792,3 +10792,69 @@ count falls from 10,808 to 8,774, with all 3,610 balloons present.
 Overflow notices go from 734 to 609. The other 184 notices remain.
 The verifier pins both full traces, including diagnostics, without
 overwriting the old results.
+
+### Complete illustrated sheets (#2608, #2587)
+
+Follow the [native replay](BENCHMARKS.md#native-illustrated-sheets-2608).
+The original hosts first record each panel request, then repeat
+the composition without the observer. The Rust probes start from
+the source, font files, resource metadata and page dimensions. They
+project the native results at the end. Both Rust targets agree
+exactly on the complete unrounded transcript across 562 jobs and
+586 physical pages. There are 24 spread jobs and 50 strips. All 24
+timed, 16 vertical-axis and 48 smaller examples match both originals.
+
+The [broad check](results/comics-illustrated-broad.json) covers 2,254
+panels, 1,900 actual solver calls, 3,610 items and balloons, 8,774
+lines, 793 warnings including 609 overflow diagnostics, 2,940 anchors,
+4,292 protected rectangles, 3,012 weighted or unweighted soft zones,
+62 gutter constraints, 1,865 previous bodies, 1,163 previous tails and
+6,282 neighbouring art regions. This includes 744 RTL panel requests,
+232 vertical defaults and 526 effects. Shape strings, frames, source
+maps, line content, ruby artifact flags, reading order, labels,
+warnings, fallbacks and page assignment all agree with the originals.
+
+560 jobs agree on every scalar with 1.x. A strict comparison stays
+red for twelve numbers, with a maximum absolute delta of
+2.842170943040401e−14 px. Two winning superellipse widths differ.
+In `one-page-six-languages/content.zh.md/0/0` the width changes the
+x origin and the tail tip of `1:0`. Those three changes plus the
+projected tail start recur in two later solver inputs. In
+`tebeo-album-page/content.es.md/0/0` only the width of `6:1` changes.
+Both paths retain full precision. See [ADR 241](DECISIONS.md#241--preserve-side-selection-at-a-sampled-vertex-2605-2587).
+
+To verify the diagnosis, use the `work` directory and exports from the
+benchmark. The first run observes the two original winning supports.
+The verifier recomputes their powers at 65 and 110 decimal digits.
+A separate replay substitutes only these two power results in a
+private copy of the 1.x fitter at import time. This reproduces the
+Rust boxes and tail tips. The verifier checks the full, unmodified
+1.x transcripts and the two Rust transcripts by identity and digest.
+It also records every changed path and pair of numbers. There is no
+coordinate tolerance. The diagnostic replay is never used as a
+reference.
+
+```sh
+s="$work/broad"
+mkdir "$work/observe" "$work/replay"
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/sheet-powers.mjs" \
+    "$work/observe/$host" "$s" --illustrated
+done
+python3 -B "$src/sheet-powers.py" "$work/observe" --operations "$work/operations.json"
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/sheet-powers.mjs" \
+    "$work/replay/$host" "$s" "$work/operations.json" --illustrated
+done
+python3 -B "$src/sheet-powers.py" "$work/observe" --replay "$work/replay" \
+  --sheets "$s" --direct "$s/direct.jsonl" --bare "$s/bare.jsonl" \
+  --output "$work/coordinates.json"
+```
+
+The [native integration tests](../crates/engine/tests/comic_illustrated.rs)
+also exercise cancelled jobs, source relocation with supplementary
+characters, a lettered panel next to art under an inset, and a change
+to protruding ink which invalidates only the affected neighbouring
+panel. A view can translate positioned ink without allocating new
+paths or shifting the source. These checks cover isolated sheets.
+Book flow, full text panels and publication are distinct checks.

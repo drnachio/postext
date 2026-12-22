@@ -45,7 +45,7 @@ impl LetterMeasure<'_> {
         let mut metrics: [CjkDashMetrics; 8] =
             std::array::from_fn(|i| CjkDashMetrics { em: self.faces.fonts[i].px, ..Default::default() });
         if text.iter().any(|u| matches!(u, 0x2014 | 0x2015)) {
-            let center = self.worker.fonts.family_center(self.faces.ids[0]);
+            let center = self.worker.fonts.lettering_center(self.faces.ids[0]);
             for (i, m) in metrics.iter_mut().enumerate() {
                 if present & (1 << i) != 0 {
                     *m = cjk::dash_metrics(self.worker, &self.faces.fonts[i], center);
