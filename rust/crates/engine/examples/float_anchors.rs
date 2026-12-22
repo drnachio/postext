@@ -10,6 +10,8 @@ mod plates;
 mod resource_refs;
 #[path = "support/review.rs"]
 mod review;
+#[path = "support/stills.rs"]
+mod stills;
 #[path = "support/timings.rs"]
 mod timings;
 #[path = "support/transitions.rs"]
@@ -214,9 +216,12 @@ fn main() -> Result<()> {
         engine.register_font(name, &bytes[..])?;
     }
     let transitions = std::env::args().any(|a| a == "--transitions");
-    let review = transitions || std::env::args().any(|a| a == "--review");
+    let stills = std::env::args().any(|a| a == "--stills");
+    let review = stills || transitions || std::env::args().any(|a| a == "--review");
     let inputs_to_measure = if std::env::args().any(|a| a == "--literal") {
         literal::cases()
+    } else if stills {
+        stills::cases()
     } else if transitions {
         transitions::cases()
     } else if std::env::args().any(|a| a == "--media") {

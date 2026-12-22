@@ -14189,3 +14189,67 @@ python3 -B "$suite/video-checks.py" "$out/video-art-inputs" \
   "$out/video-art-wasm" "$out/video-art-native" "$out/video-art-rust" \
   --before "$p-before.json" --expanded "$p-expanded.json" --require
 ```
+
+### Ordinary picture sizing baseline (#2595)
+
+Use a fresh directory, both 1.x build targets and the same Lora bytes
+as the preceding plate tests. Set `POSTEXT_NATIVE_PATH` to the absolute
+1.x addon path. To reproduce the original Rust measurement use the
+commit introducing [the locked run](results/composed/stills-before.json).
+
+```sh
+out=$(mktemp -d)
+suite=rust/migration/composed
+(
+  cd rust
+  cargo build --offline --locked --release -p postext-engine --example float_anchors
+  bin=$(cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+  env PATH="" "$bin/float_anchors" --stills --inputs > "$out/stills"
+  env PATH="" "$bin/float_anchors" --stills > "$out/rust"
+)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$suite/float-anchors.mjs" \
+    --review < "$out/stills" > "$out/$host"
+done
+python3 -B "$suite/stills.py" "$out/stills" "$out/wasm" "$out/native" \
+  "$out/rust" --before rust/migration/results/composed/stills-before.json
+```
+
+There are 450 requests, each with two revisions. Twenty-five picture
+and legend variations cross nine positions with the full-page fit off
+and on. The examples include two-column, page-wide, narrow, inline,
+forced break, top and bottom placements. They exercise explicit, file,
+numeric and placeholder resolution, crops within safe regions, caption
+backgrounds and notes. Both 1.x builders agree on 900 states. Before the
+change, 340 Rust projections agree, 742 have the right page count and
+774 agree on ordered media warnings. Native reports also include 76
+float iteration limits and 28 block overflows. Keep the 112 original
+frames outside the text area visible to the comparison. The checker
+compares physical layout and ordered notices independently.
+
+Same Apple M4 host, release builds, five warmups then 101 calls.
+1.x includes its public builder. Rust reuses the loaded document and
+times a fresh composition, alternates the paragraph edit and its
+inverse, then queries media warnings. Every edit is compared to a
+fresh solve, including the placed objects, diagnostics and warning
+data. Medians of the per-request percentiles, in ms, are shown below.
+Allocation counters belong to the timed Rust operations. The two
+1.x captures ran concurrently with development builds and the smoke
+check. Treat their tail timings as indicative only.
+
+| Operation | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.x WASM | 0.090042 | 0.566937 | 0.870875 | — | — |
+| 1.x native addon | 0.092521 | 0.588605 | 0.859938 | — | — |
+| Rust compose | 0.037021 | 0.043625 | 0.052729 | 478 | 94,076 |
+| Rust edit | 0.023375 | 0.025813 | 0.031063 | 305 | 36,608 |
+| Rust review | 0.000375 | 0.000417 | 0.000500 | 11 | 1,593 |
+
+A [second capture](results/composed/stills-serial.json) ran one
+original host at a time without competing builds. The locked inputs,
+host observations, Rust samples and identified differences all agree.
+Use these 1.x timings for comparison. Median p50, p95 and p99 were
+0.071021, 0.155355 and 0.356459 ms on WASM and 0.071792, 0.155334 and
+0.351354 ms on the addon. The smaller file records only the two new
+timing triples by request key.

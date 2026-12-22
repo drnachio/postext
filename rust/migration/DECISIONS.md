@@ -6105,3 +6105,46 @@ new engine.
 oracles. Check error propagation mid-symbol. Measure construction and
 expansion separately. A smaller in-memory command collection must
 produce the same graphics on replay.
+
+## 234 — Measure an ordinary picture before deciding where to fit it
+
+**Context.** #2595. The 1.x [resource
+builder](../../packages/postext/src/pipeline/resources/resourceLayout/resourceBlock.ts)
+allows pictures to exceed the body. The Rust running-flow path limited
+each still to the text area less two body rows, even with fitting off.
+That changes both editable IDML placements of the uncut lamp in #2592.
+It also loses intentional size and changes paragraph flow. The [first
+still comparison](results/composed/stills-before.json) finds 560
+different physical layouts in 900 states. 112 original frames extend
+past the body, including 16 top edges of bottom floats.
+
+**Decision.** Resolve author, document and file resolution at measurement
+time. Keep the original metadata for inspection and print-size review.
+Use the crop before limiting a bitmap to its slot. Scale vectors to the
+measure. Separate the picture from its description and note. Reserve an
+inside caption's band before fitting. A body-width legend can wrap again
+after a resize. Reuse the existing legend shaper for each trial.
+
+The optional full-page fit leaves one row of air after accounting for
+the legend. Use a valid safe region inside the original crop before
+reducing the width. The optional local fit uses the space remaining at
+the actual point in flow. Never squeeze the body below the published
+inline floor merely to avoid a column break. Keep fit decisions local to
+each trial, including balancing and rollback, so a failed placement can
+retry at the original size. The VDT records the final visible geometry.
+Grid rounding applies to the reservation. Turned objects, full-page
+plates and composed frame ladders keep their dedicated fit rules.
+
+Report a naturally oversized placement with its source and page.
+A float that cannot fit a text frame must make forward progress
+without moving its own anchor back and forth. Preserve the actual
+extents in editing, paint and export. The 1.x ordered warning projection
+and the native frame diagnostics are separate assertions. An overflow
+that matches a reference is still visible to the native consumer.
+
+**Verification.** Keep both original builders and both document
+revisions fixed. Check all sheet geometry, paragraph and legend text,
+crops, effective PPI, baselines, notes and bars. Exercise real IDML
+frames and transforms, individual display commands, repeated edits
+and all three existing special picture routes. Track layout, update
+and review costs separately.
