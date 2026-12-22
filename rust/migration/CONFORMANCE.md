@@ -8780,3 +8780,17 @@ packet gave two examples. Klee One's 中 has the same 76 points but
 moves 0.42 pt at 17.5 pt. Noto Serif JP's の has 68 points in the
 native vertical shape instead of the original 66 even at exactly
 the same position.
+
+With only the PDF metric correction in ADR 205, the
+[second capture](results/composed/upright-w2.json) keeps all 376
+projections and all native source intervals and glyph placements
+unchanged. Only the 18 PDF byte streams previously affected change.
+The files grow by 432 bytes in total, to 2,311,326 bytes. All 3,794
+printed positions and turns agree with the display list. Enforce
+this property by adding `--require-display` to the comparison. Odd
+widths use an explicit horizontal component for the CID's vertical
+origin. Horizontal text and even widths keep their old encodings.
+The embedded-font tests exercise both the original and compact CID
+assignments. All 376 files pass veraPDF under PDF/UA-1. The 1.x
+raster counts are unchanged. Differences in the composition itself
+remain independent of this representation change.

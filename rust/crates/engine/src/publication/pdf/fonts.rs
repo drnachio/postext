@@ -35,6 +35,7 @@ impl<'a> Fonts<'a> {
                 v.insert(Font {
                     id: file.reserve(),
                     vertical: None,
+                    vertical_x: BTreeMap::new(),
                     face,
                     sfnt: face.open()?,
                     subset: face.embedding().subset,
@@ -73,6 +74,7 @@ impl<'a> Fonts<'a> {
         let mut font = Font {
             id: file.reserve(),
             vertical: None,
+            vertical_x: BTreeMap::new(),
             face,
             sfnt: sfnt.clone(),
             subset: false,
@@ -171,6 +173,7 @@ impl Readings {
 pub(super) struct Font<'a> {
     pub id: Ref,
     pub vertical: Option<Ref>,
+    vertical_x: BTreeMap<u16, u32>,
     face: &'a FontFace,
     sfnt: Face<'a>,
     subset: bool,
@@ -194,6 +197,23 @@ impl Font<'_> {
         let v = self.sfnt.glyph_hor_advance(GlyphId(gid)).unwrap_or_default();
         (f64::from(v) * 1000. / f64::from(self.sfnt.units_per_em())).round()
     }
+    // Some PDF readers truncate the implicit half width to an integer.
+    // Declare that integral origin for odd widths and use it in the
+    // text matrix too. No extra vertical metric is needed otherwise.
+    pub fn vertical_x(&mut self, gid: u16) -> f64 {
+        let width = self.width(gid) as u32;
+        let x = width / 2;
+        if !width.is_multiple_of(2) {
+            let cid = self.remap(gid);
+            self.vertical_x.entry(cid).or_insert(x);
+        }
+        f64::from(x)
+    }
+
+    fn remap(&mut self, gid: u16) -> u16 {
+        let compact = self.mapper.remap(gid);
+        if self.subset { compact } else { gid }
+    }
     pub fn matches_mapping(&self, gid: u16, text: &[u16]) -> bool {
         if text.is_empty() || text.len() > 256 {
             return false;
@@ -203,8 +223,7 @@ impl Font<'_> {
     }
     /// TrueType fonts forbidding subsetting retain the original GIDs.
     pub fn cid(&mut self, gid: u16, text: &[u16]) -> u16 {
-        let compact = self.mapper.remap(gid);
-        let cid = if self.subset { compact } else { gid };
+        let cid = self.remap(gid);
         if !text.is_empty() && text.len() <= 256 {
             self.text.entry(cid).or_insert_with(|| text.to_vec());
         }
@@ -330,7 +349,17 @@ impl Font<'_> {
         let unicode = file.stream("", Self::unicode(&self.text)?.as_bytes(), true)?;
         // PDF vertical position and displacement in thousandths of
         // an em. Both resources share this font program and its widths.
-        let vertical = if self.vertical.is_some() { " /DW2 [880 -1000]" } else { "" };
+        let mut vertical = String::new();
+        if self.vertical.is_some() {
+            vertical.push_str(" /DW2 [880 -1000]");
+            if !self.vertical_x.is_empty() {
+                vertical.push_str(" /W2 [");
+                for (cid, x) in self.vertical_x {
+                    write!(vertical, " {cid} [-1000 {x} 880]")?;
+                }
+                vertical.push_str(" ]");
+            }
+        }
         let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{vertical}{map} >>"))?;
         let suffix = if cff { "-Identity-H" } else { "" };
         let write_font = |file: &mut File, id: Ref, map: Ref| {
@@ -409,4 +438,32 @@ fn task_font(file: &mut File, weight: u16, unicode: Ref) -> Result<Ref> {
         /Encoding << /Type /Encoding /Differences [1 /uni2610 /uni2611] >> \
         /FirstChar 1 /LastChar 2 /Widths [100 100] /Resources << >> /ToUnicode {unicode} >>"
     ))
+}
+
+#[test]
+fn the_vertical_origin_and_text_matrix_use_the_same_integral_metric() {
+    const JP: &[u8] =
+        include_bytes!("../../../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+    let mut library = crate::FontLibrary::new();
+    let id = library.register("Noto Serif JP", JP).unwrap();
+    let face = library.get(id).unwrap();
+    for subset in [true, false] {
+        let mut file = File::new("1.7", 1_000_000, Vec::new()).unwrap();
+        let mut fonts = Fonts::default();
+        let font = fonts.select(&mut file, id, face).unwrap();
+        font.subset = subset;
+        font.vertical = Some(file.reserve());
+        let even = font.sfnt.glyph_index('本').unwrap().0;
+        let odd = font.sfnt.glyph_index('1').unwrap().0;
+        assert_eq!(font.vertical_x(even), 500.);
+        font.cid(even, &[0x672c]);
+        assert_eq!(font.vertical_x(odd), 235.);
+        let cid = font.cid(odd, &[0x31]);
+        assert_eq!(font.vertical_x(odd), 235.);
+        assert_eq!(cid == odd, !subset);
+        let resources = fonts.write(&mut file, false, &CancellationToken::new()).unwrap();
+        let raw = file.finish(resources, None).unwrap();
+        let bytes = String::from_utf8_lossy(&raw);
+        assert!(bytes.contains(&format!("/DW2 [880 -1000] /W2 [ {cid} [-1000 235 880] ]")));
+    }
 }

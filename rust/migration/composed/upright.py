@@ -128,7 +128,10 @@ def main():
     parser.add_argument("rust", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pdf", nargs=3, type=Path, metavar=("WASM", "ADDON", "RUST"))
+    parser.add_argument("--require-display", action="store_true", help="enforce every native PDF origin and turn")
     args = parser.parse_args()
+    if args.require_display and not args.pdf:
+        parser.error("--require-display needs --pdf")
     control, addon = records(args.wasm, True), records(args.addon, True)
     rows = records(args.rust)
     check(list(control) == list(rows), "case order")
@@ -149,6 +152,10 @@ def main():
     if args.pdf:
         result["pdf"] = pdf_report(args.pdf, rows)
         print(result["pdf"]["counts"])
+        if args.require_display:
+            pdf = result["pdf"]["counts"]
+            check(result["matches"] == 376 and pdf["hostGlyphZero"] == 0, "source or control change")
+            check(pdf["display"] == pdf["glyphs"] and pdf["glyphs"] >= 3794, "physical PDF origins", pdf)
     print(result["matches"], "matching lines", dict(counts))
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)

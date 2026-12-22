@@ -238,9 +238,9 @@ impl<'a> Output<'a> {
             let [a, b, c, d, mut x, mut y] = r.placement(first).0;
             if vertical {
                 // In Identity-V the PDF pen is above the alphabetic
-                // origin by 880 units and to its right by half the
-                // encoded width. Preserve the shaped origin exactly.
-                let dx = font.width(first.id) * em / 2000.;
+                // origin by 880 units and to its right by the W2
+                // offset. Preserve the shaped origin exactly.
+                let dx = font.vertical_x(first.id) * em / 1000.;
                 let dy = 0.88 * em;
                 x += a * dx + c * dy;
                 y += b * dx + d * dy;
