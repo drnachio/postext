@@ -8729,3 +8729,54 @@ placement controls pass. The 512 full and retained Arabic line
 captures are unchanged. These results cover ordinary flow and named
 text frames. Test separate title, balloon and running-element paths
 before extending the claim to them.
+
+### Upright text in vertical cells (#2574)
+
+The [input matrix](composed/upright.mjs) exercises Klee One, Noto
+Serif JP, Noto Serif SC and Zen Maru Gothic with the same registered
+faces as #2573. Include horizontal Japanese controls, vertical
+Japanese, mainland and Taiwan settings, kana, phonetic marks,
+punctuation, explicit orientation, short numbers, text inside
+brackets, tracking, rubies, links, non-BMP and decomposed characters.
+The [comparator](composed/upright.py) checks the source text behind
+each painted base, including UTF-16 boundaries. It flattens the
+TrueType contours of the actual embedded glyphs and compares points,
+contour ends and on-curve flags independently of CID assignment.
+The printed glyph comparison follows paint order, skipping extra
+Unicode values of a single glyph. Record a different glyph count
+separately. Also compare text trace values, positions within 0.0001 pt,
+turns, placement against the native display list and RGB page hashes
+at 72, 144 and 288 dpi. MuPDF 1.27.2.3 and fontTools 4.63.0 read the
+PDF files for this run.
+
+```sh
+# Use cache and POSTEXT_NATIVE_PATH from the preceding controls.
+out=$(mktemp -d)
+export POSTEXT_NATIVE_PATH POSTEXT_THREADS=1
+for mode in wasm native
+do
+  POSTEXT_ENGINE="$mode" node rust/migration/composed/vertical-axis.mjs \
+    "$cache" --upright --measure --pdf "$out/$mode-pdf" > "$out/$mode"
+done
+(cd rust && cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf --example vertical_axis)
+mkdir "$out/rust-pdf"
+PATH="" rust/target/release/examples/vertical_axis "$cache" --upright \
+  --measure --pdf "$out/rust-pdf" < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/upright.py \
+  "$out/wasm" "$out/native" "$out/rust" "$out/summary.json" \
+  --pdf "$out/wasm-pdf" "$out/native-pdf" "$out/rust-pdf"
+```
+
+At `641788eb0` [all 376 line projections](results/composed/upright-before.json)
+match both 1.x engines. No font misses a glyph. Yet at 72 / 144 / 288 dpi
+only 179 / 211 / 179 pages match. 3,775 of 3,794 native glyphs print
+at their recorded origin with their recorded rotation. The 19
+discrepancies occur on 18 pages. The error is 0.006 pt on a 12 pt
+glyph with an odd width. Six pages have different glyph counts on
+decomposed text. Among the 3,750 glyphs on equal-length pages, 3,170
+origins, 3,676 turns and 3,404 outlines agree. The previous dash
+packet gave two examples. Klee One's 中 has the same 76 points but
+moves 0.42 pt at 17.5 pt. Noto Serif JP's の has 68 points in the
+native vertical shape instead of the original 66 even at exactly
+the same position.

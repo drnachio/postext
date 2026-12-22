@@ -5134,3 +5134,28 @@ advances, and Korean prose keeps proportional widths. In other
 languages, look for kana and hangul in the text, following
 `routesSharedMarks` and `joinsDashPairs`. These decisions belong in
 composition. Exporters receive positioned glyphs.
+
+## 205 — Resolve vertical cells before painting
+
+**Decision for #2574.** Inline progression, the choice of outline and
+the location of its origin are distinct. A column can advance down
+the page with an ordinary horizontal glyph in each em. Preserve the
+ordinary shape of an upright grapheme. Request OpenType alternatives
+only for the classes and regions that need them. Compare `vert` plus
+`fwid` against both the default and `fwid` to distinguish a real
+vertical alternate. Use the existing shaping cache including the
+feature choice. Follow the regular family's measured central axis.
+Keep connected graphemes, source spans, local edit data, carets and
+semantic text independent of the paint choice. Fallback punctuation
+may need a different outline, a turn, an ink offset or a corner
+placement. Record those decisions in the native glyph placement.
+All renderers and bindings consume that result.
+
+Preserve a horizontal control and a separately recorded physical
+observation for each route. In PDF, compensate the vertical writing
+mode's origin using the same metric the descendant font advertises.
+An odd horizontal width can give a half-integer default horizontal
+component. For such glyphs prefer a declared integral `W2` origin
+and compensate it in the matrix so a reader that truncates half
+units sees the same origin. Leave the horizontal width, outline
+and default displacement alone. Test subset and full-font CIDs.

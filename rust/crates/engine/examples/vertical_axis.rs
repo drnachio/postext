@@ -19,8 +19,8 @@ fn open(row: &Value, text: &str) -> Result<Document> {
     )
 }
 
-fn project(doc: &Snapshot) -> Value {
-    let mut marks = vec![];
+fn project(doc: &Snapshot, upright: bool) -> Value {
+    let (mut marks, mut cells) = (vec![], vec![]);
     let (mut text, mut ranges, mut boxes, mut baselines, mut origins) = (vec![], vec![], vec![], vec![], vec![]);
     let mut missing = 0;
     for page in doc.pages() {
@@ -46,6 +46,21 @@ fn project(doc: &Snapshot) -> Value {
                 Command::Pop => transform = transforms.pop().unwrap(),
                 Command::Glyphs(letters) => {
                     missing += letters.glyphs.iter().filter(|g| g.id == 0).count();
+                    if upright {
+                        for g in letters.glyphs {
+                            let pt = letters.placement(g).then(transform).apply(Point::ZERO);
+                            cells.push(json!([
+                                pt.x,
+                                pt.y,
+                                letters.run.rotation,
+                                letters.run.scale.x,
+                                g.id,
+                                g.source_start,
+                                g.source_end,
+                                g.advance
+                            ]));
+                        }
+                    }
                     if letters.text.contains(['—', '―']) {
                         let base = letters.glyphs[0].cluster;
                         for glyph in letters.glyphs {
@@ -84,6 +99,9 @@ fn project(doc: &Snapshot) -> Value {
     }
     assert_eq!(origins.len(), 1);
     let mut out = json!({"observed":{"text":text,"ranges":ranges,"boxes":boxes,"baselines":baselines,"origins":origins},"missing":missing});
+    if upright {
+        out["cells"] = Value::Array(cells);
+    }
     if !marks.is_empty() {
         out["marks"] = Value::Array(marks)
     }
@@ -93,6 +111,7 @@ fn project(doc: &Snapshot) -> Value {
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut fonts = support::fonts()?;
     let cache = std::env::args().nth(1).expect("font directory");
+    let upright = std::env::args().any(|a| a == "--upright");
     let dashes = std::env::args().any(|a| a == "--dashes");
     let mut faces = vec![
         ("Klee One", "klee-one", 400),
@@ -100,7 +119,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         ("Zen Maru Gothic", "zen-maru-gothic", 400),
         ("Zen Maru Gothic", "zen-maru-gothic", 700),
     ];
-    if dashes {
+    if dashes || upright {
         faces.push(("Noto Sans KR", "noto-sans-kr", 400));
         for weight in [400, 700] {
             faces.push(("Noto Serif JP", "noto-serif-jp", weight));
@@ -120,10 +139,12 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let row: Value = serde_json::from_str(&line?)?;
         let view = engine.compose(&open(&row, row["markdown"].as_str().unwrap())?)?;
-        let mut result = project(&view);
+        let mut result = project(&view, upright);
         result["key"] = row["key"].clone();
         if measure && row["measure"] == true {
-            let change = if dashes {
+            let change = if upright {
+                ("の", "と")
+            } else if dashes {
                 if row["markdown"].as_str().unwrap().contains('—') { ("——", "—") } else { ("――", "―") }
             } else {
                 ("ABC", "ADC")

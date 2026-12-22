@@ -11897,3 +11897,24 @@ allocation. The retained edits use the same space. The horizontal
 416 PDF byte streams. Timings vary between runs. This one-line
 measurement isolates placement and a retained change to the text.
 It does not measure continuous typing or repagination.
+
+### Upright glyphs and punctuation (#2574)
+
+[Before changing placement](results/composed/upright-before.json),
+same M4, binaries, registered fonts and 101 samples after five warmups
+as the preceding run. Each edit changes の to と and back. The
+driver verifies pages and diagnostics against an independent full
+composition after each step, outside the timer. Times are p50 / p95 /
+p99 in ms. Both 1.x columns measure a warm build.
+
+| Row | 1.x WASM | 1.x addon | Native compose | Native edit |
+| --- | --- | --- | --- | --- |
+| Horizontal Noto Serif JP, kana | .1299 / .1541 / .1701 | .1375 / .1933 / .2751 | .1970 / .2030 / .2155 | .00571 / .00592 / .00604 |
+| Vertical Noto Serif JP, kana | .1945 / .2203 / .2537 | .1285 / .1885 / .2609 | .2078 / .2150 / .2324 | .00579 / .00621 / .00763 |
+| Vertical Klee One, 17.5 pt | .1982 / .2477 / .3023 | .1376 / .2140 / .2358 | .1958 / .2024 / .2050 | .00529 / .00542 / .00671 |
+| Vertical Noto Serif SC, explicit upright | .1178 / .1374 / .1432 | .1033 / .1241 / .1357 | .2064 / .2243 / .2360 | .00863 / .01004 / .01213 |
+
+Native vertical kana takes 8,816 requests for 1,570,913 bytes, an
+edit 63 for 10,707. Explicit upright takes 8,818 for 1,816,432 bytes
+and 136 for 16,880 respectively. All 24 timed rows and the separate
+source and printed results use the same inputs.

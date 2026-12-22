@@ -15,7 +15,8 @@ assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
 await fonts.measureWithFontFiles({});
 const {faces}=JSON.parse(readFileSync(new URL('named-faces.json',import.meta.url)));
 const families=['EB Garamond','Klee One','Zen Maru Gothic'];
-const dash=process.argv.includes('--dashes')?await import('./dash-rules.mjs'):undefined;
+const upright=process.argv.includes('--upright')?await import('./upright.mjs'):undefined;
+const dash=upright||process.argv.includes('--dashes')?await import('./dash-rules.mjs'):undefined;
 const selected=faces.filter(f=>((families.includes(f.family)||f.family==='Open Sans')&&f.weight!==500)
   ||(dash?.extra.includes(f.family)&&[400,700].includes(f.weight)));
 if(dash)selected.push(dash.korean);
@@ -81,7 +82,7 @@ function* cases(){
     }
   }
 }
-for(const {key,markdown,config,measure} of dash?dash.cases(pt,margins):cases()){
+for(const {key,markdown,config,measure} of dash?(upright??dash).cases(pt,margins):cases()){
   const build=()=>p.buildDocument({markdown},config);
   const observed=project(build()),times=[];
   if(measure&&process.argv.includes('--measure'))for(let i=-5;i<101;i++){
@@ -99,6 +100,6 @@ for(const {key,markdown,config,measure} of dash?dash.cases(pt,margins):cases()){
       }});
     writeFileSync(join(process.argv[pdfDir+1],key+'.pdf'),Buffer.from(bytes),{flag:'wx'});
   }
-  const marks=dash?.marks(build());
+  const marks=upright?undefined:dash?.marks(build());
   console.log(JSON.stringify({key,markdown,config,measure,observed,marks,times}));
 }
