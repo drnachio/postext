@@ -4996,3 +4996,37 @@ with automatic script context enabled. Retain the unscripted case for
 an explicit opt-out. The Naskh probes identified twelve changes in
 glyphs and origins when the opt-out was overlooked. A context tag
 from surrounding letters still takes precedence.
+
+## 200 — Preserve section openings independently of printed title lines
+
+**Decision for #2571.** A hidden heading is a structural, source-addressed
+block. Keep its explicit visibility override, heading level, chapter,
+anchor, pagination request, numbering and contents membership. Allocate
+zero depth even in a spanning heading and avoid body ink, caret lines and
+font requirements for an unprinted title. Readers can get the title from
+the source block. Navigation and section decisions have to survive a page
+with no visible flow text. A text paragraph hidden by an ordinary
+paragraph style keeps its separate suppression semantics.
+
+Track the section using its opening block, heading level and the first
+matching entry in the ordered heading styles. Decide transitions in flow
+order. An override of page furniture, margins, layout, body or palette
+starts a section. A display-only subheading can leave that section open.
+Apply the final transition on a page to its header and footer. Include
+immediately preceding parity leaves, keeping a forced blank with its
+previous section. A part ends the preceding heading section at the
+divider. Resolve the two slots separately. An explicit empty design clears
+one slot. Retain the origin in configuration, including the style index,
+in both VDT geometry and cache identity. Equal text can have different
+typography or resources. Keep running chapter fields independent of
+lower-level section switches.
+
+Share the existing design primitives with part and contents artwork.
+A running element has a measured rectangle, optional crop, source path
+and ordered drawing operations. An image or rounded box can be the
+entire visible contents of an otherwise empty page. Preserve authored
+text and resource identity for downstream consumers. Repeated furniture
+and editorial content embedded in settings need distinct accessibility
+review. Check the existing content-in-configuration diagnostic and
+explicit opt-outs against both original hosts. Preserve the old page
+projection and its costs before extending it.

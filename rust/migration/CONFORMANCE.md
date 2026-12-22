@@ -8355,3 +8355,41 @@ both original modes have three pages and three `contentInConfig`
 warnings. Both native runs produce one page with just a title and
 folio and no warnings. Track the missing content in
 [#2571](https://github.com/drnachio/postext/issues/2571).
+
+## Structural headings and running designs (#2571)
+
+Start in the repository root with the existing 1.x builds of core,
+bundle, CLI, WASM and the Node add-on. Point `POSTEXT_NATIVE_PATH`
+at the compiled add-on. The two open type families in the CLI and the
+offline Fredoka and Nunito cache must match the 17 checksums in
+[the original record](results/sections/before.json). The harness
+performs no network lookups.
+
+```sh
+out=$(mktemp -d)
+fonts="$HOME/.cache/postext/fonts"
+for mode in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$mode" node rust/migration/sections/section-pages.mjs "$fonts" --measure > "$out/$mode"
+done
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example section_pages)
+PATH="" rust/target/release/examples/section_pages "$fonts" --measure < "$out/wasm" > "$out/direct"
+python3 rust/migration/sections/verify.py "$out/wasm" "$out/native" "$out/direct" --baseline rust/migration/results/sections/before.json
+```
+
+The digest covers every original case including its inputs and tree,
+excluding only timings. The two 1.x projections must be identical.
+Each direct case compares page count, labels and blank reason, heading
+visibility, text, ID, level, style, source range, position and height,
+body text and origins, running resource, text, path, crop flag,
+rectangles and line positions. Tolerance for numbers is below 0.000001
+layout units. The warning field compares `contentInConfig` alone.
+The direct probe also lists every diagnostic code separately. Add
+`--require pages labels headings body` for a flow gate and `--require all`
+for the whole projection. Inspect each mismatch before changing code.
+
+At `e4efc081f` only 17/29 cases agreed on page count, 1/29 on all
+heading fields and 13/29 on the body. The originals produced 61 pages
+and Rust 42. The archived book `our-world-before.postext` accounted
+for three original pages with three pictures and three review findings.
+The native painter emitted ten glyphs and zero images on a single page.

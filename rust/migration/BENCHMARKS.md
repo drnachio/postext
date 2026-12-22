@@ -11658,3 +11658,23 @@ machine was shared with the test suite. These short measurements
 do not establish a general latency bound. The shared WASM artifact
 changed from 1,367,671 to 1,368,879 bytes before compression and
 from 566,608 to 567,047 bytes with raw DEFLATE.
+
+## Named sections and suppressed headings (#2571)
+
+Use the [section comparison](CONFORMANCE.md#structural-headings-and-running-designs-2571).
+The inputs are in memory with faces loaded and five warmups discarded.
+The old path builds the edition with a fresh measurement cache. The
+direct path composes a loaded project. Both verify the projected result
+after each timed operation. Paint, projection, font registration, warning
+collection by the 1.x host and file I/O are outside the timer. Measure
+101 compositions of `our-world-before.postext` on the M4, 32 GiB,
+Apple Silicon, Node 24.22.1 and Rust 1.99 release. Record nearest-rank
+p50/p95/p99 in milliseconds with allocation calls and requested bytes
+for the native path.
+
+[Before](results/sections/before.json), 1.x WASM took 0.8072/3.2650/5.3717
+and the 1.x add-on 0.7427/1.5097/1.7689. Direct Rust returned the wrong
+page count and omitted the designs. Its first median of 0.0240 ms
+repeated at 0.0402/0.0440/0.0542 ms with the diagnostic projection
+split out, 315 allocations and 45,857 bytes. Both observations measure
+the cost of publishing incomplete output and cannot establish a speedup.
