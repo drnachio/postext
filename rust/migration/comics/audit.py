@@ -77,6 +77,9 @@ def fields(suite, control):
         for panel in block["panels"]:
             counts["text"] += "text" in panel
             counts["items"] += len(panel["items"])
+            for item in panel["items"]:
+                counts["spans"] += len(item["spans"])
+                counts["mapped"] += len(item["sourceMap"])
     return counts
 
 
@@ -115,6 +118,8 @@ def audit(args, suite, old):
             counts["directives"] += sum(b in ("directive/page", "directive/strip") for b in parsed["blocks"])
             row["markdown"] = dict(sha256=digest(parsed), blocks=len(parsed["blocks"]),
                                    diagnostics=parsed["diagnostics"])
+            if old and "markdown" in old[key]:
+                check(row["markdown"] == old[key]["markdown"], key, "changed block kinds or parser diagnostics")
         if "control" in direct:
             changes = dict(mismatches=0, first=[], maxDelta=0)
             compare(control, direct["control"], [], changes)

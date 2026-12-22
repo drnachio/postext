@@ -10215,3 +10215,44 @@ active bleed sides, constrained edits and excessive depth or numbers.
 The parser accepts at most 64 nested brackets, returning a structured
 limit error on deeper input. This check covers the grid API independently
 of source binding, image selection and lettering.
+
+## Comic source binding and inline correspondence (#2587)
+
+[ADR 236](DECISIONS.md#236--bind-comic-scripts-to-existing-markdown-blocks-2587)
+keeps the existing directive block and adds a [typed, sparse
+index](../crates/engine/src/markup/model.rs) of [native scripts](../crates/engine/src/comics/script.rs).
+The [reader](../crates/engine/src/comics/read.rs) consumes the same
+chapter projection as prose. The [binding](../crates/engine/src/markup/comic.rs)
+restores original positions after substitutions and index marks.
+Comment replacement preserves UTF-16 length, including surrogate pairs.
+Ordinary edits can share the entire index and relocate a fence through
+the chapter's persistent block sequence. An edit within a script
+currently reparses the chapter.
+
+[The first 145 inputs](results/comics-scripts.json) match both 1.x
+hosts on all 275 scripts, including the 1,085 panels, 1,805 items,
+1,905 attributed runs, 44,449 source offsets and all split tokens and
+issues. Checks cover unclosed fences, empty or inferred panels,
+continuations, notes, sound effects, vertical writing, direction,
+utterance attributes, ruby and upright digits. The probe also pins
+the earlier directive kinds, block counts and parser diagnostics.
+
+The first run split verbatim code into a separate run. The lettering
+reader now keeps protected punctuation with adjacent text in the same
+style. The normal paragraph reader retains its code role. A second
+[set of 40 inputs](comics/edges.mjs) caught blank-line and backslash
+handling, an index at the start of a balloon and incomplete exchange
+projection for link intervals, strikethrough, ruby and formulae. The
+raw index offset for the first visible letter of `:index[word]`
+was seven units early. Reading on the projection fixes the range.
+[All 40](results/comics-boundaries.json) now match including the extra
+41 directives and 249 displayed units. They are separate from the
+original performance comparison.
+
+The [tests](../crates/engine/tests/comic_script.rs) additionally cover
+54 generated word/separator pairs and a retained edit followed by a
+script change. They check pointer identity, immutable old text and
+fresh parse equality. This gate covers reading and grid editing.
+Physical page and strip placement, artwork, lettering layout,
+publication and preflight need their own checks. Composition still
+reports an unsupported directive where there is no placement.

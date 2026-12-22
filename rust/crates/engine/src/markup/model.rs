@@ -360,11 +360,24 @@ pub struct ParsedChapter {
     pub(crate) number: usize,
     pub(crate) glossary_uses: bool,
     pub(crate) figures: super::figure::Index,
+    pub(crate) comics: crate::comics::Index,
     pub(crate) leading: Offset,
     pub(crate) blocks: Sequence<Arc<Block>>,
 }
 
 impl ParsedChapter {
+    /// Borrow the typed page, spread or strip attached to a block.
+    pub fn comic(&self, index: usize) -> Option<&crate::comics::Script> {
+        let entries = self.comics.as_deref()?;
+        let i = entries.binary_search_by_key(&index, |e| e.0).ok()?;
+        Some(&entries[i].1)
+    }
+    /// Block indices and comic scripts in source order. Enumerate this
+    /// iterator for the zero-based comic fence number within the chapter.
+    pub fn comics(&self) -> impl ExactSizeIterator<Item = (usize, &crate::comics::Script)> {
+        self.comics.as_deref().unwrap_or_default().iter().map(|(i, fence)| (*i, fence))
+    }
+
     /// Number of semantic blocks, including nonprinting instructions.
     pub fn len(&self) -> usize {
         self.blocks.len()

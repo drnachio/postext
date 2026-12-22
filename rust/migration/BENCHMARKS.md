@@ -14567,3 +14567,61 @@ percentiles and of the allocation counts and volumes.
 
 These numbers exclude the art, speaker and text stages. A JS consumer
 paying for a complete JSON projection would have a different cost.
+
+### Native comic chapter and fence replay (#2587)
+
+The [chapter report](results/comics-scripts.json) uses the unchanged
+[1.x source and grid controls](results/comics-before.json). Each cell
+is the median over chapters of the indicated percentile, in ms. The
+fence rows include all scripts for each of the 144 chapters with at
+least one, starting from known offsets. Rust allocation columns count
+allocation and reallocation requests and requested bytes at p50.
+
+| Operation | p50 | p95 | p99 | Requests | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chapter, Rust | 0.022250 | 0.027792 | 0.037000 | 332 | 60,507 |
+| Chapter, 1.x WASM | 0.065875 | 0.165250 | 0.289875 | | |
+| Chapter, 1.x Node | 0.062416 | 0.121208 | 0.239833 | | |
+| Fences, Rust | 0.011396 | 0.014730 | 0.019834 | 224 | 35,646.5 |
+| Fences, 1.x WASM | 0.043876 | 0.086667 | 0.181750 | | |
+| Fences, 1.x Node | 0.041917 | 0.074438 | 0.133479 | | |
+
+Rust now reads the script in addition to the generic directive.
+The extra data cost 247 requests and 36,789 requested bytes at the
+chapter median compared with the earlier incomplete Rust parser.
+The host paths both run TypeScript comic code and can reuse cached
+snippets. These numbers include neither lettering layout nor
+rasterization. The JSON projection, file access, source starting
+offsets for standalone fences and integrity checks are outside the
+timers. The native entry runs with an empty `PATH`.
+
+After building both 1.x hosts as above, run from the repository root.
+This also checks the [separate boundary set](results/comics-boundaries.json)
+without including those cases in the source medians.
+
+```sh
+set -eu
+(
+  cd rust
+  cargo build --locked --offline --release --no-default-features -p postext-engine \
+    --example comic_source --example comic_grid
+)
+bin=$(cd rust && cd "${CARGO_TARGET_DIR:-target}/release/examples" && pwd)
+for mode in scripts boundaries
+do
+  out=$(mktemp -d)
+  set --
+  if test "$mode" = boundaries
+  then
+    set -- --edges
+  fi
+  for host in wasm native
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/original.mjs "$out/$host" "$@"
+  done
+  env PATH="" "$bin/comic_source" < "$out/wasm/scripts-inputs.jsonl" > "$out/chapters"
+  env PATH="" "$bin/comic_grid" < "$out/wasm/grids-inputs.jsonl" > "$out/grids"
+  python3 -B rust/migration/comics/audit.py "$out" --grids "$out/grids" --scripts "$out/chapters" \
+    --require --before "rust/migration/results/comics-$mode.json" --output "$out/checked.json"
+done
+```

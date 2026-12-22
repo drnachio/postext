@@ -68,17 +68,17 @@ impl Builder {
     /// Code suppresses inline punctuation and emphasis parsing. Its
     /// breaking spaces still follow the paragraph's whitespace rules.
     /// Keep a source jump for every discarded run, including tabs.
-    pub(super) fn code(&mut self, mut text: &str, mut at: usize, marks: &Marks, attrs: &Attributes) {
+    pub(super) fn code(&mut self, mut text: &str, mut at: usize, marks: &Marks, attrs: &Attributes, role: Inline) {
         while !text.is_empty() {
             let n = text.find([' ', '\t']).unwrap_or(text.len());
             if n > 0 {
-                self.push(&text[..n], at, marks, Inline::Code, attrs, None);
+                self.push(&text[..n], at, marks, role.clone(), attrs, None);
                 at += Offset::len_of(&text[..n]).utf16;
                 text = &text[n..];
                 continue;
             }
             if !self.is_empty() && !self.ends_with(' ') && !self.ends_with('\t') {
-                self.push(" ", at, marks, Inline::Code, attrs, None);
+                self.push(" ", at, marks, role.clone(), attrs, None);
             }
             let rest = text.trim_start_matches([' ', '\t']);
             at += text.len() - rest.len();

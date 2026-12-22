@@ -50,6 +50,12 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
         // indentation. Keep an authored final tab and character spaces
         // even when an inline construct takes the extended reader.
         let mut t = if list { line.trim_end_matches(' ') } else { trim_line(line) };
+        if opts.balloon && t.is_empty() {
+            // A run of soft breaks keeps its first source offset. A hard
+            // break absorbs the whole following indentation run.
+            start += units(source);
+            continue;
+        }
         if quote && let Some(s) = t.strip_prefix('>') {
             t = s.strip_prefix([' ', '\t', '\u{3000}']).unwrap_or(s);
         }
@@ -64,7 +70,8 @@ fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, sn
         }
         let mut hard = opts.space_breaks && line.ends_with("  ") && !t.is_empty();
         let mut break_at = None;
-        if source.ends_with('\n') && t.ends_with('\\') {
+        if source.ends_with('\n') && t.ends_with('\\') && (!opts.balloon || line.ends_with('\\') || t.ends_with("\\\\"))
+        {
             break_at = Some(begin + units(t) - if t.ends_with("\\\\") { 2 } else { 1 });
             hard = true;
             t = t.strip_suffix("\\\\").or_else(|| t.strip_suffix('\\')).unwrap().trim_end();
@@ -298,7 +305,8 @@ impl Reader<'_, '_> {
                             if let Inline::Link(url) = &f.role {
                                 attributes.insert("href".into(), url.to_string());
                             }
-                            self.out.code(inner, at + 1, &f.marks, &attributes);
+                            let role = if self.opts.balloon { Inline::Text } else { Inline::Code };
+                            self.out.code(inner, at + 1, &f.marks, &attributes, role);
                             size = Some(i + 2);
                         }
                     }

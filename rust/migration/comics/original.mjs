@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {quantiles} from '../composed/reflow-inputs.mjs';
+import {edges} from './edges.mjs';
 import {sources,grids,geometry} from './corpus.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
@@ -101,6 +102,6 @@ function project({split,views},ms){
   return {parsed,lines,serialized,leaves,edits,layout,hits};
 }
 
-const chapters=save('scripts',[...sources()],read);
+const chapters=save('scripts',process.argv.includes('--edges')?[...edges()]:[...sources()],read);
 const unique=new Set(chapters.flatMap(row=>row.control.map(c=>c.split).filter(s=>s!==undefined)));
 save('grids',[...grids(unique)].map(record=>({...record,views:geometry})),project);

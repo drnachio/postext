@@ -2,6 +2,7 @@
 mod callouts;
 #[cfg(feature = "csl")]
 mod cited;
+mod comic;
 mod conditions;
 mod decode;
 mod extended;
@@ -40,6 +41,7 @@ type Links = BTreeMap<String, String>;
 struct Options<'a> {
     flags: u32,
     space_breaks: bool,
+    balloon: bool,
     fragment: bool,
     exercise: usize,
     config: &'a Value,
@@ -68,7 +70,7 @@ impl<'a> Options<'a> {
             flags |= OPT_PLUS_UNDERLINE;
         }
         let space_breaks = flags & OPT_GFM != 0 && config["markdown"]["trailingSpaceBreaks"] != false;
-        Self { flags, space_breaks, fragment: false, config, links: Links::new(), exercise: 0 }
+        Self { flags, space_breaks, balloon: false, fragment: false, config, links: Links::new(), exercise: 0 }
     }
 
     fn has(&self, flag: u32) -> bool {
@@ -95,6 +97,16 @@ impl Parser {
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
         inline::read_snippet(&mut item, raw, &Options::new(config));
+        item.text.mark_escapes(raw);
+        item.text
+    }
+
+    pub(crate) fn balloon(raw: &str) -> Text {
+        let mut item = Block::new(BlockKind::Paragraph, Offset::ZERO);
+        let mut options = Options::new(&Value::Null);
+        options.space_breaks = false;
+        options.balloon = true;
+        inline::read_snippet(&mut item, raw, &options);
         item.text.mark_escapes(raw);
         item.text
     }
@@ -194,7 +206,9 @@ impl Parser {
         }
         let cursor = Cursor::new(input, &mut self.units);
         let mut blocks = Vec::with_capacity(self.arena.block_count() as usize);
+        let mut comics = Vec::new();
         for row in self.arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0 {
+            let first = blocks.len();
             if row[0] == BLK_EXTENSION {
                 if let Some(items) = extra.items.remove(&row[11]) {
                     for (_, b) in &items {
@@ -210,6 +224,16 @@ impl Parser {
                 }
             } else {
                 blocks.push(decode::block(&cursor, &options, &self.arena, row)?);
+            }
+            if matches!(row[0], BLK_EXTENSION | BLK_DIRECTIVE) {
+                for (relative, (at, b)) in blocks[first..].iter().enumerate() {
+                    if let BlockKind::Directive(name) = &b.kind
+                        && matches!(name.as_ref(), "page" | "strip")
+                        && let Some(script) = projected.comic(source, front.body, *at, b.length)?
+                    {
+                        comics.push((first + relative, script));
+                    }
+                }
             }
         }
         for issue in self.arena.issues_u32.as_chunks::<ISSUE_STRIDE>().0 {
@@ -254,6 +278,7 @@ impl Parser {
             number: chapter,
             glossary_uses: rewrite::glossary::has_uses(body),
             figures,
+            comics: (!comics.is_empty()).then(|| comics.into()),
             front,
             diagnostics: issues.into(),
             leading,

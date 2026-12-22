@@ -3645,3 +3645,44 @@ source order, with byte and UTF-16 offsets. `split_cell` and
 `Geometry::lines` expose the final polygons and divider limits.
 Use `Geometry::hit` or `Cell::contains` in an editor. The lower-level
 convex edge predicate retains the legacy empty-constraint convention.
+
+## Read a comic script
+
+`Document::parse` retains the typed script next to its Markdown block.
+`ParsedChapter::comic` borrows one by block index. `comics()` yields
+pairs of block indices and scripts in reading order. Enumerate these
+pairs to recover the zero-based comic fence index. A `Snapshot` exposes
+the same data through `chapter`.
+
+```rust
+use postext_engine::{Document, Result, comics::Role};
+
+fn dialogue() -> Result<()> {
+    let source = "Opening.\n\n:::strip\n::panel\n星： **Moon** 🌘\n:::";
+    let doc = Document::markdown(source);
+    let chapter = doc.parse(0)?;
+    let (index, strip) = chapter.comics().next().unwrap();
+    let line = &strip.panels[0].items[0];
+    assert_eq!(line.role, Role::Speech);
+    assert_eq!(line.speaker(), Some("星"));
+    assert_eq!(line.text.value.as_ref(), "Moon 🌘");
+    let start = chapter.range(index).unwrap().start;
+    let unit = start.utf16 + line.original(5).unwrap();
+    let offset = doc.chapter(0).unwrap().source.at_utf16(unit)?;
+    assert_eq!(&source[offset.utf8..][..'🌘'.len_utf8()], "🌘");
+    Ok(())
+}
+```
+
+Ranges in a script are half-open, in UTF-16 units from its fence.
+`Utterance::original` maps a display position to that same space.
+`Source::at_utf16` checks scalar boundaries before returning both
+byte and UTF-16 positions. A split token belongs to the expression.
+Use `Script::split_units` for its position within the fence, including
+the empty insertion range of an inferred split. An empty panel header
+means the reader recovered text without an explicit panel. Inspect
+`stray`, `closed` and `split.issues` to present repairs.
+
+A script can also be read on its own with `Script::parse`.
+`balloon_text` handles a single line or joined continuations.
+No font or image is needed to read the script or edit the grid.

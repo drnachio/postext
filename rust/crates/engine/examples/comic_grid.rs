@@ -1,23 +1,20 @@
 //! Replay native split parsing, interactive edits, clipped panels and hit predicates.
+#[path = "support/comic_split.rs"]
+mod split;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{
     Error, Point, Rect, Result,
     comics::{
-        Axis, Direction, Edge, Edges, Geometry, Grid, Size, Split, SplitItem, SplitList, merge_cells, move_divider,
-        point_in_polygon, split_cell,
+        Axis, Direction, Edge, Edges, Geometry, Grid, Split, SplitList, merge_cells, move_divider, point_in_polygon,
+        split_cell,
     },
 };
 use serde_json::{Value, json};
+use split::{axis, parsed};
 use std::io::{self, BufRead};
 use timings::Recorder;
 
-fn axis(v: Axis) -> &'static str {
-    match v {
-        Axis::Rows => "rows",
-        Axis::Columns => "columns",
-    }
-}
 fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
@@ -31,67 +28,6 @@ fn edge(e: Edge) -> &'static str {
         Edge::Top => "top",
         Edge::Bottom => "bottom",
     }
-}
-
-fn size(item: &SplitItem) -> Value {
-    let mut data = json!({"sourceStart":item.token.start.utf16,"sourceEnd":item.token.end.utf16});
-    match item.size {
-        Size::Auto { implicit } => {
-            data["star"] = true.into();
-            if implicit {
-                data["implicit"] = true.into();
-            }
-        }
-        Size::Fixed { start, end, percent } => {
-            data["star"] = false.into();
-            data["start"] = start.into();
-            if let Some(value) = end {
-                data["end"] = value.into();
-            }
-            if percent {
-                data["percent"] = true.into();
-            }
-        }
-    }
-    data
-}
-
-fn group(list: &SplitList) -> Value {
-    let mut value = json!({"sourceStart":list.source.start.utf16,"sourceEnd":list.source.end.utf16});
-    if let Some(a) = list.axis {
-        value["axis"] = axis(a).into();
-    }
-    value["items"] = list
-        .items
-        .iter()
-        .map(|item| {
-            let mut v =
-                json!({"sourceStart":item.source.start.utf16,"sourceEnd":item.source.end.utf16,"size":size(item)});
-            if let Some(child) = &item.children {
-                v["children"] = group(child);
-            }
-            v
-        })
-        .collect();
-    value
-}
-
-fn parsed(split: &Split) -> Value {
-    let mut tokens = vec![];
-    split.tree.visit(|path, index, item| tokens.push(json!({"path":path,"index":index,"size":size(item)})));
-    let issues: Vec<_> = split
-        .issues
-        .iter()
-        .map(|issue| {
-            let mut v = json!({"sourceStart":issue.source.start.utf16,"sourceEnd":issue.source.end.utf16,
-            "message":issue.message,"kind":if issue.total.is_some(){"overflow"}else{"syntax"}});
-            if let Some(n) = issue.total {
-                v["total"] = n.into();
-            }
-            v
-        })
-        .collect();
-    json!({"tree":group(&split.tree),"tokens":tokens,"issues":issues})
 }
 
 #[derive(Default)]
@@ -210,7 +146,7 @@ fn run(v: &Value, count: usize) -> Result<Value> {
         }
         assert_eq!(rec.time("geometry", layout)?, original);
     }
-    let control = json!({"parsed":parsed(&split),"serialized":split.tree.to_string(),"lines":review.lines,
+    let control = json!({"parsed":parsed(&split,&|r|r.start.utf16..r.end.utf16),"serialized":split.tree.to_string(),"lines":review.lines,
         "leaves":review.leaves,"edits":review.edits,"layout":original.iter().map(model).collect::<Vec<_>>(),
         "hits":original.iter().map(predicates).collect::<Vec<_>>()});
     Ok(json!({"key":v["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes}))
