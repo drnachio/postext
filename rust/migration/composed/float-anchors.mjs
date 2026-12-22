@@ -43,7 +43,9 @@ function control(doc,plates){
 
 const count=process.argv.includes('--smoke')?3:101;
 const samples=readFileSync(0,'utf8').trim().split('\n').map(s=>JSON.parse(s));
-for(const {key,config,resources,markdown,changed,plates} of samples){
+const bundle=samples.some(row=>row.compact)?await import(pathToFileURL(require.resolve('postext/bundle'))):null;
+for(const {key,config,resources:raw,markdown,changed,plates,compact} of samples){
+  const resources=compact?raw.map(spec=>bundle.resourceFromSpec(spec)):raw;
   const solve=markdown=>p.buildDocument({markdown,resources},config);
   const controls=[control(solve(markdown),plates),control(solve(changed),plates)];
   const times=[];

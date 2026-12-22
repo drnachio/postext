@@ -10,6 +10,8 @@ mod resource_refs;
 mod review;
 #[path = "support/timings.rs"]
 mod timings;
+#[path = "support/video.rs"]
+mod video;
 use postext_engine::{Chapter, Edit, Engine, OpenOptions, Result, Snapshot, vdt::Role};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -197,7 +199,9 @@ fn main() -> Result<()> {
         engine.register_font(name, &bytes[..])?;
     }
     let review = std::env::args().any(|a| a == "--review");
-    let inputs_to_measure = if review {
+    let inputs_to_measure = if std::env::args().any(|a| a == "--media") {
+        video::cases()
+    } else if review {
         review::cases()
     } else if std::env::args().any(|a| a == "--across") {
         across::cases()

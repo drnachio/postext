@@ -13350,3 +13350,43 @@ exports per host, excluding initial composition and validation.
 
 Machine load differed from the first measurement. The shorter
 tails alone are insufficient evidence of an improvement.
+
+## Video placement before #2593
+
+At f9a3acd60 use the release example with these [additional
+inputs](../crates/engine/examples/support/video.rs). From
+`rust/` repeat the [resource review recipe](#source-and-placement-findings-before-2589)
+in a fresh directory, replacing `--review` with `--media` in
+the two direct commands and the Node command. Use this reader.
+
+~~~sh
+python3 -B migration/composed/resource-video.py "$out"/inputs "$out"/wasm \
+  "$out"/native "$out"/rust --output "$out/report.json"
+~~~
+
+The [original projection](results/composed/resource-video-before.json)
+covers 347 pairs, including the 27 first-use and URL pairs from
+#2589. The added picture projection is outside the earlier
+digests. The reader verifies both those original digests and
+the separately composed native geometry. For compact cases the host resolves `postext/bundle`
+metadata before the timed build. Rust expands the metadata
+during composition using the same resolver as `Resource::editorial`. There are 192 plate states, 128 at the physical edge.
+Ordinary, proportional and fixed widths, top floats, upright
+and both turns are represented in one and two columns.
+
+Both original kernels agree in all 694 states. Direct Rust
+agrees in 614 page counts, 562 line sequences and 330 complete
+placements. All 40 URL states occupy one page in Rust and three
+in the original. The 12 used source states without a poster also
+differ in their physical placement. Eight bitmap controls match
+on the picture and caption but disagree on the width of the
+outer inline reservation. The unused resource places no picture
+on either side. Both missing-glyph notices are recorded.
+
+On this M4, `media-1-here-poster` took a median of 0.159458 ms
+with the 1.x WASM kernel and 0.339375 ms with the native kernel.
+Direct release composition took 0.104792 / 0.184416 / 0.300625 ms
+and the reversible edit took 0.051917 / 0.093666 / 0.150375 ms
+(p50 / p95 / p99, 101 samples after five warmups). The median
+edit requested 32,954 bytes across 258 allocations. These
+timings describe a shorter, incorrect layout.

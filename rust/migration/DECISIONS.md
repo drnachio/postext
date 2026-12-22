@@ -5811,3 +5811,40 @@ edit, and a cancelled attempt. Retain all 660 previous geometry
 controls and isolate any correction to video flow in #2593
 with separate before and after reports. The source and geometry
 checks must pass independently.
+
+## 225 — Resolve a video poster as an aspect ratio
+
+**Context.** #2593. The 1.x figure measurement uses the
+available width for video. Rust uses a poster's print size in
+ordinary flow, with separate overrides on a dedicated sheet
+and across the writing direction. Without a poster these paths
+also disagree about which dimensions to use. The [first
+comparison](results/composed/resource-video-before.json)
+finds 80 page-count errors. The narrower inline controls also
+show a difference in the outer frame of eight still images.
+
+**Decision.** Resolve the aspect once from the expanded resource.
+Use the poster with its crop when available, falling back to
+the declared movie dimensions and then a 16 by 9 box if the
+pair is incomplete or invalid. Match the original operation
+order. A missing poster has no picture crop or bitmap file.
+Keep the playback file distinct. Preserve a poster's actual
+dimensions for resolution checks. A small or high-resolution
+poster still uses the available width. Leave any further fit
+to the existing plate, turn and authored-frame rules. Determine
+compact movie identity using the same extension rules at
+admission and when recovering scale.
+
+For a narrow inline picture in ordinary horizontal flow keep
+the column reservation separate from the aligned content. Only
+the content and its labels take the reduced measure. Retain the
+existing float and fixed-layout boxes. The projection of a
+bitmap still uses its natural print size inside that measure.
+
+**Verification.** Use both 1.x hosts with their own bundle
+resolver and a direct release build with its own media expansion.
+Verify frame and picture separately. Include empty, incomplete,
+cropped, ordinary, turned, upright and edge art in both states.
+Require all earlier matching geometry to remain unchanged.
+Use real bytes for painting, preflight and export. Leave playback
+and overlay interactivity outside this placement decision.
