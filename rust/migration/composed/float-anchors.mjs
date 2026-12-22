@@ -19,6 +19,7 @@ const bytes=readFileSync(inlineFace);
 for(const family of families)for(const weight of [400,600,700])for(const style of ['normal','italic'])
   shaping.noteMeasuredFace(family,weight,style,bytes);
 
+const review=process.argv.includes('--review');
 function control(doc,plates){
   const figures=[],lines=[];
   for(const page of doc.pages){
@@ -36,7 +37,7 @@ function control(doc,plates){
       }
     }
   }
-  return {...plates?{art:plateProjection(doc,p)}:{},pages:doc.pages.length,figures,lines,converged:doc.converged,passes:doc.iterationCount,
+  return {...review?{review:(doc.contentWarnings??[]).map(d=>({...d}))}:{},...plates?{art:plateProjection(doc,p)}:{},pages:doc.pages.length,figures,lines,converged:doc.converged,passes:doc.iterationCount,
     warnings:(doc.contentWarnings??[]).map(d=>[d.kind,d.resourceId,d.pageIndex])};
 }
 

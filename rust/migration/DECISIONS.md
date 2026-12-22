@@ -5776,3 +5776,38 @@ origins, image bytes, transform, crop, background, fill, stacking
 order and target page. Retain independent controls with no
 background. Inspect both rotated directions separately. Keep
 the original reader evidence and desktop application gates.
+
+## 224 — Distinguish the first mention from the displaced object
+
+**Context.** #2589 and #2593. The [source and layout
+comparison](results/composed/resource-review-before.json) agrees
+on every empty caption but only 696 of 848 complete finding
+lists. The first mention can be an inline reference. An
+unplaced reference has a source even when it has no page. When
+a picture moves the empty space belongs to its previous column.
+A page containing the picture cannot supply all three locations.
+
+**Decision.** Derive source checks once in document order per
+resource using the exact span of the first embed or reference.
+Use available body placement to resolve an optional page. Keep
+the identity, label, remaining depth and URL as typed data.
+Resolve source offsets against the revision being queried.
+Report a displacement only where the current flow left
+sufficient unused space. Keep the two-line threshold in layout
+units and convert to display units at the document resolution.
+An explicit break or an anchored float is not such a move.
+
+Preserve the public caption result and the existing diagnostic
+codes. Share a native projection between SDK and adapters to
+avoid duplicate messages. A caller can cancel inspection.
+Retain existing opt-in content reporting. Host callers need
+only the findings. The page graph stays in the session. URL inspection is
+local and never loads a player or follows an address.
+
+**Verification.** Revisit both states of every control. Compare
+order, identity, payload, UTF-16 range and optional page. Check
+UTF-8 slicing directly in Rust, the original revision after an
+edit, and a cancelled attempt. Retain all 660 previous geometry
+controls and isolate any correction to video flow in #2593
+with separate before and after reports. The source and geometry
+checks must pass independently.

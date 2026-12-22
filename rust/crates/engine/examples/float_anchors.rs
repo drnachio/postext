@@ -6,6 +6,8 @@ mod across;
 mod plates;
 #[path = "support/resource_refs.rs"]
 mod resource_refs;
+#[path = "support/review.rs"]
+mod review;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::{Chapter, Edit, Engine, OpenOptions, Result, Snapshot, vdt::Role};
@@ -130,7 +132,7 @@ fn control(v: &Snapshot) -> Value {
         "passes":v.statistics().passes,"converged":v.statistics().converged})
 }
 
-fn probe(engine: &Engine, case: &Value, count: usize) -> Result<Value> {
+fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Value> {
     let manifest = json!({"name":"Puerto","version":1,"id":"puerto","configVersion":29,
         "locale":"es","markdown":"one.md","config":case["config"],"resources":case["resources"]});
     let svg = b"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='14'/>";
@@ -157,6 +159,11 @@ fn probe(engine: &Engine, case: &Value, count: usize) -> Result<Value> {
         current = update.snapshot;
         assert!(current.pages().eq(expected.pages()), "{}", case["key"]);
         assert_eq!(current.diagnostics(), expected.diagnostics());
+        if review {
+            let notices = rec.time("review", || current.content_notices());
+            assert_eq!(notices, expected.content_notices());
+            assert_eq!(review::project(&current), review::project(expected));
+        }
         if i == 4 {
             rec = timings::Recorder::default()
         }
@@ -165,6 +172,9 @@ fn probe(engine: &Engine, case: &Value, count: usize) -> Result<Value> {
         .iter()
         .map(|view| {
             let mut data = control(view);
+            if review {
+                data["review"] = review::project(view);
+            }
             if case["plates"] == true {
                 data["art"] = plates::project(view);
             }
@@ -186,7 +196,10 @@ fn main() -> Result<()> {
     for name in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(name, &bytes[..])?;
     }
-    let inputs_to_measure = if std::env::args().any(|a| a == "--across") {
+    let review = std::env::args().any(|a| a == "--review");
+    let inputs_to_measure = if review {
+        review::cases()
+    } else if std::env::args().any(|a| a == "--across") {
         across::cases()
     } else if std::env::args().any(|a| a == "--plates") {
         plates::cases()
@@ -196,7 +209,7 @@ fn main() -> Result<()> {
         cases()
     };
     for case in inputs_to_measure {
-        if inputs { println!("{case}") } else { println!("{}", probe(&engine, &case, count)?) }
+        if inputs { println!("{case}") } else { println!("{}", probe(&engine, &case, count, review)?) }
     }
     Ok(())
 }

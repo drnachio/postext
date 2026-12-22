@@ -13272,3 +13272,52 @@ The corrected session writes the same operator stream and a
 different colour space dictionary. These runs establish archive
 compliance on the controls. They cannot isolate the time cost
 of the change from other work on this host.
+
+## Source and placement findings before #2589
+
+At 932c682e7 use the new [review inputs](../crates/engine/examples/support/review.rs)
+and [reader](composed/resource-review.py) with the release
+engine and 1.x build. Run in `rust/`, using the original Node
+addon in `POSTEXT_NATIVE_PATH` and the same Lora outlines.
+The review inputs include the earlier 330 pairs unchanged.
+
+~~~sh
+out=$(mktemp -d)
+cargo build --offline --locked --release -p postext-engine --example float_anchors
+bin=target/release/examples/float_anchors
+env PATH="" "$bin" --review --inputs > "$out/inputs"
+for kernel in wasm native; do
+  POSTEXT_ENGINE="$kernel" POSTEXT_THREADS=1 \
+    node migration/composed/float-anchors.mjs --review < "$out/inputs" > "$out/$kernel"
+done
+env PATH="" "$bin" --review > "$out/rust"
+python3 -B migration/composed/resource-review.py "$out"/inputs "$out"/wasm \
+  "$out"/native "$out"/rust --output "$out/report.json"
+~~~
+
+The [first report](results/composed/resource-review-before.json)
+retains 424 pairs and the input, geometry and original host
+digests. Both original builds produce the same ordered findings
+and geometry. Native findings agree in 696 of 848 states.
+All 548 empty captions match. Of 100 moves, the Rust diagnostic
+list has two. Both lack identity and the remaining space and use
+the destination page. Sixteen ignored turns have incomplete
+locations or identity. The 24 missing posters, 44 missing URLs
+and 12 invalid service links have no equivalent in this channel.
+The 40 video URL states also show different line flow (#2593).
+The 660 previously checked states retain every geometry field
+and every unrelated diagnostic.
+
+The M4 run uses 101 samples after five warmups for each input.
+The host time includes a full build and its content warnings.
+The release timings separate composition, a single reversible
+edit and a query after the edit. The original query measures
+`Snapshot::content_notices`. The missing checks have no cost in
+that measurement. Validation and conversion to JSON run outside
+the sampled intervals. Arrays store p50, p95 and p99. For
+`review-1-heading` the host medians were 0.802125 ms with WASM
+and 0.570375 ms with the native addon. Direct medians were
+0.141833 ms for composition, 0.065875 ms for an edit and
+0.000250 ms for the incomplete inspection, with two allocation
+requests totalling 56 bytes for that inspection. Concurrent
+builds affected the tails.
