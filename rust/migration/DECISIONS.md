@@ -5848,3 +5848,38 @@ cropped, ordinary, turned, upright and edge art in both states.
 Require all earlier matching geometry to remain unchanged.
 Use real bytes for painting, preflight and export. Leave playback
 and overlay interactivity outside this placement decision.
+
+## 226 — Separate the picture name from its accessible description
+
+**Context.** #2592. Both IDML importers read authored custom
+text from the graphic frame's `ObjectExportOption`. Both
+exporters set only `Name`, which can also come from a filename.
+The [original captures](results/idml-alternatives-before.json)
+contain 64 delivered illustrations with an explicit description.
+Neither importer can restore any of them into a book. Adobe's
+[reference package](../../packages/postext-idml/src/__fixtures__/reference.idml)
+has a direct child option between the properties and the image
+on six graphic rectangles. Those use `SourceXMLStructure` and
+the default `$ID/`, so they also exercise the distinction
+between a custom value and a sentinel.
+
+**Decision.** Preserve the existing frame name, link state and
+placement. For an explicit, nonblank author description on a
+nondecorative picture write one option on the rectangle after
+its path, with `AltTextSourceType="SourceCustom"` and its
+`CustomAltText` attribute. Use the same XML attribute encoding
+as for names, preserving tabs, newlines and significant spaces.
+Ignore the default sentinel. Never derive the description from
+the name, caption or filename. Pass the decorative flag through
+both picture adapters. A legacy missing-image rectangle can
+still carry its description. Keep the native missing-resource
+error and the original adapter warning.
+
+**Verification.** Reopen each archive through both readers and
+an independent XML parser. Check option ownership, counts,
+ordering, values, graphic and frame transforms, media bytes,
+companion names and all other expanded members against the
+captures. All control packages without a description must stay
+byte-identical. Keep #2595 separate for the two tall-picture
+transforms. The desktop import and subsequent export in #2471
+remain a separate test.

@@ -13464,3 +13464,66 @@ the comparison requires exact geometry digests against both
 video runs. All other controls must match their original
 geometry directly. The original 696 matching lists are still
 696. Resolving geometry alone cannot restore the missing notices.
+
+## IDML picture descriptions before #2592
+
+From the repository root build the two TypeScript packages
+`postext` and `postext-idml`. Use the two 1.x engines and the
+Rust session pair with IDML and raster support from [the
+picture package comparison](#picture-packages-before-2591).
+Set `wasm` and `addon` to absolute session binary paths.
+`POSTEXT_NATIVE_PATH` selects the separate 1.x addon and
+`directory` is an empty directory. Use a new directory for
+each run.
+
+~~~sh
+(cd rust && cargo build --locked --release -p postext-engine --example idml_replay)
+reader="${CARGO_TARGET_DIR:-$PWD/rust/target}/release/examples/idml_replay"
+export POSTEXT_THREADS=1
+for mode in wasm native rust-wasm rust-native
+do
+  case "$mode" in
+    rust-wasm) binary="$wasm" ;;
+    rust-native) binary="$addon" ;;
+    *) binary=original ;;
+  esac
+  POSTEXT_ENGINE="${mode#rust-}" node rust/migration/idml/alternatives.mjs \
+    "$directory/$mode" "$binary" || exit 1
+done
+python3 -B rust/migration/idml/alternatives.py "$directory" "$reader" \
+  --output "$directory/results.json"
+~~~
+
+The [first run](results/idml-alternatives-before.json) and
+[repeat](results/idml-alternatives-replay.json) use the Rust
+session from f9a3acd60. Each yields 108 identical packages
+between repetitions and four explicit errors for missing bytes.
+The [capture after #2593](results/idml-alternatives-video.json)
+keeps the same 108 archives and 4 errors. Its two poster cases
+in each Rust host have a different view digest as recorded in
+[the placement comparison](CONFORMANCE.md#poster-geometry-and-float-release-2593).
+Use that capture for the next comparison.
+
+The clock covers one memory export from a composed document,
+including the return across the session boundary for Rust.
+There are five warmups and 101 samples. The runner compares
+every export with the first outside the timer. The table shows
+`named-embed` after #2593 on the M4 with concurrent work.
+
+| Writer | Package bytes | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 1.x with WASM | 9,835 | 1.135584 | 2.866125 | 3.455916 |
+| 1.x with addon | 9,835 | 1.121042 | 2.625083 | 3.119250 |
+| Rust via WASM | 9,747 | 0.421708 | 1.855166 | 3.391000 |
+| Rust via addon | 9,747 | 0.230917 | 0.367042 | 0.645375 |
+
+Each original host produces 28 archives with 18 expected
+descriptions including two placeholders. The Rust hosts
+produce 26 each, with 16 descriptions expected. The direct
+[book reader](../crates/engine/examples/idml_replay.rs)
+uses an empty `PATH`. It agrees with the 1.x reader on zero
+descriptions in the 64 eligible delivered images. Only
+`named-embed` and `named-link` differ in picture transforms
+across the two implementations. The [separate
+check](https://github.com/drnachio/postext/issues/2595)
+tracks their height.
