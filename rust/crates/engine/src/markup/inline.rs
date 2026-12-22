@@ -586,7 +586,16 @@ impl Reader<'_, '_> {
         } else {
             None
         };
-        let props = blob.map(attrs).unwrap_or_default();
+        let mut props = blob.map(attrs).unwrap_or_default();
+        if matches!(name, "chip" | "swatch") {
+            // Reserve href for an enclosing Markdown link. The object
+            // itself owns the one-unit replacement and its attributes.
+            if let Inline::Link(url) = &f.role {
+                props.insert("href".into(), url.to_string());
+            } else {
+                props.remove("href");
+            }
+        }
         let range = at..at + units(&t[..n]);
         let inner_at = at + name.len() + 2;
         match name {
@@ -598,6 +607,9 @@ impl Reader<'_, '_> {
             "swatch" if text.is_none() && props.get("color").is_some_and(|s| !s.trim().is_empty()) => {
                 self.object("\u{2064}", range, Inline::Object(name.into(), "".into()), f, props)
             }
+            // An unfilled box still needs at least one authored space.
+            // Keep the entire empty spelling literal, including attributes.
+            "chip" if text == Some("") => self.emit(&t[..n], at, f),
             "chip" | "conum" => self.object("\u{e1a0}", range, Inline::Object(name.into(), text?.into()), f, props),
             "anchor" | "index" if blob.is_some() || text.is_some() => {
                 let label = text.unwrap_or_default();

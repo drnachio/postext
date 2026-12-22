@@ -9000,3 +9000,28 @@ All six packaged doctests pass. The native example with `PATH=""`
 returns a preview, one page, 48 glyphs, one highlight, one changed
 region, one small process text finding and 21,484 PDF and 256,097
 EPUB bytes.
+
+### Reading controls after parsing (#2577)
+
+In the [keys and answers source](inline-reader.json) both 1.x paths
+parse `:chip[]{style="field" field="second"}` as literal text. The
+first Rust capture created a third PDF widget and an extra box. The
+corrected line has the literal spelling. The two remaining PDF fields
+are `row.price` and `answer`. This changes the first page drawing and
+some following lines. Both passes have three pages. The enclosing
+Markdown links are absent from both original EPUBs. Preserve them on
+the typed Rust spans and runs and in reading order. An unrelated
+`href` object attribute cannot create a link. The initial corrected
+PDF still has no annotations for the atomic runs. Follow #2578.
+
+Run the same [publication benchmark](BENCHMARKS.md#reading-editions-with-typed-inline-objects-2577-and-2578)
+at this parsing change before comparing writer bytes. The following
+SHA-256 digests separate the layout change from the export work.
+
+| Output | SHA-256 after parsing |
+| --- | --- |
+| First PNG | `681d367529b99ca0f322cde58a692fb2727713dc73bc3ceb263dd60f9d4b450d` |
+| Fixed HTML | `1a5aac774def969806a91bdc645fffde2e049f6eb5c0e21dcbb1ea7209a32984` |
+| Fixed EPUB | `6ef607eeae62c2eef30dd174c1a595355a37ad287e3274b32996851335064edf` |
+| UA-1 PDF | `3203a7fcb9289452ad533553d7b9dba2a30af203b14eaa7bb33d4a189999edb2` |
+| UA-2 PDF | `3536dca15a383b914be6217a323c7ec85b0b5245f933bad3abe9db54deb6ea63` |

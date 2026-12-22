@@ -182,3 +182,29 @@ fn a_styled_swatch_and_label_fill_the_entire_border_box() {
     .unwrap();
     assert_eq!(fills, 3);
 }
+
+#[test]
+fn labels_normalise_whitespace_inside_their_own_source_range() {
+    let source = r"One :chip[  a  \]    b ] and :chip[é  c].";
+    let v = view(source, fields());
+    let labels: Vec<_> = v
+        .pages()
+        .flat_map(|p| p.lines())
+        .flat_map(|(_, l)| l.line.runs.iter())
+        .filter_map(|r| r.chip.as_ref())
+        .map(|chip| chip.text())
+        .collect();
+    assert_eq!(labels, ["a ] b", "é c"]);
+}
+
+#[test]
+fn atomic_glyph_runs_resolve_their_containing_markdown_link() {
+    let v = view("See [:chip[here]](https://example.org/) [:swatch{color=#18ac}](#sea).", fields());
+    let mut links = vec![];
+    for (fragment, line) in v.pages().flat_map(|p| p.lines()) {
+        for run in line.line.runs.iter().filter(|r| r.chip.is_some()) {
+            links.push(run.hyperlink(v.line_text(fragment, line.role).unwrap()));
+        }
+    }
+    assert_eq!(links, [Some("https://example.org/"), Some("#sea")]);
+}

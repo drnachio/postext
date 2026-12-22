@@ -84,6 +84,21 @@ impl Chip {
     }
 }
 
+/// Parse the words of a chip without ever composing another object
+/// through its label. Whitespace belongs to the field's source, while
+/// its visible words are separated by a single ordinary space.
+pub(crate) fn label_text(label: &str) -> Text {
+    let words;
+    let label = if label.contains("  ") || label.chars().any(|c| c != ' ' && c.is_whitespace()) {
+        words = label.split_whitespace().collect::<Vec<_>>().join(" ");
+        &words
+    } else {
+        label.trim()
+    };
+    let input = crate::markup::inline_affix(label);
+    if input.spans.iter().any(|s| matches!(s.role, Inline::Object(..))) { Text::plain(label, 0) } else { input }
+}
+
 impl Composer {
     fn chip(&mut self, span: &Span, label: &str, style: &ParagraphStyle) -> Result<Chip> {
         let id = span.attrs.get("style").map_or("", String::as_str);
@@ -124,11 +139,7 @@ impl Composer {
                 inner.text.bold_color = c;
                 inner.text.italic_color = c;
             }
-            // Never recurse into another inline object through its label.
-            let mut input = crate::markup::inline_affix(label);
-            if input.spans.iter().any(|s| matches!(s.role, Inline::Object(..))) {
-                input = Text::plain(label, 0)
-            }
+            let input = label_text(label);
             let paragraph = self.text(&input, input.units(), &inner, &Measures::uniform(&1.0e8))?;
             if let Some(line) = paragraph.lines.first() {
                 actual = line.advance;

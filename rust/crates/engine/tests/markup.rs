@@ -243,3 +243,34 @@ fn annotated_links_keep_the_same_destination_across_cells() {
         }
     }
 }
+
+#[test]
+fn empty_brackets_are_literal_but_a_space_is_a_field() {
+    for space in [" ", "\t ", "\u{a0}\u{a0}"] {
+        let start = "📚 :chip[]{style=field field=q} ";
+        let token = format!(":chip[{space}]{{field=answer}}");
+        let p = Document::markdown(format!("{start}{token} end")).parse(0).unwrap();
+        let text = &p.block(0).unwrap().text;
+        assert_eq!(&*text.value, format!("{start}\u{e1a0} end"));
+        let field = text.spans.iter().find(|s| matches!(s.role, Inline::Object(..))).unwrap();
+        assert_eq!(field.attrs["field"], "answer");
+        assert_eq!(field.range.len(), 1);
+        let at = start.encode_utf16().count();
+        assert_eq!(field.replacement, Some(at..at + token.encode_utf16().count()));
+    }
+}
+
+#[test]
+fn links_around_atomic_labels_are_explicit_and_never_come_from_arbitrary_attributes() {
+    for token in [":chip[A]{href=wrong}", ":swatch{color=sea href=wrong}"] {
+        let p = Document::markdown(format!("A [{token}](https://example.org?q=1&x=3) {token}")).parse(0).unwrap();
+        let text = &p.block(0).unwrap().text;
+        let links = text
+            .spans
+            .iter()
+            .filter(|s| matches!(s.role, Inline::Object(..)))
+            .map(|s| s.hyperlink())
+            .collect::<Vec<_>>();
+        assert_eq!(links, [Some("https://example.org?q=1&x=3"), None]);
+    }
+}
