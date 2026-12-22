@@ -1,0 +1,65 @@
+{
+  "sin std": {
+    "samples": 3234,
+    "nativeVsWasm": 136,
+    "nativeVsJS": 135,
+    "wasmVsJS": 47,
+    "maxDelta": 1.1102230246251565e-16
+  },
+  "sin libm": {
+    "samples": 3234,
+    "nativeVsWasm": 0,
+    "nativeVsJS": 47,
+    "wasmVsJS": 47,
+    "maxDelta": 1.1102230246251565e-16
+  },
+  "cos std": {
+    "samples": 3234,
+    "nativeVsWasm": 131,
+    "nativeVsJS": 131,
+    "wasmVsJS": 32,
+    "maxDelta": 1.1102230246251565e-16
+  },
+  "cos libm": {
+    "samples": 3234,
+    "nativeVsWasm": 0,
+    "nativeVsJS": 32,
+    "wasmVsJS": 32,
+    "maxDelta": 1.1102230246251565e-16
+  },
+  "pow std": {
+    "samples": 20223,
+    "nativeVsWasm": 1447,
+    "nativeVsJS": 0,
+    "wasmVsJS": 1447,
+    "maxDelta": 4.440892098500626e-16
+  },
+  "pow libm": {
+    "samples": 20223,
+    "nativeVsWasm": 0,
+    "nativeVsJS": 1447,
+    "wasmVsJS": 1447,
+    "maxDelta": 4.440892098500626e-16
+  },
+  "hypot std": {
+    "samples": 3234,
+    "nativeVsWasm": 429,
+    "nativeVsJS": 1266,
+    "wasmVsJS": 1151,
+    "maxDelta": 5.684341886080802e-14
+  },
+  "hypot libm": {
+    "samples": 3234,
+    "nativeVsWasm": 0,
+    "nativeVsJS": 1256,
+    "wasmVsJS": 1256,
+    "maxDelta": 5.684341886080802e-14
+  },
+  "hypot scaled": {
+    "samples": 3234,
+    "nativeVsWasm": 0,
+    "nativeVsJS": 0,
+    "wasmVsJS": 0,
+    "maxDelta": 0
+  }
+}

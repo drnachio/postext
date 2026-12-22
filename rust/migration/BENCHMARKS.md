@@ -15105,3 +15105,72 @@ The release transcript drivers were 3,226,688 native bytes and
 2,981,262 WASM bytes including the parser, lexicon, JSON projection and
 test transport. These figures do not represent the installed size of
 a consumer, page layout latency, glyph shaping or the cost of painting.
+
+### Original balloon geometry and numeric baseline (#2605)
+
+Generate [the original report](results/comics-contours-before.json)
+with the unbundled output and **built public package** from the
+[lettering baseline](#comic-dialogue-preparation-and-word-baseline-2601-2587).
+Set `POSTEXT_NATIVE_PATH` to the built addon. Time the geometric
+operations in isolation using explicit ink rectangles. The emitter
+covers all eight body kinds using the same preset data on both hosts.
+A case retains both unrounded commands and the final two-decimal
+SVG strings. Timing excludes encoding and comparison.
+
+```sh
+forms=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/balloons.mjs "$forms/$host"
+done
+python3 -B rust/migration/comics/audit.py "$forms" --contours \
+  --before rust/migration/results/comics-contours-before.json --output "$forms/reference.json"
+```
+
+Both 1.x hosts agree across 108 styles in 12 locales, 96 bodies,
+3,690 hull points, 5,616 core points, 768 targets, 480 emitted tails,
+36 substituted spikes, 96 necks, 53 dashed outlines, 1,248 path
+strings, 18,188 commands and 41,080 command points. Median per-case
+p50 in ms on the M4, five warmups and 101 samples per case. Full p95
+and p99 are included in the report.
+
+| Operation | 1.x WASM | 1.x Node addon |
+| --- | ---: | ---: |
+| Nine presets | 0.000583 | 0.000625 |
+| Body | 0.056021 | 0.054834 |
+| Translation | 0.001375 | 0.001375 |
+| Eight tail attempts | 0.014083 | 0.013875 |
+| Neck | 0.002792 | 0.002708 |
+| SVG path strings | 0.033063 | 0.032104 |
+
+Before introducing any dependency into the engine, run the
+[arithmetic comparison](results/comics-precision.json) in a temporary
+Cargo package. Rust 1.99.0, Node 24.22.1 and `wasm32-unknown-unknown`
+are the same as the earlier runs. Compile on the intended reference
+host. Standard library deltas are platform observations. The driver
+requires the four selected implementations in ADR 240 to agree across
+the two Rust targets.
+
+```sh
+(
+  source_dir=$PWD/rust/migration/comics
+  d=$(mktemp -d)
+  cd "$d"
+  mkdir src
+  cp "$source_dir/precision.rs" src/main.rs
+  cat > Cargo.toml <<'TOML'
+[package]
+name = "math"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+libm = { version = "=0.2.16", default-features = false }
+TOML
+  export CARGO_TARGET_DIR="$PWD/target"
+  node "$source_dir/precision.mjs" prepare
+  cargo build --release
+  cargo build --release --locked --target wasm32-unknown-unknown
+  env PATH="" target/release/math < input > output
+  node "$source_dir/precision.mjs"
+)
+```

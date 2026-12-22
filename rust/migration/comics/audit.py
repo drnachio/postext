@@ -67,6 +67,23 @@ def samples(record):
 
 
 def fields(suite, control):
+    if suite == "presets":
+        check(set(control) == {"speech", "thought", "whisper", "shout", "radio", "inner", "caption", "note", "sfx"},
+              "missing preset")
+        return Counter(languages=1, styles=len(control))
+    if suite == "balloons":
+        body = control["body"]
+        check(body["hull"] and body["core"], "empty body")
+        check(len(control["tails"]) == 8 and all(x is None for x in control["tails"][5:]), "unexpected tail")
+        tails = [t for t in control["tails"] if t]
+        paths = [body["cmds"], control["moved"]["cmds"], control["neck"]]
+        for tail in tails:
+            paths.extend([tail["cmds"], tail.get("body", [])])
+        check(len(control["svg"]) == len(paths), "path coverage")
+        return Counter(bodies=1, hull=len(body["hull"]), core=len(body["core"]), targets=8, tails=len(tails),
+                       spiked=sum("body" in t for t in tails), necks=int(bool(control["neck"])),
+                       dashed=int(bool(control["dash"])), paths=len(paths),
+                       commands=sum(map(len, paths)), points=sum(len(cmd["pts"]) for p in paths for cmd in p))
     if suite == "segments":
         previous = 0
         counts = Counter(strings=1)
@@ -313,6 +330,8 @@ def main(args):
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
     if args.letters:
         suites = ("segments", "dialogue")
+    if args.contours:
+        suites = ("presets", "balloons")
     if args.sheets:
         suites = ("spreads", "transfers", "outlines", "strokes")
     for suite in suites:
@@ -330,6 +349,9 @@ if __name__ == "__main__":
     group.add_argument("--art", action="store_true")
     group.add_argument("--sheets", action="store_true")
     group.add_argument("--letters", action="store_true")
+    group.add_argument("--contours", action="store_true")
+    p.add_argument("--presets", type=Path)
+    p.add_argument("--balloons", type=Path)
     p.add_argument("--dialogue", type=Path)
     p.add_argument("--segments", type=Path)
     p.add_argument("--spreads", type=Path)

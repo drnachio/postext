@@ -6332,3 +6332,45 @@ the no-hint controls, all prepared units and their style/source records.
 Use the same sequence of tests against direct Rust and compiled WASM.
 A passing word dump alone does not establish parity for the lines or
 their final balloon placement.
+
+## 240 — Share lettering contours and their numeric policy (#2605, #2587)
+
+**Decision.** Keep one document-space path per body, together with the
+hull for clearance and the inner core used by rays, tails and necks.
+A burst may substitute a side of its outline when it grows a tail.
+Keep this substitution local to that candidate. An unpainted body
+still reserves space. Move a trial by translating retained geometry.
+No renderer chooses a tail, tessellates a new hull or repositions type.
+Use the same `Point`, `Rect` and `PathElement` types as native paint.
+Source-derived seeds consume UTF-16 units. The random step is shared
+with the panel strokes. Balloon randomness uses [0,1) and accepts a
+zero seed. Existing signed noise keeps its own zero-seed rule.
+
+**Numeric evidence.** The [paired probe](results/comics-precision.json)
+compares 29,925 operations on the M4 with the same binary64 inputs
+on native Rust, bare WASM and Node. Standard sine differed between
+Rust targets on 136 of 3,234 samples, cosine on 131 of 3,234, powers on
+1,447 of 20,223 and distance on 429 of 3,234. Small errors can change
+a minimum-area choice, resampling count, nearest vertex or selected
+spike. Use [libm 0.2.16](https://docs.rs/crate/libm/0.2.16)
+without [default features](https://docs.rs/crate/libm/0.2.16/features)
+for sine, cosine and powers. Use max-scaled two-term distance with
+square root, which also agreed with V8 on all tested pairs. These four
+choices gave zero native versus WASM differences. Against V8 the pure
+Rust sine, cosine and powers still differ on 47, 32 and 1,447 inputs,
+respectively. Maximum absolute differences were 1.12e-16 for the first
+two and 4.45e-16 for the last. Check exact output topology, path text
+and placement decisions in addition to the unrounded coordinates. Keep
+the original digests. Report differences even when they are invisible.
+
+**Distribution.** Limit this exact-version dependency to
+`postext-engine`. It adds one Rust package with a build script and
+no runtime dependencies. The legacy `postext-wasm` kernel retains
+the std-backed `core_maths` patch for reproducible builds. The kernel
+had zero build scripts before this decision. The standalone engine
+already had three (serde_core, serde_json and zmij) in the minimal
+WASM graph. Check the real dependency graph after the change, regenerate
+the aggregate lockfile source stamp and compare the optimized kernel
+bytes. Bitwise equality of a sample computation is independent of
+cross-host reproducibility of compiled artifacts. Keep the two gates
+separate. No graphics library or system math binding is required.
