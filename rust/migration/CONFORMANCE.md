@@ -8550,3 +8550,27 @@ run has zero differences. The Python suite exercised the real shared
 library without a PATH and passed 58 tests. The Rust session suite
 passed 30 protocol tests and the public TypeScript adapter passed seven
 in each host mode.
+
+### Package check after page design queries
+
+At `19106f040` the offline Cargo archive contains 738 files
+(13.2 MiB, 6.0 MiB compressed). Repeating the [standalone package
+procedure](#standalone-package-after-adding-authoring-commands) on
+macOS arm64, [sdk-check.py](sdk-check.py) reports identical 6,667,882
+checked bytes across workspace, checkout and archive consumers.
+Their SHA-256 is
+`94cd9a30e1a1f1e42b8c167b5ec29f7d76c494f9cd3ed8317c0a67786e4fe9ad`.
+The native example with `PATH=""` produces one page with 48 glyphs,
+one highlight, one changed region, a preview, one print warning,
+21,484 PDF bytes with no writer findings and 256,097 EPUB bytes.
+
+Formatting and workspace Clippy with warnings denied passed. The
+ordinary workspace suite passed 1,067 tests. Separate engine runs
+passed 883 with all features and 634 with defaults disabled.
+Two tests opt out of ordinary execution. With `POSTEXT_IDML_MARKS`
+set to the 433 captured operations and `POSTEXT_UCD_DIR` set to the
+Unicode 18 data directory, both also passed in the workspace and
+the staged SDK. The 9,365 inline comparisons passed. Relative to the
+previous section publication run, 2,885 layout projections and their
+warning counts were unchanged, as were 512 full and retained Arabic
+records. That comparison preserves the open named-font discrepancies.
