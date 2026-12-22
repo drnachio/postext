@@ -23,6 +23,22 @@ pub(crate) fn layout_resolution(bitmap: &Value, policy: &Value, dpi: f64) -> f64
     source.filter(|n| (dpi / n).is_normal()).unwrap_or(dpi)
 }
 
+impl super::Resource {
+    pub(crate) fn print_width(&self, policy: &Value, dpi: f64, intrinsic: Option<(u32, u32)>) -> Option<f64> {
+        let spec = self.metadata();
+        let b = if spec["bitmap"].is_object() {
+            &spec["bitmap"]
+        } else {
+            super::entries::bitmap(spec["file"].as_str()?)?;
+            spec
+        };
+        let res = print_resolution(b, policy)?;
+        let pixels = positive(&b["width"]).or_else(|| intrinsic.map(|(w, _)| f64::from(w)))?;
+        let width = pixels * (dpi / res);
+        (width.is_finite() && width > 0.).then_some(width)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

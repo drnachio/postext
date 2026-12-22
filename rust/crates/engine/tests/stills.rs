@@ -1,6 +1,7 @@
 //! Ordinary images retain their authored aspect, crop and description in flow.
 use postext_engine::{
-    Chapter, Engine, OpenOptions, Result, Snapshot,
+    Chapter, Document, Edit, Engine, OpenOptions, Result, Snapshot,
+    quality::MediaChange,
     vdt::{Fragment, Image, Object},
 };
 use serde_json::{Value, json};
@@ -9,7 +10,7 @@ use std::sync::Arc;
 const ROMAN: &[u8] = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
 const PNG: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
 
-fn compose(mut resource: Value, placement: Value, settings: Value, raw: &str) -> Result<Snapshot> {
+fn project(mut resource: Value, placement: Value, settings: Value, raw: &str) -> Result<(Engine, Document)> {
     let source: Value = serde_json::from_str(include_str!("../../../migration/composed/reflow.json")).unwrap();
     let mut config = source["config"].clone();
     config["page"]["height"]["value"] = 224.into();
@@ -40,6 +41,10 @@ fn compose(mut resource: Value, placement: Value, settings: Value, raw: &str) ->
     for family in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(family, ROMAN)?;
     }
+    Ok((engine, doc))
+}
+fn compose(resource: Value, placement: Value, settings: Value, raw: &str) -> Result<Snapshot> {
+    let (engine, doc) = project(resource, placement, settings, raw)?;
     engine.compose(&doc)
 }
 
@@ -174,5 +179,112 @@ fn a_bottom_float_can_start_above_the_body_and_keeps_the_overflow_notice() -> Re
     assert_eq!(overs.len(), 1);
     assert_eq!(overs[0].page, Some(1));
     assert!(overs[0].source.is_some());
+    Ok(())
+}
+
+#[test]
+fn the_column_can_accept_a_local_size_without_altering_an_older_revision() -> Result<()> {
+    let (engine, doc) =
+        project(lamp(), json!({"position":"here"}), json!({"layout":{"fitFiguresToPage":true}}), INLINE)?;
+    let mut session = engine.session(doc)?;
+    let original = session.compose()?;
+    close(art(&original).1.bounds.height, 145.);
+    let long = "La luz de la mañana en el puerto de Cádiz";
+    let next = session.edit(Edit::new(&original, 0, 0..4, long))?.snapshot;
+    close(art(&next).1.bounds.height, 129.);
+    close(art(&original).1.bounds.height, 145.);
+    let para = "Luz.\n\n".repeat(7);
+    let extent = long.len() + 3;
+    let moved = session.edit(Edit::new(&next, 0, 0..extent, para.as_str()))?.snapshot;
+    let (_, img) = art(&moved);
+    // Fewer than half the natural fitted pixels remain. Move it and
+    // restore the full height on the new page.
+    close(img.bounds.height, 161.);
+    assert!(matches!(moved.media_notices().last().unwrap().change, MediaChange::ResourceMoved { .. }));
+    let restored = session.edit(Edit::new(&moved, 0, 0..para.len(), "Alba.\n\n"))?.snapshot;
+    assert!(restored.pages().eq(original.pages()));
+    assert_eq!(restored.diagnostics(), original.diagnostics());
+    Ok(())
+}
+
+#[test]
+fn a_body_width_legend_can_wrap_again_in_a_shorter_column() -> Result<()> {
+    let mut picture = lamp();
+    picture["caption"] = "La costa del norte.".into();
+    picture["note"] = "Archivo.".into();
+    let config = json!({"layout":{"fitFiguresToPage":true},
+        "captionStyle":{"fontFamily":"Lora","fontSize":{"value":9,"unit":"pt"},"lineHeight":{"value":12,"unit":"pt"},
+        "gap":{"value":3,"unit":"pt"},"note":{"fontSize":{"value":8,"unit":"pt"},"lineHeight":{"value":10,"unit":"pt"},"gap":{"value":2,"unit":"pt"}}}});
+    let v = compose(picture, json!({"position":"here","captionMeasure":"body","align":"right"}), config, INLINE)?;
+    let (frame, img) = art(&v);
+    assert_eq!(frame.lines.len(), 3);
+    close(frame.bounds.height, 160.);
+    close(img.bounds.height, 121.);
+    close(img.bounds.right(), 160.);
+    for line in frame.lines.iter() {
+        close(line.bounds.x, img.bounds.x);
+        assert!(line.bounds.right() <= frame.bounds.right() + 1e-8);
+    }
+    Ok(())
+}
+
+#[test]
+fn safe_cropping_works_without_the_optional_scaling_lever() -> Result<()> {
+    let mut picture = lamp();
+    picture["safeArea"] = json!({"x":0.2,"y":0.125,"width":0.6,"height":0.5});
+    let v = compose(picture.clone(), json!({"position":"here"}), json!({}), INLINE)?;
+    let (f, img) = art(&v);
+    close(f.bounds.y, 48.);
+    close(img.bounds.height, 145.);
+    close(img.bounds.width, 144.);
+    let crop = img.crop.unwrap();
+    close(crop.height, 145. / 172.8);
+    close(crop.y, (1. - crop.height) * 0.25);
+    picture["safeArea"] = json!({"x":0.2,"y":0.01,"width":0.6,"height":0.98});
+    let moved = compose(picture, json!({"position":"here"}), json!({}), INLINE)?;
+    let (_, img) = art(&moved);
+    close(img.bounds.height, 172.8);
+    assert!(img.crop.is_none());
+    Ok(())
+}
+
+#[test]
+fn only_an_author_request_triggers_the_print_width_advice() -> Result<()> {
+    for (policy, own, width, expected) in [
+        (json!("file"), false, None, false),
+        (json!("file"), true, None, true),
+        (json!(36), false, None, true),
+        (json!(50), false, None, false),
+        (json!(36), false, Some(0.75), false),
+    ] {
+        let mut r = lamp();
+        r["bitmap"]["fileResolution"] = 36.into();
+        if own {
+            r["bitmap"]["resolution"] = 36.into();
+        }
+        let v = compose(
+            r,
+            json!({"position":"here","width":width}),
+            json!({"page":{"width":{"value":332,"unit":"pt"}},
+            "layout":{"layoutType":"double","bitmapResolution":policy}}),
+            INLINE,
+        )?;
+        let warnings = v.media_notices();
+        let notice = warnings.iter().find(|m| matches!(m.change, MediaChange::PictureBelowPrintSize { .. }));
+        assert_eq!(notice.is_some(), expected);
+        if let Some(n) = notice {
+            assert_eq!(
+                n.change,
+                MediaChange::PictureBelowPrintSize {
+                    scale: 0.36,
+                    print_width_px: 400,
+                    width_px: 144,
+                    page_width_px: 300
+                }
+            );
+            assert_eq!(n.source.start.utf8, 7);
+            assert_eq!(n.page, Some(0));
+        }
+    }
     Ok(())
 }

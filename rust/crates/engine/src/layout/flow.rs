@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
+mod fitting;
 pub(super) mod fixed;
 mod floats;
 mod notes;
@@ -41,6 +42,9 @@ struct Slice {
 #[derive(Default)]
 struct Pagination {
     slices: Vec<Slice>,
+    // Only the chosen cut needs a new, smaller picture. Avoid making
+    // every line slice larger for the sake of these sparse objects.
+    fitted: BTreeMap<usize, Box<Item>>,
     numbers: BTreeMap<usize, Numbering>,
     caps: BTreeMap<usize, f64>,
     blanks: Vec<Padding>,
@@ -206,6 +210,7 @@ impl Flow {
             let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
             for (on, bit) in [
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
+                (matches!(&item.content,Content::Display(d) if d.inline_fit.is_some()), BLK_FLAG_TRY_FIT),
                 (style.orphans > 1, BLK_FLAG_AVOID_ORPHANS),
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
@@ -321,7 +326,8 @@ impl Flow {
         }
         // A spanning opener reserves only the top band of its own page.
         let limits = space.limits(section, self.top, config, wide);
-        let solve = |cap: f64, buf: &mut FlowRunOutput| {
+        let mut trials = fitting::Trials::default();
+        let mut solve = |cap: f64, buf: &mut FlowRunOutput| {
             // A trial closing band is measured from the top of each
             // column. A top float spends part of that trial height.
             let mut probe = std::borrow::Cow::Borrowed(limits.as_ref());
@@ -336,14 +342,17 @@ impl Flow {
             let following = FlowRunConfig { col_height: cap, ..cfg };
             let first =
                 opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
-            paginate_across_pages(
+            paginate_with_fitting(
                 items.len(),
                 &self.ints,
                 &self.dimensions,
                 FlowPages { first, following },
                 begins,
                 buf,
-                FlowLimits { frames: &probe, openings: &self.openings },
+                FlowTrial {
+                    limits: FlowLimits { frames: &probe, openings: &self.openings },
+                    measure: &mut |index, room| trials.measure(items, index, room),
+                },
             )
         };
         solve(cfg.col_height, &mut self.output);
@@ -361,12 +370,13 @@ impl Flow {
             && !items.is_empty()
         {
             let reserved = space.occupancy(section, cfg.cols_per_page);
-            let target = balance::cap(&self.output, cfg, items, &solve, reserved);
+            let target = balance::cap(&self.output, cfg, items, &mut solve, reserved);
             if let Some(cap) = target {
                 solve(cap, &mut self.output);
                 out.caps.insert(section as usize, cap + self.top);
             }
         }
+        trials.check()?;
         let consumed = self.output.blocks_consumed as usize;
         let mut last_page = section as usize;
         for (loc, geo) in self
@@ -398,6 +408,9 @@ impl Flow {
                 self.cursor = FlowCursor { page_index: loc[2], ..FlowCursor::default() };
                 self.top = 0.;
                 return Ok(index);
+            }
+            if loc[6] & SLICE_FLAG_FITTED != 0 {
+                out.fitted.insert(offset + index, trials.take(index, geo[2])?);
             }
             let top = if p == section as usize { self.top } else { 0.0 };
             // The first illustration after an otherwise empty forced break
@@ -879,7 +892,7 @@ pub(super) fn paginate(
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;
-            let item = &items[s.item];
+            let item = placed.fitted.get(&s.item).map_or(&items[s.item], Box::as_ref);
             if matches!(item.role, Role::Heading(1))
                 && let Some(chapter) = plan.outline.chapters.get(&item.id)
             {

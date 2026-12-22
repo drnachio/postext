@@ -42,6 +42,11 @@ impl Display {
             Arc::make_mut(video).fit(img.bounds);
         }
         let dy = img.bounds.height - old.height;
+        self.shift_below(old, dy);
+    }
+
+    /// Keep the legend at its original type size when scaling a picture.
+    pub(super) fn shift_below(&mut self, old: crate::Rect, dy: f64) {
         self.depth += dy;
         if let Some(bg) = self.caption_background.as_mut()
             && bg.0.y >= old.bottom() - EPS

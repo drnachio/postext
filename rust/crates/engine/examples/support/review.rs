@@ -122,6 +122,12 @@ pub(super) fn project(view: &Snapshot) -> Value {
             match n.change {
                 MediaChange::EmptyCaption { label } => item["label"] = label.into(),
                 MediaChange::VideoUrlInvalid { url } => item["url"] = url.as_ref().into(),
+                MediaChange::PictureBelowPrintSize { scale, print_width_px, width_px, page_width_px } => {
+                    item["scale"] = scale.into();
+                    item["printWidthPx"] = print_width_px.into();
+                    item["widthPx"] = width_px.into();
+                    item["pageWidthPx"] = page_width_px.into();
+                }
                 MediaChange::ResourceMoved { empty_px, empty_mm } => {
                     item["emptyPx"] = empty_px.into();
                     item["emptyMm"] = empty_mm.into();

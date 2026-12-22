@@ -297,6 +297,12 @@ impl Report {
                         "The resource \"{id}\" has no caption, so its caption line prints \"{label}\" alone — write its caption, or leave it as a numbered label if that is meant"
                     )
                 }
+                MediaChange::PictureBelowPrintSize { scale, print_width_px, width_px, page_width_px } => {
+                    let percent = (scale * 100.).round();
+                    format!(
+                        "The picture \"{id}\" is set at {percent} % of its print size: its column is {width_px} px wide, the picture {print_width_px} px at its resolution, the text block {page_width_px} px. A picture in the flow is never wider than its column, and the default page has two. Span the page (placement.span: 'page'), set the page in one column (layout.layoutType: 'single'), or give the picture a higher resolution if this size is the one you want"
+                    )
+                }
                 MediaChange::ResourceMoved { empty_mm, .. } => {
                     record["data"] = json!({"resourceId":id,"emptyMm":empty_mm});
                     format!(

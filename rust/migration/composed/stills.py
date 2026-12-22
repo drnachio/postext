@@ -66,7 +66,7 @@ def run(args):
                     check(not diff, (key, i, "geometry regressed"))
             if args.require:
                 check(not diff and not change and not current["overlaps"], (key, i, diff, host["review"], notes))
-                check("float-convergence" not in remarks, (key, i, remarks))
+                check(remarks == (["frame-overflow"] if outside else []), (key, i, "overflow", remarks))
             controls.append(dict(host=original, geometry=digest(fields(current)), changes=diff, outside=outside,
                                  warnings=host["review"], review=notes, diagnostics=remarks, overlaps=current["overlaps"]))
         perf = {} if args.smoke else {

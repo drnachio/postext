@@ -87,6 +87,9 @@ pub const BLK_FLAG_NEXT_SNAPS_TOP: u32 = 1 << 10;
 pub const BLK_FLAG_KEEP_WITH_NEXT_RULES: u32 = 1 << 11;
 pub const BLK_FLAG_COLLAPSE_TOP_MARGIN: u32 = 1 << 12;
 pub const BLK_FLAG_HOST_FALLBACK: u32 = 1 << 13;
+/// An atomic block may accept a smaller height in this particular frame.
+/// Only used with the native trial callback in `paginate_with_fitting`.
+pub const BLK_FLAG_TRY_FIT: u32 = 1 << 14;
 
 /// Per-block `u32` stride in flat staging buffer:
 /// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
@@ -109,6 +112,9 @@ pub const SLICE_FLAG_WHOLE: u32 = 1 << 0;
 pub const SLICE_FLAG_SNAPPED: u32 = 1 << 1;
 pub const SLICE_FLAG_FIRST_IN_COL: u32 = 1 << 2;
 pub const SLICE_FLAG_FORCE_EMPTY_COL: u32 = 1 << 3;
+/// The block accepted the available space. Field 2 in the floating
+/// slice stores its actual height before grid adjustment.
+pub const SLICE_FLAG_FITTED: u32 = 1 << 4;
 
 /// Mutable cursor state carried across flow pagination runs.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -285,7 +291,41 @@ pub fn paginate_across_pages(
     out: &mut FlowRunOutput,
     limits: FlowLimits<'_>,
 ) -> u32 {
-    let FlowLimits { frames, openings } = limits;
+    paginate_with_fitting(
+        block_count,
+        blocks_u32,
+        blocks_f64,
+        pages,
+        initial,
+        out,
+        FlowTrial { limits, measure: &mut |_, _| None },
+    )
+}
+
+/// An optional measurement step for atomic objects. The callback
+/// receives a zero-based block index and the exact available depth
+/// after spacing, float reservations and column caps. A trial can be
+/// repeated or discarded by a heading rewind or balancing pass. Keep
+/// the natural block inputs immutable for the next column.
+pub struct FlowTrial<'a> {
+    /// The same reservations and openings as in `paginate_across_pages`.
+    pub limits: FlowLimits<'a>,
+    /// Return the candidate height, or `None` to keep the natural one.
+    pub measure: &'a mut dyn FnMut(usize, f64) -> Option<f64>,
+}
+
+/// Paginate with a local fitting opportunity for flagged, indivisible
+/// blocks. Ordinary paragraphs use the same path as `paginate_across_pages`.
+pub fn paginate_with_fitting(
+    block_count: usize,
+    blocks_u32: &[u32],
+    blocks_f64: &[f64],
+    pages: FlowPages,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    trial: FlowTrial<'_>,
+) -> u32 {
+    let FlowLimits { frames, openings } = trial.limits;
     out.slices_u32.clear();
     out.slices_f64.clear();
     let mut cursor = initial;
@@ -373,7 +413,20 @@ pub fn paginate_across_pages(
                 .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height).max(0.0));
             let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
-            let total_remain_height = (required as f64) * line_height;
+            let natural = (required as f64) * line_height;
+            let fit = if flags & BLK_FLAG_TRY_FIT != 0
+                && !can_split
+                && !is_heading
+                && required == 1
+                && effective_available > 0.
+                && natural > effective_available + FIT_EPS
+            {
+                (trial.measure)(i, effective_available)
+                    .filter(|h| h.is_finite() && *h > 0. && *h <= effective_available + FIT_EPS)
+            } else {
+                None
+            };
+            let total_remain_height = fit.unwrap_or(natural);
 
             // --- Case 1: Whole block / remaining lines fit ---
             if total_remain_height <= effective_available + FIT_EPS {
@@ -432,6 +485,9 @@ pub fn paginate_across_pages(
                 }
 
                 let mut sflags = SLICE_FLAG_WHOLE | snapped_flag;
+                if fit.is_some() {
+                    sflags |= SLICE_FLAG_FITTED;
+                }
                 if is_first {
                     sflags |= SLICE_FLAG_FIRST_IN_COL;
                 }
@@ -722,6 +778,51 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+    #[test]
+    fn only_a_valid_local_fit_replaces_the_natural_measure() {
+        let pages = FlowPages::uniform(FlowRunConfig {
+            col_height: 100.,
+            baseline_grid: 10.,
+            body_line_height: 10.,
+            cols_per_page: 2,
+        });
+        let initial = FlowCursor { used_height: 20., pending_spacing: 7., blocks_in_col: 1, ..FlowCursor::default() };
+        let frames = [FlowFrame { page: 0, column: 0, height: 70. }];
+        let flags = BLK_FLAG_TRY_FIT | BLK_FLAG_SNAP_TO_GRID | BLK_FLAG_COLLAPSE_TOP_MARGIN;
+        let blocks = [1, flags, 1, 1, 0, 0];
+        let dimensions = [84., 10., 0., 0., 0., 0.];
+        for candidate in [None, Some(-1.), Some(f64::NAN), Some(f64::INFINITY), Some(41.), Some(37.)] {
+            let mut out = FlowRunOutput::default();
+            let mut calls = 0;
+            paginate_with_fitting(
+                1,
+                &blocks,
+                &dimensions,
+                pages,
+                initial,
+                &mut out,
+                FlowTrial {
+                    limits: FlowLimits { frames: &frames, openings: &[] },
+                    measure: &mut |i, room| {
+                        assert_eq!((i, room), (0, 40.));
+                        calls += 1;
+                        candidate
+                    },
+                },
+            );
+            assert_eq!(calls, 1);
+            assert_eq!(out.slices_u32.len(), SLICE_U32_STRIDE);
+            let accepted = candidate == Some(37.);
+            assert_eq!(out.slices_u32[6] & SLICE_FLAG_FITTED != 0, accepted);
+            assert_eq!(out.slices_u32[3], u32::from(!accepted));
+            if accepted {
+                assert_eq!(out.slices_f64, [30., 10., 37., 40.]);
+            } else {
+                assert_eq!(out.slices_f64, [0., 0., 84., 90.]);
+            }
+        }
+    }
+
     #[test]
     fn one_opening_frame_then_ordinary_columns_preserve_all_lines() {
         let following = FlowRunConfig { col_height: 40., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };

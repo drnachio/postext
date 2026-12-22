@@ -51,6 +51,7 @@ struct Display {
     caption: Option<Arc<crate::markup::Text>>,
     caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
+    inline_fit: Option<Arc<objects::InlineFit>>,
     floating: Option<FloatPosition>,
     object: Option<Arc<Object>>,
     lines: Arc<[PlacedLine]>,

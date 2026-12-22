@@ -836,6 +836,7 @@ export type MediaNotice = {
   | { kind: 'rotateIgnoredVertical' | 'videoWithoutPoster' | 'videoWithoutUrl' }
   | { kind: 'videoUrlInvalid'; url: string }
   | { kind: 'emptyCaption'; label: string }
+  | { kind: 'pictureBelowPrintSize'; scale: number; printWidthPx: number; widthPx: number; pageWidthPx: number }
   | { kind: 'resourceMoved'; emptyPx: number; emptyMm: number }
 );
 

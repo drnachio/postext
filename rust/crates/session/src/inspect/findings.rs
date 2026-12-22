@@ -33,6 +33,12 @@ pub(super) fn media(view: &Snapshot) -> Value {
                 match n.change {
                     MediaChange::VideoUrlInvalid { url } => item["url"] = json!(url),
                     MediaChange::EmptyCaption { label } => item["label"] = label.into(),
+                    MediaChange::PictureBelowPrintSize { scale, print_width_px, width_px, page_width_px } => {
+                        item["scale"] = scale.into();
+                        item["printWidthPx"] = print_width_px.into();
+                        item["widthPx"] = width_px.into();
+                        item["pageWidthPx"] = page_width_px.into();
+                    }
                     MediaChange::ResourceMoved { empty_px, empty_mm } => {
                         item["emptyPx"] = empty_px.into();
                         item["emptyMm"] = empty_mm.into();

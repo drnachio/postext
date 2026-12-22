@@ -100,8 +100,125 @@ impl Measure {
 
     pub fn set_picture(self, img: &mut Image, body: Rect) {
         img.bounds = body;
+        if let Some(video) = &mut img.video {
+            Arc::make_mut(video).fit(body);
+        }
         if let Some(safe) = self.safe {
             img.crop = safe.source(body);
         }
+    }
+}
+
+// Only ordinary inline images with an applicable lever retain this.
+// A body-width legend needs its own text and fonts during a local trial.
+// All other paths reuse the existing measured lines.
+use super::Display;
+use crate::{FontLibrary, Languages, vdt::Object};
+use std::sync::Arc;
+
+struct Variable {
+    legend: Legend,
+    fonts: FontLibrary,
+    languages: Languages,
+}
+
+pub(in crate::layout) struct InlineFit {
+    sizing: Measure,
+    side_depth: f64,
+    variable: Option<Box<Variable>>,
+}
+
+impl Measure {
+    pub fn retain(self, legend: Legend, worker: &mut Composer, display: &Display) -> Option<Arc<InlineFit>> {
+        if self.safe.is_none() && self.page.is_none() {
+            return None;
+        }
+        let side_depth = if self.beside.is_some() {
+            let bottom = display.caption_background.as_deref().map_or(0., |b| b.0.bottom());
+            display.lines.iter().map(|l| l.bounds.bottom()).fold(bottom, f64::max)
+        } else {
+            0.
+        };
+        let variable = (self.page.is_some() && self.body).then(|| {
+            Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
+        });
+        Some(Arc::new(InlineFit { sizing: self, side_depth, variable }))
+    }
+}
+
+impl InlineFit {
+    /// Keep a safe area visible at full width first. The ordinary inline
+    /// lever then has three attempts and a half-width floor. Every attempt
+    /// starts with the original object, even on a second balance pass.
+    pub(in crate::layout) fn trial(&self, original: &Display, room: f64) -> Result<Option<Display>> {
+        let Some(Object::Image(img)) = original.object.as_deref() else { return Ok(None) };
+        let original_body = img.bounds;
+        let sizing = self.sizing;
+        let mut rest = original.depth - original_body.height;
+        let available = room - rest;
+        if available <= 0. || original_body.height <= 0. || room + EPS < self.side_depth {
+            return Ok(None);
+        }
+        if let Some(safe) = sizing.safe {
+            let min = safe.min_height(original_body.width);
+            if available + EPS >= min {
+                let body = Rect { height: available.max(min), ..original_body };
+                return Ok(Some(self.resized(original, body)));
+            }
+        }
+        if sizing.page.is_none() {
+            return Ok(None);
+        }
+        let mut worker =
+            self.variable.as_deref().map(|v| Composer::with_languages(v.fonts.clone(), v.languages.clone()));
+        let mut body = original_body;
+        for _ in 0..3 {
+            let scale = (room - rest) / body.height;
+            if scale <= 0. {
+                break;
+            }
+            let width = body.width * scale.min(0.99);
+            if width < original_body.width * 0.5 {
+                break;
+            }
+            let candidate = if let (Some(variable), Some(worker)) = (self.variable.as_deref(), worker.as_mut()) {
+                let (picture, slot, measured) = sizing.measure(worker, &variable.legend, width)?;
+                body = picture;
+                let mut changed = original.clone();
+                let mut lines = vec![];
+                let mut image = img.clone();
+                sizing.set_picture(&mut image, picture);
+                let mut object = Object::Image(image);
+                changed.depth = picture.height;
+                changed.caption_background =
+                    variable.legend.place(&measured, slot, &mut object, &mut changed.depth, &mut lines);
+                changed.lines = lines.into();
+                changed.object = Some(Arc::new(object));
+                changed
+            } else {
+                body = Rect { y: original_body.y, ..sizing.picture(width, rest) };
+                self.resized(original, body)
+            };
+            if candidate.depth <= room + EPS {
+                return Ok(Some(candidate));
+            }
+            rest = candidate.depth - body.height;
+        }
+        Ok(None)
+    }
+
+    fn resized(&self, original: &Display, body: Rect) -> Display {
+        let mut next = original.clone();
+        let Some(Object::Image(img)) = next.object.as_mut().map(Arc::make_mut) else {
+            return next;
+        };
+        let old = img.bounds;
+        self.sizing.set_picture(img, body);
+        if self.sizing.beside.is_some() {
+            next.depth = body.height.max(self.side_depth);
+        } else {
+            next.shift_below(old, body.height - old.height);
+        }
+        next
     }
 }

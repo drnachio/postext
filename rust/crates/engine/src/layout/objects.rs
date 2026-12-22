@@ -121,6 +121,7 @@ mod plate;
 mod safe;
 mod sizing;
 mod still;
+pub(super) use still::InlineFit;
 mod table;
 mod video;
 use table::table;
@@ -336,6 +337,7 @@ pub(super) fn build(
         style.after = 0.;
     }
     let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;
+    let mut sizing_plan = None;
     let mut legend_slot = legend::Slot::full(width);
     let measured = if fit_across && let Object::Image(img) = &mut object {
         let fit = across::fit(worker, &legend, img.bounds, maximum, slot_width)?;
@@ -348,6 +350,9 @@ pub(super) fn build(
         let room = (plan.styles.settings["layout"]["fitFiguresToPage"] == true).then_some(area.height - grid);
         let sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
         let (body, slot, measured) = sizing.measure(worker, &legend, width)?;
+        if floating.is_none() {
+            sizing_plan = Some(sizing);
+        }
         sizing.set_picture(img, body);
         depth = body.height;
         legend_slot = slot;
@@ -402,12 +407,15 @@ pub(super) fn build(
         caption: legend.caption(),
         caption_background,
         resource_note: legend.note(),
+        inline_fit: None,
         floating,
         object: Some(Arc::new(object)),
         lines: lines.into(),
         depth: depth.max(0.01),
     };
-    if plate.is_some() {
+    if let Some(sizing) = sizing_plan {
+        display.inline_fit = sizing.retain(legend, worker, &display);
+    } else if plate.is_some() {
         display.fit_plate(plan.doc, width, band, page.mirrored_flow);
     } else if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
         display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);

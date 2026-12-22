@@ -8,6 +8,7 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+mod print_size;
 
 /// One author-facing fact about a referenced or placed resource.
 #[non_exhaustive]
@@ -23,6 +24,18 @@ pub enum MediaChange {
     VideoUrlInvalid {
         /// Original spelling, empty for an absent address.
         url: Arc<str>,
+    },
+    /// A column holds less than half the specified print width and the
+    /// text area of a wider page offers more room.
+    PictureBelowPrintSize {
+        /// Proportion of the intended size rounded to a thousandth.
+        scale: f64,
+        /// Width at the authored resolution before crop and fit.
+        print_width_px: usize,
+        /// Placed picture width, rounded to layout pixels.
+        width_px: usize,
+        /// Full text width across columns in layout pixels.
+        page_width_px: usize,
     },
     /// A numbered caption consists only of its label.
     EmptyCaption {
@@ -47,6 +60,7 @@ impl MediaChange {
             Self::VideoWithoutUrl => "videoWithoutUrl",
             Self::VideoUrlInvalid { .. } => "videoUrlInvalid",
             Self::EmptyCaption { .. } => "emptyCaption",
+            Self::PictureBelowPrintSize { .. } => "pictureBelowPrintSize",
             Self::ResourceMoved { .. } => "resourceMoved",
         }
     }
@@ -96,6 +110,7 @@ impl Snapshot {
         let mut out = vec![];
         let mut conversions = vec![];
         self.media_sources(cancel, &mut out, false)?;
+        self.print_sizes(cancel, &mut out)?;
         for notice in self.content_notices_with(cancel)? {
             if let ContentChange::EmptyCaption { label } = notice.change {
                 out.push(MediaNotice {
