@@ -6003,3 +6003,42 @@ to preserve page counts, lines, objects and convergence. Pin clean
 negative cases, compare ordered names and coordinates, check stale
 requests and retain the independent media tests. Measure the cost
 of review separately from editing.
+
+## 231 — Resolve compact bundle media without loading every picture
+
+**Context.** #2598. A 1.x command opens a preset through
+[readBundle](../../packages/postext/src/bundle/codec/read.ts)
+and [resourceFromSpec](../../packages/postext/src/bundle/manifest/entries.ts).
+A bitmap or SVG must exist, even if it is unused. When `kind` is
+`video`, a missing playback file or poster is a warning. A missing
+poster also changes the composition. The 1.x reader discards
+`video.fileId` and `video.poster` in a bundle. An editor can
+legitimately supply those same fields in an expanded resource.
+The retained project and in-memory importers already rely on
+deferred access.
+
+**Decision.** Add an explicit operation on an opened edition
+for compact bundle media. Use it for native publication commands
+on archives and project folders. Leave raw unpacking and the
+existing lazy and expanded input APIs available. Expose the
+operation to Rust callers and retained clients that know their
+input contract. Keep the saved declaration, locale choice and
+unrelated files intact. Apply the operation to the selected,
+localized catalog in source order before composition.
+
+Validate names through the same confined path checks as a read.
+A provider can answer a presence query from an index. ZIP and
+memory maps use exact keys. A directory checks file metadata,
+its limits and symlinks. When no metadata method exists, use a
+cached read. Propagate invalid paths and budget errors. A missing
+required image fails the operation. Diagnose unavailable movie
+files and discard unavailable posters from the resolved edition.
+A movie file must never substitute for its still image.
+
+**Verification.** Pin the 1.x status, error, ordered warnings and
+page count of 29 inputs as both ZIP and folder. Check the original
+expanded media corpus separately. Measure indexed, deferred and
+in-memory opening with up to 5,000 declared images. Count probes,
+payload reads, bytes and allocations. A successful name lookup
+does not certify pixels, checksums or colour profiles. Decoding
+and verification still happen at the first content read.

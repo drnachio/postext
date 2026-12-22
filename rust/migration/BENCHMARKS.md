@@ -13898,3 +13898,52 @@ warning. The command median moved from 5.507 to 6.535 ms over
 196 separate launches. Other builds ran at the same time. The
 command result includes opening, font setup, composition,
 inspection, JSON output and process startup.
+
+## Bundle media opening (#2598)
+
+[Baseline](results/composed/bundle-media-before.json) on the
+same M4 uses the original 1.x WASM and native clients and the
+native command from #2599's input path. Each command runs once
+per input, with an empty executable search path for native Rust.
+The clocks include startup. All 58 host pairs agree. Only 22
+Rust reports agree. Fourteen required-file failures are missing.
+Four video cases take three pages instead of one. Ordered warnings
+differ in 24 reports. The counts overlap.
+
+The direct release probe uses five warmups and 101 measurements
+per method. A ZIP contains the selected chapter and distinct
+uncompressed entries. The provider has the same file names and
+shares the picture bytes. The two provider opens per iteration
+read the manifest and chapter twice, making four reads in total.
+The in-memory parts path includes cloning the manifest. Each size
+also runs with its first poster omitted.
+
+| Declared posters, all present | Archive p50 / p95 / p99 ms | Provider p50 / p95 / p99 ms |
+| ---: | --- | --- |
+| 1 | 0.004667 / 0.005834 / 0.006458 | 0.004084 / 0.004250 / 0.004292 |
+| 100 | 0.138083 / 0.141834 / 0.160416 | 0.118083 / 0.120792 / 0.123167 |
+| 1,000 | 1.352042 / 1.406708 / 1.438917 | 1.156333 / 1.250375 / 1.340709 |
+| 5,000 | 7.264708 / 7.580834 / 7.662458 | 6.078167 / 6.319125 / 6.372667 |
+
+Run from the root with the reference package built,
+`POSTEXT_NATIVE_PATH` set to the reference addon and `cli`
+the absolute path to the release `postext-native`.
+
+```sh
+out=$(mktemp -d)
+suite=rust/migration/composed
+for host in wasm native rust
+do
+  python3 -B "$suite/bundle-media.py" "$host" "$out/$host" --binary "$cli"
+done
+(
+  cd rust
+  cargo build --locked --offline --release -p postext-engine --example bundle_media
+  env PATH="" "${CARGO_TARGET_DIR:-target}/release/examples/bundle_media" > "$out/open"
+)
+python3 -B "$suite/bundle-checks.py" "$out/wasm" "$out/native" "$out/rust" \
+  "$out/open" --output "$out/report.json"
+```
+
+Pass `--before rust/migration/results/composed/bundle-media-before.json --require`
+to the reader to check [ADR 231](DECISIONS.md#231--resolve-compact-bundle-media-without-loading-every-picture).
