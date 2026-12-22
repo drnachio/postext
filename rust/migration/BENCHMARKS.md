@@ -12730,3 +12730,117 @@ update takes 22.872083 / 24.576292 / 28.828500 ms p50 / p95 / p99.
 A separate diagnostic build that continued all the way to the end
 still read 9,998 paragraphs beyond the prefix. Use the work counts
 for this control. Some measurements overlapped the 1.x runs.
+
+## Growing and shrinking the end of a book after #2583
+
+At d5adaabaa, use the [before cases](#growing-and-shrinking-the-end-of-a-book-before-2583)
+and [the same compiler, font and adapters](#height-changes-in-ordinary-flow-before-2580).
+Add `--require` after `101` in the Rust loop. For each of `tail`
+and `settle` use a fresh output directory with the matching native
+files. The Rust executable ran with an empty `PATH` on an Apple M4
+with 32 GiB. Keep the 1.x captures unchanged when using this recipe.
+
+~~~sh
+c=rust/migration/composed
+r=rust/migration/results/composed
+name=tail
+flag=--tails
+# For the delayed return, use name=settle and flag=--settle.
+pair="$r/$name-builder"
+prior="$r/$name-session-before.json"
+node "$c/reflow-sessions.mjs" "$wasm" "$addon" "$out/session.json" "$prior" "$flag"
+python3 -B "$c/reflow-report.py" "$out/native" "$out/session.json" "$out/rust.json" \
+  --prior "$prior" --hosts "$pair-wasm.json" "$pair-native.json" "$flag"
+~~~
+
+The [Rust](results/composed/tail-native-after.json) and
+[session](results/composed/tail-session-after.json) captures
+use 101 timed changes per input after five warmups. The [delayed
+return](results/composed/settle-native-after.json) adds four more
+sizes in [both adapters](results/composed/settle-session-after.json).
+Each implementation made 2,020 timed edits. The Rust and session
+series ran separately, after the 1.x captures. The older four-case
+matrix also passed with `--resume` on the report command, using
+`reflow-session-after.json` as the prior result. That flag asks for
+the shorter walk in the original `tail` case without changing the
+expectations for either earlier commit.
+
+| At 5,000 pages | First affected page p50 ms | Full edit p50 / p95 / p99 ms | Requested bytes p50 | WASM p50 ms | Node addon p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 0.057208 | 6.603709 / 6.858750 / 7.754917 | 29,289,045 | 14.874333 | 10.662167 |
+| Middle | 0.060250 | 3.306083 / 3.690833 / 3.949667 | 14,709,347 | 6.636709 | 4.858500 |
+| Last | 0.023667 | 0.027000 / 0.037083 / 0.040792 | 32,183 | 0.033625 | 0.027083 |
+| Middle, two columns | 0.079250 | 6.038375 / 6.202791 / 6.276542 | 30,093,540 | 12.325208 | 8.203500 |
+| Twelve pages | 0.056458 | 0.067792 / 0.085834 / 0.105084 | 200,115 | 0.108625 | 0.077291 |
+
+These are separate paths through the same pagination code. A final
+edit visits three neighbours of the edited paragraph, down from
+20,000 stored records. Allocator requests fell from 225,276 to 212
+at p50. The 12-page case visits 63 retained paragraphs and measures
+one. It shares 4,988 pages in both directions. Its p50 request count
+fell from 225,472 to 854. The middle change that reaches the end
+visits 9,999 stored paragraphs and delivers 2,500 or 2,501 changed
+sheets. No initial page callbacks are needed for its 2,500-page
+prefix. Count the cost of the reply in host measurements. For the
+forward edit, the UTF-8 reply grew from 566 bytes at the back to
+249,380 bytes at the front. Both adapters passed the same work and
+size checks.
+
+A moving suffix still needs new pages, fragment addresses and damage
+rectangles. The first-page change increased peak RSS from 405,520,384
+to 413,564,928 bytes. The last-page change lowered peak RSS from
+405,438,464 to 388,431,872 bytes. These include clean control books.
+The two-column interval reached 781,778,944 bytes. The WASM artifact
+grew from 15,441,416 to 15,458,207 bytes and the Node binary from
+14,743,264 to 14,762,944 bytes with the same optional features.
+The 4, 8 and 16 ms questions remain workload specific. For example,
+the full 5,001-page WASM update exceeds 16 ms at p95 (17.187750 ms).
+The native first-page time is a provisional callback. The synchronous
+adapters return after the complete edit.
+
+The 1.x builder with [WASM](results/composed/tail-builder-wasm.json)
+and [native kernels](results/composed/tail-builder-native.json)
+produced the same projected body lines in every case. The middle
+edit took 1,331.758 and 1,474.351 ms at p50 on those paths. The
+[WASM](results/composed/settle-builder-wasm.json) and
+[native](results/composed/settle-builder-native.json) builder runs
+for the delayed return took 3,241.684 and 4,122.811 ms at p50.
+These runs overlapped builds and each other. Peak RSS was
+7,485,702,144 and 6,496,075,776 bytes for the four-case 1.x runs.
+Their inputs and results span the full chapter. Use the retained
+before and after series to isolate the effect of this change.
+
+### Cost of the initial layout (#2583)
+
+Build the `flow_edits` example from d5adaabaa against both the
+bea43e9bf library source and d5adaabaa. The earlier checkout needs
+only the new example file to add `--prepare`. Give their absolute
+executable paths to the [paired probe](composed/reflow-prepare.py).
+
+~~~sh
+python3 -B rust/migration/composed/reflow-prepare.py "$before" "$after" "$out/open.json"
+~~~
+
+The [initial layouts](results/composed/tail-opening.json) start
+from an empty engine and a supplied string each time. Each process
+warms up five times. Four groups of 25, 26, 25 and 25 timed runs
+alternate which binary goes first. The timer for opening includes
+creating the document and its session. Composition includes parsing
+and layout. First-page time runs from the start of composition.
+The comparison with a separate full layout follows all three clocks.
+The process peak includes the control. These are warm programs with
+fresh engines. Filesystem startup is outside the clocks.
+
+| 5,000 pages, p50 ms | Engine and fonts | Open | First page | Compose | Compose p95 / p99 | Requested bytes, compose |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One column, before | 0.022166 | 0.638333 | 203.961583 | 209.320041 | 217.886916 / 220.831041 | 385,044,228 |
+| One column, after | 0.023875 | 0.653792 | 205.173083 | 210.177292 | 212.437834 / 213.741917 | 385,044,460 |
+| Two columns, before | 0.033708 | 0.958125 | 408.787458 | 418.000709 | 425.496667 / 467.814417 | 771,174,372 |
+| Two columns, after | 0.032833 | 0.958167 | 410.665250 | 419.754459 | 440.903875 / 451.350042 | 771,174,604 |
+
+Both initial medians increased by about 0.4%. Initial composition
+requested four more allocations and 232 more bytes in each case.
+The extra pass through the eligible suffix runs in reverse order
+and stops at the first unsupported block. A fresh continuous book
+still takes almost the full composition interval to its first
+page. Only a retained change can use the earlier boundary proof.

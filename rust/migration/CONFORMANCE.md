@@ -9377,3 +9377,56 @@ paragraph snapshots match their established checks. The integration
 suite compares 14,371 replies from 1,570 sessions per host, including
 WASM, a browser, a worker and Python against Node. Legacy target
 records omit placement and unrecognized names remain null.
+
+## Resuming a change of page count (#2583)
+
+[ADR 216](DECISIONS.md#216--continue-a-plain-text-run-from-a-retained-page-boundary)
+extends the ordinary text controls above. Run the same
+`cargo test --locked --offline -p postext-engine --no-default-features --test edits rejoin`
+from `rust/`, plus `cargo test --locked --offline -p postext-engine --lib sequence::tests`.
+The [new cases](../crates/engine/tests/edits/rejoin/resume.rs) check
+the following boundaries.
+
+- Add and remove a sheet on 82-page books in one and two columns.
+  Check the first, interior and final physical positions. Compare
+  every provisional page with the committed result. Count the
+  actual records passed to pagination. The unchanged page prefix
+  must retain object identity.
+- Change a final chapter after a Roman folio restart in a separate
+  chapter. Check the last label against full layout. A running
+  total in the footer instead invalidates the first page. A table
+  of contents and a reserved note also exercise full placement.
+- Delay a return to the same whole paragraph by 9, 12, 16, 17,
+  32 and 63 pages, then reverse the edit. The cases cross and
+  coincide with the current 64-item batch boundary. Compare the
+  shared prefix and suffix, damage and all reverse addresses.
+- Split very long paragraphs across physical pages, including the
+  edited paragraph and two further large ones. Check both edit
+  directions in LTR, RTL and both vertical modes, with mirrored
+  margins and a baseline grid. The Latin text tests flow direction
+  and cuts separately from script-specific shaping.
+- Apply 16 edits at different positions before undoing them in
+  reverse order. Every revision must match new composition for all
+  blocks, source spans, page contents, locations, anchors and
+  diagnostics. Prove that the original snapshot is still valid.
+- Cancel at three physical pages and on final delivery, then retry.
+  Try to grow past the page limit and follow it with a valid edit.
+  No failed attempt may replace the document or any committed page.
+
+The [size matrix](BENCHMARKS.md#growing-and-shrinking-the-end-of-a-book-after-2583)
+adds complete 1.x line projections and both session adapters. Use
+the native checks for object identity. Both adapters compare the
+ordered damage list and the old half-open page range to remove.
+A last-page edit reaching the end retains `publication`. A delayed
+return to a verified successor yields `region`. These values have
+no fixed timing guarantee.
+
+At d5adaabaa the independent session replay with raster and IDML
+enabled matched the native Node module on 1,570 sessions, 14,371
+responses and 3,970,746 binary bytes per host. The hosts were
+standalone WASM, Chromium, a Web Worker and Python. The 62 Python
+checks passed. The Rust workspace passed 1,131 tests and one
+documentation test. The engine passed 943 with every feature and
+684 without default features. Run the separate Unicode 18 class
+and captured IDML checks with their inputs to include both ignored
+tests.
