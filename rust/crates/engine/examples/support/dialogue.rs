@@ -50,11 +50,25 @@ pub(super) fn show(t: &LetterText, base: usize) -> Value {
 }
 
 pub(super) trait Timer {
+    /// Call with false to prepare outside the sample, then true in the timed region.
+    fn transition<T: PartialEq + std::fmt::Debug>(
+        &mut self,
+        key: &'static str,
+        run: impl FnMut(bool) -> Result<T>,
+    ) -> Result<T>;
     fn sample<T: PartialEq + std::fmt::Debug>(&mut self, key: &'static str, f: impl FnMut() -> Result<T>) -> Result<T>;
 }
 
 #[cfg(target_arch = "wasm32")]
 impl Timer for () {
+    fn transition<T: PartialEq + std::fmt::Debug>(
+        &mut self,
+        _: &'static str,
+        mut run: impl FnMut(bool) -> Result<T>,
+    ) -> Result<T> {
+        run(false)?;
+        run(true)
+    }
     fn sample<T: PartialEq + std::fmt::Debug>(
         &mut self,
         _: &'static str,

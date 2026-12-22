@@ -442,6 +442,27 @@ def audit(args, suite, old):
         check(rust.keys() == inputs.keys(), suite, "missing native cases")
     if old:
         check(old.keys() == inputs.keys(), suite, "coverage")
+    if suite == "illustrated" and any("change" in r for r in inputs.values()):
+        base = Path(__file__).parent.parent / "results/comics-illustrated-before.json"
+        previous = json.loads(base.read_text())["illustrated"]["rows"]
+        check(inputs.keys() == previous.keys(), "changed edit sample")
+        for key, row in inputs.items():
+            source = {k:v for k,v in row.items() if k != "change"}
+            edited = wasm[key]["control"]
+            original = edited["original"]
+            check(previous[key]["proof"] == dict(input=digest(source), original=digest(original)),
+                  key, "changed unedited control")
+            change = row["change"]
+            target = max(original["requests"], key=lambda r: len(r["items"]))["items"][0]
+            inserted = next(i for r in edited["requests"] for i in r["items"] if i["id"] == target["id"])
+            at = target["sourceMap"][-1] + 1
+            check(change == dict(at=at-row["v"]["sourceOffset"], insert="!", target=target["id"]),
+                  key, "changed edit")
+            check(inserted["sourceMap"] == [*target["sourceMap"], at]
+                  and inserted["text"][-1]["text"] == target["text"][-1]["text"] + "!",
+                  key, "missing edit")
+            for host in (wasm, node):
+                check(set(host[key]["ms"]) == {"source","edit","undo","encode"}, key, "edit timings")
     if suite == "illustrated" and len(inputs) in (16, 48):
         expected = {
             16: "9b0c572db16d08eb4ea9c80c57d7de984a815eb48fb65ada1e3dbd14e813b2d9",
@@ -515,6 +536,9 @@ def audit(args, suite, old):
                 print(key, changes["first"])
         if not args.smoke:
             row["rust"] = samples(direct)
+            if suite == "illustrated" and "change" in req:
+                for series in row["rust"].values():
+                    check(set(series) == {"source","edit","undo","encode"}, key, "incomplete edit timings")
             if suite == "lettered":
                 for series in row["rust"].values():
                     check(set(series) == {"cached", "fresh"}, key, "incomplete panel timings")

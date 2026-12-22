@@ -21,10 +21,11 @@ export function capture(name,inputs,measure){
   emit('inputs',data);
   const records=data.map(row=>{
     const ms={};
-    function time(label,operation) {
+    function time(label,operation,prepare) {
       const values=[];
       let last;
       for(let i=-5;i<count;i++){
+        prepare?.();
         const t=performance.now();
         last=operation();
         if(i>=0)values.push(performance.now()-t);

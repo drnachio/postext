@@ -41,13 +41,14 @@ function papers(v) {
 
 const scripts=text=>p.parseMarkdown(text).flatMap(b=>b.comic?[b.comic]:[]);
 const smoke=process.argv.includes('--smoke');
+const edits=process.argv.includes('--edits');
 function* entries(){
   for(const {text,key,views,settings,resources}of plates(p)){
     const all=scripts(text);
     for(const [ordinal,s]of all.entries()){
       for(const [side,v]of views.entries()){
         const suite=key.startsWith('episode/')||key.endsWith('/content.en.md');
-        if(!smoke&&(!suite||side||ordinal))continue;
+        if((edits||!smoke)&&(!suite||side||ordinal))continue;
         const spread=p.isComicSpread(s);
         yield {key:[key,ordinal,side].join('/'),text,ordinal,settings,resources,v,spread,strip:s.kind==='strip'};
       }
@@ -95,9 +96,67 @@ function casesForRun(){
   return all;
 }
 
-const cases=casesForRun();
+// Start from the exact authored script used in the original timed
+// suite. Edit one visible source unit immediately before the newline.
+// The most crowded panel is chosen by item count in script order.
+function changed(row){
+  const before=illustrated(row);
+  let picked;
+  tap((_,items)=>{
+    if(!picked||items.length>picked.length)picked=items;
+  });
+  lettered.clear();
+  before();
+  tap(null);
+  const target=picked[0],at=target.sourceMap.at(-1)+1-row.v.sourceOffset;
+  assert.equal(row.text[at],'\n',row.key);
+  return {...row,change:{at,insert:'!',target:target.id}};
+}
+
+function snapshot(call){
+  const requests=[];
+  lettered.clear();
+  tap((panel,items,env)=>requests.push({panel,items,env}));
+  const pages=project(call());
+  tap(null);
+  return {requests,pages};
+}
+
+function edit(row,time){
+  const {text,ordinal,change:{at,insert,target}}=row;
+  const splice=()=>text.slice(0,at)+insert+text.slice(at);
+  const edited={...row,text:splice()};
+  const parse=time('source',()=>scripts(splice())[ordinal]);
+  assert.deepEqual(parse,scripts(edited.text)[ordinal]);
+  const from=illustrated(row),to=illustrated(edited);
+  const original=snapshot(from);
+  const baseline=[...lettered];
+  const result=snapshot(to);
+  const field=r=>r.requests.flatMap(q=>q.items).find(i=>i.id===target).text.map(t=>t.text).join('');
+  assert.equal(field(result),field(original)+insert,row.key);
+  // Undo must be a hit on the original entries. For the edit restore
+  // only the previous sheet outside each timing interval, so a warmup
+  // can never turn a miss into a retained result.
+  const next=time('edit',to,()=>{
+    lettered.clear();
+    for(const [k,v]of baseline)lettered.set(k,v);
+  });
+  assert.deepEqual(project(next),result.pages,row.key);
+  const undo=time('undo',from,to);
+  assert.deepEqual(project(undo),original.pages,row.key);
+  const bytes=time('encode',()=>JSON.stringify(result.pages));
+  assert.deepEqual(JSON.parse(bytes),JSON.parse(JSON.stringify(result.pages)));
+  return {...result,original};
+}
+
+const cases=edits?casesForRun().map(changed):casesForRun();
 let count=0;
 capture('illustrated',cases,(_,row,time)=>{
+  if(edits){
+    const result=edit(row,time);
+    console.log(++count,row.key);
+    return result;
+  }
   const call=illustrated(row);
   const requests=[];
   lettered.clear();

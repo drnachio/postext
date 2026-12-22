@@ -125,9 +125,35 @@ pub(super) fn project(
     rec: &mut impl Timer,
 ) -> Result<Value> {
     let ordinal = row["ordinal"].as_u64().unwrap() as usize;
-    let doc = Document::markdown(row["text"].as_str().unwrap());
-    let chapter = doc.parse(0)?;
+    let original_source = row["text"].as_str().unwrap();
+    let chapter = Document::markdown(original_source).parse(0)?;
     let (index, script) = chapter.comics().nth(ordinal).unwrap();
+    let updated = if let Some(change) = row.get("change") {
+        let source = postext_engine::Source::new(original_source);
+        let at = change["at"].as_u64().unwrap() as usize;
+        let insert = change["insert"].as_str().unwrap();
+        let splice = || {
+            let byte = source.at_utf16(at)?.utf8;
+            let mut s = String::with_capacity(original_source.len() + insert.len());
+            s.push_str(&original_source[..byte]);
+            s.push_str(insert);
+            s.push_str(&original_source[byte..]);
+            Document::markdown(s).parse(0)
+        };
+        let next = splice()?;
+        let check = rec.sample("source", || {
+            let parsed = splice()?;
+            Ok(std::hint::black_box(parsed.comics().nth(ordinal).unwrap().1).panels.len())
+        })?;
+        let (block, item) = next.comics().nth(ordinal).unwrap();
+        assert_eq!(block, index);
+        assert_eq!(item.panels.len(), check);
+        assert_eq!(next.range(block).unwrap().start, chapter.range(index).unwrap().start);
+        assert_ne!(item, script);
+        Some(next)
+    } else {
+        None
+    };
     let mut view = View::new(&row["v"], &row["settings"])?;
     let page_index = view.index;
     let base = view.offset + chapter.range(index).unwrap().start.utf16;
@@ -143,7 +169,10 @@ pub(super) fn project(
     let dpi = if script.strip().is_some() { view.strip.dpi } else { view.page.dpi };
     let catalog = Catalogue::resolve(&view.settings, view.settings["locale"].as_str().unwrap(), dpi)?;
     let token = CancellationToken::new();
-    let mut run = |fresh: bool, mut record: Option<&mut Vec<Value>>| -> Result<(Boards, SheetText)> {
+    let mut run = |script: &postext_engine::comics::Script,
+                   fresh: bool,
+                   mut record: Option<&mut Vec<Value>>|
+     -> Result<(Boards, SheetText)> {
         if fresh {
             letterer.clear()
         }
@@ -171,19 +200,35 @@ pub(super) fn project(
         )?;
         Ok((boards, text))
     };
+    let project = |(boards, text): &(Boards, SheetText), requests: Vec<Value>| -> Result<Value> {
+        let pages = match boards {
+            Boards::Single(sheet) => vec![page(sheet, text.view(sheet), page_index, base)?],
+            Boards::Pair(pair) => vec![
+                page(&pair.left, text.side(pair, Side::Left), page_index, base)?,
+                page(&pair.right, text.side(pair, Side::Right), page_index + 1, base)?,
+            ],
+        };
+        Ok(json!({"requests":requests,"pages":pages}))
+    };
     let mut requests = vec![];
-    let result = run(true, Some(&mut requests))?;
-    let fresh = rec.sample("fresh", || run(true, None))?;
-    let cached = rec.sample("cached", || run(false, None))?;
+    let result = run(script, true, Some(&mut requests))?;
+    if let Some(chapter) = updated {
+        let next = chapter.comics().nth(ordinal).unwrap().1;
+        let mut edited = vec![];
+        let reference = run(next, true, Some(&mut edited))?;
+        let change =
+            rec.transition("edit", |measure| if measure { run(next, false, None) } else { run(script, true, None) })?;
+        assert_eq!(change, reference);
+        let undo = rec.transition("undo", |measure| run(if measure { script } else { next }, false, None))?;
+        assert_eq!(undo, result);
+        let mut out = project(&change, edited)?;
+        out["original"] = project(&undo, requests)?;
+        rec.sample("encode", || Ok(serde_json::to_vec(&out["pages"]).unwrap()))?;
+        return Ok(out);
+    }
+    let fresh = rec.sample("fresh", || run(script, true, None))?;
+    let cached = rec.sample("cached", || run(script, false, None))?;
     assert_eq!(result, fresh);
     assert_eq!(result, cached);
-    let (boards, text) = cached;
-    let pages = match &boards {
-        Boards::Single(sheet) => vec![page(sheet, text.view(sheet), page_index, base)?],
-        Boards::Pair(pair) => vec![
-            page(&pair.left, text.side(pair, Side::Left), page_index, base)?,
-            page(&pair.right, text.side(pair, Side::Right), page_index + 1, base)?,
-        ],
-    };
-    Ok(json!({"requests":requests,"pages":pages}))
+    project(&cached, requests)
 }

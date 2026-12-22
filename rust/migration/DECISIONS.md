@@ -6711,3 +6711,43 @@ stored axis and the baseline in each case. The largest displacement
 was 1.74 px. The [auditor](comics/audit.py) pins the original inputs
 and results for this group and for `--examples`, the 48-sheet-job
 subset that first found the defect.
+
+## 250 — Bound repeated geometry tests within a panel search (#2610)
+
+**Context.** Unchanged sheet calls reuse the final lettering of a
+panel. A one-character edit invalidates that solution and may affect
+later panels. On the [illustrated workload](BENCHMARKS.md#native-illustrated-sheets-2608)
+the fresh balloon-kinds page costs 323.570250 ms on the M4. Sampling
+a single direct replay at 1 ms for seven seconds found 3,670 top
+frames in the pair evaluator, 467 in the art evaluator, 437 in the
+polygon predicate and 213 in constructing a footprint. The 1.x
+algorithm scans each shape against neighbouring balloons in a number
+of different sequences. The ordered scan cache avoids identical
+sequences. Changing one neighbour still repeats all the intersections
+against the others. A single core can have 96 edges.
+
+**Decision.** Reuse exact geometric results within a single search.
+An origin in a search's pool identifies the unit, variant and exact
+translation. A fixed neighbour is identified by its unit, variant and
+exact translation in the same contest. The concession level affects
+scene protection and margins but does not change the body polygons
+or connector positions. Keep the two identities separate. Use bounded
+scratch space and fall back to direct evaluation when full. Discard
+the scratch space with the search. Keep the public individual score
+and its term breakdown as an independent uncached path.
+
+Preserve scoring term order, including tangencies, near-edge cases
+and every signed weight. Do not aggregate neighbouring costs before
+adding them. Do not approximate the boundary predicate or assume
+generated convexity for public variant inputs. Every visited candidate
+still consumes the existing evaluation budget and observes the same
+cancellation checks. The optimization has no effect on a finished
+panel's lifetime or invalidation policy.
+
+**Checks.** Use the [actual edit](BENCHMARKS.md#changing-one-utterance-2610)
+and the existing unconstrained, crossing, signed-weight, mirrored,
+translated and generated cases. Compare all recorded decisions, cost
+fields, diagnostics, downstream solver inputs and projected sheets.
+Run both targets over the broad set. Retain the twelve existing
+coordinate differences with the interpreted hosts and investigate any
+additional change separately.

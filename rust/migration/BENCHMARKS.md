@@ -16274,3 +16274,57 @@ kinds at 323.570250, tebeo at 65.766667, right-to-left manga at
 searches separately before drawing conclusions about interactive
 latency. With the earlier dialogue probes included, test executables
 are 5,341,472 bytes native and 5,262,906 bytes bare WebAssembly.
+
+### Changing one utterance (#2610)
+
+Use the [complete sheet setup](#native-illustrated-sheets-2608).
+Start from dca919c19 with the edit probes added in this section's
+commit. The script chooses the first panel with the most lettering
+items and inserts a single exclamation point at the end of its first
+utterance, using its absolute UTF-16 source map. The original source,
+settings, requests and output have to match the first 24 timed scripts.
+The auditor verifies the inserted unit, the edited map and both sides
+of the comparison. It rejects a no-op.
+
+```sh
+src=rust/migration/comics
+work=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/illustrated.mjs" \
+    "$work/$host" --illustrated --edits
+done
+infile="$work/wasm/illustrated-inputs.jsonl"
+env PATH="" "$dir/release/examples/comic_dialogue" --illustrated "$POSTEXT_SHEET_FONTS" \
+  < "$infile" > "$work/direct.jsonl"
+node "$src/wasm.mjs" "$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  --illustrated < "$infile" > "$work/bare.jsonl"
+python3 -B "$src/audit.py" "$work" --books --require \
+  --illustrated "$work/direct.jsonl" --output "$work/timed.json"
+python3 -B "$src/audit.py" "$work" --books --require --smoke \
+  --illustrated "$work/bare.jsonl" --before "$work/timed.json"
+```
+
+Measure the source splice and full chapter parse, composition after
+a change, undo and encoding of the projected page array to JSON
+separately. The native source probe includes conversion to a UTF-8
+boundary, a new document and lookup of the changed fence. Both
+composers start each timed edit with only the original sheet in the
+panel cache. The test restores the JS map or recomposes that original
+in Rust outside the interval. Each trial composes the changed script
+against the original state. Undo starts from the edited sheet with
+the old entries still retained. Neither edit nor undo includes source
+preparation, loading resources, projection to JSON, verification or
+the surrounding book. The two encoding measurements use UTF-8 bytes
+in Rust and a JS string in the original. This is diagnostic work
+outside the native API.
+
+Before changing search, the native M4 run measured 101 samples after
+five warmups on each of 24 scripts. Median per-script p50/p95/p99 in
+ms were 1.438854/1.464521/1.560854 for the change and
+0.003437/0.003521/0.004063 for undo. The edit requested 792 allocations
+and 300,211.5 bytes at the median. Three p50s exceeded 16 ms, with
+288.240792 for balloon kinds, 22.660250 for tebeo and 21.378000 for
+right-to-left manga. Source p50 was 0.061042 ms. JSON encoding alone
+cost 0.008521 ms. Verification includes both original and both Rust
+targets. The [decision](DECISIONS.md#250--bound-repeated-geometry-tests-within-a-panel-search-2610)
+records a separate sampling profile of the unedited page.

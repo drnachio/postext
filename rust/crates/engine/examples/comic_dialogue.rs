@@ -77,6 +77,23 @@ mod native {
         count: usize,
     }
     impl super::dialogue::Timer for Repeat<'_> {
+        fn transition<T: PartialEq + std::fmt::Debug>(
+            &mut self,
+            key: &'static str,
+            mut run: impl FnMut(bool) -> postext_engine::Result<T>,
+        ) -> postext_engine::Result<T> {
+            run(false)?;
+            let expected = run(true)?;
+            for _ in 1..5 {
+                run(false)?;
+                assert_eq!(run(true)?, expected);
+            }
+            for _ in 0..self.count {
+                run(false)?;
+                assert_eq!(self.rec.time(key, || run(true))?, expected);
+            }
+            Ok(expected)
+        }
         fn sample<T: PartialEq + std::fmt::Debug>(
             &mut self,
             key: &'static str,
