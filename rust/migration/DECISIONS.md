@@ -5030,3 +5030,43 @@ and editorial content embedded in settings need distinct accessibility
 review. Check the existing content-in-configuration diagnostic and
 explicit opt-outs against both original hosts. Preserve the old page
 projection and its costs before extending it.
+
+## 201 — Expose the reading sequence of full-page section designs
+
+**Decision for #2571.** A hidden title can be the only structural block
+of a lesson page. The visible title and paragraphs may live in the
+heading style that opens it. Preserve this distinction in the native
+VDT before publication. Keep the existing source block, outline target,
+page breaks and selection offsets. Publish a borrowed sequence of
+design elements associated with that block and with the exact drawing
+ranges on that page. Text offsets there refer to the template text.
+Never invent Markdown ranges for configuration strings.
+
+Recognize the legacy representation conservatively. Require a single
+hidden heading on the opening page of its own section, a unique
+page-anchored title matching that heading after case and whitespace
+normalization, and additional page-anchored editorial material from
+that same style. Take authored order, including a kicker before the
+title. Exclude ordinary slots, inherited pages, running numbers,
+placeholder-only furniture, rules, panels and decorative images.
+A title supplied by a heading field can still identify the heading.
+Keep the full logical string and inline emphasis of an accepted text,
+separate from its visual wrapping. Do not silently restore a hidden
+tail from a clipped or shortened label. Keep the design diagnosis
+independent of these decisions. An allowed phrase, threshold or switch
+affects author guidance only. Ambiguous layouts keep the existing
+source-block interpretation.
+
+Use the same sequence in fixed and reflowing publications. Reuse the
+heading's identity exactly once. Connect actual PDF ink to the heading,
+paragraph and figure nodes in logical order. Keep the repeated artwork
+outside that order. Preserve existing backdrop painting and text
+positions, including in the display list. This intentionally improves
+on the [previously measured behaviour](results/sections/reading-before.json).
+Both 1.x PDF modes lack structure associations for all 16 text elements.
+The native output has three empty headings. Reflowable books omit the
+nine lesson paragraphs and the native fixed overlay also omits them.
+All three native file validations pass even with this loss. Check the
+association graph, actual words and order separately from validator
+results and bitmap equality. Never use these legacy omissions as the
+expected output of a new accessible publication.

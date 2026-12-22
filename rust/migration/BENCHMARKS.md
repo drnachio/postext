@@ -11754,3 +11754,16 @@ PATH="" rust/target/release/examples/design_review < "$work/content-wasm" > "$wo
 python3 rust/migration/config/verify-content.py "$work/content-wasm" "$work/content-native" \
   --rust "$work/content-rust" --baseline rust/migration/results/sections/content-before.json
 ```
+
+### Standalone lesson reading order (#2571, ADR 201)
+
+The [pre-change reading check](results/sections/reading-before.json)
+at `6603c258b` uses the section publication commands, both original
+hosts, the native CLI, `--require-warnings` and the unchanged original
+hashes. The direct release build at 101 samples on the M4 wrote
+PDF in 3.12025 / 3.49883 / 3.88421 ms, fixed HTML in 0.30608 /
+0.31471 / 0.32200 ms and fixed EPUB in 2.63950 / 2.72667 / 2.75212
+ms (p50 / p95 / p99). Flow HTML and EPUB took 0.00446 / 0.00450 /
+0.00454 and 0.06346 / 0.06588 / 0.06942 ms, respectively. Neither flow
+file contained any of the nine lesson paragraphs. They provide a cost
+baseline for restoring the material. They are incomplete publications.
