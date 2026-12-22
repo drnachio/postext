@@ -10559,3 +10559,38 @@ across language, aspect, mirror and axis changes. Verify both visible
 UTF-8 slices and prepared UTF-16 ranges after each change. These
 controls end at the text blocks and the geometry used to fit them.
 Glyph selection and actual paint transforms require separate evidence.
+
+### Drawing from selected lettering (#2587, #2606)
+
+The [independent comparison](BENCHMARKS.md#native-lettering-draw-replay-2606)
+checks all 3,296 drawing requests from the two original hosts against
+native Rust and bare WASM. All transforms, strings, colours, tracking,
+directions and faces agree. So do all 18,559 glyph IDs, clusters,
+advances and offsets. The 342 zero IDs in the 22 out-of-subset inputs
+stay queryable through `LetterPaint::missing`. The 180 translated
+utterances have complete coverage in these probes.
+
+Six coordinates initially differed in `test/21`. The shaped string
+`待って！` has a combined advance of 3,950 design units in that face.
+The next punctuation starts after four measured cells of 1,000 units.
+Share the line solver's measured run boundaries when advancing the
+drawing origin between adjacent marks. Retain the actual OpenType
+advance within each request.
+
+The [position checker](comics/positions.mjs) rebuilds the visible
+intervals from the original lines and order permutations, removes
+directional isolates, resolves annotation bases and positions the
+original shaped glyphs using the submitted affine matrix. It uses
+independent grapheme segmentation for tracking and sorted cluster
+boundaries for both directions. All glyph origins, pens, advances,
+visible UTF-16 ranges, logical strings and original source positions
+agree, including 102 annotation glyphs and three compressed fullwidth
+pairs. These are derived positions. The 1.x browser API does not expose
+the browser's fallback or rasterizer glyph stream. Stand-alone coverage
+excludes alternate vertical face registration, implicit system fonts
+and final panel placement.
+
+The Rust tests separately check a missing supplementary character in
+an isolate, rebased source intervals, compressed punctuation, a turned
+ellipsis, ruby, heterogeneous faces, cancellation, invalid indices
+and direct drawing via [the public API](../crates/engine/README.md#paint-lettering-and-find-missing-glyphs).

@@ -37,7 +37,13 @@ fn word(worker: &mut Typesetter, font: &FontSpec<'_>, text: &[u16], rtl: bool) -
     (width * font.px) / f64::from(f.upem)
 }
 
-fn run_width(worker: &mut Typesetter, font: &FontSpec<'_>, text: &[u16], rtl: bool, levels: &[u8]) -> f64 {
+pub(in crate::comics::lettering) fn run_width(
+    worker: &mut Typesetter,
+    font: &FontSpec<'_>,
+    text: &[u16],
+    rtl: bool,
+    levels: &[u8],
+) -> f64 {
     let mut width = 0.;
     let mut at = 0;
     for (i, &c) in text.iter().enumerate() {

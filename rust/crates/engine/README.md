@@ -4032,3 +4032,65 @@ positions. A hidden run can have an empty visible string. A reading
 has its own text, direction and box. Use its `units` range to locate
 its base. Lettering ink here means the metric rectangles used for
 fitting. A painted outline can overhang them.
+
+## Paint lettering and find missing glyphs
+
+Use the same prepared text and font library that produced the lines.
+Draw after selecting and translating the placement. `LetterPainter`
+reuses its scratch buffers. The resulting `LetterPaint` owns a flat
+glyph array and draws in visual order. Its `letters` method borrows
+the same display primitive used for ordinary text. The example maps
+each outline's origin to page pixels without opening a window.
+
+```rust
+use postext_engine::{GlyphCache, Point, Result, Typesetter, comics::lettering::*};
+
+fn main() -> Result<()> {
+    let path = std::env::args_os().nth(1).expect("path to the regular font");
+    let bytes = std::fs::read(path).expect("read the supplied font");
+    let mut fonts = Typesetter::default();
+    fonts.register_font("Letter", bytes)?;
+    let mut prefs = Presets::new(16., "en");
+    prefs.family = Some("Letter");
+    let styles = prefs.styles()?;
+    let opts = LetterOptions::new(&styles[0], "en", false);
+    let mut buf = LetterWorker::default();
+    let raw = LetterText::plain("The night falls!");
+    let text = buf.prepare(&mut fonts, &raw, opts)?;
+    let cuts = text.break_points(opts.breaks);
+    let measure = buf.measure(&mut fonts, &text, opts)?;
+    let mut search = measure.search(&cuts)?;
+    let set = search.typeset(1.8, None, 1)?.remove(0);
+    drop(search);
+    let placed = set.translated(Point::new(72., 96.))?;
+    let art = LetterPainter::default().paint(&mut fonts, &text, &placed)?;
+    for (cmd, glyph) in art.missing() {
+        eprintln!("missing in {:?} at {:?}", cmd.run.font, glyph.source());
+    }
+    let mut cache = GlyphCache::new(fonts.fonts(), 65536);
+    for i in 0..art.commands().len() {
+        let span = art.letters(fonts.fonts(), i).expect("same font library");
+        for glyph in span.glyphs {
+            let path = cache.outline(span.run.font, glyph.id)?;
+            let transform = span.placement(glyph);
+            assert_eq!(transform.apply(Point::ZERO), glyph.origin);
+            println!("{:?} {:?} {} commands", glyph.source(), glyph.origin, path.len());
+        }
+    }
+    Ok(())
+}
+```
+
+`LetterDraw::text` borrows the logical characters. `paint_text`
+includes any substituted outlines. An annotation points to its
+base's source range. `glyph.cluster` is local to the visible line
+in UTF-16. `glyph.source()` addresses the original script. Draw with
+`Letters::placement` once. It already includes the cell turn,
+compression, OpenType placement offsets and translation. The separate
+draw transform describes the request before glyph placement.
+
+Pass resolved hexadecimal colours or `transparent`. The stand-alone
+painter uses the selected faces and each block's shaping language.
+If a glyph is missing, supply adequate coverage and repeat
+measurement and placement before publishing. The paint observer can
+inspect the unscaled OpenType data during the operation.

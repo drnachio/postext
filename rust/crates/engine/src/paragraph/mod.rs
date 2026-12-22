@@ -23,6 +23,7 @@ mod forced;
 mod general;
 mod ideographic;
 mod ink;
+pub(crate) use ink::orientation;
 mod input;
 mod leader;
 mod links;

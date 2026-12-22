@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const compiled=new WebAssembly.Module(readFileSync(process.argv[2]));
 assert.deepEqual(WebAssembly.Module.imports(compiled),[]);
 const {memory,fixture_buffer,fixture_run,fixture_result,fixture_face}=new WebAssembly.Instance(compiled).exports;
-if(process.argv.includes('--widths')||process.argv.includes('--typeset')){
+if(process.argv.some(a=>['--widths','--typeset','--glyphs'].includes(a))){
   const faces=JSON.parse(readFileSync(new URL('./rank-faces.json',import.meta.url)));
   for(const face of faces){
     const info=Buffer.from(JSON.stringify(face));
@@ -16,7 +16,7 @@ if(process.argv.includes('--widths')||process.argv.includes('--typeset')){
     const view=new Uint8Array(memory.buffer,at,info.length+data.length);
     view.set(info);
     view.set(data,info.length);
-    assert(fixture_face(info.length,process.argv.includes('--typeset')),face.path);
+    assert(fixture_face(info.length,process.argv.includes('--glyphs')?2:Number(process.argv.includes('--typeset'))),face.path);
   }
 }
 // Node readline also splits at U+2028 and U+2029, both legal inside

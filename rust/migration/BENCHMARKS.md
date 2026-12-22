@@ -15533,3 +15533,44 @@ glyph occurrences in 22 synthetic Japanese and Chinese cases using
 episode subsets. No glyph is missing in the 180 actual translated
 utterances. The checker verifies the previous block digests and fails
 if a missing glyph appears in the translated episode. See [ADR 243](DECISIONS.md#243--preserve-the-drawing-request-and-its-source-when-shaping-lettering-2606-2587).
+
+### Native lettering draw replay (#2606)
+
+Use the verified `$drawing` folder from the
+[original request probes](#dialogue-drawing-baseline-2606) and
+the two [dialogue builds](#direct-dialogue-line-selection-2606).
+First check the `$lines` inputs against `comics-lines-before.json`.
+The direct examples take those original utterances and settings.
+Each sets the requested alternatives directly from the face files
+before measuring paint. No 1.x blocks, choices, widths or commands
+are supplied to the engine.
+
+```sh
+root=${CARGO_TARGET_DIR:-rust/target}
+inputs="$lines/wasm/ranking-inputs.jsonl"
+module="$root/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+env PATH="" "$root/release/examples/comic_dialogue" --glyphs "$PWD" \
+  < "$inputs" > "$drawing/native-run"
+node rust/migration/comics/wasm.mjs "$module" --glyphs < "$inputs" > "$drawing/module-run"
+proof=rust/migration/results/comics-glyphs-before.json
+python3 -B rust/migration/comics/audit.py "$drawing" --painting --before "$proof" \
+  --glyphs "$drawing/module-run" --smoke --require
+python3 -B rust/migration/comics/audit.py "$drawing" --painting --before "$proof" \
+  --glyphs "$drawing/native-run" --require --output "$drawing/direct.json"
+for run in native-run module-run; do
+  node rust/migration/comics/positions.mjs "$lines" "$drawing" "$drawing/$run"
+done
+```
+
+[Native replay](results/comics-glyphs-direct.json) on the same M4,
+five warmups then 101 calls per utterance. Median p50 / p95 / p99
+across the 227 inputs is 0.013875 / 0.014042 / 0.015458 ms. Median
+seven allocation requests totalling 10,824 bytes. This includes
+all selected choices, script maps, real ink bounds and placed glyphs.
+It excludes line setting, the observation callback used for projection,
+exchange and outline extraction. Compare the 1.x `shaped` path only
+as a reference for the work of producing the requests and resolving
+their glyphs. It includes a JS recorder and omits the native ink
+and original-source data. The release executable is 4,699,520 bytes
+and the import-free WASM replay 4,527,587 bytes. The latter was
+checked for correctness without a wall-time claim.

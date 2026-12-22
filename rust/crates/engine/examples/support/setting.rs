@@ -7,6 +7,8 @@ use serde_json::{Value, json};
 #[derive(Default)]
 pub(super) struct Replay {
     pub typeset: bool,
+    pub glyphs: bool,
+    painter: LetterPainter,
     faces: Typesetter,
     buffer: LetterWorker,
     breaker: Breaker,
@@ -100,6 +102,20 @@ impl Replay {
         options.mirrored = row["opts"]["mirrored"] == true;
         let raw = read(&row["raw"])?;
         let prepared = self.buffer.prepare(&mut self.faces, &raw, options)?;
+        if self.glyphs {
+            let aspect = row["opts"]["aspect"].as_f64().unwrap();
+            let pts = self.breaker.breaks(&prepared, options.breaks);
+            let measure = self.buffer.measure(&mut self.faces, &prepared, options)?;
+            let set = measure.search(&pts)?.typeset(aspect, None, 3)?;
+            let direct = rec.sample("shaped", || {
+                set.iter().map(|s| self.painter.paint(&mut self.faces, &prepared, s)).collect::<Result<Vec<_>>>()
+            })?;
+            return set
+                .iter()
+                .zip(&direct)
+                .map(|(s, d)| super::display::drawing(&mut self.painter, &mut self.faces, &prepared, s, d))
+                .collect();
+        }
         if self.typeset {
             let aspect = row["opts"]["aspect"].as_f64().unwrap();
             let set = rec.sample("full", || {

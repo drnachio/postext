@@ -5,7 +5,7 @@ use postext_measure::CjkRegion;
 use postext_measure::cjk::classes::uax_vertical_orientation;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum Mark {
+pub(crate) enum Mark {
     /// Turn about the ink centre if the face has no alternate.
     Turn { stretch: bool },
     /// Use a vertical alternate, else translate the horizontal outline.
@@ -14,7 +14,7 @@ pub(super) enum Mark {
     Bracket(char, char),
 }
 
-pub(super) fn dash(code: u16) -> bool {
+pub(crate) fn dash(code: u16) -> bool {
     matches!(code, 0x2014 | 0x2015 | 0x2e3a | 0x2e3b | 0x2013 | 0xff0d)
 }
 
@@ -24,7 +24,7 @@ fn small_kana(c: char) -> bool {
         | 'ㇰ'..='ㇿ' | '\u{1b132}' | '\u{1b150}'..='\u{1b152}' | '\u{1b155}' | '\u{1b164}'..='\u{1b167}')
 }
 
-pub(super) fn mark(c: char, region: CjkRegion) -> Option<Mark> {
+pub(crate) fn mark(c: char, region: CjkRegion) -> Option<Mark> {
     use CjkRegion::{Japan, Mainland};
     use Mark::{Bracket, Offset, Turn};
     match c {
@@ -59,7 +59,7 @@ pub(super) fn mark(c: char, region: CjkRegion) -> Option<Mark> {
 /// A fullwidth Japanese question or exclamation pair stands on one em.
 /// The narrow outlines retain their true proportions. Keep both authored
 /// scalars in the VDT, the source map and the PDF's Unicode mapping.
-pub(super) fn narrow_pair(text: &str) -> Option<&'static str> {
+pub(crate) fn narrow_pair(text: &str) -> Option<&'static str> {
     match text {
         "！！" => Some("!!"),
         "！？" => Some("!?"),

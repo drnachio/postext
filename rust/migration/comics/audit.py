@@ -364,7 +364,11 @@ def audit(args, suite, old):
                 check(row["markdown"] == old[key]["markdown"], key, "changed block kinds or parser diagnostics")
         if "control" in direct:
             changes = dict(mismatches=0, first=[], maxDelta=0)
-            compare(control, direct["control"], [], changes)
+            actual = direct["control"]
+            if suite == "glyphs" and actual and isinstance(actual[0], dict):
+                # See positions.mjs for the independent source and affine checks.
+                actual = [choice["commands"] for choice in actual]
+            compare(control, actual, [], changes)
             row["comparison"] = changes
             counts["matched"] += changes["mismatches"] == 0
             counts["different"] += changes["mismatches"]

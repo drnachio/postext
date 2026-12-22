@@ -2,6 +2,7 @@
 //! each operation. The same worker can alternate languages and axes
 //! without changing global shaping or punctuation state.
 mod advance;
+pub(super) use advance::run_width;
 mod cells;
 mod display;
 mod face;

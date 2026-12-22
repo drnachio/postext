@@ -82,7 +82,7 @@ pub struct GlyphRun {
     pub span: Option<u32>,
     pub(crate) leader: bool,
     /// This face continues the preceding measured word interval.
-    pub(super) continuation: bool,
+    pub(crate) continuation: bool,
     pub(crate) link_span: Option<std::num::NonZeroU32>,
     /// Bounds of the visible glyph ink relative to the line's aligned
     /// origin. Whitespace can have advance without ink.

@@ -82,3 +82,58 @@ pub(super) fn project(set: &SetText) -> Value {
     }
     item
 }
+
+// The OpenType visitor is outside the measurement. Check that the
+// observed and unobserved products are identical, including ink, glyph
+// placement and the correspondence with the original script.
+pub(super) fn drawing(
+    painter: &mut LetterPainter,
+    faces: &mut postext_engine::Typesetter,
+    text: &LetterText,
+    set: &SetText,
+    direct: &LetterPaint,
+) -> postext_engine::Result<Value> {
+    let mut blocks = vec![Vec::<Value>::new(); set.readings.len() + 1];
+    let replay = painter.paint_with(faces, text, set, None, |d, raw| {
+        let run = &d.run;
+        let glyphs: Value = raw
+            .iter()
+            .map(|g| {
+                json!({"gid":g.id,"cluster":g.cluster,"xAdvance":g.x_advance,
+            "yAdvance":g.y_advance,"xOffset":g.x_offset,"yOffset":g.y_offset})
+            })
+            .collect();
+        let col = run.color;
+        let color = format!("#{:02x}{:02x}{:02x}", col.r, col.g, col.b);
+        assert_eq!(col.a, 255);
+        let index = d.reading.map_or(0, |i| i + 1);
+        blocks[index].push(json!({"text":d.paint_text(),"transform":d.transform.0,"face":run.font.index(),
+           "px":run.size,"color":color,"rtl":run.rtl(),"tracking":d.tracking,"upem":d.upem,"glyphs":glyphs}));
+    })?;
+    assert_eq!(&replay, direct);
+    assert_eq!(direct.missing().count(), direct.glyphs().iter().filter(|g| g.id == 0).count());
+    let placements: Value = direct
+        .commands()
+        .iter()
+        .map(|d| {
+            let positions: Value = direct.glyphs()[d.run.glyphs.clone()]
+                .iter()
+                .map(|g| {
+                    json!([
+                        g.id,
+                        g.cluster,
+                        g.cluster_end,
+                        g.source_start,
+                        g.source_end,
+                        g.origin.x,
+                        g.origin.y,
+                        g.pen,
+                        g.advance
+                    ])
+                })
+                .collect();
+            json!({"logical":d.text(),"line":d.line,"part":d.part,"reading":d.reading,"positions":positions})
+        })
+        .collect();
+    Ok(json!({"commands":blocks,"placements":placements}))
+}

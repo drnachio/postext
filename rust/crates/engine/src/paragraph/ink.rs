@@ -1,6 +1,6 @@
 mod edges;
 mod marks;
-mod orientation;
+pub(crate) mod orientation;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -712,19 +712,7 @@ impl Ink {
                     run.color = style.math.color.unwrap_or(color);
                     run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
-                    let slot = worker.slot(part.font)?;
-                    for glyph in &glyphs[run.glyphs.clone()] {
-                        if let Some([x, y, w, h]) = worker.registry.glyph_extents(slot.font_id, glyph.id) {
-                            let area = crate::Rect::new(
-                                f64::from(x),
-                                f64::from(y) + f64::from(h),
-                                f64::from(w),
-                                -f64::from(h),
-                            );
-                            let paint = run.placement(glyph, metrics.units_per_em).bounds(area);
-                            run.ink = Some(run.ink.map_or(paint, |r| r.union(paint)));
-                        }
-                    }
+                    run.measure_ink(worker, &glyphs, metrics.units_per_em)?;
                 }
                 marks::append_cell(&mut runs, run, p.cell_tail && j == 0, pen);
             }
@@ -845,5 +833,19 @@ pub(super) struct Context<'a> {
 impl Context<'_> {
     fn scale(&self, worker: &Typesetter, id: FontId, slot: usize) -> f64 {
         self.faces.specs[slot].px / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
+    }
+}
+
+impl GlyphRun {
+    pub(crate) fn measure_ink(&mut self, worker: &mut Typesetter, glyphs: &[Glyph], units_per_em: u16) -> Result<()> {
+        let slot = worker.slot(self.font)?;
+        for glyph in &glyphs[self.glyphs.clone()] {
+            if let Some([x, y, w, h]) = worker.registry.glyph_extents(slot.font_id, glyph.id) {
+                let area = crate::Rect::new(f64::from(x), f64::from(y) + f64::from(h), f64::from(w), -f64::from(h));
+                let paint = self.placement(glyph, units_per_em).bounds(area);
+                self.ink = Some(self.ink.map_or(paint, |r| r.union(paint)));
+            }
+        }
+        Ok(())
     }
 }

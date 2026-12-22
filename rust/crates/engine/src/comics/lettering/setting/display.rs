@@ -96,6 +96,10 @@ pub struct LetterBlock {
     pub upright_digits: u8,
     /// Vertical centre in em units.
     pub central: f64,
+    /// Optional shaping language used during measurement.
+    pub language: Option<Arc<str>>,
+    /// Whether enclosed symbols participate in CJK composition.
+    pub enclosed: bool,
     /// Reading order.
     pub lines: Box<[LetterLine]>,
 }
@@ -255,6 +259,8 @@ impl LetterMeasure<'_> {
             vertical: vertical.then_some(region),
             upright_digits,
             central,
+            language: self.options.language.map(Arc::from),
+            enclosed: self.options.breaks.enclosed_as_cjk,
             lines: lines.into_boxed_slice(),
         })
     }

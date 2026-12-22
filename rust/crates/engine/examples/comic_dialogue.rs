@@ -79,13 +79,14 @@ mod native {
     }
 
     pub(super) fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
-        let count = if std::env::args().any(|a| a == "--smoke") { 1 } else { 101 };
-        let segment = std::env::args().any(|a| a == "--segments");
+        let count = if std::env::args_os().any(|a| a == "--smoke") { 1 } else { 101 };
+        let segment = std::env::args_os().any(|a| a == "--segments");
         let mut args = std::env::args_os();
-        let mut replay = if args.any(|arg| arg == "--widths" || arg == "--typeset") {
+        let mut replay = if args.any(|arg| matches!(arg.to_str(), Some("--widths" | "--typeset" | "--glyphs"))) {
             let mut replay =
                 super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")))?;
-            replay.typeset = std::env::args().any(|a| a == "--typeset");
+            replay.typeset = std::env::args_os().any(|a| a == "--typeset");
+            replay.glyphs = std::env::args_os().any(|a| a == "--glyphs");
             Some(replay)
         } else {
             None

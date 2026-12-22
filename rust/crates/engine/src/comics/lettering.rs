@@ -4,6 +4,7 @@
 mod angle;
 mod body;
 mod breaks;
+mod drawing;
 mod fit;
 mod geometry;
 mod penalty;
@@ -20,6 +21,7 @@ pub const CONTOUR_NOTICES: &str = include_str!("../../data/CONTOUR_NOTICES.txt")
 
 pub use body::{Body, BodyBuilder};
 pub use breaks::{BreakPoint, BreakPolicy, Breaker, CjkLineBreakLevel};
+pub use drawing::{LetterDraw, LetterPaint, LetterPainter};
 pub use fit::{Axes, fit_superellipse};
 pub use geometry::{Boundary, append_path, path_data};
 pub use prepare::{Preparer, TextPolicy};

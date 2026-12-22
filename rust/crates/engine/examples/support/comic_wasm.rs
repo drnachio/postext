@@ -26,13 +26,14 @@ pub extern "C" fn fixture_buffer(len: u32) -> *mut u8 {
 // The descriptor occupies the first n bytes, followed by the raw
 // OpenType or WOFF2 file. No JSON expansion of font bytes is needed.
 #[unsafe(no_mangle)]
-pub extern "C" fn fixture_face(n: u32, typeset: bool) -> bool {
+pub extern "C" fn fixture_face(n: u32, mode: u32) -> bool {
     DATA.with_borrow(|bytes| {
         let Some((info, data)) = bytes.split_at_checked(n as usize) else { return false };
         let Ok(face) = serde_json::from_slice::<Value>(info) else { return false };
         LETTERING.with_borrow_mut(|ctx| {
             let replay = ctx.get_or_insert_with(Default::default);
-            replay.typeset = typeset;
+            replay.typeset = mode == 1;
+            replay.glyphs = mode == 2;
             replay.register(&face, data).is_ok()
         })
     })

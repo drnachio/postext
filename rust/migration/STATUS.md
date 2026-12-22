@@ -122,5 +122,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   independently reproduce all 9,037 of those advances. Both targets
   [set 628 alternatives](CONFORMANCE.md#typeset-dialogue-alternatives-2587-2606)
   with the expected visual runs, 30 readings and 2,096 ink rectangles.
-  Individual glyphs, placement, book flow, interactive integration
-  and complete exports remain open.
+  [Native and WASM paint](CONFORMANCE.md#drawing-from-selected-lettering-2587-2606)
+  agree on 3,296 requests and 18,559 shaped glyphs, including 342
+  missing characters from deliberately limited test faces. Panel
+  placement (#2607), book flow, interactive integration and complete
+  exports remain open.
