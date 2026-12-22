@@ -16158,3 +16158,34 @@ The effective panel inputs include 118 anchors, 167 protected regions,
 117 soft regions, three spine constraints, 75 neighbouring balloons,
 47 tails and 231 neighbouring art regions. The replay counts
 `softAvoid` by its actual field name.
+
+### Corrected fitted CSS measurement (#2609)
+
+Repeat the [precision setup](#fitted-font-size-regression-2609) with
+a current `POSTEXT_LETTER_DIST` and the same files. Set `broad` to the
+original run. Each host's folder must contain the inputs and results
+from its own run of `illustrated.mjs`.
+
+```sh
+fixed=$(mktemp -d)
+sheets=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/font-precision.mjs" \
+    "$fixed/$host" --illustrated
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/illustrated.mjs" \
+    "$sheets/$host" --illustrated --smoke
+done
+python3 -B "$src/font-precision.py" "$legacy" "$broad/wasm" \
+  --before "$proof/comics-precision-before.json" --fixed "$fixed" --output "$fixed/report.json"
+python3 -B "$src/font-layout.py" "$broad" "$sheets" \
+  --before "$proof/comics-precision-before.json" --output "$sheets/delta.json"
+```
+
+[Corrected measurements](results/comics-precision-fixed.json) on M4,
+101 samples and five warmups. Each read now shapes a real glyph.
+The median fractional width p50/p95/p99 in milliseconds was
+0.002250/0.003667/0.008750 with JS + WASM and
+0.001562/0.002188/0.003583 with JS + Node. The 12 ordinary integer
+controls kept their widths. Other sheet tests ran concurrently.
+The 24-script timed baseline and the small 48-job replay have
+identical results before and after the correction.

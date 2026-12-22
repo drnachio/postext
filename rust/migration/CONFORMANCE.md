@@ -10769,3 +10769,26 @@ includes 151 project records and 85 additional combinations of
 locale and overrides. The same palette lookup is used for panel
 artwork and dialogue. These comparisons stop before actual glyph
 measurement, fitting and placement.
+
+### Decimal sizes on fitted sheets (#2609)
+
+[ADR 248](DECISIONS.md#248--preserve-the-size-of-fitted-text-on-the-js-measurement-path-2609-2608)
+retains the original failure. The [width replay](BENCHMARKS.md#corrected-fitted-css-measurement-2609)
+now matches 24 of 24 independent font advances in each 1.x host,
+up from 12. The JS file adapter and stand-in canvas share a bounded
+whole-token scanner. The parser tests include signed tracking, line
+height, exponent notation, malformed runs of 200,000 digits, an
+absent family and 2,048 generated binary64 bit patterns.
+
+The [complete sheet delta](results/comics-precision-layout.json)
+checks both original traces and both corrected traces, including
+the order of operations and input identifiers. Of 562 views, 39
+request one of the affected base sizes. The only 35 changed views
+are in this set. There were 132 changed balloons, including 112
+outlines and 95 tail tips. Earlier changes affected the neighbouring
+ink passed to 86 solver calls. The panel geometry, sources, authored
+item requests and placement policy are unchanged. The overall line
+count falls from 10,808 to 8,774, with all 3,610 balloons present.
+Overflow notices go from 734 to 609. The other 184 notices remain.
+The verifier pins both full traces, including diagnostics, without
+overwriting the old results.

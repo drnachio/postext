@@ -40,7 +40,7 @@
 // browsers set it; a face of a feature family (`featureSettings`) with its
 // features on.
 
-import { fontStringFamilies, parseFontString } from '../measure/fontString.js';
+import { canvasFont, pixelSpacing } from '../measure/fontString.js';
 import { cssWeightOrderOf, isGenericFamily } from '../fonts/faces.js';
 import { parseUnicodeRange } from '../svg/fontRegistry.js';
 import type { HarfBuzz, HbFeatureSet, HbFontHandle, HbRunMeasure } from './harfbuzz.js';
@@ -310,14 +310,9 @@ function features(kerning: boolean, ligatures: boolean, own: readonly Feature[])
   return set;
 }
 
-// One unambiguous, bounded number (CodeQL: `\d*\.?\d+` backtracks on long runs of digits).
-const PX = /^(-?(?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px$/i;
-const SIZE = /(?:^|\s)((?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px(?:\s*\/\s*\S+)?\s/i;
-
 function pxOf(value: string): number | undefined {
   if (value === '0' || value === 'normal' || value === '') return 0;
-  const m = PX.exec(value.trim());
-  return m ? Number(m[1]) : undefined;
+  return pixelSpacing(value.trim());
 }
 
 function resolve(state: ContextState): Resolved | null {
@@ -325,16 +320,15 @@ function resolve(state: ContextState): Resolved | null {
   const known = resolvedCache.get(key);
   if (known !== undefined) return known;
   let out: Resolved | null = null;
-  const request = parseFontString(state.font);
-  const size = SIZE.exec(state.font);
+  const spec = canvasFont(state.font);
   const letterSpacingPx = pxOf(state.letterSpacing);
   const wordSpacingPx = pxOf(state.wordSpacing);
-  if (request && size && letterSpacingPx !== undefined && wordSpacingPx !== undefined) {
-    const px = Number(size[1]);
+  if (spec && letterSpacingPx !== undefined && wordSpacingPx !== undefined) {
+    const { request, families, px } = spec;
     const kerning = state.fontKerning !== 'none';
     const stack: FaceUse[] = [];
     let elsewhere = false;
-    for (const family of fontStringFamilies(state.font)) {
+    for (const family of families) {
       const list = faces.get(family.toLowerCase());
       if (!list) {
         if (!isGenericFamily(family)) elsewhere = true;

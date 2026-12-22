@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findPxSize, splitAtFontSize, withPxSize, fontStringFamily } from '../../measure/fontString.js';
+import { canvasFontSize, pixelSpacing, findPxSize, splitAtFontSize, withPxSize, fontStringFamily } from '../../measure/fontString.js';
 import { quoteFamily } from '../../measure/font.js';
 import { directiveAttrRanges, replaceTitleBreaks } from '../../parse/inlineFormatting.js';
 import { texLabelMatches } from '../../parse/equationLabels.js';
@@ -20,6 +20,33 @@ const text = (alphabet: readonly string[], max: number): string => {
 const ROUNDS = 4000;
 
 describe('font size scans', () => {
+  it('keeps the exponent together with a fractional CSS pixel size (#2609)', () => {
+    for (const n of ['1e-7', '2.3456789012345678e-9', '1E+20', '5e-324']) {
+      const f = `italic 700 ${n}px Example`;
+      expect(findPxSize(f)?.value).toBe(n);
+      expect(withPxSize(f, () => 11)).toBe('italic 700 11px Example');
+      expect(splitAtFontSize(f)).toEqual({ prefix: 'italic 700 ', family: 'Example' });
+    }
+  });
+
+  it('reads the shortest spelling of a finite positive double as a whole (#2609)', () => {
+    const data = new DataView(new ArrayBuffer(8));
+    let state = 2609;
+    const step = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0);
+    for (let i = 0; i < 2048; i++) {
+      data.setUint32(0, step() >>> 1);
+      data.setUint32(4, step());
+      const n = data.getFloat64(0);
+      if (!Number.isFinite(n)) continue;
+      const token = `${n}px`;
+      expect(canvasFontSize(`400 ${token} Example`)).toBe(n);
+      expect(pixelSpacing(`-${token}`)).toBe(-n);
+    }
+    for (const bad of ['12e999px', '10.23.4px', '1e-9px trailing', '1'.repeat(200_000) + 'px']) {
+      expect(pixelSpacing(bad)).toBeUndefined();
+    }
+  });
+
   const alphabet = ['0', '1', '9', '.', 'p', 'x', 'px', ' ', '\t', '\n', '/', 'a', '"', ',', '12px', '.5px', ' ', 'italic ', 'Serif'];
 
   it('find the size the expressions find', () => {

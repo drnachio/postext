@@ -9,6 +9,7 @@
 // and sets the lines the CLI and the browsers set. A host that has a
 // canvas (a browser, a Skia polyfill) keeps it, and this measures on it.
 
+import { canvasFontSize } from '../measure/fontString.js';
 import { installFontFileMeasure } from './fontFileMeasure.js';
 import type { HarfBuzzWasmSource } from './harfbuzz.js';
 import { loadHarfBuzz } from './harfbuzzLoad.js';
@@ -50,13 +51,10 @@ function warnOnce(font: string): void {
   console.warn(`[postext/shaping] no font file for "${font}": give one with noteMeasuredFace, or its text is set half an em a character`);
 }
 
-// One unambiguous, bounded number (CodeQL: `\d*\.?\d+` backtracks on long runs of digits).
-const PX = /((?:\d{1,15}(?:\.\d{1,15})?|\.\d{1,15})(?:e[-+]?\d{1,3})?)px/i;
-
 /** What the measuring canvas answers for a font it has no file of. */
 function unmeasured(font: string, text: string): TextMetrics {
   onUnmeasured(font);
-  const px = Number(PX.exec(font)?.[1] ?? 10);
+  const px = canvasFontSize(font) ?? 10;
   const width = [...text].length * px / 2;
   return {
     width,

@@ -1,0 +1,1523 @@
+{
+  "views": 562,
+  "differingViews": 35,
+  "totals": {
+    "viewsWithFittedSize": 39,
+    "downstreamInputs": 86,
+    "changedBalloons": 132,
+    "bbox": 132,
+    "text": 132,
+    "shape": 112,
+    "tailTip": 95,
+    "changedWarningLists": 35
+  },
+  "before": {
+    "balloons": 3610,
+    "lines": 10808,
+    "overflow": 734,
+    "warnings": 918
+  },
+  "after": {
+    "balloons": 3610,
+    "lines": 8774,
+    "overflow": 609,
+    "warnings": 793
+  },
+  "original": "35ad50300014e9dee9670e016201364ea064b6c1d124406c243ac33bfae8a0f1",
+  "fixed": "6be5cb9dd4d59c50257e26a7d0c9e904bc8fea475c969cc3c05f873b9a18b906",
+  "differences": {
+    "balloon-kinds/content.ar.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 1,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 27,
+        "maxDelta": 3622054223432052.5,
+        "first": [
+          [
+            "balloon-kinds/content.ar.md/0/1.requests.3.panel.foreign.4.x",
+            "88.25",
+            "162.38199228276866"
+          ],
+          [
+            "balloon-kinds/content.ar.md/0/1.requests.3.panel.foreign.4.y",
+            "56.89919713048567",
+            "42.71666666666664"
+          ],
+          [
+            "balloon-kinds/content.ar.md/0/1.requests.3.panel.foreign.4.width",
+            "3622054223432100.5",
+            "48.1874660505647"
+          ],
+          [
+            "balloon-kinds/content.ar.md/0/1.requests.3.panel.foreign.4.height",
+            "115.29722478664769",
+            "52.83400482847849"
+          ]
+        ]
+      },
+      "before": "4fa2fc460c1bd6e6bbfc68cd23df9a5d8897d19e851f8317ce23c454530014b3",
+      "after": "0f0c240d278393f5e53e5717951862e46a3c93b28bcaf586977691ae524b02d7"
+    },
+    "balloon-kinds/content.ca.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 4,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 27,
+        "maxDelta": 517436317633117.0,
+        "first": [
+          [
+            "balloon-kinds/content.ca.md/0/1.requests.2.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.ca.md/0/1.requests.2.panel.foreign.4.y",
+            "-140.57004546501037",
+            "42.71666666666665"
+          ],
+          [
+            "balloon-kinds/content.ca.md/0/1.requests.2.panel.foreign.4.width",
+            "517436317633157.25",
+            "40.22235388142493"
+          ],
+          [
+            "balloon-kinds/content.ca.md/0/1.requests.2.panel.foreign.4.height",
+            "510.2357099776398",
+            "48.625186693576424"
+          ]
+        ]
+      },
+      "before": "f6493024ff280e2de8fb5be386002368139a60f8c61f4e8ea94ec629e422d7b9",
+      "after": "cb7900a0d6244868eb97e364d56a724c7a805b40feb08b10d50c6390197e2226"
+    },
+    "balloon-kinds/content.de.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 18,
+        "maxDelta": 517436317633118.1,
+        "first": [
+          [
+            "balloon-kinds/content.de.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.de.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.de.md/0/1.requests.3.panel.foreign.4.y",
+            "-126.30263421989076",
+            "42.71666666666664"
+          ],
+          [
+            "balloon-kinds/content.de.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "39.13198599370648"
+          ]
+        ]
+      },
+      "before": "88cf27a66f72612a76fa284ad1f9c26aba734a844b73886a18cb4e3491096981",
+      "after": "813994091fe3f88c08de875b7e9b8f76e8fe6d9eb52145b010a8af848f663673"
+    },
+    "balloon-kinds/content.en.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 4,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 20,
+        "maxDelta": 517436317633106.56,
+        "first": [
+          [
+            "balloon-kinds/content.en.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.en.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.en.md/0/1.requests.3.panel.foreign.4.y",
+            "-135.81424171663713",
+            "42.71666666666664"
+          ],
+          [
+            "balloon-kinds/content.en.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "50.66702547345494"
+          ]
+        ]
+      },
+      "before": "bfb87f3a673a217f06759ac0017faf3cd5096fc81020ea3ac7dee73ec43a0600",
+      "after": "3a4fc9906c4e6a3422d9b9ac78278ee26bbdb5681e13f51aa377a64bd9aee576"
+    },
+    "balloon-kinds/content.es.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 3,
+        "changedBalloons": 4,
+        "bbox": 4,
+        "text": 4,
+        "shape": 4,
+        "tailTip": 4,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 50,
+        "maxDelta": 517436317633091.06,
+        "first": [
+          [
+            "balloon-kinds/content.es.md/0/1.requests.2.panel.foreign",
+            "[{'x': -258718158816278.5, 'y': -222.6601479552495, 'width': 517436317633157.25, 'height': 567.3",
+            "[]"
+          ],
+          [
+            "balloon-kinds/content.es.md/0/1.requests.3.panel.foreign.4.x",
+            "-258718158816278.5",
+            "267.02258695044014"
+          ],
+          [
+            "balloon-kinds/content.es.md/0/1.requests.3.panel.foreign.4.y",
+            "-222.6601479552495",
+            "44.19052889833546"
+          ],
+          [
+            "balloon-kinds/content.es.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "66.1828443871015"
+          ]
+        ]
+      },
+      "before": "995febe0d292944e10cfc0f67987d4e8a5124c3c249b6259f892499cacf73c98",
+      "after": "a27bf51e5b7995dbe7b3b5d13661459b527cd6b6e0ef215912ada96273a7af16"
+    },
+    "balloon-kinds/content.fr.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 18,
+        "maxDelta": 517436317633117.06,
+        "first": [
+          [
+            "balloon-kinds/content.fr.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.fr.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.fr.md/0/1.requests.3.panel.foreign.4.y",
+            "-93.01200798127832",
+            "42.71666666666665"
+          ],
+          [
+            "balloon-kinds/content.fr.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "40.15777044915585"
+          ]
+        ]
+      },
+      "before": "b984cc2f2280860ad80c4171f287ef4cc7d31a131837f66f7799a735db35046a",
+      "after": "fdaf1579ff44bcc9621c579e6d33a23165a72aa4b8cee7e2b8116d8f3d17e599"
+    },
+    "balloon-kinds/content.it.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 18,
+        "maxDelta": 517436317633114.9,
+        "first": [
+          [
+            "balloon-kinds/content.it.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.it.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.it.md/0/1.requests.3.panel.foreign.4.y",
+            "-102.52361547802474",
+            "42.71666666666665"
+          ],
+          [
+            "balloon-kinds/content.it.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "42.401601004171866"
+          ]
+        ]
+      },
+      "before": "577222b0260aaf6d4b8650c3b36f5950553aa3366643196d77b011f27bb0d473",
+      "after": "5dd9d1c3cdd3ca09998e291c736fb88a16fa66fdb39887b0649f1bb339ea3b46"
+    },
+    "balloon-kinds/content.pt.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 18,
+        "maxDelta": 517436317633125.7,
+        "first": [
+          [
+            "balloon-kinds/content.pt.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.pt.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.pt.md/0/1.requests.3.panel.foreign.4.y",
+            "-83.5004004845319",
+            "42.71666666666664"
+          ],
+          [
+            "balloon-kinds/content.pt.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "31.54898154334966"
+          ]
+        ]
+      },
+      "before": "19774f42432edbdc15e133eebc3f3259d512bd76bb51765ad587668fc2f69a12",
+      "after": "a7fbc95ad201ef00330d55d6b944bd28a87ec4c32b4a5b63cef3f934365fae4a"
+    },
+    "balloon-kinds/content.zh.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 18,
+        "maxDelta": 517436317633112.4,
+        "first": [
+          [
+            "balloon-kinds/content.zh.md/0/1.requests.2.panel",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047",
+            "{'index': 2, 'polygon': [{'x': 213.1206488095238, 'y': 352.41388095238096}, {'x': 85.77797619047"
+          ],
+          [
+            "balloon-kinds/content.zh.md/0/1.requests.3.panel.foreign.4.x",
+            "-517436317632761.75",
+            "273.29472817460316"
+          ],
+          [
+            "balloon-kinds/content.zh.md/0/1.requests.3.panel.foreign.4.y",
+            "12.814964123826215",
+            "42.71666666666664"
+          ],
+          [
+            "balloon-kinds/content.zh.md/0/1.requests.3.panel.foreign.4.width",
+            "517436317633157.25",
+            "44.889999534922254"
+          ]
+        ]
+      },
+      "before": "775d87d83064632e6d77823c67ca255e7100e41b665dae9ea5f3dda97d93e1d5",
+      "after": "eece48736af8619e728528633a42d35acbe558eb8259a275932a96b1299d808d"
+    },
+    "comic-double-spread/content.ar.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 2,
+        "bbox": 2,
+        "text": 2,
+        "shape": 2,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 38,
+        "maxDelta": 2345711306603573.5,
+        "first": [
+          [
+            "comic-double-spread/content.ar.md/0/1.requests.2.panel.foreign.1.x",
+            "-1172855653301121.2",
+            "711.5814566798938"
+          ],
+          [
+            "comic-double-spread/content.ar.md/0/1.requests.2.panel.foreign.1.y",
+            "476.8663524538947",
+            "316.06672619047623"
+          ],
+          [
+            "comic-double-spread/content.ar.md/0/1.requests.2.panel.foreign.1.width",
+            "2345711306603613",
+            "39.554065578478806"
+          ],
+          [
+            "comic-double-spread/content.ar.md/0/1.requests.2.panel.foreign.1.height",
+            "42.55686183181956",
+            "30.318936484062398"
+          ]
+        ]
+      },
+      "before": "38451d766a2407f74fbddee67a03bb52eb03584cf36975894105f96db757b95a",
+      "after": "72e9735a3ec61f3aa4dc539dd01fe97a19c3984c8d65581cbb687ca928c5f841"
+    },
+    "comic-double-spread/content.zh.md/0/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "downstreamInputs": 1,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 17,
+        "maxDelta": 586427826650850.8,
+        "first": [
+          [
+            "comic-double-spread/content.zh.md/0/1.requests.2.panel.foreign.1.x",
+            "-586427826650656",
+            "194.74705604567325"
+          ],
+          [
+            "comic-double-spread/content.zh.md/0/1.requests.2.panel.foreign.1.y",
+            "316.0667261904763",
+            "316.06672619047623"
+          ],
+          [
+            "comic-double-spread/content.zh.md/0/1.requests.2.panel.foreign.1.width",
+            "586427826650903.4",
+            "52.65946677178721"
+          ],
+          [
+            "comic-double-spread/content.zh.md/0/1.requests.2.panel.foreign.1.height",
+            "112.48509735282704",
+            "28.641453539304727"
+          ]
+        ]
+      },
+      "before": "13f69997bbfa0ae216c4d7a9d9e80ee0a2b3bd7eb91a636092a1720e891305f4",
+      "after": "8df3d1caf7ee5a9bc9c18bb5c74b4c343506274d8452a108381f5d9fba3f1106"
+    },
+    "manga-right-to-left/content.ar.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 16,
+        "maxDelta": 4809405588313593.0,
+        "first": [
+          [
+            "manga-right-to-left/content.ar.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M4809405588313716 234.88C4809405588313716 236.07 4806343774645838 237.26 4800254968182327 238.45",
+            "M244.17 220.4C244.17 221.17 244.15 221.94 244.11 222.7C244.06 223.47 244 224.23 243.91 224.99C24"
+          ],
+          [
+            "manga-right-to-left/content.ar.md/0/1.pages.0.comic.balloons.4.text.0.bbox.x",
+            "716700562014044.2",
+            "214.28799050957616"
+          ],
+          [
+            "manga-right-to-left/content.ar.md/0/1.pages.0.comic.balloons.4.text.0.bbox.y",
+            "207.02886685215447",
+            "201.35460505560835"
+          ],
+          [
+            "manga-right-to-left/content.ar.md/0/1.pages.0.comic.balloons.4.text.0.bbox.width",
+            "1000000",
+            "25.49079366071429"
+          ]
+        ]
+      },
+      "before": "2f8e7476576cfcf40413faecd0084c372c360bc8ee5354b93686a020a8cafad1",
+      "after": "49433439a6f9f6a2f1bd9dc7870620c8fd8cf60ddea56d35449331e0d19bc6d4"
+    },
+    "manga-right-to-left/content.ca.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701476.7,
+        "first": [
+          [
+            "manga-right-to-left/content.ca.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.ca.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.ca.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 270.95 534038197182950.5 275.76 533361663131449.25",
+            "M247.34 212.91C247.34 213.46 247.32 214.02 247.27 214.56C247.22 215.11 247.15 215.66 247.06 216."
+          ],
+          [
+            "manga-right-to-left/content.ca.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 150.88415383184525, 'width': 1000000, 'hei",
+            "{'kind': 'text', 'bbox': {'x': 214.35707708402833, 'y': 198.94116918808274, 'width': 28.52222979"
+          ]
+        ]
+      },
+      "before": "cc7f884055d49fa018a208ecaf4b81b86f8c7b10d3ffb20950bbf8185422b041",
+      "after": "f64db106d84420ed6d26fefc1762dff387c24c4411b103ecc28e2cc0a86b140b"
+    },
+    "manga-right-to-left/content.de.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701482.3,
+        "first": [
+          [
+            "manga-right-to-left/content.de.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.de.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.de.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 271.24 534038197182950.5 276.33 533361663131449.25",
+            "M248.05 219.61C248.05 220.35 248.03 221.1 247.99 221.84C247.95 222.59 247.89 223.33 247.8 224.06"
+          ],
+          [
+            "manga-right-to-left/content.de.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 143.8978781622024, 'width': 1000000, 'heig",
+            "{'kind': 'text', 'bbox': {'x': 221.13542405298958, 'y': 202.14436489761806, 'width': 22.02803093"
+          ]
+        ]
+      },
+      "before": "5238ece5b63c1af98187c65961bacb6eb643c58152844397b1df8cda8a5e449d",
+      "after": "5cff9a498234ec62971f5f59153674f949af7536e29766dbbdd45d6a7ae9994a"
+    },
+    "manga-right-to-left/content.en.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701473.25,
+        "first": [
+          [
+            "manga-right-to-left/content.en.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.en.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.en.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.6 266.16C534378398701603.6 270.24 534038197182950.3 274.34 533361663131449.1 27",
+            "M248.05 210.78C248.05 211.27 248.02 211.76 247.97 212.25C247.92 212.74 247.84 213.22 247.74 213."
+          ],
+          [
+            "manga-right-to-left/content.en.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.81, 'y': 168.34984300595238, 'width': 1000000, 'he",
+            "{'kind': 'text', 'bbox': {'x': 214.8134875586249, 'y': 200.30538474005743, 'width': 25.745944598"
+          ]
+        ]
+      },
+      "before": "12b6138622f2f2bda1fc115a5ad7cecb3313b2db60b8d9e5789616d359be8854",
+      "after": "0f9f13d127c79d90d3733ef98e5dd8c4469d17905a8d2bb0a4ac46938d75272f"
+    },
+    "manga-right-to-left/content.es.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 2,
+        "bbox": 2,
+        "text": 2,
+        "shape": 2,
+        "tailTip": 2,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 21,
+        "maxDelta": 534378398701461.7,
+        "first": [
+          [
+            "manga-right-to-left/content.es.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.es.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.es.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 270.81 534038197182950.5 275.48 533361663131449.25",
+            "M154.06 223.34C154.06 223.84 154.03 224.35 153.96 224.85C153.9 225.35 153.8 225.85 153.66 226.35"
+          ],
+          [
+            "manga-right-to-left/content.es.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 154.37729166666668, 'width': 1000000, 'hei",
+            "{'kind': 'text', 'bbox': {'x': 109.18278916860298, 'y': 212.86020247839392, 'width': 37.33101216"
+          ]
+        ]
+      },
+      "before": "bd3845f823a76873043b0f96b2bcde5ce44168af56bca3717ccdfda4b440732c",
+      "after": "f42c1c60f18d8da0b852c2d4b381e878f8a328f2f46a195e108b57b4ff9748dd"
+    },
+    "manga-right-to-left/content.fr.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701476.2,
+        "first": [
+          [
+            "manga-right-to-left/content.fr.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.fr.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.fr.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 270.95 534038197182950.5 275.76 533361663131449.25",
+            "M247.83 215.4C247.83 216.02 247.8 216.64 247.76 217.26C247.71 217.88 247.64 218.5 247.54 219.11C"
+          ],
+          [
+            "manga-right-to-left/content.fr.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 150.88415383184525, 'width': 1000000, 'hei",
+            "{'kind': 'text', 'bbox': {'x': 216.35707013851948, 'y': 201.42377452320622, 'width': 25.01086689"
+          ]
+        ]
+      },
+      "before": "cc42bfb46591c377eec34d5eedb082e4adfffc1198f28fa620a63b5ab9fbab25",
+      "after": "445ff88caf091755808be44a82d4299b1d648d8d762a4a672495d3651334fc5a"
+    },
+    "manga-right-to-left/content.it.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701475.94,
+        "first": [
+          [
+            "manga-right-to-left/content.it.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.it.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.it.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 270.67 534038197182950.5 275.19 533361663131449.25",
+            "M248.05 215.4C248.05 216.02 248.02 216.64 247.97 217.26C247.93 217.88 247.85 218.5 247.76 219.11"
+          ],
+          [
+            "manga-right-to-left/content.it.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 157.8704295014881, 'width': 1000000, 'heig",
+            "{'kind': 'text', 'bbox': {'x': 217.90001367961713, 'y': 201.42377452320622, 'width': 22.10093120"
+          ]
+        ]
+      },
+      "before": "d2b3530733283997fc6325867eaceda32b04040bc09c1404d5133074d05c58d5",
+      "after": "185b4d8dd579113c781b8122ec6df377a566f70a44ac6c97d893ef3705084085"
+    },
+    "manga-right-to-left/content.pt.md/0/1": {
+      "inputPanels": [
+        2
+      ],
+      "changed": {
+        "downstreamInputs": 2,
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "shape": 1,
+        "tailTip": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 11,
+        "maxDelta": 534378398701469.5,
+        "first": [
+          [
+            "manga-right-to-left/content.pt.md/0/1.requests.3.panel",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':",
+            "{'index': 3, 'polygon': [{'x': 398.0862103174603, 'y': 353.63975}, {'x': 398.0862103174603, 'y':"
+          ],
+          [
+            "manga-right-to-left/content.pt.md/0/1.requests.4.panel",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, ",
+            "{'index': 4, 'polygon': [{'x': 258.1193968253968, 'y': 521}, {'x': 85.7779761904762, 'y': 521}, "
+          ],
+          [
+            "manga-right-to-left/content.pt.md/0/1.pages.0.comic.balloons.4.shape.d",
+            "M534378398701603.75 266.16C534378398701603.75 270.1 534038197182950.5 274.05 533361663131449.25 ",
+            "M248.05 211.7C248.05 212.21 248.02 212.73 247.96 213.24C247.9 213.75 247.82 214.27 247.71 214.77"
+          ],
+          [
+            "manga-right-to-left/content.pt.md/0/1.pages.0.comic.balloons.4.text.0",
+            "{'kind': 'text', 'bbox': {'x': 79633395779417.9, 'y': 171.8429808407738, 'width': 1000000, 'heig",
+            "{'kind': 'text', 'bbox': {'x': 211.94198677840404, 'y': 200.7317553653171, 'width': 27.562376272"
+          ]
+        ]
+      },
+      "before": "aa43d4d9601989f6451e9b207fa14bf5f21b2db2bf363e8bb19af9d52cd361f6",
+      "after": "213197b1a66086375fea03bf9cc16188caf60213d886766da136ba5e8e2f6117"
+    },
+    "yonkoma/content.ar.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 5,
+        "changedBalloons": 12,
+        "bbox": 12,
+        "text": 12,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 130,
+        "maxDelta": 1661380931892.5093,
+        "first": [
+          [
+            "yonkoma/content.ar.md/0/1.requests.2.panel.foreign.0.x",
+            "257.2392578125",
+            "306.89255342473217"
+          ],
+          [
+            "yonkoma/content.ar.md/0/1.requests.2.panel.foreign.0.y",
+            "192.22592064214302",
+            "169.9672983024324"
+          ],
+          [
+            "yonkoma/content.ar.md/0/1.requests.2.panel.foreign.0.width",
+            "1076820974376.4028",
+            "46.523270991995815"
+          ],
+          [
+            "yonkoma/content.ar.md/0/1.requests.2.panel.foreign.0.height",
+            "56.505003953809165",
+            "30.565488103137838"
+          ]
+        ]
+      },
+      "before": "7e65e16d6680767c6fdcb369fd70a880a669f145e12bde7dff6305b373b812b9",
+      "after": "863551408b91261a3aec9f4b90098c8da45de09847448ade28474d55e7d35b6e"
+    },
+    "yonkoma/content.ca.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 13,
+        "bbox": 13,
+        "text": 13,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 102,
+        "maxDelta": 153831567744.3878,
+        "first": [
+          [
+            "yonkoma/content.ca.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "309.6899801587302"
+          ],
+          [
+            "yonkoma/content.ca.md/0/1.requests.2.panel.foreign.0.y",
+            "95.93936681950855",
+            "185.5112599206349"
+          ],
+          [
+            "yonkoma/content.ca.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "50.49546933351309"
+          ],
+          [
+            "yonkoma/content.ca.md/0/1.requests.2.panel.foreign.0.height",
+            "249.07811159907808",
+            "25.8072722770557"
+          ]
+        ]
+      },
+      "before": "04586b5211e41c545b20476cc0f65ea3a09730fa553a4ddb610083bb3a50e8b3",
+      "after": "b69e7ace4afa1ff87779e83593340693a5ce05d5be7a63c29b3b820acbf7b0fe"
+    },
+    "yonkoma/content.de.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 13,
+        "bbox": 13,
+        "text": 13,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 99,
+        "maxDelta": 153831567744.21216,
+        "first": [
+          [
+            "yonkoma/content.de.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "307.02085439678797"
+          ],
+          [
+            "yonkoma/content.de.md/0/1.requests.2.panel.foreign.0.y",
+            "115.36560136267164",
+            "176.62880045894744"
+          ],
+          [
+            "yonkoma/content.de.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "46.889845197869604"
+          ],
+          [
+            "yonkoma/content.de.md/0/1.requests.2.panel.foreign.0.height",
+            "210.2256425127519",
+            "25.8072722770557"
+          ]
+        ]
+      },
+      "before": "2b2f261c11e49935ee9eb9aface6b01e4da22136a351cecf1bafbadaaca95efc",
+      "after": "a4d2976b0542eff084aaefd1a5d5d2609aafa65d5fda209275a94f3abc3e7508"
+    },
+    "yonkoma/content.en.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 11,
+        "bbox": 11,
+        "text": 11,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 94,
+        "maxDelta": 153831567744.21216,
+        "first": [
+          [
+            "yonkoma/content.en.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "306.82760632826506"
+          ],
+          [
+            "yonkoma/content.en.md/0/1.requests.2.panel.foreign.0.y",
+            "120.22215999846243",
+            "176.62880045894744"
+          ],
+          [
+            "yonkoma/content.en.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "46.33770785923277"
+          ],
+          [
+            "yonkoma/content.en.md/0/1.requests.2.panel.foreign.0.height",
+            "200.51252524117032",
+            "25.8072722770557"
+          ]
+        ]
+      },
+      "before": "3e5ba63f7ce7876d07f149eb063824d625991ec40c8e34bd4f3970846fc02b28",
+      "after": "6b0999f24a912441f4fda6bf07e515548a8d477ef398868dd34f6b1285b4beb4"
+    },
+    "yonkoma/content.es.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 13,
+        "bbox": 13,
+        "text": 13,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 109,
+        "maxDelta": 153831567744.3878,
+        "first": [
+          [
+            "yonkoma/content.es.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "306.24729696878165"
+          ],
+          [
+            "yonkoma/content.es.md/0/1.requests.2.panel.foreign.0.y",
+            "76.51313227634546",
+            "168.02767857142854"
+          ],
+          [
+            "yonkoma/content.es.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "44.67968111785167"
+          ],
+          [
+            "yonkoma/content.es.md/0/1.requests.2.panel.foreign.0.height",
+            "287.93058068540427",
+            "34.54552737103887"
+          ]
+        ]
+      },
+      "before": "85fb8e235a64ce4a810f27a0ae8e4be15b3b5c7c5b595262c8eda24f81395d5a",
+      "after": "da332dfcda939867e064ac30300bfa50d864bd75a059ecdaac7783b814c672dd"
+    },
+    "yonkoma/content.fr.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 13,
+        "bbox": 13,
+        "text": 13,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 104,
+        "maxDelta": 153831567739.90787,
+        "first": [
+          [
+            "yonkoma/content.fr.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "304.89919813020913"
+          ],
+          [
+            "yonkoma/content.fr.md/0/1.requests.2.panel.foreign.0.y",
+            "95.93936681950855",
+            "168.02767857142857"
+          ],
+          [
+            "yonkoma/content.fr.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "41.700264453867504"
+          ],
+          [
+            "yonkoma/content.fr.md/0/1.requests.2.panel.foreign.0.height",
+            "249.07811159907808",
+            "33.274887283828235"
+          ]
+        ]
+      },
+      "before": "6e3b5666ecd73d4aa5f0a22a58e789ecbd5c428cd3de864017cbf31896b33803",
+      "after": "0a24eeafe6d7af458f8f78b7853a613241c1c2fc20d85f4a6adc003b50c5f721"
+    },
+    "yonkoma/content.it.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 12,
+        "bbox": 12,
+        "text": 12,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 104,
+        "maxDelta": 153831567744.44705,
+        "first": [
+          [
+            "yonkoma/content.it.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "306.58797739444725"
+          ],
+          [
+            "yonkoma/content.it.md/0/1.requests.2.panel.foreign.0.y",
+            "76.51313227634546",
+            "168.02767857142854"
+          ],
+          [
+            "yonkoma/content.it.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "45.653053762610476"
+          ],
+          [
+            "yonkoma/content.it.md/0/1.requests.2.panel.foreign.0.height",
+            "287.93058068540427",
+            "33.7913971377698"
+          ]
+        ]
+      },
+      "before": "7c192b13719d1ccccba3febf8c9e0dd20dcf5cdcf27bfc2cfb6dfe0e2bf203c8",
+      "after": "3ca27742dcf7821971271c20521283a5539ef8e1bdb65e1734ea7d96dfa32893"
+    },
+    "yonkoma/content.pt.md/0/1": {
+      "inputPanels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": {
+        "downstreamInputs": 6,
+        "changedBalloons": 13,
+        "bbox": 13,
+        "text": 13,
+        "shape": 11,
+        "tailTip": 9,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 108,
+        "maxDelta": 153831567744.3878,
+        "first": [
+          [
+            "yonkoma/content.pt.md/0/1.requests.2.panel.foreign.0.x",
+            "257.23924255371094",
+            "306.27928888403756"
+          ],
+          [
+            "yonkoma/content.pt.md/0/1.requests.2.panel.foreign.0.y",
+            "86.22624954792701",
+            "168.02767857142854"
+          ],
+          [
+            "yonkoma/content.pt.md/0/1.requests.2.panel.foreign.0.width",
+            "153831567768.05756",
+            "44.77108659001125"
+          ],
+          [
+            "yonkoma/content.pt.md/0/1.requests.2.panel.foreign.0.height",
+            "268.50434614224116",
+            "34.54552737103887"
+          ]
+        ]
+      },
+      "before": "b719dfcc69864f96f90b0c41c2d859edf323453cbe9227805791c8e8d934672a",
+      "after": "0b9f306d4a1f0b6a906fd876bf27eb8262352c45b888101637069b00ee8e0625"
+    },
+    "episode/ar/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 8,
+        "maxDelta": 2550758928571377.5,
+        "first": [
+          [
+            "episode/ar/1/1.pages.0.comic.balloons.2.text.0.bbox.x",
+            "-1275379464285457",
+            "193.82248542328162"
+          ],
+          [
+            "episode/ar/1/1.pages.0.comic.balloons.2.text.0.bbox.y",
+            "268.2783647150595",
+            "230.65336471505952"
+          ],
+          [
+            "episode/ar/1/1.pages.0.comic.balloons.2.text.0.bbox.width",
+            "1000000",
+            "17.364033800595237"
+          ],
+          [
+            "episode/ar/1/1.pages.0.comic.balloons.2.text.0.lines.0",
+            "{'text': 'الدعوة', 'xOffset': 0, 'baselineY': 276.2649940602976, 'width': 2550758928571395, 'run",
+            "{'text': 'الدعوة', 'xOffset': 0, 'baselineY': 238.63999406029762, 'width': 17.364033800595237, '"
+          ]
+        ]
+      },
+      "before": "b7f20005a2d31653d23d683fd6c016c2794d15ab2d18aa7c765b418de69a2558",
+      "after": "87998e41cb7e97a717cadc79de8385b2705c2b6f4aba5e1085a860bf00199988"
+    },
+    "episode/ca/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095207.44,
+        "first": [
+          [
+            "episode/ca/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 239.24235808559524, 'width': 1000000, '",
+            "{'kind': 'text', 'bbox': {'x': 189.97031376926375, 'y': 233.30409945464285, 'width': 25.06837710"
+          ],
+          [
+            "episode/ca/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "188.71030913963412"
+          ],
+          [
+            "episode/ca/1/1.pages.0.comic.balloons.2.bbox.y",
+            "239.22165800953707",
+            "233.28339937858465"
+          ],
+          [
+            "episode/ca/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "27.58838636789021"
+          ]
+        ]
+      },
+      "before": "172dcd3a2dd655dc96305d7ef77a4e88eaf1c8f91bead1786e4e1bc2e189c6ab",
+      "after": "7d6a72d2c54c8ef6082bb44158f5d9e7be4ae275e929dc758722c144e09910c8"
+    },
+    "episode/de/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095203.2,
+        "first": [
+          [
+            "episode/de/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 238.69155606178572, 'width': 1000000, '",
+            "{'kind': 'text', 'bbox': {'x': 187.86349602819234, 'y': 232.75329743083333, 'width': 29.28201259"
+          ],
+          [
+            "episode/de/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "186.6034913985627"
+          ],
+          [
+            "episode/de/1/1.pages.0.comic.balloons.2.bbox.y",
+            "238.67085598572754",
+            "232.73259735477512"
+          ],
+          [
+            "episode/de/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "31.80202185003306"
+          ]
+        ]
+      },
+      "before": "49ce5b2e413f67518ee48de71ac09f92cf2554601fdf85740b5427029a2f9453",
+      "after": "4f946efce0be39f3d09fe95e80174b4c9245c9f971b71f87d629d75c2f359970"
+    },
+    "episode/en/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095204.75,
+        "first": [
+          [
+            "episode/en/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 235.2834685394643, 'width': 1000000, 'h",
+            "{'kind': 'text', 'bbox': {'x': 188.63461886152567, 'y': 233.30409945464285, 'width': 27.73976692"
+          ],
+          [
+            "episode/en/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "187.37461423189603"
+          ],
+          [
+            "episode/en/1/1.pages.0.comic.balloons.2.bbox.y",
+            "235.2627684634061",
+            "233.28339937858465"
+          ],
+          [
+            "episode/en/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "30.259776183366395"
+          ]
+        ]
+      },
+      "before": "f441ae6a4d2a274ab9abfdd7bf309666a76978963d5a6cb00701cef7a636ba84",
+      "after": "ee7209dc36fbb9cd73ea16b2118bbc3d5597953094093fbdb6f27a66d7c99e76"
+    },
+    "episode/es/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095201.6,
+        "first": [
+          [
+            "episode/es/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 191.73568353202384, 'width': 1000000, '",
+            "{'kind': 'text', 'bbox': {'x': 187.0648330936685, 'y': 229.34520990851192, 'width': 30.879338459"
+          ],
+          [
+            "episode/es/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "185.80482846403888"
+          ],
+          [
+            "episode/es/1/1.pages.0.comic.balloons.2.bbox.y",
+            "191.71498345596564",
+            "229.3245098324537"
+          ],
+          [
+            "episode/es/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "33.39934771908069"
+          ]
+        ]
+      },
+      "before": "61dd57447e0035514ba3974ee681fa602541656be18ccdaedd174c9d01262123",
+      "after": "e430f696b4aafb6ce95d7af282dd8378f7b1bae51e6c4b8403469180dfbae360"
+    },
+    "episode/fr/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095204.75,
+        "first": [
+          [
+            "episode/fr/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 235.2834685394643, 'width': 1000000, 'h",
+            "{'kind': 'text', 'bbox': {'x': 188.63461886152567, 'y': 233.30409945464285, 'width': 27.73976692"
+          ],
+          [
+            "episode/fr/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "187.37461423189603"
+          ],
+          [
+            "episode/fr/1/1.pages.0.comic.balloons.2.bbox.y",
+            "235.2627684634061",
+            "233.28339937858465"
+          ],
+          [
+            "episode/fr/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "30.259776183366395"
+          ]
+        ]
+      },
+      "before": "3cd2cae62fb3f7cc2443a38550e10b79ae47a1d1fd04bae20fffcd22f3722f25",
+      "after": "39fa2df6c0e56b3c49d0257284a783313ac21da752346002e62fb1646c26626b"
+    },
+    "episode/it/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095215.8,
+        "first": [
+          [
+            "episode/it/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 251.1190267239881, 'width': 1000000, 'h",
+            "{'kind': 'text', 'bbox': {'x': 194.1805067387578, 'y': 233.30409945464285, 'width': 16.647991169"
+          ],
+          [
+            "episode/it/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "192.92050210912817"
+          ],
+          [
+            "episode/it/1/1.pages.0.comic.balloons.2.bbox.y",
+            "251.0983266479299",
+            "233.28339937858465"
+          ],
+          [
+            "episode/it/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "19.16800042890211"
+          ]
+        ]
+      },
+      "before": "8caa970af3adf36950e4610d4cacd0c181d5796ac936b8c481243bd53b098657",
+      "after": "ac5356d6151ffcbfdaa839add548ff8564470e4cdf82738fb4b090de4915100a"
+    },
+    "episode/pt-BR/1/1": {
+      "inputPanels": [
+        1
+      ],
+      "changed": {
+        "changedBalloons": 1,
+        "bbox": 1,
+        "text": 1,
+        "changedWarningLists": 1
+      },
+      "comparison": {
+        "mismatches": 6,
+        "maxDelta": 425126488095210.8,
+        "first": [
+          [
+            "episode/pt-BR/1/1.pages.0.comic.balloons.2.text.0",
+            "{'kind': 'text', 'bbox': {'x': -212563244047376.12, 'y': 247.16013717785717, 'width': 1000000, '",
+            "{'kind': 'text', 'bbox': {'x': 191.6846850683709, 'y': 233.30409945464285, 'width': 21.639634510"
+          ],
+          [
+            "episode/pt-BR/1/1.pages.0.comic.balloons.2.bbox.x",
+            "-212563244047377.38",
+            "190.42468043874126"
+          ],
+          [
+            "episode/pt-BR/1/1.pages.0.comic.balloons.2.bbox.y",
+            "247.13943710179896",
+            "233.28339937858465"
+          ],
+          [
+            "episode/pt-BR/1/1.pages.0.comic.balloons.2.bbox.width",
+            "425126488095235",
+            "24.159643769675924"
+          ]
+        ]
+      },
+      "before": "bcce2cb62df89058889e5294d65fcc9272fd51dda571e7158d22b58c5529d60a",
+      "after": "a0ed404115e4939b20c17ebf0566054c9b0eb30494f1071951d71635405aed21"
+    }
+  }
+}
