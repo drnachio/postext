@@ -5883,3 +5883,61 @@ captures. All control packages without a description must stay
 byte-identical. Keep #2595 separate for the two tall-picture
 transforms. The desktop import and subsequent export in #2471
 remain a separate test.
+
+## 227 — Distinguish heading lookahead from text rollback
+
+**Context.** #2596. The [first transition
+comparison](results/composed/resource-transitions-before.json)
+finds 136 heading differences in 404 states. In the 1.x
+[line path](../../packages/postext/src/pipeline/build/pass/lines/lineFit.ts)
+the heading looks ahead for room for a minimum number of body
+lines. The following text can also roll a heading back when it
+cannot split. An [atomic
+picture](../../packages/postext/src/pipeline/build/pass/blocks/resourceBlock.ts)
+advances independently. Its new column can be different from the
+heading's column. The native adapter combines the two decisions
+in one flag. A manual separator can also end a native batch
+before the heading receives its final lookahead.
+
+**Decision.** Keep the original line kernel. Pass the heading
+lookahead for a following picture or authored separator. Limit
+the previous heading's rollback request to successors that
+actually use that keep. Preserve a new heading's own keep
+setting, the handling of consecutive headings, the split rules,
+empty columns and the separate chapter boundary rules.
+
+**Verification.** Require the same heading and body line text,
+sources, positions and baselines as both 1.x builders. Require
+the same physical picture and caption placement, printed sheet,
+vacated column and amount of room before and after the edit.
+Keep all earlier matching controls intact and freeze the
+independent break checks during this change.
+
+## 228 — Separate the source of a float from its first eligible slot
+
+**Context.** #2597. The [original float planner](../../packages/postext/src/pipeline/floats/floatPlacement.ts)
+can queue an object on its first citation even when its explicit
+declaration comes later. The [slot search](../../packages/postext/src/pipeline/floats/floatSlots.ts)
+can use the citing column's foot or the next available head.
+At the end of a chapter there may be no regular body after
+a break. The [second capture](results/composed/resource-transitions-replay.json)
+reproduces 168 differences in 516 break states. All source
+notices match, including the four first-use rotation notes.
+
+**Decision.** Refine [ADR 215](#215--separate-a-resource-label-from-its-placed-destination).
+Keep the declared resource's semantic owner, numbering, frame
+and label. Queue a normal float from the earlier eligible
+citation in the same chapter. Keep the explicit placement for
+inline content. A standalone illustration retains an actual
+separator's destination even when there is no later prose.
+Honor the requested end of its frame. A separator can advance
+past an already occupied float slot. Native source and target
+queries must distinguish each role.
+
+**Verification.** Check one and two columns, empty tails, later
+body text, a single and a double page break, column breaks,
+both flow directions, four placement policies and the presence
+or absence of an earlier reference. Require no change to the
+separate heading matches, plate and rotation checks, video
+posters and resource destination corpus. Inspect both initial
+and retained pages and compare fresh solves.

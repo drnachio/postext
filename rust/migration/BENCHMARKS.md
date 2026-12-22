@@ -13609,3 +13609,44 @@ writing have the expected findings but a preceding body line
 starts at 96 in Rust and 16 in 1.x in flow coordinates. [#2597](https://github.com/drnachio/postext/issues/2597)
 tracks both states of those cases. The original measurements
 remain available to test the corrections.
+
+## Atomic resources and manual separators before #2596 and #2597
+
+Use the [source review procedure](#source-and-placement-findings-before-2589)
+in `rust/`, replacing `--review` with `--transitions` for each
+builder and replacing the Python check with this one.
+
+~~~sh
+python3 -B migration/composed/resource-transitions.py \
+  "$out"/inputs "$out"/wasm "$out"/native "$out"/rust --output "$out/report.json"
+~~~
+
+The [original result](results/composed/resource-transitions-before.json)
+includes 460 pairs. The four cases from #2589 must retain their
+inputs, original findings and original geometry before this
+comparison can add the heading and picture positions. The
+[replay](results/composed/resource-transitions-replay.json)
+uses the same host builds and an independent Rust run with
+`--before migration/results/composed/resource-transitions-before.json`.
+The 1.x builders agree on all 920 states. All direct and retained
+results agree with a separate native composition. Each state
+converges on its first pass and has no overlapping frame.
+
+| Matched fields | Heading cases | Break cases |
+| --- | ---: | ---: |
+| All checked fields | 268 / 404 | 348 / 516 |
+| Page count | 374 | 496 |
+| Body lines | 272 | 428 |
+| Physical sheets | 374 | 444 |
+| Pictures and captions | 272 | 356 |
+| Heading lines | 268 | 516 |
+| Media findings | 284 | 516 |
+
+On the M4 the original single-column heading case needs
+0.051917 / 0.074417 / 0.104833 ms for a full native solve and
+0.025292 / 0.029958 / 0.040250 ms for an edit. The isolated
+vertical embed needs 0.038916 / 0.044792 / 0.070041 ms and
+0.027917 / 0.044166 / 0.049209 ms respectively. The reports
+include all three percentiles over 101 samples after five
+warmups, allocation counts, requested bytes and both 1.x
+builders. The host samples include concurrent work.

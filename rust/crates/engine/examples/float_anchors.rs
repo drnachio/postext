@@ -10,6 +10,8 @@ mod resource_refs;
 mod review;
 #[path = "support/timings.rs"]
 mod timings;
+#[path = "support/transitions.rs"]
+mod transitions;
 #[path = "support/video.rs"]
 mod video;
 use postext_engine::{Chapter, Edit, Engine, OpenOptions, Result, Snapshot, vdt::Role};
@@ -177,6 +179,9 @@ fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Va
             if review {
                 data["review"] = review::project(view);
             }
+            if case["transitions"] == true {
+                data["headings"] = transitions::headings(view);
+            }
             if case["plates"] == true {
                 data["art"] = plates::project(view);
             }
@@ -198,8 +203,11 @@ fn main() -> Result<()> {
     for name in ["Lora", "EB Garamond", "Open Sans"] {
         engine.register_font(name, &bytes[..])?;
     }
-    let review = std::env::args().any(|a| a == "--review");
-    let inputs_to_measure = if std::env::args().any(|a| a == "--media") {
+    let transitions = std::env::args().any(|a| a == "--transitions");
+    let review = transitions || std::env::args().any(|a| a == "--review");
+    let inputs_to_measure = if transitions {
+        transitions::cases()
+    } else if std::env::args().any(|a| a == "--media") {
         video::cases()
     } else if review {
         review::cases()
