@@ -9702,3 +9702,35 @@ from 107.99999999999997 to 107.99999999999999, the frame height
 by the same amount, the caption origin from 158.99999999999997
 to 159 and its baseline from 168.59999999999997 to 168.6. Both
 link modes and bindings agree. The two captures stay separate.
+
+### Word corpus after the running element change (#2585)
+
+The 1.x suite passed 5,686 tests on each host with seven optional
+cases disabled. Enable the separate Word runs in `packages/postext`
+with `WORD_CORPUS=1 DOCX_DUMP=1`. Give each host its own
+`DOCX_DUMP_PATH`. Use `POSTEXT_THREADS=1` and run `pnpm exec vitest
+run --maxWorkers=1 src/word/integration/corpus.test.ts
+src/word/formatted/dump.test.ts`. Both sample packages have SHA-256
+`041134b6fa70f2721e91e2658ffadae37ee53aee55bbf6b8629f7579c4f14188`.
+The WASM run passed all seven tests in 2,044.15 s. The addon run
+took 3,915.81 s. Six tests passed and the formatted showcase run
+exceeded the 1,800 s timeout despite reporting zero differences.
+These are whole test durations during concurrent work.
+
+The original timeout stays in place. The same 30 books passed
+in 13 separate native invocations, including all 589 chapters,
+440 word edits and 149 chapters without a plain paragraph.
+The test exercised both writers in the combined run. The split
+rerun targeted the one timed-out case.
+
+~~~sh
+export POSTEXT_ENGINE=native POSTEXT_THREADS=1 WORD_CORPUS=1 WORD_CORPUS_VARIANT=formatted
+for part in bioquimica-feduchi deep-sky don-quijote kokoro openstax-fisica \
+  paradise-lost pepper-carrot pintura-espanola senales hongloumeng/chapters/en \
+  hongloumeng/chapters/zh-Hans hongloumeng/chapters/zh-Hant alf-layla
+do
+  WORD_CORPUS_ONLY="presets/$part" pnpm exec vitest run --maxWorkers=1 \
+    --silent=false --reporter=verbose --testNamePattern="every showcase preset book" \
+    src/word/integration/corpus.test.ts || exit 1
+done
+~~~
