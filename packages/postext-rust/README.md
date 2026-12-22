@@ -99,6 +99,13 @@ native="$PWD/packages/postext-rust/target/release/postext-native"
 printf '# A story\n\nIt was raining.\n' | "$native" epub - --layout reflowable -o story.epub
 ```
 
+For a compact project call `options.open(bytes)?.resolve_bundle_media()?`
+or `options.from_directory(root)?.resolve_bundle_media()?`. The native
+command applies this to publications from archives and folders.
+A missing required picture fails before composition. A missing video
+poster or playback file is a bundle warning. The lazy opening methods
+remain available to editors and providers supplying their own data.
+
 Use `snapshot.markup_notices()` for unknown directives and apparent
 embeds printed as prose. The native `check` command reports these as
 warnings with a file, line and chapter UTF-16 offset. The API also

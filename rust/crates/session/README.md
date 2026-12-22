@@ -313,6 +313,16 @@ its block with a paragraph, so use the returned fragment for jumps.
 The [engine guide](../engine/README.md#following-a-reference)
 explains label selection and target priority.
 
+### Compact project media
+
+With `capabilities().bundleMedia`, send `"bundleMedia":true` on
+`open` in bundle or project mode to apply the compact preset contract.
+A missing bitmap or SVG fails with code `resource`. Fix the staged
+files and try opening again before composing. Missing files of an
+explicit video produce diagnostics. The original preset remains
+available for saving. The default continues to accept expanded
+editor objects and deferred files.
+
 ### Literal source lines
 
 When `capabilities().markupNotices` is true, call `markupNotices` with

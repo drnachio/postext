@@ -52,6 +52,8 @@ export interface Capabilities {
   mediaNotices?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
   markupNotices?: boolean;
+  /** Check compact project media declarations during open. */
+  bundleMedia?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
@@ -94,6 +96,9 @@ export interface FontOptions {
   redistributable?: boolean;
 }
 export interface OpenOptions {
+  /** Check top-level media files and posters on bundle or project input.
+   * Check capabilities().bundleMedia first. Leave off for editor resources. */
+  bundleMedia?: boolean;
   locale?: string;
   config?: object;
   strictFonts?: boolean;

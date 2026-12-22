@@ -187,7 +187,11 @@ class Session:
         return self.request("open", data, kind="idml", **options)
 
     def open_project(self, files: Mapping[str, bytes], **options: Any) -> Record:
-        """Open a virtual project containing preset.json and its dependencies."""
+        """Open a virtual project containing preset.json and its dependencies.
+
+        Use bundleMedia=True for compact declarations if the library
+        advertises this capability. Leave it off for expanded editor data.
+        """
         for name, data in files.items():
             self.request("file", data, name=name)
         return self.request("open", kind="project", **options)

@@ -790,6 +790,40 @@ fn importing_stdin_has_no_implicit_picture_root() {
 }
 
 #[test]
+fn bundle_members_distinguish_missing_artwork_from_optional_video_files() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    let input = d.join("book");
+    fs::create_dir(&input).unwrap();
+    fs::write(input.join("one.md"), "Luz.").unwrap();
+    let mut preset = serde_json::json!({"version":1,"id":"media","name":"Media","configVersion":29,
+        "locale":"es","markdown":"one.md","resources":[{"id":"art","typeId":"figure",
+        "kind":"bitmap","file":"lamp.png"}]});
+    let save = |doc: &Value| fs::write(input.join("preset.json"), doc.to_string()).unwrap();
+    save(&preset);
+    let error = json(run(d, &["check", "book", "--json"], b""), 1);
+    assert_eq!(error["error"], "book: Missing file \"lamp.png\" (named in preset.json)");
+    preset["resources"][0] = serde_json::json!({"id":"clip","typeId":"figure","kind":"video",
+        "file":"movie.mp4","poster":"frame.png"});
+    save(&preset);
+    let report = json(run(d, &["check", "book", "--strict", "--json"], b""), 3);
+    assert_eq!(
+        report["warnings"],
+        serde_json::json!([
+            {"kind":"bundle","severity":"warning","message":"clip: video \"movie.mp4\" not found, ignored"},
+            {"kind":"bundle","severity":"warning","message":"clip: poster \"frame.png\" not found or not a picture, ignored"}
+        ])
+    );
+    #[cfg(unix)]
+    {
+        fs::write(d.join("outside"), "ignored").unwrap();
+        std::os::unix::fs::symlink(d.join("outside"), input.join("frame.png")).unwrap();
+        let err = json(run(d, &["check", "book", "--json"], b""), 1);
+        assert!(err["error"].as_str().unwrap().contains("frame.png"));
+    }
+}
+
+#[test]
 fn literal_directives_are_reviewed_as_source_even_without_a_media_catalog() {
     let dir = tempdir().unwrap();
     let d = dir.path();

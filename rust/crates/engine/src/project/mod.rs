@@ -1,4 +1,5 @@
 //! Immutable publications, edition selection and explicit resource access.
+mod bundle_media;
 mod catalog;
 #[cfg(not(target_arch = "wasm32"))]
 mod directory;
@@ -201,6 +202,7 @@ impl OpenOptions {
             limits: self.limits,
             diagnostics,
             manifest_modified: false,
+            bundle_media: false,
             synthetic: prepared,
             originals: if prepared {
                 Some(Arc::new(parts::Originals::new(&chapters, &manifest, cancel)?))
@@ -302,6 +304,7 @@ struct Project {
     diagnostics: Vec<Diagnostic>,
     synthetic: bool,
     manifest_modified: bool,
+    bundle_media: bool,
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
@@ -401,6 +404,7 @@ impl Document {
             diagnostics: vec![],
             limits,
             manifest_modified: false,
+            bundle_media: false,
             synthetic: true,
             originals: None,
             type_patches: OnceLock::new(),

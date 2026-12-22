@@ -73,6 +73,27 @@ def test_edit_preview_hit_and_stale_request(library):
         assert s.edit(0, 0, 4, "Two", unit="utf16")["revision"] == 2
 
 
+def test_bundle_media_option_allows_a_repaired_preset_after_failed_open(library):
+    with library.session() as s:
+        assert s.capabilities()["bundleMedia"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        spec = {
+            "id": "p", "name": "Book", "version": 1, "locale": "en", "configVersion": 29,
+            "markdown": "one.md", "resources": [{
+                "id": "clip", "kind": "video", "typeId": "figure", "poster": "still.png", "caption": "Lamp.",
+                "video": {"source": "file", "url": "https://example.org/movie.mp4"},
+            }],
+        }
+        files = {"preset.json": json.dumps(spec).encode(), "one.md": b'Lamp.\n\n::resource{id="clip"}'}
+        missing = dict(spec, resources=[{"id": "clip", "kind": "bitmap", "typeId": "figure", "file": "missing.png"}])
+        with pytest.raises(SessionError) as error:
+            s.open_project({**files, "preset.json": json.dumps(missing).encode()}, bundleMedia=True)
+        assert error.value.code == "resource"
+        s.open_project(files, bundleMedia=True)
+        s.compose()
+        assert [x["kind"] for x in s.media_notices()] == ["videoWithoutPoster"]
+
+
 def test_directive_locations_are_revision_scoped(library):
     with library.session() as s:
         assert s.capabilities()["markupNotices"]

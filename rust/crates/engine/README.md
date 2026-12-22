@@ -113,6 +113,19 @@ while title, subtitle, author and publisher remain unchanged.
   should return bounded immutable buffers and enforce confinement. The optional
   directory adapter expects an unchanging trusted tree. A read-only adapter can
   omit file enumeration. Saving then fails explicitly to prevent lost attachments.
+- For a compact bundle, use
+  `let doc = options.open(bytes)?.resolve_bundle_media()?;` before starting
+  a session. This checks file declarations in the selected edition,
+  including unused pictures. A required bitmap or SVG must exist. Missing
+  playback and poster files of an explicit video add `bundle-video` and
+  `bundle-poster` warnings respectively. Only the available top-level
+  poster can become the still. The manifest used for saving stays intact.
+  Use `resolve_bundle_media_with(&token)` for cancellation between entries.
+- A custom provider may implement `file_size` to check availability and
+  size without reading image data. Unknown size falls back to one cached
+  read. ZIPs, in-memory maps and stable directories have indexed or metadata
+  lookups. A name check alone cannot establish that the pixels are valid.
+  Skip this operation for expanded editor records or deferred providers.
 - Default limits are 512 MiB input, 65,535 entries, 256 MiB per file, 1 GiB
   total decoded data and 16 MiB for the manifest. The ZIP directory is checked
   before any member is inflated. Members use their own declared bound with CRC

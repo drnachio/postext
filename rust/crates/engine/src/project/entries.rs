@@ -9,7 +9,7 @@ fn extension(path: &str) -> String {
     path.rsplit_once('.').map_or_else(String::new, |(_, ext)| ext.to_ascii_lowercase())
 }
 
-fn bitmap(name: &str) -> Option<&'static str> {
+pub(super) fn bitmap(name: &str) -> Option<&'static str> {
     match extension(name).as_str() {
         "png" => Some("png"),
         "jpg" | "jpeg" => Some("jpeg"),

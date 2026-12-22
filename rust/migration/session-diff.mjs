@@ -436,6 +436,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
+    if (group === 'bundle-media' && i === 4 && v?.failure === 'resource') continue;
     if (group === 'literal-directives' && i === 6 && v?.failure === 'stale-revision') continue;
     if (group === 'first-mention' && i === 8 && v?.failure === 'stale-revision') continue;
     if (group === 'section-design' && (i === 8 || i === 9) && v?.failure === 'stale-revision') continue;

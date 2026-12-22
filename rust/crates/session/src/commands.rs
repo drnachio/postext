@@ -97,6 +97,10 @@ impl Host {
         let default_kind =
             if data.starts_with(b"PK\x03\x04") || data.starts_with(b"PK\x05\x06") { "bundle" } else { "markdown" };
         let kind = command["kind"].as_str().unwrap_or(default_kind);
+        let bundle_media = flag(command, "bundleMedia", false)?;
+        if bundle_media && !matches!(kind, "project" | "bundle") {
+            return Err(bad("bundleMedia requires a project or bundle"));
+        }
         if kind == "idml" {
             #[cfg(feature = "idml-import")]
             {
@@ -120,6 +124,7 @@ impl Host {
             )?,
             _ => return Err(bad("kind or project data")),
         };
+        let document = if bundle_media { document.resolve_bundle_media()? } else { document };
         self.admit(command, document, None)
     }
 
@@ -214,7 +219,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"mediaNotices":true,"markupNotices":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"previewGlyphs":true,"referencePlacement":true,"runLinks":true,"accessibleObjects":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"mediaNotices":true,"markupNotices":true,"bundleMedia":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"previewGlyphs":true,"referencePlacement":true,"runLinks":true,"accessibleObjects":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));

@@ -101,7 +101,34 @@ export function designCases(cases, data) {
     [{ op: 'edit', chapter: 0, start: 0, end: 3, unit: 'utf8', revision: 0 }, 'reviewEdit'],
     [inspectMarkup], [{ ...inspectMarkup, revision: 1 }],
   ];
+  data.bundleText = 'Luz.\n\n::resource{id="clip"}';
+  data.bundleClips = JSON.stringify({
+    ...JSON.parse(data.reviewBook),
+    resources: [{
+      id: 'clip', typeId: 'figure', kind: 'video', caption: 'Luz.', placement: { position: 'here' },
+      file: 'movie.mp4', poster: 'still.png', width: 90, height: 45,
+      video: { source: 'file', url: 'https://example.org/movie.mp4',
+        poster: { fileId: 'stale.png', width: 20, height: 400 } },
+    }],
+  });
+  data.bundlePicture = JSON.stringify({
+    ...JSON.parse(data.reviewBook),
+    resources: [{ id: 'clip', typeId: 'figure', kind: 'bitmap', file: 'required.png' }],
+  });
+  const strictProject = { op: 'open', kind: 'project', bundleMedia: true };
+  cases['bundle-media'] = [
+    [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'file', name: 'preset.json' }, 'bundlePicture'], [{ op: 'file', name: 'body.md' }, 'bundleText'],
+    [strictProject], [{ op: 'file', name: 'preset.json' }, 'bundleClips'],
+    [strictProject], [{ op: 'compose' }], [{ op: 'diagnostics' }], [inspectMedia],
+  ];
   return output => {
+    const bundle = output['bundle-media'];
+    assert.equal(bundle[0].bundleMedia, true);
+    assert.equal(bundle[4].failure, 'resource');
+    assert.deepEqual(bundle[8].filter(d => d.code.startsWith('bundle-')).map(d => d.code),
+      ['bundle-video', 'bundle-poster']);
+    assert.deepEqual(bundle[9].map(d => d.kind), ['videoWithoutPoster']);
     const literal = output['literal-directives'];
     assert.equal(literal[0].markupNotices, true);
     assert.equal(literal[6].failure, 'stale-revision');

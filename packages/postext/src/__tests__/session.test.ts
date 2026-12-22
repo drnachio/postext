@@ -113,6 +113,8 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('diagnostic', { index: 8, revision: 0 });
       session.diagnostic(2, 4);
       expect(send).toHaveBeenLastCalledWith('diagnostic', { index: 2, revision: 4 });
+      session.openProject([], { bundleMedia: true });
+      expect(send).toHaveBeenLastCalledWith('open', { kind: 'project', bundleMedia: true });
       session.markupNotices();
       expect(send).toHaveBeenLastCalledWith('markupNotices', { revision: 0 });
       session.markupNotices(2);

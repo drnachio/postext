@@ -19,6 +19,11 @@ struct Provider {
 }
 
 impl ResourceProvider for Provider {
+    fn file_size(&self, path: &str) -> Result<Option<usize>> {
+        self.probes.fetch_add(1, Relaxed);
+        self.files.file_size(path)
+    }
+
     fn read(&self, path: &str) -> Result<Arc<[u8]>> {
         self.reads.fetch_add(1, Relaxed);
         let value = self.files.get(path).ok_or_else(|| Error::Resource(path.into()))?;
@@ -60,9 +65,9 @@ fn probe(count: usize, supplied: bool, times: usize) -> Result<Value> {
     let mut rec = timings::Recorder::default();
     let mut issues = 0;
     for i in 0..times + 5 {
-        let indexed = rec.time("archive", || options.open(data.clone()))?;
+        let indexed = rec.time("archive", || options.open(data.clone())?.resolve_bundle_media())?;
         let deferred = rec.time("deferred", || options.from_provider(store.clone()))?;
-        let checked = rec.time("provider", || options.from_provider(store.clone()))?;
+        let checked = rec.time("provider", || options.from_provider(store.clone())?.resolve_bundle_media())?;
         let parts = rec.time("parts", || {
             options.from_parts(manifest.clone(), vec![Chapter::new("one.md", "", source)], BTreeMap::new())
         })?;
@@ -77,6 +82,8 @@ fn probe(count: usize, supplied: bool, times: usize) -> Result<Value> {
             store.probes.store(0, Relaxed);
         }
     }
+    assert_eq!(issues, usize::from(!supplied));
+    assert_eq!(store.probes.load(Relaxed), count * times);
     assert_eq!(store.reads.load(Relaxed), 4 * times);
     assert_eq!(store.bytes.load(Relaxed), (preset.len() + source.len()) * 2 * times);
     Ok(json!({"count":count,"supplied":supplied,"issues":issues,"archiveBytes":data.len(),

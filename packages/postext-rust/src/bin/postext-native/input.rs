@@ -176,6 +176,20 @@ pub fn open_original(args: &Args, review: Option<&mut crate::Report>) -> Result<
     } else {
         ("markdown", loose::build(args, &options, cached, &mut sources, review)?)
     };
+    if (archive || folder) && !pack && !unpack {
+        doc = doc.resolve_bundle_media().map_err(|error| {
+            if let postext::engine::Error::Resource(name) = error {
+                let reason = if archive {
+                    format!("Missing bundle file \"{name}\"")
+                } else {
+                    format!("Missing file \"{name}\" (named in preset.json)")
+                };
+                Failure::new(format!("{}: {reason}", first.display()))
+            } else {
+                Failure::from(error)
+            }
+        })?;
+    }
     // The Word command measures offsets after consuming a UTF-8 BOM.
     // Keep the original file bytes available for save and dry-run diffs.
     if args.command == "docx" {

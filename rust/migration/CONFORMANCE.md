@@ -9935,3 +9935,50 @@ Workspace, all-feature and minimal tests pass 1,178, 991 and
 Clippy, 21 command tests and 64 Python tests pass. Both
 TypeScript runs pass the selected 825 tests, with the package
 build, type checking and lint on the changed files.
+
+## Compact project media (#2598)
+
+[ADR 231](DECISIONS.md#231--resolve-compact-bundle-media-without-loading-every-picture)
+separates [bundle resolution](../crates/engine/src/project/bundle_media.rs)
+from the deferred editor catalog. The native command opts in on
+archives and folders before composition. A Rust caller uses
+`document.resolve_bundle_media()?` on the selected edition.
+The [session option](../crates/session/README.md#compact-project-media)
+works with either project or archive input.
+
+All [58 complete reports](results/composed/bundle-media-indexed.json)
+match both reference clients, up from 22. These include required
+bitmap and vector files, playback file and poster, unused items,
+renamed files, relative and nested paths, remote movies, invalid
+poster types, editor-only identities, top-level precedence and
+inferred video format. Errors are compared with just the temporary
+project path replaced by `<book>`. All 14 required-file failures
+and the 24 affected warning lists now match. Four videos that
+occupied three pages return to one. The inferred movie without
+an explicit video kind follows the legacy required-file rule.
+
+The provider tests cover an absent optional member, original
+manifest round trips, cancellation, idempotent inspection, a
+budget failure, rejected aliases and one cached access when the
+index method is unavailable. The folder command rejects a symlink.
+The operation verifies file presence and declaration precedence.
+Print companion validation, poster rendering and playback have
+separate contracts.
+
+All 848 media states, 30 valid media commands and 196 literal
+command and session cases retain the #2589 and #2599 controls.
+With `--editor-shape` the 30 extra cases agree on media and
+pagination. The two vertical font cases still use one native
+missing glyph message where the original emits a pair of fallback
+messages.
+
+All 1,578 sessions and 14,445 replies match across the Node
+addon, standalone WASM, Chrome, a Web Worker and Python, including
+3,970,738 binary bytes. Against the preceding binary the 22
+capability changes and six other reply changes are confined to
+advertising the flag and exercising it on the new project.
+A rejected open leaves the staged files repairable. Replacing
+the broken preset then admits the edition. The workspace,
+all-feature and minimal suites pass 1,182, 995 and 728 checks.
+Both selected TypeScript runs pass 863 checks. The command passes
+22 tests and Python passes 65.

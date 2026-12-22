@@ -13947,3 +13947,15 @@ python3 -B "$suite/bundle-checks.py" "$out/wasm" "$out/native" "$out/rust" \
 
 Pass `--before rust/migration/results/composed/bundle-media-before.json --require`
 to the reader to check [ADR 231](DECISIONS.md#231--resolve-compact-bundle-media-without-loading-every-picture).
+
+### Indexed resolution
+
+The [initial checked implementation](results/composed/bundle-media-indexed.json)
+verifies 5,000 posters in 8.280625 / 8.510958 / 8.593250 ms for the
+archive and 6.999584 / 7.194417 / 7.431500 ms for the provider
+(p50 / p95 / p99). The deferred provider takes 6.093333 ms p50.
+Both virtual openings together read 1,465,852 bytes of chapter
+and preset data, with four reads and 5,000 metadata lookups.
+No image bytes cross the provider boundary. The 5,002 extra
+requests and 15,096 additional bytes are separate from the
+payload. The ZIP values include parsing the directory.

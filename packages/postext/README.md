@@ -64,6 +64,11 @@ review alongside the press checks. For an insertion point within
 a text block, check `session.capabilities().caretAt` and call
 `session.caretAt(page, x, y, revision)`. See [interactive review](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#word-divisions-and-interactive-review).
 
+For a compact preset, check `session.capabilities().bundleMedia` and
+pass `{ bundleMedia: true }` to `open` for an archive or `openProject`
+for staged files. This checks required pictures and resolves optional
+video files. Leave it off for expanded editor objects.
+
 When `session.capabilities().markupNotices` is true, call
 `session.markupNotices()` after composition for unknown fences and
 apparent embeds that print as prose. Use `source.start` and `source.end`

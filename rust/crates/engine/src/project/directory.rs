@@ -28,8 +28,8 @@ impl OpenOptions {
     }
 }
 
-impl ResourceProvider for Directory {
-    fn read(&self, path: &str) -> Result<Arc<[u8]>> {
+impl Directory {
+    fn regular_file(&self, path: &str) -> Result<(PathBuf, usize)> {
         let mut file = self.root.clone();
         let unavailable = |_| Error::Resource(path.to_owned());
         for segment in super::files::path(path)?.split('/') {
@@ -45,6 +45,18 @@ impl ResourceProvider for Directory {
         if info.len() > self.file_limit as u64 {
             return Err(Error::Limit("file size"));
         }
+        Ok((file, info.len() as usize))
+    }
+}
+
+impl ResourceProvider for Directory {
+    fn file_size(&self, path: &str) -> Result<Option<usize>> {
+        self.regular_file(path).map(|(_, size)| Some(size))
+    }
+
+    fn read(&self, path: &str) -> Result<Arc<[u8]>> {
+        let (file, _) = self.regular_file(path)?;
+        let unavailable = |_| Error::Resource(path.to_owned());
         let mut bytes = Vec::new();
         fs::File::open(file)
             .map_err(unavailable)?

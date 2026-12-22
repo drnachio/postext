@@ -80,6 +80,12 @@ with `glyphs=True` for positioned glyphs. With
 to check a candidate configuration, or `session.content_in_config()`
 after composition to read the current review.
 
+If `session.capabilities().get("bundleMedia")` is true, use
+`session.open(archive, bundleMedia=True)` or
+`session.open_project(files, bundleMedia=True)` for compact presets.
+Fix missing required pictures before composing. Expanded editor
+resources keep their current behavior with the default settings.
+
 With `session.capabilities().get("markupNotices")`, call
 `session.markup_notices()` after composing. Each unknown directive
 or malformed embed includes the original name and line range in

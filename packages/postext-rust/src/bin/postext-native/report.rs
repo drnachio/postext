@@ -31,6 +31,10 @@ impl Report {
     }
     fn add_diagnostics<'a>(&mut self, list: impl Iterator<Item = &'a Diagnostic>) {
         for d in list {
+            if matches!(d.code, "bundle-video" | "bundle-poster") {
+                self.warn(json!({"kind":"bundle","severity":"warning","message":d.message}));
+                continue;
+            }
             let code = match d.code {
                 "font-resource" | "font-substitution" | "running-font" => "missingFont",
                 "missing-resource" => "unknownResourceId",

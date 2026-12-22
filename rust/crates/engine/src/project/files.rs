@@ -12,6 +12,14 @@ pub trait ResourceProvider: Send + Sync {
     /// Resolve a path such as `fonts/Book.ttf` into shared, immutable bytes.
     fn read(&self, path: &str) -> Result<Arc<[u8]>>;
 
+    /// Optional index lookup for [super::Document::resolve_bundle_media].
+    /// Return the uncompressed length when present and [Error::Resource]
+    /// when missing. The default `Ok(None)` falls back to a cached read.
+    /// The same path confinement and immutable snapshot apply as in [Self::read].
+    fn file_size(&self, _path: &str) -> Result<Option<usize>> {
+        Ok(None)
+    }
+
     /// All regular files, including unselected locales and unknown attachments.
     /// Required only to serialize the whole project without data loss.
     fn paths(&self) -> Result<Vec<String>> {
@@ -22,6 +30,10 @@ pub trait ResourceProvider: Send + Sync {
 impl ResourceProvider for BTreeMap<String, Arc<[u8]>> {
     fn read(&self, path: &str) -> Result<Arc<[u8]>> {
         self.get(path).cloned().ok_or_else(|| Error::Resource(path.to_owned()))
+    }
+
+    fn file_size(&self, path: &str) -> Result<Option<usize>> {
+        self.get(path).map(|data| Some(data.len())).ok_or_else(|| Error::Resource(path.into()))
     }
 
     fn paths(&self) -> Result<Vec<String>> {
@@ -161,6 +173,10 @@ impl ResourceProvider for Archive {
         Ok(member.read(&self.bytes).map_err(archive_error)?.into())
     }
 
+    fn file_size(&self, path: &str) -> Result<Option<usize>> {
+        self.entries.get(path).map(|entry| Some(entry.size())).ok_or_else(|| Error::Resource(path.into()))
+    }
+
     fn paths(&self) -> Result<Vec<String>> {
         Ok(self.entries.keys().cloned().collect())
     }
@@ -181,6 +197,15 @@ pub(super) struct Files {
 impl Files {
     pub fn new(provider: Arc<dyn ResourceProvider>, limits: Limits) -> Self {
         Self { provider, limits, cache: RwLock::default() }
+    }
+
+    pub(super) fn check_member(&self, name: &str) -> Result<()> {
+        let key = path(name)?;
+        match self.provider.file_size(key)? {
+            Some(size) if size > self.limits.file_bytes => Err(Error::Limit("file size")),
+            Some(_) => Ok(()),
+            None => self.read(key).map(drop),
+        }
     }
 
     pub fn read(&self, name: &str) -> Result<Arc<[u8]>> {
