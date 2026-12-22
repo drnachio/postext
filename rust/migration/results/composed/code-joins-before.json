@@ -1,0 +1,4792 @@
+{
+  "controls": {
+    "labels": 1002,
+    "spacing": 1002,
+    "paint": 414,
+    "warnings": 0
+  },
+  "matching": {
+    "warnings": 264,
+    "spacing": 190,
+    "labels": 14,
+    "paint": 31
+  },
+  "complete": [
+    "horizontal-tb-hyphen-43",
+    "vertical-rl-hyphen-43",
+    "horizontal-tb-leading-25",
+    "horizontal-tb-leading-31",
+    "horizontal-tb-leading-37",
+    "vertical-rl-leading-25",
+    "vertical-rl-leading-31",
+    "vertical-rl-leading-37",
+    "horizontal-tb-spaced-25",
+    "horizontal-tb-spaced-31",
+    "vertical-rl-spaced-25",
+    "vertical-rl-spaced-31"
+  ],
+  "firstByField": [
+    [
+      "horizontal-tb-hyphen-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-hyphen-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-hyphen-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-hyphen-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-hyphen-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-hyphen-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-hyphen-37",
+      "labels/2/0",
+      "echo-",
+      "echo-test"
+    ],
+    [
+      "horizontal-tb-hyphen-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-hyphen-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-hyphen-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-hyphen-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-hyphen-59",
+      "labels/1/3",
+      52.293749999999996,
+      49.293749999999996
+    ],
+    [
+      "horizontal-tb-hyphen-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-hyphen-68",
+      "labels/1/0",
+      "echo-testと",
+      "echo-testと私"
+    ],
+    [
+      "horizontal-tb-hyphen-85",
+      "labels/1/3",
+      64.29374999999999,
+      61.293749999999996
+    ],
+    [
+      "horizontal-tb-hyphen-110",
+      "labels/0/0",
+      "先生の本にecho-test",
+      "先生の本にecho-testと"
+    ],
+    [
+      "horizontal-tb-hyphen-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-hyphen-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-hyphen-326",
+      "labels/0/3",
+      163.29375,
+      157.29375
+    ],
+    [
+      "horizontal-tb-hyphen-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-hyphen-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-hyphen-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-hyphen-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-hyphen-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-hyphen-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-hyphen-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-hyphen-37",
+      "labels/2/0",
+      "echo-",
+      "echo-test"
+    ],
+    [
+      "vertical-rl-hyphen-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-hyphen-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-hyphen-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-hyphen-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-hyphen-59",
+      "labels/1/3",
+      52.293749999999996,
+      49.29374999999999
+    ],
+    [
+      "vertical-rl-hyphen-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-hyphen-68",
+      "labels/1/0",
+      "echo-testと",
+      "echo-testと私"
+    ],
+    [
+      "vertical-rl-hyphen-85",
+      "labels/1/3",
+      64.29374999999999,
+      61.29374999999999
+    ],
+    [
+      "vertical-rl-hyphen-110",
+      "labels/0/0",
+      "先生の本にecho-test",
+      "先生の本にecho-testと"
+    ],
+    [
+      "vertical-rl-hyphen-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-hyphen-162",
+      "paint/0/2",
+      320,
+      317.0
+    ],
+    [
+      "vertical-rl-hyphen-326",
+      "labels/0/3",
+      163.29375,
+      157.29375
+    ],
+    [
+      "vertical-rl-hyphen-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-split-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-split-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-split-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-split-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-split-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-split-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-split-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-split-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-split-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-43",
+      "labels/2/0",
+      "echo-test",
+      "echo-test hi"
+    ],
+    [
+      "horizontal-tb-split-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-51",
+      "labels/1/0",
+      "にecho-",
+      "に"
+    ],
+    [
+      "horizontal-tb-split-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-split-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-split-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-68",
+      "labels/1/0",
+      "echo-test hi",
+      "echo-test hiと"
+    ],
+    [
+      "horizontal-tb-split-68",
+      "paint/0/3",
+      51.3452421875,
+      45.847460937499996
+    ],
+    [
+      "horizontal-tb-split-85",
+      "labels/1/3",
+      78.34524218749999,
+      69.84746093749999
+    ],
+    [
+      "horizontal-tb-split-85",
+      "paint/0/3",
+      51.3452421875,
+      45.847460937499996
+    ],
+    [
+      "horizontal-tb-split-110",
+      "labels/0/0",
+      "先生の本にecho-test",
+      "先生の本にecho-test hi"
+    ],
+    [
+      "horizontal-tb-split-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-split-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-split-326",
+      "labels/0/3",
+      177.3452421875,
+      165.8474609375
+    ],
+    [
+      "horizontal-tb-split-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-split-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-split-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-split-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-split-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-split-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-split-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-split-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-split-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-split-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-43",
+      "labels/2/0",
+      "echo-test",
+      "echo-test hi"
+    ],
+    [
+      "vertical-rl-split-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-51",
+      "labels/1/0",
+      "にecho-",
+      "に"
+    ],
+    [
+      "vertical-rl-split-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-split-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-split-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-68",
+      "labels/1/0",
+      "echo-test hi",
+      "echo-test hiと"
+    ],
+    [
+      "vertical-rl-split-68",
+      "paint/0/3",
+      51.3452421875,
+      45.847460937499996
+    ],
+    [
+      "vertical-rl-split-85",
+      "labels/1/3",
+      78.34524218749999,
+      69.84746093749999
+    ],
+    [
+      "vertical-rl-split-85",
+      "paint/0/3",
+      51.3452421875,
+      45.847460937499996
+    ],
+    [
+      "vertical-rl-split-110",
+      "labels/0/0",
+      "先生の本にecho-test",
+      "先生の本にecho-test hi"
+    ],
+    [
+      "vertical-rl-split-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-split-162",
+      "paint/0/2",
+      312,
+      317.0
+    ],
+    [
+      "vertical-rl-split-326",
+      "labels/0/3",
+      177.3452421875,
+      165.8474609375
+    ],
+    [
+      "vertical-rl-split-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-both-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-both-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-both-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-both-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-both-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-both-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-both-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-both-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-both-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-43",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-both-43",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-both-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "horizontal-tb-both-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-59",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "horizontal-tb-both-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-68",
+      "labels/1/0",
+      "echo test-me",
+      "echo test-meと"
+    ],
+    [
+      "horizontal-tb-both-68",
+      "paint/0/3",
+      56.069265625,
+      50.571484375
+    ],
+    [
+      "horizontal-tb-both-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-both-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-110",
+      "labels/0/0",
+      "先生の本にecho test-",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-both-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-both-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-both-326",
+      "labels/0/3",
+      182.069265625,
+      170.571484375
+    ],
+    [
+      "horizontal-tb-both-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-both-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-both-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-both-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-both-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-both-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-both-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-both-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-both-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-both-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-43",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-both-43",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-both-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "vertical-rl-both-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-59",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "vertical-rl-both-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-68",
+      "labels/1/0",
+      "echo test-me",
+      "echo test-meと"
+    ],
+    [
+      "vertical-rl-both-68",
+      "paint/0/3",
+      56.069265625,
+      50.571484375
+    ],
+    [
+      "vertical-rl-both-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-both-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-110",
+      "labels/0/0",
+      "先生の本にecho test-",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-both-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-both-162",
+      "paint/0/2",
+      312,
+      317.0
+    ],
+    [
+      "vertical-rl-both-326",
+      "labels/0/3",
+      182.069265625,
+      170.571484375
+    ],
+    [
+      "vertical-rl-both-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-multi-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-multi-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-multi-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-multi-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-multi-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-multi-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-multi-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-multi-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "horizontal-tb-multi-37",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-multi-43",
+      "labels/2/0",
+      "echo test",
+      "echo test echo"
+    ],
+    [
+      "horizontal-tb-multi-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-multi-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "horizontal-tb-multi-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-multi-59",
+      "labels/1/0",
+      "にecho test",
+      "に"
+    ],
+    [
+      "horizontal-tb-multi-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-multi-68",
+      "labels/1/0",
+      "echo test echo",
+      "echo test echoと"
+    ],
+    [
+      "horizontal-tb-multi-68",
+      "paint/0/3",
+      66.9330625,
+      55.93749999999999
+    ],
+    [
+      "horizontal-tb-multi-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-multi-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-multi-110",
+      "labels/0/0",
+      "先生の本にecho test",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-multi-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-multi-162",
+      "labels/0/3",
+      156.9330625,
+      139.9375
+    ],
+    [
+      "horizontal-tb-multi-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-multi-326",
+      "labels/0/3",
+      192.9330625,
+      175.9375
+    ],
+    [
+      "horizontal-tb-multi-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-multi-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-multi-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-multi-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-multi-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-multi-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-multi-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-multi-37",
+      "labels/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-multi-37",
+      "spacing/length",
+      6,
+      5
+    ],
+    [
+      "vertical-rl-multi-37",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-multi-43",
+      "labels/2/0",
+      "echo test",
+      "echo test echo"
+    ],
+    [
+      "vertical-rl-multi-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-multi-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "vertical-rl-multi-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-multi-59",
+      "labels/1/0",
+      "にecho test",
+      "に"
+    ],
+    [
+      "vertical-rl-multi-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-multi-68",
+      "labels/1/0",
+      "echo test echo",
+      "echo test echoと"
+    ],
+    [
+      "vertical-rl-multi-68",
+      "paint/0/3",
+      66.9330625,
+      55.93749999999999
+    ],
+    [
+      "vertical-rl-multi-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-multi-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-multi-110",
+      "labels/0/0",
+      "先生の本にecho test",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-multi-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-multi-162",
+      "labels/0/3",
+      156.9330625,
+      139.9375
+    ],
+    [
+      "vertical-rl-multi-162",
+      "paint/0/2",
+      312,
+      309.0
+    ],
+    [
+      "vertical-rl-multi-326",
+      "labels/0/3",
+      192.9330625,
+      175.9375
+    ],
+    [
+      "vertical-rl-multi-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-mixed-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-mixed-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-mixed-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-mixed-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-mixed-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-37",
+      "labels/2/0",
+      "echo 本",
+      "echo 本 echo"
+    ],
+    [
+      "horizontal-tb-mixed-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-43",
+      "labels/2/0",
+      "echo 本",
+      "echo 本 echo"
+    ],
+    [
+      "horizontal-tb-mixed-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "horizontal-tb-mixed-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-59",
+      "labels/1/0",
+      "にecho 本",
+      "に"
+    ],
+    [
+      "horizontal-tb-mixed-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-68",
+      "labels/1/0",
+      "echo 本 echo",
+      "echo 本 echoと"
+    ],
+    [
+      "horizontal-tb-mixed-68",
+      "paint/0/3",
+      61.081640625000006,
+      50.23007812499999
+    ],
+    [
+      "horizontal-tb-mixed-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-mixed-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-110",
+      "labels/0/0",
+      "先生の本にecho 本",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-mixed-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-mixed-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-mixed-326",
+      "labels/0/3",
+      187.081640625,
+      170.23007812499998
+    ],
+    [
+      "horizontal-tb-mixed-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-mixed-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-mixed-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-mixed-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-mixed-31",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-mixed-31",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-mixed-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-mixed-37",
+      "labels/2/0",
+      "echo 本",
+      "echo 本 echo"
+    ],
+    [
+      "vertical-rl-mixed-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-43",
+      "labels/2/0",
+      "echo 本",
+      "echo 本 echo"
+    ],
+    [
+      "vertical-rl-mixed-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-51",
+      "labels/1/0",
+      "にecho",
+      "に"
+    ],
+    [
+      "vertical-rl-mixed-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-59",
+      "labels/1/0",
+      "にecho 本",
+      "に"
+    ],
+    [
+      "vertical-rl-mixed-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-68",
+      "labels/1/0",
+      "echo 本 echo",
+      "echo 本 echoと"
+    ],
+    [
+      "vertical-rl-mixed-68",
+      "paint/0/3",
+      61.081640625000006,
+      50.23007812499999
+    ],
+    [
+      "vertical-rl-mixed-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-mixed-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-110",
+      "labels/0/0",
+      "先生の本にecho 本",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-mixed-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-mixed-162",
+      "paint/0/2",
+      312,
+      317.0
+    ],
+    [
+      "vertical-rl-mixed-326",
+      "labels/0/3",
+      187.081640625,
+      170.23007812499998
+    ],
+    [
+      "vertical-rl-mixed-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-leading-43",
+      "labels/2/3",
+      40.4892578125,
+      37.4892578125
+    ],
+    [
+      "horizontal-tb-leading-51",
+      "labels/1/0",
+      "に echo ",
+      "に echo と"
+    ],
+    [
+      "horizontal-tb-leading-51",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-leading-59",
+      "labels/1/3",
+      55.4892578125,
+      49.4892578125
+    ],
+    [
+      "horizontal-tb-leading-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-leading-68",
+      "labels/1/3",
+      52.4892578125,
+      49.4892578125
+    ],
+    [
+      "horizontal-tb-leading-85",
+      "labels/1/3",
+      82.4892578125,
+      79.4892578125
+    ],
+    [
+      "horizontal-tb-leading-110",
+      "labels/0/0",
+      "先生の本に echo と",
+      "先生の本に echo と私"
+    ],
+    [
+      "horizontal-tb-leading-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-leading-162",
+      "labels/0/3",
+      151.4892578125,
+      145.4892578125
+    ],
+    [
+      "horizontal-tb-leading-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-leading-326",
+      "labels/0/3",
+      151.4892578125,
+      145.4892578125
+    ],
+    [
+      "horizontal-tb-leading-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-leading-43",
+      "labels/2/3",
+      40.4892578125,
+      37.4892578125
+    ],
+    [
+      "vertical-rl-leading-51",
+      "labels/1/0",
+      "に echo ",
+      "に echo と"
+    ],
+    [
+      "vertical-rl-leading-51",
+      "paint/0/2",
+      311.5,
+      308.5
+    ],
+    [
+      "vertical-rl-leading-59",
+      "labels/1/3",
+      55.4892578125,
+      49.4892578125
+    ],
+    [
+      "vertical-rl-leading-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-leading-68",
+      "labels/1/3",
+      52.4892578125,
+      49.4892578125
+    ],
+    [
+      "vertical-rl-leading-85",
+      "labels/1/3",
+      82.4892578125,
+      79.4892578125
+    ],
+    [
+      "vertical-rl-leading-110",
+      "labels/0/0",
+      "先生の本に echo と",
+      "先生の本に echo と私"
+    ],
+    [
+      "vertical-rl-leading-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-leading-162",
+      "labels/0/3",
+      151.4892578125,
+      145.4892578125
+    ],
+    [
+      "vertical-rl-leading-162",
+      "paint/0/2",
+      320,
+      317.0
+    ],
+    [
+      "vertical-rl-leading-326",
+      "labels/0/3",
+      151.4892578125,
+      145.4892578125
+    ],
+    [
+      "vertical-rl-leading-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-han-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-han-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-han-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-han-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-han-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-han-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-han-37",
+      "labels/1/0",
+      "本に本",
+      "本に"
+    ],
+    [
+      "horizontal-tb-han-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-43",
+      "labels/1/0",
+      "本に本",
+      "本に"
+    ],
+    [
+      "horizontal-tb-han-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-51",
+      "labels/1/0",
+      "に本 echo",
+      "に"
+    ],
+    [
+      "horizontal-tb-han-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-han-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-han-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-68",
+      "labels/1/0",
+      "本 echo 本と",
+      "本 echo 本と私"
+    ],
+    [
+      "horizontal-tb-han-68",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "horizontal-tb-han-85",
+      "labels/length",
+      2,
+      3
+    ],
+    [
+      "horizontal-tb-han-85",
+      "spacing/length",
+      2,
+      3
+    ],
+    [
+      "horizontal-tb-han-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-110",
+      "labels/0/0",
+      "先生の本に本 echo",
+      "先生の本に本 echo 本"
+    ],
+    [
+      "horizontal-tb-han-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-han-162",
+      "labels/0/3",
+      159.5408203125,
+      160.6892578125
+    ],
+    [
+      "horizontal-tb-han-162",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "horizontal-tb-han-326",
+      "labels/0/3",
+      171.5408203125,
+      160.6892578125
+    ],
+    [
+      "horizontal-tb-han-326",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "vertical-rl-han-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-han-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-han-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-han-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-han-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-han-31",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-han-37",
+      "labels/1/0",
+      "本に本",
+      "本に"
+    ],
+    [
+      "vertical-rl-han-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-43",
+      "labels/1/0",
+      "本に本",
+      "本に"
+    ],
+    [
+      "vertical-rl-han-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-51",
+      "labels/1/0",
+      "に本 echo",
+      "に"
+    ],
+    [
+      "vertical-rl-han-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-han-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-han-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-68",
+      "labels/1/0",
+      "本 echo 本と",
+      "本 echo 本と私"
+    ],
+    [
+      "vertical-rl-han-68",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "vertical-rl-han-85",
+      "labels/length",
+      2,
+      3
+    ],
+    [
+      "vertical-rl-han-85",
+      "spacing/length",
+      2,
+      3
+    ],
+    [
+      "vertical-rl-han-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-110",
+      "labels/0/0",
+      "先生の本に本 echo",
+      "先生の本に本 echo 本"
+    ],
+    [
+      "vertical-rl-han-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-han-162",
+      "labels/0/3",
+      159.5408203125,
+      160.6892578125
+    ],
+    [
+      "vertical-rl-han-162",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "vertical-rl-han-326",
+      "labels/0/3",
+      171.5408203125,
+      160.6892578125
+    ],
+    [
+      "vertical-rl-han-326",
+      "paint/0/3",
+      51.5408203125,
+      40.689257812499996
+    ],
+    [
+      "horizontal-tb-digit-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-digit-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-digit-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-digit-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-digit-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-digit-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-digit-37",
+      "labels/2/0",
+      "echo",
+      "echo 12"
+    ],
+    [
+      "horizontal-tb-digit-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-digit-43",
+      "labels/2/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "horizontal-tb-digit-43",
+      "paint/0/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "horizontal-tb-digit-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-digit-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-digit-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-digit-59",
+      "labels/1/0",
+      "にecho 12",
+      "にecho 12と"
+    ],
+    [
+      "horizontal-tb-digit-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-digit-68",
+      "labels/1/3",
+      64.7038359375,
+      56.2060546875
+    ],
+    [
+      "horizontal-tb-digit-68",
+      "paint/0/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "horizontal-tb-digit-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-digit-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-digit-110",
+      "labels/0/0",
+      "先生の本にecho 12",
+      "先生の本にecho 12と"
+    ],
+    [
+      "horizontal-tb-digit-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-digit-162",
+      "labels/0/3",
+      157.6318359375,
+      152.2060546875
+    ],
+    [
+      "horizontal-tb-digit-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-digit-326",
+      "labels/0/3",
+      163.7038359375,
+      152.2060546875
+    ],
+    [
+      "horizontal-tb-digit-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-digit-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-digit-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-digit-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-digit-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-digit-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-digit-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-digit-37",
+      "labels/2/0",
+      "echo",
+      "echo 12"
+    ],
+    [
+      "vertical-rl-digit-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-digit-43",
+      "labels/2/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "vertical-rl-digit-43",
+      "paint/0/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "vertical-rl-digit-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-digit-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-digit-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-digit-59",
+      "labels/1/0",
+      "にecho 12",
+      "にecho 12と"
+    ],
+    [
+      "vertical-rl-digit-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-digit-68",
+      "labels/1/3",
+      64.7038359375,
+      56.2060546875
+    ],
+    [
+      "vertical-rl-digit-68",
+      "paint/0/3",
+      37.7038359375,
+      32.2060546875
+    ],
+    [
+      "vertical-rl-digit-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-digit-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-digit-110",
+      "labels/0/0",
+      "先生の本にecho 12",
+      "先生の本にecho 12と"
+    ],
+    [
+      "vertical-rl-digit-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-digit-162",
+      "labels/0/3",
+      157.6318359375,
+      152.2060546875
+    ],
+    [
+      "vertical-rl-digit-162",
+      "paint/0/2",
+      320,
+      317.0
+    ],
+    [
+      "vertical-rl-digit-326",
+      "labels/0/3",
+      163.7038359375,
+      152.2060546875
+    ],
+    [
+      "vertical-rl-digit-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-double-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-double-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-double-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-double-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-double-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-double-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-double-37",
+      "labels/2/0",
+      "echo",
+      "echo test"
+    ],
+    [
+      "horizontal-tb-double-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-double-43",
+      "labels/2/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "horizontal-tb-double-43",
+      "paint/0/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "horizontal-tb-double-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-double-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-double-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-double-59",
+      "labels/1/3",
+      57.3202421875,
+      48.8224609375
+    ],
+    [
+      "horizontal-tb-double-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-double-68",
+      "labels/1/0",
+      "echo testと",
+      "echo testと私"
+    ],
+    [
+      "horizontal-tb-double-68",
+      "paint/0/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "horizontal-tb-double-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-double-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-double-110",
+      "labels/0/0",
+      "先生の本にecho test",
+      "先生の本にecho testと"
+    ],
+    [
+      "horizontal-tb-double-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-double-162",
+      "labels/0/3",
+      162,
+      156.8224609375
+    ],
+    [
+      "horizontal-tb-double-162",
+      "paint/0/2",
+      80.87587890625,
+      78.0
+    ],
+    [
+      "horizontal-tb-double-326",
+      "labels/0/3",
+      168.3202421875,
+      156.8224609375
+    ],
+    [
+      "horizontal-tb-double-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-double-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-double-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-double-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-double-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-double-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-double-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-double-37",
+      "labels/2/0",
+      "echo",
+      "echo test"
+    ],
+    [
+      "vertical-rl-double-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-double-43",
+      "labels/2/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "vertical-rl-double-43",
+      "paint/0/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "vertical-rl-double-51",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-double-51",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-double-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-double-59",
+      "labels/1/3",
+      57.3202421875,
+      48.8224609375
+    ],
+    [
+      "vertical-rl-double-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-double-68",
+      "labels/1/0",
+      "echo testと",
+      "echo testと私"
+    ],
+    [
+      "vertical-rl-double-68",
+      "paint/0/3",
+      42.3202421875,
+      36.8224609375
+    ],
+    [
+      "vertical-rl-double-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-double-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-double-110",
+      "labels/0/0",
+      "先生の本にecho test",
+      "先生の本にecho testと"
+    ],
+    [
+      "vertical-rl-double-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-double-162",
+      "labels/0/3",
+      162,
+      156.8224609375
+    ],
+    [
+      "vertical-rl-double-162",
+      "paint/0/2",
+      319.87587890625,
+      317.0
+    ],
+    [
+      "vertical-rl-double-326",
+      "labels/0/3",
+      168.3202421875,
+      156.8224609375
+    ],
+    [
+      "vertical-rl-double-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-tight-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-tight-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "horizontal-tb-tight-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "horizontal-tb-tight-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-tight-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-tight-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-37",
+      "labels/2/0",
+      "echo-a-",
+      "echo-a-b-c"
+    ],
+    [
+      "horizontal-tb-tight-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-43",
+      "labels/2/0",
+      "echo-a-",
+      "echo-a-b-c"
+    ],
+    [
+      "horizontal-tb-tight-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-51",
+      "labels/1/0",
+      "にecho-a-",
+      "に"
+    ],
+    [
+      "horizontal-tb-tight-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-tight-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "horizontal-tb-tight-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-68",
+      "labels/1/0",
+      "echo-a-b-c",
+      "echo-a-b-cと私"
+    ],
+    [
+      "horizontal-tb-tight-85",
+      "labels/1/3",
+      68.390625,
+      65.390625
+    ],
+    [
+      "horizontal-tb-tight-110",
+      "labels/0/0",
+      "先生の本にecho-a-b-",
+      "先生の本にecho-a-b-c"
+    ],
+    [
+      "horizontal-tb-tight-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-tight-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-tight-326",
+      "labels/0/3",
+      167.390625,
+      161.390625
+    ],
+    [
+      "horizontal-tb-tight-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-tight-25",
+      "labels/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-tight-25",
+      "spacing/length",
+      8,
+      6
+    ],
+    [
+      "vertical-rl-tight-25",
+      "paint/length",
+      3,
+      1
+    ],
+    [
+      "vertical-rl-tight-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-tight-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-tight-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-37",
+      "labels/2/0",
+      "echo-a-",
+      "echo-a-b-c"
+    ],
+    [
+      "vertical-rl-tight-37",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-43",
+      "labels/2/0",
+      "echo-a-",
+      "echo-a-b-c"
+    ],
+    [
+      "vertical-rl-tight-43",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-51",
+      "labels/1/0",
+      "にecho-a-",
+      "に"
+    ],
+    [
+      "vertical-rl-tight-51",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-59",
+      "labels/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-tight-59",
+      "spacing/length",
+      4,
+      3
+    ],
+    [
+      "vertical-rl-tight-59",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-68",
+      "labels/1/0",
+      "echo-a-b-c",
+      "echo-a-b-cと私"
+    ],
+    [
+      "vertical-rl-tight-85",
+      "labels/1/3",
+      68.390625,
+      65.390625
+    ],
+    [
+      "vertical-rl-tight-110",
+      "labels/0/0",
+      "先生の本にecho-a-b-",
+      "先生の本にecho-a-b-c"
+    ],
+    [
+      "vertical-rl-tight-110",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-162",
+      "labels/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-162",
+      "spacing/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-tight-162",
+      "paint/0/2",
+      312,
+      317.0
+    ],
+    [
+      "vertical-rl-tight-326",
+      "labels/0/3",
+      167.390625,
+      161.390625
+    ],
+    [
+      "vertical-rl-tight-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-accent-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-accent-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-accent-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-accent-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-accent-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "horizontal-tb-accent-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-accent-37",
+      "labels/2/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-37",
+      "paint/0/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-43",
+      "labels/length",
+      5,
+      4
+    ],
+    [
+      "horizontal-tb-accent-43",
+      "spacing/length",
+      5,
+      4
+    ],
+    [
+      "horizontal-tb-accent-43",
+      "paint/0/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-51",
+      "labels/1/3",
+      48.2803984375,
+      39.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-51",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-accent-59",
+      "labels/1/0",
+      "にecho é",
+      "にecho éと"
+    ],
+    [
+      "horizontal-tb-accent-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-accent-68",
+      "labels/1/3",
+      60.2803984375,
+      51.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-68",
+      "paint/0/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "horizontal-tb-accent-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "horizontal-tb-accent-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "horizontal-tb-accent-110",
+      "labels/0/0",
+      "先生の本にecho é",
+      "先生の本にecho éと"
+    ],
+    [
+      "horizontal-tb-accent-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-accent-162",
+      "labels/0/3",
+      159.2803984375,
+      147.7826171875
+    ],
+    [
+      "horizontal-tb-accent-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-accent-326",
+      "labels/0/3",
+      159.2803984375,
+      147.7826171875
+    ],
+    [
+      "horizontal-tb-accent-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-accent-25",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-accent-25",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-accent-25",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-accent-31",
+      "labels/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-accent-31",
+      "spacing/length",
+      7,
+      6
+    ],
+    [
+      "vertical-rl-accent-31",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-accent-37",
+      "labels/2/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "vertical-rl-accent-37",
+      "paint/0/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "vertical-rl-accent-43",
+      "labels/length",
+      5,
+      4
+    ],
+    [
+      "vertical-rl-accent-43",
+      "spacing/length",
+      5,
+      4
+    ],
+    [
+      "vertical-rl-accent-43",
+      "paint/0/2",
+      284.5,
+      292.5
+    ],
+    [
+      "vertical-rl-accent-51",
+      "labels/1/3",
+      48.2803984375,
+      39.782617187499994
+    ],
+    [
+      "vertical-rl-accent-51",
+      "paint/0/2",
+      311.5,
+      308.5
+    ],
+    [
+      "vertical-rl-accent-59",
+      "labels/1/0",
+      "にecho é",
+      "にecho éと"
+    ],
+    [
+      "vertical-rl-accent-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-accent-68",
+      "labels/1/3",
+      60.2803984375,
+      51.782617187499994
+    ],
+    [
+      "vertical-rl-accent-68",
+      "paint/0/3",
+      33.2803984375,
+      27.782617187499994
+    ],
+    [
+      "vertical-rl-accent-85",
+      "labels/0/0",
+      "先生の本にecho",
+      "先生の本に"
+    ],
+    [
+      "vertical-rl-accent-85",
+      "paint/length",
+      2,
+      1
+    ],
+    [
+      "vertical-rl-accent-110",
+      "labels/0/0",
+      "先生の本にecho é",
+      "先生の本にecho éと"
+    ],
+    [
+      "vertical-rl-accent-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-accent-162",
+      "labels/0/3",
+      159.2803984375,
+      147.7826171875
+    ],
+    [
+      "vertical-rl-accent-162",
+      "paint/0/2",
+      320,
+      317.0
+    ],
+    [
+      "vertical-rl-accent-326",
+      "labels/0/3",
+      159.2803984375,
+      147.7826171875
+    ],
+    [
+      "vertical-rl-accent-326",
+      "paint/0/2",
+      238,
+      235.0
+    ],
+    [
+      "horizontal-tb-spaced-37",
+      "labels/length",
+      5,
+      4
+    ],
+    [
+      "horizontal-tb-spaced-37",
+      "spacing/length",
+      5,
+      4
+    ],
+    [
+      "horizontal-tb-spaced-43",
+      "labels/2/3",
+      38.515039062499994,
+      35.515039062499994
+    ],
+    [
+      "horizontal-tb-spaced-51",
+      "labels/1/0",
+      "にecho ",
+      "にecho と"
+    ],
+    [
+      "horizontal-tb-spaced-51",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-spaced-59",
+      "labels/1/3",
+      53.515039062499994,
+      47.515039062499994
+    ],
+    [
+      "horizontal-tb-spaced-59",
+      "paint/0/2",
+      33,
+      30.0
+    ],
+    [
+      "horizontal-tb-spaced-68",
+      "labels/1/3",
+      50.515039062499994,
+      47.515039062499994
+    ],
+    [
+      "horizontal-tb-spaced-85",
+      "labels/0/0",
+      "先生の本に",
+      "先生の本にecho "
+    ],
+    [
+      "horizontal-tb-spaced-85",
+      "paint/0/0",
+      1,
+      0
+    ],
+    [
+      "horizontal-tb-spaced-110",
+      "labels/0/0",
+      "先生の本にecho と",
+      "先生の本にecho と私"
+    ],
+    [
+      "horizontal-tb-spaced-110",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-spaced-162",
+      "labels/0/3",
+      149.5150390625,
+      143.5150390625
+    ],
+    [
+      "horizontal-tb-spaced-162",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "horizontal-tb-spaced-326",
+      "labels/0/3",
+      149.5150390625,
+      143.5150390625
+    ],
+    [
+      "horizontal-tb-spaced-326",
+      "paint/0/2",
+      81,
+      78.0
+    ],
+    [
+      "vertical-rl-spaced-37",
+      "labels/length",
+      5,
+      4
+    ],
+    [
+      "vertical-rl-spaced-37",
+      "spacing/length",
+      5,
+      4
+    ],
+    [
+      "vertical-rl-spaced-37",
+      "paint/0/2",
+      287.5,
+      295.5
+    ],
+    [
+      "vertical-rl-spaced-43",
+      "labels/2/3",
+      38.515039062499994,
+      35.515039062499994
+    ],
+    [
+      "vertical-rl-spaced-51",
+      "labels/1/0",
+      "にecho ",
+      "にecho と"
+    ],
+    [
+      "vertical-rl-spaced-51",
+      "paint/0/2",
+      311.5,
+      308.5
+    ],
+    [
+      "vertical-rl-spaced-59",
+      "labels/1/3",
+      53.515039062499994,
+      47.515039062499994
+    ],
+    [
+      "vertical-rl-spaced-59",
+      "paint/0/2",
+      307.5,
+      304.5
+    ],
+    [
+      "vertical-rl-spaced-68",
+      "labels/1/3",
+      50.515039062499994,
+      47.515039062499994
+    ],
+    [
+      "vertical-rl-spaced-85",
+      "labels/0/0",
+      "先生の本に",
+      "先生の本にecho "
+    ],
+    [
+      "vertical-rl-spaced-85",
+      "paint/0/0",
+      1,
+      0
+    ],
+    [
+      "vertical-rl-spaced-110",
+      "labels/0/0",
+      "先生の本にecho と",
+      "先生の本にecho と私"
+    ],
+    [
+      "vertical-rl-spaced-110",
+      "paint/0/2",
+      338,
+      335.0
+    ],
+    [
+      "vertical-rl-spaced-162",
+      "labels/0/3",
+      149.5150390625,
+      143.5150390625
+    ],
+    [
+      "vertical-rl-spaced-162",
+      "paint/0/2",
+      320,
+      317.0
+    ],
+    [
+      "vertical-rl-spaced-326",
+      "labels/0/3",
+      149.5150390625,
+      143.5150390625
+    ],
+    [
+      "vertical-rl-spaced-326",
+      "paint/0/2",
+      238,
+      235.0
+    ]
+  ],
+  "nativeDiagnostics": {
+    "horizontal-tb-hyphen-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-hyphen-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-hyphen-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-split-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-split-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-both-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-both-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-multi-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-multi-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-mixed-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-mixed-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-leading-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-leading-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-han-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-han-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-digit-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-digit-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-double-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-double-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-tight-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-tight-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-accent-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-accent-326": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-25": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-31": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-37": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-43": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-51": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-59": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-68": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-85": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-110": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-162": [
+      "unknownConfigKey"
+    ],
+    "horizontal-tb-spaced-326": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-25": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-31": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-37": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-43": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-51": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-59": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-68": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-85": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-110": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-162": [
+      "unknownConfigKey"
+    ],
+    "vertical-rl-spaced-326": [
+      "unknownConfigKey"
+    ]
+  },
+  "costs": {
+    "horizontal-tb-hyphen-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.260084,
+          0.794625,
+          1.560041
+        ],
+        "addon": [
+          0.25025,
+          0.402292,
+          0.899958
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.199959,
+          0.215417,
+          0.222667
+        ],
+        "edit": [
+          0.009875,
+          0.01075,
+          0.012542
+        ],
+        "first": [
+          0.19825,
+          0.213583,
+          0.220792
+        ],
+        "open": [
+          0.011625,
+          0.012792,
+          0.016
+        ]
+      },
+      "requests": {
+        "compose": [
+          9072,
+          9072,
+          9072
+        ],
+        "edit": [
+          151,
+          151,
+          151
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          849753,
+          849753,
+          849753
+        ],
+        "edit": [
+          22082,
+          22312,
+          22312
+        ],
+        "open": [
+          53198,
+          53198,
+          53198
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "vertical-rl-hyphen-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.211417,
+          0.303833,
+          1.2285
+        ],
+        "addon": [
+          0.213583,
+          0.368875,
+          0.896834
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.207041,
+          0.216458,
+          0.232916
+        ],
+        "edit": [
+          0.010666,
+          0.011083,
+          0.016042
+        ],
+        "first": [
+          0.205209,
+          0.214625,
+          0.23075
+        ],
+        "open": [
+          0.012416,
+          0.013,
+          0.016125
+        ]
+      },
+      "requests": {
+        "compose": [
+          9114,
+          9114,
+          9114
+        ],
+        "edit": [
+          151,
+          151,
+          151
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          860208,
+          860208,
+          860208
+        ],
+        "edit": [
+          22082,
+          22312,
+          22312
+        ],
+        "open": [
+          53192,
+          53192,
+          53192
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "horizontal-tb-both-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.193583,
+          0.24125,
+          0.287208
+        ],
+        "addon": [
+          0.20225,
+          0.259167,
+          0.349875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.206458,
+          0.216458,
+          0.225209
+        ],
+        "edit": [
+          0.011875,
+          0.012791,
+          0.012958
+        ],
+        "first": [
+          0.204416,
+          0.2145,
+          0.22325
+        ],
+        "open": [
+          0.012333,
+          0.012667,
+          0.015584
+        ]
+      },
+      "requests": {
+        "compose": [
+          9135,
+          9135,
+          9135
+        ],
+        "edit": [
+          201,
+          201,
+          201
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          855535,
+          855535,
+          855535
+        ],
+        "edit": [
+          26909,
+          27137,
+          27137
+        ],
+        "open": [
+          53198,
+          53198,
+          53198
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "vertical-rl-both-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.170083,
+          0.2785,
+          1.704708
+        ],
+        "addon": [
+          0.170167,
+          0.216042,
+          0.279292
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.209041,
+          0.222,
+          0.233166
+        ],
+        "edit": [
+          0.012416,
+          0.013,
+          0.016458
+        ],
+        "first": [
+          0.207166,
+          0.219209,
+          0.231041
+        ],
+        "open": [
+          0.01225,
+          0.012667,
+          0.015958
+        ]
+      },
+      "requests": {
+        "compose": [
+          9177,
+          9177,
+          9177
+        ],
+        "edit": [
+          201,
+          201,
+          201
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          865990,
+          865990,
+          865990
+        ],
+        "edit": [
+          26909,
+          27137,
+          27137
+        ],
+        "open": [
+          53192,
+          53192,
+          53192
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "horizontal-tb-multi-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.154583,
+          0.294791,
+          0.670083
+        ],
+        "addon": [
+          0.141083,
+          0.185167,
+          0.678875
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.205,
+          0.220291,
+          0.227292
+        ],
+        "edit": [
+          0.013375,
+          0.013875,
+          0.0155
+        ],
+        "first": [
+          0.203208,
+          0.218375,
+          0.2255
+        ],
+        "open": [
+          0.011708,
+          0.012792,
+          0.0145
+        ]
+      },
+      "requests": {
+        "compose": [
+          9144,
+          9144,
+          9144
+        ],
+        "edit": [
+          222,
+          222,
+          222
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          858430,
+          858430,
+          858430
+        ],
+        "edit": [
+          30695,
+          30923,
+          30923
+        ],
+        "open": [
+          53198,
+          53198,
+          53198
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "vertical-rl-multi-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.114208,
+          0.343959,
+          0.454875
+        ],
+        "addon": [
+          0.10875,
+          0.175292,
+          0.269083
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.213625,
+          0.228542,
+          0.323959
+        ],
+        "edit": [
+          0.012792,
+          0.016208,
+          0.017458
+        ],
+        "first": [
+          0.211667,
+          0.22625,
+          0.320417
+        ],
+        "open": [
+          0.012459,
+          0.013875,
+          0.020041
+        ]
+      },
+      "requests": {
+        "compose": [
+          9186,
+          9186,
+          9186
+        ],
+        "edit": [
+          222,
+          222,
+          222
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          868885,
+          868885,
+          868885
+        ],
+        "edit": [
+          30695,
+          30923,
+          30923
+        ],
+        "open": [
+          53192,
+          53192,
+          53192
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "horizontal-tb-han-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.105,
+          0.130458,
+          0.197625
+        ],
+        "addon": [
+          0.103667,
+          0.131916,
+          0.43275
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.216834,
+          0.242791,
+          0.26175
+        ],
+        "edit": [
+          0.012458,
+          0.014334,
+          0.016583
+        ],
+        "first": [
+          0.215084,
+          0.241,
+          0.25925
+        ],
+        "open": [
+          0.012667,
+          0.015208,
+          0.017708
+        ]
+      },
+      "requests": {
+        "compose": [
+          9132,
+          9132,
+          9132
+        ],
+        "edit": [
+          214,
+          214,
+          214
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          854063,
+          854063,
+          854063
+        ],
+        "edit": [
+          29226,
+          29456,
+          29456
+        ],
+        "open": [
+          53198,
+          53198,
+          53198
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "vertical-rl-han-59": {
+      "hostBuildMs": {
+        "wasm": [
+          0.0815,
+          0.100291,
+          0.1045
+        ],
+        "addon": [
+          0.087917,
+          0.105666,
+          0.12275
+        ]
+      },
+      "nativeMs": {
+        "compose": [
+          0.204292,
+          0.221875,
+          0.254125
+        ],
+        "edit": [
+          0.01275,
+          0.015125,
+          0.018375
+        ],
+        "first": [
+          0.202166,
+          0.219291,
+          0.251916
+        ],
+        "open": [
+          0.011375,
+          0.012542,
+          0.016167
+        ]
+      },
+      "requests": {
+        "compose": [
+          9179,
+          9179,
+          9179
+        ],
+        "edit": [
+          214,
+          214,
+          214
+        ],
+        "open": [
+          653,
+          653,
+          653
+        ]
+      },
+      "requestedBytes": {
+        "compose": [
+          865021,
+          865021,
+          865021
+        ],
+        "edit": [
+          29226,
+          29456,
+          29456
+        ],
+        "open": [
+          53192,
+          53192,
+          53192
+        ]
+      },
+      "damageMeasuredComposedReused": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  }
+}

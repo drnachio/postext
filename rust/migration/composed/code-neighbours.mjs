@@ -75,3 +75,26 @@ export function previewRows(rows,inputs){
     }
   }
 }
+
+export function joinedCells(add,body,code,pt){
+  const jp={...body,fontFamily:'Noto Serif JP'};
+  for(const [name,word] of [
+    ['hyphen','echo-test'],['split','echo-test hi'],['both','echo test-me'],
+    ['multi','echo test echo'],['mixed','echo 本 echo'],['leading',' echo '],
+    ['han','本 echo 本'],['digit','echo 12'],['double','echo  test'],
+    ['tight','echo-a-b-c'],['accent','echo e\u0301'],['spaced','echo  '],
+  ]){
+    for(const mode of ['horizontal-tb','vertical-rl']){
+      for(const width of [25,31,37,43,51,59,68,85,110,162,326]){
+        const config={locale:'ja',bodyText:jp,layout:{layoutType:'single',writingMode:mode}};
+        if(mode==='vertical-rl'){
+          const margins={top:pt(18),right:pt(18),bottom:pt(18),left:pt(18)};
+          config.page={width:pt(364),height:pt(width+36),dpi:72,margins};
+        }
+        const md='先生の本に'+code(word)+'と私の名。';
+        add([mode,name,width].join('-'),md,{config,width,measure:width===59&&
+          ['hyphen','both','multi','han'].includes(name)});
+      }
+    }
+  }
+}

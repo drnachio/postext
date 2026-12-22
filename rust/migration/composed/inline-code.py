@@ -20,6 +20,8 @@ def check(value, error):
         raise ValueError(error)
 
 
+CELL_RUNS = "fff44842da40f17149c4c8b12de801955a7df199519b5722bc0f5c915d707731"
+CELL_JOINS = "13045db02142c868074eac10e94753a593097e1fa5ea2529af08af4153896039"
 OBJECT_CELLS = "8d2ce31f8d5d7929c155e417dffde7d4a066f96baebcf5e0078f896cb4914fc6"
 NEIGHBOURS = "a02272ac3537e49ec3db7920d1e6da4254291a1f5f3c242d6c8d1c91fd99d867"
 TERMINAL = "33a1673d4587c9fe14f78cdb913b7cceb0ee37d1d914dd694a1608cc11262c72"
@@ -149,7 +151,11 @@ def records(path, args, verify=False):
             prior = runpy.run_path(str(Path(__file__).with_name("hanging-geometry.py")))["prior_hanging"]
             body = prior(lines, args.joints)
             lines = body.splitlines(keepends=True)
-        if args.object_cells:
+        if args.cell_runs:
+            check(hashlib.sha256(body).hexdigest() == CELL_RUNS, path)
+        elif args.cell_joins:
+            check(hashlib.sha256(body).hexdigest() == CELL_JOINS, path)
+        elif args.object_cells:
             check(hashlib.sha256(body).hexdigest() == OBJECT_CELLS, path)
         elif args.neighbours:
             check(hashlib.sha256(body).hexdigest() == NEIGHBOURS, path)
@@ -198,6 +204,8 @@ def records(path, args, verify=False):
     rows = [json.loads(row) for row in data.splitlines()]
     result = {r["key"]: r for r in rows}
     expected = 120 if args.suffix else 420 if args.terminal else 480 if args.trimmed or args.divisions else 234 if args.directions else 1008 if args.edges else 176 if args.hanging else 262 if args.numbers else 240 if args.forced else 196 if args.placement else 80
+    if args.cell_joins or args.cell_runs:
+        expected = 264
     if args.object_cells:
         expected = 172
     if args.neighbours:
@@ -250,6 +258,8 @@ def main():
     mode.add_argument("--joints", action="store_true", help="check identifier breaks, links and character spaces")
     mode.add_argument("--numbers", action="store_true", help="check overflow in text and named resource fields")
     mode.add_argument("--forced", action="store_true", help="check the plain breaker and separate ink from line boxes")
+    mode.add_argument("--cell-runs", action="store_true", help="source and inner advances of the same words")
+    mode.add_argument("--cell-joins", action="store_true", help="spaces and hyphens between CJK code words")
     mode.add_argument("--object-cells", action="store_true", help="positioned labels in CJK and prediction edits")
     mode.add_argument("--neighbours", action="store_true", help="CJK, case and invisible code words (#2579)")
     mode.add_argument("--placement", action="store_true", help="check actual display positions and justification")
@@ -318,6 +328,10 @@ def main():
         if native[key]["issues"]:
             diagnostics[key] = native[key]["issues"]
     expected = Counter(words=144, ranges=144, ink=144, chips=150, faces=150)
+    if args.cell_runs:
+        expected = Counter(words=1002, ranges=1002, ink=1002, chips=414, faces=414)
+    if args.cell_joins:
+        expected = Counter(labels=1002, spacing=1002, paint=414, warnings=0)
     if args.object_cells:
         expected = Counter(labels=484, spacing=484, paint=132, warnings=0)
     if args.neighbours:

@@ -12313,3 +12313,23 @@ Pass `--code-breaks` after the before file when running the #2575
 prediction comparison on a build that includes this correction.
 This checks both digests and the exact nine strings in the revised
 narrow example. The historical control remains unchanged.
+
+### Interior code spaces and hyphens in CJK (#2579)
+
+The two captures use identical inputs at eleven measures from 25 to
+326 pt in horizontal and vertical text. As for `--object-cells`,
+run `inline-code.mjs --cell-joins --measure` on each engine. Pipe
+the WASM JSONL to `inline_code --declared --placement --measure`
+with an empty PATH. Use `inline-code.py --cell-joins` on the three
+captures. To inspect the runs, use `--cell-runs` on JS and Python,
+omit `--placement` on Rust and omit `--measure` throughout. Keep
+the outputs in separate files. The [position report](results/composed/code-joins-before.json)
+and [source and run report](results/composed/code-runs-before.json)
+compare the two 1.149.1 hosts against the a0442b118 executable.
+Both projections cover 264 cases, 1,002 lines and 414 frames.
+Only 12 cases matched all physical positions. Six matched the
+full inner run and source projection. Eight position witnesses have
+101 samples each. For `echo-test` at 59 pt horizontally the native
+compose p50, p95 and p99 were 0.199959, 0.215417 and 0.222667 ms.
+The edit took 0.009875, 0.010750 and 0.012542 ms. These measurements
+include an incorrect line choice and cannot demonstrate a speedup.

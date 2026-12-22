@@ -5330,3 +5330,28 @@ number labels, punctuation, typed spaces, wrapped words and an
 adjacent second label. Compare physical positions as well as text
 and line geometry, then repeat with retained sessions. Preserve
 the earlier 1.x captures and the overflowing #2575 prediction.
+
+## 212 — Count a painted leading space exactly once
+
+**Context.** #2579. In `` 先生の本に` echo `と私の名。 `` a wrap
+just before the backtick moves an example starting with an ASCII
+space to the next line. Both 1.x hosts treat the same space first
+as a discarded separator and then as part of the example. This
+moves subsequent line endpoints, even when the box widths match.
+A separate separator just before the backtick really can be discarded.
+
+**Decision.** Preserve literal units in native editing and in the
+exchange VDT. Check the first written segment at the existing source
+separator boundary in the compatibility layer. Distinguish an outside
+space from a printed one by the number present in the plain source.
+Keep the entire 1.x projection as an independent control. Require
+each corrected range to account for the original source positions and
+every other value to reconstruct the historical digest. A space
+between words uses the face of the preceding run and the advance
+assigned by the solver. Choose the correct glyph in that face even
+when the code font uses another index for space.
+
+**Verification.** Exercise both writing modes, lines before and after
+the example, a separate separator, spaces between code words, and
+horizontal Latin mixed with Japanese. Verify the fresh and edited
+VDTs, source units of individual glyphs, positioned runs and frames.

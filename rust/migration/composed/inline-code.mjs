@@ -116,7 +116,7 @@ for (const [key,content] of [['named',sample],['named-guide',phrase],
 add('math-loaded','One '+code('echo')+' with $x$ and '+code('file')+'.');
 // Read actual display positions separately. A natural segment advance
 // does not say where the renderer places text after justification.
-const placement=process.argv.includes('--placement')||process.argv.includes('--object-cells');
+const placement=process.argv.includes('--placement')||process.argv.includes('--object-cells')||process.argv.includes('--cell-joins');
 if(placement){
   const basic='echo now countryside end.';
   const inside=(key,content,options={})=>{
@@ -379,6 +379,10 @@ if(process.argv.includes('--object-cells')){
   cells(add,body,code,pt);
   const {previewInputs}=await import('./preview-inputs.mjs');
   previewRows(rows,previewInputs(path=>readFileSync(new URL(path,root)),true));
+}
+if(process.argv.includes('--cell-joins')||process.argv.includes('--cell-runs')){
+  rows.length=0;
+  (await import('./code-neighbours.mjs')).joinedCells(add,body,code,pt);
 }
 const mathReady=process.argv.includes('--math-ready');
 if(mathReady)await p.initMathEngine();
