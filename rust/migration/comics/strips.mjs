@@ -133,7 +133,12 @@ function project(doc){
     }
     for(const c of page.columns)for(const b of c.blocks)block(b,false);
     for(const b of page.floats??[])block(b,true);
-    return {index:page.index,columns:page.columns.length,content:page.contentArea};
+    const result={index:page.index,columns:page.columns.length,content:page.contentArea};
+    if(columns)result.slots=page.columns.map(c=>({
+      index:c.index,band:c.band??0,span:c.kind==='span',frame:p.flowRectToPage(page,c.bbox),
+      used:c.bbox.height-c.availableHeight,
+    }));
+    return result;
   });
   const letters=(doc.contentWarnings??[]).filter(w=>w.kind==='comicPanelLetterbox');
   return {pages,sections,body,letters};
@@ -155,8 +160,19 @@ if(process.argv.includes('--fallback')){
     assert.deepEqual(glyphs.map(g=>[g.gid,g.xAdvance]),expected);
   }
 }
+const columns=process.argv.includes('--columns');
+function* selection(){
+  if(columns){
+    const groups=[controls(),newspapers(),boundaries()];
+    for(const group of groups)for(const job of group)yield {...job,inspectColumns:true};
+    return;
+  }
+  if(process.argv.includes('--chapters'))yield* newspapers();
+  else if(process.argv.some(x=>['--all-edges','--extension','--fallback','--boundaries'].includes(x)))yield* boundaries();
+  else yield* controls();
+}
 let index=0;
-capture('strip',process.argv.includes('--chapters')?newspapers():process.argv.some(x=>['--all-edges','--extension','--fallback','--boundaries'].includes(x))?boundaries():controls(),(_,row,time)=>{
+capture('strip',selection(),(_,row,time)=>{
   const {markdown,resources,config,key}=row;
   const input={markdown,resources};
   const compose=()=>p.buildDocument(input,config);

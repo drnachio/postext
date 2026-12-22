@@ -16699,3 +16699,50 @@ and 82,264,064 bytes, with peak memory footprint of 78,168,520 and
 The standalone release probe weighed 10,267,040 bytes and its bare
 WASM build 10,977,563 bytes. The latter checks correctness with zero
 imports. The JS timing column uses the 1.x embedded kernels.
+
+### Column capacities around strips (#2613, #2615)
+
+A matching placement does not establish that the column containing it
+has the correct area. Repeat the [strip capture](#original-in-flow-strip-books-2613)
+with `--columns --boundaries` on both hosts. This runs the same 42,
+10 and 102 controls, adding each column's physical frame, index, band,
+spanning flag and occupied depth calculated from available height.
+Pass these inputs to the two `comic_dialogue` probes as for the
+[native strip run](#native-in-flow-strip-books-2613).
+
+```sh
+src=rust/migration/comics
+d="$work/strip-columns"
+mkdir "$d"
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/strips.mjs" "$d/$host" \
+    --illustrated --columns --boundaries
+done
+env PATH="" "$native" --illustrated "$POSTEXT_SHEET_FONTS" \
+  < "$d/wasm/strip-inputs.jsonl" > "$d/direct.jsonl"
+node "$src/wasm.mjs" "$bare" --illustrated \
+  < "$d/wasm/strip-inputs.jsonl" > "$d/bare.jsonl"
+for probe in direct bare; do
+  smoke=""
+  if [ "$probe" = bare ]; then smoke=--smoke; fi
+  python3 -B "$src/audit.py" "$d" --strips $smoke --strip "$d/$probe.jsonl" \
+    --before rust/migration/results/comics-strip-columns-before.json
+done
+```
+
+[Before adjusting the column projection](results/comics-strip-columns-before.json),
+the two 1.x hosts agree, the two Rust targets agree and 96 of 154
+books match across all four. There are 214 differing fields across
+122 of the 362 columns on 213 pages. Every previously captured
+non-column field still agrees. In `strip/here` a cap on the band
+above the wide strip leaked to the band under it. A column with
+504 px of text reported a depth of zero. The same probe separately
+exposes a protected image whose host height grows in whole rows
+([#2615](https://github.com/drnachio/postext/issues/2615)).
+
+The M4 p50 / p95 / p99 medians in ms for 101 repeat compositions
+per book were 0.113604 / 0.140896 / 0.268208 for JS via WASM,
+0.1153755 / 0.13775 / 0.26225 for JS via the native add-on and
+0.0243545 / 0.0246665 / 0.0263335 for native Rust, with 412.5
+allocation requests and 61,811.5 bytes at the median. The timed
+operation excludes the extra geometry projection in the driver.

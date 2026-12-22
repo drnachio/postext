@@ -4,7 +4,7 @@ use super::{illustrated::page, rect};
 use postext_engine::{Rect, Result, Snapshot, Transform, vdt::Role};
 use serde_json::{Value, json};
 
-pub(super) fn project(snapshot: &Snapshot) -> Result<Value> {
+pub(super) fn project(snapshot: &Snapshot, columns: bool) -> Result<Value> {
     let mut pages = vec![];
     let mut sections = vec![];
     let mut body = vec![];
@@ -14,7 +14,20 @@ pub(super) fn project(snapshot: &Snapshot) -> Result<Value> {
     let flow = |b: Rect| if map == Transform::IDENTITY { b } else { map.bounds(b) };
     for p in snapshot.pages() {
         assert!(p.comic().is_none());
-        pages.push(json!({"index":p.index,"columns":p.columns.len(),"content":rect(flow(p.content))}));
+        let mut sheet = json!({"index":p.index,"columns":p.columns.len(),"content":rect(flow(p.content))});
+        if columns {
+            sheet["slots"] = p
+                .columns
+                .iter()
+                .map(|c| {
+                    json!({
+                        "index":c.index,"band":c.band,"span":c.spanning,"frame":rect(c.flow_bounds),"used":c.used
+                    })
+                })
+                .collect::<Vec<_>>()
+                .into();
+        }
+        pages.push(sheet);
         for floating in [false, true] {
             for f in p.fragments.iter().filter(|f| f.floating == floating) {
                 let bounds = flow(f.bounds);

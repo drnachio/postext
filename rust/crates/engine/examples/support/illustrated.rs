@@ -258,7 +258,7 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
     let strips = text.lines().any(|line| line.starts_with(":::strip"));
     let project = |snapshot: &Snapshot| -> Result<Value> {
         if strips {
-            return super::comic_strip::project(snapshot);
+            return super::comic_strip::project(snapshot, row["inspectColumns"] == true);
         }
         let mut pages = Vec::new();
         for p in snapshot.pages() {
