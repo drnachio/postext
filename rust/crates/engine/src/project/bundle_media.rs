@@ -40,7 +40,9 @@ impl Document {
         project.bundle_media = true;
         project.content_review.take();
         project.type_patches.take();
-        self.glossary = Default::default();
+        if self.glossary.get().is_some() {
+            self.glossary = Default::default();
+        }
         Ok(self)
     }
 }

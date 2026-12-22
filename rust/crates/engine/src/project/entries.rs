@@ -10,13 +10,11 @@ fn extension(path: &str) -> String {
 }
 
 pub(super) fn bitmap(name: &str) -> Option<&'static str> {
-    match extension(name).as_str() {
-        "png" => Some("png"),
-        "jpg" | "jpeg" => Some("jpeg"),
-        "gif" => Some("gif"),
-        "webp" => Some("webp"),
-        _ => None,
+    let (_, ext) = name.rsplit_once('.')?;
+    if ext.eq_ignore_ascii_case("jpg") {
+        return Some("jpeg");
     }
+    ["png", "jpeg", "gif", "webp"].into_iter().find(|f| ext.eq_ignore_ascii_case(f))
 }
 
 pub(crate) fn video_format(file: &str) -> Option<&'static str> {

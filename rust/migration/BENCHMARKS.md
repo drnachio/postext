@@ -13959,3 +13959,31 @@ and preset data, with four reads and 5,000 metadata lookups.
 No image bytes cross the provider boundary. The 5,002 extra
 requests and 15,096 additional bytes are separate from the
 payload. The ZIP values include parsing the directory.
+
+### Allocation cost of file checks
+
+Compare the [deferred baseline](results/composed/bundle-media-before.json)
+in `e3784c72b`, [indexed version](results/composed/bundle-media-indexed.json)
+in `79cab0196` and [allocation pass](results/composed/bundle-media-after.json).
+Use the same probe and CLI commands above. Keep the three executables and
+run them in the orders A-B-C, C-B-A, B-A-C, always with an empty executable
+search path. Each cell below is the median of three p50s for 5,000
+available posters. The groups used the same M4 during concurrent builds.
+
+| Probe | A · deferred baseline | B · indexed | C · borrowed extension |
+| --- | ---: | ---: | ---: |
+| ZIP, ms | 7.766542 | 8.851250 | 8.651458 |
+| Virtual provider, ms | 6.356375 | 7.331250 | 7.256458 |
+| Deferred virtual control, ms | 6.408125 | 6.374542 | 6.356209 |
+| ZIP allocation requests | 232,682 | 237,684 | 232,683 |
+| ZIP bytes requested | 20,674,688 | 20,689,784 | 20,674,712 |
+| Provider allocation requests | 216,837 | 221,839 | 216,838 |
+| Provider bytes requested | 17,994,113 | 18,009,209 | 17,994,137 |
+
+The last pass avoids a lowercase string per name and keeps an
+uninitialized glossary cache. Its measured allocation cost over
+A is one request for 24 bytes. Payload reads stay unchanged.
+In the single captures B and C have ZIP p50s of 8.280625 and
+8.550083 ms respectively. The changes in elapsed time from B
+to C are within the observed variation. File name validation
+still costs time relative to A.
