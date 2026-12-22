@@ -13,6 +13,8 @@ mod float_growth;
 mod illustrated;
 #[path = "support/illustrated_input.rs"]
 mod illustrated_input;
+#[path = "support/mixed.rs"]
+mod mixed;
 #[path = "support/sheet_view.rs"]
 mod sheet_view;
 #[path = "support/utterance.rs"]
@@ -136,7 +138,8 @@ mod native {
         let solve = std::env::args_os().any(|a| a == "--solve");
         let segment = std::env::args_os().any(|a| a == "--segments");
         let alternatives = std::env::args_os().any(|a| a == "--alternatives");
-        let books = std::env::args_os().any(|a| a == "--illustrated");
+        let named = std::env::args_os().any(|a| a == "--named");
+        let books = named || std::env::args_os().any(|a| a == "--illustrated");
         let panels = alternatives || std::env::args_os().any(|a| a == "--lettered" || a == "--panel-paint");
         let mut args = std::env::args_os();
         let mut replay = if args.any(|arg| {
@@ -144,6 +147,7 @@ mod native {
                 arg.to_str(),
                 Some(
                     "--illustrated"
+                        | "--named"
                         | "--widths"
                         | "--typeset"
                         | "--glyphs"
@@ -153,8 +157,12 @@ mod native {
                 )
             )
         }) {
-            let mut replay =
-                super::setting::Replay::load(std::path::Path::new(&args.next().expect("font root")), panels, books)?;
+            let mut replay = super::setting::Replay::load(
+                std::path::Path::new(&args.next().expect("font root")),
+                panels,
+                books,
+                named,
+            )?;
             replay.drawing = std::env::args_os().any(|a| a == "--drawing");
             replay.alternatives = alternatives;
             replay.typeset = std::env::args_os().any(|a| a == "--typeset");

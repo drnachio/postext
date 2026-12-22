@@ -11260,3 +11260,63 @@ done
 python3 -B rust/migration/openers/survey.py "$d/wasm.jsonl" "$d/native.jsonl" \
   --check rust/migration/results/heading-uses.json
 ```
+
+### Ordinary pages and design reservations before migration (#2614, #2617, #2618)
+
+The [new controls](BENCHMARKS.md#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+retain the composed-page references unchanged. The two original
+hosts agree on inputs and outputs. The two direct builds also agree
+with one another. All measurements used registered files. No family
+was reported unmeasured. Every control includes the original and a
+retained insertion, with separate UTF-16 and UTF-8 positions.
+
+- [Mixed sheets](results/heading-mixed-before.json) include all
+  13 inputs in the 61-case set with at least one ordinary page.
+  Six are real books whose ordinary page is initially blank.
+  Six additional `tail/` derivatives put prose after their final
+  frames. All 38 states retain page labels, the composed flag and
+  ordinary columns. Across 82 ordinary pages the original has 716
+  paragraph or list lines and 36 headings. The source and line text
+  agree in 34 states. The exceptions are both states of both copies
+  of guide chapter 10. Only 25 states agree on body geometry, 35
+  on the sequence of pages and six on all recorded fields.
+- [Designed headings](openers/cases.mjs) exercise numbered levels,
+  named styles, automatic and minimum heights, a moving bottom edge,
+  non-reserving artwork, empty slots, lead and summary attributes,
+  missing fields, rules, links, bitmaps, cut text, parity, forward
+  references, alignment, column changes and page breaks. Among
+  [84 states](results/heading-design-before.json), 80 slots use an
+  advanced design and two use a synthesized default. There are 36
+  page openers and 46 inline overlays. Body text and its source
+  ranges agree in all 84 states. Heights agree in 31, body placement
+  in 29 and all fields in two. The four states with equal artwork
+  have no slot. The native control does not yet expose artwork.
+- [Page recovery](openers/recover.mjs) covers an unknown template,
+  a cycle in template inheritance, a page without a flow frame and
+  a valid flow frame. The 14 variants include empty, adjacent and
+  final pages, prior and subsequent prose, an explicit break, a
+  nested callout, a frame assignment, overflow and columns.
+  [The 112 states](results/heading-recover-before.json) agree on
+  49 page sequences, 47 body placements and three full projections.
+  In the first two groups an opening fence can incorrectly join the
+  previous page. Loose content can also absorb following text.
+  A valid flow page retains its neighbours. The two-column cut
+  immediately before it is still missing.
+
+Each result records the input and result digests and the affected
+fields per case and revision. The checker identifies the first
+difference in each field. A changed array length counts as a
+structural difference. Replaying retains both complete arrays.
+The line projection uses top-level column paragraphs and list items
+and the ordinary lines of headings, separately from their slots.
+It excludes a distinct initial, generated markers, child fragments
+inside a native callout, frame contents, running furniture and
+annotations. The original host flattens the unstyled callout's
+paragraph into the column in six recovery states. The resulting
+line-count discrepancy does not prove that the paragraph was lost.
+The raw warning field compares the original document's optional
+`warnings` to native snapshot diagnostic codes. Some original
+checks run in a separate validation pass. Keep these differences
+visible without suppressing a native diagnostic or inferring
+preflight parity. The direct transition independently requires
+the entire fresh and retained diagnostic lists to agree.

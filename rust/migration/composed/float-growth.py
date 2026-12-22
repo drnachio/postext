@@ -3,31 +3,12 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-from statistics import median
 import sys
 
-from anchor_checks import check, digest, percentiles, read
+from anchor_checks import check, digest, read, timed
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "comics"))
 from audit import compare
-
-
-def timed(samples):
-    data = {}
-    for stat in ("ms", "requests", "bytes"):
-        if stat not in next(iter(samples.values())):
-            continue
-        data[stat] = {}
-        for op in next(iter(samples.values()))[stat]:
-            rows = []
-            for v in samples.values():
-                if "host" in v:
-                    check(v["count"] == 101 and len(v[stat][op]) == 3, v["key"])
-                    rows.append(v[stat][op])
-                else:
-                    rows.append(percentiles(v[stat][op]))
-            data[stat][op] = list(map(median, zip(*rows, strict=True)))
-    return data
 
 
 def evidence(a, b, counts):

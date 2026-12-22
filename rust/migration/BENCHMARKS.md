@@ -16931,3 +16931,95 @@ test. Reported values are native p50 / p95 / p99 in ms, 101 edits.
 | 500 | 0.012666 / 0.014791 / 0.020125 | 0.015084 / 0.021667 / 0.025458 | 187 | 25,167 |
 | 1,000 | 0.013375 / 0.015917 / 0.018875 | 0.020875 / 0.026959 / 0.035333 | 194 | 28,031 |
 | 5,000 | 0.020625 / 0.031500 / 0.040375 | 0.031208 / 0.039375 / 0.049250 | 212 | 32,287 |
+
+### Mixed sheets, recovery and designed headings before native changes (#2614, #2617, #2618)
+
+The [capture](openers/mixed.mjs) measures the original public
+`buildDocument` entry with both kernel hosts. The unchanged and
+changed inputs have separate full builds. The [native probe](../crates/engine/examples/support/mixed.rs)
+reads typed snapshots. Before measuring, it checks that applying
+a byte-indexed insertion in a retained session matches composing
+the edited document from scratch, including page contents and
+diagnostics. The measured transition restores the previous text
+outside each sample. The [WASM driver](comics/wasm.mjs) invokes
+the same Rust operations in the zero-import module and reads only
+the returned page count in each timed iteration. It also checks
+the entire recorded result against native through the independent
+[checker](openers/mixed.py).
+
+Use the same M4, compiler and Node 24.22.1 as the
+[protected picture controls](#protected-picture-and-release-costs-2615-2616).
+Five warmups and 101 samples per case. The entries below are
+medians across cases of the individual p50 / p95 / p99 in ms.
+Setup, file I/O, font registration, projection and result transport
+stay outside timing. The direct full operation starts with a loaded
+document. The JS operation starts with Markdown. Compare equivalent
+operations before and after the migration on a given path.
+
+| Input and operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Guide chapter, original | 16.434 / 19.142 / 22.763 | 15.680 / 18.970 / 20.756 | 12.907 / 13.398 / 13.971 | 17.105 / 17.799 / 17.972 |
+| Guide chapter, changed | 14.732 / 17.076 / 17.718 | 13.808 / 16.538 / 17.157 | 1.383 / 1.410 / 1.479 | 1.777 / 1.814 / 1.831 |
+| Headings, original | .1013 / .1261 / .1971 | .0996 / .1228 / .2306 | .0807 / .0822 / .0870 | .1038 / .1091 / .1127 |
+| Headings, changed | .0994 / .1213 / .2098 | .1017 / .1262 / .2270 | .0167 / .0171 / .0181 | .0230 / .0250 / .0282 |
+| Recovery, original | .1253 / .1598 / .3460 | .1237 / .1611 / .3121 | .0753 / .0780 / .0863 | .1073 / .1132 / .1201 |
+| Recovery, changed | .1220 / .1568 / .3344 | .1195 / .1577 / .2947 | .0070 / .0072 / .0085 | .0096 / .0100 / .0124 |
+
+At p50 the native guide edit requested 1,935,121 bytes in 13,308
+requests. The heading and recovery edits requested 36,981 bytes
+in 231 requests and 25,069 in 81 respectively. Peak process RSS
+from `/usr/bin/time -l` in bytes follows in the same four-target
+order. It includes the 132 fonts, harness, warmups and captures.
+The WASM runners include Node.
+
+- [Mixed](results/heading-mixed-before.json) 893,861,888 / 936,689,664 / 214,040,576 / 515,489,792.
+- [Design](results/heading-design-before.json) 716,980,224 / 698,826,752 / 182,026,240 / 455,131,136.
+- [Recovery](results/heading-recover-before.json) 830,210,048 / 733,298,688 / 183,009,280 / 493,420,544.
+
+The direct probes were 10,493,328 bytes native and 11,231,993
+bytes as WASM. This is the complete test executable with all
+dialogue and drawing controls. An edit that omits an entire band
+does less work than the original. The pre-change measurements
+establish costs at the [recorded coverage](CONFORMANCE.md#ordinary-pages-and-design-reservations-before-migration-2614-2617-2618).
+
+Use the original `ORIGINAL/{wasm,native}/inputs.ndjson` captures from
+[the named-face comparison](#direct-composition-with-named-faces-2482).
+Set `POSTEXT_NAMED_FONTS`, `POSTEXT_LETTER_DIST` and
+`POSTEXT_NATIVE_PATH` as for the [archive survey](CONFORMANCE.md#advanced-heading-use-in-projects-2617).
+From the repository root, use a fresh output directory and set
+`target` to the Cargo target directory. The baseline uses the
+engine from c79fd4841 with these test adapters.
+
+```sh
+out=$(mktemp -d)
+target=${CARGO_TARGET_DIR:-"$PWD/rust/target"}
+(
+  cd rust
+  cargo build --locked --release --no-default-features -p postext-engine --example comic_dialogue
+  cargo build --locked --release --no-default-features -p postext-engine --example comic_dialogue --target wasm32-unknown-unknown
+)
+for group in mixed design recover
+do
+  d="$out/$group"
+  mkdir "$d"
+  case "$group" in mixed) opt='' ;; *) opt="--$group" ;; esac
+  for host in wasm native
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/openers/mixed.mjs \
+      "$d/$host" "$ORIGINAL/$host" --modules $opt
+  done
+  input="$d/wasm/mixed-inputs.jsonl"
+  env PATH="" "$target/release/examples/comic_dialogue" --named "$POSTEXT_NAMED_FONTS" \
+    < "$input" > "$d/rust.jsonl"
+  node rust/migration/comics/wasm.mjs "$target/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+    --named --bench-book < "$input" > "$d/bare.jsonl"
+  python3 -B rust/migration/openers/mixed.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+    $opt --before "rust/migration/results/heading-$group-before.json"
+done
+```
+
+Add `--smoke` to the host, native and checker commands and omit
+`--bench-book` for a correctness replay. `--before` enforces the
+frozen original input and control digests. `--check` also enforces
+the recorded native digests and all per-case differences, excluding
+timings. `--require` fails for any remaining raw difference.

@@ -84,7 +84,7 @@ impl Replay {
     pub fn register(&mut self, info: &Value, data: &[u8]) -> Result<()> {
         let mut d = FontDescriptor::new(string(&info["family"]));
         d.weight = number(&info["weight"]) as u16;
-        d.italic = info["italic"] == true;
+        d.italic = info["italic"] == true || info["style"] == "italic";
         self.faces.register_font(d, data)?;
         Ok(())
     }
@@ -94,9 +94,14 @@ impl Replay {
         root: &std::path::Path,
         panels: bool,
         books: bool,
+        named: bool,
     ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
         let mut replay = Self::default();
-        let mut faces: Vec<Value> = if books {
+        let mut faces: Vec<Value> = if named {
+            let mut profile: Value =
+                serde_json::from_str(include_str!("../../../../migration/composed/named-faces.json"))?;
+            serde_json::from_value(profile["faces"].take())?
+        } else if books {
             serde_json::from_str(include_str!("../../../../migration/comics/sheet-faces.json"))?
         } else {
             serde_json::from_slice(&std::fs::read(root.join("rust/migration/comics/rank-faces.json"))?)?
@@ -106,7 +111,12 @@ impl Replay {
             faces.extend(serde_json::from_slice::<Vec<Value>>(&extra)?);
         }
         for face in faces {
-            let path = std::path::Path::new(string(&face["path"]));
+            let path = std::path::Path::new(string(&face[if named { "file" } else { "path" }]));
+            let root = if named && face["origin"] == "cli" {
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../packages/postext-cli/fonts")
+            } else {
+                root.to_owned()
+            };
             assert!(path.components().all(|c| matches!(c, std::path::Component::Normal(_))));
             replay.register(&face, &std::fs::read(root.join(path))?)?;
         }

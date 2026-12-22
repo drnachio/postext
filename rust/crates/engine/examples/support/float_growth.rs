@@ -7,7 +7,7 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn project(snapshot: &Snapshot) -> Value {
+pub(super) fn project(snapshot: &Snapshot) -> Value {
     let mut figures = vec![];
     let mut body = vec![];
     let mut strips = vec![];
@@ -74,7 +74,13 @@ pub extern "C" fn fixture_growth(op: u32) -> usize {
     })
 }
 
-pub(super) fn measure(engine: &Engine, doc: Document, edit: &Value, rec: &mut impl Timer) -> Result<Value> {
+pub(super) fn measure(
+    engine: &Engine,
+    doc: Document,
+    edit: &Value,
+    rec: &mut impl Timer,
+    project: fn(&Snapshot) -> Value,
+) -> Result<Value> {
     let start = edit["start"].as_u64().unwrap() as usize;
     let insert = edit["insert"].as_str().unwrap();
     // The driver supplies the insertion offset in UTF-8 bytes.

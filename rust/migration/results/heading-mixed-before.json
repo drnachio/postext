@@ -1,0 +1,914 @@
+{
+  "reference": {
+    "inputs": "949081fcf74e6f36f1448053d7cc083ea5d55779f67b7c80f70c9d1abdccb0cd",
+    "control": "61ad0608d3b5ffd22507cf9d26c4dca279dca8c3f9a420369605e8cae312df3f"
+  },
+  "native": "73b01145b00109cf625504433b2c3ac3b746d5f8254d7e262c82b0f3aefd881e",
+  "counts": {
+    "states": 38,
+    "exact": 6,
+    "ordinaryPages": 82,
+    "body": 716,
+    "heads": 36,
+    "slots": 4,
+    "columns": 102,
+    "pages": 166,
+    "equal_headingHeights": 34,
+    "equal_headingLines": 34,
+    "equal_headingSpans": 38,
+    "equal_reservations": 34,
+    "equal_artwork": 34,
+    "equal_bodyText": 34,
+    "equal_bodySources": 34,
+    "equal_bodyPlacement": 25,
+    "equal_columnFrames": 31,
+    "equal_pages": 35,
+    "equal_columns": 7,
+    "equal_heads": 34,
+    "equal_body": 25,
+    "equal_slots": 34,
+    "equal_warnings": 32,
+    "advanced": 4,
+    "opener": 4,
+    "box": 20,
+    "text": 16,
+    "rule": 4
+  },
+  "differences": {
+    "neighbors/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.0.3",
+          "50",
+          "49.99999999999999"
+        ]
+      }
+    },
+    "neighbors/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.0.3",
+          "50",
+          "49.99999999999999"
+        ]
+      }
+    },
+    "spread/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['spreadMismatch']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "spread/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "50",
+          "49.99999999999999"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['spreadMismatch']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "unknown/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.0.3",
+          "50",
+          "49.99999999999999"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "unknown/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':",
+          "[[0, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "body": {
+        "mismatches": 3,
+        "maxDelta": 50.0,
+        "first": [
+          "body.1.0",
+          "1",
+          "0"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "no-flow/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.0.3",
+          "50",
+          "49.99999999999999"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "no-flow/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', True], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', True], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[1, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':",
+          "[[1, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "body": {
+        "mismatches": 3,
+        "maxDelta": 50.0,
+        "first": [
+          "body.1.0",
+          "2",
+          "1"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "cycle/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.0.3",
+          "50",
+          "49.99999999999999"
+        ]
+      }
+    },
+    "cycle/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':",
+          "[[0, 0, {'x': 177.16535433070865, 'y': 236.22047244094486, 'width': 1653.543307086614, 'height':"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "body": {
+        "mismatches": 3,
+        "maxDelta": 50.0,
+        "first": [
+          "body.1.0",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "apps/web/public/bundles/postext-guide.postext#10/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 63,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          162
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/bundles/postext-guide.postext#10/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 63,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          163
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/illustrated-timeline-spread/en/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "columns.1.3",
+          "35.41666666666674",
+          "35.416666666666664"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/en/illustrated-timeline-spread.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 2.2737367544323206e-13,
+        "first": [
+          "columns.1.3",
+          "106.25000000000023",
+          "106.25"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.4210854715202004e-13,
+        "first": [
+          "body.1.3.frame.y",
+          "200.75459317585316",
+          "200.75459317585302"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/en/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 2.2737367544323206e-13,
+        "first": [
+          "columns.1.3",
+          "106.25000000000023",
+          "106.25"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.4210854715202004e-13,
+        "first": [
+          "body.1.3.frame.y",
+          "200.75459317585316",
+          "200.75459317585302"
+        ]
+      }
+    },
+    "apps/web/public/cookbook/illustrated-timeline-spread/es/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "columns.1.3",
+          "35.41666666666674",
+          "35.416666666666664"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/es/illustrated-timeline-spread.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 2.2737367544323206e-13,
+        "first": [
+          "columns.1.3",
+          "106.25000000000023",
+          "106.25"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.4210854715202004e-13,
+        "first": [
+          "body.1.3.frame.y",
+          "200.75459317585316",
+          "200.75459317585302"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/es/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 2.2737367544323206e-13,
+        "first": [
+          "columns.1.3",
+          "106.25000000000023",
+          "106.25"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.4210854715202004e-13,
+        "first": [
+          "body.1.3.frame.y",
+          "200.75459317585316",
+          "200.75459317585302"
+        ]
+      }
+    },
+    "apps/web/public/cookbook/illustrated-timeline-spread/ja/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "columns.1.3",
+          "38.54166666666674",
+          "38.541666666666664"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/ja/illustrated-timeline-spread.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "columns.1.3",
+          "77.08333333333348",
+          "77.08333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.1.3.frame.y",
+          "168.46292650918642",
+          "168.46292650918633"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/illustrated-timeline-spread/ja/illustrated-timeline-spread.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "columns.1.3",
+          "77.08333333333348",
+          "77.08333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.1.3.frame.y",
+          "168.46292650918642",
+          "168.46292650918633"
+        ]
+      }
+    },
+    "apps/web/public/cookbook/magazine-threaded-frames/de/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 3.552713678800501e-15,
+        "first": [
+          "columns.1.3",
+          "27.5",
+          "27.499999999999996"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/de/magazine-threaded-frames.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/de/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "apps/web/public/cookbook/magazine-threaded-frames/en/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 3.552713678800501e-15,
+        "first": [
+          "columns.1.3",
+          "27.5",
+          "27.499999999999996"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/en/magazine-threaded-frames.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/en/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "apps/web/public/cookbook/magazine-threaded-frames/es/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 3.552713678800501e-15,
+        "first": [
+          "columns.1.3",
+          "27.5",
+          "27.499999999999996"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/es/magazine-threaded-frames.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "tail/apps/web/public/cookbook/magazine-threaded-frames/es/magazine-threaded-frames.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 7.105427357601002e-15,
+        "first": [
+          "columns.1.3",
+          "55",
+          "54.99999999999999"
+        ]
+      }
+    },
+    "packages/postext-sandbox/assets/postext-guide.postext#10/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 63,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          162
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "packages/postext-sandbox/assets/postext-guide.postext#10/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 63,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          163
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            2.492334,
+            4.246,
+            4.716708
+          ],
+          "changed": [
+            2.463083,
+            4.094833,
+            4.602625
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            2.466833,
+            4.289583,
+            4.886833
+          ],
+          "changed": [
+            2.397833,
+            4.134625,
+            4.364875
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            2.020375,
+            2.047291,
+            2.1375
+          ],
+          "edit": [
+            0.022792,
+            0.022959,
+            0.024166
+          ]
+        },
+        "requests": {
+          "compose": [
+            9360,
+            9360,
+            9360
+          ],
+          "edit": [
+            327,
+            327,
+            327
+          ]
+        },
+        "bytes": {
+          "compose": [
+            3505934,
+            3505934,
+            3505934
+          ],
+          "edit": [
+            54804,
+            54804,
+            54804
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            2.706709,
+            2.798458,
+            2.882708
+          ],
+          "edit": [
+            0.079958,
+            0.133959,
+            0.19575
+          ]
+        }
+      }
+    },
+    "guide": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            16.4341665,
+            19.141542,
+            22.762604500000002
+          ],
+          "changed": [
+            14.732417,
+            17.076332999999998,
+            17.7183955
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            15.680208,
+            18.970062499999997,
+            20.756228999999998
+          ],
+          "changed": [
+            13.808437000000001,
+            16.538229,
+            17.156520999999998
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            12.9065005,
+            13.397979,
+            13.9705415
+          ],
+          "edit": [
+            1.383375,
+            1.4096250000000001,
+            1.4788955000000001
+          ]
+        },
+        "requests": {
+          "compose": [
+            57903.0,
+            57903.0,
+            57903.0
+          ],
+          "edit": [
+            13308.0,
+            13308.0,
+            13308.0
+          ]
+        },
+        "bytes": {
+          "compose": [
+            8920551.0,
+            8920551.0,
+            8920551.0
+          ],
+          "edit": [
+            1935121.0,
+            1935121.0,
+            1935121.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            17.1045415,
+            17.798896,
+            17.9718125
+          ],
+          "edit": [
+            1.7766039999999998,
+            1.8135835,
+            1.8310205
+          ]
+        }
+      }
+    }
+  }
+}

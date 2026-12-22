@@ -7,7 +7,8 @@ import {pathToFileURL} from 'node:url';
 import {quantiles} from '../composed/reflow-inputs.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
-export const p=await import(pathToFileURL(require.resolve('postext')));
+const entry=process.argv.includes('--modules')?join(process.env.POSTEXT_LETTER_DIST,'index.js'):require.resolve('postext');
+export const p=await import(pathToFileURL(entry));
 const host=p.activeEngineKind();
 assert.equal(host,process.env.POSTEXT_ENGINE);
 const count=process.argv.includes('--smoke')?1:101;

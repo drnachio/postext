@@ -1,0 +1,80 @@
+// Deliberately small, fully provisioned cases. No drawing or measurement
+// stub participates in either original host or either direct composition.
+const pt=value=>({value,unit:'pt'});
+const color=hex=>({hex,model:'hex'});
+const pos=(width='fill',height='auto',x=0,y=0,to='container',edge='top-left')=>({
+  anchor:{to,edge},size:{width,height},offset:{x:pt(x),y:pt(y)}
+});
+function text(id,content,placement,size=14,other={}){
+  return {kind:'text',id,content,placement,fontFamily:'Open Sans',fontSize:pt(size),
+    fontWeight:400,lineHeight:1.25,overflow:'wrap',align:'left',color:color('#182331'),...other};
+}
+const title=text('main','{titleText}',pos('fill','auto',0,4),16);
+const number=text('label','Chapter {chapterNumber}',pos(pt(105)),10);
+const secondary=(name,after='main')=>text(name,'{attr.'+name+'}',pos('fill','auto',0,3,'#'+after,'below'),10);
+const background=(height,options={})=>({kind:'box',id:'wash',style:{backgroundColor:color('#fff4e0')},placement:pos('fill',height),...options});
+const rule={kind:'rule',id:'rule',direction:'horizontal',placement:pos(pt(56),undefined,0,2,'#label','below'),
+  color:color('#854916'),thickness:pt(1)};
+const stack=[background('fill'),number,rule,{...title,placement:pos('fill','auto',0,4,'#rule','below')},secondary('lead')];
+const ordinary='The harbour changed every winter. Notes on the tide and the ships filled the margins of the chart.';
+const lead='The survey began in May, along the eastern coast.';
+const summary='Notes from the lighthouse';
+const edition='In the first edition, several islands had no names. ';
+const guide='The northern passage';
+
+export function* designs(sample){
+  function make(key,elements,options={}){
+    const {span='column',level=1,named=false,double=false,minimum,attributes=true,
+      before='',after=ordinary,heading=guide,enabled=true,change='title',forced=false,overrides={}}=options;
+    const advancedDesign={enabled,slot:{elements},...(minimum!==undefined?{minHeight:pt(minimum)}:{})};
+    const settings={span,advancedDesign,breakBefore:{enabled:forced,parity:'any'},...overrides};
+    const config={
+      locale:'en',page:{dpi:72,width:pt(400),height:pt(500),
+        margins:{top:pt(20),bottom:pt(20),left:pt(20),right:pt(20)}},
+      bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
+        firstLineIndent:pt(0),hyphenation:{enabled:false}},
+      layout:{layoutType:double?'double':'single'},
+      headings:{fontFamily:'Open Sans',balancing:{enabled:false},
+        levels:[{level,...(named?{}:settings)}]},
+      ...(named?{headingStyles:[{id:'survey',name:'Survey',...settings}]}:{})
+    };
+    const attrs=['#coast',...(named?['style="survey"']:[]),
+      ...(attributes?['lead="'+lead+'"','summary="'+summary+'"']:[])].join(' ');
+    const markdown=[before,'#'.repeat(level)+' '+heading+' {'+attrs+'}',after].filter(Boolean).join('\n\n');
+    const at=markdown.indexOf(change==='lead'?lead:change==='summary'?summary:change==='body'?ordinary:heading);
+    const resources=elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
+      createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
+    return sample({key:'slot/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
+  }
+  for(const span of ['page','column'])for(const named of [false,true]){
+    const tag=span+'/'+(named?'style':'level');
+    yield make(tag+'/auto',[title],{span,named});
+    yield make(tag+'/min',[title],{span,named,minimum:84,double:true});
+    yield make(tag+'/stack',stack,{span,named,double:true,change:'lead'});
+    yield make(tag+'/missing',stack,{span,named,attributes:false});
+    yield make(tag+'/break',stack,{span,named,forced:true,before:ordinary,change:'body'});
+  }
+  yield make('decoration',[background(pt(190),{reserve:false}),title]);
+  yield make('summary',[title,secondary('lead'),secondary('summary','lead')],{change:'summary',level:2,named:true});
+  yield make('number',[number,rule,{...title,placement:pos('auto','auto',3,5,'#rule','below')}],{span:'page'});
+  yield make('bottom',[{...title,placement:pos('fill','auto',0,-3,'container','bottom-left')}],{minimum:12});
+  yield make('fitted',[{...title,overflow:'ellipsis-end',placement:pos(pt(96),'auto')}],{span:'page'});
+  yield make('mark',[title],{level:2,heading:'On the **open sea** and the coast'});
+  yield make('middle',[title],{before:ordinary,double:true,level:2});
+  yield make('repeat',[title],{level:2,named:true,after:ordinary+'\n\n## Further south {style="survey"}\n\n'+ordinary});
+  yield make('disabled',[title],{enabled:false});
+  yield make('empty',[],{minimum:60});
+  yield make('default',[],{enabled:false,span:'page'});
+  const art={kind:'image',id:'map',resourceId:'coast',placement:pos(pt(46),pt(25),0,1,'container','top-right')};
+  yield make('picture',[art,title]);
+  yield make('intrinsic',[{...art,placement:pos(pt(82))},secondary('lead','map')],{span:'page'});
+  yield make('cover',[{...art,fit:'cover',focus:{x:.7,y:.5},decorative:true},title],{minimum:44});
+  yield make('link',[{...title,link:'https://example.org/atlas'}],{level:2});
+  yield make('page-box',[{...background(pt(62)),placement:pos('fill',pt(62),0,0,'page')},title],{span:'page'});
+  yield make('forward',[{...background({to:'#lead',edge:'bottom'}),placement:pos('fill',{to:'#lead',edge:'bottom'})},title,secondary('lead')],{named:true});
+  yield make('align',[{...title,align:'center',verticalAlign:'middle',placement:pos(pt(230),pt(72),0,0,'container','top-center')}]);
+  yield make('zero',[background(pt(0)),{...title,reserve:false}],{minimum:0});
+  yield make('parity',[{...number,parity:'even'},title],{span:'page',double:true,forced:true,before:ordinary});
+  yield make('moving',[{...title,placement:pos('fill','auto',0,-2,'container','bottom-left')}],{span:'page',minimum:72,heading:'On the old map'});
+  yield make('following',[title],{span:'page',double:true,level:2,before:ordinary,after:ordinary+'\n\n'+ordinary,change:'body'});
+}

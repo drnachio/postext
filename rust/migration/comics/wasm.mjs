@@ -6,14 +6,18 @@ import {join} from 'node:path';
 const compiled=new WebAssembly.Module(readFileSync(process.argv[2]));
 assert.deepEqual(WebAssembly.Module.imports(compiled),[]);
 const {memory,fixture_buffer,fixture_run,fixture_result,fixture_face,fixture_display,fixture_growth}=new WebAssembly.Instance(compiled).exports;
-const illustrated=process.argv.includes('--illustrated');
+const named=process.argv.includes('--named');
+const illustrated=named||process.argv.includes('--illustrated');
 const panels=illustrated?(process.argv.includes('--drawing')?7:6):process.argv.includes('--panel-paint')?5:process.argv.includes('--alternatives')?4:process.argv.includes('--lettered')?3:0;
 if(panels||process.argv.some(a=>['--widths','--typeset','--glyphs'].includes(a))){
-  const faces=JSON.parse(readFileSync(new URL(illustrated?'./sheet-faces.json':'./rank-faces.json',import.meta.url)));
+  const faces=named?JSON.parse(readFileSync(new URL('../composed/named-faces.json',import.meta.url))).faces:
+    JSON.parse(readFileSync(new URL(illustrated?'./sheet-faces.json':'./rank-faces.json',import.meta.url)));
   if(panels&&!illustrated)faces.push(...JSON.parse(readFileSync(new URL('./panel-faces.json',import.meta.url))));
   for(const face of faces){
     const info=Buffer.from(JSON.stringify(face));
-    const data=readFileSync(illustrated?join(process.env.POSTEXT_SHEET_FONTS,face.path):new URL('../../../'+face.path,import.meta.url));
+    const data=readFileSync(named
+      ? (face.origin==='cli'?new URL('../../../packages/postext-cli/fonts/'+face.file,import.meta.url):join(process.env.POSTEXT_NAMED_FONTS,face.file))
+      : illustrated?join(process.env.POSTEXT_SHEET_FONTS,face.path):new URL('../../../'+face.path,import.meta.url));
     assert.equal(createHash('sha256').update(data).digest('hex'),face.sha256);
     const at=fixture_buffer(info.length+data.length);
     assert(at);
@@ -34,7 +38,7 @@ for(const line of readFileSync(0,'utf8').split('\n')){
   const size=fixture_run(Number(process.argv.includes('--solve')));
   assert(size);
   const record=Buffer.from(memory.buffer,fixture_result(),size).toString('utf8');
-  if(process.argv.includes('--bench-growth')){
+  if(process.argv.includes('--bench-growth')||process.argv.includes('--bench-book')){
     assert.equal(panels,6);
     const states=JSON.parse(record).control;
     const [normal,edited]=states.map(s=>s.pages.length);
