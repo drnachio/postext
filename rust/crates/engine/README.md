@@ -3396,6 +3396,10 @@ targeting that role are selected.
   print resolution. The caption background and editable lines
   paint over the picture. Use `resource_caret_at` on a caption
   or note and `hit_test` elsewhere on the illustration.
+- Fixed DOCX and IDML export the visible caption background as
+  a separate filled rectangle between picture and text. Its
+  coordinates use the same transform as the fragment. The
+  illustration remains a single cropped object.
 
 ## Upright and turned illustrations
 

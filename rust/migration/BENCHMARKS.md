@@ -13321,3 +13321,32 @@ and 0.570375 ms with the native addon. Direct medians were
 0.000250 ms for the incomplete inspection, with two allocation
 requests totalling 56 bytes for that inspection. Concurrent
 builds affected the tails.
+
+## Picture packages with caption backgrounds (#2591)
+
+Use the [original procedure](#picture-packages-before-2591) and
+add the following comparison to the band run, from the project root.
+
+~~~sh
+python3 -B rust/migration/composed/plate-exports.py "$out/bands" --bands \
+  --before rust/migration/results/composed/picture-bands-before.json --require
+~~~
+
+Both fixed Word and IDML match [18 of 18 states](results/composed/picture-bands-after.json)
+after the change, up from four each. The 14 visible backgrounds
+have the expected fill, order, size and origin. Each of the four
+cases without a band retains its earlier ZIP digest. The VDT
+and text origins are unchanged. The two session bindings agree
+byte for byte across all pictures, sheets and package copies.
+The first bleed picture took the following times in ms for 101
+exports per host, excluding initial composition and validation.
+
+| Binding and package | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Node native fixed DOCX | 0.262125 | 0.674000 | 0.790292 |
+| Node native IDML | 0.396750 | 0.921041 | 1.108042 |
+| WASM fixed DOCX | 0.624125 | 1.126250 | 1.239250 |
+| WASM IDML | 0.949541 | 1.590208 | 1.999375 |
+
+Machine load differed from the first measurement. The shorter
+tails alone are insufficient evidence of an improvement.

@@ -100,6 +100,12 @@ impl Projection<'_> {
             if let Some(obj) = f.object.as_deref() {
                 self.object(&mut s.items, f, obj)?;
             }
+            if let Some(&(bounds, color)) = f.caption_background.as_deref()
+                && color.a != 0
+            {
+                let (rect, rotate) = sheet_rect(bounds, f.transform);
+                s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(color)), ..Default::default() }));
+            }
             let clip = (!f.floating && f.parent.is_none() && f.callout.is_none() && f.transform == Transform::IDENTITY)
                 .then(|| p.columns.get(f.column).map(|c| c.bounds))
                 .flatten();

@@ -268,6 +268,12 @@ impl PageWriter<'_, '_> {
             )?,
             None => {}
         }
+        if let Some(&(bounds, color)) = f.caption_background.as_deref()
+            && color.a != 0
+        {
+            let (rect, turn) = sheet_rect(bounds, f.transform);
+            self.shape(rect, turn, Shape::Box { color, border: None, radius: 0. })?;
+        }
         let mut lines = f.lines.as_ref();
         while let Some(first) = lines.first() {
             let n = lines.iter().take_while(|l| l.role == first.role).count();

@@ -9609,3 +9609,36 @@ After the picture and turn controls were added, the [retained
 session replay](session-diff.mjs) covered 1,575 sessions with
 14,417 replies and 3,970,746 binary bytes on each host. WASM,
 Chrome, a worker and Python matched the native Node session.
+
+### Editable backgrounds on picture sheets (#2591)
+
+The [independent readers](composed/plate-exports.py) now find
+all 14 required bands in each writer and none on the four
+negative controls. They read actual Word anchors, placement
+and ordering, the IDML spread, frame paths and swatches, the
+lamp image bytes and the original source crop. The [paired
+measurements](BENCHMARKS.md#picture-packages-with-caption-backgrounds-2591)
+include a change of wording and the subsequent export. In the
+separate six-sheet replay against #2590 exactly four files
+changed in each set of 66. Both fixed DOCX and IDML changed on
+the trim and bleed examples. The content picture, upright
+picture and both quarter turns remained identical. The band
+does not create another picture or another copy of the label.
+The earlier desktop check in #2471 remains open. IDML frame
+names still need separate export options for #2592.
+
+The 19 frozen writer controls retain their original Rust
+archives and XML, including the 5,000-page case. The 1.x reader
+with each kernel produced the same 33,997,384 model bytes
+covering 6,618 pages and 3,394 stories. All 401 IDML tests and
+894 Word tests per kernel passed. Seven opt-in Word tests per
+kernel are tracked separately with the corpus runs.
+
+The native checks passed 1,154 workspace, 966 all-feature engine,
+702 minimal engine and one documentation test, plus both
+external-data test runs. All 62 Python tests passed. Each of
+WASM, Chrome, a worker and Python matched Node over 1,575
+sessions, 14,417 replies and 3,970,738 binary bytes. The earlier
+eight-byte decrease is confined to the archive control in
+#2590. Comparing the two Node sessions immediately before
+and after #2591 found no changed protocol replies.

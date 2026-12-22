@@ -163,3 +163,38 @@ fn the_print_crop_and_edge_pixels_are_identical_in_partial_paints() -> Result<()
     }
     Ok(())
 }
+
+#[cfg(feature = "publication")]
+#[test]
+fn the_background_paints_after_the_picture_and_before_its_text_in_both_editable_packages() -> Result<()> {
+    use postext_engine::Format;
+    for area in ["content", "trim", "bleed"] {
+        let v = compose(json!(area), json!({}), SOURCE)?;
+        let part = |format, name: &str, needle: &str| -> Result<String> {
+            let file = v.export(format)?;
+            let xml = postext_compress::unzip(&file.bytes, 8 << 20)
+                .unwrap()
+                .into_iter()
+                .filter(|e| e.name.starts_with(name.as_bytes()))
+                .map(|e| String::from_utf8(e.data).unwrap())
+                .find(|s| s.contains(needle))
+                .unwrap();
+            Ok(xml)
+        };
+        let word = part(Format::DocxFacsimile, "word/document.xml", "ptx picture")?;
+        let spread = part(Format::Idml, "Spreads/", "<Image ")?;
+        let picture = word.find("ptx picture").unwrap();
+        let label = word.find("ptx caption").unwrap();
+        let band = &word[picture..label];
+        let image = spread.find("</Image></Rectangle>").unwrap();
+        let text = spread[image..].find("<TextFrame ").unwrap();
+        let panel = &spread[image..image + text];
+        assert_eq!(word.matches("ptx picture").count(), 1);
+        assert_eq!(spread.matches("<Image ").count(), 1);
+        let visible = usize::from(area != "content");
+        assert_eq!(band.matches("ptx box").count(), visible, "{area}");
+        assert_eq!(band.matches(r#"<a:srgbClr val="FFFFFF""#).count(), visible);
+        assert_eq!(panel.matches(r#"ContentType="Unassigned""#).count(), visible);
+    }
+    Ok(())
+}
