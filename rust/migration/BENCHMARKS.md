@@ -16104,3 +16104,31 @@ catalogue at one density, with the panel configuration resolved by
 `FrameLayout` separately. The test executables including all earlier
 dialogue probes occupy 5,136,848 bytes native and 4,989,947 bytes
 bare WebAssembly.
+
+### Fitted font size regression (#2609)
+
+Use the [sheet setup](#project-lettering-and-complete-sheet-baseline-2608)
+and a `POSTEXT_LETTER_DIST` compiled from d3a783b94. The fixtures
+use the same 29 files. The original smoke run on each host writes the
+whole trace before its final missing-font assertion. A failure at that
+assertion is expected with this old build. The check below independently
+verifies the input and full original shape, warning and solver-request
+digest. Set `broad` to that run's parent directory.
+
+```sh
+legacy=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/font-precision.mjs" \
+    "$legacy/$host" --illustrated --legacy
+done
+python3 -B "$src/font-precision.py" "$legacy" "$broad/wasm" \
+  --before "$proof/comics-precision-before.json"
+```
+
+The [before report](results/comics-precision-before.json) includes
+twelve fractional cases, twelve integer controls, the file identities
+and expected widths from the raw HarfBuzz advance and units per em.
+The old hosts miss all twelve fractional cases and match all controls.
+Compute the median of per-case p50, p95 and p99 for 101 width reads
+after five warmups. The erroneous fallback skips shaping. Its elapsed
+time cannot indicate the cost of a correct answer.

@@ -1,0 +1,432 @@
+{
+  "records": {
+    "6.0750223214285715px Playpen Sans Arabic": {
+      "request": {
+        "key": "6.0750223214285715px Playpen Sans Arabic",
+        "text": "س",
+        "size": 6.0750223214285715,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 6.840475133928571,
+        "observed": 375111607142857.5,
+        "unmeasured": true
+      }
+    },
+    "8px Playpen Sans Arabic": {
+      "request": {
+        "key": "8px Playpen Sans Arabic",
+        "text": "س",
+        "size": 8,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 9.008,
+        "observed": 9.008,
+        "unmeasured": false
+      }
+    },
+    "6.0750223214285715px Comic Neue": {
+      "request": {
+        "key": "6.0750223214285715px Comic Neue",
+        "text": "M",
+        "size": 6.0750223214285715,
+        "path": "comic-neue/400-normal.ttf",
+        "sha256": "eb2986a22ec07d266f11f9e6efa8a03bebad0ebc1f28377d1f751c172620115c"
+      },
+      "control": {
+        "advance": 838,
+        "upem": 1000,
+        "expected": 5.090868705357143,
+        "observed": 375111607142857.5,
+        "unmeasured": true
+      }
+    },
+    "8px Comic Neue": {
+      "request": {
+        "key": "8px Comic Neue",
+        "text": "M",
+        "size": 8,
+        "path": "comic-neue/400-normal.ttf",
+        "sha256": "eb2986a22ec07d266f11f9e6efa8a03bebad0ebc1f28377d1f751c172620115c"
+      },
+      "control": {
+        "advance": 838,
+        "upem": 1000,
+        "expected": 6.704,
+        "observed": 6.704,
+        "unmeasured": false
+      }
+    },
+    "6.0750223214285715px Zen Antique": {
+      "request": {
+        "key": "6.0750223214285715px Zen Antique",
+        "text": "本",
+        "size": 6.0750223214285715,
+        "path": "zen-antique/400-normal.ttf",
+        "sha256": "02ff339bfc76a5c8e94c92d759a8691522b50df221ffce840f91c93c06850626"
+      },
+      "control": {
+        "advance": 996,
+        "upem": 1000,
+        "expected": 6.050722232142857,
+        "observed": 375111607142857.5,
+        "unmeasured": true
+      }
+    },
+    "8px Zen Antique": {
+      "request": {
+        "key": "8px Zen Antique",
+        "text": "本",
+        "size": 8,
+        "path": "zen-antique/400-normal.ttf",
+        "sha256": "02ff339bfc76a5c8e94c92d759a8691522b50df221ffce840f91c93c06850626"
+      },
+      "control": {
+        "advance": 996,
+        "upem": 1000,
+        "expected": 7.968,
+        "observed": 7.968,
+        "unmeasured": false
+      }
+    },
+    "6.0750223214285715px ZCOOL KuaiLe": {
+      "request": {
+        "key": "6.0750223214285715px ZCOOL KuaiLe",
+        "text": "本",
+        "size": 6.0750223214285715,
+        "path": "zcool-kuaile/400-normal.ttf",
+        "sha256": "b3ed6f358cb69f9232eb7e794267767e51d8aeeeeeb612a81a24efb52f0b6bae"
+      },
+      "control": {
+        "advance": 920,
+        "upem": 1000,
+        "expected": 5.589020535714286,
+        "observed": 375111607142857.5,
+        "unmeasured": true
+      }
+    },
+    "8px ZCOOL KuaiLe": {
+      "request": {
+        "key": "8px ZCOOL KuaiLe",
+        "text": "本",
+        "size": 8,
+        "path": "zcool-kuaile/400-normal.ttf",
+        "sha256": "b3ed6f358cb69f9232eb7e794267767e51d8aeeeeeb612a81a24efb52f0b6bae"
+      },
+      "control": {
+        "advance": 920,
+        "upem": 1000,
+        "expected": 7.36,
+        "observed": 7.36,
+        "unmeasured": false
+      }
+    },
+    "6.8850252976190465px Playpen Sans Arabic": {
+      "request": {
+        "key": "6.8850252976190465px Playpen Sans Arabic",
+        "text": "س",
+        "size": 6.8850252976190465,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 7.752538485119047,
+        "observed": 425126488095232.5,
+        "unmeasured": true
+      }
+    },
+    "9px Playpen Sans Arabic": {
+      "request": {
+        "key": "9px Playpen Sans Arabic",
+        "text": "س",
+        "size": 9,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 10.134,
+        "observed": 10.134,
+        "unmeasured": false
+      }
+    },
+    "6.8850252976190465px Zen Antique": {
+      "request": {
+        "key": "6.8850252976190465px Zen Antique",
+        "text": "本",
+        "size": 6.8850252976190465,
+        "path": "zen-antique/400-normal.ttf",
+        "sha256": "02ff339bfc76a5c8e94c92d759a8691522b50df221ffce840f91c93c06850626"
+      },
+      "control": {
+        "advance": 996,
+        "upem": 1000,
+        "expected": 6.85748519642857,
+        "observed": 425126488095232.5,
+        "unmeasured": true
+      }
+    },
+    "9px Zen Antique": {
+      "request": {
+        "key": "9px Zen Antique",
+        "text": "本",
+        "size": 9,
+        "path": "zen-antique/400-normal.ttf",
+        "sha256": "02ff339bfc76a5c8e94c92d759a8691522b50df221ffce840f91c93c06850626"
+      },
+      "control": {
+        "advance": 996,
+        "upem": 1000,
+        "expected": 8.964,
+        "observed": 8.964,
+        "unmeasured": false
+      }
+    },
+    "6.8850252976190465px Noto Sans SC": {
+      "request": {
+        "key": "6.8850252976190465px Noto Sans SC",
+        "text": "本",
+        "size": 6.8850252976190465,
+        "path": "noto-sans-sc/400-normal.ttf",
+        "sha256": "450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af"
+      },
+      "control": {
+        "advance": 1000,
+        "upem": 1000,
+        "expected": 6.8850252976190465,
+        "observed": 425126488095232.5,
+        "unmeasured": true
+      }
+    },
+    "9px Noto Sans SC": {
+      "request": {
+        "key": "9px Noto Sans SC",
+        "text": "本",
+        "size": 9,
+        "path": "noto-sans-sc/400-normal.ttf",
+        "sha256": "450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af"
+      },
+      "control": {
+        "advance": 1000,
+        "upem": 1000,
+        "expected": 9,
+        "observed": 9,
+        "unmeasured": false
+      }
+    },
+    "italic 6.8850252976190465px Comic Neue": {
+      "request": {
+        "key": "italic 6.8850252976190465px Comic Neue",
+        "text": "M",
+        "size": 6.8850252976190465,
+        "path": "comic-neue/400-italic.ttf",
+        "sha256": "dc0f16f85a120a83b93a5030d1fa3d1c16a75337b44244af66896acca8471490"
+      },
+      "control": {
+        "advance": 842,
+        "upem": 1000,
+        "expected": 5.797191300595237,
+        "observed": 425126488095232.5,
+        "unmeasured": true
+      }
+    },
+    "italic 9px Comic Neue": {
+      "request": {
+        "key": "italic 9px Comic Neue",
+        "text": "M",
+        "size": 9,
+        "path": "comic-neue/400-italic.ttf",
+        "sha256": "dc0f16f85a120a83b93a5030d1fa3d1c16a75337b44244af66896acca8471490"
+      },
+      "control": {
+        "advance": 842,
+        "upem": 1000,
+        "expected": 7.578,
+        "observed": 7.578,
+        "unmeasured": false
+      }
+    },
+    "700 6.3000231481481475px Playpen Sans Arabic": {
+      "request": {
+        "key": "700 6.3000231481481475px Playpen Sans Arabic",
+        "text": "س",
+        "size": 6.3000231481481475,
+        "path": "playpen-sans-arabic/700-normal.ttf",
+        "sha256": "121bfc2449911da80b2e53f16ed20e6db0d34e7833723693fd776acdb922c814"
+      },
+      "control": {
+        "advance": 1100,
+        "upem": 1000,
+        "expected": 6.930025462962963,
+        "observed": 115740740737.5,
+        "unmeasured": true
+      }
+    },
+    "700 10px Playpen Sans Arabic": {
+      "request": {
+        "key": "700 10px Playpen Sans Arabic",
+        "text": "س",
+        "size": 10,
+        "path": "playpen-sans-arabic/700-normal.ttf",
+        "sha256": "121bfc2449911da80b2e53f16ed20e6db0d34e7833723693fd776acdb922c814"
+      },
+      "control": {
+        "advance": 1100,
+        "upem": 1000,
+        "expected": 11,
+        "observed": 11,
+        "unmeasured": false
+      }
+    },
+    "6.3000231481481475px Playpen Sans Arabic": {
+      "request": {
+        "key": "6.3000231481481475px Playpen Sans Arabic",
+        "text": "س",
+        "size": 6.3000231481481475,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 7.093826064814814,
+        "observed": 115740740737.5,
+        "unmeasured": true
+      }
+    },
+    "10px Playpen Sans Arabic": {
+      "request": {
+        "key": "10px Playpen Sans Arabic",
+        "text": "س",
+        "size": 10,
+        "path": "playpen-sans-arabic/400-normal.ttf",
+        "sha256": "45870713bf83901912b1b6ec1000f793456d74c3eef44656972e0f7b20ece6ed"
+      },
+      "control": {
+        "advance": 1126,
+        "upem": 1000,
+        "expected": 11.26,
+        "observed": 11.26,
+        "unmeasured": false
+      }
+    },
+    "700 6.3000231481481475px Comic Neue": {
+      "request": {
+        "key": "700 6.3000231481481475px Comic Neue",
+        "text": "M",
+        "size": 6.3000231481481475,
+        "path": "comic-neue/700-normal.ttf",
+        "sha256": "c5949dd254b2b71894f2278368c63378b7fbbdc589df18e64164305135014f38"
+      },
+      "control": {
+        "advance": 806,
+        "upem": 1000,
+        "expected": 5.077818657407407,
+        "observed": 115740740737.5,
+        "unmeasured": true
+      }
+    },
+    "700 10px Comic Neue": {
+      "request": {
+        "key": "700 10px Comic Neue",
+        "text": "M",
+        "size": 10,
+        "path": "comic-neue/700-normal.ttf",
+        "sha256": "c5949dd254b2b71894f2278368c63378b7fbbdc589df18e64164305135014f38"
+      },
+      "control": {
+        "advance": 806,
+        "upem": 1000,
+        "expected": 8.06,
+        "observed": 8.06,
+        "unmeasured": false
+      }
+    },
+    "6.3000231481481475px Comic Neue": {
+      "request": {
+        "key": "6.3000231481481475px Comic Neue",
+        "text": "M",
+        "size": 6.3000231481481475,
+        "path": "comic-neue/400-normal.ttf",
+        "sha256": "eb2986a22ec07d266f11f9e6efa8a03bebad0ebc1f28377d1f751c172620115c"
+      },
+      "control": {
+        "advance": 838,
+        "upem": 1000,
+        "expected": 5.279419398148147,
+        "observed": 115740740737.5,
+        "unmeasured": true
+      }
+    },
+    "10px Comic Neue": {
+      "request": {
+        "key": "10px Comic Neue",
+        "text": "M",
+        "size": 10,
+        "path": "comic-neue/400-normal.ttf",
+        "sha256": "eb2986a22ec07d266f11f9e6efa8a03bebad0ebc1f28377d1f751c172620115c"
+      },
+      "control": {
+        "advance": 838,
+        "upem": 1000,
+        "expected": 8.38,
+        "observed": 8.38,
+        "unmeasured": false
+      }
+    }
+  },
+  "ms": {
+    "wasm": {
+      "fractional": [
+        0.0006039999999999999,
+        0.000688,
+        0.0010630000000000001
+      ],
+      "integral": [
+        0.001729,
+        0.0033750000000000004,
+        0.007167
+      ]
+    },
+    "node": {
+      "fractional": [
+        0.0005415,
+        0.0005835,
+        0.0007705
+      ],
+      "integral": [
+        0.0013745,
+        0.001771,
+        0.005521
+      ]
+    }
+  },
+  "unmeasured": [
+    "6.0750223214285715px Playpen Sans Arabic",
+    "6.0750223214285715px Comic Neue",
+    "6.0750223214285715px Zen Antique",
+    "6.0750223214285715px ZCOOL KuaiLe",
+    "6.8850252976190465px Playpen Sans Arabic",
+    "6.8850252976190465px Zen Antique",
+    "6.8850252976190465px Noto Sans SC",
+    "italic 6.8850252976190465px Comic Neue",
+    "700 6.3000231481481475px Playpen Sans Arabic",
+    "6.3000231481481475px Playpen Sans Arabic",
+    "700 6.3000231481481475px Comic Neue",
+    "6.3000231481481475px Comic Neue"
+  ],
+  "plates": {
+    "input": "ef60b7376040a947ec05c3992698a782f0e21b1dbfeb724976948ccdd3e60f38",
+    "reference": "35ad50300014e9dee9670e016201364ea064b6c1d124406c243ac33bfae8a0f1"
+  }
+}

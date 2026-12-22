@@ -6655,3 +6655,27 @@ disabled and measures fresh and retained calls separately.
 [Font preparation](comics/prepare-illustrated.mjs) is a test setup
 step. The registered input contains 29 full static files. The earlier #2607 test uses episode
 subsets. Use the same files on every host.
+
+## 248 — Preserve the size of fitted text on the JS measurement path (#2609, #2608)
+
+**Context.** The first full run of the illustrated-sheet fixture on
+1.x + WASM reported twelve missing shorthands for registered faces.
+Three fitted sizes had sixteen fractional places. The file adapter
+accepted fifteen. The stand-in canvas then read trailing digits as
+a new number. One Arabic glyph at `6.0750223214285715px` measured
+375111607142857.5 px instead of 6.840475133928571 px. This is
+independent of script selection, missing glyph fallback or cropping.
+
+**Decision.** Preserve the finite pixel value across the CSS boundary.
+Share the numeric reading between the file adapter and stand-in
+canvas, admit the shortest decimal output including exponent notation
+and reject malformed or overlong tokens as a whole. Preserve linear
+scans. Do not reproduce an erroneous half-em advance in Rust.
+The direct interface already carries the size as a number.
+
+**Evidence.** Pin the original list, independently shaped widths from
+the same physical files and original sheet digest [before the
+change](results/comics-precision-before.json). Compare both JavaScript
+hosts before and after the correction. Report every changed plate,
+including later panels affected by earlier placement. Keep the
+original stamp and the unmeasured-font guard.
