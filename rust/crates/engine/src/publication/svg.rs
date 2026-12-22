@@ -292,6 +292,7 @@ impl Writer<'_> {
                 self.depth -= 1;
             }
             Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
+            Command::Qr(_) => op.expand_qr(|part| self.visit(part))?,
             Command::Glyphs(letters) => self.letters(letters)?,
             Command::Equation(ink) => {
                 ink.check_embedding()?;

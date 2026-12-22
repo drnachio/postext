@@ -373,6 +373,7 @@ impl<'a> Output<'a> {
                 p.state = prev;
                 p.data.push_str("Q\n")
             }
+            Command::Qr(_) => cmd.expand_qr(|part| self.draw(p, part))?,
             Command::Path(shape, brush) => {
                 if p.state.line.is_some_and(|l| l.line.task.is_some()) {
                     // The Type 3 glyph already painted the same paths.

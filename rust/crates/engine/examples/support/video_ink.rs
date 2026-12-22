@@ -70,8 +70,8 @@ pub(super) fn items(list: &DisplayList<'_>) -> Vec<Value> {
     let mut stack = vec![];
     let mut active = false;
     let mut map = Transform::IDENTITY;
-    for command in &list.commands {
-        match *command {
+    list.replay_expanded(|command| {
+        match command {
             Command::Push(g) => {
                 stack.push((map, active));
                 map = g.transform.then(map);
@@ -94,7 +94,9 @@ pub(super) fn items(list: &DisplayList<'_>) -> Vec<Value> {
             _ if active => panic!("unexpected poster command"),
             _ => (),
         }
-    }
+        Ok::<_, ()>(())
+    })
+    .unwrap();
     assert!(stack.is_empty());
     result
 }

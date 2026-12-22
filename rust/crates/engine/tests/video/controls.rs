@@ -106,3 +106,38 @@ fn revisions_share_a_symbol_by_address_and_correction_and_reposition_it_after_pl
     assert!(qr.rect.width > second.rect.width);
     Ok(())
 }
+
+#[test]
+fn a_large_address_costs_one_display_command_and_replay_stops_on_error() -> Result<()> {
+    let url = format!("https://example.test/{}", "a".repeat(2200));
+    let view = compose(json!({"kind":"video","video":{"source":"file","url":url}}), json!({"position":"here"}))?;
+    let qr = movie(&view).qr.as_ref().unwrap();
+    let list = view.display_list(0)?;
+    let mut codes = list.commands.iter().filter_map(|op| match op {
+        Command::Qr(ink) => Some(*ink),
+        _ => None,
+    });
+    let ink = codes.next().unwrap();
+    assert!(codes.next().is_none());
+    assert!(std::ptr::eq(ink.symbol, qr.symbol.as_ref()));
+    assert!(qr.symbol.version() >= 39);
+    let count = qr.runs().count();
+    assert!(count > 5000 && list.commands.len() < 100);
+    assert!(ink.rectangles().eq(qr.runs().map(|r| r.translate(qr.rect.origin()))));
+    let mut calls = 0;
+    let stopped = Command::Qr(ink).expand_qr(|part| {
+        calls += 1;
+        assert!(matches!(part, Command::Path(postext_engine::Path::Rect(_), _)));
+        if calls == 5 { Err("stop") } else { Ok(()) }
+    });
+    assert_eq!(stopped, Err("stop"));
+    assert_eq!(calls, 5);
+    let mut commands = 0;
+    list.replay_expanded(|op| {
+        assert!(!matches!(op, Command::Qr(_)));
+        commands += 1;
+        Ok::<_, postext_engine::Error>(())
+    })?;
+    assert_eq!(commands, list.commands.len() - 1 + count);
+    Ok(())
+}

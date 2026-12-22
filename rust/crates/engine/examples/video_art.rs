@@ -148,6 +148,16 @@ fn probe(engine: &Engine, row: &Value, iterations: usize) -> Result<Value> {
         let (page, _, rect) = artwork(&next);
         let full = rec.time("display", || next.display_list(page))?;
         let partial = rec.time("clip", || next.display_region(page, rect))?;
+        let replayed = rec.time("replay", || {
+            let mut count = 0usize;
+            full.replay_expanded(|command| {
+                std::hint::black_box(command);
+                count += 1;
+                Ok::<_, postext_engine::Error>(())
+            })?;
+            Ok::<_, postext_engine::Error>(count)
+        })?;
+        assert!(replayed >= full.commands.len());
         assert_eq!(items(&full), items(&partial));
         if i == 4 {
             rec = timings::Recorder::default();

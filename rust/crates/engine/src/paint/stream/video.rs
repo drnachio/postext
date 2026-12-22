@@ -2,7 +2,7 @@
 //! stays compact on the VDT. Only a requested page emits module runs.
 use super::{Brush, Command, Group, Owner, Path, Stream, Winding};
 use crate::{
-    Point, Result, Transform,
+    Result, Transform,
     vdt::{Image, PlayShape, Video},
 };
 
@@ -26,7 +26,12 @@ impl<'a> Stream<'a, '_> {
                 Transform::translation(body.origin())
             };
             (self.send)(Command::Push(overlay))?;
-            video.paint_controls(|shape, brush| (self.send)(Command::Path(shape, brush)))?;
+            video.plates(|shape, brush| (self.send)(Command::Path(shape, brush)))?;
+            if let Some(qr) = &video.qr
+                && qr.color.color.a != 0
+            {
+                (self.send)(Command::Qr(qr.ink()))?;
+            }
             (self.send)(Command::Pop)?;
         }
         (self.send)(Command::Pop)
@@ -40,6 +45,14 @@ impl Video {
     /// Visit the control and QR paths relative to the poster origin in
     /// drawing order. The caller supplies the visible poster or fallback.
     pub fn paint_controls<'a>(&'a self, mut draw: impl FnMut(Path<'a>, Brush) -> Result<()>) -> Result<()> {
+        self.plates(&mut draw)?;
+        if let Some(qr) = &self.qr {
+            qr.ink().paths(draw)?;
+        }
+        Ok(())
+    }
+
+    fn plates<'a>(&'a self, mut draw: impl FnMut(Path<'a>, Brush) -> Result<()>) -> Result<()> {
         if let Some(mark) = &self.play_mark {
             let bg = mark.background_ink();
             if !mark.plate.is_empty() {
@@ -54,12 +67,6 @@ impl Video {
         if let Some(qr) = &self.qr {
             let plate = if qr.plate.is_empty() { Path::Rect(qr.rect) } else { Path::Contours(&qr.plate) };
             draw(plate, Brush::Fill(qr.background.color, Winding::NonZero))?;
-            let at = Point::new(qr.rect.x, qr.rect.y);
-            for rect in qr.runs() {
-                if qr.color.color.a != 0 {
-                    draw(Path::Rect(rect.translate(at)), Brush::Fill(qr.color.color, Winding::NonZero))?;
-                }
-            }
         }
         Ok(())
     }

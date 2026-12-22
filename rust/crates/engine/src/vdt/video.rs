@@ -125,11 +125,7 @@ pub struct VideoQr {
 impl VideoQr {
     /// Horizontal dark runs relative to the plate, including the quiet-zone offset.
     pub fn runs(&self) -> impl Iterator<Item = Rect> + '_ {
-        let m = self.module_size;
-        let off = f64::from(self.quiet_zone) * m;
-        self.symbol
-            .runs()
-            .map(move |run| Rect::new(off + run.x as f64 * m, off + run.y as f64 * m, run.width as f64 * m, m))
+        crate::QrInk { origin: Point::ZERO, ..self.ink() }.rectangles()
     }
 }
 

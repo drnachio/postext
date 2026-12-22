@@ -14148,3 +14148,44 @@ The broader session transcript agrees across 1,579 sessions and
 14,457 replies on the native addon, WASM, Python, Chromium and a
 worker. Over the previous suite, 22 capability replies gained
 `videoArtwork` and no other reply changed.
+
+### Borrowed video code and vector replay (#2594)
+
+The [expanded](results/composed/video-art-expanded.json) and
+[compact](results/composed/video-art-compact.json) runs use 101 samples
+after five warmups. The expanded run instruments `e8eeb35b6` by using
+the current `video_art` example and `support/video_ink.rs`, replacing
+`replay_expanded` with the former `replay`. The latter already iterated
+over individual rectangles. The compact run visits every fill via
+`replay_expanded`. The visitor consumes each command without rendering
+its pixels. See [ADR 233](DECISIONS.md#233--retain-scaled-qr-modules-without-expanding-a-page-of-rectangles).
+
+| Operation | Expanded p50 / p95 / p99 (ms) | Compact p50 / p95 / p99 (ms) | Median requests before / after | Median bytes before / after |
+| --- | --- | --- | --- | --- |
+| Compose | 0.033583 / 0.035167 / 0.039333 | 0.033917 / 0.036834 / 0.040958 | 382 / 382 | 81,187 / 81,187 |
+| Collect sheet | 0.002292 / 0.002417 / 0.002792 | 0.000500 / 0.000542 / 0.000625 | 7 / 4 | 73,152 / 8,640 |
+| Collect body region | 0.001958 / 0.002042 / 0.002292 | 0.000208 / 0.000250 / 0.000291 | 7 / 3 | 73,152 / 4,032 |
+| Visit sheet vectors | 0.000417 / 0.000458 / 0.000459 | 0.000916 / 0.000958 / 0.001167 | 0 / 0 | 0 / 0 |
+
+Each column reports the median of 51 per-case measurements. In this
+sample the largest sheet list dropped from 1,179,072 requested bytes
+to 8,640. The largest region list dropped from 1,179,072 to 4,032.
+Repeated vector replay now walks the borrowed bits each time. The
+median sum of the two per-case p50 costs for sheet collection and one
+replay fell from 0.002709 to 0.001416 ms. A backend can keep a texture
+for subsequent draws. This measurement excludes backend caches.
+
+Repeat the full poster draw protocol with the following checker
+arguments. It compares all 60 export records with the expanded run,
+including byte counts, warnings and resolver traces. It also checks
+the model, physical commands, allocation limits and zero-allocation
+replay. Re-run the artifact checks for file contents. All 70 captured
+files including PDF profile variants matched the expanded build
+byte for byte on this host.
+
+```sh
+p=rust/migration/results/composed/video-art
+python3 -B "$suite/video-checks.py" "$out/video-art-inputs" \
+  "$out/video-art-wasm" "$out/video-art-native" "$out/video-art-rust" \
+  --before "$p-before.json" --expanded "$p-expanded.json" --require
+```

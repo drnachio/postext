@@ -6,7 +6,9 @@ pub use equation::{EquationInk, EquationPart};
 mod data;
 mod path;
 pub use data::{PathError, parse_path_data};
+mod qr;
 mod stream;
+pub use qr::QrInk;
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};
 pub use path::{Brush, GlyphCache, Path, PathElement, Winding, contours};
@@ -125,6 +127,9 @@ pub enum Command<'a> {
     Equation(EquationInk<'a>),
     /// Draw a vector primitive.
     Path(Path<'a>, Brush),
+    /// One packed QR, positioned within its plate. Use
+    /// [Command::expand_qr] for a vector-only backend.
+    Qr(QrInk<'a>),
     /// Draw an image declared in the document.
     Image(&'a Image),
     /// An embedded scalable drawing and verbal alternative.

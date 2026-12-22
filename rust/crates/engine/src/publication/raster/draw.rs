@@ -134,6 +134,10 @@ impl Surface {
             Command::Push(g) => self.push(g)?,
             Command::Pop => self.pop()?,
             Command::Path(p, b) => self.shape(p, b),
+            Command::Qr(ink) => ink.paths(|shape, brush| {
+                self.shape(shape, brush);
+                Ok::<_, crate::Error>(())
+            })?,
             Command::Equation(ink) => {
                 let saved = self.map;
                 self.map = ink.transform.then(saved);

@@ -58,6 +58,25 @@ def difference(left, right, path=""):
     return path, str(left)[:128], str(right)[:128]
 
 
+def check_replay(expanded, rows):
+    previous = {r["key"]: r for r in json.loads(expanded.read_text())["rows"]}
+    check(previous.keys() == {r["key"] for r in rows}, "expanded coverage")
+    for row in rows:
+        key = row["key"]
+        baseline = previous[key]
+        for field in ("controls", "model", "drawing"):
+            check(baseline[field] == row[field], (key, field))
+        for a, b in zip(baseline["exports"], row["exports"], strict=True):
+            for field in ("format", "result", "reads"):
+                check(a[field] == b[field], (key, a["format"], field))
+        for field in ("requests", "bytes"):
+            check(row[field]["replay"] == [0, 0, 0], (key, "replay", field))
+            for stage in ("display", "clip"):
+                check(row[field][stage][-1] <= baseline[field][stage][-1], (key, stage, field))
+    for stage in ("display", "clip"):
+        print(stage, "maximum bytes at p99", max(r["bytes"][stage][-1] for r in rows))
+
+
 def run(args):
     inputs, wasm, node, native = map(read, [args.inputs, args.wasm, args.node, args.rust])
     check(inputs.keys() == wasm.keys() == node.keys() == native.keys() and len(inputs) == 51, "coverage")
@@ -117,9 +136,14 @@ def run(args):
                          wasm=w["ms"], node=n["ms"], exports=exports, **timing))
     print(totals, "failures", failures, "movie reads", payloads)
     if not args.smoke:
-        for field in ("compose", "display", "clip"):
+        for field in ("compose", "display", "clip", "replay"):
+            if field == "replay" and field not in rows[0]["ms"]:
+                continue  # The first capture predates the replay timer.
             print(field, [median(r["ms"][field][i] for r in rows) for i in [0, 1, 2]],
                   median(r["requests"][field][0] for r in rows), median(r["bytes"][field][0] for r in rows))
+    if args.expanded:
+        check(not args.smoke and totals["exports"] == 60, "replay coverage")
+        check_replay(args.expanded, rows)
     if args.output:
         check(not args.smoke and totals["exports"] == 60, "publication coverage")
         with args.output.open("x") as f:
@@ -132,6 +156,7 @@ if __name__ == "__main__":
     for name in ("inputs", "wasm", "node", "rust"):
         p.add_argument(name, type=Path)
     p.add_argument("--before", type=Path)
+    p.add_argument("--expanded", type=Path)
     p.add_argument("--require", action="store_true")
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--output", type=Path)

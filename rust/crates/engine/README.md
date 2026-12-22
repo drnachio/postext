@@ -3594,3 +3594,14 @@ of printed codes. A cropped poster clips its picture only. The
 applications can use `Video::poster_link` to respect link policy
 and decide locally whether to offer a player. Layout, inspection and
 drawing never access a video service.
+
+The native display stream and `DisplayList::replay` deliver one
+`Command::Qr` per visible symbol. Its `QrInk` borrows the packed
+matrix. Keep the enclosing transforms and the separate light plate.
+Draw the dark modules with their fractional pitch or iterate over
+`ink.rectangles()` in local coordinates. Applications using an
+ordinary vector backend can pass their visitor to
+`DisplayList::replay_expanded` or call `command.expand_qr(visitor)`
+while streaming. Both stop on the first visitor error and avoid
+building an intermediate list. Consumers matching raw commands
+should handle the new variant before enabling video artwork.
