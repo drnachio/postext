@@ -196,9 +196,31 @@ class Session:
         """Compose and retain a VDT. Return page count, revision and work statistics."""
         return self.request("compose")
 
-    def page(self, index: int, *, glyphs: bool = False) -> Record:
-        """Return one page. Glyph runs and positions are opt-in."""
+    def page(self, index: int, *, glyphs: bool = False, designs: bool = False) -> Record:
+        """Return one page. Glyph runs and design details are independent options."""
+        if designs:
+            return self.request("page", page=index, glyphs=glyphs, designs=True, revision=self.revision)
         return self.request("page", page=index, glyphs=glyphs)
+
+    def page_design(
+        self, index: int, *, glyphs: bool = False, revision: Optional[int] = None
+    ) -> Record:
+        """Read page design and reading roles without transferring the body."""
+        return self.request(
+            "pageDesign", page=index, glyphs=glyphs, revision=self.revision if revision is None else revision
+        )
+
+    def content_in_config(
+        self, config: Optional[Record] = None, *, metadata: Optional[Record] = None
+    ) -> list[Record]:
+        """Review supplied settings or read the current composed revision's findings."""
+        if config is not None:
+            if metadata is not None:
+                return self.request("contentInConfig", config=config, metadata=metadata)
+            return self.request("contentInConfig", config=config)
+        if metadata is not None:
+            raise ValueError("metadata requires a configuration")
+        return self.request("contentInConfig", revision=self.revision)
 
     def module(self, page: int, name: str, *, revision: Optional[int] = None) -> Optional[Record]:
         """Read a placed or waiting module by name, or None when absent."""

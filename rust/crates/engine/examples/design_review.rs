@@ -1,6 +1,4 @@
 //! Differential controls for text embedded in design slots (#849, #2571).
-#[path = "support/design_warning.rs"]
-mod design_warning;
 #[path = "support/timings.rs"]
 mod timings;
 use postext_engine::config::{ContentRule, content_in_config};
@@ -15,7 +13,7 @@ fn main() -> io::Result<()> {
         let issues = content_in_config(settings, metadata);
         let mut result = json!({
             "key": row["key"],
-            "findings": issues.iter().map(design_warning::fields).collect::<Vec<_>>(),
+            "findings": issues.iter().map(postext_engine::config::ContentInConfig::exchange).collect::<Vec<_>>(),
             "messages": issues.iter().map(ToString::to_string).collect::<Vec<_>>(),
         });
         if let Some(texts) = row["texts"].as_array() {

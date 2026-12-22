@@ -69,6 +69,24 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('readings', { page: 1, fragment: 0, line: 3, revision: 5 });
     } finally { session.close(); }
   });
+  it('keeps design data opt-in and guards a request by revision', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      const send = vi.spyOn(session, 'request').mockReturnValue(null);
+      session.page(4);
+      expect(send).toHaveBeenLastCalledWith('page', { page: 4, glyphs: false });
+      session.page(4, true, true);
+      expect(send).toHaveBeenLastCalledWith('page', { page: 4, glyphs: true, designs: true, revision: 0 });
+      session.pageDesign(4, false, 8);
+      expect(send).toHaveBeenLastCalledWith('pageDesign', { page: 4, glyphs: false, revision: 8 });
+      session.contentInConfig();
+      expect(send).toHaveBeenLastCalledWith('contentInConfig', { revision: 0 });
+      const config = { header: { elements: [] } }, metadata = { title: 'Tides' };
+      session.contentInConfig(config, metadata);
+      expect(send).toHaveBeenLastCalledWith('contentInConfig', { config, metadata });
+      expect(() => session.contentInConfig(undefined, metadata)).toThrow(/requires a configuration/);
+    } finally { session.close(); }
+  });
   it('guards a single finding by revision and requests content separately from press checks', () => {
     const session = new SessionLibrary(echo()).session();
     try {

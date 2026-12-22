@@ -576,3 +576,41 @@ def test_key_review_is_read_only_before_and_after_admission(library):
         s.edit(0, 0, 1, "s")
         assert s.unknown_config_keys() == expected
         assert s.preflight(include_content=True)["content"] == before
+
+
+def test_section_designs_are_optional_and_current_after_a_source_edit(library):
+    def element(text):
+        return {
+            "kind": "text", "id": text, "content": text,
+            "fontFamily": "EB Garamond", "overflow": "wrap",
+            "placement": {"anchor": {"to": "page", "edge": "top-left"}},
+        }
+
+    title, paragraph = "OCEAN", "Water makes a long journey"
+    config = {"headingStyles": [{
+        "id": "blue", "hidden": True, "header": {"elements": [element(title), element(paragraph)]},
+    }]}
+    with library.session() as s:
+        assert s.capabilities()["pageDesigns"] and s.capabilities()["contentInConfig"]
+        candidates = s.content_in_config(config)
+        assert [f["ownerId"] for f in candidates] == ["blue"]
+        assert s.content_in_config(config, metadata={"title": paragraph}) == []
+        with pytest.raises(ValueError):
+            s.content_in_config(metadata={})
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("# Ocean {style=blue}", config=config)
+        s.compose()
+        assert s.content_in_config() == candidates
+        page = s.page(0, designs=True)
+        design = page.pop("design")
+        assert page == s.page(0)
+        assert design == s.page_design(0)
+        assert design["section"]["style"] == "blue"
+        assert design["hidden"][0]["title"] == "Ocean"
+        assert [r["content"]["text"] for r in design["running"] if r["content"]] == [title, paragraph]
+        s.edit(0, 2, 7, "Rain")
+        with pytest.raises(SessionError) as error:
+            s.page_design(0, revision=0)
+        assert error.value.code == "stale-revision"
+        assert s.page_design(0)["hidden"][0]["title"] == "Rain"
+        assert not any(r["content"] for r in s.page_design(0)["running"])

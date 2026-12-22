@@ -1068,3 +1068,49 @@ fn standalone_key_review_does_not_replace_the_open_document_or_require_fonts() {
     assert_eq!(json(&mut h, json!({"op":"unknownConfigKeys","revision":1}), b""), findings);
     assert_eq!(json(&mut h, json!({"op":"preflight","includeContent":true}), b"")["content"], diagnostics);
 }
+
+#[test]
+fn page_designs_are_opt_in_and_review_preserves_revision_guards() {
+    let mut h = Host::default();
+    let config = json!({"header":{"elements":[{"kind":"text","id":"label","content":"A lesson about rain",
+        "placement":{"anchor":{"to":"page","edge":"top-left"}},"fontFamily":"EB Garamond"}]}});
+    let review = json!({"op":"contentInConfig","config":config});
+    let candidate = json(&mut h, review.clone(), &[]);
+    assert_eq!(candidate[0]["elements"], json!(["header.elements[0]"]));
+    let before = json!({"op":"contentInConfig","config":config,"metadata":{"author":["A lesson about rain"]}});
+    assert_eq!(json(&mut h, before, &[]), json!([]));
+    let current = json!({"op":"contentInConfig","revision":0});
+    let design = json!({"op":"pageDesign","page":0,"revision":0});
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert_eq!(caps["contentInConfig"], true);
+    assert_eq!(caps["pageDesigns"], true);
+    for invalid in [
+        json!({"op":"contentInConfig","metadata":{}}),
+        json!({"op":"contentInConfig","config":null}),
+        json!({"op":"contentInConfig","config":{},"metadata":"invalid"}),
+        json!({"op":"contentInConfig","config":{},"revision":1}),
+    ] {
+        err(call(&mut h, invalid, &[]), "configuration");
+    }
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":config}), b"Test.");
+    err(call(&mut h, current.clone(), &[]), "layout");
+    err(call(&mut h, design.clone(), &[]), "layout");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let ordinary = json(&mut h, json!({"op":"page","page":0}), &[]);
+    let mut enriched = json(&mut h, json!({"op":"page","page":0,"designs":true}), &[]);
+    assert!(ordinary.get("design").is_none());
+    let info = json(&mut h, design.clone(), &[]);
+    assert_eq!(enriched.as_object_mut().unwrap().shift_remove("design"), Some(info.clone()));
+    assert_eq!(ordinary, enriched);
+    assert_eq!(info["running"][0]["path"], "/header/elements/0");
+    assert_eq!(info["running"][0]["content"], Value::Null);
+    assert_eq!(json(&mut h, current.clone(), &[]), candidate);
+    err(call(&mut h, json!({"op":"pageDesign","page":50}), &[]), "invalid-position");
+    err(call(&mut h, json!({"op":"page","page":0,"designs":1}), &[]), "configuration");
+    json(&mut h, json!({"op":"edit","chapter":0,"start":0,"end":1,"unit":"utf8","revision":0}), b"t");
+    err(call(&mut h, current, &[]), "stale-revision");
+    err(call(&mut h, design, &[]), "stale-revision");
+    assert_eq!(json(&mut h, review, &[]), candidate);
+    assert_eq!(json(&mut h, json!({"op":"pageDesign","page":0,"revision":1}), &[])["revision"], 1);
+}

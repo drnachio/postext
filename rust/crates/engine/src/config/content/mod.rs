@@ -24,6 +24,21 @@ pub struct ContentInConfig {
     pub value: String,
 }
 
+impl ContentInConfig {
+    /// Build a single 1.x exchange record. Native callers can borrow
+    /// the structured finding directly without allocating JSON.
+    pub fn exchange(&self) -> Value {
+        let mut record = serde_json::json!({
+            "kind":"contentInConfig", "path":self.path, "value":self.value,
+            "used":"", "count":self.count, "chars":self.chars, "elements":self.elements,
+        });
+        if let Some(id) = &self.owner_id {
+            record["ownerId"] = serde_json::json!(id);
+        }
+        record
+    }
+}
+
 impl fmt::Display for ContentInConfig {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.path)?;

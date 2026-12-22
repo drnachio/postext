@@ -44,6 +44,10 @@ export interface Capabilities {
   composedModules?: boolean;
   /** Generated contents rows include their source and the current destination. */
   contentsEntries?: boolean;
+  /** Optional page design projection and section reading roles. */
+  pageDesigns?: boolean;
+  /** Review design text by configuration owner. */
+  contentInConfig?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
@@ -571,7 +575,102 @@ export interface ComposedPage {
   /** Exchange order. Skip frames owned by another page when reading text. */
   readingOrder: number[];
 }
+/** One group of authored design texts classified by the native configuration review. */
+export interface ContentInConfig {
+  kind: 'contentInConfig';
+  path: string;
+  ownerId?: string;
+  value: string;
+  used: '';
+  count: number;
+  chars: number;
+  /** Up to twenty element paths. The count includes omitted paths. */
+  elements: string[];
+}
+
+export type DesignElement = { id: string | null; bounds: Rect } & (
+  | {
+    kind: 'text';
+    /** Half-open range into the opener fragment's lines or the designed contents lines. */
+    lines: readonly [number, number];
+    truncated: boolean;
+    /** A leader replaces one space. Its position is in UTF-8 bytes. */
+    leader: { at: number; text: string } | null;
+  }
+  | { kind: 'box' | 'rule'; color: Color }
+  | { kind: 'other' }
+);
+
+export interface DesignSpan {
+  /** Half-open UTF-16 range within the resolved design text. */
+  start: number;
+  end: number;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strike: boolean;
+  /** Authored value. Validate destinations before following them. */
+  link: string | null;
+}
+
+export type SectionContent =
+  | { kind: 'heading'; level: number; text: string; spans: DesignSpan[] }
+  | { kind: 'paragraph'; text: string; spans: DesignSpan[] }
+  | { kind: 'figure'; alt: string }
+  | { kind: 'other' };
+
+export interface RunningElement {
+  kind: 'text' | 'box' | 'rule' | 'image';
+  id: string | null;
+  slot: 'header' | 'footer' | 'other';
+  owner: { kind: 'document' } | { kind: 'heading'; index: number } | { kind: 'template'; path: string };
+  /** Element index within the source slot, including inactive siblings. */
+  ordinal: number;
+  /** JSON pointer into the selected configuration. */
+  path: string;
+  bounds: Rect;
+  clip: boolean;
+  panel: { fill: Color; stroke: Color; border: number; radius: number } | null;
+  /** Half-open range into the same page's decorations. */
+  decorations: readonly [number, number];
+  /** Editorial content on a standalone opener. Null for repeated furniture. */
+  content: SectionContent | null;
+}
+
+/** Geometry and reading order for one physical page in an immutable revision. */
+export interface PageDesign {
+  revision: number;
+  page: number;
+  section: {
+    block: Block;
+    source: SourceRange | null;
+    style: string;
+    index: number;
+    level: number;
+    untilHeading: boolean;
+  } | null;
+  hidden: Array<{ fragment: number; block: Block; title: string; source: SourceRange | null }>;
+  part: {
+    block: Block;
+    source: SourceRange | null;
+    opening: number | null;
+    number: string;
+    title: string;
+    titleSource: SourceRange | null;
+    palette: Record<string, string>;
+    style: string | null;
+  } | null;
+  /** Local to the owning fragment. Apply the fragment transform once. */
+  partBand: { fragment: number; text: string; elements: DesignElement[] } | null;
+  /** Printed lines, independent of the navigation row's reserved line. */
+  contents: Array<{ fragment: number; elements: DesignElement[]; lines: Line[] }>;
+  /** In design order, including unlabelled rules and decorative boxes. */
+  running: RunningElement[];
+}
+
 export interface Page {
+  /** Present only when requested from a module with pageDesigns. */
+  design?: PageDesign;
   /** Present on sheets filled by an authored page template. */
   composed?: ComposedPage;
   revision: number;

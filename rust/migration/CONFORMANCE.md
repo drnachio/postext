@@ -8525,3 +8525,28 @@ The per-page channel counts and peak deltas remain in the record.
 No cross-profile tolerance is used to accept a same-profile change.
 veraPDF passes UA-1 for the first file, UA-2 and A-4 for the second.
 EPUBCheck reports zero errors and warnings on the two SDK archives.
+
+### Optional page design protocol (#2450, #2494, #2533, #2571)
+
+[The focused check](sections/session-design.mjs) compares all page
+and summary hashes from the [pre-extension run](results/sections/binding-before.json),
+including 896 pages with and without glyphs. Both release hosts reject
+the same invalid triple layout. The [new transcript](results/sections/binding.json)
+also compares standalone and combined responses in each host and
+between hosts. It checks all 106 part elements, 181 elements in 110
+designed contents rows, their leader substitutions, title sources,
+hidden fragments, original configuration paths and sheet rectangles.
+The 64 section cases include 35 grouped findings and all 16 reading
+elements of the lesson project. The typed findings match the original
+checker. Plain `page` and `fragment` clients never receive the extension
+unless requested on `page`.
+
+`session-diff.mjs` now compares 1,530 sessions, 13,991 replies and
+3,645,114 binary bytes per host across the Node addon, standalone
+WebAssembly, Python, Chromium and a module worker. Two new end-to-end
+cases include a designed contents row and part, an independent hidden
+lesson with bold text, a title edit and two stale queries. The release
+run has zero differences. The Python suite exercised the real shared
+library without a PATH and passed 58 tests. The Rust session suite
+passed 30 protocol tests and the public TypeScript adapter passed seven
+in each host mode.

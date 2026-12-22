@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -166,7 +166,19 @@ export class NativeSession {
   }
   block(chapter: number, block: number) { return this.request<SourceBlock>('block', { chapter, block }); }
   target(key: string) { return this.request<ReferenceTarget | null>('target', { key }); }
-  page(page: number, glyphs = false) { return this.request<Page>('page', { page, glyphs }); }
+  page(page: number, glyphs = false, designs = false) {
+    return this.request<Page>('page', designs ? { page, glyphs, designs, revision: this.revision } : { page, glyphs });
+  }
+  /** Read an opener or designed row without transferring body text. Check capabilities().pageDesigns. */
+  pageDesign(page: number, glyphs = false, revision = this.revision) {
+    return this.request<PageDesign>('pageDesign', { page, glyphs, revision });
+  }
+  /** Inspect a candidate configuration and metadata, or the current composed edition. */
+  contentInConfig(config?: object, metadata?: object) {
+    if (config === undefined && metadata !== undefined) throw new SessionError('configuration', 'metadata requires a configuration');
+    return this.request<ContentInConfig[]>('contentInConfig', config === undefined ? { revision: this.revision }
+      : metadata === undefined ? { config } : { config, metadata });
+  }
   /** A placed or deferred module by effective name. Check capabilities().composedModules. */
   module(page: number, name: string, revision?: number) {
     return this.request<ComposedModule | null>('module', { page, name, revision });

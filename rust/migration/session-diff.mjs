@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {designCases} from './sections/session-cases.mjs';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
@@ -220,12 +221,14 @@ for (const mode of ['default','nearest','css']) {
     [{...edit,end:1},'weightEdit'],first,[{op:'export',format:'pdf',pdf:proof}]];
 }
 const checkKeys=keyCases(cases,data,fixture);
+const checkDesigns=designCases(cases,data);
 const checkFrames=frameCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 checkCounters(reference);
+checkDesigns(reference);
 checkFrames(reference);
 checkKeys(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
@@ -430,6 +433,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
+    if (group === 'section-design' && (i === 8 || i === 9) && v?.failure === 'stale-revision') continue;
     if (group.startsWith('keys-')&&i===8&&v?.failure==='stale-revision') continue;
     if (v?.failure && !(group.startsWith('reading-edit-')&&i===10&&v.failure==='stale-revision' || group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));

@@ -11814,3 +11814,18 @@ the first lesson page the default reply was 5,059 bytes and took
 and 0.70604 / 0.72788 / 0.78612 ms or 0.49750 / 0.51708 / 0.56437 ms
 respectively (p50 / p95 / p99). Neither projection identified the
 design owner or the reading roles of the decorated page.
+
+The [opt-in run](results/sections/binding.json) repeats 201 calls per
+operation. For the first lesson, page design alone took 0.05983 /
+0.06208 / 0.07375 ms in WASM and 0.04600 / 0.04667 / 0.05138 ms in
+the addon. The 3,902-byte record is unchanged by the glyph switch
+because its text already lives in page decorations. The combined
+reply took 8,971 bytes without glyphs. Reading the three typed
+content findings took 977 bytes and 0.00704 / 0.00879 / 0.01496 ms
+or 0.00550 / 0.00583 / 0.00608 ms respectively. The two designed
+contents rows require 2,298 bytes or 7,770 with their own printed
+glyphs. A part opener needs 535 bytes in either mode.
+The same unstripped release build with IDML import grew from
+13,020,192 to 13,056,897 bytes for the standalone WASM module,
+12,534,096 to 12,568,160 bytes for the Node addon and 12,095,248 to
+12,112,800 bytes for the shared library on macOS arm64.

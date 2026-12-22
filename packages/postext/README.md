@@ -43,6 +43,14 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().pageDesigns` is true, use
+`session.pageDesign(index, false, revision)` to read section and
+part ownership, artwork and reading order without requesting the body.
+`session.page(index, true, true)` includes glyphs and the same design
+under `page.design`. With `contentInConfig`, inspect a proposed design
+using `session.contentInConfig(config, metadata)` or call
+`session.contentInConfig()` after composition for the active revision.
+
 When `session.capabilities().wordDivisions` is true, use
 `session.diagnostic(index, revision)` to read one finding or
 `session.preflight({includeContent: true})` for the whole content

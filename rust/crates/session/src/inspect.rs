@@ -1,5 +1,6 @@
 //! Small, opt-in projections. A compose response never traverses the VDT.
 mod composed;
+pub(crate) mod design;
 mod findings;
 pub(crate) use findings::diagnostics;
 mod objects;
@@ -246,7 +247,7 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
     item
 }
 
-fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
+fn page(view: &Snapshot, n: usize, glyphs: bool, designs: bool) -> Result<Value> {
     let p = view.page(n).ok_or(Error::InvalidPosition)?;
     let mut result = json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
         "numberFormat":p.number_format.as_ref(),"explicitPageLabel":p.has_explicit_label(),
@@ -264,6 +265,9 @@ fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
             Decoration::Text(l)=>json!({"kind":"text","line":line(view,None,l,glyphs)}),
             Decoration::Image(i)=>image(i),_=>Value::Null,
         }).collect::<Vec<_>>() });
+    if designs {
+        result["design"] = design::project(view, p, glyphs)?;
+    }
     if let Some(reason) = p.blank_reason {
         let field = match reason {
             postext_engine::vdt::BlankReason::Forced => "blankForForce",
@@ -312,7 +316,9 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "review"=>review(view),
         "diagnostic"=>Ok(findings::indexed(view,index(v,"index")?)),
         "preflight"=>findings::preflight(view,flag(v,"includeContent",false)?),
-        "page"=>page(view,index(v,"page")?,glyphs),
+        "page"=>page(view,index(v,"page")?,glyphs,flag(v,"designs",false)?),
+        "pageDesign"=>design::project(view,view.page(index(v,"page")?).ok_or(Error::InvalidPosition)?,glyphs),
+        "contentInConfig"=>Ok(design::findings(view.content_in_config())),
         "module"=>{
             let page=index(v,"page")?;
             let name=text(v,"name")?;

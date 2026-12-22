@@ -210,6 +210,8 @@ source geometry, including visual reordering.
 | `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
+| `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
+| `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
 | `readings` | With `rubyReadings`, supply `page`, `fragment`, `line` and optional `revision` to read [one line’s pronunciations](#reading-a-pronunciation) |
@@ -746,3 +748,51 @@ the revision. Read the opening again before acting on its positions.
 For Python use `s.opening(page, fragment, revision=revision)` and
 `s.preview(chapter, start, end, text)`. Python edits default to bytes,
 JavaScript to UTF-16 code units.
+
+### Page designs and reading roles
+
+With `capabilities().pageDesigns`, `session.pageDesign(page, glyphs,
+revision)` loads design metadata alone. Supply the revision that owns
+previously retained page geometry. A stale query returns
+`stale-revision`. Use `session.page(page, glyphs, true)` for both
+in one request. The ordinary page projection is unchanged. For example,
+after `compose()` on an open document the following code walks
+the content of an independent lesson page with its actual paint.
+
+```ts
+if (session.capabilities().pageDesigns) {
+  const page = session.page(0, true, true);
+  for (const element of page.design?.running ?? []) {
+    if (!element.content) continue;
+    const [start, end] = element.decorations;
+    const ink = page.decorations.slice(start, end);
+    console.log(element.path, element.content, element.bounds, ink.length);
+  }
+}
+```
+
+The result includes the active `section`, any `hidden` heading fragments,
+the current `part` and its `partBand` if it opens here. A part title
+has a source range in both UTF-8 bytes and UTF-16 units. Band elements
+use the owning fragment's coordinates. Their text ranges index
+`page.fragments[fragment].lines`. A designed contents row instead
+has its own `contents[i].lines` for visible ink. Keep its original
+fragment for links, source and reserved space. A leader's `at`
+is a UTF-8 byte offset into the logical line, at the single space that
+stands for the decorative fill. All intervals are half-open.
+
+Running elements have sheet coordinates and an original configuration
+pointer. Their ranges index the page's `decorations`. Repeated furniture
+and ornamental ink have null `content`. When present, read the non-null
+entries in order in place of the single hidden heading. Their span
+offsets refer to the displayed design string in UTF-16. Validate link
+targets before following them. See the [native VDT guide](../engine/README.md#standalone-lesson-pages)
+for the recognition limits.
+
+When `capabilities().contentInConfig` is true,
+`session.contentInConfig(config, metadata)` reviews supplied settings
+even before opening a file. Omit both arguments after composition to
+read the cached results for that revision. The metadata argument belongs
+to the explicit configuration only. A record includes the original
+1.x kind, owner path, optional owner ID, sample, counts and up to
+twenty flagged paths. No binding implements the editorial test.

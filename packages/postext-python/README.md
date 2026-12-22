@@ -65,6 +65,15 @@ When `session.capabilities().get("fontMatching")` is true, use
 `session.open(book_bytes, fontMatching="css")` to match static cuts
 as in the publication CLI. Omit the option for nearest weight.
 
+When `session.capabilities().get("pageDesigns")` is true, call
+`session.page_design(0, revision=session.revision)` to read a page's
+design elements, section and part owners. Pass `designs=True` to
+`session.page` for the same information under `page["design"]`.
+Combine it with `glyphs=True` for positioned glyphs. With
+`contentInConfig`, call `session.content_in_config(config, metadata=fields)`
+to check a candidate configuration, or `session.content_in_config()`
+after composition to read the current review.
+
 When `session.capabilities().get("wordDivisions")` is true, read
 a single finding with `session.diagnostic(index, revision=revision)`.
 Use `session.preflight(include_content=True)` to include content

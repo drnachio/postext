@@ -189,6 +189,21 @@ impl Host {
         ) {
             return self.archive.request(op, command);
         }
+        if op == "contentInConfig" {
+            if let Some(config) = command.get("config") {
+                if !config.is_object()
+                    || command.get("metadata").is_some_and(|v| !v.is_object())
+                    || command.get("revision").is_some()
+                {
+                    return Err(bad("supply configuration and optional metadata or a composed revision"));
+                }
+                let items = postext_engine::config::content_in_config(config, &command["metadata"]);
+                return Ok(Reply::json(inspect::design::findings(&items)));
+            }
+            if command.get("metadata").is_some() {
+                return Err(bad("metadata requires a configuration"));
+            }
+        }
         if op == "unknownConfigKeys"
             && let Some(config) = command.get("config")
         {
@@ -199,7 +214,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"frameText":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));
