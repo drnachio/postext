@@ -17,7 +17,7 @@ fn font(family: &str, face: LetterFace) -> String {
     font
 }
 
-fn block(b: &LetterBlock) -> Value {
+pub(super) fn block(b: &LetterBlock) -> Value {
     let lines:Value=b.lines.iter().map(|l|{
         let mut line=json!({"text":l.text.as_ref(),"xOffset":l.offset,"baselineY":l.baseline,"width":l.width});
         if l.explicit{

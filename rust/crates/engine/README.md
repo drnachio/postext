@@ -4229,3 +4229,89 @@ allows 8,388,608 cost evaluations by default. Change
 `max_evaluations` for a different work budget. Violations of layout
 constraints appear in `Solution::conflicts`. Invalid geometry,
 work limits and cancellation are errors, never partial successes.
+
+## Compose and retain a complete panel
+
+Keep one `Letterer` next to a `Typesetter`. The panel operation
+accepts local font bytes, page coordinates and styled logical text.
+This example reads the regular face once from the first argument.
+An application can register an in-memory buffer from its resource
+provider instead. Supply `ComicNeue-Regular.woff2` from the Pepper
+and Carrot preset to repeat the example.
+
+```rust
+use postext_engine::{
+    Point, Result, Typesetter,
+    comics::{Role, lettering::{*, panel::*, placement::PanelArea}},
+};
+
+fn main() -> Result<()> {
+    let path = std::env::args_os().nth(1).expect("path to the regular font");
+    let mut fonts = Typesetter::default();
+    fonts.register_font("Letter", std::fs::read(path).expect("read font"))?;
+    let mut prefs = Presets::new(16., "en");
+    prefs.family = Some("Letter");
+    let style = prefs.styles()?[0].clone();
+    let area = PanelArea::new(3, vec![
+        Point::new(32., 40.), Point::new(384., 40.),
+        Point::new(384., 300.), Point::new(32., 300.),
+    ]);
+    let mut layouter = Letterer::default();
+    let policy = PanelPolicy::default();
+    let line = |base: usize| -> Result<LetterItem> {
+        let mut text = LetterText::default();
+        text.append("Wait!", &Marks::default(),
+            &[base + 4, base + 5, base + 6, base + 7, base + 8])?;
+        let mut item = LetterItem::new("line", 0, Role::Speech, text, style.clone());
+        item.source = base..base + 9;
+        item.mapped = true;
+        item.options.voice = Voice::At(Point::new(200., 256.));
+        Ok(item)
+    };
+
+    let first = layouter.compose(&mut fonts, &area, &[line(21)?], &policy)?;
+    let next = layouter.compose(&mut fonts, &area, &[line(40)?], &policy)?;
+    assert!(first.shares_layout(&next));
+    assert_eq!(next.range(0), Some(40..49));
+    let balloon = &next.balloons()[0];
+    assert_eq!(next.inputs()[balloon.input].text.text(), "Wait!");
+    assert_eq!(next.input_source_at(balloon.input, 0), Some(44));
+    assert_eq!(first.source_at(0, 0), Some(25));
+
+    let mut painter = LetterPainter::default();
+    let art = painter.paint(&mut fonts, &balloon.prepared, &balloon.text)?;
+    assert!(!art.glyphs().is_empty());
+    assert!(balloon.shape.as_ref().is_some_and(|s| !s.path.is_empty()));
+    for (i, warning) in next.conflicts().iter().enumerate() {
+        println!("{:?} {:?}", next.conflict_range(i), warning.detail.reasons);
+    }
+    Ok(())
+}
+```
+
+`inputs()` keeps the pre-transform text, emphasis and source map in
+caller order. `balloons()` returns the visible items in reading order.
+Adjacent speech may share a group. Paint the path on its first
+constituent and each constituent's text. The main block and ruby
+use page coordinates. Apply effect skew and rotation about the body
+centre separately. A direct client can consume `PathElement` and
+`LetterPaint` without parsing SVG.
+
+A mapped `LetterItem` supplies one offset per UTF-16 unit. Positions
+are relative to `Lettered::base()` in the retained data. Use
+`input_source_at` with an input index to look up original units,
+including bidi controls. Use `source_at` with a balloon index for a
+printed unit, including inserted line breaks. Casing can expand or
+coalesce offsets. When a verified printed map is unavailable the item
+range remains accessible. Unmapped input retains text-local positions.
+
+Use `plan` to inspect alternatives, search results and local outlines
+before calling `finish`. `compose_with` checks cancellation before a
+cache hit, during measurement and placement and before installation.
+There are 32 retained panels by default. Choose `Letterer::new(0)`
+for single-use jobs. A different font catalogue, any change to relative
+source offsets or a different scene invalidates reuse. The worker keeps
+no unused alternatives between calls. `PanelPolicy::limits` defaults
+to 1,024 utterances, 262,144 input UTF-16 units and 8,388,608 cost
+evaluations across primary and backup passes. A limit returns an
+error and leaves previous results valid.

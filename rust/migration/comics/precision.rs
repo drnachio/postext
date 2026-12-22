@@ -20,6 +20,8 @@ pub extern "C" fn probe(mode: u32, x: f64, y: f64) -> f64 {
         10 => angle::cos(x),
         #[cfg(feature = "contours")]
         11 => pxfm::f_pow(x, y),
+        #[cfg(feature = "contours")]
+        12 => angle::skew_tan(x),
         _ => {
             let a = x.abs().max(y.abs());
             if a == 0.0 {
@@ -43,6 +45,11 @@ fn main() {
         let mode = next().parse::<u32>().unwrap();
         let x = next().parse().unwrap();
         let y = next().parse().unwrap();
+        #[cfg(feature = "contours")]
+        if mode == 12 {
+            writeln!(&mut buffer, "{} {} {}", probe(mode, x, y), x.tan(), pxfm::f_tan(x)).unwrap();
+            continue;
+        }
         write!(&mut buffer, "{} {} {}", probe(mode, x, y), probe(mode + 4, x, y), probe(8, x, y)).unwrap();
         #[cfg(feature = "contours")]
         if mode < 3 {

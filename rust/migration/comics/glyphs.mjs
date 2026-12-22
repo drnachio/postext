@@ -5,8 +5,14 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {capture,p} from './capture.mjs';
-import {fonts,manifest,missing,read} from './faces.mjs';
+import {fonts,manifest,missing,read,registerFaces} from './faces.mjs';
 
+const panels=process.argv.includes('--panels');
+if(panels){
+  const extra=JSON.parse(readFileSync(new URL('./panel-faces.json',import.meta.url)));
+  await registerFaces(extra);
+  manifest.push(...extra);
+}
 const {renderTextBlock}=await read('canvas-backend/headerFooter');
 const {resolveFontForWasm}=await read('shaping/fontFileMeasure');
 const {letterSpacingOf}=await read('canvas-backend/contextState');
@@ -80,14 +86,44 @@ function recorder(){
 }
 
 const paint=recorder();
-const source=readFileSync(join(process.argv[3],'typeset-results.jsonl'),'utf8').trimEnd().split('\n');
+const source=readFileSync(join(process.argv[3],panels?'lettered-results.jsonl':'typeset-results.jsonl'),'utf8').trimEnd().split('\n');
 const cases=source.map(line=>{
   const {key,host,control}=JSON.parse(line);
   assert.equal(host,p.activeEngineKind());
   return {key,control};
 });
+if(panels){
+  // The real utterances have original source maps. For synthetic text
+  // without a map ask 1.x to letter with identity indices and prove that
+  // erasing just the new maps leaves the recorded result intact.
+  const {letterPanelDetailed}=await read('comics/lettering/letter');
+  const raw=readFileSync(join(process.argv[3],'lettered-inputs.jsonl'),'utf8').trimEnd().split('\n').map(s=>JSON.parse(s));
+  assert.equal(raw.length,cases.length);
+  for(const [index,{key,panel,items,env}] of raw.entries()){
+    const output=cases[index];
+    assert.equal(output.key,key);
+    const base=items.reduce((b,it)=>Math.min(b,it.sourceStart,...it.sourceMap??[]),Infinity);
+    const mapped=items.map(it=>it.sourceMap?it:{...it,sourceMap:Array.from({length:it.text.length},(_,i)=>i)});
+    const replay=letterPanelDetailed(panel,mapped,env);
+    output.local=replay.balloons.map(b=>{
+      const item=items.find(it=>it.id===b.id);
+      const [block]=b.text;
+      assert.equal(b.text.length,1);
+      const {sourceMap,sourceText}=block;
+      assert.equal(sourceMap.length,sourceText.length);
+      assert.equal(sourceText,block.lines.map(line=>line.text).join('\n'));
+      if(!item.sourceMap){
+        assert.equal(typeof item.text,'string');
+        delete block.sourceMap;
+        delete block.sourceText;
+      }
+      return sourceMap.map(u=>item.sourceMap?u-base:u);
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(replay)),output.control,key);
+  }
+}
 capture('glyphs',cases,(_,row,time)=>{
-  const groups=row.control.map(s=>[s.block,...s.rubies??[]]);
+  const groups=panels?row.control.balloons.map(b=>b.text):row.control.map(s=>[s.block,...s.rubies??[]]);
   const issued=time('commands',()=>paint(groups,false));
   const probes=time('shaped',()=>paint(groups,true));
   assert.deepEqual(issued.flat(2).map(i=>i.text),probes.flat(2).map(i=>i.text));

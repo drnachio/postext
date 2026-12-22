@@ -57,7 +57,7 @@ fn num(v: &Value) -> f64 {
     v.as_f64().unwrap()
 }
 
-fn read(s: &Value) -> Style {
+pub(super) fn read(s: &Value) -> Style {
     let mut style = Presets::new(num(&s["fontSizePx"]), "und").styles().unwrap().into_iter().next().unwrap();
     let o = &mut style.outline;
     o.shape = match s["shape"].as_str().unwrap() {
@@ -108,7 +108,7 @@ fn path(p: &[PathElement]) -> Value {
         })
         .collect()
 }
-fn show(body: &Body) -> Value {
+pub(super) fn show(body: &Body) -> Value {
     let points = |p: &[Point]| -> Value { p.iter().copied().map(point).collect() };
     let mut v = json!({"cmds":path(body.path()),"hull":points(body.hull()),"core":points(body.core()),
         "bbox":rect(body.bounds()),"centre":point(body.center()),"em":body.em()});

@@ -187,8 +187,8 @@ impl PanelArea {
         let live = clip::live(&self.polygon, self.limit, &mut buffer)?;
         let visible = clip::inset(&live, self.inset, &mut buffer)?;
         let butt = clip::inset(&live, self.border / 2., &mut buffer)?;
-        let bounds = polygon_bounds(if visible.is_empty() { &live } else { &visible });
-        let butt_bounds = polygon_bounds(if butt.is_empty() { &live } else { &butt });
+        let bounds = polygon_bounds(if visible.len() < 3 { &live } else { &visible });
+        let butt_bounds = polygon_bounds(if butt.len() < 3 { &live } else { &butt });
         if !bounds.is_valid() || !butt_bounds.is_valid() {
             return Err(Error::Layout("invalid lettering inset".into()));
         }
@@ -265,6 +265,18 @@ pub struct Scene<'a> {
 }
 
 impl<'a> Scene<'a> {
+    /// Unclipped room for deciding which shape lengths to try. The
+    /// search itself uses the separately clipped visible polygon.
+    pub fn shape_room(&self) -> Result<Rect> {
+        if self.panel.inset == 0. {
+            return Ok(polygon_bounds(&self.panel.polygon));
+        }
+        if self.panel.limit.is_none() {
+            return Ok(polygon_bounds(&self.visible));
+        }
+        Ok(polygon_bounds(&clip::inset(&self.panel.polygon, self.panel.inset, &mut Vec::new())?))
+    }
+
     /// Original input including the uncut polygon.
     pub fn panel(&self) -> &'a PanelArea {
         self.panel
@@ -275,11 +287,11 @@ impl<'a> Scene<'a> {
     }
     /// Region with the ordinary lettering margin removed.
     pub fn visible(&self) -> &[Point] {
-        if self.visible.is_empty() { &self.live } else { &self.visible }
+        if self.visible.len() < 3 { &self.live } else { &self.visible }
     }
     /// Inner edge of the border, for touching captions.
     pub fn border(&self) -> &[Point] {
-        if self.butt.is_empty() { &self.live } else { &self.butt }
+        if self.butt.len() < 3 { &self.live } else { &self.butt }
     }
     /// Bounds of [`Self::visible`].
     pub fn bounds(&self) -> Rect {

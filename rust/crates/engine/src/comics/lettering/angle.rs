@@ -130,3 +130,62 @@ pub(super) fn sin(angle: f64) -> f64 {
 pub(super) fn cos(angle: f64) -> f64 {
     trig(angle, true)
 }
+
+// The skew of a sound effect is limited to ±60 degrees. This keeps
+// quarter-turn reduction and the reciprocal correction well conditioned.
+pub(super) fn skew_tan(angle: f64) -> f64 {
+    debug_assert!(angle.abs() <= 1.048);
+    let (n, mut x, mut y) = reduce(angle);
+    let h = high(x.abs());
+    if h < 0x3e300000 {
+        return x;
+    }
+    let reflected = h >= 0x3fe59428;
+    let sign = x.signum();
+    if reflected {
+        let d = std::f64::consts::FRAC_PI_4 - x.abs();
+        x = d + (3.061616997868383e-17 - sign * y);
+        y = 0.;
+    }
+    let z = x * x;
+    let w = z * z;
+    let a = poly(
+        w,
+        [
+            0.13333333333320124,
+            0.021869488294859542,
+            0.0035920791075913124,
+            0.0005880412408202641,
+            0.00007817944429395571,
+            -0.000018558637485527546,
+        ],
+    );
+    let b = z * poly(
+        w,
+        [
+            0.05396825397622605,
+            0.0088632398235993,
+            0.0014562094543252903,
+            0.0002464631348184699,
+            0.00007140724913826082,
+            0.00002590730518636337,
+        ],
+    );
+    let cube = z * x;
+    let residual = z.mul_add(cube.mul_add(a + b, y), y);
+    let tail = cube.mul_add(0.3333333333333341, residual);
+    let t = x + tail;
+    if reflected {
+        let dir = if n == 0 { 1. } else { -1. };
+        return sign * (dir - 2. * (x - (t * t / (t + dir) - tail)));
+    }
+    if n == 0 {
+        return t;
+    }
+    // Separate the leading words before computing -1 / (x + tail).
+    let hi = word(high(t));
+    let lo = tail - (hi - x);
+    let inv = -1. / t;
+    let leading = word(high(inv));
+    inv.mul_add(leading.mul_add(lo, leading.mul_add(hi, 1.)), leading)
+}

@@ -5,6 +5,8 @@ mod balloons;
 mod dialogue;
 #[path = "support/display.rs"]
 mod display;
+#[path = "support/panels.rs"]
+mod panels;
 #[path = "support/placement.rs"]
 mod placement;
 #[path = "support/ranking.rs"]
@@ -96,12 +98,20 @@ mod native {
         let count = if std::env::args_os().any(|a| a == "--smoke") { 1 } else { 101 };
         let solve = std::env::args_os().any(|a| a == "--solve");
         let segment = std::env::args_os().any(|a| a == "--segments");
+        let alternatives = std::env::args_os().any(|a| a == "--alternatives");
+        let panels = alternatives || std::env::args_os().any(|a| a == "--lettered" || a == "--panel-paint");
         let mut args = std::env::args_os();
-        let mut replay = if args.any(|arg| matches!(arg.to_str(), Some("--widths" | "--typeset" | "--glyphs"))) {
+        let mut replay = if args.any(|arg| {
+            matches!(
+                arg.to_str(),
+                Some("--widths" | "--typeset" | "--glyphs" | "--lettered" | "--alternatives" | "--panel-paint")
+            )
+        }) {
             let mut replay =
-                super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")))?;
+                super::setting::Replay::load(std::path::Path::new(&args.next().expect("repository root")), panels)?;
+            replay.alternatives = alternatives;
             replay.typeset = std::env::args_os().any(|a| a == "--typeset");
-            replay.glyphs = std::env::args_os().any(|a| a == "--glyphs");
+            replay.glyphs = std::env::args_os().any(|a| a == "--glyphs" || a == "--panel-paint");
             Some(replay)
         } else {
             None
@@ -116,9 +126,9 @@ mod native {
             } else {
                 super::project(&v, &mut Repeat { rec: &mut rec, count }, solve)?
             };
-            let first = rec.samples.remove("fresh").map(|v| v[0]);
-            let first_requests = rec.requests.remove("fresh").map(|v| v[0]);
-            let first_bytes = rec.bytes.remove("fresh").map(|v| v[0]);
+            let first = if segment { rec.samples.remove("fresh").map(|v| v[0]) } else { None };
+            let first_requests = if segment { rec.requests.remove("fresh").map(|v| v[0]) } else { None };
+            let first_bytes = if segment { rec.bytes.remove("fresh").map(|v| v[0]) } else { None };
             println!(
                 "{}",
                 json!({"key":v["key"],"control":control,"ms":rec.samples,"requests":rec.requests,"bytes":rec.bytes,

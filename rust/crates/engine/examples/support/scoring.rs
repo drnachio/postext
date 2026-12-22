@@ -7,11 +7,11 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn index(v: &Value) -> usize {
+pub(super) fn index(v: &Value) -> usize {
     v.as_u64().unwrap() as usize
 }
 
-fn side(v: &str) -> PanelSide {
+pub(super) fn side(v: &str) -> PanelSide {
     match v {
         "start" => PanelSide::Start,
         "end" => PanelSide::End,
@@ -170,11 +170,19 @@ pub(super) fn solve(row: &Value, rec: &mut impl Timer) -> Result<Value> {
     let primary: Vec<_> = list(&row["main"]).iter().map(index).collect();
     let options = SearchOptions { passes: index(&row["passes"]), primary: Some(&primary), ..SearchOptions::default() };
     let result = rec.sample("search", || panel.scene()?.contest(&units)?.solve(options))?;
-    let placed: Value = result.placed.iter().map(|p| placement(p, &units, true)).collect();
-    let diagnostics:Value=result.conflicts.iter().map(|d|json!({
-        "itemId":units[d.unit].id.as_ref(),"panelIndex":d.panel,"sourceStart":d.source.start,"sourceEnd":d.source.end,
+    Ok(selection(&result, &units))
+}
+
+pub(super) fn selection(result: &Solution, units: &[Unit<'_>]) -> Value {
+    let placed: Value = result.placed.iter().map(|p| placement(p, units, true)).collect();
+    let diagnostics: Value = result.conflicts.iter().map(|d| diagnostic(d, &units[d.unit].id, 0)).collect();
+    json!({"placed":placed,"diagnostics":diagnostics,"extended":result.requested_more})
+}
+
+pub(super) fn diagnostic(d: &Conflict, id: &str, base: usize) -> Value {
+    json!({
+        "itemId":id,"panelIndex":d.panel,"sourceStart":d.source.start+base,"sourceEnd":d.source.end+base,
         "reasons":d.reasons.iter().map(|r|r.name()).collect::<Vec<_>>(),
         "fallbacks":d.fallbacks.iter().map(|f|f.name()).collect::<Vec<_>>()
-    })).collect();
-    Ok(json!({"placed":placed,"diagnostics":diagnostics,"extended":result.requested_more}))
+    })
 }

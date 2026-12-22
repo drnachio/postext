@@ -13,7 +13,8 @@ function read(path){
   assert.equal(rows.length,map.size);
   return map;
 }
-const utterances=read(join(lines,'wasm','ranking-inputs.jsonl'));
+const panels=process.argv.includes('--panels');
+const utterances=read(join(lines,'wasm',panels?'lettered-inputs.jsonl':'ranking-inputs.jsonl'));
 const blocks=read(join(drawing,'wasm','glyphs-inputs.jsonl'));
 const original=read(join(drawing,'wasm','glyphs-results.jsonl'));
 const result=read(direct);
@@ -96,12 +97,20 @@ function positioned(call,base,map,reading){
 for(const [key,row] of original){
   const text=utterances.get(key).prepared;
   const actual=result.get(key).control;
-  const shapes=blocks.get(key).control;
+  const records=blocks.get(key);
+  const shapes=panels?records.control.balloons.map(b=>({block:b.text[0]})):records.control;
   assert.equal(actual.length,shapes.length);
   for(const [i,choice] of shapes.entries()){
     totals.choices++;
-    const ranges=basesOf(text,choice);
-    const maps=sourceMaps(text,choice);
+    const ranges=panels?[]:basesOf(text,choice);
+    let atUnit=0;
+    const maps=panels?choice.block.lines.map(line=>{
+      const offsets=records.local[i].slice(atUnit,atUnit+line.text.length);
+      assert.equal(offsets.length,line.text.length);
+      atUnit+=line.text.length+1;
+      return offsets;
+    }):sourceMaps(text,choice);
+    if(panels)assert.equal(atUnit-1,records.local[i].length);
     const expected=[];
     for(const [j,block] of [choice.block,...choice.rubies??[]].entries()){
       const calls=row.control[i][j];

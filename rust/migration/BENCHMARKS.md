@@ -15904,3 +15904,94 @@ Two cases still exceeded a 16 ms median. The foreign-art control
 took 35.963417 ms and the first speech panel of the second Japanese
 page took 24.3186 ms. These are isolated solver times. No complete
 page latency follows from the per-panel medians.
+
+### Direct panel composition and drawing (#2607)
+
+Use the `solved` and `dir` directories above. The system, font files,
+source data and repeat counts are unchanged. Start in the repository
+root. The replay has a JSON-lines adapter outside the measured region.
+It builds the scene and typed inputs before timing. Each fresh sample
+clears the final panel cache, retains the registered fonts and
+measurement worker, then returns the selected immutable result.
+The next series checks exact hits. Output projection, reading the fonts
+and selecting document styles occur outside both series. The 1.x
+hit includes a cloned public result. A direct hit returns a shared
+result, with no serialization and no reference to a temporary buffer.
+A separate call verifies shared storage.
+
+```sh
+bin="$dir/release/examples/comic_dialogue"
+module="$dir/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm"
+src=rust/migration/comics
+proof=rust/migration/results
+draw=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/glyphs.mjs" \
+    "$draw/$host" "$solved/$host" --panels
+done
+for name in lettered alternatives panel-paint; do
+  input="$solved/wasm/lettered-inputs.jsonl"
+  set --
+  if test "$name" = alternatives; then set -- --smoke; fi
+  env PATH="" "$bin" "--$name" "$PWD" "$@" < "$input" > "$draw/$name-direct.jsonl"
+  node "$src/wasm.mjs" "$module" "--$name" < "$input" > "$draw/$name-bare.jsonl"
+done
+for host in direct bare; do
+  set -- --smoke
+  if test "$host" = direct; then set -- --output "$draw/panels.json"; fi
+  python3 -B "$src/audit.py" "$solved" --solved --stage lettered \
+    --before "$proof/comics-panels-before.json" \
+    --lettered "$draw/lettered-$host.jsonl" --require "$@"
+  python3 -B "$src/audit.py" "$solved" --solved --stage solve \
+    --before "$proof/comics-solve-before.json" \
+    --alternatives "$draw/alternatives-$host.jsonl" --require --smoke
+  if test "$host" = direct; then set -- --output "$draw/paint.json"; fi
+  python3 -B "$src/audit.py" "$draw" --panel-paint \
+    --before "$proof/comics-panel-glyphs-before.json" \
+    --glyphs "$draw/panel-paint-$host.jsonl" --require "$@"
+  node "$src/positions.mjs" "$solved" "$draw" "$draw/panel-paint-$host.jsonl" --panels
+done
+```
+
+Median of the per-panel percentiles, in ms. Native allocation
+columns give medians of the per-panel medians. A half-request
+reflects an even sample of 152 panels. The first implementation
+retained the original utterances only in its private cache.
+The public result now owns them and the cache compares against
+that copy. It also checks caller budgets and unique input IDs.
+
+| Panel call | p50 | p95 | p99 | Requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [First Rust result](results/comics-panels-direct.json) | 0.6290835 | 0.6385625 | 0.653208 | 266.5 | 125,239.5 |
+| [Retained inputs](results/comics-panels-retained.json) | 0.618833 | 0.638688 | 0.646875 | 266.5 | 125,303.5 |
+| Retained panel hit | 0.000125 | 0.000166 | 0.000167 | 0 | 0 |
+
+All 15,352 retained hits used zero allocation requests. At these
+durations compare timer granularity and counts before attributing
+small changes to code. Of 152 fresh medians, 132 were below 4 ms,
+137 below 8 ms and 150 below 16 ms. `control/foreign` reached
+34.761958 ms and `episode/ja/1/0` reached 25.138667 ms. The two
+runs used 5,041,968 and 5,059,168 bytes for the respective release
+probes, with 4,904,304 and 4,908,407 bytes for their bare counterparts.
+These are multi-mode probes with JSON adapters. The second benchmark
+overlapped some test activity. Keep the 64-byte increase and both
+long cases visible. This does not measure document editing latency.
+
+The [selected-block probe](results/comics-panel-glyphs-before.json)
+starts from 1.x text blocks, captures `fillText` operations and
+requests raw glyphs for each submitted string. The [native
+job](results/comics-panel-glyphs-direct.json) starts after panel
+selection and materializes drawing commands and positioned glyphs.
+It used a median of 3.5 requests and 4,296 bytes. The sample
+overlapped the module build. The callback projection for checking
+raw glyphs is outside the measurement.
+
+| Drawing operation | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| 1.x JS + WASM requests | 0.0112915 | 0.012000 | 0.0137705 |
+| 1.x JS + Node addon requests | 0.0089375 | 0.009750 | 0.011625 |
+| Rust positioned commands | 0.005521 | 0.005729 | 0.005979 |
+
+The release probes with this mode were 5,060,400 and 4,873,133 bytes.
+The bare module is checked for results and zero imports. No WASM
+time or browser rasterization time is inferred from this run.

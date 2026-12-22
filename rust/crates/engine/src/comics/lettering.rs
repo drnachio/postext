@@ -7,6 +7,7 @@ mod breaks;
 mod drawing;
 mod fit;
 mod geometry;
+pub mod panel;
 mod penalty;
 pub mod placement;
 mod prepare;

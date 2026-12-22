@@ -8,6 +8,8 @@ use serde_json::{Value, json};
 pub(super) struct Replay {
     pub typeset: bool,
     pub glyphs: bool,
+    pub alternatives: bool,
+    letterer: panel::Letterer,
     painter: LetterPainter,
     faces: Typesetter,
     buffer: LetterWorker,
@@ -58,7 +60,12 @@ fn read(t: &Value) -> Result<LetterText> {
 fn style(s: &Value, locale: &str) -> Result<Style> {
     let size = s["fontSizePx"].as_f64().unwrap();
     let mut style = Presets::new(size, locale).styles()?.into_iter().find(|f| f.id.as_ref() == s["id"]).unwrap();
-    style.size = size;
+    text_style(s, &mut style);
+    Ok(style)
+}
+
+pub(super) fn text_style(s: &Value, style: &mut Style) {
+    style.size = s["fontSizePx"].as_f64().unwrap();
     style.family = string(&s["fontFamily"]).into();
     style.color = string(&s["color"]).into();
     style.line_height = s["lineHeight"].as_f64().unwrap();
@@ -70,7 +77,6 @@ fn style(s: &Value, locale: &str) -> Result<Style> {
     style.align_start = s["align"] == "start";
     style.preserve_emphasis = s["emphasis"] == "as-written";
     style.aspect = s["aspect"].as_f64();
-    Ok(style)
 }
 
 impl Replay {
@@ -83,10 +89,14 @@ impl Replay {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn load(root: &std::path::Path) -> std::result::Result<Self, Box<dyn std::error::Error>> {
+    pub fn load(root: &std::path::Path, panels: bool) -> std::result::Result<Self, Box<dyn std::error::Error>> {
         let mut replay = Self::default();
         let data = std::fs::read(root.join("rust/migration/comics/rank-faces.json"))?;
-        let faces: Vec<Value> = serde_json::from_slice(&data)?;
+        let mut faces: Vec<Value> = serde_json::from_slice(&data)?;
+        if panels {
+            let extra = std::fs::read(root.join("rust/migration/comics/panel-faces.json"))?;
+            faces.extend(serde_json::from_slice::<Vec<Value>>(&extra)?);
+        }
         for face in faces {
             let path = std::path::Path::new(string(&face["path"]));
             assert!(path.components().all(|c| matches!(c, std::path::Component::Normal(_))));
@@ -96,6 +106,16 @@ impl Replay {
     }
 
     pub fn project(&mut self, row: &Value, rec: &mut impl Timer) -> Result<Value> {
+        if row.get("items").is_some() {
+            return super::panels::project(
+                row,
+                &mut self.letterer,
+                &mut self.faces,
+                rec,
+                self.alternatives,
+                self.glyphs.then_some(&mut self.painter),
+            );
+        }
         let locale = string(&row["locale"]);
         let style = style(&row["style"], locale)?;
         let mut options = LetterOptions::new(&style, locale, row["opts"]["vertical"] == true);

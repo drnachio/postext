@@ -372,6 +372,15 @@ pub struct FontLibrary {
 }
 
 impl FontLibrary {
+    // A snapshot pins the copy-on-write face vector. Two equally long
+    // catalogs may still resolve the same family to different font data.
+    pub(crate) fn same_catalog(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.faces, &other.faces)
+            && self.policy == other.policy
+            && self.matching == other.matching
+            && self.symbols == other.symbols
+    }
+
     /// An empty set, populated explicitly by the application and its projects.
     pub fn new() -> Self {
         Self::default()

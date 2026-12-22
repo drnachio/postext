@@ -265,7 +265,7 @@ impl LetterMeasure<'_> {
         })
     }
 
-    fn set(&mut self, choice: &LineChoice, cancel: Option<&CancellationToken>) -> Result<SetText> {
+    pub(in super::super) fn set(&mut self, choice: &LineChoice, cancel: Option<&CancellationToken>) -> Result<SetText> {
         let block = self.block(choice.lines.iter().map(|l| l.units.clone()), cancel)?;
         let mut ink = ink_of(&block);
         let readings = self.rubies(&block, &ink, cancel)?;

@@ -145,7 +145,8 @@ def fields(suite, control, req):
                     lines=sum(len(t["lines"]) for t in texts), sourceUnits=sum(len(t.get("sourceMap", [])) for t in texts),
                     diagnostics=len(control["diagnostics"]))
     if suite == "glyphs":
-        check(len(control) == len(req["control"]), req["key"], "alternatives")
+        items = req["control"]["balloons"] if "local" in req else req["control"]
+        check(len(control) == len(items), req["key"], "alternatives")
         blocks = [b for choice in control for b in choice]
         calls = [f for b in blocks for f in b]
         glyphs = [g for f in calls for g in f["glyphs"]]
@@ -342,6 +343,65 @@ def before_separator_fix(control):
     return original
 
 
+def verify_spare_rounding(old, new):
+    # The limiting clearance point is (42.80065149746595, 94.41)
+    # relative to the centre, at the same winning height on both paths.
+    from decimal import Decimal, localcontext
+
+    def axis(shape):
+        return shape["bodies"][0]["axes"]
+
+    b = axis(old)["b"]
+    check(b == axis(new)["b"] == 129.16686489197824, "different height")
+    exponent = 2.2
+    for digits in (65, 110):
+        with localcontext() as context:
+            context.prec = digits
+            y = Decimal(94.41 / b)
+            raised = float(y ** Decimal(exponent))
+            divisor = float(Decimal(1 - raised) ** Decimal(1 / exponent))
+            check(raised == 0.5017728212357624 and divisor == 0.7285628237948116, digits)
+            check(axis(new)["a"] == 42.80065149746595 / divisor, "direct horizontal radius")
+            check(axis(old)["a"] == 42.80065149746595 / math.nextafter(divisor, 0), "original radius")
+
+
+def check_alternatives(path, inputs, reference):
+    """Check all geometry, including the alternatives that did not win."""
+    direct = read(path)
+    check(direct.keys() == inputs.keys(), "panel coverage")
+    counts = Counter()
+    for key, row in inputs.items():
+        control = direct[key]["control"]
+        variants = [u["variants"] for u in row["units"]]
+        expected = dict(main=row["main"], variants=variants, pick=reference[key]["control"])
+        changes = dict(first=[], mismatches=0, maxDelta=0)
+        compare(expected, control, [key], changes)
+        counts.update(panels=1, choices=len(variants), exactPanels=int(not changes["mismatches"]))
+        check(control["main"] == row["main"] and control["pick"] == expected["pick"], key, "changed selection")
+        for i, (group, actual) in enumerate(zip(variants, control["variants"], strict=True)):
+            for j, (old, new) in enumerate(zip(group, actual, strict=True)):
+                diff = dict(first=[], mismatches=0, maxDelta=0)
+                compare(old, new, [], diff)
+                counts.update(variants=1, bodies=len(old["bodies"]), exact=int(not diff["mismatches"]))
+                if not diff["mismatches"]:
+                    continue
+                # One reflowed spare uses a power which rounds one bit
+                # differently on 1.x arm64. Pin both *entire* alternatives
+                # and require identical winners, poses and diagnostics.
+                check((key, i, j) == ("episode/ar/0/1", 0, 5), key, i, j, diff)
+                check(digest(old) == "aff74da41ef506cd0220fba8d684d6e56ec2314f3430154fd8b10ea63cff988d",
+                      "changed reference spare")
+                check(digest(new) == "c656b3914ba3790aeb827a4fb902f30a5a167a0858bead84c8018b9ceb554153",
+                      "changed direct spare")
+                check(expected["pick"]["placed"][0]["variant"] == 4 and j >= row["main"][i], key, "spare won")
+                check(changes["mismatches"] == diff["mismatches"] == 231, key, changes)
+                verify_spare_rounding(old, new)
+                print(key, "unused alternative", j, diff["mismatches"], "maximum delta", diff["maxDelta"])
+        if changes["mismatches"]:
+            check(key == "episode/ar/0/1" and changes["mismatches"] == 231, changes)
+    print("full panel alternatives", dict(counts))
+
+
 def audit(args, suite, old):
     captures = {}
     source = {"widths": "ranking", "origins": "placement", "scoring": "placement"}.get(suite, suite)
@@ -421,6 +481,11 @@ def audit(args, suite, old):
                 print(key, changes["first"])
         if not args.smoke:
             row["rust"] = samples(direct)
+            if suite == "lettered":
+                for series in row["rust"].values():
+                    check(set(series) == {"cached", "fresh"}, key, "incomplete panel timings")
+    if args.alternatives:
+        check_alternatives(args.alternatives, inputs, wasm)
     print(suite, dict(counts))
     if args.require and path:
         check(counts["matched"] == len(rows), suite, counts)
@@ -463,16 +528,20 @@ def main(args):
             suites += ("origins",)
         if args.scoring:
             suites += ("scoring",)
+    if args.alternatives:
+        check(args.smoke and args.stage == "solve" and args.before, "alternatives need solve controls and --smoke")
     if args.scans:
         check(args.smoke and args.stage == "solve", "--scans requires --solved --stage solve --smoke")
     if args.stage:
         check(args.solved, "--stage requires --solved")
     if args.solved:
         suites = (args.stage,) if args.stage else ("solve", "lettered")
-    if args.painting:
+    if args.painting or args.panel_paint:
         suites = ("glyphs",)
-        pinned = Path(__file__).parent.parent / "results" / "comics-lines-before.json"
-        expected = json.loads(pinned.read_text())["typeset"]["rows"]
+        filename, stage = (("comics-panels-before.json", "lettered") if args.panel_paint
+                           else ("comics-lines-before.json", "typeset"))
+        pinned = Path(__file__).parent.parent / "results" / filename
+        expected = json.loads(pinned.read_text())[stage]["rows"]
         actual = read(args.controls / "wasm" / "glyphs-inputs.jsonl")
         check(actual.keys() == expected.keys(), "changed lettering inputs")
         for key, row in actual.items():
@@ -510,7 +579,9 @@ if __name__ == "__main__":
     p.add_argument("--stage", choices=("solve", "lettered"))
     p.add_argument("--solve", type=Path)
     p.add_argument("--lettered", type=Path)
+    p.add_argument("--alternatives", type=Path)
     group.add_argument("--painting", action="store_true")
+    group.add_argument("--panel-paint", action="store_true")
     p.add_argument("--glyphs", type=Path)
     p.add_argument("--widths", type=Path)
     p.add_argument("--ranking", type=Path)

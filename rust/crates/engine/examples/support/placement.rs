@@ -97,7 +97,7 @@ pub(super) fn read_panel(v: &Value) -> PanelArea {
     p
 }
 
-fn poly(points: &[Point]) -> Value {
+pub(super) fn poly(points: &[Point]) -> Value {
     points.iter().copied().map(point).collect()
 }
 fn rects(rs: &[Rect]) -> Value {

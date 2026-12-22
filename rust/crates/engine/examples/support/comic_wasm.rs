@@ -33,7 +33,8 @@ pub extern "C" fn fixture_face(n: u32, mode: u32) -> bool {
         LETTERING.with_borrow_mut(|ctx| {
             let replay = ctx.get_or_insert_with(Default::default);
             replay.typeset = mode == 1;
-            replay.glyphs = mode == 2;
+            replay.glyphs = mode == 2 || mode == 5;
+            replay.alternatives = mode == 4;
             replay.register(&face, data).is_ok()
         })
     })

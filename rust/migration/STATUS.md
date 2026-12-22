@@ -124,6 +124,12 @@ A middle edit with two columns takes 6.130 ms in Rust and
   with the expected visual runs, 30 readings and 2,096 ink rectangles.
   [Native and WASM paint](CONFORMANCE.md#drawing-from-selected-lettering-2587-2606)
   agree on 3,296 requests and 18,559 shaped glyphs, including 342
-  missing characters from deliberately limited test faces. Panel
-  placement (#2607), book flow, interactive integration and complete
+  missing characters from deliberately limited test faces. For #2607
+  [native panels and selected glyphs](CONFORMANCE.md#panels-from-logical-text-and-registered-faces-2607-2587)
+  match all 152 original outputs, 205 placement decisions and
+  5,884 positioned glyphs starting at styled text. One unused
+  alternative differs in its last digits from the original hosts.
+  [Direct integration](../crates/engine/README.md#compose-and-retain-a-complete-panel)
+  retains the logical input, selected paths and text. Document styles,
+  multi-panel page order, book flow, interactive integration and complete
   exports remain open.

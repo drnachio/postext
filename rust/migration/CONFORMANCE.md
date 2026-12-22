@@ -10688,3 +10688,70 @@ a negative weight. Some pins precede the top-left corner. Both
 1.x hosts, direct Rust and bare WASM agree for all 152 additional
 scenes, including 282 deferred variants, 52 pins, 36 retries and
 33 outstanding conflicts.
+
+### Panels from logical text and registered faces (#2607, #2587)
+
+Follow the [direct panel replay](BENCHMARKS.md#direct-panel-composition-and-drawing-2607).
+Only the 21 pinned font files and the original `lettered-inputs`
+records go to `Letterer`. These records contain page-space panel
+geometry, measurement policy and styled utterances. No measured
+widths, source ranges for lines, selected origins or shape alternatives
+are supplied to Rust. The intermediate comparison uses the separate
+[solver baseline](results/comics-solve-before.json) as an oracle.
+The [output baseline](results/comics-panels-before.json) is fixed
+independently. Both references came from the two 1.x hosts.
+
+* All 205 group decisions in 152 panels agree between the original
+  hosts, native Rust and bare WASM. The check covers 968 fitted
+  bodies, 45,408 samples, 68 deferred variants and 33 retry requests.
+  Both direct targets have identical geometry for all 764 variants.
+* The original hosts match 763 of the 764 variants exactly. In
+  `episode/ar/0/1`, group 0, spare 5, one power changes the horizontal
+  radius from 58.74668607785029 to 58.746686077850285 px. The
+  remaining propagation covers 231 numeric fields in total, with a
+  maximum difference of 2.842170943040401e-14 px. The vertical radius
+  stays at 129.16686489197824 px. The [auditor](comics/audit.py)
+  pins both complete variants. It recomputes the limiting point at
+  65 and 110 decimal digits, rounding the intermediate powers to
+  binary64. Both agree with Rust. Preserve [ADR 241](DECISIONS.md#241--preserve-side-selection-at-a-sampled-vertex-2605-2587)
+  and the original result. Variant 4 wins on every host. No tolerance
+  applies to other coordinates, the chosen shapes or the output.
+* [All panel results](results/comics-panels-retained.json) agree for
+  both the fresh call and reuse. This includes 221 visible items from
+  222 inputs, 570 lines, 172 serialized paths, 142 tips, 5,753 mapped
+  UTF-16 units and 36 diagnostics including source ranges. A joined
+  path preserves its individual semantic items. The
+  [public API tests](../crates/engine/tests/comic_panels.rs) cover
+  revision-local positions, supplementary characters beside bidi
+  isolates, expansion under uppercase, a Japanese column with ruby,
+  joined paths, explicit pins, group overflow, cache eviction, limits,
+  cancellation and font replacement with unchanged face count.
+* [Selected text](results/comics-panel-glyphs-direct.json) agrees on
+  769 draw calls and 5,884 glyphs before effect transforms. The
+  [independent position check](comics/positions.mjs) reconstructs
+  each origin and advance from original per-string OpenType results
+  and Canvas request matrices. It uses the original printed maps.
+  For unmapped synthetic items the probe obtains identity maps in
+  a separate 1.x run and requires equality of every existing output
+  after removing those new maps. One combined punctuation substitution
+  and two missing glyphs, 東 and 京 in `control/turned`, are preserved.
+  All 180 episode items have complete coverage in this test. Browser
+  fallback, outlines after rasterization and document exports are
+  separate checks.
+
+The original `control/sfx-only` exposed a second arithmetic difference
+at −3 degrees of skew. The direct targets now evaluate the tangent
+with the same [bounded angle routine](../crates/engine/src/comics/lettering/angle.rs)
+and distribution notices as the contour trigonometry. Run the
+[precision build](BENCHMARKS.md#check-contour-math-after-the-first-shape-replay-2605)
+with the following lines inside the subshell after building both
+targets. The [sweep](results/comics-skew.json) covers every 0.001° from
+−60° through 60°. Both direct targets agree with all 120,001 calls
+on Node 24.22.1 arm64. The platform tangent differs on 47,354 inputs
+and the earlier portable tangent differs on 5,274.
+
+```sh
+node "$source_dir/skew.mjs" prepare
+env PATH="" target/release/math < skew-input > skew-output
+node "$source_dir/skew.mjs"
+```

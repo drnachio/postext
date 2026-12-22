@@ -65,9 +65,6 @@ pub(super) fn inset(poly: &[Point], distance: f64, buffer: &mut Vec<Point>) -> R
             break;
         }
     }
-    if out.len() < 3 {
-        out.clear()
-    }
     Ok(out)
 }
 
