@@ -13577,3 +13577,35 @@ The WASM session with raster and import features grows by
 their bytes and values in the Node comparison. Both WASM hosts,
 a browser worker and Python agree with the new Node session.
 The standalone Python suite passes 62 tests.
+
+## Reading media findings without publication (#2589)
+
+Repeat the [source review](#source-and-placement-findings-before-2589)
+against the 1.x captures and add
+`--before migration/results/composed/resource-review-retained.json`.
+The timed call now asks for all six kinds via `media_notices`. The
+older timing requested only `content_notices`. The [first typed
+run](results/composed/resource-review-typed.json) reports
+846 of 848 lists in the correct order, up from 696. There are
+no duplicates and no geometry or diagnostic changes. Every
+fresh composition and retained edit has the same median requested
+bytes and allocation count as before. On the M4 the median of
+the review medians changes from 0.000209 to 0.000417 ms. This
+is a separate full review of small documents, outside the edit.
+
+| Review | p50 ms | p95 ms | p99 ms | Median calls | Median bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Repeated reference | 0.000500 | 0.000667 | 0.000834 | 7 | 728 |
+| Six paragraphs and two columns | 0.000292 | 0.000334 | 0.000375 | 6 | 536 |
+| Short YouTube id | 0.000500 | 0.000542 | 0.001125 | 8 | 768 |
+
+The two remaining cases are the edited `review-1-heading` and
+`review-2-heading`. In both, 1.x reports 112 px of unused
+space. Rust places the heading alongside the picture in the
+next frame. The first line following the image starts at 192
+in Rust and 144 in 1.x. [#2596](https://github.com/drnachio/postext/issues/2596)
+tracks the physical decision. Two final-break cases in vertical
+writing have the expected findings but a preceding body line
+starts at 96 in Rust and 16 in 1.x in flow coordinates. [#2597](https://github.com/drnachio/postext/issues/2597)
+tracks both states of those cases. The original measurements
+remain available to test the corrections.

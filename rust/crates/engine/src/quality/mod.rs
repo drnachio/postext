@@ -1,7 +1,9 @@
 //! Editorial checks on the logical content and physical appearance of a
 //! retained revision. No export or second composition is needed.
 mod content;
+mod media;
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
+pub use media::{MediaChange, MediaNotice};
 mod contrast;
 pub use contrast::{
     AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,

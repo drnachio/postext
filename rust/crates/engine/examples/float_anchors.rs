@@ -162,8 +162,8 @@ fn probe(engine: &Engine, case: &Value, count: usize, review: bool) -> Result<Va
         assert!(current.pages().eq(expected.pages()), "{}", case["key"]);
         assert_eq!(current.diagnostics(), expected.diagnostics());
         if review {
-            let notices = rec.time("review", || current.content_notices());
-            assert_eq!(notices, expected.content_notices());
+            let notices = rec.time("review", || current.media_notices());
+            assert_eq!(notices, expected.media_notices());
             assert_eq!(review::project(&current), review::project(expected));
         }
         if i == 4 {

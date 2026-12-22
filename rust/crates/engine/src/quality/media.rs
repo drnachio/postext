@@ -1,0 +1,215 @@
+//! First mentions and the space left by an inline object have different
+//! owners. Resolve both against this revision, even on a retained page.
+use super::ContentChange;
+use crate::{
+    BlockId, BlockKind, CancellationToken, Inline, Result, Snapshot, SourceRange,
+    media::video,
+    vdt::{Fragment, Page, reference},
+};
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+/// One author-facing fact about a referenced or placed resource.
+#[non_exhaustive]
+#[derive(Clone, Debug, PartialEq)]
+pub enum MediaChange {
+    /// An explicit quarter-turn has no effect in a vertical flow.
+    RotateIgnoredVertical,
+    /// The video has no still image for the page.
+    VideoWithoutPoster,
+    /// A self-hosted movie has no publishable web address.
+    VideoWithoutUrl,
+    /// The address is unrecognized or names a different service.
+    VideoUrlInvalid {
+        /// Original spelling, empty for an absent address.
+        url: Arc<str>,
+    },
+    /// A numbered caption consists only of its label.
+    EmptyCaption {
+        /// The actual printed label, with normalized spaces.
+        label: String,
+    },
+    /// An inline object moved, leaving at least two lines of room behind.
+    ResourceMoved {
+        /// Remaining depth of the source column in rounded layout pixels.
+        empty_px: usize,
+        /// Same space in millimetres rounded to the nearest tenth.
+        empty_mm: f64,
+    },
+}
+
+impl MediaChange {
+    /// Machine-readable content warning kind, as used by the 1.x builder.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::RotateIgnoredVertical => "rotateIgnoredVertical",
+            Self::VideoWithoutPoster => "videoWithoutPoster",
+            Self::VideoWithoutUrl => "videoWithoutUrl",
+            Self::VideoUrlInvalid { .. } => "videoUrlInvalid",
+            Self::EmptyCaption { .. } => "emptyCaption",
+            Self::ResourceMoved { .. } => "resourceMoved",
+        }
+    }
+}
+
+/// A resource review with source offsets for the current snapshot.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MediaNotice {
+    /// Which action or declaration to review.
+    pub change: MediaChange,
+    /// Resolved catalog key.
+    pub resource: Arc<str>,
+    /// First mention, caption owner, or the embed that moved.
+    pub source: SourceRange,
+    /// Zero-based physical page of the mention, caption or vacated column.
+    /// An unplaced source at the end of a chapter can have no page.
+    pub page: Option<usize>,
+}
+
+impl Snapshot {
+    /// Review pictures, videos and tables in source and placement order.
+    /// Includes the empty captions also returned by [Snapshot::content_notices].
+    /// The call reads metadata and the retained layout without opening media.
+    pub fn media_notices(&self) -> Vec<MediaNotice> {
+        self.media_notices_with(&CancellationToken::new()).unwrap_or_default()
+    }
+
+    /// Cancellable form of [Snapshot::media_notices].
+    pub fn media_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<MediaNotice>> {
+        cancel.check()?;
+        let mut out = vec![];
+        self.media_sources(cancel, &mut out)?;
+        for notice in self.content_notices_with(cancel)? {
+            if let ContentChange::EmptyCaption { label } = notice.change {
+                out.push(MediaNotice {
+                    change: MediaChange::EmptyCaption { label },
+                    resource: notice.resource,
+                    source: notice.source,
+                    page: Some(notice.page),
+                });
+            }
+        }
+        self.media_moves(cancel, &mut out)?;
+        out.sort_by_key(|notice| notice.source.chapter);
+        Ok(out)
+    }
+
+    fn media_sources(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
+        if self.document().resources().is_empty() {
+            return Ok(());
+        }
+        let doc = self.document();
+        let vertical = self.styles().page.writing.vertical();
+        let mut seen = BTreeSet::new();
+        for (chapter, c) in self.chapters.iter().enumerate() {
+            seen.clear();
+            let mut placed = out.len();
+            for (index, b) in c.parsed.blocks().enumerate() {
+                cancel.check()?;
+                let id = BlockId { chapter, index };
+                let mut first = |key: &Arc<str>, source: &dyn Fn() -> Option<SourceRange>| {
+                    let resource = doc.resource(key).or_else(|| doc.resource(reference::unprefixed(key)?));
+                    let Some(resource) = resource else { return };
+                    let spec = resource.metadata();
+                    let placement = &spec["placement"];
+                    let ignored = vertical
+                        && placement["rotate"].as_str().is_some_and(|s| !s.is_empty())
+                        && !matches!(placement["position"].as_str(), Some("here" | "paragraph"));
+                    let movie = resource.video_declaration();
+                    if !ignored && movie.is_none() || !seen.insert(resource.id()) {
+                        return;
+                    }
+                    let Some(source) = source() else { return };
+                    let key = if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
+                    let mut add = |change| out.push(MediaNotice { change, resource: key.clone(), source, page: None });
+                    if ignored {
+                        add(MediaChange::RotateIgnoredVertical);
+                    }
+                    if let Some(v) = movie {
+                        if !resource.has_video_poster() {
+                            add(MediaChange::VideoWithoutPoster);
+                        }
+                        let url = v["url"].as_str().unwrap_or_default();
+                        let service = v["source"].as_str().unwrap_or("file");
+                        if service == "file" {
+                            if video::file_url(url).is_none() {
+                                add(MediaChange::VideoWithoutUrl)
+                            }
+                        } else if video::parse(url).is_none_or(|a| a.provider != service) {
+                            add(MediaChange::VideoUrlInvalid { url: url.into() })
+                        }
+                    }
+                };
+                if let BlockKind::Resource(key) = &b.kind {
+                    first(key, &|| self.source(id));
+                }
+                for span in b.text.spans.iter() {
+                    if let Inline::Reference(key) = &span.role {
+                        first(key, &|| {
+                            let units =
+                                span.replacement.clone().or_else(|| b.text.original_range(span.range.clone()))?;
+                            self.source_units(id, units)
+                        });
+                    }
+                }
+                // A floating destination can lie on a different sheet from
+                // its mention. Assign pending ranges to the next body text
+                // only once. An unmatched tail stays without a page.
+                if placed < out.len()
+                    && let Some(loc) = self
+                        .locations(id)
+                        .iter()
+                        .find(|&&loc| self.fragment(loc).is_some_and(|f| !f.floating && !f.hidden))
+                {
+                    for finding in &mut out[placed..] {
+                        finding.page = Some(loc.page);
+                    }
+                    placed = out.len();
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn media_moves(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
+        let mut previous: Option<(&Page, &Fragment)> = None;
+        for page in self.pages() {
+            cancel.check()?;
+            if page.composed.is_some() {
+                previous = None;
+                continue;
+            }
+            for f in page.fragments.iter().filter(|f| !f.floating && !f.hidden && f.parent.is_none()) {
+                let Some((origin, last)) = previous.replace((page, f)) else { continue };
+                if f.object.is_none()
+                    || f.first_line != 0
+                    || origin.index == page.index && last.column == f.column
+                    || last.block.chapter != f.block.chapter
+                    || last.block.index + 1 != f.block.index
+                {
+                    continue;
+                }
+                let Some(resource) = &f.anchor else { continue };
+                let Some(source) = self.source(f.block) else { continue };
+                let Some(column) = origin.columns.get(last.column) else { continue };
+                if column.spanning || !self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))) {
+                    continue;
+                }
+                let style = self.styles();
+                let room = style.page.writing.depth(column.flow_bounds) - column.used;
+                if room < 2. * style.body.text.leading - 0.01 {
+                    continue;
+                }
+                let empty_px = room.round() as usize;
+                let empty_mm = (room * 254. / style.page.dpi).round() / 10.;
+                out.push(MediaNotice {
+                    change: MediaChange::ResourceMoved { empty_px, empty_mm },
+                    resource: resource.clone(),
+                    source,
+                    page: Some(origin.index),
+                });
+            }
+        }
+        Ok(())
+    }
+}

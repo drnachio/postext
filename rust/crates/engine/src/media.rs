@@ -1,6 +1,7 @@
 //! Image metadata without a raster decoder, device APIs or file I/O.
 //! Reads dimensions for preflight, not a validation of complete image data.
 mod density;
+pub(crate) mod video;
 use crate::color::{ColorSpace, IccProfile};
 
 /// Dimensions, encoding and color information for a bitmap. The encoded

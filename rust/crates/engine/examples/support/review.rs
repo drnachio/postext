@@ -1,6 +1,6 @@
 //! Keep the plate and cross-axis controls intact, then probe movement
 //! thresholds and source checks independently of picture projection.
-use postext_engine::{Snapshot, SourceRange, quality::ContentChange};
+use postext_engine::{Snapshot, quality::MediaChange};
 use serde_json::{Value, json};
 
 pub(super) fn cases() -> Vec<Value> {
@@ -110,26 +110,26 @@ pub(super) fn cases() -> Vec<Value> {
     cases
 }
 
-fn notice(kind: &str, resource: Option<&str>, source: Option<SourceRange>, page: Option<usize>) -> Value {
-    json!({"kind":kind,"resourceId":resource,"sourceStart":source.map(|s|s.start.utf16),
-        "sourceEnd":source.map(|s|s.end.utf16),"pageIndex":page})
-}
-
 pub(super) fn project(view: &Snapshot) -> Value {
-    let mut values = Vec::new();
-    for change in view.content_notices() {
-        let ContentChange::EmptyCaption { label } = change.change else { continue };
-        let mut value = notice("emptyCaption", Some(&change.resource), Some(change.source), Some(change.page));
-        value["label"] = label.into();
-        values.push(value);
-    }
-    for d in view.diagnostics() {
-        if matches!(
-            d.code,
-            "resourceMoved" | "rotateIgnoredVertical" | "videoWithoutUrl" | "videoUrlInvalid" | "videoWithoutPoster"
-        ) {
-            values.push(notice(d.code, None, d.source, d.page));
-        }
-    }
-    values.into()
+    view.media_notices()
+        .into_iter()
+        .map(|n| {
+            let mut item = json!({"kind":n.change.code(),"resourceId":n.resource.as_ref(),
+            "sourceStart":n.source.start.utf16,"sourceEnd":n.source.end.utf16});
+            if let Some(page) = n.page {
+                item["pageIndex"] = page.into();
+            }
+            match n.change {
+                MediaChange::EmptyCaption { label } => item["label"] = label.into(),
+                MediaChange::VideoUrlInvalid { url } => item["url"] = url.as_ref().into(),
+                MediaChange::ResourceMoved { empty_px, empty_mm } => {
+                    item["emptyPx"] = empty_px.into();
+                    item["emptyMm"] = empty_mm.into();
+                }
+                _ => (),
+            }
+            item
+        })
+        .collect::<Vec<_>>()
+        .into()
 }

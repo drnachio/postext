@@ -1937,6 +1937,18 @@ ratios for testing. A color pair can be accepted by an authored rule,
 and remains in the report. Image backgrounds without an opaque overlay
 increment `unknown_backgrounds`. Include these areas in a visual proof.
 
+Call `Snapshot::media_notices_with` for video addresses, missing
+posters, ignored turns, empty captions and moved objects. It inspects
+the retained revision without reading the media. A notice identifies
+the resource and exposes the original source in both encodings.
+Source checks use the first mention in each chapter. An unplaced
+mention can have no page. For a move, `page` identifies the sheet
+with the vacated column and the payload gives its unused depth in pixels and
+millimetres. Use `reference_location` to find the image itself. The
+empty captions also appear in `content_notices`. Choose one source
+when displaying them. A complete review and a local edit have
+separate costs.
+
 For screen-only documents the default review needs no ICC profile.
 For print choose the `press-profiles` feature or provide a project
 profile or an explicit `OutputTransform`. A missing required transform

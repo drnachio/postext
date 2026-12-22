@@ -49,6 +49,16 @@ fn dimensions(doc: &Document, spec: &Value, file: &str, svg: bool) -> (Value, Va
 }
 
 impl Resource {
+    /// Borrow the authored playback metadata without resolving either file.
+    pub(crate) fn video_declaration(&self) -> Option<&Value> {
+        let spec = self.metadata();
+        (spec["kind"] == "video" || spec["file"].as_str().and_then(video_format).is_some()).then(|| &spec["video"])
+    }
+
+    pub(crate) fn has_video_poster(&self) -> bool {
+        let spec = self.metadata();
+        spec["video"]["poster"].is_object() || spec["poster"].as_str().and_then(bitmap).is_some()
+    }
     /// Resolve file-backed media to the editor's nested resource shape.
     /// Reads image headers through this edition only when the declaration
     /// lacks dimensions. Already expanded resources are borrowed. Missing
