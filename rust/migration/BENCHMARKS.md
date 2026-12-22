@@ -13235,3 +13235,40 @@ session for fixed Word and 1.363208 ms for IDML. The corresponding
 WASM medians were 1.215459 and 2.241375 ms. Other jobs on the M4
 lifted some tails above 100 ms. Keep both runs to show the
 variation. The JSON arrays give nearest-rank p50, p95 and p99.
+
+## Registration on archival and ordinary sheets after #2590
+
+Repeat the [initial recipe](#registration-on-archival-and-ordinary-sheets-before-2590)
+in a fresh directory. To compare page operators, set `old` to
+the saved output directory of that run. Use the same host order
+for each group and the report matching those original files.
+
+~~~bash
+python3 -B rust/migration/registration.py "$out"/{validation,wasm,native,rust-wasm,rust-native} \
+  --before rust/migration/results/registration-before.json --require \
+  --compare-content "$old"/{wasm,native,rust-wasm,rust-native}
+~~~
+
+The [second original run](results/registration-replay.json) and
+[first corrected run](results/registration-after.json) retained
+the same input, warnings and profile digests. In a separate
+[original](results/registration-pair0.json) and
+[corrected](results/registration-pair1.json) pair we alternated
+the two revisions for each host on the same Apple M4 with 32 GiB
+and Node 24.22.1. The table gives one-page RGB PDF/A-2u export
+times in ms, excluding initial composition. Each triple gives
+p50, p95 and p99 over 101 samples.
+
+| Writer and kernel | Original | Corrected |
+| --- | --- | --- |
+| 1.x WASM | 9.939 / 19.607 / 24.078 | 6.100 / 12.837 / 16.892 |
+| 1.x Node native | 6.377 / 8.991 / 11.294 | 8.682 / 14.229 / 17.282 |
+| Rust session WASM | 0.164 / 0.377 / 0.501 | 0.303 / 1.280 / 1.953 |
+| Rust session Node native | 0.116 / 0.576 / 0.844 | 0.173 / 0.541 / 0.950 |
+
+Both Rust medians rose in this pair. Unmodified CMYK paths also
+show substantial timing variation during concurrent builds.
+The corrected session writes the same operator stream and a
+different colour space dictionary. These runs establish archive
+compliance on the controls. They cannot isolate the time cost
+of the change from other work on this host.

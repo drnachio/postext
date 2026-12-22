@@ -244,6 +244,48 @@ fn registration_proof_and_press_target_obey_the_sheet_coordinates() {
 
 #[test]
 #[cfg(feature = "pdf")]
+fn registration_uses_the_archive_profile_including_a_gray_preview_and_a_press_override() {
+    use postext_engine::publication::pdf::ColorSpace;
+    let config = json!({"page":{"cutLines":{"enabled":true}}});
+    let sample = "One.\n\n:::pagebreak\n\nTwo.";
+    let mut press = config.clone();
+    press["print"] = json!({"standard":"pdfx4","outputProfile":"fogra39"});
+    let ordinary = view(sample, config);
+    let production = view(sample, press);
+    let publish = |space, archive: Option<&str>, print: bool| {
+        let v = if print { &production } else { &ordinary };
+        let mut options = ExportOptions::default();
+        options.pdf.color_space = Some(space);
+        options.pdf.conformance = Some(archive.into_iter().map(str::to_string).collect());
+        if space == ColorSpace::Cmyk || print {
+            options.pdf.output_profile =
+                Some(include_bytes!("../../../../apps/web/public/icc/fogra39.icc").as_slice().into());
+        }
+        let pdf = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+        let data = inspect(&pdf.bytes);
+        assert_eq!(data.matches("/Separation /All ").count(), 1);
+        assert_eq!(data.matches("/Register ").count(), 1);
+        data
+    };
+    for space in [ColorSpace::Rgb, ColorSpace::Grayscale] {
+        assert!(publish(space, None, false).contains("/Separation /All /DeviceCMYK"));
+        for profile in ["pdfa-1b", "pdfa-2u", "pdfa-3u", "pdfa-4"] {
+            let data = publish(space, Some(profile), false);
+            assert!(data.contains("/Separation /All /DeviceRGB"));
+            assert!(data.contains("/C0 [1 1 1] /C1 [0 0 0] /N 1"));
+            assert!(data.contains("/OutputConditionIdentifier (sRGB)"));
+        }
+    }
+    let file = publish(ColorSpace::Cmyk, Some("pdfa-2u"), false);
+    assert!(file.contains("/Separation /All /DeviceCMYK"));
+    let file = publish(ColorSpace::Rgb, Some("pdfa-2u"), true);
+    assert!(file.contains("/Separation /All /DeviceCMYK"));
+    assert!(file.contains("/C0 [0 0 0 0] /C1 [1 1 1 1] /N 1"));
+    assert!(file.contains("/S /GTS_PDFX") && file.contains("/S /GTS_PDFA1"));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
 fn variations_are_instantiated_or_refused_explicitly() {
     use postext_engine::FontDescriptor;
     let vf: &[u8] =

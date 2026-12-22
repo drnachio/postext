@@ -2382,7 +2382,10 @@ Use `print.standard` for PDF/X-4 or PDF/X-1a, `print.outputProfile` for
 the press condition and `options.pdf.output_profile` to supply a matching
 CMYK ICC buffer. Keep the condition name consistent with the bytes.
 An embedded profile and a declared standard alone cannot establish
-suitability for a printer.
+suitability for a printer. Cut marks use the `All` registration
+colourant at full tint. The alternate for an sRGB PDF/A intent
+runs from white to black in DeviceRGB. Press profiles, CMYK
+archives and ordinary files keep the four-channel alternate.
 
 All text uses registered project or caller faces. The writer emits CID
 widths, ToUnicode and positioned text from the shaped runs. Interactive

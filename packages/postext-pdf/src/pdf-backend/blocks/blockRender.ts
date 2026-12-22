@@ -19,6 +19,8 @@ export { renderMathSegment } from './blockRender/equations.js';
 /** Per-document context for resource rendering, threaded through `renderBlock`. */
 export interface ResourceRenderContext {
   images: ResourceImageMap;
+  /** Resolved PDF/A output intent shared by all pages and separations. */
+  archiveIntent?: 'rgb' | 'cmyk';
   linkRegistry: LinkRegistry;
   /** Structure mapping of an accessible (tagged) render; absent otherwise. */
   structure?: StructureFlow;

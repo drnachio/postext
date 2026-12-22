@@ -386,6 +386,7 @@ export async function renderToPdf(
     // (paragraph fragments, lists and callouts never span chapters).
     const resourceCtx: ResourceRenderContext = {
       images: resourceImages,
+      ...(placedArchive ? { archiveIntent: placedArchive.intent } : {}),
       linkRegistry,
       ...(forms ? { forms } : {}),
       fieldNumbers,

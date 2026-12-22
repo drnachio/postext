@@ -392,6 +392,6 @@ function paintPage(
     fillRectPx(ctx, invX, invY, invW, invH, whiteColor(colorSpace), BlendMode.Difference);
   }
 
-  renderCutLines(ctx, vdtPage, doc);
+  renderCutLines(ctx, vdtPage, doc, resourceCtx.archiveIntent);
   ctx.tags?.close();
 }

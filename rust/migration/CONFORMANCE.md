@@ -9579,3 +9579,33 @@ There are 168 empty-caption, ten movement and four ignored-turn
 messages from 1.x on the 252 states. The native layout reports
 two movements and four ignored turns. See [#2589](https://github.com/drnachio/postext/issues/2589)
 for source, page, remaining space and the separate content checks.
+
+### Registration and archival output (#2590)
+
+[ADR 222](DECISIONS.md#222--select-the-registration-alternate-from-the-pdf-output-intent)
+keeps the `/All` separation and selects the alternate after the
+writer resolves its archive and press intents. On the [paired
+runs](BENCHMARKS.md#registration-on-archival-and-ordinary-sheets-after-2590)
+veraPDF passed 32 of 64 archive checks before and 64 of 64 after.
+These include 12 PDF/A-1b, 28 PDF/A-2u, 12 PDF/A-3u and 12 PDF/A-4
+validations. The [reader](registration.py) compares decoded page
+operators against the previous files on all 80 outputs. No
+operator changed. The 48 previously unaffected files remained
+byte-identical. There are eight 0.25 pt, 5 mm strokes with full
+registration tint in each of 68 marked files. The 12 unmarked
+files have no registration strokes. The test checks intent
+profiles and both tint endpoints separately. PDF/X certification
+still requires an appropriate print workflow.
+
+With the six [physical pictures](results/composed/picture-prints-before.json)
+as another control, the two archives per picture now pass all
+12 archive and 12 accessibility checks. The unmodified files
+already passed the accessibility checks. The same 1,954 interior
+sample positions agree at each of 72, 144 and 288 dpi. All six
+fixed EPUBs still pass EPUBCheck. For both original kernels the
+PDF package passed 1,014 tests with 25 skipped on this host.
+
+After the picture and turn controls were added, the [retained
+session replay](session-diff.mjs) covered 1,575 sessions with
+14,417 replies and 3,970,746 binary bytes on each host. WASM,
+Chrome, a worker and Python matched the native Node session.

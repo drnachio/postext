@@ -90,7 +90,7 @@ export function renderColumnRule(
   }
 }
 
-export function renderCutLines(ctx: PageCtx, page: VDTPage, doc: VDTDocument): void {
+export function renderCutLines(ctx: PageCtx, page: VDTPage, doc: VDTDocument, archiveIntent?: 'rgb' | 'cmyk'): void {
   const { cutLines, dpi } = doc.config.page;
   if (!cutLines.enabled) return;
   const markWidthPx = dimensionToPx(cutLines.markWidth, dpi);
@@ -100,7 +100,7 @@ export function renderCutLines(ctx: PageCtx, page: VDTPage, doc: VDTDocument): v
   // file is written in: an RGB or gray black turns into rich black or K
   // alone at the printer. `cutLines.color` is for the screen only.
   const { scale, pageHeightPt } = ctx;
-  const space = registrationSpaceName(ctx.page);
+  const space = registrationSpaceName(ctx.page, archiveIntent === 'rgb');
   for (const seg of segments) {
     ctx.page.pushOperators(
       pushGraphicsState(),
@@ -115,21 +115,26 @@ export function renderCutLines(ctx: PageCtx, page: VDTPage, doc: VDTDocument): v
   }
 }
 
-/** The registration colour space, `[/Separation /All /DeviceCMYK f]` with a
- *  tint of 1 mapping to C1 M1 Y1 K1 on screen: a colour that paints on
- *  every separation. One object per document. */
+/** Full tint addresses every separation. An sRGB PDF/A intent needs an
+ *  RGB alternate for the preview. Keep one registration space per file. */
 const registrationSpaces = new WeakMap<PDFDocument, PDFRef>();
 /** Its resource name on each page that draws with it. */
 const registrationNames = new WeakMap<PDFPage, PDFName>();
 
-function registrationSpaceName(page: PDFPage): PDFName {
+function registrationSpaceName(page: PDFPage, rgb: boolean): PDFName {
   const known = registrationNames.get(page);
   if (known) return known;
   const context = page.doc.context;
   let ref = registrationSpaces.get(page.doc);
   if (!ref) {
-    const tint = context.obj({ FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0, 0], C1: [1, 1, 1, 1], N: 1 });
-    ref = context.register(context.obj([PDFName.of('Separation'), PDFName.of('All'), PDFName.of('DeviceCMYK'), tint]));
+    const tint = context.obj({
+      FunctionType: 2, Domain: [0, 1],
+      C0: rgb ? [1, 1, 1] : [0, 0, 0, 0],
+      C1: rgb ? [0, 0, 0] : [1, 1, 1, 1],
+      N: 1,
+    });
+    const alternate = PDFName.of(rgb ? 'DeviceRGB' : 'DeviceCMYK');
+    ref = context.register(context.obj([PDFName.of('Separation'), PDFName.of('All'), alternate, tint]));
     registrationSpaces.set(page.doc, ref);
   }
   const { Resources } = page.node.normalizedEntries();

@@ -38,8 +38,10 @@ function config(cutLines?: CutLines): PostextConfig {
   };
 }
 
-async function render(cutLines: CutLines | undefined, colorSpace?: PdfColorSpace) {
-  const doc = buildDocument({ markdown: 'A paragraph of text.' }, config(cutLines));
+async function render(cutLines: CutLines | undefined, colorSpace?: PdfColorSpace, archive = false) {
+  const settings = config(cutLines);
+  if (archive) settings.pdfGeneration = { conformance: ['pdfa-2u'] };
+  const doc = buildDocument({ markdown: 'A paragraph of text.' }, settings);
   const bytes = await renderToPdf(doc, { fontProvider, ...(colorSpace ? { colorSpace } : {}) });
   const pdf = await PDFDocument.load(bytes);
   const page = pdf.getPage(0);
@@ -172,5 +174,22 @@ describe('crop mark colour (EF-125)', () => {
     expect(String(alternate)).toBe('/DeviceCMYK');
     const c1 = (fn as PDFDict).lookup(PDFName.of('C1'), PDFArray).asArray().map((n) => (n as PDFNumber).asNumber());
     expect(c1).toEqual([1, 1, 1, 1]);
+  });
+
+  it.each(['rgb', 'grayscale', 'cmyk'] as const)('uses the PDF/A intent for the %s preview and keeps full tint', async (colorSpace) => {
+    const { content, page, pdf } = await render({ enabled: true }, colorSpace, true);
+    const lines = strokedLines(content);
+    expect(lines).toHaveLength(8);
+    const name = /\/(\S+) CS\s+1 SCN/.exec(lines[0]!.ops)![1]!;
+    for (const l of lines) expect(l.ops).toMatch(new RegExp(`/${name} CS\\s+1 SCN`));
+    const spaces = page.node.Resources()!.lookup(PDFName.of('ColorSpace'), PDFDict);
+    const [family, colorant, alternate, fn] = spaces.lookup(PDFName.of(name), PDFArray)
+      .asArray().map(o => pdf.context.lookup(o));
+    const cmyk = colorSpace === 'cmyk';
+    expect([family, colorant, alternate].map(String)).toEqual(['/Separation', '/All', cmyk ? '/DeviceCMYK' : '/DeviceRGB']);
+    const endpoint = (id: string) => (fn as PDFDict).lookup(PDFName.of(id), PDFArray)
+      .asArray().map(n => (n as PDFNumber).asNumber());
+    expect(endpoint('C0')).toEqual(cmyk ? [0, 0, 0, 0] : [1, 1, 1]);
+    expect(endpoint('C1')).toEqual(cmyk ? [1, 1, 1, 1] : [0, 0, 0]);
   });
 });

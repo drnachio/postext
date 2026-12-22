@@ -83,9 +83,13 @@ impl<'a> Inks<'a> {
             intents = format!(" /OutputIntents [{intent}]");
         }
         if view.styles().page.cut_lines.is_some() {
-            let all = file.add(
-                "[ /Separation /All /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [1 1 1 1] /N 1 >> ]",
-            )?;
+            // /All still addresses every plate. Its preview must work with
+            // the selected archive intent, including gray files tagged sRGB.
+            let all = file.add(if target.part > 0 && press.is_none() {
+                "[ /Separation /All /DeviceRGB << /FunctionType 2 /Domain [0 1] /C0 [1 1 1] /C1 [0 0 0] /N 1 >> ]"
+            } else {
+                "[ /Separation /All /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [1 1 1 1] /N 1 >> ]"
+            })?;
             write!(spaces, " /Register {all}")?;
         }
         spaces.push_str(" >>");

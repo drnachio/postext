@@ -103,7 +103,9 @@ def main(args):
     validations = archive(args.validation)
     output = {}
     prior = json.loads(args.before.read_text()) if args.before else {}
-    for host in ("wasm", "native", "rust-wasm", "rust-native"):
+    hosts = ("wasm", "native", "rust-wasm", "rust-native")
+    controls = dict(zip(hosts, args.compare_content, strict=True)) if args.compare_content else {}
+    for host in hosts:
         folder = getattr(args, host.replace("-", "_"))
         result = {}
         for case in json.loads((folder / "results.json").read_text()):
@@ -132,8 +134,15 @@ def main(args):
                 before = prior[host][key]
                 for field in ("input", "profiles", "warnings"):
                     check(before[field] == row[field], host, key, field)
-                if host.startswith("rust") and not before["failures"]:
+                if not before["failures"]:
                     check(before["sha256"] == row["sha256"], host, key, "changed passing file")
+            if controls:
+                old_path = controls[host] / path.name
+                if prior:
+                    check(sha256(old_path.read_bytes()).hexdigest() == prior[host][key]["sha256"], host, key)
+                with fitz.open(old_path) as old, fitz.open(path) as new:
+                    check(len(old) == 1 and old[0].read_contents() == new[0].read_contents(),
+                          host, key, "changed page operators")
             if args.require:
                 expected = "absent" if kind == "no-marks" else "DeviceRGB" if is_archive and not press else "DeviceCMYK"
                 check(not failures and alternate == expected, host, key, alternate, failures)
@@ -159,6 +168,7 @@ if __name__ == "__main__":
     for name in ("validation", "wasm", "native", "rust_wasm", "rust_native"):
         p.add_argument(name, type=Path)
     p.add_argument("--before", type=Path)
+    p.add_argument("--compare-content", nargs=4, type=Path, help="Four original PDF folders in host order")
     p.add_argument("--output", type=Path)
     p.add_argument("--require", action="store_true")
     main(p.parse_args())
