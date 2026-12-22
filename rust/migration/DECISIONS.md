@@ -5563,3 +5563,37 @@ complete Rust pages and reverse addresses. Test a new parity
 with a previously unused font, inserted and removed pages, strict
 rollback, a heading or folio inherited from the preceding chapter,
 image placeholders and cancellation.
+
+## 218 — Resolve page design roles separately from physical padding
+
+**Context.** #2585. A physical body sheet can be an opener, a
+divider, a template instance or an intentionally empty page. The
+padding reason is needed for navigation and numbering. The
+design role decides which decorations appear. The 1.x decision
+is visible in `pipeline/pages/pageRoles.ts` and
+`design/layout/primitives.ts`. An authored template can supply
+a role outside the standard set.
+
+**Decision.** Preserve `Page::role` and `Page::blank_reason`.
+Expose a typed design role from the immutable snapshot. Use
+the same Rust classifier for the running matter resolver, early
+template checks, fixed Word drawing and the native query. Retain
+unknown template role names verbatim. Ordinary body updates can
+reuse their classification because the re-entry proof excludes
+changes to a heading, part, padding or template.
+
+Check the role and physical side before measuring, font validation,
+output or content attribution. An element with no filter or `all`
+applies generally. Only an explicit `plate` filter can put it on
+a plate. Preserve header and footer order and the original element
+ordinal even when earlier siblings have been skipped. A semantic
+Word section can describe first and subsequent pages, with its own
+odd and even variants. Its first-page role is an opener when that
+section starts a chapter.
+
+**Compatibility.** Keep Rust's previously tested `hideOnFirstPage`
+behavior in the first implementation. It is absent from the 1.x
+design schema. Include the difference in the report. Resolving a
+template whose author supplied `comic` or `plate` tests the filter
+only. A real panel document or a picture placed all the way to
+the edge needs its own layout evidence.

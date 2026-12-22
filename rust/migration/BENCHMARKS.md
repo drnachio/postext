@@ -12875,3 +12875,45 @@ the total changes the first page too, so its first affected page
 arrives earlier. Each operation still reads 20,000 stored paragraphs
 and issues a callback for every page. The two-column case reads
 40,000 records.
+
+## Selecting running elements by page role before #2585
+
+Use b463dc836 with [the input builder](composed/role-slots.mjs)
+and [Rust probe](../crates/engine/examples/role_slots.rs). Supply
+the usual 1.x addon through `POSTEXT_NATIVE_PATH`. Use an empty
+directory for `out`. The probes use Open Sans 400, 600 and 700
+for both configured names. All 39 inputs are deterministic and
+exercise role selection separately from text measurement. Each
+case gets two warmups and eleven measurements. The report retains
+the input and host digests, exact differences and p50, p95 and p99
+for each case. With eleven observations the upper percentiles are
+the maximum. Repeat larger measurements for a latency budget.
+
+~~~sh
+c=rust/migration/composed
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$c/role-slots.mjs" \
+    "$out/$host.json" "$out/input-$host.json"
+done
+cmp "$out/input-wasm.json" "$out/input-native.json"
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example role_slots)
+/usr/bin/time -l env PATH="" rust/target/release/examples/role_slots \
+  < "$out/input-wasm.json" > "$out/rust.json" 2> "$out/rust.log"
+python3 -B "$c/role-slots.py" "$out/input-wasm.json" "$out/wasm.json" \
+  "$out/native.json" "$out/rust.json" "$out/report.json"
+~~~
+
+The [baseline](results/composed/role-slots-before.json) is on
+the 32 GiB M4 with Node 24.22.1. Both 1.x builders produced the
+same ordered groups. The earlier Rust VDT only has its structural
+role in the probe. It matches 43 of the 80 design roles and all
+80 folios. One header group and eight footer groups match. All
+80 pages have at least one difference. Native paint contains
+1,483 running lines, compared with 506 in the two 1.x results.
+Across inputs the median of the composition medians is 0.164 ms
+in Rust, 0.539584 ms on 1.x WASM and 0.698208 ms on 1.x native.
+The Rust composition requested 259,643 bytes by that measure.
+The display walk and ordered text check took 0.006458 ms and
+151,072 bytes. Background work overlapped some of these short
+runs. Use the paired text and flag results to judge correctness.
