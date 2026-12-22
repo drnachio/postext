@@ -207,7 +207,7 @@ impl Writer<'_> {
                 }
                 out.push_str(&self.frame(&[e], Default::default()));
             } else {
-                out.push_str(&self.graphic(it, page.index)?)
+                self.graphic(&mut out, it, page.index)?
             }
         }
         for story in &mut self.book.stories[start..] {

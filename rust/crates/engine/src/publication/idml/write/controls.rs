@@ -59,7 +59,13 @@ impl Writer<'_> {
             // A single editable compound polygon. Do not retain four
             // vertices or a string command for every corner of every run.
             self.polygon(out, &style, |writer, out| {
-                for (i, rect) in qr.ink().rectangles().enumerate() {
+                let ink = qr.ink();
+                // Reserve once for the four points per run and the closing
+                // tags. Extra digits can grow the string normally. The count
+                // visits at most one version-40 matrix (177 by 177).
+                let bytes = ink.symbol.runs().count() * 560 + 2048;
+                out.try_reserve_exact(bytes).map_err(|_| crate::Error::Limit("IDML poster artwork"))?;
+                for (i, rect) in ink.rectangles().enumerate() {
                     if i.is_multiple_of(128) {
                         writer.cancel.check()?;
                     }

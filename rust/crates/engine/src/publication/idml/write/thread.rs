@@ -2,7 +2,7 @@
 //! are addressed by index even in books with thousands of pages.
 use super::{
     Ids, Writer,
-    frame::Placement,
+    frame::{LABEL_SLOT, Placement},
     geometry::inside,
     input::{Item, Rectangle, Sheet, Text},
     markup::N,
@@ -202,8 +202,12 @@ impl<'a> Thread<'a> {
         let codes = w.joins.take().unwrap_or_default();
         if w.styles.ready {
             w.book.stories.push(story(&id, &paragraphs, false, false));
-            let page = &mut w.book.pages[self.first];
-            page.items = page.items.replacen(super::frame::LABEL_SLOT, &label(w.options.keep(), &codes), 1);
+            // The first frame can share a page with several MiB of
+            // embedded art. Only the deferred story label changes.
+            let items = &mut w.book.pages[self.first].items;
+            if let Some(at) = items.find(LABEL_SLOT) {
+                items.replace_range(at..at + LABEL_SLOT.len(), &label(w.options.keep(), &codes));
+            }
         }
     }
 }

@@ -94,8 +94,8 @@ impl Book {
         }
         groups
     }
-    fn spread(&self, index: usize, group: &Spread) -> String {
-        let pages = &self.pages[group.start..group.end];
+    fn spread(&mut self, index: usize, group: &Spread) -> Result<String> {
+        let pages = &mut self.pages[group.start..group.end];
         let h = pages.iter().map(|p| p.space.height).fold(0., f64::max);
         let binding = pages.iter().filter(|p| p.space.left).count();
         let mut out = part("Spread");
@@ -103,11 +103,22 @@ impl Book {
         for (i, p) in pages.iter().enumerate() {
             p.markup(&mut out, group.start + i)
         }
-        for p in pages {
-            out.push_str(&p.items)
+        // The sheet buffers are consumed here. A placed graphic can
+        // occupy several MiB, so keep the first sheet's allocation while
+        // adding the header and (for facing pages) the adjacent sheet.
+        const END: &str = "</Spread></idPkg:Spread>";
+        let mut items = std::mem::take(&mut pages[0].items);
+        let extra = pages[1..]
+            .iter()
+            .try_fold(out.len() + END.len(), |n, page| n.checked_add(page.items.len()))
+            .ok_or(crate::Error::Limit("IDML spread"))?;
+        items.try_reserve_exact(extra).map_err(|_| crate::Error::Limit("IDML spread"))?;
+        items.insert_str(0, &out);
+        for p in &mut pages[1..] {
+            items.push_str(&std::mem::take(&mut p.items));
         }
-        out.push_str("</Spread></idPkg:Spread>");
-        out
+        items.push_str(END);
+        Ok(items)
     }
     fn map(&self, title: &str, ids: &mut Ids, groups: &[Spread], links: &[(Source, Target)]) -> String {
         let mut out = String::from(HEAD);
@@ -173,10 +184,7 @@ impl Book {
         }
         for (index, s) in groups.iter().enumerate() {
             cancel.check()?;
-            zip.add(&format!("Spreads/Spread_{}.xml", s.id), self.spread(index, s), 6)?;
-            for p in &mut self.pages[s.start..s.end] {
-                p.items = String::new()
-            }
+            zip.add(&format!("Spreads/Spread_{}.xml", s.id), self.spread(index, s)?, 6)?;
         }
         for s in self.stories {
             cancel.check()?;

@@ -121,6 +121,20 @@ impl Space {
 pub(super) const BEFORE_PATH: &str = "<Properties><PathGeometry>";
 pub(super) const AFTER_PATH: &str = "</PathGeometry></Properties>";
 pub(super) fn path_point(out: &mut String, a: Point, l: Point, r: Point) {
+    if l == a && r == a {
+        // Straight edges store the anchor three times. Reuse its exact
+        // spelling, including the exchange format's tie-breaking rule.
+        out.push_str(r#"<PathPointType Anchor=""#);
+        let start = out.len();
+        write!(out, "{} {}", N(a.x), N(a.y)).expect("String writer");
+        let anchor = start..out.len();
+        out.push_str(r#"" LeftDirection=""#);
+        out.extend_from_within(anchor.clone());
+        out.push_str(r#"" RightDirection=""#);
+        out.extend_from_within(anchor);
+        out.push_str(r#""/>"#);
+        return;
+    }
     write!(
         out,
         r#"<PathPointType Anchor="{} {}" LeftDirection="{} {}" RightDirection="{} {}"/>"#,

@@ -55,15 +55,16 @@ fn frame_box<'a>(page: &Sheet, f: &'a Frame, entries: &[Entry<'_>]) -> Placement
 }
 
 impl Writer<'_> {
-    pub(super) fn graphic(&mut self, it: &Item, index: usize) -> Result<String> {
+    pub(super) fn graphic(&mut self, out: &mut String, it: &Item, index: usize) -> Result<()> {
         match it {
-            Item::Text(_) => Ok(String::new()),
-            Item::Rect(r) => Ok(self.rectangle(r, None)),
-            Item::Rule(r) => Ok(self.rule(r)),
-            Item::Table(t) => self.table(t, index),
-            Item::Image(img) => self.image(img, index),
-            Item::Path(path) => self.path(path),
+            Item::Text(_) => (),
+            Item::Rect(r) => out.push_str(&self.rectangle(r, None)),
+            Item::Rule(r) => out.push_str(&self.rule(r)),
+            Item::Table(t) => out.push_str(&self.table(t, index)?),
+            Item::Image(img) => self.image(out, img, index)?,
+            Item::Path(path) => out.push_str(&self.path(path)?),
         }
+        Ok(())
     }
     fn linked(&mut self, out: &mut String, page: &Sheet, frames: &[&Frame], members: &HashMap<&str, Vec<&Text>>) {
         let mut entries = Vec::<Entry>::new();
@@ -162,7 +163,7 @@ impl Writer<'_> {
                 continue;
             }
             let Item::Text(t) = it else {
-                out.push_str(&self.graphic(it, page.index)?);
+                self.graphic(&mut out, it, page.index)?;
                 continue;
             };
             if let Some(f) = t.frame.as_deref().and_then(|id| frames.get(id)) {

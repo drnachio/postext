@@ -79,7 +79,7 @@ fn pdf_bounds(bytes: &[u8]) -> Option<(f64, f64)> {
     (w.is_finite() && h.is_finite() && w > 0. && h > 0.).then_some((w, h))
 }
 impl Writer<'_> {
-    pub(super) fn image(&mut self, p: &Picture, index: usize) -> Result<String> {
+    pub(super) fn image(&mut self, out: &mut String, p: &Picture, index: usize) -> Result<()> {
         let available = |id: &&String| self.resources.contains_key(*id);
         let svg = p.image_kind == "svg";
         let pdf = p.pdf_file_id.as_ref().filter(|_| svg).filter(available);
@@ -91,14 +91,16 @@ impl Writer<'_> {
             use super::sections::{Source, Target};
             self.links.push((Source::Frame { id: self.ids.next(), frame: frame.clone() }, Target::Url(url.clone())));
         }
-        let mut out = format!(
+        let start = out.len();
+        write!(
+            out,
             r#"<Rectangle Self="{}" ContentType="GraphicType" ItemLayer="ulayer" ItemTransform="{matrix}" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="Swatch/None" StrokeWeight="0""#,
             frame
-        );
+        )?;
         if !p.alt.is_empty() {
-            attr(&mut out, "Name", Attr(&p.alt))
+            attr(out, "Name", Attr(&p.alt))
         } else if !file.starts_with("data:") {
-            attr(&mut out, "Name", Attr(file))
+            attr(out, "Name", Attr(file))
         }
         out.push('>');
         out.push_str(&path);
@@ -107,7 +109,7 @@ impl Writer<'_> {
         let alt = p.alt.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace() && c != '\u{85}');
         if !p.alt_is_label && !matches!(alt, "" | "$ID/") {
             out.push_str(r#"<ObjectExportOption AltTextSourceType="SourceCustom""#);
-            attr(&mut out, "CustomAltText", Attr(&p.alt));
+            attr(out, "CustomAltText", Attr(&p.alt));
             out.push_str("/>");
         }
         let page = index.saturating_add(1);
@@ -118,7 +120,7 @@ impl Writer<'_> {
                 format!("Page {page}: no bytes for picture {short}; an empty graphics frame stands in its place"),
             );
             out.push_str("</Rectangle>");
-            return Ok(out);
+            return Ok(());
         };
         let (width, height) = (p.rect.width * self.k, p.rect.height * self.k);
         let crop = p.crop.unwrap_or(Rect::new(0., 0., 1., 1.));
@@ -142,7 +144,8 @@ impl Writer<'_> {
         let link = self.ids.next();
         let image = self.ids.next();
         if !self.styles.ready {
-            return Ok(String::new());
+            out.truncate(start);
+            return Ok(());
         }
         let (pw, ph) = if pdf.is_some() {
             pdf_bounds(&data).unwrap_or((width, height))
@@ -175,7 +178,7 @@ impl Writer<'_> {
                 return Err(Error::Limit("IDML image bytes"));
             }
             out.push_str("<Contents><![CDATA[");
-            STANDARD.encode_string(&data, &mut out);
+            STANDARD.encode_string(&data, out);
             out.push_str("]]></Contents>");
             "Embedded"
         };
@@ -191,8 +194,8 @@ impl Writer<'_> {
             Attr(&self.media[file].path)
         )?;
         if let Some((video, mapping)) = p.poster.as_deref().and_then(|poster| poster.controls.as_ref()) {
-            self.controls(&mut out, video, *mapping)?;
+            self.controls(out, video, *mapping)?;
         }
-        Ok(out)
+        Ok(())
     }
 }

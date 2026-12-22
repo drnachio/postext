@@ -163,7 +163,7 @@ impl Writer<'_> {
         );
         for c in &t.cells {
             if let Some(image) = &c.image {
-                out.push_str(&self.image(image, index)?)
+                self.image(&mut out, image, index)?
             }
         }
         Ok(out)
