@@ -6261,3 +6261,38 @@ alternative text, warnings and split handles. Keep these controls
 independent of the eventual shaping pass. A spread declaration here
 exercises the grid of one frame. It still requires a separate two-sheet
 projection and reading order check.
+
+## 238 — Compose a spread once and project its physical sheets (#2587)
+
+**Context.** The [two-host controls](results/comics-sheets-before.json)
+contain 112 joined panels. The legacy join inherits all 92 frame
+descriptors from the left sheets, including their clipped coordinates.
+Seventeen of 34 joins have fewer descriptors than visible panels.
+Painting that array would lose part of the book. Recomputing a fit on
+either side would also change the picture crop at the seam.
+
+**Decision.** Keep one uncut layout with source identities, reading
+order, fitted imagery and a reserved spine band. Derive each physical
+sheet from it. Let paint overrun the cut by one pixel, clip divider
+handles at trim, and assign each warning once by the original panel
+centre. Retain the identity of a crossing panel in both projections.
+Translate a strip by the origin of its transformed slot, leaving
+image-local and source coordinates unchanged.
+
+Expose the complete geometry to Rust consumers. Reconstruct the
+historical join on demand for compatibility, with a separate borrowed
+view of its frame descriptors. Keep the asymmetric frame list out of
+native hit testing and resource enumeration. A change to the 1.x
+interchange contract would require separate review.
+
+Derive clips and borders from physical geometry. Rough borders depend on
+the UTF-16 identifier, original index and absolute source position. Keep
+that seed independent of the clipped frame's ordinal on its sheet.
+The SVG adapter accepts resource addresses from the publisher and
+performs no I/O. Backends can consume drawing primitives directly.
+
+**Verification.** Check both halves, warning ownership, continuations,
+join, flow placement, the exact rough vertices and each path separately.
+Check inline and standalone XML, including accessibility attributes,
+broken links, escaping and foreground art. These controls exclude
+dialogue and do not establish parity for the lettering pass.

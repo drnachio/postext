@@ -14710,3 +14710,43 @@ Neither benchmark includes reading image bytes or generating glyphs.
 | Crop | 0.000042 | 0.000083 | 0.000084 | 0 | 0 |
 | Four sets of strip measurements | 0.000563 | 0.000605 | 0.000625 | 1 | 256 |
 | Frames in two views | 0.005208 | 0.005333 | 0.005500 | 117 | 20,992 |
+
+## Spread, strip placement and panel drawing baseline (#2587)
+
+[Two original hosts](results/comics-sheets-before.json) run the
+[public comic API](comics/sheets.mjs) on the M4 with the builds and
+aggregation from the [script baseline](#comic-source-and-grid-baseline-2587).
+From the repository root with `POSTEXT_NATIVE_PATH` set, run
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/comics/sheets.mjs "$out/$host"
+done
+python3 -B rust/migration/comics/audit.py "$out" --sheets \
+  --before rust/migration/results/comics-sheets-before.json --output "$out/before.json"
+```
+
+The two hosts agree on 34 spread pairs including viewer leaves and
+asymmetric pages, 175 physical pieces, 22 warnings, 50 continuations,
+75 placements in three flow contexts, 2,210 outlines with borders,
+6,630 SVG strings (4,492,521 UTF-8 bytes) and 29,561 rough vertices
+across 238 borders. Each SVG is parsed as XML. The fixed digests cover
+the captured inputs and the full results, including the partial
+legacy frame list in [decision 238](DECISIONS.md#238--compose-a-spread-once-and-project-its-physical-sheets-2587).
+
+Median per-chapter p50 / p95 / p99 in ms, five warmups then 101
+samples per operation. The original host performs these operations
+in JavaScript even when the native addon is selected. Spread time
+includes both views and physical clipping. Other operations receive
+the preceding pass's prepared geometry. All exclude lettering.
+
+| Operation | WASM host | Node addon host |
+| --- | --- | --- |
+| Spread | 0.036042 / 0.044250 / 0.065792 | 0.035708 / 0.042167 / 0.059542 |
+| Join | 0.004917 / 0.005542 / 0.010666 | 0.004833 / 0.005708 / 0.009208 |
+| Transfer | 0.008041 / 0.009083 / 0.012500 | 0.007917 / 0.009000 / 0.012041 |
+| Outlines | 0.004083 / 0.004583 / 0.004917 | 0.004125 / 0.004667 / 0.005375 |
+| SVG | 0.043834 / 0.046000 / 0.051042 | 0.042833 / 0.047333 / 0.051458 |
+| Rough strokes | 0.011417 / 0.014542 / 0.016959 | 0.011666 / 0.012584 / 0.016875 |

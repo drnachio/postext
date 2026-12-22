@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from statistics import median
+from xml.etree import ElementTree as ET
 
 
 def check(ok, *message):
@@ -65,6 +66,44 @@ def samples(record):
 
 
 def fields(suite, control):
+    if suite == "spreads":
+        counts = Counter(chapters=1)
+        for group in control:
+            for pair in group:
+                left, right = pair["halves"]
+                joined = pair["joined"]
+                check(pair["partner"], "unpaired controls")
+                check(joined["frames"] == left["comic"]["frames"], "joined frame contract changed")
+                counts["pairs"] += 1
+                counts["panels"] += len(joined["panels"])
+                counts["legacyFrames"] += len(joined["frames"])
+                counts["partial"] += len(joined["panels"]) != len(joined["frames"])
+                for side, part in zip(("left", "right"), (left, right)):
+                    page = part["comic"]
+                    check(page["spread"] == side and not page["balloons"], side)
+                    check(len(part["continues"]) == len(page["panels"]) == len(page["frames"]), side)
+                    counts["pieces"] += len(page["panels"])
+                    counts["continues"] += sum(part["continues"])
+                    counts["warnings"] += len(part["warnings"])
+        return counts
+    if suite == "transfers":
+        check(all(len(group) == 3 for group in control), "flow variants")
+        return Counter(chapters=1, strips=len(control), placements=3 * len(control),
+                       panels=sum(len(view["panels"]) for group in control for view in group))
+    if suite == "outlines":
+        check(len(control["svg"]) == len(control["outlines"]), "outlines")
+        counts = Counter(chapters=1, panels=len(control["outlines"]))
+        for group in control["svg"]:
+            check(len(group) == 3, "missing SVG variants")
+            for svg in group:
+                root = ET.fromstring(svg)
+                check(root.tag in ("svg", "{http://www.w3.org/2000/svg}svg"), root.tag)
+                counts["svg"] += 1
+                counts["bytes"] += len(svg.encode())
+        return counts
+    if suite == "strokes":
+        check(len(control["points"]) == len(control["paths"]), "strokes")
+        return Counter(chapters=1, paths=len(control["paths"]), points=sum(map(len, control["points"])))
     if suite == "crops":
         c = control["crop"]
         return Counter(crops=1, letterbox=c["letterbox"], fallback=c["fallback"], outside=len(control["outside"]),
@@ -177,6 +216,8 @@ def main(args):
     previous = json.loads(args.before.read_text()) if args.before else {}
     result = {"samples": 101, "percentiles": [50, 95, 99]}
     suites = ("crops", "sizes", "plates") if args.art else ("grids", "scripts")
+    if args.sheets:
+        suites = ("spreads", "transfers", "outlines", "strokes")
     for suite in suites:
         result[suite] = audit(args, suite, previous[suite]["rows"] if previous else {})
     if args.output:
@@ -188,7 +229,13 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("controls", type=Path)
-    p.add_argument("--art", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--art", action="store_true")
+    group.add_argument("--sheets", action="store_true")
+    p.add_argument("--spreads", type=Path)
+    p.add_argument("--transfers", type=Path)
+    p.add_argument("--outlines", type=Path)
+    p.add_argument("--strokes", type=Path)
     p.add_argument("--crops", type=Path)
     p.add_argument("--sizes", type=Path)
     p.add_argument("--plates", type=Path)
