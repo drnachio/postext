@@ -5,11 +5,10 @@ use super::super::{
     furniture::{RunningChapter, anchor, running_text},
 };
 use crate::{
-    Alignment, Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles,
-    Transform,
+    Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles, Transform,
     markup::Text,
     style::dim,
-    vdt::{ContentsDesign, ContentsEntry, LineRole, PartBand, PartContent, PartElement, Role},
+    vdt::{ContentsDesign, ContentsEntry, PartBand, PartContent, PartElement, Role},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -73,25 +72,9 @@ fn style(styles: &Styles, part: &Part, v: &Value) -> Result<ParagraphStyle> {
         let h = &h1(styles)["lineHeight"];
         if h["unit"] == "em" { h["value"].as_f64() } else { None }
     } else {
-        let h = &v["lineHeight"];
-        if h.is_object() {
-            Some(dim(h, styles.page.dpi, result.text.size, result.text.size * 1.2) / result.text.size)
-        } else {
-            h.as_f64().or_else(|| h.as_str()?.parse().ok())
-        }
+        design::leading(v, &result)
     };
-    result.text.leading = result.text.size * height.unwrap_or(1.2).clamp(0.1, 10.);
-    result.align = Alignment::Left;
-    result.first_indent = 0.;
-    result.indent = 0.;
-    result.inset = 0.;
-    result.end_inset = None;
-    result.writing = styles.page.writing;
-    result.hyphenate = v.is_null() || v["hyphenate"] == true;
-    result.runt.0 = 0.;
-    result.optimal = false;
-    result.text.bold_color = result.text.color;
-    result.text.italic_color = result.text.color;
+    design::configure(&mut result, height, styles.page.writing, v.is_null() || v["hyphenate"] == true);
     Ok(result)
 }
 
@@ -282,36 +265,15 @@ impl Opening<'_> {
         let h = rows.len() as f64 * style.text.leading;
         let w = rows.iter().map(|r| r.line.natural).fold(0., f64::max);
         let bounds = bounds(width.unwrap_or(w), height.unwrap_or(h));
-        let align = match v["align"].as_str() {
-            Some("center") => 0.5,
-            None if !v.is_null() => 0.5,
-            Some("right" | "end") => 1.,
-            _ => 0.,
-        };
-        let top = bounds.y
-            + match v["verticalAlign"].as_str() {
-                None | Some("middle" | "center") => (bounds.height - h) / 2.,
-                Some("bottom") => bounds.height - h,
-                _ => 0.,
-            };
         let first = lines.len();
-        for (i, row) in rows.into_iter().enumerate() {
-            let mut line = row.line;
-            let l = Arc::make_mut(&mut line);
-            l.alignment = (bounds.width - l.natural) * align;
-            l.measure = bounds.width;
-            l.baseline = style.text.leading * if l.writing.vertical() { 0.5 } else { 0.8 };
-            l.height = style.text.leading;
-            let rect = Rect::new(bounds.x, top + i as f64 * l.height, l.natural, l.height);
-            // Project rectangles, never reflect glyph outlines. A
-            // vertical line already shapes in its physical writing mode.
-            let rect = styles.page.flow_to_page(self.page.trim).bounds(rect);
-            if styles.page.mirrored_flow {
-                l.alignment = -l.alignment;
-            }
-            let role = if row.editable { LineRole::Body } else { LineRole::Generated };
-            lines.push(PlacedLine { bounds: rect, line, role });
-        }
+        lines.extend(design::position(
+            rows,
+            v,
+            style.text.leading,
+            bounds,
+            styles.page.flow_to_page(self.page.trim),
+            styles.page.mirrored_flow,
+        ));
         Ok(Some(PartElement {
             id,
             bounds,

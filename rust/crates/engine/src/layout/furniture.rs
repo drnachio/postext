@@ -1,10 +1,13 @@
 //! Page masters, running text, rules and folios. Literal content and
 //! repeating titles share shaped lines, even in a long publication.
+mod artwork;
+mod geometry;
+mod typeset;
 use super::Plan;
 use crate::{
-    Alignment, Color, Composer, Line, Page, Rect, Result, WritingMode,
+    Color, Composer, Page, Rect, Result,
     style::dim,
-    vdt::{Decoration, DecorationSource, LineRole, PlacedLine, RunningElement, RunningKind, RunningOwner},
+    vdt::{Decoration, DecorationSource, PlacedLine, RunningElement, RunningKind, RunningOwner},
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -88,15 +91,9 @@ fn inherit(worker: &mut Composer, styles: &crate::Styles, face: &mut crate::Text
     Ok(())
 }
 
-#[derive(Clone)]
-struct RunningLine {
-    line: Arc<Line>,
-    issues: Arc<[crate::quality::RunningFontIssue]>,
-}
-
 #[derive(Default)]
 pub(super) struct Cache {
-    lines: BTreeMap<(bool, usize, String, RunningOwner), RunningLine>,
+    lines: BTreeMap<typeset::Key, typeset::Text>,
     total: Option<(usize, String)>,
 }
 pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
@@ -139,6 +136,7 @@ impl Slot<'_> {
             bounds,
             decorations,
             clip: false,
+            panel: None,
         }
     }
     pub fn bounds(&self, width: f64, height: f64) -> Rect {
@@ -189,6 +187,7 @@ pub(crate) fn slots<'a>(
     let (section, owner) = slot_settings(styles, page, header);
     let odd = page.index.is_multiple_of(2);
     let first = page.index == 0;
+    let trim = page.trim;
     let container = if header {
         Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
     } else {
@@ -212,7 +211,7 @@ pub(crate) fn slots<'a>(
             source,
             owner: owner.clone(),
             ordinal,
-            container,
+            container: geometry::reference(&v["placement"], trim, area, odd != styles.page.right_binding, container),
             x: px(&offset["x"]),
             y: px(&offset["y"]),
         })
@@ -239,7 +238,6 @@ impl Cache {
         let mut extra = Vec::new();
         let styles = plan.styles;
         let dpi = styles.page.dpi;
-        let area = page.content;
         let settings = &styles.settings;
         let rule = &settings["layout"]["columnRule"];
         if rule["enabled"] == true {
@@ -262,30 +260,16 @@ impl Cache {
         for header in [true, false] {
             for slot in slots(styles, page, header) {
                 let v = slot.definition;
-                let i = slot.ordinal;
-                let p = &v["placement"];
-                let px = |v: &serde_json::Value| dim(v, dpi, styles.body.text.size, 0.);
-                if v["kind"] == "rule" {
-                    let w = if p["size"]["width"] == "fill" { area.width } else { px(&p["size"]["width"]) };
-                    let h = px(&v["thickness"]);
-                    let b = slot.bounds(w, h);
-                    if b.is_valid() {
-                        running.push(slot.element(RunningKind::Rule, b, out.len()..out.len() + 1));
-                        out.push((Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)), slot.source))
-                    }
-                    continue;
-                }
-                if v["kind"] != "text" {
-                    continue;
-                }
+                let size = slot.size(styles);
                 let title = plan
                     .chapters
                     .first()
                     .and_then(|c| c.front.metadata["title"].as_str())
                     .or_else(|| plan.doc.metadata()["title"].as_str())
                     .unwrap_or_default();
+                let key = if v["kind"] == "image" { "resourceId" } else { "content" };
                 let content = running_text(
-                    v["content"].as_str().unwrap_or_default(),
+                    v[key].as_str().unwrap_or_default(),
                     &page.label,
                     self.total(styles.numerals, total),
                     title,
@@ -293,6 +277,13 @@ impl Cache {
                     plan.doc.metadata()["author"].as_str().unwrap_or_default(),
                     page.part.as_deref(),
                 );
+                if v["kind"] != "text" {
+                    if let Some((element, ink)) = slot.artwork(plan, size, out.len(), &content) {
+                        running.push(element);
+                        out.push((ink, slot.source));
+                    }
+                    continue;
+                }
                 let mut content = content;
                 if v["overflow"] == "wrap" {
                     content.truncate(content.trim_end().len());
@@ -300,40 +291,11 @@ impl Cache {
                 if content.is_empty() {
                     continue;
                 }
-                let key = (header, i, content, slot.owner.clone());
+                let key = typeset::Key::new(&slot, header, content, size);
                 let entry = if let Some(line) = self.lines.get(&key) {
                     line.clone()
                 } else {
-                    let mut style = styles.body.overlay(v, &styles.page)?;
-                    let authored = slot.owner != RunningOwner::Document
-                        || !plan.doc.config()[if header { "header" } else { "footer" }].is_null();
-                    if !authored {
-                        inherit(worker, styles, &mut style.text, &key.2)?;
-                    }
-                    style.align = Alignment::Left;
-                    style.first_indent = 0.0;
-                    style.indent = 0.0;
-                    style.inset = 0.0;
-                    style.end_inset = None;
-                    style.text.leading = style.text.size * v["lineHeight"].as_f64().unwrap_or(1.2).clamp(0.1, 10.0);
-                    style.writing = WritingMode::Horizontal;
-                    style.hyphenate = false;
-                    style.runt.0 = 0.0;
-                    let Some(line) = worker.mark(&key.2, &style, slot.container.width)? else { continue };
-                    let issues =
-                        crate::quality::running::inspect(&line, &style.text, &slot.source, worker.fonts(), authored);
-                    if plan.strict
-                        && issues.iter().any(|issue| {
-                            matches!(
-                                issue.problem,
-                                crate::quality::RunningFontProblem::Family
-                                    | crate::quality::RunningFontProblem::Missing
-                            )
-                        })
-                    {
-                        return Err(crate::Error::MissingFont(style.text.family.to_string()));
-                    }
-                    let line = RunningLine { line, issues };
+                    let line = slot.shape(plan, worker, &key, size)?;
                     if self.lines.len() < 2048 {
                         self.lines.insert(key, line.clone());
                     }
@@ -351,10 +313,18 @@ impl Cache {
                         extra.extend_from_slice(&entry.issues);
                     }
                 }
-                let line = entry.line;
-                let bounds = slot.bounds(line.natural, line.height);
-                running.push(slot.element(RunningKind::Text, bounds, out.len()..out.len() + 1));
-                out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), slot.source));
+                if entry.lines.is_empty() {
+                    continue;
+                }
+                let bounds = slot.bounds(entry.width, entry.height);
+                let start = out.len();
+                out.extend(entry.lines.iter().map(|l| {
+                    let l = PlacedLine { bounds: l.bounds.translate(bounds.origin()), ..l.clone() };
+                    (Decoration::Text(l), slot.source.clone())
+                }));
+                let mut element = slot.element(RunningKind::Text, bounds, start..out.len());
+                element.clip = v["overflow"] == "clip";
+                running.push(element);
             }
         }
         if !extra.is_empty() {

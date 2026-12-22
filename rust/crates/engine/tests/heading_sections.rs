@@ -171,3 +171,106 @@ fn a_fixed_template_can_disable_a_slot_or_override_just_one_side() {
     assert_eq!(l.text(), "X1");
     assert!(p.running_font_issues.is_empty());
 }
+
+fn placement(width: usize, height: usize) -> Value {
+    json!({"anchor":{"to":"page","edge":"top-left"},"offset":{"x":pt(6),"y":pt(8)},
+        "size":{"width":pt(width),"height":pt(height)}})
+}
+
+#[test]
+fn an_element_retains_its_line_set_clip_and_cache_identity() {
+    use postext_engine::{Owner, Rect};
+    let mut c = config();
+    let mut el = slot("First **water** from the hills flows down to the sea.")["elements"][0].clone();
+    el["inlineMarks"] = json!(true);
+    el["placement"] = placement(58, 48);
+    el["verticalAlign"] = json!("top");
+    c["headingStyles"][0]["header"] = json!({"elements":[el]});
+    el["fontSize"] = pt(11);
+    el["placement"] = placement(58, 15);
+    el["overflow"] = json!("clip");
+    c["headingStyles"][1]["header"] = json!({"elements":[el]});
+    let v = engine().compose(&document("# Sea {style=blue}\n\n# Bay {style=gold}", c)).unwrap();
+    let page = v.page(0).unwrap();
+    let head = &page.running[0];
+    assert_eq!(head.decorations.len(), 4);
+    assert!(!head.clip);
+    let lines = &page.decorations[head.decorations.clone()];
+    let Decoration::Text(first) = &lines[0] else { panic!("no text") };
+    assert_eq!(first.text(), "First water");
+    assert!(first.line.runs.iter().any(|r| r.weight == 700));
+    assert!(page.running_font_issues.is_empty());
+    assert_eq!(page.running_at(3), Some(head));
+    assert_eq!(page.running_at(page.decorations.len()), None);
+    let clipped = v.page(1).unwrap();
+    assert_eq!(clipped.running[0].decorations.len(), 1);
+    let rect = Rect::new(6., 8., 58., 15.);
+    assert_eq!(clipped.running[0].bounds, rect);
+    let mut clip = None;
+    v.paint(1, None, |c| {
+        if let Command::Push(g) = c
+            && matches!(g.owner, Owner::Decoration)
+        {
+            clip = g.clip;
+        }
+        if let Command::Glyphs(run) = c {
+            assert_eq!(run.run.size, 11.);
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(clip, Some(rect));
+    let mut outside = 0;
+    v.paint(1, Some(Rect::new(75., 8., 38., 13.)), |c| {
+        if matches!(c, Command::Glyphs(_)) {
+            outside += 1;
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(outside, 0);
+}
+
+#[test]
+fn picture_card_and_title_paint_in_order_without_reading_the_file() {
+    use postext_engine::{Brush, CONFIG_VERSION, Chapter, OpenOptions, Path, Rect};
+    let mut c = config();
+    let mut title = slot("Page one")["elements"][0].clone();
+    title["placement"] = placement(124, 48);
+    c["headingStyles"][0]["header"] = json!({"elements":[
+        {"id":"photo","kind":"image","resourceId":"art","decorative":true,"placement":placement(120,72)},
+        {"id":"card","kind":"box","style":{"backgroundColor":{"hex":"#ffcc11"},"borderRadius":pt(8),
+        "borderWidth":pt(1),"borderColor":{"hex":"#112233"}},"placement":placement(124,48)},
+        title
+    ]});
+    c["footer"] = json!({"elements":[]});
+    let manifest = json!({"id":"test","name":"Test","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "config":c,"chapters":[{"file":"0.md","title":""}],
+        "resources":[{"id":"art","kind":"bitmap","typeId":"figure","altText":"Original alt",
+             "bitmap":{"fileId":"art.png","width":120,"height":60,"resolution":150,"format":"png"}}]});
+    let book = OpenOptions::default()
+        .from_parts(manifest, vec![Chapter::new("0.md", "", "# Start {style=blue}")], Default::default())
+        .unwrap();
+    let v = engine().compose(&book).unwrap();
+    let p = v.page(0).unwrap();
+    assert_eq!(p.running.len(), 3);
+    assert_eq!(p.running[0].bounds, Rect::new(6., 14., 120., 60.));
+    assert_eq!(p.running[1].panel.as_ref().unwrap().radius, 8.);
+    let mut order = vec![];
+    v.paint(0, None, |cmd| {
+        match cmd {
+            Command::Image(i) => {
+                assert_eq!(i.file.as_deref(), Some("art.png"));
+                assert!(i.alt.is_empty() && i.decorative);
+                order.push("picture");
+            }
+            Command::Path(Path::Contours(_), Brush::Fill(..)) => order.push("card"),
+            Command::Path(Path::Contours(_), Brush::Stroke(..)) => order.push("border"),
+            Command::Glyphs(_) if order.last() != Some(&"title") => order.push("title"),
+            _ => (),
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(order, ["picture", "card", "border", "title"]);
+}

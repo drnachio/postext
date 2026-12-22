@@ -699,6 +699,20 @@ pub enum RunningKind {
     Rule,
 }
 
+/// A running panel retains the exact border paths across repaints.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RunningBox {
+    /// Background ink, possibly transparent.
+    pub fill: Color,
+    /// Outline ink.
+    pub stroke: Color,
+    /// Inside border thickness in layout units.
+    pub border: f64,
+    /// Radius clamped to half the smaller side.
+    pub radius: f64,
+    pub(crate) paths: crate::paint::FramePaths,
+}
+
 /// A single running design element in page coordinates. A wrapped
 /// paragraph owns all of its lines, including lines crossing a clip.
 #[derive(Clone, Debug, PartialEq)]
@@ -715,6 +729,8 @@ pub struct RunningElement {
     pub bounds: Rect,
     /// Clip this element's ink to its box.
     pub clip: bool,
+    /// Fill, outline and rounded corners of a box.
+    pub panel: Option<Arc<RunningBox>>,
     /// Half-open range into [Page::decorations] in paint order.
     pub decorations: Range<usize>,
 }
@@ -878,6 +894,12 @@ pub struct Page {
 }
 
 impl Page {
+    /// Resolve a decoration index to its running element. Column rules,
+    /// note separators and part backgrounds have no such owner.
+    pub fn running_at(&self, index: usize) -> Option<&RunningElement> {
+        let i = self.running.partition_point(|e| e.decorations.end <= index);
+        self.running.get(i).filter(|e| e.decorations.contains(&index))
+    }
     /// The part introduced by this page. Inherited running titles and
     /// hidden marks are available separately in [Page::part].
     pub fn part_opener(&self) -> Option<&Part> {

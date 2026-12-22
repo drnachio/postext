@@ -70,6 +70,73 @@ impl Label {
     }
 }
 
+/// Normalize paragraph settings that are shared by independent design
+/// elements. A label has its own leading, inset and line origins.
+pub(super) fn configure(style: &mut ParagraphStyle, height: Option<f64>, writing: crate::WritingMode, hyphenate: bool) {
+    style.text.leading = style.text.size * height.unwrap_or(1.2).clamp(0.1, 10.);
+    style.align = crate::Alignment::Left;
+    style.first_indent = 0.;
+    style.indent = 0.;
+    style.inset = 0.;
+    style.end_inset = None;
+    style.writing = writing;
+    style.hyphenate = hyphenate;
+    style.runt.0 = 0.;
+    style.optimal = false;
+    style.text.bold_color = style.text.color;
+    style.text.italic_color = style.text.color;
+}
+
+pub(super) fn leading(v: &serde_json::Value, style: &ParagraphStyle) -> Option<f64> {
+    let h = &v["lineHeight"];
+    if h.is_object() {
+        let size = style.text.size;
+        Some(crate::style::dim(h, style.dpi, size, size * 1.2) / size)
+    } else {
+        h.as_f64().or_else(|| h.as_str()?.parse().ok())
+    }
+}
+
+/// Place resolved lines inside a design box. Relative glyphs remain in
+/// writing-mode coordinates. Project the rectangles, never the outlines.
+pub(super) fn position(
+    rows: Vec<Row>,
+    v: &serde_json::Value,
+    leading: f64,
+    bounds: crate::Rect,
+    projection: crate::Transform,
+    mirror: bool,
+) -> impl Iterator<Item = crate::PlacedLine> + use<> {
+    use crate::{PlacedLine, Rect, vdt::LineRole};
+    let h = rows.len() as f64 * leading;
+    let align = match v["align"].as_str() {
+        Some("center") => 0.5,
+        None if !v.is_null() => 0.5,
+        Some("right" | "end") => 1.,
+        _ => 0.,
+    };
+    let top = bounds.y
+        + match v["verticalAlign"].as_str() {
+            None | Some("middle" | "center") => (bounds.height - h) / 2.,
+            Some("bottom") => bounds.height - h,
+            _ => 0.,
+        };
+    rows.into_iter().enumerate().map(move |(i, row)| {
+        let mut line = row.line;
+        let l = Arc::make_mut(&mut line);
+        l.alignment = (bounds.width - l.natural) * align;
+        l.measure = bounds.width;
+        l.baseline = leading * if l.writing.vertical() { 0.5 } else { 0.8 };
+        l.height = leading;
+        let rect = Rect::new(bounds.x, top + i as f64 * leading, l.natural, leading);
+        if mirror {
+            l.alignment = -l.alignment;
+        }
+        let role = if row.editable { LineRole::Body } else { LineRole::Generated };
+        PlacedLine { bounds: projection.bounds(rect), line, role }
+    })
+}
+
 pub(super) struct Row {
     pub line: Arc<Line>,
     pub editable: bool,

@@ -1,0 +1,156 @@
+"""Inspect text, navigation, ink and reading order independently (#2571)."""
+import argparse
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+import zipfile
+
+import pymupdf as pdf
+from verify import read, samples
+
+
+def flat(text):
+    return "".join(text.casefold().split())
+
+
+class Reading(HTMLParser):
+    """Ignore navigation, hidden artwork, scripts and metadata."""
+    skip = ("svg", "nav", "script", "style", "head", "template")
+    void = ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr")
+
+    def __init__(self):
+        super().__init__()
+        self.level = 0
+        self.words = []
+
+    def handle_starttag(self, name, attrs):
+        if name in self.void:
+            return
+        if self.level or name in self.skip or dict(attrs).get("aria-hidden") == "true":
+            self.level += 1
+
+    def handle_endtag(self, name):
+        if name not in self.void and self.level:
+            self.level -= 1
+
+    def handle_data(self, data):
+        if not self.level:
+            self.words.append(data)
+
+    def text(self):
+        return flat(" ".join(self.words))
+
+
+def html(payload):
+    reader = Reading()
+    reader.feed(payload.decode())
+    reader.close()
+    return reader.text()
+
+
+def contents(path):
+    if path.suffix == ".html":
+        return html(path.read_bytes())
+    with zipfile.ZipFile(path) as book:
+        if path.suffix == ".epub":
+            import posixpath
+            root = ET.fromstring(book.read("META-INF/container.xml")).find(".//{*}rootfile").get("full-path")
+            package = ET.fromstring(book.read(root))
+            items = {e.get("id"): e.get("href") for e in package.findall(".//{*}manifest/{*}item")}
+            return "".join(html(book.read(posixpath.normpath(posixpath.join(posixpath.dirname(root), items[p.get("idref")]))))
+                           for p in package.findall(".//{*}spine/{*}itemref"))
+        if path.suffix == ".idml":
+            paths = [name for name in book.namelist() if name.startswith("Stories/Story_")]
+            leaf = "Content"
+        else:
+            paths, leaf = ["word/document.xml"], "t"
+        return flat("".join(e.text or "" for p in paths for e in ET.fromstring(book.read(p)).iterfind(".//{*}" + leaf)))
+
+
+def page_data(path):
+    with pdf.open(path) as doc:
+        tags = []
+        for i in range(1, doc.xref_length()):
+            if doc.xref_get_key(i, "Type")[1] == "/StructElem":
+                tags.append((doc.xref_get_key(i, "S")[1], doc.xref_get_key(i, "K")[1] != "null"))
+        return {
+            "toc": doc.get_toc(),
+            "text": [flat(p.get_text()) for p in doc],
+            "pictures": [len(p.get_image_info()) for p in doc],
+            "rgb": {str(dpi): [hashlib.sha256(p.get_pixmap(dpi=dpi).samples).hexdigest() for p in doc]
+                    for dpi in [72, 144, 288]},
+            "marked": [len(re.findall(rb"/MCID\b", p.read_contents())) for p in doc],
+            "tags": [[kind, live] for kind, live in tags if kind != "/Document"],
+        }
+
+
+def verify_publication(path, expected, require):
+    lines = expected["pages"]
+    labels = [[1, p["headings"][0]["text"], i + 1] for i, p in enumerate(lines)]
+    groups = [[[e["id"], flat(" ".join(l[0] for l in e["lines"]))] for e in p["header"] if e["lines"]]
+              for p in lines]
+    text = ["".join(s for _, s in group) for group in groups]
+    assert list(map(len, groups)) == [5, 6, 5]
+    tree = page_data(path / "book.pdf")
+    assert tree["toc"] == labels and tree["text"] == text and tree["pictures"] == [1, 1, 1], path
+    formats = {}
+    for name in ["book.html", "flow.html", "fixed.epub", "flow.epub", "fixed.docx", "book.idml"]:
+        if not (path / name).exists():
+            continue
+        printed = contents(path / name)
+        paragraphs = [e for group in groups for e in group if e[0].startswith("body-")]
+        assert len(paragraphs) == 9
+        counts = [printed.count(s) for _, s in paragraphs]
+        order = ["".join(v for _, v in page) in printed for page in groups]
+        formats[name] = {"paragraphOccurrences": counts, "pageOrder": order}
+        if require and name.endswith((".html", ".epub")):
+            assert counts == [1] * 9, (path, name, counts)
+            assert all(order), (path, name, order)
+    if require:
+        assert all(tree["marked"]), (path, "missing PDF text associations")
+        kinds = [t for t, children in tree["tags"] if children]
+        assert kinds.count("/H1") == 3 and kinds.count("/P") == 13, (path, kinds)
+    tree["formats"] = formats
+    return tree
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("commands", type=Path, help="directory with wasm, native and rust CLI results")
+    parser.add_argument("sdk", type=Path)
+    parser.add_argument("--require-reading", action="store_true")
+    parser.add_argument("--require-warnings", action="store_true")
+    parser.add_argument("--baseline", type=Path)
+    args = parser.parse_args()
+    expected = read(args.reference)["our-world"]
+    reports = {}
+    for host in ("wasm", "native", "rust", "sdk"):
+        here = args.sdk if host == "sdk" else args.commands / host
+        data = verify_publication(here, expected, args.require_reading and host in ("rust", "sdk"))
+        if host != "sdk":
+            data["warnings"] = {}
+            for name in ["book.pdf", "book.html", "fixed.epub", "flow.epub"]:
+                info = json.loads((here / (name + ".json")).read_text())
+                data["warnings"][name] = [w for w in info.get("warnings", []) if w["kind"] == "contentInConfig"]
+        reports[host] = data
+    assert reports["wasm"] == reports["native"], "old mode publication mismatch"
+    assert all(v["rgb"] == reports["wasm"]["rgb"] for v in reports.values()), "different page ink"
+    if args.baseline:
+        assert json.loads(args.baseline.read_text())["wasm"] == reports["wasm"], "1.x reference changed"
+    if args.require_warnings:
+        assert reports["wasm"]["warnings"] == reports["rust"]["warnings"]
+        assert all(len(v) == 3 for v in reports["rust"]["warnings"].values())
+    costs = {}
+    for r in json.loads((args.sdk / "report.json").read_text()):
+        costs[r["name"]] = {"size": r["bytes"], "ms": samples(r["ms"]), "allocations": samples(r["allocations"]),
+                            "requested": samples(r["requested"]), "diagnostics": r["diagnostics"]}
+    reports["exports"] = costs
+    print(json.dumps(reports, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

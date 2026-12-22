@@ -118,6 +118,59 @@ fn setup(dir: &Path) -> Result<Engine, Box<dyn std::error::Error>> {
     Ok(e)
 }
 
+#[cfg(feature = "pdf")]
+fn publish(view: &Snapshot, dir: &Path, measure: bool) -> Result<(), Box<dyn std::error::Error>> {
+    use postext_engine::{CancellationToken, ExportOptions, Format};
+    let cancel = CancellationToken::new();
+    fs::create_dir(dir)?;
+    let mut reports = vec![];
+    for (name, format) in [
+        ("book.pdf", Format::Pdf),
+        ("book.html", Format::Html),
+        ("flow.html", Format::HtmlReflowable),
+        ("flow.epub", Format::Epub),
+        ("fixed.epub", Format::EpubFixed),
+        ("book.idml", Format::Idml),
+        ("fixed.docx", Format::DocxFacsimile),
+    ] {
+        let options = ExportOptions { embed_fonts: matches!(format, Format::Pdf), ..Default::default() };
+        let mut times = Recorder::default();
+        let generate = || view.export_with(format, &options, &cancel, |_| {});
+        let first = generate()?;
+        fs::write(dir.join(name), &first.bytes)?;
+        if measure
+            && matches!(format, Format::Pdf | Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed)
+        {
+            for n in -5..101 {
+                if n == 0 {
+                    times = Recorder::default();
+                }
+                let next = times.time("export", generate)?;
+                assert_eq!(next.bytes, first.bytes, "unstable {name}");
+            }
+        }
+        reports.push(json!({
+            "name":name, "bytes":first.bytes.len(),
+            "diagnostics":first.diagnostics.iter().map(|d|d.code).collect::<Vec<_>>(),
+            "ms":times.samples.get("export"),
+            "allocations":times.requests.get("export"),
+            "requested":times.bytes.get("export")
+        }));
+    }
+    for page in 0..view.page_count() {
+        let options = ExportOptions { page, ..Default::default() };
+        let svg = view.export_with(Format::Svg, &options, &cancel, |_| {})?;
+        fs::write(dir.join(format!("page-{}.svg", page + 1)), svg.bytes)?;
+        #[cfg(feature = "raster")]
+        {
+            let png = view.export_with(Format::Png, &options, &cancel, |_| {})?;
+            fs::write(dir.join(format!("page-{}.png", page + 1)), png.bytes)?;
+        }
+    }
+    fs::write(dir.join("report.json"), serde_json::to_vec(&reports)?)?;
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = env::args_os().nth(1).ok_or("supply the offline font directory")?;
     let engine = setup(Path::new(&dir))?;
@@ -137,6 +190,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut rec = Recorder::default();
         let view = engine.compose(&book)?;
         let pages = project(&view);
+        #[cfg(feature = "pdf")]
+        if name == "our-world"
+            && let Some(path) = env::args_os().skip_while(|a| a != "--out").nth(1)
+        {
+            publish(&view, Path::new(&path), measure)?;
+        }
         if measure && req["measure"] == true {
             for i in 0..106 {
                 if i == 5 {

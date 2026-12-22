@@ -3209,3 +3209,11 @@ different rectangles. Keep these addresses together with the immutable
 snapshot that supplied them. Editing an opener can affect a preceding
 parity blank as well as later pages. `RunningOwner::Document` includes
 factory defaults with no authored override.
+
+Use `page.running_at(i)` for the design element owning decoration `i`.
+`RunningKind::Rule` has separate stroke and design bounds. A box can
+carry a fill and a rounded inner border in `element.panel`. A wrapped
+text element owns each of its physical lines. `Snapshot::paint` emits
+these operations in design order after the body, including rectangular
+clips. Composition retains resource references. A consumer can defer
+reading a declared image until its page is visible.

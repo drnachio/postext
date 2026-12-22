@@ -11688,3 +11688,15 @@ For the extended 64 cases point `--baseline` at
 signatures were rechecked on this run. The two fixed pages also compare
 the text inside each frame. All 64 body, heading and footer projections
 matched, along with 50 header content and 30 complete header projections.
+
+[After design placement](results/sections/paint.json), the full 704
+painted glyphs, three images and six panels take 0.3674/0.4120/0.4615 ms
+to compose, 2,441 allocation calls and 562,769 bytes. Warnings are still
+incomplete in this run. [First output costs](results/sections/publication-before.json)
+use the same 101-sample protocol, with the `pdf,raster` features, one
+retained snapshot and a byte comparison outside the timer on every
+iteration. Direct PDF takes 3.0509/3.5394/4.1998 ms, fixed HTML
+0.3028/0.3149/0.3218 and fixed EPUB 2.5669/2.6828/2.7340.
+Those outputs have complete page ink but incomplete accessibility
+information. The 0.0043 and 0.0632 ms medians for flow HTML and EPUB
+measure only the opening headings. Treat them as incomplete controls.

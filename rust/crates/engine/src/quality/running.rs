@@ -74,9 +74,12 @@ pub(crate) fn inspect(
     authored: bool,
 ) -> Arc<[RunningFontIssue]> {
     use RunningFontProblem::*;
-    let requested = fonts.select(&text.family, text.weight, text.italic);
     let mut affected = BTreeMap::<_, Affected>::new();
     for run in line.runs.iter() {
+        // Inline emphasis can change both weight and slant. Comparing a
+        // marked run with the base face reports a spurious fallback.
+        let requested = fonts.select(&text.family, run.weight, run.italic);
+        let key = |problem| (problem, run.font, run.weight, run.italic);
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let missing = glyphs.iter().filter(|g| g.id == 0).count();
         let same = Some(run.font) == requested;
@@ -86,27 +89,26 @@ pub(crate) fn inspect(
         let Some(face) = fonts.get(run.font) else { continue };
         if missing == 0 && same {
             let d = face.descriptor();
-            if d.italic != text.italic
-                || (d.weight != text.weight && d.axes.get(b"wght") != Some(&f32::from(text.weight)))
+            if d.italic != run.italic || (d.weight != run.weight && d.axes.get(b"wght") != Some(&f32::from(run.weight)))
             {
-                affected.entry((Face, run.font)).or_default();
+                affected.entry(key(Face)).or_default();
             }
             continue;
         }
         if missing == 0 && requested.is_none() {
             if authored {
-                affected.entry((Family, run.font)).or_default();
+                affected.entry(key(Family)).or_default();
             }
             continue;
         }
         let raw = &line.text[run.text.clone()];
         if missing == 0 {
             for c in raw.chars().filter(|&c| printable(c)) {
-                affected.entry((Fallback, run.font)).or_default().push(c);
+                affected.entry(key(Fallback)).or_default().push(c);
             }
             continue;
         }
-        let loss = affected.entry((Missing, run.font)).or_default();
+        let loss = affected.entry(key(Missing)).or_default();
         loss.missing += missing;
         // A cluster may contain a surrogate pair, a combining sequence or
         // several glyphs. Offsets in the shaped line are UTF-16, even in RTL.
@@ -129,12 +131,12 @@ pub(crate) fn inspect(
     }
     affected
         .into_iter()
-        .map(|((problem, resolved), hit)| RunningFontIssue {
+        .map(|((problem, resolved, weight, italic), hit)| RunningFontIssue {
             source: source.clone(),
             problem,
             family: text.family.clone(),
-            weight: text.weight,
-            italic: text.italic,
+            weight,
+            italic,
             resolved,
             characters: hit.chars.into(),
             missing_glyphs: hit.missing,

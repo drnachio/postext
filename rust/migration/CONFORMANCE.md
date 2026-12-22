@@ -8415,3 +8415,51 @@ from in-memory inputs reproduced both prior projections byte for byte
 with each font profile. The fixed-template regression exercises a
 strict missing glyph in a disabled slot and an independently replaced
 footer.
+
+### Section artwork and publication
+
+The extended [placement result](results/sections/paint.json) compares
+all 96 sheets in 64 cases. Scope includes container, page and outer
+anchors, offsets, fixed, auto, fill and capped widths, horizontal and
+vertical alignment, marked and plain lines, case, explicit leading,
+wrapping, clip declarations, all three ellipses, rectangles, rules,
+template precedence and the three physical pictures. All geometry and
+projected text matched. The remaining 19 cases with a content warning
+are a separate gate. Run the section commands above with
+`--baseline rust/migration/results/sections/designs-before.json`.
+
+With the same inputs, the CLI built from `packages/postext-rust` and
+the bundled CLI dependencies installed, run the following. Build the
+fixed and flow outputs in fresh directories. `$out` and `$fonts`
+come from the previous check. Set `cli` to the absolute path of the
+Rust binary. The scripts need Python with PyMuPDF. The binaries under
+test read the local project with an empty executable search path.
+
+```sh
+sh rust/migration/sections/commands.sh "$out/cli" "$cli" "$fonts"
+(cd rust && cargo build --locked --release --no-default-features --features pdf,raster -p postext-engine --example section_pages)
+head -n1 "$out/wasm" | PATH="" rust/target/release/examples/section_pages "$fonts" --measure --out "$out/sdk"
+python3 -B rust/migration/sections/publication.py "$out/wasm" "$out/cli" "$out/sdk" \
+  --baseline rust/migration/results/sections/publication-before.json
+verapdf --format text --flavour ua1 "$out/sdk/book.pdf"
+epubcheck "$out/sdk/flow.epub"
+epubcheck "$out/sdk/fixed.epub"
+```
+
+The [first complete paint result](results/sections/publication-before.json)
+compares both original CLI kernels, the Rust command and the direct SDK.
+All reproduce the same three bookmarks, complete extracted PDF text,
+one painted image per sheet and nine independent RGB hashes with
+PyMuPDF 1.27.2.3. The native output passes veraPDF UA-1 and both EPUBs
+pass EPUBCheck. The separate six-page part and contents design control
+retains all 36 exact rasters across UA-1 and UA-2.
+
+**Open at this checkpoint.** Neither original PDF associates any of the
+sixteen text elements with the tag tree. The first native result has
+three empty H1 tags. The legacy fixed HTML and EPUB have all nine body
+paragraphs. They are missing from the first native HTML and EPUB text
+layers and the original reflowable EPUB. The editable native Word
+facsimile and IDML story payloads contain the nine paragraphs in design
+order. These checks cover text and linkage. They do not prove an
+identical result in desktop Word or InDesign. `--require-reading` and
+`--require-warnings` make the two additional gates mandatory.

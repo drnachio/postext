@@ -338,18 +338,35 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
-    fn decoration(&mut self, item: &'a Decoration) -> Result<()> {
+    fn decoration(&mut self, item: &'a Decoration, design: Option<&'a crate::vdt::RunningElement>) -> Result<()> {
         let bounds = match item {
             Decoration::Fill(rect, _) => *rect,
             Decoration::Text(l) => l.paint_bounds(),
             Decoration::Image(img) => img.bounds,
         };
-        if !self.visible.intersects(bounds) {
+        let clip = design.filter(|e| e.clip).map(|e| e.bounds);
+        if !self.visible.intersects(bounds) || clip.is_some_and(|r| !self.visible.intersects(r)) {
             return Ok(());
         }
-        (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+        let mut group = Group::new(Owner::Decoration);
+        group.clip = clip;
+        (self.send)(Command::Push(group))?;
         match item {
-            Decoration::Fill(rect, color) => self.fill(*rect, *color)?,
+            Decoration::Fill(rect, color) => {
+                if let Some(panel) = design.and_then(|e| e.panel.as_deref()) {
+                    if panel.fill.a != 0 {
+                        (self.send)(Command::Path(panel.paths.fill(*rect), Brush::Fill(panel.fill, Winding::NonZero)))?;
+                    }
+                    if panel.stroke.a != 0 && panel.border > 0. {
+                        (self.send)(Command::Path(
+                            panel.paths.stroke(*rect, panel.border),
+                            Brush::Stroke(panel.stroke, panel.border),
+                        ))?;
+                    }
+                } else {
+                    self.fill(*rect, *color)?;
+                }
+            }
             Decoration::Text(l) => self.text(l, None, Transform::IDENTITY)?,
             Decoration::Image(img) => self.image(img)?,
         }
@@ -383,8 +400,12 @@ impl Snapshot {
             (stream.send)(Command::Push(group))?;
         }
         stream.fill(p.bleed, p.background)?;
-        for d in p.decorations.iter().filter(|d| matches!(d, Decoration::Fill(..))) {
-            stream.decoration(d)?;
+        // Column, part and footnote rules sit below the body. Running
+        // boxes and images instead follow the authored stacking order.
+        for (i, d) in p.decorations.iter().enumerate() {
+            if matches!(d, Decoration::Fill(..)) && p.running_at(i).is_none() {
+                stream.decoration(d, None)?;
+            }
         }
         if let Some(sheet) = &p.composed {
             for &index in sheet.paint_order.iter() {
@@ -418,8 +439,11 @@ impl Snapshot {
                 stream.fragment(f, Location { page, fragment })?;
             }
         }
-        for d in p.decorations.iter().filter(|d| !matches!(d, Decoration::Fill(..))) {
-            stream.decoration(d)?;
+        for (i, d) in p.decorations.iter().enumerate() {
+            let element = p.running_at(i);
+            if element.is_some() || !matches!(d, Decoration::Fill(..)) {
+                stream.decoration(d, element)?;
+            }
         }
         if let Some(marks) = &p.cut_lines {
             visit(Command::Pop)?;

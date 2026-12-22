@@ -1,0 +1,771 @@
+{
+  "wasm": {
+    "toc": [
+      [
+        1,
+        "Rivers and seas",
+        1
+      ],
+      [
+        1,
+        "The weather",
+        2
+      ],
+      [
+        1,
+        "Maps and plans",
+        3
+      ]
+    ],
+    "text": [
+      "thewateronearthriversandseaswatercoversmostoftheplanet.riverscarryitfromthehillsdowntothesea,whereitjoinstheoceans.alongthewayitshapesvalleys,feedsfieldsandgivestownsthewatertheydrink.someriversdryupinsummer;othersneverstop.",
+      "thewateronearththeweathertheweatheriswhattheairisliketoday:warmorcold,wetordry,stillorwindy.wemeasureitwithathermometer,araingaugeandaweathervaneontheschoolroof.overmanyyearstheweatherofaplacemakesitsclimate.raingauge",
+      "findingourwaymapsandplansamapshowsalargeplacefromabove,smallerthanitis.aplanshowsasmallplace,suchasaclassroom.bothhaveakeythatexplainstheirsigns."
+    ],
+    "pictures": [
+      1,
+      1,
+      1
+    ],
+    "rgb": {
+      "72": [
+        "ea601c2cd7d2576b0013ffb4083a61fdec4ffa34e50b3c31f6e772ffd7a4354f",
+        "2c015a53ccaad00bfb36c9bef063523b308128ec473d4583d8101daad76cd7a1",
+        "2b4620ace482e666eb4140b8fb37485a19a5442d148f3a4ac96ae8d01760061d"
+      ],
+      "144": [
+        "999bfd948e225480592c65b911fd8067f9dfe6d27a745b845299dc6a6b55d5af",
+        "553147cc69a54de0de2a69c7a529b4caf24a514ae7797a937d03548f9458d15b",
+        "4a55532360543f06bbf356ae44b6185fd568f89be1042a734be904e9179d918d"
+      ],
+      "288": [
+        "7f5fda18b84b578d467605f8e31e5f13a772327df4223827fd811e3cecd148e4",
+        "8d362ddf86fdd69d31675ab03b7847a853eb9344e78cdcc02a220382f7ea2ce6",
+        "6fc495413919d4e91058f2adf92b6cc8e407475628f903c2f3b6793dc5e7d4f6"
+      ]
+    },
+    "marked": [
+      0,
+      0,
+      0
+    ],
+    "tags": [],
+    "formats": {
+      "book.html": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      },
+      "fixed.epub": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      },
+      "flow.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    "warnings": {
+      "book.pdf": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "book.html": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "fixed.epub": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "flow.epub": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ]
+    }
+  },
+  "native": {
+    "toc": [
+      [
+        1,
+        "Rivers and seas",
+        1
+      ],
+      [
+        1,
+        "The weather",
+        2
+      ],
+      [
+        1,
+        "Maps and plans",
+        3
+      ]
+    ],
+    "text": [
+      "thewateronearthriversandseaswatercoversmostoftheplanet.riverscarryitfromthehillsdowntothesea,whereitjoinstheoceans.alongthewayitshapesvalleys,feedsfieldsandgivestownsthewatertheydrink.someriversdryupinsummer;othersneverstop.",
+      "thewateronearththeweathertheweatheriswhattheairisliketoday:warmorcold,wetordry,stillorwindy.wemeasureitwithathermometer,araingaugeandaweathervaneontheschoolroof.overmanyyearstheweatherofaplacemakesitsclimate.raingauge",
+      "findingourwaymapsandplansamapshowsalargeplacefromabove,smallerthanitis.aplanshowsasmallplace,suchasaclassroom.bothhaveakeythatexplainstheirsigns."
+    ],
+    "pictures": [
+      1,
+      1,
+      1
+    ],
+    "rgb": {
+      "72": [
+        "ea601c2cd7d2576b0013ffb4083a61fdec4ffa34e50b3c31f6e772ffd7a4354f",
+        "2c015a53ccaad00bfb36c9bef063523b308128ec473d4583d8101daad76cd7a1",
+        "2b4620ace482e666eb4140b8fb37485a19a5442d148f3a4ac96ae8d01760061d"
+      ],
+      "144": [
+        "999bfd948e225480592c65b911fd8067f9dfe6d27a745b845299dc6a6b55d5af",
+        "553147cc69a54de0de2a69c7a529b4caf24a514ae7797a937d03548f9458d15b",
+        "4a55532360543f06bbf356ae44b6185fd568f89be1042a734be904e9179d918d"
+      ],
+      "288": [
+        "7f5fda18b84b578d467605f8e31e5f13a772327df4223827fd811e3cecd148e4",
+        "8d362ddf86fdd69d31675ab03b7847a853eb9344e78cdcc02a220382f7ea2ce6",
+        "6fc495413919d4e91058f2adf92b6cc8e407475628f903c2f3b6793dc5e7d4f6"
+      ]
+    },
+    "marked": [
+      0,
+      0,
+      0
+    ],
+    "tags": [],
+    "formats": {
+      "book.html": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      },
+      "fixed.epub": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      },
+      "flow.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    "warnings": {
+      "book.pdf": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "book.html": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "fixed.epub": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ],
+      "flow.epub": [
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[0] (topic--p1): 5 design texts hold 217 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[1] (topic--p2): 4 design texts hold 191 characters of content (\"THE WATER ON EARTH\") — move the text into the Markdown and keep only placeholders in the design"
+        },
+        {
+          "kind": "contentInConfig",
+          "severity": "warning",
+          "message": "headingStyles[2] (topic--p3): 5 design texts hold 140 characters of content (\"FINDING OUR WAY\") — move the text into the Markdown and keep only placeholders in the design"
+        }
+      ]
+    }
+  },
+  "rust": {
+    "toc": [
+      [
+        1,
+        "Rivers and seas",
+        1
+      ],
+      [
+        1,
+        "The weather",
+        2
+      ],
+      [
+        1,
+        "Maps and plans",
+        3
+      ]
+    ],
+    "text": [
+      "thewateronearthriversandseaswatercoversmostoftheplanet.riverscarryitfromthehillsdowntothesea,whereitjoinstheoceans.alongthewayitshapesvalleys,feedsfieldsandgivestownsthewatertheydrink.someriversdryupinsummer;othersneverstop.",
+      "thewateronearththeweathertheweatheriswhattheairisliketoday:warmorcold,wetordry,stillorwindy.wemeasureitwithathermometer,araingaugeandaweathervaneontheschoolroof.overmanyyearstheweatherofaplacemakesitsclimate.raingauge",
+      "findingourwaymapsandplansamapshowsalargeplacefromabove,smallerthanitis.aplanshowsasmallplace,suchasaclassroom.bothhaveakeythatexplainstheirsigns."
+    ],
+    "pictures": [
+      1,
+      1,
+      1
+    ],
+    "rgb": {
+      "72": [
+        "ea601c2cd7d2576b0013ffb4083a61fdec4ffa34e50b3c31f6e772ffd7a4354f",
+        "2c015a53ccaad00bfb36c9bef063523b308128ec473d4583d8101daad76cd7a1",
+        "2b4620ace482e666eb4140b8fb37485a19a5442d148f3a4ac96ae8d01760061d"
+      ],
+      "144": [
+        "999bfd948e225480592c65b911fd8067f9dfe6d27a745b845299dc6a6b55d5af",
+        "553147cc69a54de0de2a69c7a529b4caf24a514ae7797a937d03548f9458d15b",
+        "4a55532360543f06bbf356ae44b6185fd568f89be1042a734be904e9179d918d"
+      ],
+      "288": [
+        "7f5fda18b84b578d467605f8e31e5f13a772327df4223827fd811e3cecd148e4",
+        "8d362ddf86fdd69d31675ab03b7847a853eb9344e78cdcc02a220382f7ea2ce6",
+        "6fc495413919d4e91058f2adf92b6cc8e407475628f903c2f3b6793dc5e7d4f6"
+      ]
+    },
+    "marked": [
+      0,
+      0,
+      0
+    ],
+    "tags": [
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ]
+    ],
+    "formats": {
+      "book.html": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "fixed.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "flow.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    "warnings": {
+      "book.pdf": [],
+      "book.html": [],
+      "fixed.epub": [],
+      "flow.epub": []
+    }
+  },
+  "sdk": {
+    "toc": [
+      [
+        1,
+        "Rivers and seas",
+        1
+      ],
+      [
+        1,
+        "The weather",
+        2
+      ],
+      [
+        1,
+        "Maps and plans",
+        3
+      ]
+    ],
+    "text": [
+      "thewateronearthriversandseaswatercoversmostoftheplanet.riverscarryitfromthehillsdowntothesea,whereitjoinstheoceans.alongthewayitshapesvalleys,feedsfieldsandgivestownsthewatertheydrink.someriversdryupinsummer;othersneverstop.",
+      "thewateronearththeweathertheweatheriswhattheairisliketoday:warmorcold,wetordry,stillorwindy.wemeasureitwithathermometer,araingaugeandaweathervaneontheschoolroof.overmanyyearstheweatherofaplacemakesitsclimate.raingauge",
+      "findingourwaymapsandplansamapshowsalargeplacefromabove,smallerthanitis.aplanshowsasmallplace,suchasaclassroom.bothhaveakeythatexplainstheirsigns."
+    ],
+    "pictures": [
+      1,
+      1,
+      1
+    ],
+    "rgb": {
+      "72": [
+        "ea601c2cd7d2576b0013ffb4083a61fdec4ffa34e50b3c31f6e772ffd7a4354f",
+        "2c015a53ccaad00bfb36c9bef063523b308128ec473d4583d8101daad76cd7a1",
+        "2b4620ace482e666eb4140b8fb37485a19a5442d148f3a4ac96ae8d01760061d"
+      ],
+      "144": [
+        "999bfd948e225480592c65b911fd8067f9dfe6d27a745b845299dc6a6b55d5af",
+        "553147cc69a54de0de2a69c7a529b4caf24a514ae7797a937d03548f9458d15b",
+        "4a55532360543f06bbf356ae44b6185fd568f89be1042a734be904e9179d918d"
+      ],
+      "288": [
+        "7f5fda18b84b578d467605f8e31e5f13a772327df4223827fd811e3cecd148e4",
+        "8d362ddf86fdd69d31675ab03b7847a853eb9344e78cdcc02a220382f7ea2ce6",
+        "6fc495413919d4e91058f2adf92b6cc8e407475628f903c2f3b6793dc5e7d4f6"
+      ]
+    },
+    "marked": [
+      0,
+      0,
+      0
+    ],
+    "tags": [
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ],
+      [
+        "/H1",
+        false
+      ]
+    ],
+    "formats": {
+      "book.html": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "flow.html": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "fixed.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "flow.epub": {
+        "paragraphOccurrences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pageOrder": [
+          false,
+          false,
+          false
+        ]
+      },
+      "fixed.docx": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      },
+      "book.idml": {
+        "paragraphOccurrences": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "pageOrder": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "exports": {
+    "book.pdf": {
+      "size": 22715,
+      "ms": [
+        3.050917,
+        3.539375,
+        4.199833
+      ],
+      "allocations": [
+        1376,
+        1376,
+        1376
+      ],
+      "requested": [
+        5344694,
+        5344694,
+        5344694
+      ],
+      "diagnostics": []
+    },
+    "book.html": {
+      "size": 108600,
+      "ms": [
+        0.30275,
+        0.314916,
+        0.321833
+      ],
+      "allocations": [
+        324,
+        324,
+        324
+      ],
+      "requested": [
+        1134608,
+        1134608,
+        1134608
+      ],
+      "diagnostics": []
+    },
+    "flow.html": {
+      "size": 2584,
+      "ms": [
+        0.00425,
+        0.004292,
+        0.004333
+      ],
+      "allocations": [
+        89,
+        89,
+        89
+      ],
+      "requested": [
+        11038,
+        11038,
+        11038
+      ],
+      "diagnostics": []
+    },
+    "flow.epub": {
+      "size": 3381,
+      "ms": [
+        0.063167,
+        0.0645,
+        0.069916
+      ],
+      "allocations": [
+        357,
+        357,
+        357
+      ],
+      "requested": [
+        495920,
+        495920,
+        495920
+      ],
+      "diagnostics": []
+    },
+    "fixed.epub": {
+      "size": 43407,
+      "ms": [
+        2.566916,
+        2.682833,
+        2.733958
+      ],
+      "allocations": [
+        941,
+        941,
+        941
+      ],
+      "requested": [
+        1776913,
+        1776913,
+        1776913
+      ],
+      "diagnostics": []
+    },
+    "book.idml": {
+      "size": 26977,
+      "ms": null,
+      "allocations": null,
+      "requested": null,
+      "diagnostics": []
+    },
+    "fixed.docx": {
+      "size": 14998,
+      "ms": null,
+      "allocations": null,
+      "requested": null,
+      "diagnostics": []
+    }
+  }
+}

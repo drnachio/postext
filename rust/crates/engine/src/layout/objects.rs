@@ -19,11 +19,11 @@ pub(super) fn paragraph_lines(p: &Paragraph, left: f64, top: f64, role: LineRole
         y += line.height;
     }
 }
-fn value(v: &Value, default: f64) -> f64 {
+pub(super) fn value(v: &Value, default: f64) -> f64 {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.0 && *n <= 1e7).unwrap_or(default)
 }
 
-fn crop_rect(spec: &Value) -> Option<Rect> {
+pub(super) fn crop_rect(spec: &Value) -> Option<Rect> {
     let x = spec["x"].as_f64()?;
     let y = spec["y"].as_f64()?;
     let right = (x + spec["width"].as_f64()?).clamp(0., 1.);
@@ -34,7 +34,7 @@ fn crop_rect(spec: &Value) -> Option<Rect> {
     let h = bottom - y;
     (w >= 0.02 && h >= 0.02 && (w < 1. - 1e-6 || h < 1. - 1e-6)).then(|| Rect::new(x, y, w, h))
 }
-fn image(
+pub(super) fn image(
     id: &str,
     spec: &Value,
     width: f64,
