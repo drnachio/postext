@@ -1,9 +1,9 @@
 //! Non-text running elements. Images use the same resource expansion,
 //! crop coordinates and lazy byte resolver as figures in the main flow.
-use super::{Slot, geometry::Size};
+use super::{Design, Slot, geometry::Size};
 use crate::{
     Color, Rect, Styles,
-    layout::{Plan, objects},
+    layout::objects,
     paint::FramePaths,
     style::dim,
     vdt::{Decoration, Image, RunningBox, RunningElement, RunningKind},
@@ -16,7 +16,7 @@ fn crop(parent: Option<Rect>, child: Rect) -> Rect {
 }
 
 impl Slot<'_> {
-    fn image(&self, id: &str, plan: &Plan<'_>, size: Size) -> Option<Image> {
+    fn image(&self, id: &str, plan: &Design<'_>, size: Size) -> Option<Image> {
         let v = self.definition;
         let spec = plan.doc.resource(id)?.editorial(plan.doc);
         let bitmap = spec["bitmap"].is_object();
@@ -80,7 +80,7 @@ impl Slot<'_> {
 
     pub(super) fn artwork(
         &self,
-        plan: &Plan<'_>,
+        plan: &Design<'_>,
         size: Size,
         index: usize,
         id: &str,

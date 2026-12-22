@@ -664,3 +664,39 @@ fn the_turn_centre_follows_the_fitted_rectangle_at_a_bottom_anchor() {
         assert_eq!(doc.hit_test(0, point).unwrap().block, fragment.block);
     }
 }
+
+#[test]
+fn an_image_key_reading_the_total_defers_a_template_until_all_pages_are_known() {
+    use postext_engine::{CONFIG_VERSION, CancellationToken, OpenOptions, vdt::Decoration};
+    let fixture = streamed_fixture("Island", false);
+    for side in ["odd", "even"] {
+        let mut config = fixture.config().clone();
+        config["header"]["elements"] = json!([{"id":"seal","kind":"image","resourceId":"art{bookTotalPages}",
+            "parity":side,"placement":{"size":{"width":16,"height":10}}}]);
+        let manifest = json!({"id":"atlas","name":"Atlas","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "config":config,"chapters":[{"file":"x.md","title":"Demo"}],
+            "resources":[{"id":"art3","kind":"bitmap","typeId":"figure","altText":"Three",
+                 "bitmap":{"fileId":"art.png","width":120,"height":60,"resolution":150,"format":"png"}}]});
+        let doc = OpenOptions::default()
+            .from_parts(manifest, vec![fixture.chapter(0).unwrap().clone()], Default::default())
+            .unwrap();
+        let mut shown = Vec::new();
+        let view = engine()
+            .compose_with(&doc, &CancellationToken::new(), |event| {
+                if let Some(p) = event.page {
+                    let active = p.index % 2 == usize::from(side == "even");
+                    if active {
+                        assert_eq!(event.total, Some(3));
+                    }
+                    assert_eq!(
+                        p.decorations.iter().any(|d| matches!(d,Decoration::Image(img) if &*img.id=="art3")),
+                        active
+                    );
+                    shown.push(p.clone());
+                }
+            })
+            .unwrap();
+        assert_eq!(shown.len(), 3);
+        assert!(shown.iter().eq(view.pages()));
+    }
+}

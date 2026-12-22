@@ -18,7 +18,7 @@ mod outline;
 mod parts;
 mod reuse;
 mod sections;
-pub(crate) use flow::fixed::SheetPlan;
+pub(crate) use flow::{Tail, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::Working;
 
@@ -379,10 +379,13 @@ fn compose_reusing(
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
     opening::findings(doc, &result, &chapters, &mut diagnostics);
-    crate::quality::running::findings(&result, &mut diagnostics);
+    let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let unreserved = work.unreserved && stats.passes == 1;
-    let tail = work.tail.filter(|_| unreserved && stats.converged);
+    let tail = work.tail.take().filter(|_| unreserved && stats.converged).map(|mut tail| {
+        tail.running = running;
+        Arc::new(tail)
+    });
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| {
         let count = page.finding_lines().count();

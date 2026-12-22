@@ -4,13 +4,13 @@
 use crate::{BlockId, Diagnostic, Offset, ParsedChapter, SourceRange};
 use std::sync::{Arc, OnceLock};
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 struct Anchor {
     index: usize,
     original: Offset,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Index {
     original: Vec<Diagnostic>,
     anchors: Vec<Anchor>,
@@ -57,6 +57,27 @@ impl Findings {
         pages.sort_unstable();
         pages.dedup();
         Self { index: Arc::new(Index { original, anchors, protected, pages }), resolved: None }
+    }
+
+    /// A newly appended sheet can add static page-only findings after
+    /// the pre-existing running matter, before lazy line diagnostics.
+    pub(crate) fn append_pages(&mut self, findings: Vec<Diagnostic>) {
+        if findings.is_empty() {
+            return;
+        }
+        let index = Arc::make_mut(&mut self.index);
+        for d in findings {
+            let page = d.page.expect("page finding");
+            debug_assert!(d.source.is_none() && index.pages.last().is_none_or(|&p| p <= page));
+            if index.pages.last() != Some(&page) {
+                index.pages.push(page)
+            }
+            index.anchors.push(Anchor::default());
+            index.original.push(d);
+        }
+        if self.resolved.is_some() {
+            self.resolved = Some(Arc::default());
+        }
     }
 
     pub(crate) fn covers(&self, id: BlockId) -> bool {

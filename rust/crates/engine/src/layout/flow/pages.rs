@@ -86,15 +86,10 @@ impl Pages {
         {
             return Ok(());
         }
-        if [true, false].into_iter().any(|header| {
-            furniture::slots(plan.styles, &page, header).any(|s| {
-                let v = s.definition;
-                v["kind"] == "text"
-                    && v["content"].as_str().is_some_and(|s| {
-                        ["{pageCount}", "{totalPages}", "{bookTotalPages}"].iter().any(|field| s.contains(field))
-                    })
-            })
-        }) {
+        if [true, false]
+            .into_iter()
+            .any(|header| furniture::slots(plan.styles, &page, header).any(|s| furniture::needs_total(s.definition)))
+        {
             return Ok(());
         }
         self.deliver(plan, worker, page, None, job)
@@ -171,7 +166,23 @@ impl Pages {
             self.heading = chapter.clone();
         }
         // A parity blank has no body but still belongs to the master.
-        let mut pieces = self.cache.compose(plan, worker, &mut page, &self.heading, total.unwrap_or_default())?;
+        let design = furniture::Design::page(plan, &page);
+        Self::decorate(&mut self.cache, &design, worker, &mut page, &self.heading, total.unwrap_or_default())?;
+        job.page(&page, total)?;
+        self.ready.push(Arc::new(page));
+        self.number_at = self.number_at.saturating_add(1);
+        Ok(())
+    }
+
+    pub(super) fn decorate(
+        cache: &mut furniture::Cache,
+        design: &furniture::Design<'_>,
+        worker: &mut Composer,
+        page: &mut Page,
+        heading: &furniture::RunningChapter,
+        total: usize,
+    ) -> Result<()> {
+        let mut pieces = cache.compose(design, worker, page, heading, total)?;
         if let Some(band) = &page.part_band {
             use crate::vdt::{Decoration, DecorationSource, PartContent};
             let axes = page.fragments[band.fragment].transform;
@@ -192,10 +203,6 @@ impl Pages {
         let (items, sources): (Vec<_>, Vec<_>) = pieces.into_iter().unzip();
         page.decorations = items.into();
         page.decoration_sources = sources.into();
-
-        job.page(&page, total)?;
-        self.ready.push(Arc::new(page));
-        self.number_at = self.number_at.saturating_add(1);
         Ok(())
     }
 }

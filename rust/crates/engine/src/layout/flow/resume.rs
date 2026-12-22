@@ -3,7 +3,7 @@
 //! A published page is final for this attempt. Only the snapshot is provisional.
 use super::{
     Content, Flow, Geometry, Item, LineRole, Page, PageBreak, Pages, Pagination, Role, balance, bands::Bands, floats,
-    fragment, rejoin, run_config,
+    fragment, furniture, rejoin, run_config,
 };
 use crate::{
     BlockId, Document, Error, Fragment, Offset, Result, Snapshot, Stage,
@@ -11,6 +11,7 @@ use crate::{
         Measured, Plan, Working,
         edit::{Change, Damage, Recomposition, Reflow, independent},
     },
+    quality::{RunningFontIssue, running},
     runtime::Job,
     sequence::Sequence,
     vdt::{Entry, Location},
@@ -19,6 +20,21 @@ use std::sync::Arc;
 
 // Keep both cancellation and delivery independent of the total book size.
 const BATCH: usize = 64;
+
+/// A stable body boundary and inherited mark, plus the distinct running
+/// text problems already reported before this revision.
+#[derive(Clone, Debug)]
+pub(crate) struct Tail {
+    first: BlockId,
+    heading: furniture::RunningChapter,
+    pub(in crate::layout) running: Vec<RunningFontIssue>,
+}
+
+impl Tail {
+    pub(super) fn new(first: BlockId, heading: furniture::RunningChapter) -> Self {
+        Self { first, heading, running: Vec::new() }
+    }
+}
 
 /// Establish the suffix once, while both the actual solver input and the
 /// retained measurements exist. A gap (including a hidden directive), a
@@ -35,11 +51,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || plan.outline.dependent
         || !plan.outline.parts.is_empty()
         || !plan.outline.sections.is_empty()
-        || styles.settings["layout"]["columnRule"]["enabled"] == true
-        || ["header", "footer"].iter().any(|&k| {
-            let policy = &styles.settings[k];
-            policy["enabled"] != false && policy["elements"].as_array().is_some_and(|elements| !elements.is_empty())
-        })
+        || furniture::depends_on_total(styles)
     {
         return None;
     }
@@ -74,6 +86,10 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
 
 struct Sheets<'a> {
     old: &'a Snapshot,
+    heading: &'a furniture::RunningChapter,
+    design: furniture::Design<'a>,
+    cache: furniture::Cache,
+    composer: &'a mut crate::Composer,
     first: usize,
     pages: Vec<(Arc<Page>, usize)>,
     damage: Vec<Damage>,
@@ -99,7 +115,7 @@ impl Sheets<'_> {
             // last folio, including any format selected before the run.
             let (last, _) = self.pages.last().ok_or(Error::InvalidPosition)?;
             let format = &last.number_format;
-            Pages::body(
+            let mut page = Pages::body(
                 &self.old.styles().page,
                 index,
                 last.number.saturating_add(1),
@@ -107,7 +123,10 @@ impl Sheets<'_> {
                 format.as_ref() == "decimal",
                 columns,
                 pieces.into(),
-            )
+            );
+            // No definition can read the total. The count is still unknown.
+            Pages::decorate(&mut self.cache, &self.design, self.composer, &mut page, self.heading, 0)?;
+            page
         };
         job.page(&page, None)?;
         self.damage.push(Damage { page: index, bounds: page.bounds, block: None });
@@ -152,10 +171,12 @@ pub(in crate::layout) fn resume(
     old: &Snapshot,
     doc: &Document,
     change: &Change,
-    max_pages: usize,
+    session: &mut crate::Session,
     job: &mut Job<'_>,
 ) -> Result<Option<Recomposition>> {
-    let Some(eligible) = old.tail else { return Ok(None) };
+    let Some(tail) = old.tail.as_deref() else { return Ok(None) };
+    let eligible = tail.first;
+    let max_pages = session.options.max_pages;
     let id = change.id;
     if id.chapter != eligible.chapter || id.index < eligible.index || change.measured.paragraph.opening.is_some() {
         return Ok(None);
@@ -184,6 +205,10 @@ pub(in crate::layout) fn resume(
     let mut bands = frames(first);
     let mut sheets = Sheets {
         old,
+        heading: &tail.heading,
+        design: furniture::Design::retained(doc, old, session.options.strict_fonts),
+        cache: furniture::Cache::default(),
+        composer: &mut session.composer,
         first,
         pages: Vec::with_capacity((old.page_count() - first).min(BATCH)),
         damage: Vec::new(),
@@ -274,6 +299,16 @@ pub(in crate::layout) fn resume(
     let entries = entries.splice(start.index..entry_end, Sequence::from_items(updated));
     job.cancel.check()?;
     let pages = old.pages.splice(first..page_end, Sequence::from_items(sheets.pages));
-    let (snapshot, damage) = change.commit(old, doc, entries, pages, sheets.damage, visited - 1)?;
+    let (mut snapshot, damage) = change.commit(old, doc, entries, pages, sheets.damage, visited - 1)?;
+    if snapshot.page_count() > old.page_count() {
+        let added = snapshot.pages.iter_from(old.page_count()).map(AsRef::as_ref);
+        let mut findings = Vec::new();
+        let coverage = running::findings(added, &tail.running, &mut findings);
+        if !coverage.is_empty() {
+            let state = snapshot.tail.as_mut().ok_or(Error::InvalidPosition)?;
+            Arc::make_mut(state).running.extend(coverage);
+            snapshot.diagnostics.append_pages(findings);
+        }
+    }
     Ok(Some((snapshot, damage, reflow)))
 }

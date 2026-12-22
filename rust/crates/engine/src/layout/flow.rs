@@ -12,6 +12,7 @@ mod region;
 mod rejoin;
 mod resume;
 pub(super) use region::{Region, region};
+pub(crate) use resume::Tail;
 pub(super) use resume::resume;
 
 use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
@@ -752,7 +753,7 @@ pub(super) fn paginate(
         work.unreserved = false;
         placed = floats.place(&geometry, &items, job, diagnostics)?;
     }
-    work.tail = resume::eligible(plan, work, &items);
+    let terminal = resume::eligible(plan, work, &items);
     let count = placed
         .slices
         .last()
@@ -894,5 +895,6 @@ pub(super) fn paginate(
         super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
+    work.tail = terminal.map(|start| Tail::new(start, pages.heading));
     Ok(pages.ready)
 }

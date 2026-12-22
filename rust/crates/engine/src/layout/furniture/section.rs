@@ -1,6 +1,6 @@
 //! Resolve standalone lesson pages once, before the VDT is delivered.
 //! The classification must be independent of preflight options and formats.
-use super::{Decoration, DecorationSource, Page, Plan, RunningElement, RunningOwner, Slot};
+use super::{Decoration, DecorationSource, Design, Page, Plan, RunningElement, RunningOwner, Slot};
 use crate::vdt::{Role, SectionContent};
 
 pub(super) fn page_element(slot: &Slot<'_>) -> bool {
@@ -23,7 +23,7 @@ fn editorial(template: &str) -> bool {
         && crate::config::design_text_literal(template).chars().any(char::is_alphabetic)
 }
 
-fn opener<'a>(plan: &Plan<'a>, page: &Page) -> Option<(usize, u8, &'a str)> {
+pub(super) fn opener<'a>(plan: &Plan<'a>, page: &Page) -> Option<(usize, u8, &'a str)> {
     let section = page.section.as_ref()?;
     let [fragment] = &*page.fragments else { return None };
     let Role::Heading(level) = fragment.role else { return None };
@@ -35,16 +35,11 @@ fn opener<'a>(plan: &Plan<'a>, page: &Page) -> Option<(usize, u8, &'a str)> {
     (!title.is_empty()).then_some((section.index, level, title))
 }
 
-pub(super) fn identify(
-    plan: &Plan<'_>,
-    page: &Page,
-    elements: &mut [RunningElement],
-    paint: &[(Decoration, DecorationSource)],
-) {
+pub(super) fn identify(plan: &Design<'_>, elements: &mut [RunningElement], paint: &[(Decoration, DecorationSource)]) {
     if !elements.iter().any(|e| e.content.is_some()) {
         return;
     }
-    if let Some((index, level, title)) = opener(plan, page) {
+    if let Some((index, level, title)) = plan.opener {
         let style = &plan.styles.settings["headingStyles"][index];
         let mut headings = 0;
         let mut others = 0;

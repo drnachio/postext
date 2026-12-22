@@ -94,7 +94,7 @@ pub struct VisualDocument {
     pub(crate) unreserved: bool,
     // Earliest block in the final chapter that can be paginated from
     // retained measurements after an independently verified page break.
-    pub(crate) tail: Option<BlockId>,
+    pub(crate) tail: Option<Arc<crate::layout::Tail>>,
     pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,

@@ -209,7 +209,7 @@ impl Session {
                         let (snapshot, damage) = candidate.publish(previous, doc, Some(region), job)?;
                         return Ok((snapshot, damage, Reflow::Region));
                     }
-                    if let Some(update) = super::flow::resume(previous, doc, candidate, self.options.max_pages, job)? {
+                    if let Some(update) = super::flow::resume(previous, doc, candidate, self, job)? {
                         return Ok(update);
                     }
                 }

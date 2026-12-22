@@ -1369,9 +1369,21 @@ The engine reuses the prefix and carries the pagination cursor over
 groups of paragraphs. A later unchanged paragraph starting at the
 same page boundary can end the operation with `Reflow::Region`.
 Reaching the end of the book yields `Reflow::Publication`, even if
-the edit affects only the last page. The full driver still handles
-unproven boundaries, loose paragraphs, reserved notes or floats,
-running elements and page-dependent references.
+the edit affects only the last page.
+
+Document headers, footers and column rules can stay on their original
+sheets. A new sheet uses the same slot, font and image resolution as
+a fresh layout, with the inherited chapter title and the next folio.
+A new side can be the first to select a missing glyph. Strict font
+failure leaves the previous revision intact. With fallback enabled,
+read the first new warning on the snapshot and each occurrence on
+`Page::running_font_issues`.
+
+When a text or image identifier contains `{pageCount}`, `{totalPages}`
+or `{bookTotalPages}`, check damage from the start of the book.
+A new last page can change every earlier footer. The complete driver
+also handles unproven boundaries, loose paragraphs, reserved notes or
+floats, section changes and page-dependent references.
 
 On an edit, `Stage::Page` can start at any physical page. Read
 `page.index`, which is zero based. A resumed pass sends only changed

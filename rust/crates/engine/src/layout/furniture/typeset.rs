@@ -1,9 +1,9 @@
 //! Measure a running element once for each effective design and width.
 //! A later page only translates the retained physical lines.
-use super::{RunningOwner, Slot, geometry::Size, inherit};
+use super::{Design, RunningOwner, Slot, geometry::Size, inherit};
 use crate::{
     Composer, Error, ParagraphStyle, PlacedLine, Rect, Result, Transform, WritingMode,
-    layout::{Plan, design},
+    layout::design,
     quality::{RunningFontIssue, RunningFontProblem},
 };
 use std::sync::Arc;
@@ -58,7 +58,7 @@ fn measure(
 }
 
 impl Slot<'_> {
-    pub(super) fn shape(&self, plan: &Plan<'_>, worker: &mut Composer, key: &Key, size: Size) -> Result<Text> {
+    pub(super) fn shape(&self, plan: &Design<'_>, worker: &mut Composer, key: &Key, size: Size) -> Result<Text> {
         let v = self.definition;
         let styles = plan.styles;
         let mut style = styles.body.overlay(v, &styles.page)?;

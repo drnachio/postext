@@ -15,10 +15,67 @@ use std::sync::Arc;
 
 /// The full printed prefix excludes the separator between prefix and title.
 /// Empty pages may inherit this pair from either adjacent chapter.
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct RunningChapter {
     pub title: Arc<str>,
     pub number: Arc<str>,
+}
+
+/// Inputs read by page furniture. They never require the measured
+/// paragraph list, cross-reference map or the rest of the flow plan.
+pub(super) struct Design<'a> {
+    doc: &'a crate::Document,
+    styles: &'a crate::Styles,
+    strict: bool,
+    title: &'a str,
+    opener: Option<(usize, u8, &'a str)>,
+}
+
+impl<'a> Design<'a> {
+    fn title(doc: &'a crate::Document, first: Option<&'a crate::ParsedChapter>) -> &'a str {
+        first
+            .and_then(|c| c.front.metadata["title"].as_str())
+            .or_else(|| doc.metadata()["title"].as_str())
+            .unwrap_or_default()
+    }
+
+    pub(super) fn page(plan: &Plan<'a>, page: &Page) -> Self {
+        Self {
+            doc: plan.doc,
+            styles: plan.styles,
+            strict: plan.strict,
+            title: Self::title(plan.doc, plan.chapters.first().map(AsRef::as_ref)),
+            opener: section::opener(plan, page),
+        }
+    }
+
+    /// The entry proof excludes section or heading changes on the new
+    /// sheet. An inline body edit cannot change the first chapter preamble.
+    pub(super) fn retained(doc: &'a crate::Document, prior: &'a crate::Snapshot, strict: bool) -> Self {
+        Self { doc, styles: prior.styles(), strict, title: Self::title(doc, prior.chapter(0)), opener: None }
+    }
+}
+
+fn field(element: &serde_json::Value) -> &str {
+    let key = if element["kind"] == "image" { "resourceId" } else { "content" };
+    element[key].as_str().unwrap_or_default()
+}
+
+pub(super) fn needs_total(element: &serde_json::Value) -> bool {
+    let value = field(element);
+    ["{pageCount}", "{totalPages}", "{bookTotalPages}"].iter().any(|token| value.contains(token))
+}
+
+/// A later physical side can activate a slot that has never been painted.
+/// Check the definitions, including the inactive side of the current page.
+pub(super) fn depends_on_total(styles: &crate::Styles) -> bool {
+    ["header", "footer"].iter().any(|&k| {
+        let policy = &styles.settings[k];
+        policy["enabled"] != false
+            && policy["elements"]
+                .as_array()
+                .is_some_and(|elements| elements.iter().any(|v| v["enabled"] != false && needs_total(v)))
+    })
 }
 
 /// Resolve a running heading or folio. A field value is always literal,
@@ -229,7 +286,7 @@ impl Cache {
     }
     pub fn compose(
         &mut self,
-        plan: &Plan<'_>,
+        plan: &Design<'_>,
         worker: &mut Composer,
         page: &mut Page,
         heading: &RunningChapter,
@@ -263,15 +320,9 @@ impl Cache {
             for slot in slots(styles, page, header) {
                 let v = slot.definition;
                 let size = slot.size(styles);
-                let title = plan
-                    .chapters
-                    .first()
-                    .and_then(|c| c.front.metadata["title"].as_str())
-                    .or_else(|| plan.doc.metadata()["title"].as_str())
-                    .unwrap_or_default();
-                let key = if v["kind"] == "image" { "resourceId" } else { "content" };
+                let title = plan.title;
                 let content = running_text(
-                    v[key].as_str().unwrap_or_default(),
+                    field(v),
                     &page.label,
                     self.total(styles.numerals, total),
                     title,
@@ -335,7 +386,7 @@ impl Cache {
         if !extra.is_empty() {
             page.running_font_issues = extra.into();
         }
-        section::identify(plan, page, &mut running, &out);
+        section::identify(plan, &mut running, &out);
         page.running = running.into();
         Ok(out)
     }

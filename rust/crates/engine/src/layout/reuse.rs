@@ -46,7 +46,7 @@ pub(super) struct Working<'a> {
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub sensitive: BTreeSet<BlockId>,
     pub unreserved: bool,
-    pub tail: Option<BlockId>,
+    pub tail: Option<super::Tail>,
     pub pages: Option<super::flow::Pages>,
     pub restarts: Vec<usize>,
     pub sheets: std::collections::BTreeMap<BlockId, super::SheetPlan>,

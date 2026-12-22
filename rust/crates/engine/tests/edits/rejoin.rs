@@ -343,3 +343,6 @@ fn ordinary_edits_preserve_running_page_numbers_and_later_named_destinations() {
 
 #[path = "rejoin/resume.rs"]
 mod resume;
+
+#[path = "rejoin/running.rs"]
+mod running;

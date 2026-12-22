@@ -146,32 +146,46 @@ pub(crate) fn inspect(
 
 // The same running title can occur on thousands of leaves. Keep the
 // per-page facts, and report each change of coverage once in physical order.
-fn distinct<'a>(pages: impl Iterator<Item = &'a Page>) -> impl Iterator<Item = (usize, &'a RunningFontIssue)> {
-    let mut seen = BTreeSet::new();
-    pages.flat_map(|p| p.running_font_issues.iter().map(move |f| (p.index, f))).filter(move |(_, f)| {
-        seen.insert((
-            matches!(f.source, DecorationSource::Header(_)),
-            f.family.as_ref(),
-            f.weight,
-            f.italic,
-            f.resolved,
-            f.problem,
-            f.characters.as_ref(),
-        ))
-    })
+fn key(f: &RunningFontIssue) -> impl Ord + '_ {
+    (
+        matches!(f.source, DecorationSource::Header(_)),
+        f.family.as_ref(),
+        f.weight,
+        f.italic,
+        f.resolved,
+        f.problem,
+        f.characters.as_ref(),
+    )
+}
+
+fn distinct<'a>(
+    pages: impl Iterator<Item = &'a Page>,
+    known: &'a [RunningFontIssue],
+) -> impl Iterator<Item = (usize, &'a RunningFontIssue)> {
+    let mut seen: BTreeSet<_> = known.iter().map(key).collect();
+    pages
+        .flat_map(|p| p.running_font_issues.iter().map(move |f| (p.index, f)))
+        .filter(move |(_, f)| seen.insert(key(f)))
 }
 
 impl Snapshot {
     /// Running text changes, each paired with its first physical page (zero
     /// based). Use [Page::running_font_issues] for every occurrence.
     pub fn running_font_issues(&self) -> impl Iterator<Item = (usize, &RunningFontIssue)> {
-        distinct(self.pages())
+        distinct(self.pages(), &[])
     }
 }
 
-pub(crate) fn findings(pages: &[Arc<Page>], out: &mut Vec<Diagnostic>) {
+/// Save the first occurrence of each reported problem. A new physical
+/// side can introduce another one without revisiting any prior sheets.
+pub(crate) fn findings<'a>(
+    pages: impl Iterator<Item = &'a Page>,
+    known: &'a [RunningFontIssue],
+    out: &mut Vec<Diagnostic>,
+) -> Vec<RunningFontIssue> {
     use RunningFontProblem::*;
-    for (page, f) in distinct(pages.iter().map(AsRef::as_ref)) {
+    let mut added = vec![];
+    for (page, f) in distinct(pages, known) {
         let slot = if matches!(f.source, DecorationSource::Header(_)) { "header" } else { "footer" };
         let family = &f.family;
         let weight = f.weight;
@@ -199,5 +213,7 @@ pub(crate) fn findings(pages: &[Arc<Page>], out: &mut Vec<Diagnostic>) {
         };
         d.page = Some(page);
         out.push(d);
+        added.push(f.clone());
     }
+    added
 }
