@@ -7521,3 +7521,46 @@ Compare the same controls with and without balancing, before and after
 an edit and in fresh sessions. Include the older protected picture
 window tests, two-column groups, late inline resources, explicit
 paragraph placement and the original unknown-position control.
+
+## 274 — Give a cited paragraph picture one insertion site (#2641)
+
+Accepted for the native preview. The [first-citation controls](CONFORMANCE.md#the-first-reference-to-a-paragraph-picture-2640-2641)
+distinguish the three locations a picture may have. Its reference
+belongs to the citing run. Its caption may come from the catalog or
+a separate authored field. The picture itself can follow the text
+the reader perceives as a unit. In 1.x the last of these appears as
+an extra resource block with an empty source range. Replacing the
+source chapter with those blocks would change the identifiers used
+by edits, contributors, comic fences, boundary indexes and returns
+from word processors.
+
+* Keep the parsed chapter and the original source ranges. Plan the
+  affected insertions once in the outline, in first-mention order.
+  Link an inserted object to the final block in its group. Reuse
+  the existing per-block location list and select the destination
+  by resource key. An editor can still reach a later declaration
+  through the source chapter.
+* Match exact keys before aliases. Read placement through the same
+  resource and type defaults used for measurement. Early explicit
+  placements stay authored. After a qualifying body citation, later
+  directives for that placement do not generate additional ink.
+  Ordinary floats keep the release and ownership rules of decision
+  273. A placement at `here` still needs its authored directive.
+* Step outside enclosing boxes and column or paragraph groups. Follow
+  heading chains into their opening text, keep list items together,
+  and follow a display into its continuation. References in footnote
+  definitions cannot place a figure. Attach the note-only warning to
+  the first reference, independently of the visible note number.
+* Give pagination and the uncomposed Word writer the same insertion
+  order. Preserve the resource destination, the order of two objects
+  sharing one anchor and the source of each authored caption. Resolve
+  the zero-width placement from the current revision in UTF-8 and
+  UTF-16. A prefix edit must never leave the old absolute offset in
+  a retained fragment.
+
+Require the published 1.x input and layout hashes to stay fixed.
+Check source ownership, preflight, reference locations, fresh and
+retained output, output from a re-opened project, and the cost of
+branches with and without paragraph resources. A match on locations
+alone is insufficient evidence for the layout of a formula or a
+multicolumn box.
