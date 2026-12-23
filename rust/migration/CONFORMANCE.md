@@ -12257,3 +12257,41 @@ title, body, lead and all three together. The four direct flow files
 are still missing the lead here. They contribute just the title and
 body edits. Only the save itself uses LibreOffice. The edits exercise
 the resulting XML and do not simulate keystrokes or tracked changes.
+
+## Word heading stories without layout (#2628)
+
+Use the JS environment and kernel choices from the [publication
+comparison](#check-the-contents-of-a-published-title-2627-2628).
+Run from `rust/`, with a new `d` and `t` as the Cargo target directory.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/flow.mjs "$d/$h"
+done
+cargo build --locked -p postext-engine --features pdf,raster --example word_probe
+env PATH="" "$t/debug/examples/word_probe" "$d/direct" < "$d/wasm/requests" > "$d/report"
+python3 -B migration/openers/flow.py "$d" "$d/direct" --check migration/results/heading-flow-before.json
+```
+
+The [25 stories](openers/flow-cases.mjs) exercise two different
+logical writers, named styles, anchors, generated text, missing
+values, alternative pages, duplicate and shadow labels, escaped
+breaks, pictures selected from Markdown, inline marks, a combining
+sign after a non-BMP character and a second heading. Both JS modes
+write each package twice and reapply it unchanged. The generic Rust
+probe initializes a separate engine for its physical tests. All 50
+flow requests use `Document::manuscript` without attaching that
+engine or its fonts. Inputs contain project settings, source and the
+original image bytes. They carry no coordinates or measured text.
+
+At `479b3d0a8` the [first inspection](results/heading-flow-before.json)
+finds 47 different projections. In 45 the source fields and story
+paragraphs diverge. Pictures differ in 24, rules in 23, visibility in
+four and explicit paragraph outline levels in six. Link destinations
+agree. The two-kernel reference files are identical. The initial
+timing controls are the two flowing DOCX rows of each span in
+[the original interchange run](results/heading-exchange-before.json)
+and [the latest pre-change run](results/heading-exchange-fitted.json).
+The expanded 50-case comparison is about correctness. Do not mix the
+generic debug probe timings with release publication measurements.

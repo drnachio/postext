@@ -7248,3 +7248,35 @@ intended for environments that already have a copy of the typeface.
   with an independent renderer as well as package inspection. Treat
   arbitrary replacement metrics, Microsoft Word and Google Docs as
   separate compatibility questions.
+
+## 266 — Project the same heading into a logical story (#2628)
+
+A flowing publication must accept a manuscript without a measured
+paragraph, VDT or font installation. The page proof may use the
+positioned glyphs of decision 263. A flow writer cannot derive its
+source map from those glyphs. Derive a common heading context from
+the source, parsed chapters, styles and outline. Reuse its substitute
+values, identity of the title, literal handling, field boundaries,
+face resolution and anchor graph. Bind physical folios only in the
+page pipeline.
+
+* Keep the ordinary heading as a structured paragraph, including its
+  destination and inline marks. A preceding or following label in
+  the same template is generated text with an independent identity.
+  Keep hidden source addressable and out of the outline. Never move
+  the heading's target to an arbitrary picture.
+* Use a source-only estimate of the design boxes to determine reading
+  order. The plain manuscript retains authored fields, omits decoration
+  and can display an image selected in Markdown. The styled book may
+  print other labels, illustrations and rules. Represent a rule as a
+  paragraph border. Keep style identifiers unique across different
+  designs, including hostile or colliding user-provided names.
+* Expand explicit escaped line breaks into separate paragraphs in the
+  styled story. In a plain manuscript a break atom covers the original
+  separator, including multiple empty lines. Map only actual source
+  intervals. A composite design, generated prefix or mirrored field
+  cannot change an unrelated span. Keep the existing guard for older
+  files and preserve evidence for any deliberate departure from 1.x.
+* Verify whole stories and emitted ZIPs in addition to round trips.
+  Treat visual fidelity of a renderer that repaginates a document as
+  a distinct question from reading order and safe source recovery.
