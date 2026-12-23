@@ -25,7 +25,7 @@ pub(super) struct Citations {
     pub captions: BTreeMap<Arc<str>, Text>,
     pub resource_notes: BTreeMap<Arc<str>, Text>,
     pub calls: BTreeMap<(BlockId, usize), Arc<str>>,
-    lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
+    pub(super) lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
     label_width: usize,
     seq: usize,
 }
@@ -136,55 +136,6 @@ impl Citations {
         }
     }
 
-    // The original interchange numbers the expanded content stream.
-    // The native API always addresses unmodified Markdown blocks.
-    fn interchange(&self, doc: &crate::Document, chapters: &[Arc<ParsedChapter>]) -> crate::vdt::LegacyOrder {
-        let mut order = crate::vdt::LegacyOrder::default();
-        for (chapter, c) in chapters.iter().enumerate() {
-            let mut cursor = 0;
-            let mut expansion = 0;
-            let mut notes = BTreeMap::new();
-            for (i, b, wrapped) in c.exchange_blocks(doc) {
-                let id = BlockId { chapter, index: i };
-                for before in [true, false] {
-                    if !before
-                        && b.footnote.is_none()
-                        && !matches!(&b.kind,BlockKind::Directive(name)if matches!(name.as_ref(),"references"|"bibliography"))
-                    {
-                        if cursor != i + expansion {
-                            order.authored.insert(id, cursor);
-                        }
-                        for span in b.text.spans.iter() {
-                            if let Inline::Footnote(key) = &span.role {
-                                notes.entry(key).or_insert(cursor);
-                            }
-                        }
-                        if wrapped {
-                            expansion += 2;
-                            cursor += 2;
-                        }
-                        cursor += 1;
-                    }
-                    if let Some(list) = self.lists.get(&(id, before)) {
-                        cursor += 1; // paragraph container
-                        for row in list {
-                            order.lists.insert(row.ordinal, cursor);
-                            cursor += 1;
-                        }
-                        cursor += 1;
-                    }
-                }
-            }
-            for (i, b) in c.blocks().enumerate() {
-                if let Some(key) = &b.footnote
-                    && let Some(&call) = notes.get(key)
-                {
-                    order.authored.insert(BlockId { chapter, index: i }, call);
-                }
-            }
-        }
-        order
-    }
     fn style(&self, styles: &Styles) -> Result<ParagraphStyle> {
         let settings = &styles.settings;
         let b = &settings["citations"]["bibliography"];
@@ -375,7 +326,6 @@ impl Outline {
                 )?;
             }
         }
-        self.legacy = Arc::new(output.interchange(doc, chapters));
         self.citation_pages = Some(Box::new(output));
         Ok(())
     }

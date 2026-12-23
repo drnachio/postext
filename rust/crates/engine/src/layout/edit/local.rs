@@ -464,7 +464,7 @@ impl Change {
         let index = Arc::new(ChapterIndex {
             parsed: self.parsed.clone(),
             entries,
-            wrapped: chapter.wrapped.clone(),
+            exchange: chapter.exchange.clone(),
             frames: chapter.frames.clone(),
             seeded: chapter.seeded.clone(),
         });

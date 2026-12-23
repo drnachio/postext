@@ -146,3 +146,11 @@ fn editing_a_definition_moves_the_note_and_preserves_old_pages() {
     assert!(changed.pages().eq(engine.compose(changed.document()).unwrap().pages()));
     assert!(update.damage.iter().any(|d| d.page == 0));
 }
+
+#[test]
+fn definitions_follow_their_first_exchange_call_and_keep_their_source() {
+    let source = "Intro.\n\nText[^a].\n\n[^a]: Note.\n\nAgain[^a].";
+    let view = compose(source, json!({}));
+    let order = view.reading_order().map(|r| (r.id.index, view.interchange_index(r.first))).collect::<Vec<_>>();
+    assert_eq!(order, [(0, 0), (1, 1), (2, 1), (3, 2)]);
+}

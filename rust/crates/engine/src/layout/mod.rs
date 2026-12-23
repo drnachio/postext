@@ -5,6 +5,8 @@ mod cited;
 mod contents;
 mod design;
 pub(crate) mod edit;
+mod exchange;
+pub(crate) use exchange::Exchange;
 mod flow;
 mod folios;
 pub(crate) mod furniture;
@@ -169,6 +171,8 @@ struct Plan<'a> {
 
 fn index(
     doc: &Document,
+    outline:&Outline,
+    flow_columns:bool,
     chapters: Vec<Arc<ParsedChapter>>,
     pages: &[Arc<Page>],
     work: Working<'_>,
@@ -204,9 +208,9 @@ fn index(
                     let sensitive = work.sensitive.contains(&BlockId { chapter, index });
                     (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
                 }));
-            let wrapped = parsed.exchange_blocks(doc).filter_map(|(i, _, wrapped)| wrapped.then_some(i)).collect();
+            let exchange=Exchange::build(doc,&parsed,outline,flow_columns);
             let frames = links.remove(&chapter).map(Arc::new);
-            (Arc::new(ChapterIndex { parsed, entries, wrapped, frames, seeded }), Offset::ZERO)
+            (Arc::new(ChapterIndex { parsed, entries, exchange, frames, seeded }), Offset::ZERO)
         },
     ))
 }
@@ -412,7 +416,7 @@ fn compose_reusing(
         tail.running = running;
         Arc::new(tail)
     });
-    let chapters = index(doc, chapters, &result, work);
+    let chapters = index(doc, &outline, session.styles.page.flow, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| {
         let count = page.finding_lines().count();
         (page, count)
@@ -429,8 +433,6 @@ fn compose_reusing(
         tail,
         sheets,
         targets: Arc::new(outline.targets),
-        #[cfg(feature = "csl")]
-        legacy: outline.legacy,
         #[cfg(feature = "csl")]
         citations: outline.citations.into_inner(),
         content_review,

@@ -137,8 +137,6 @@ pub(crate) struct Outline {
     #[cfg(feature = "csl")]
     pub(crate) citations: std::sync::OnceLock<Arc<crate::citations::csl::Edition>>,
     #[cfg(feature = "csl")]
-    pub(super) legacy: Arc<crate::vdt::LegacyOrder>,
-    #[cfg(feature = "csl")]
     pub(super) citation_pages: Option<Box<super::cited::Citations>>,
     #[cfg(feature = "csl")]
     pub(super) needs_citations: bool,

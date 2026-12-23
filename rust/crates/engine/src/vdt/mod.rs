@@ -80,15 +80,8 @@ pub(crate) struct ChapterIndex {
     pub seeded: Option<Arc<[usize]>>,
     pub parsed: Arc<ParsedChapter>,
     pub entries: Sequence<Arc<Entry>>,
-    // Authored indexes with a synthetic opening and closing directive.
-    pub wrapped: Arc<[usize]>,
-}
-
-#[cfg(feature = "csl")]
-#[derive(Debug, Default)]
-pub(crate) struct LegacyOrder {
-    pub authored: std::collections::BTreeMap<BlockId, usize>,
-    pub lists: std::collections::BTreeMap<usize, usize>,
+    // Sparse correspondence with the expanded 1.x content stream.
+    pub exchange: Option<Arc<crate::layout::Exchange>>,
 }
 
 /// A complete result. Clone to retain the geometry and resources of a
@@ -111,8 +104,6 @@ pub struct VisualDocument {
     pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,
-    #[cfg(feature = "csl")]
-    pub(crate) legacy: Arc<LegacyOrder>,
     #[cfg(feature = "csl")]
     pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
     pub(crate) content_review: Arc<crate::config::ContentReview>,

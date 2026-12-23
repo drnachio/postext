@@ -60,62 +60,13 @@ fn line_text<'a>(
     }
 }
 
-impl crate::ParsedChapter {
-    // Enumerate the unmodified source and flag the blocks which 1.x
-    // encloses in synthetic callouts. An existing box owns its embeds.
-    pub(crate) fn exchange_blocks<'a>(
-        &'a self,
-        doc: &'a crate::Document,
-    ) -> impl Iterator<Item = (usize, &'a Block, bool)> {
-        use crate::BlockKind;
-        let mut depth = 0usize;
-        self.blocks().enumerate().map(move |(i, b)| {
-            let wrapped = match &b.kind {
-                BlockKind::Begin(k) if k.as_ref() == "callout" => {
-                    depth += 1;
-                    false
-                }
-                BlockKind::End(k) if k.as_ref() == "callout" => {
-                    depth = depth.saturating_sub(1);
-                    false
-                }
-                BlockKind::Code(_) => true,
-                BlockKind::Resource(key) if depth == 0 => doc.resource(key).is_some_and(|r| {
-                    let p = r.placement_in(doc);
-                    p.inline() && p.get("span") == "page"
-                }),
-                _ => false,
-            };
-            (i, b, wrapped)
-        })
-    }
-}
-
 impl Snapshot {
-    /// Content ordinal for the 1.x exchange format after expanding lists,
-    /// fenced listings and inline resources that span a page.
+    /// Ordinal after inserting paragraph pictures, expanding wrappers
+    /// and lists and separating note definitions in the 1.x stream.
     /// The stable source address is always [Fragment::block].
     pub fn interchange_index(&self, fragment: &Fragment) -> usize {
         let id = fragment.block;
-        let wrapped = self.chapters.get(id.chapter).map_or(&[][..], |c| &c.wrapped[..]);
-        let before = wrapped.partition_point(|i| *i < id.index);
-        let inner = usize::from(
-            wrapped.get(before) == Some(&id.index)
-                && (matches!(fragment.role, crate::vdt::Role::Code) || fragment.object.is_some()),
-        );
-        #[cfg(feature = "csl")]
-        {
-            if let Some(g) = &fragment.generated
-                && fragment.contents_entry().is_none()
-                && let Some(i) = self.legacy.lists.get(&g.ordinal)
-            {
-                return *i;
-            }
-            if let Some(i) = self.legacy.authored.get(&fragment.block) {
-                return *i + inner;
-            }
-        }
-        id.index + 2 * before + inner
+        self.chapters.get(id.chapter).and_then(|c| c.exchange.as_ref()).map_or(id.index, |x| x.ordinal(fragment))
     }
     /// Block type in the 1.x interchange format. The native role remains
     /// available for clients that distinguish notes and generated content.

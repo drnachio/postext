@@ -194,3 +194,40 @@ fn an_inserted_picture_keeps_the_caret_in_its_separately_authored_caption() -> R
     }
     Ok(())
 }
+
+#[test]
+fn the_exchange_index_counts_insertions_and_omissions_without_renaming_source_blocks() -> Result<()> {
+    let engine = engine()?;
+    for (s, index, end) in [
+        (MENTION.to_string(), 2, 3),
+        (format!("{DECLARATION}\n\n{MENTION}"), 1, 3),
+        (format!("{MENTION}\n\nBetween.\n\n{DECLARATION}"), 2, 4),
+        (format!(":::columns{{count=2}}\n{MENTION}\n\nMore.\n:::"), 7, 8),
+        (format!(":::callout\n{MENTION}\n\nMore.\n:::"), 5, 6),
+        (format!("Text[^n].\n\n{MENTION}\n\n[^n]: Note."), 3, 4),
+        (format!("- {MENTION}\n- Last."), 3, 4),
+    ] {
+        let text = format!("Port.\n\n{s}\n\nAfter.");
+        let mut session = engine.session(book(&text)?)?;
+        let original = session.compose()?;
+        let next = session.edit(Edit::new(&original, 0, 0..0, "Mât "))?.snapshot;
+        for v in [&original, &next] {
+            let picture = v.fragment(v.reference_location("lamp").unwrap()).unwrap();
+            let last = v.reading_order().find(|r| r.first.lines.iter().any(|l| l.text() == "After.")).unwrap();
+            assert_eq!(v.interchange_index(picture), index, "{s}");
+            assert_eq!(v.interchange_index(last.first), end, "{s}");
+            assert_eq!(v.chapter(0).unwrap().len() - 1, last.id.index);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_paragraph_and_two_pictures_have_distinct_ordinals() -> Result<()> {
+    let engine = engine()?;
+    let text = format!("Port.\n\n:ref{{id=chart}} {MENTION}\n\nBetween.\n\n{DECLARATION}\n\nAfter.");
+    let v = engine.compose(&book(&text)?)?;
+    let order = v.reading_order().map(|r| (r.id.index, v.interchange_index(r.first))).collect::<Vec<_>>();
+    assert_eq!(order, [(0, 0), (1, 1), (1, 2), (1, 3), (2, 4), (4, 5)]);
+    Ok(())
+}

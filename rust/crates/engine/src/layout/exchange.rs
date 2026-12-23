@@ -1,0 +1,158 @@
+//! Expanded block numbers for 1.x interchange. A chapter keeps only
+//! the changes in the relation between authored and expanded indices.
+use super::{BodyBlock, Outline};
+#[cfg(feature = "csl")]
+use crate::BlockId;
+use crate::{BlockKind, Document, Fragment, Inline, ParsedChapter, vdt::Role};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+#[derive(Default, Debug)]
+pub(crate) struct Exchange {
+    // Source index, corresponding content index. Between two bases
+    // both indices advance at the same rate.
+    bases: Vec<(usize, usize)>,
+    inner: Vec<usize>,
+    inserted: BTreeMap<Arc<str>, usize>,
+    notes: BTreeMap<usize, usize>,
+    #[cfg(feature = "csl")]
+    lists: BTreeMap<usize, usize>,
+}
+
+impl Exchange {
+    pub(crate) fn ordinal(&self, f: &Fragment) -> usize {
+        #[cfg(feature = "csl")]
+        if let Some(g) = &f.generated
+            && f.contents_entry().is_none()
+            && let Some(&i) = self.lists.get(&g.ordinal)
+        {
+            return i;
+        }
+        let index = f.block.index;
+        if f.object.is_some()
+            && let Some(key) = &f.anchor
+            && let Some(&i) = self.inserted.get(key)
+        {
+            return i;
+        }
+        if let Some(&i) = self.notes.get(&index) {
+            return i;
+        }
+        let n = self.bases.partition_point(|&(start, _)| start <= index);
+        let (start, visible) = if n == 0 { (0, 0) } else { self.bases[n - 1] };
+        let inside = (matches!(f.role, Role::Code) || f.object.is_some()) && self.inner.binary_search(&index).is_ok();
+        visible + (index - start) + usize::from(inside)
+    }
+
+    fn record(&mut self, index: usize, cursor: usize) {
+        let (start, visible) = self.bases.last().copied().unwrap_or_default();
+        if cursor != visible + (index - start) {
+            self.bases.push((index, cursor));
+        }
+    }
+
+    #[cfg(feature = "csl")]
+    fn list(&mut self, outline: &Outline, id: BlockId, before: bool, cursor: &mut usize) {
+        if let Some(list) = outline.citation_pages.as_ref().and_then(|c| c.lists.get(&(id, before))) {
+            *cursor += 1;
+            for row in list {
+                self.lists.insert(row.ordinal, *cursor);
+                *cursor += 1;
+            }
+            *cursor += 1;
+        }
+    }
+
+    pub(super) fn build(
+        doc: &Document,
+        chapter: &ParsedChapter,
+        outline: &Outline,
+        flow_columns: bool,
+    ) -> Option<Arc<Self>> {
+        let mut order = Self::default();
+        let mut cursor = 0;
+        let mut boxes = 0usize;
+        let mut columns = 0usize;
+        let mut calls = BTreeMap::new();
+        let mut definitions = vec![];
+        let spans_page = |key: &str| {
+            doc.resource(key).is_some_and(|r| {
+                let p = r.placement_in(doc);
+                p.inline() && p.get("span") == "page"
+            })
+        };
+        for (i, step) in outline.body(chapter) {
+            let b = match step {
+                BodyBlock::Picture(key) => {
+                    let wrapped = usize::from(boxes == 0 && columns == 0 && spans_page(key));
+                    order.inserted.insert(key.clone(), cursor + wrapped);
+                    cursor += 1 + 2 * wrapped;
+                    continue;
+                }
+                BodyBlock::Authored(b) => b,
+            };
+            #[cfg(feature = "csl")]
+            order.list(outline, BlockId { chapter: chapter.number, index: i }, true, &mut cursor);
+            if let Some(key) = &b.footnote {
+                definitions.push((i, key));
+                continue;
+            }
+            #[cfg(feature = "csl")]
+            if outline.citation_pages.is_some()
+                && matches!(&b.kind,BlockKind::Directive(name) if matches!(name.as_ref(),"references"|"bibliography"))
+            {
+                continue;
+            }
+            let mut wrap = false;
+            let mut closes = false;
+            match &b.kind {
+                BlockKind::Begin(k) if matches!(k.as_ref(), "callout" | "composedPage") => boxes += 1,
+                BlockKind::End(k) if matches!(k.as_ref(), "callout" | "composedPage") => {
+                    boxes = boxes.saturating_sub(1)
+                }
+                BlockKind::Begin(k) if k.as_ref() == "columns" && flow_columns && (boxes == 0 || columns > 0) => {
+                    if columns == 0 {
+                        cursor += 1;
+                    }
+                    columns += 1;
+                }
+                BlockKind::End(k) if k.as_ref() == "columns" && columns > 0 => {
+                    columns -= 1;
+                    closes = columns == 0;
+                }
+                BlockKind::Code(_) => wrap = true,
+                BlockKind::Resource(key) if boxes == 0 && columns == 0 => wrap = spans_page(key),
+                _ => {}
+            }
+            order.record(i, cursor);
+            if !outline.notes.is_empty() {
+                for span in b.text.spans.iter() {
+                    if let Inline::Footnote(key) = &span.role {
+                        calls.entry(key).or_insert(cursor);
+                    }
+                }
+            }
+            if wrap {
+                order.inner.push(i);
+            }
+            cursor += 1 + usize::from(closes) + 2 * usize::from(wrap);
+        }
+        #[cfg(feature = "csl")]
+        if let Some(index) = chapter.len().checked_sub(1) {
+            order.list(outline, BlockId { chapter: chapter.number, index }, false, &mut cursor);
+        }
+        for (index, key) in definitions {
+            if let Some(&n) = calls.get(key) {
+                order.notes.insert(index, n);
+            }
+        }
+        if order.bases.is_empty() && order.inner.is_empty() && order.inserted.is_empty() && order.notes.is_empty() {
+            #[cfg(feature = "csl")]
+            if !order.lists.is_empty() {
+                return Some(Arc::new(order));
+            }
+            return None;
+        }
+        Some(Arc::new(order))
+    }
+}
