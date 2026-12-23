@@ -645,3 +645,37 @@ fn reading_styles_escape_xml_and_css_and_name_the_base_face() {
     let css = String::from_utf8(archive(&plain, Format::Epub).remove("OEBPS/styles/book.css").unwrap()).unwrap();
     assert!(!css.contains(".hs-") && !css.contains("font-family:\"Noto Sans, Test\""));
 }
+
+#[test]
+fn fixed_readers_keep_authored_dashes_and_omit_discretionary_hyphens_from_copy() {
+    let source = ":::callout{type=\"card\" title=\"A considerably longer coast\"}\nInside. Much more text follows. This is the last line.\n:::\n\nA long-distance coastal path.";
+    let mut cfg = json!({
+        "page":{"dpi":72,"width":{"value":158,"unit":"pt"},"height":{"value":480,"unit":"pt"},
+        "margins":{"top":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},
+            "left":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}},
+        "layout":{"layoutType":"single"},
+        "calloutStyles":[{"id":"card","numbering":{"placement":"runIn","label":"Lemma"}}]
+    });
+    cfg["bodyText"] = json!({"hyphenation":{"enabled":true,"locale":"en-us"},
+        "fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"}});
+    let view = compose(&[source], cfg);
+    let mut count = 0;
+    for line in view.pages().flat_map(|p| p.fragments.iter()).flat_map(|f| f.lines.iter()) {
+        if line.line.inserted_hyphen {
+            count += 1;
+            assert!(line.line.hyphenated && line.text().ends_with('-') && !line.line.hard_hyphen);
+        }
+    }
+    assert!(count > 0);
+    let book = archive(&view, Format::EpubFixed);
+    let page = xml(&book["OEBPS/pages/page-0001.xhtml"]);
+    let copy = page.descendants().find(|node| node.attribute("class") == Some("copy")).unwrap();
+    let text = copy.descendants().filter(|n| n.is_text()).map(|n| n.text().unwrap()).collect::<String>();
+    for word in ["considerably", "Inside.", "follows.", "long-distance"] {
+        assert!(text.contains(word), "{word} in {text:?}");
+    }
+    let html = String::from_utf8(view.export(Format::Html).unwrap().bytes).unwrap();
+    let (_, copy) = html.split_once("<div class=\"copy\">").unwrap();
+    assert!(!copy.contains("consid-</span>"));
+    assert!(copy.contains("long-distance") || copy.contains("long-</span><span"));
+}

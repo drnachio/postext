@@ -106,14 +106,18 @@ impl Projection<'_> {
                             }));
                         }
                     }
-                    let mut t =
-                        self.text(std::slice::from_ref(&tab.line), Some(&tab.text), "calloutLabel", f.transform, None)?;
-                    t.source = Some(Source { block_key: Some(format!("{}-label", key(f))) });
-                    s.items.push(Item::Text(t));
                 }
+                // Place both backgrounds first. The text frame order is
+                // also the order of the stories in the design map.
                 if !frame.header.is_empty() {
                     let mut t = self.text(&frame.header, Some(&frame.title), "calloutTitle", f.transform, None)?;
                     t.source = Some(Source { block_key: Some(format!("{}-title", key(f))) });
+                    s.items.push(Item::Text(t));
+                }
+                if let Some(tab) = &frame.label {
+                    let mut t =
+                        self.text(std::slice::from_ref(&tab.line), Some(&tab.text), "calloutLabel", f.transform, None)?;
+                    t.source = Some(Source { block_key: Some(format!("{}-label", key(f))) });
                     s.items.push(Item::Text(t));
                 }
             }

@@ -71,6 +71,13 @@ impl Reader<'_> {
         Ok(outer)
     }
 }
+/// Keep a generated break in the artwork only. A free joint inside a
+/// URL can also be marked hyphenated and end in a literal ASCII dash.
+pub(super) fn copy_text(line: &crate::PlacedLine) -> &str {
+    let text = line.text();
+    if line.line.inserted_hyphen { text.strip_suffix('-').unwrap_or(text) } else { text }
+}
+
 /// A slice of a physical line in the selectable layer. A punctuation
 /// prefix can precede the initial in the DOM while occupying a different
 /// position in the text layer and in the original SVG.
@@ -87,11 +94,15 @@ impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
     fn from(line: &'a crate::PlacedLine) -> Self {
         Self {
             line,
-            range: 0..line.text().len(),
+            range: 0..copy_text(line).len(),
             design: None,
             linked: false,
             bounds: line.advance_bounds(),
-            after: if line.role.is_text() && line.role != crate::vdt::LineRole::Body { "" } else { "\n" },
+            after: if (line.role.is_text() && line.role != crate::vdt::LineRole::Body) || line.line.hyphenated {
+                ""
+            } else {
+                "\n"
+            },
         }
     }
 }

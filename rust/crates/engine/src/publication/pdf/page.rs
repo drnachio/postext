@@ -192,7 +192,10 @@ impl<'a> Output<'a> {
         match g.owner {
             Owner::Fragment(_, location) => {
                 let f = self.book.view.fragment(location).ok_or(Error::InvalidPosition)?;
-                p.state.item = self.book.locate(f, location);
+                // A continued frame can paint its title again. Only the
+                // first occurrence belongs to the logical paragraph.
+                p.state.item =
+                    if f.callout.is_some() && f.first_line != 0 { None } else { self.book.locate(f, location) };
                 p.state.tag = p.state.item.and_then(|i| self.tags.item(i));
                 if let (Some(i), Some(root), Some(cap)) =
                     (p.state.item, p.state.tag, f.opening.as_deref().and_then(|o| o.initial.as_ref()))

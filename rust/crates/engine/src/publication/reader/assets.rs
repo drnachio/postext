@@ -199,7 +199,7 @@ impl Assets {
                 let mut used = BTreeSet::new();
                 for page in book.view.pages() {
                     for f in page.fragments.iter() {
-                        for l in f.lines.iter() {
+                        for l in f.positioned_lines() {
                             for run in l.line.runs.iter() {
                                 used.insert(run.font);
                                 if let Some(label) = run.chip.as_ref().and_then(|chip| chip.label.as_ref()) {

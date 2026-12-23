@@ -190,6 +190,74 @@ def validators(folder, original):
     return result
 
 
+def idml_words(folder, case):
+    # The first pre-placement receipt uses raw Content nodes. Also
+    # preserve paragraph breaks inside an original, multi-field story.
+    text = []
+    with ZipFile(folder / case / 'book.idml') as book:
+        design = ET.fromstring(book.read('designmap.xml'))
+        for story in nodes(design, 'Story'):
+            if not story.get('src'):
+                continue
+            root = ET.fromstring(book.read(story.get('src')))
+            for el in root.iter():
+                if name(el) == 'Content':
+                    text.append(el.text or '')
+                elif name(el) == 'Br':
+                    text.append('\n')
+            text.append('\n')
+    return ''.join(text).split()
+
+
+def verify_reading(roots, host, direct, delta, detached=False):
+    pdf = delta['ua1.pdf']
+    check(all(r['inPaintOrder'] for r in direct['ua1.pdf'].values()), 'marked content order')
+    check(set(pdf.get('tags', [])) <= {'runQuote'}, pdf)
+    check(set(pdf.get('order', [])) <= {'joined', 'narrow', 'runWide'}, pdf)
+    stop = set() if detached else {'runList'}
+    check(set(pdf['nonSpace']) == MISSING | stop, pdf)
+    check(set(pdf['origins']) <= MISSING | stop, pdf)
+    check(not pdf.get('pages'), pdf)
+    for case in MISSING:
+        check('\0' in host['ua1.pdf'][case]['nonSpace'] and '\0' not in direct['ua1.pdf'][case]['nonSpace'], case)
+    bullets = {'markList', 'runList'}
+    for file in ('flow.epub', 'fixed.epub', 'fixed.html'):
+        check(set(delta[file].get('nonSpace', [])) <= bullets, file, delta[file])
+        for case in bullets:
+            a = host[file][case]
+            b = direct[file][case]
+            if file == 'flow.epub':
+                check(a['listItems'] == b['listItems'] == (2 if case == 'runList' else 1), file, case)
+            lhs, rhs = [r['nonSpace'].replace('•', '') for r in (a, b)]
+            if case in stop:
+                lhs = lhs.replace('(Thecoast).Inside.', '(Thecoast)Inside.')
+            check(lhs == rhs, (file, case, a, b))
+        if file != 'flow.epub':
+            check({'considerably', 'Inside.', 'follows.'} <= set(direct[file]['runWide']['words']), file)
+    # A paragraph break can be encoded as Br in a story, a Unicode
+    # line separator, or a boundary between two physical text frames.
+    different = [case for case in sorted(CASES)
+                 if idml_words(roots['wasm'], case) != idml_words(roots['direct'], case)]
+    check(set(different) == stop, 'IDML words', different)
+    check(set(delta['book.idml'].get('nonSpace', [])) == stop, 'IDML order', delta['book.idml'])
+    return dict(idmlWords=len(CASES)-len(different), different=different)
+
+
+def check_changes(folder, output, direct):
+    earlier, _ = read(folder)
+    for case in CASES:
+        for key in ('paint', 'origins', 'parts', 'pages'):
+            check(earlier['ua1.pdf'][case][key] == direct['ua1.pdf'][case][key], case, key)
+    tabs = {'both', 'first', 'repeat', 'split', 'top', 'bottom', 'joined', 'color', 'cards'}
+    changed = {'ua1.pdf': {k for k, row in earlier['ua1.pdf'].items() if not row['inPaintOrder']},
+               'flow.epub': tabs | {'tab', 'upper', 'sharp'}, 'book.idml': tabs,
+               'fixed.html': {'runWide'}, 'fixed.epub': {'runWide'}}
+    for file in FILES:
+        found = {c for c in CASES if (folder / c / file).read_bytes() != (output / c / file).read_bytes()}
+        check(found == changed[file], file, found)
+    print('Changed files', {k: len(v) for k, v in changed.items()})
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for key in ('hosts', 'direct', 'bare'):
@@ -197,6 +265,8 @@ def main():
     for key in ('check', 'output', 'before'):
         parser.add_argument('--' + key, type=Path)
     parser.add_argument('--validated', action='store_true')
+    parser.add_argument('--require-reading', action='store_true')
+    parser.add_argument('--placed', type=Path)
     args = parser.parse_args()
     roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
     result = dict(inputs=fingerprint(CASES))
@@ -208,6 +278,10 @@ def main():
         print(h, 'out of paint order', result[h]['outOfOrder'], 'NUL', result[h]['nul'],
               'stories', result[h]['stories'])
     result['differences'] = compare(host, direct)
+    if args.placed:
+        check_changes(args.placed, args.direct, direct)
+    if args.require_reading:
+        result['reading'] = verify_reading(roots, host, direct, result['differences'])
     if args.validated:
         result['validation'] = {h: validators(roots[h], h == 'wasm') for h in ('wasm', 'direct')}
     if args.before:

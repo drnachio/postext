@@ -220,8 +220,17 @@ impl Tags {
                     t.heading_images.insert((i, index), figure);
                 }
             }
+            // Register the title and tab before attaching any of the
+            // nested block nodes. Their MCRs arrive later, during paint.
+            // Appending them directly to the Div would read the children first.
+            let text_node = if f.callout.as_ref().is_some_and(|frame| !frame.header.is_empty() || frame.label.is_some())
+            {
+                t.child(Some(node), "P")
+            } else {
+                node
+            };
             let item_nodes = first_node..t.nodes.len();
-            t.items.push(Some(node));
+            t.items.push(Some(text_node));
             if let Some(board) = f.comic() {
                 if board.strip().is_some_and(|s| s.caption_above) {
                     t.line(i, LineRole::Caption);

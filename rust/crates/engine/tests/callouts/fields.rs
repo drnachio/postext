@@ -206,7 +206,80 @@ fn idml_and_fixed_html_expose_one_copy_of_each_field() {
     let bytes = v.export(Format::Idml).unwrap().bytes;
     let book = idml::Document::read(&bytes).unwrap();
     let stories = book.stories.values().map(|s| s.plain_text()).collect::<Vec<_>>();
+    assert!(stories[0].trim() == "STRAßE COAST" && stories[1].trim() == "Plan Á", "{stories:?}");
     for word in ["Plan Á", "STRAßE COAST", "Inside."] {
         assert_eq!(stories.iter().filter(|s| s.trim() == word).count(), 1, "{stories:?}");
+    }
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn the_reader_uses_the_placed_title_once_and_embeds_a_label_only_face() {
+    use postext_engine::{Engine, FontDescriptor, Format};
+    let mut fonts = Engine::new();
+    fonts.register_font("EB Garamond", super::ROMAN).unwrap();
+    let mut face = FontDescriptor::new("Tab font");
+    face.redistributable = true;
+    fonts.register_font(face, super::BOLD).unwrap();
+    let mut cfg = config();
+    cfg["calloutStyles"][0]["label"]["fontFamily"] = json!("Tab font");
+    let source = SOURCE.replace("Inside.", &"The coast stretched out ahead of them. ".repeat(42));
+    let view = fonts.compose(&book(&source, cfg)).unwrap();
+    assert!(view.locations(id(1)).len() > 1);
+    let html = String::from_utf8(view.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert_eq!(html.matches("STRAßE COAST Plan Á").count(), 1);
+    assert!(!html.contains("(CONTINUED)"));
+    let epub = view.export(Format::Epub).unwrap();
+    let entries = postext_compress::unzip(&epub.bytes, 8_000_000).unwrap();
+    let story = entries.iter().find(|f| f.name == b"OEBPS/text/chapter-001.xhtml").unwrap();
+    let src = std::str::from_utf8(&story.data).unwrap();
+    assert_eq!(src.matches("STRAßE COAST Plan Á").count(), 1);
+    assert!(!src.contains("(CONTINUED)"));
+    let embedded = entries.iter().filter(|f| f.name.starts_with(b"OEBPS/fonts/")).collect::<Vec<_>>();
+    assert_eq!(embedded.len(), 1);
+    assert_eq!(embedded[0].data.len(), super::BOLD.len());
+    assert!(embedded[0].data == super::BOLD);
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn a_wrapped_heading_and_a_label_without_a_title_keep_their_own_words() {
+    use postext_engine::Format;
+    let title = "The coast and the sea in a sheltered harbour in the north";
+    for (attr, expected) in [
+        (format!("title=\"{title}\""), format!("{} A &amp; B", title.to_uppercase())),
+        (String::new(), "A &amp; B".to_string()),
+    ] {
+        let source = format!(":::callout{{type=\"card\" {attr} label=\"A & B\"}}\nInside.\n:::");
+        let view = engine().compose(&book(&source, config())).unwrap();
+        if !attr.is_empty() {
+            assert!(view.fragment(view.locations(id(0))[0]).unwrap().callout.as_ref().unwrap().header.len() > 1);
+        }
+        let html = String::from_utf8(view.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+        assert_eq!(html.matches(&expected).count(), 1, "{html}");
+        assert!(html.find(&expected).unwrap() < html.find("Inside.").unwrap());
+    }
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn tagged_title_and_label_precede_the_body_without_repeating_continuations() {
+    use postext_engine::Format;
+    let input = SOURCE.replace("Inside.", &"The coast stretched out ahead of them. ".repeat(42));
+    for targets in [json!(["pdfa-2u", "pdfua-1"]), json!(["pdfa-4", "pdfua-2"])] {
+        let mut cfg = config();
+        cfg["pdfGeneration"] = json!({"conformance":targets});
+        let view = engine().compose(&book(&input, cfg)).unwrap();
+        assert!(view.locations(id(1)).len() > 1);
+        let pdf = view.export(Format::Pdf).unwrap();
+        let data = String::from_utf8_lossy(&pdf.bytes);
+        let structure = data.lines().filter(|s| s.contains("/Type /StructElem ")).collect::<Vec<_>>();
+        let owner = structure.iter().position(|s| s.contains("/S /Div ")).unwrap();
+        assert!(!structure[owner].contains("/MCR"));
+        let head = structure[owner + 1];
+        assert!(head.contains("/S /P ") && head.contains("/MCID 1 ") && head.contains("/MCID 2 "), "{head}");
+        assert_eq!(head.matches("/MCR").count(), 2);
+        let body = structure[owner + 2];
+        assert!(body.contains("/S /P ") && body.contains("/MCID 3 "), "{body}");
     }
 }

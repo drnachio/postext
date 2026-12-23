@@ -348,15 +348,38 @@ impl Reader<'_> {
                 out.push_str("</li>\n");
                 continue;
             }
-            if f.callout.is_some() {
+            if let Some(frame) = &f.callout {
                 write!(out, "<aside role=\"note\"")?;
                 self.attributes(out, i)?;
                 out.push('>');
-                if !t.value.is_empty() {
+                // These are plain fields on the opening directive. Use
+                // the first frame's spelling, including style capitals.
+                // The logical item never contains a continuation suffix.
+                let heading = !frame.header.is_empty() || frame.label.is_some();
+                if heading {
                     out.push_str("<p><strong>");
                 }
-                self.inline(out, i, t, &item.breaks, true)?;
-                if !t.value.is_empty() {
+                for &(_, page) in &item.breaks {
+                    self.page_mark(out, page)?;
+                }
+                for (j, row) in frame.header.iter().enumerate() {
+                    if j > 0 {
+                        let prev = &frame.header[j - 1];
+                        if prev.line.last {
+                            out.push_str("<br/>");
+                        } else if prev.title_separator(row) {
+                            out.push(' ');
+                        }
+                    }
+                    write!(out, "{}", Xml(super::opening::copy_text(row)))?;
+                }
+                if let Some(tab) = &frame.label {
+                    if !frame.header.is_empty() {
+                        out.push(' ');
+                    }
+                    write!(out, "{}", Xml(tab.line.text()))?;
+                }
+                if heading {
                     out.push_str("</strong></p>\n");
                 }
                 frames.push(item.read.id);

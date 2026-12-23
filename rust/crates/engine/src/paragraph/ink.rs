@@ -797,6 +797,7 @@ impl Ink {
             tracking: spec.tracking,
             hyphenated: spec.hyphenated,
             hard_hyphen: spec.hard,
+            inserted_hyphen: last.hyphen,
             last: spec.last,
             overfull: pen > spec.width + 0.5,
         }))
