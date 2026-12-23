@@ -17543,3 +17543,13 @@ the fixture and all writers and weigh 14,983,264 / 16,789,801 bytes.
 The Rust files lack editable fields and artwork so these timings cannot
 establish a speedup at parity. [Review measurements](results/heading-review-exchange-before.json)
 use the reader method in #2629, with 62 available inputs per host.
+## Edit a lead at the seam between two boxes (#2630)
+
+[Original 78 inputs](results/heading-field-review-before.json) using
+the same read and apply protocol as #2629. For the page-wide facsimile
+prefix insertion, p50 / p95 / p99 ms were .452 / .643 / .887 in JS on
+WASM, .431 / .580 / .604 in JS on the addon, .152 / .158 / .163 in
+Rust and .265 / .276 / .286 in bare WASM. Rust requested 694 allocations
+for 443,877 bytes. Peak RSS across all cases in the same order was
+179,847,168 / 172,277,760 / 5,308,416 / 122,126,336 bytes. All four
+paths changed the wrong field for this insertion.

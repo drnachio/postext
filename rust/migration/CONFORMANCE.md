@@ -12080,3 +12080,28 @@ All 16 report differences are retained. Ten concern decision 262 and
 six concern generated labels in the original styled book. JS reports a
 source-less rejection and Rust emits `docxGeneratedReview`. No change
 to generated content should enter Markdown.
+## Edit independent Word heading fields (#2630)
+
+From the interchange control in `rust/`, prepare another input directory
+and run the same four review commands, using `fields` in place of
+`edits` in the paths. The original producers, the JS reader and the
+two Rust targets are pinned before the fix at `fef24c244`.
+
+```sh
+python3 -B migration/openers/field-review.py "$d/fields" --prepare "$d" "$d/direct"
+# Run the four review commands from #2628 with the new directory here.
+p=migration/results/heading-field-review
+python3 -B migration/openers/field-review.py "$d/fields" --check "$p-before.json"
+```
+
+For timing use the same commands without `--smoke` and `--output`
+with a new path. Thirteen edits, two spans and three contracts give
+78 inputs per reader. The [baseline](results/heading-field-review-before.json)
+includes 36 incorrect chapters through JS, 48 through Rust and 20
+differences between reports. For example, an insertion of *A* and a
+space at the start of *Cape Verde* changes the end of *First light*
+in both facsimile readers. Deleting the full lead in the styled book
+and manuscript removes the rest of the heading line through JS. The
+test requires a rejection for an added break or braces, verifies the
+source of an unrelated body edit, and checks quoted and non-BMP text,
+duplicate visible strings and simultaneous title and lead edits.

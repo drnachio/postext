@@ -7196,3 +7196,28 @@ Do not convert the opener to a bitmap. Preserve the existing internal
 page destination in IDML. A text hyperlink to a page and a URL whose
 value happens to begin with a hash behave differently in InDesign.
 External application import remains an independent gate.
+## 264 — Separate Word fields using the exported heading syntax (#2630)
+
+Two disjoint bookmarks in a released 1.149.1 facsimile can be parts
+of the same numbered heading or opener. Joining them for the diff
+places an insertion at the start of the second field at the end of the
+first. Treating a removed lead as an ordinary deleted paragraph in a
+flow document can remove the closing quote, other attributes and the
+end of the line.
+
+Read the original heading line of the export snapshot at the mapped
+offset, using the existing attribute grammar and its UTF-16 value
+ranges. Keep boxes in a shared diff only when they belong to the same
+field. Continue to handle overlaps before any such separation. Keep
+the title, its marker, attribute delimiters, and unrelated properties
+separate. Limit changes to the addressed field and never infer identity
+from visible text or the current revision. Preserve normal conflict
+translation. Avoid joining a Word paragraph across these boundaries.
+
+Use the current JS typographic substitution policy for a straight
+delimiter typed within its own quoted value. The word before the edit
+can affect the opening or closing choice. Reject an unrepresentable
+attribute edit as a unit, including a new physical line or braces in
+the trailing attribute blob. The heading grammar cannot preserve nested
+braces. Preserve other edits in the return and explain the rejection
+in both reader APIs. Test new and existing writers independently.

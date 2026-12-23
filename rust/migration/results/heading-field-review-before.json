@@ -1,0 +1,4889 @@
+{
+  "source": "ab54232b5e5111b776613c297e017672aec8954aee86b5b0bdfb8dd46642bd30",
+  "inputs": {
+    "original-column-book-both": "6da6f0aef4a9f3e4544f35579a2bd7ecd64377d23e273c101ddae888827ac3df",
+    "original-column-book-bothfields": "17790a967ef055fccf14ad6bdcded923916edbad71063bc3464caa1b6cddd2ee",
+    "original-column-book-braces": "6f459662335434f1d7e3959bace60221297e99d2be1ee0e20927ea527b6a9524",
+    "original-column-book-break": "d10b2881a4f46d67d7d2d0ca5c18bdc7d932747dee50d3ddad41fbba36cfa491",
+    "original-column-book-close": "b189aa494c4e1ddb014f7b33dc4505c2d87eb5012e4e2a574e7ff5822df2accf",
+    "original-column-book-delete": "bf26e6e3053e37d2e9becd68aefebe81d912780891202490283589ad21142b11",
+    "original-column-book-first": "d753384880e3c664f0a7278a6fab141fb8770c5a4c47886e4b23399ff9f64f01",
+    "original-column-book-initial": "ebd60b69343e18fd4a3701b44c799a6c50946efc860cdba7897e68c110f2f64c",
+    "original-column-book-last": "47ea1759f32183526f7f6c4fb79b107b8f4a9839a21c20a5270c2b9702486c39",
+    "original-column-book-neighbor": "fc7735e4b9f064bc08b0a85c24a8735406268e5face2052227394ed2c50817e7",
+    "original-column-book-quotes": "279d9176f000b0a6e01e7c11b44f25772e4ec5554af56c09dc651c8c5fa28e48",
+    "original-column-book-same": "6491af9bf2a15ee808a2a5069337dd438137100541a5b63656cb301adec62464",
+    "original-column-book-unicode": "99a4a9dc3e6e9bd864826c0a448234a1d951b80a7bbbf83ee70e34e681df13ad",
+    "original-column-facsimile-both": "bfcc7609b1e0ceb669b05966653a80fd73676665ae357e8208a1a904c7078839",
+    "original-column-facsimile-bothfields": "ada9fb6119e7765a8910391ffc8bddde871c8dbbe57eb6c5105ff1166d98e48f",
+    "original-column-facsimile-braces": "36d0de2d61b002fb4b253a724d1b03a69f221f90cf8afa8db6e17d4b2f8063a2",
+    "original-column-facsimile-break": "64b061e779fdace3f827dae9e3ee9aca7ecc5e9cbefed21fb75ed70c3a18ccad",
+    "original-column-facsimile-close": "8c1ab28935421dba42e7f840824b71ddaa2b3cccd4a5e9798ab6eb4dcd37aa99",
+    "original-column-facsimile-delete": "86981154ad3e1822180ae8a9157ae3c7ce42e310287f5f375ee6b093ce6b57d4",
+    "original-column-facsimile-first": "0f062d3ea9621a6fed26052b1ba61bd5d40b301b295c1bc61d5a17170bd7529e",
+    "original-column-facsimile-initial": "707ca2ca5f9f68ddd2e7682af0af4d7ce0b3b6189f48b3d40313e3086aea983f",
+    "original-column-facsimile-last": "a4cfdd6a19af3c1087c74b35ec340223308d50e63653168c5e03320633c4f27f",
+    "original-column-facsimile-neighbor": "e62e8eef2485c40d9386a0abcd9682c633bdf3b866189701864fdb71d7730611",
+    "original-column-facsimile-quotes": "4d6b46d250fc359a78c354e41f0bfdca7e0610ef0d7c84a50d87b26c91a1dd11",
+    "original-column-facsimile-same": "283e0a8de0576743c739cd9e318065fa9353d9683108f7239347965dac76ee91",
+    "original-column-facsimile-unicode": "205e35fd419e1b99ea7377af075a27690cafed8aabdee2ba3b1d896dad19489c",
+    "original-column-manuscript-both": "98c3480fe66957df7822a845f769cbb6f297106b45d77b77552911886354eda9",
+    "original-column-manuscript-bothfields": "baf79f0436bf536303152c9f7abae5bb3cfcc8272584f91a7c7f3c2ba6e094c3",
+    "original-column-manuscript-braces": "16071d8288b9a9ae5dea8a45dac4552b8d4b4fd0c6e4dcf99ec0f92c202ce5a7",
+    "original-column-manuscript-break": "0d97b8f1277ca5717bdf2fbaddacd2cb81055ff34c7ca0e23de83b935120d536",
+    "original-column-manuscript-close": "605b71176588cb2a5e87557d920407149fad0df1828565f25d54d32a7b3d2145",
+    "original-column-manuscript-delete": "9c59d2e2256784c96382521c723e21145ad24dbfaa72efc8a0b3ba8e15c873a6",
+    "original-column-manuscript-first": "e6c197d9b45e947a53545207f628449c72506bfb69a05706eda5b1089d97b4ec",
+    "original-column-manuscript-initial": "edd6586e48bcc080e06aaabed7d632a601a8a046346573dad5e8684b5e3c9f21",
+    "original-column-manuscript-last": "e69f8f31958e396eb679e8ff5372be6d6f286466f8103f992b68b09dc5c9f3dc",
+    "original-column-manuscript-neighbor": "146e8bf2d86bd649c72c95109daf20c4ba2cf6797dbd9a85e5b3c30b4bfc26d1",
+    "original-column-manuscript-quotes": "ab3fcddbabb1acbd9f63323dfd210e346554ff2be2992c44adf196a701ed4397",
+    "original-column-manuscript-same": "a34b7d069dc2c19b9ac24508afe03d7ebda8fba5224d670b3b19b799440abb11",
+    "original-column-manuscript-unicode": "5f4564e628c6d5e6a8a2a9ad29550f196e9144b40a3078a144f083d6e1a9ac64",
+    "original-page-book-both": "7f19e6f51aa2bf650817aa7ad6bb2ae00798a2aa266c031847e32679fbabd959",
+    "original-page-book-bothfields": "82bfdea513a04a7922e9915a48c5641947159e2ecc18574ff61ebb6f4dea1845",
+    "original-page-book-braces": "b1968483709042c261eaf4dca36909f8f8e095481b606fe89a86aa24ea7d628c",
+    "original-page-book-break": "5c466b46686653ddfb17f4732ab83aa0fc189225b376700b2c2471a8f6a932c8",
+    "original-page-book-close": "53be1ec88f7afca9e7ad1030abe99e6ca74c25bf73d42ad86254756b2ea3aeca",
+    "original-page-book-delete": "3c26997e42efaa3bcaec6ed73ba44d17bb5032df8bbb2f56b2851e7b32012d8a",
+    "original-page-book-first": "777070430e61d3c7ebe9406464665664825c496e5fa7d69b91189819ec7dcbc9",
+    "original-page-book-initial": "06bba2ba0c7aff4bc52d6331a2df7cbbdaff24d9159d081d6318c59df85657c8",
+    "original-page-book-last": "4968fd845a2be5a6084f323b1691aa647ac29ce573dae897c6bc3402ee3fa8e0",
+    "original-page-book-neighbor": "22ee4ebe42c0c8f8b2cf28d6f5c86892e7c1d3e76c49fc7ced21bd5864dcf1b1",
+    "original-page-book-quotes": "1070339419edfccc698bc0df1bb4ab84c1bbd6edb5d240cb7e30da3b003af787",
+    "original-page-book-same": "f8b5353e4969bd3123f27c8d0a30aca655baadeec5ddaee2a4b673c05c03d042",
+    "original-page-book-unicode": "82225d65a159c9e7087f935b41e1ee7ee814c555cc117bb8402f1c89d191d295",
+    "original-page-facsimile-both": "93e7f883c8cc3e4cc3bd729e33c0ab9f5f31db021130a36fa3d1b07444afd9b5",
+    "original-page-facsimile-bothfields": "214d0b41ccee997c8b10960fbb0891d8bc027675353d20ade93381c476d129a1",
+    "original-page-facsimile-braces": "bd408ecdab868a943c68db14c57b29a8205d307b03d1807967f9915985fcca12",
+    "original-page-facsimile-break": "acff2c3a192427aa29670bc9a0f76a1c7517cad76ce7e531ec206d4e9b057c9f",
+    "original-page-facsimile-close": "55d605a1f8baf67f3e8b9aba2a0fd9c04e2e370c00e3bc3ac93230280244a337",
+    "original-page-facsimile-delete": "b6248a47a0e9c7a9c47f3c6fdb5fdd614f114c8bea75d76fd101cc4c1702bb7b",
+    "original-page-facsimile-first": "aeeb044c2506f5acc45dce4c64bbe0b97365520d58ace9095ed0a3c932a190e0",
+    "original-page-facsimile-initial": "5ec629e937b5e1e95657c10fe3614421a89500f4f6c30e8f801ddf9eb0035489",
+    "original-page-facsimile-last": "b2487220187305a1f868bde09074fe7238e4a6852cc994ba1df8ccd8b1c4b346",
+    "original-page-facsimile-neighbor": "a52752562063ea4dd2c70cdbaf9c09c754040124fd2bd024885a362f7cce5071",
+    "original-page-facsimile-quotes": "83bdd031c1a68b81376e1b397a33c1ea53998fab09f974efd5eb9645b1dff942",
+    "original-page-facsimile-same": "d21f91d2b8bf404c4acecd4d811ea674afae08e3360c5fb5b4388e3a1e4c673f",
+    "original-page-facsimile-unicode": "974f93601fe71fc9f7795b9f49a97d15236b04dc1b064de31c512ac6a18f15a0",
+    "original-page-manuscript-both": "5c17164ded5d32aa37450cc618847aebc663bfaf0880c66e456aebc4afcb4031",
+    "original-page-manuscript-bothfields": "1df716fd8bfe55f189d3b4cc66b7db0e5014b4aa0e60c055c92fcbe542511d18",
+    "original-page-manuscript-braces": "d1d690f077e39d267ddf04202bde61f14b1581904c289c3c5ed1bbdd85371d91",
+    "original-page-manuscript-break": "02e6def56df5c6bd1f6cfbcd25bd5ac084b0184864ed074283aa068f49ed7d3a",
+    "original-page-manuscript-close": "b1dbaa60f49804c2c75c42ad10db53c7eda0e96658fe7a6b43c954e3e1ce7389",
+    "original-page-manuscript-delete": "ea94b24335496190a91aa40c1fd04cb404aadd322891c7256cd8345f065951b6",
+    "original-page-manuscript-first": "bbac2d919e35ec36a2a08fe776bda0c1efc120b7e2556623246717ad9bce97c0",
+    "original-page-manuscript-initial": "0491223c82601f796869d6a1f4749a7a084d3ae8108820f3433c751c635d5a3d",
+    "original-page-manuscript-last": "7b0471597a7bfe05e17aa2ba94b08cfecf3ad35179facf2cdb61a1c619f61387",
+    "original-page-manuscript-neighbor": "a6616a127880ac1e8f3e214a8c17c51ca164728e44172eaaae1d9fef90d3f978",
+    "original-page-manuscript-quotes": "31d1d288591ac5ef8c2ab1cade3f63ab96097251945e85cd3b3d85b75a5f6a07",
+    "original-page-manuscript-same": "3419f463c5b939bb0c0eac8814f7c3e551a7467168a20cf3bd68efd05b1dac4b",
+    "original-page-manuscript-unicode": "386eb0a238df89e0d374e46cd8833ca0dbede90437c3e34e2cfe49fa27279014"
+  },
+  "results": {
+    "original-column-book-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-book-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—“Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-delete": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 96,
+            "before": "Cape Verde\" slug=\"lantern\"}\n",
+            "after": "",
+            "kind": "paragraph",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 78,
+            "before": "Cape Verde",
+            "after": "",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-book-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape” Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-book-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape “Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-book-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-book-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-column-facsimile-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-bothfields": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light westEast  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": " westEast ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light westEast  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": " westEast ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-column-facsimile-first": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First lightA  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "A ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First lightA  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "A ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-facsimile-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-facsimile-unicode": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light🌊  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "🌊 ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light🌊  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "🌊 ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-manuscript-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—“Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-delete": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 96,
+            "before": "Cape Verde\" slug=\"lantern\"}\n",
+            "after": "",
+            "kind": "paragraph",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 78,
+            "before": "Cape Verde",
+            "after": "",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-manuscript-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape” Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-manuscript-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape “Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-column-manuscript-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-manuscript-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-book-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-book-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—“Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-delete": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 96,
+            "before": "Cape Verde\" slug=\"lantern\"}\n",
+            "after": "",
+            "kind": "paragraph",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 78,
+            "before": "Cape Verde",
+            "after": "",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-book-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape” Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-book-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape “Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-book-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-book-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-facsimile-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-bothfields": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light westEast  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": " westEast ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light westEast  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": " westEast ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-page-facsimile-first": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First lightA  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "A ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First lightA  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "A ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light\" {#light lead=\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-facsimile-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-facsimile-unicode": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light🌊  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "🌊 ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light🌊  {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 53,
+            "end": 53,
+            "before": "",
+            "after": "🌊 ",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-both": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-manuscript-braces": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape {verde}\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "{verde}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-break": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape\\\nVerde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "\\\n",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-close": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—“Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape—\"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 72,
+            "end": 73,
+            "before": " ",
+            "after": "—\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-delete": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 96,
+            "before": "Cape Verde\" slug=\"lantern\"}\n",
+            "after": "",
+            "kind": "paragraph",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 78,
+            "before": "Cape Verde",
+            "after": "",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-manuscript-initial": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"“Cape” Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\"Cape\" Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 68,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 72,
+            "end": 72,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-manuscript-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape }\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "}",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-quotes": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape “Verde”\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "“",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "”",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape \"Verde\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 73,
+            "end": 73,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 78,
+            "end": 78,
+            "before": "",
+            "after": "\"",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-page-manuscript-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-manuscript-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056"
+  },
+  "errors": {
+    "js": [
+      "original-column-book-braces",
+      "original-column-book-break",
+      "original-column-book-delete",
+      "original-column-book-neighbor",
+      "original-column-facsimile-both",
+      "original-column-facsimile-bothfields",
+      "original-column-facsimile-braces",
+      "original-column-facsimile-break",
+      "original-column-facsimile-close",
+      "original-column-facsimile-first",
+      "original-column-facsimile-initial",
+      "original-column-facsimile-neighbor",
+      "original-column-facsimile-quotes",
+      "original-column-facsimile-unicode",
+      "original-column-manuscript-braces",
+      "original-column-manuscript-break",
+      "original-column-manuscript-delete",
+      "original-column-manuscript-neighbor",
+      "original-page-book-braces",
+      "original-page-book-break",
+      "original-page-book-delete",
+      "original-page-book-neighbor",
+      "original-page-facsimile-both",
+      "original-page-facsimile-bothfields",
+      "original-page-facsimile-braces",
+      "original-page-facsimile-break",
+      "original-page-facsimile-close",
+      "original-page-facsimile-first",
+      "original-page-facsimile-initial",
+      "original-page-facsimile-neighbor",
+      "original-page-facsimile-quotes",
+      "original-page-facsimile-unicode",
+      "original-page-manuscript-braces",
+      "original-page-manuscript-break",
+      "original-page-manuscript-delete",
+      "original-page-manuscript-neighbor"
+    ],
+    "rust": [
+      "original-column-book-both",
+      "original-column-book-braces",
+      "original-column-book-break",
+      "original-column-book-close",
+      "original-column-book-initial",
+      "original-column-book-neighbor",
+      "original-column-book-quotes",
+      "original-column-facsimile-both",
+      "original-column-facsimile-bothfields",
+      "original-column-facsimile-braces",
+      "original-column-facsimile-break",
+      "original-column-facsimile-close",
+      "original-column-facsimile-first",
+      "original-column-facsimile-initial",
+      "original-column-facsimile-neighbor",
+      "original-column-facsimile-quotes",
+      "original-column-facsimile-unicode",
+      "original-column-manuscript-both",
+      "original-column-manuscript-braces",
+      "original-column-manuscript-break",
+      "original-column-manuscript-close",
+      "original-column-manuscript-initial",
+      "original-column-manuscript-neighbor",
+      "original-column-manuscript-quotes",
+      "original-page-book-both",
+      "original-page-book-braces",
+      "original-page-book-break",
+      "original-page-book-close",
+      "original-page-book-initial",
+      "original-page-book-neighbor",
+      "original-page-book-quotes",
+      "original-page-facsimile-both",
+      "original-page-facsimile-bothfields",
+      "original-page-facsimile-braces",
+      "original-page-facsimile-break",
+      "original-page-facsimile-close",
+      "original-page-facsimile-first",
+      "original-page-facsimile-initial",
+      "original-page-facsimile-neighbor",
+      "original-page-facsimile-quotes",
+      "original-page-facsimile-unicode",
+      "original-page-manuscript-both",
+      "original-page-manuscript-braces",
+      "original-page-manuscript-break",
+      "original-page-manuscript-close",
+      "original-page-manuscript-initial",
+      "original-page-manuscript-neighbor",
+      "original-page-manuscript-quotes"
+    ]
+  },
+  "reportDifferences": [
+    "original-column-book-both",
+    "original-column-book-close",
+    "original-column-book-delete",
+    "original-column-book-initial",
+    "original-column-book-quotes",
+    "original-column-manuscript-both",
+    "original-column-manuscript-close",
+    "original-column-manuscript-delete",
+    "original-column-manuscript-initial",
+    "original-column-manuscript-quotes",
+    "original-page-book-both",
+    "original-page-book-close",
+    "original-page-book-delete",
+    "original-page-book-initial",
+    "original-page-book-quotes",
+    "original-page-manuscript-both",
+    "original-page-manuscript-close",
+    "original-page-manuscript-delete",
+    "original-page-manuscript-initial",
+    "original-page-manuscript-quotes"
+  ],
+  "unit": "ms",
+  "samples": 101,
+  "warmups": 5,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "timings": {
+    "wasm": {
+      "original-column-book-both": {
+        "ms": [
+          0.35629199999993943,
+          0.3975000000000364,
+          0.438792000000376
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.3605000000002292,
+          0.38429100000030303,
+          0.4553329999998823
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.3592079999998532,
+          0.40045899999995527,
+          0.5320000000001528
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.3560000000002219,
+          0.3830000000002656,
+          0.9783750000001419
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.3623749999997017,
+          0.3815829999998641,
+          0.4385419999998703
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.35483300000032614,
+          0.3702499999999418,
+          0.4409169999998994
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.3530420000001868,
+          0.385707999999795,
+          0.45562500000005457
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.35904100000016115,
+          0.38499999999976353,
+          0.4539999999997235
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.3540000000002692,
+          0.3760000000002037,
+          0.44791699999996126
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.35862500000030195,
+          0.382792000000336,
+          0.476542000000336
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.359791999999743,
+          0.38208399999984977,
+          0.4342500000002474
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.3683749999995598,
+          0.45049999999991996,
+          0.5168329999996786
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.3607919999999467,
+          0.3963749999998072,
+          0.462666999999783
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.4168329999997695,
+          0.4978749999995671,
+          1.0733329999998205
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.4198750000000473,
+          0.4583749999997053,
+          0.5334579999998823
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.42133300000023155,
+          0.5311249999999745,
+          0.7898749999999382
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.41649999999981446,
+          0.4287500000000364,
+          0.5097089999999298
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.4289170000001832,
+          0.4970410000000811,
+          0.5625829999999041
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.40774999999985084,
+          0.4324579999997695,
+          0.5314579999999296
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.4203330000000278,
+          0.5062910000001466,
+          0.5860419999999067
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.41687499999989086,
+          0.49320799999986775,
+          0.5511670000000777
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.41879199999993943,
+          0.4879160000000411,
+          0.5529170000004342
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.4166660000000775,
+          0.4589169999999285,
+          0.5052499999997053
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.4254590000000462,
+          0.661040999999841,
+          0.9228330000000824
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.42358399999966423,
+          0.4503749999998945,
+          0.5247909999998228
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.42833299999983865,
+          0.48649999999997817,
+          0.5544160000004013
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.2783750000000964,
+          0.29512499999987085,
+          0.39404099999978826
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.28145800000015697,
+          0.3032499999999345,
+          0.4291249999998854
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.2813340000000153,
+          0.31854100000009566,
+          0.3970409999999447
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.275749999999789,
+          0.2927919999997357,
+          0.36799999999993815
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.2808749999999236,
+          0.29045799999994415,
+          0.38066699999990306
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.2773329999999987,
+          0.3326670000001286,
+          0.39599999999995816
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.28462500000000546,
+          0.32854199999997036,
+          0.4053329999999278
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.2751659999998992,
+          0.28337500000020555,
+          0.3704999999999927
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.28304099999991195,
+          0.2985000000001037,
+          0.40362499999991996
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.2787089999997079,
+          0.28483300000016243,
+          0.36462500000016007
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.27816699999993943,
+          0.29274999999984175,
+          0.38437500000009095
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.2899170000000595,
+          0.35912500000017644,
+          0.44775000000004184
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.27670800000009876,
+          0.2899169999998321,
+          0.35683300000005147
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.36104100000000017,
+          0.43754100000001017,
+          0.4737910000000056
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.34637499999996635,
+          0.39333300000009785,
+          0.4179579999999987
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.34754099999997834,
+          0.4007080000000087,
+          0.42583300000001145
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.35599999999999454,
+          0.4315840000001572,
+          0.44974999999999454
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.3604159999999865,
+          0.4066659999999729,
+          0.4540839999999662
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.34958400000004985,
+          0.39237500000001546,
+          0.43554200000005494
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.3640409999999292,
+          0.4311250000000655,
+          0.4745830000000524
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.3556669999999258,
+          0.4377079999999296,
+          0.479541999999924
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.3732919999999922,
+          0.530666999999994,
+          0.6109579999999823
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.35541699999998855,
+          0.43249999999989086,
+          0.4646660000000793
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.3567919999999276,
+          0.402417000000014,
+          0.42995799999994233
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.3605000000000018,
+          0.4309170000000222,
+          0.47020900000006804
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.35775000000001,
+          0.40895799999998417,
+          0.4150840000000926
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.4252079999998841,
+          0.5000410000000102,
+          0.5452500000001237
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.41458299999999326,
+          0.523792000000185,
+          0.530875000000151
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.40962500000000546,
+          0.4683749999999236,
+          0.4966669999998885
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.4145419999999831,
+          0.49208299999986593,
+          0.5362499999998818
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.4387080000001333,
+          0.5340830000000096,
+          0.5890829999998459
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.4279579999999896,
+          0.5115410000000793,
+          0.5425000000000182
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.4516249999999218,
+          0.6426250000001801,
+          0.887333000000126
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.4259159999999156,
+          0.48979099999996834,
+          0.5332500000001801
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.4343340000000353,
+          0.5631659999999101,
+          0.8835409999999229
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.4305420000000595,
+          0.5325000000000273,
+          0.6200410000001284
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.4243340000000444,
+          0.502083999999968,
+          0.5730000000000928
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.42741700000010496,
+          0.4924999999998363,
+          0.5372500000000855
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.43174999999996544,
+          0.5112910000000284,
+          0.6103330000000824
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.3048750000000382,
+          0.4306670000000281,
+          0.6362079999999537
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.2869999999999777,
+          0.4259169999999699,
+          0.4934170000000222
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.28387499999996635,
+          0.3375410000001011,
+          0.37599999999997635
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.2810829999999669,
+          0.34858299999996234,
+          0.3842089999999416
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.2980000000000018,
+          0.4085829999999646,
+          0.5462499999999864
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.2828750000000184,
+          0.34654199999999946,
+          0.37945799999999963
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.348165999999992,
+          0.5319170000000213,
+          0.7167080000000112
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.2873329999999896,
+          0.37233299999996916,
+          0.4354170000000295
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.29658299999999826,
+          0.39541600000001154,
+          0.42770799999999554
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.2850419999999758,
+          0.3637499999999818,
+          0.4300420000000713
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.3047920000000204,
+          0.421291999999994,
+          0.48775000000000546
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.30316699999997354,
+          0.3881670000000099,
+          0.4492079999999987
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.29349999999999454,
+          0.40466599999996333,
+          0.5035829999999919
+        ]
+      }
+    },
+    "native": {
+      "original-column-book-both": {
+        "ms": [
+          0.34162500000002183,
+          0.42333300000018426,
+          0.46062499999970896
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.33399999999983265,
+          0.3422079999995731,
+          0.43879100000003746
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.33712500000001455,
+          0.36258300000008603,
+          0.4242090000002463
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.3407910000000811,
+          0.4220420000001468,
+          0.44020899999986796
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.3387920000000122,
+          0.35904100000016115,
+          0.45654100000001563
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.3329169999997248,
+          0.3525830000003225,
+          0.46983300000010786
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.3407919999999649,
+          0.38345800000001873,
+          0.46091599999999744
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.3395839999998316,
+          0.4167499999998654,
+          0.509708000000046
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.336667000000034,
+          0.44525000000021464,
+          0.6520000000000437
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.34170799999992596,
+          0.3546670000000631,
+          0.42791699999997945
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.34291599999960454,
+          0.48662500000000364,
+          0.8390840000001845
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.34362499999997453,
+          0.36783299999979135,
+          0.48183300000027884
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.3350829999999405,
+          0.3527079999998932,
+          0.4261670000000777
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.4035830000002534,
+          0.4277500000002874,
+          0.49870800000007875
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.39437500000030923,
+          0.46191700000008495,
+          0.4827909999999065
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.3906659999997828,
+          0.41174999999975626,
+          0.48141700000041965
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.39483400000017355,
+          0.4175420000001395,
+          0.47420899999997346
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.40837499999997817,
+          0.46466700000019046,
+          0.5108329999998205
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.40283399999998437,
+          0.4270000000001346,
+          0.5301250000002256
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.40633299999990413,
+          0.5223330000003443,
+          0.5847499999999854
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.4022500000000946,
+          0.4485420000000886,
+          0.5018749999999272
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.4002920000002632,
+          0.4622079999999187,
+          0.53125
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.39666699999997945,
+          0.47966600000017934,
+          0.4994160000001102
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.4037089999997079,
+          0.49016700000038327,
+          0.5503750000002583
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.3998750000000655,
+          0.4189169999999649,
+          0.49699999999984357
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.40925000000015643,
+          0.5191660000000411,
+          0.5720830000000205
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.26224999999999454,
+          0.28016600000000835,
+          0.3433749999999236
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.26825000000008004,
+          0.3140000000000782,
+          0.37825000000020736
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.268291999999974,
+          0.3204999999998108,
+          0.4122499999998581
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.26220899999998437,
+          0.2931670000000395,
+          0.37199999999984357
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.2707919999998012,
+          0.3179169999998521,
+          0.40120900000010806
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.26866599999993923,
+          0.3474999999998545,
+          0.40858299999990777
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.26233400000000984,
+          0.2673330000000078,
+          0.334041999999954
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.2647909999998319,
+          0.2935410000000047,
+          0.38629199999991215
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.2795419999999922,
+          0.42924999999991087,
+          0.7867089999999735
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.26700000000005275,
+          0.28579199999990124,
+          0.4200419999999667
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.2752090000001317,
+          0.3638750000000073,
+          0.47908300000017334
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.2731659999999465,
+          0.29445800000007694,
+          0.40408300000012787
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.2689580000001115,
+          0.3702920000000631,
+          0.8651670000001559
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.34466600000007475,
+          0.42525000000000546,
+          0.47575000000006185
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.33654200000000856,
+          0.38720900000009806,
+          0.42037500000003547
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.3354590000000144,
+          0.3929170000000113,
+          0.41124999999999545
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.33437499999990905,
+          0.4028329999999869,
+          0.43370900000002166
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.34537499999999,
+          0.4342499999999063,
+          0.45316700000000765
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.33629099999996015,
+          0.39629200000001674,
+          0.43574999999998454
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.34837500000003274,
+          0.43812500000001364,
+          0.4949589999999944
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.34225000000003547,
+          0.47316699999998946,
+          0.9070000000000391
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.3457500000000664,
+          0.4414160000000038,
+          0.9296249999999873
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.3392079999999851,
+          0.40999999999996817,
+          0.4824999999999591
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.34370899999998983,
+          0.41820800000004965,
+          0.45879200000001674
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.3434580000000551,
+          0.39974999999992633,
+          0.4425419999998894
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.33875000000000455,
+          0.3888329999999769,
+          0.4339589999999589
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.40604099999995924,
+          0.5016669999999976,
+          0.5221669999998539
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.4027089999999589,
+          0.4978329999999005,
+          0.9945829999999205
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.39429199999995035,
+          0.45775000000003274,
+          0.4914169999999558
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.39829100000019935,
+          0.48204099999998107,
+          0.5789589999999407
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.415958000000046,
+          0.5013750000000528,
+          0.5154170000000704
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.4138749999999618,
+          0.5018339999999171,
+          0.5415000000000418
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.4306249999999636,
+          0.5797089999998661,
+          0.6044160000001284
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.403208000000177,
+          0.4886670000000777,
+          0.5837500000000091
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.41049999999995634,
+          0.49229200000013407,
+          0.5345839999999953
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.3994589999999789,
+          0.4853330000000824,
+          1.0158749999998236
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.4118750000000091,
+          0.4895409999999174,
+          0.5542920000000322
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.4104170000000522,
+          0.471416999999974,
+          0.4987079999998514
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.41449999999986176,
+          0.4678750000000491,
+          0.5144999999999982
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.2739169999999831,
+          0.3360829999999737,
+          0.3971250000000168
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.26724999999999,
+          0.317875000000015,
+          0.3597499999999627
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.2649160000000279,
+          0.28383300000001555,
+          0.3432080000000042
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.2673330000000078,
+          0.36795799999998735,
+          0.7019170000000372
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.2681249999999977,
+          0.34183300000000827,
+          0.3855829999999969
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.27120800000000145,
+          0.34037499999999454,
+          0.39179099999998357
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.34445800000000304,
+          0.5641670000000119,
+          0.8524580000000128
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.2701670000000149,
+          0.2934579999999869,
+          0.38349999999996953
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.28258299999998826,
+          0.3578749999999786,
+          0.39195799999998826
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.2673330000000078,
+          0.2827500000000214,
+          0.33449999999999136
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.2786670000000129,
+          0.3621249999999918,
+          0.41095800000002214
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.27362499999998136,
+          0.31366700000000947,
+          0.35108299999996007
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.2659999999999627,
+          0.3004169999999817,
+          0.36008300000003146
+        ]
+      }
+    },
+    "direct": {
+      "original-column-book-both": {
+        "ms": [
+          0.138166,
+          0.14116700000000001,
+          0.146625
+        ],
+        "allocations": 727,
+        "requestedBytes": 375548
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.13799999999999998,
+          0.141125,
+          0.14208400000000002
+        ],
+        "allocations": 727,
+        "requestedBytes": 375249
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.13729200000000003,
+          0.13983299999999999,
+          0.141042
+        ],
+        "allocations": 718,
+        "requestedBytes": 374566
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.137458,
+          0.140208,
+          0.143292
+        ],
+        "allocations": 719,
+        "requestedBytes": 374754
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.137834,
+          0.140833,
+          0.144708
+        ],
+        "allocations": 730,
+        "requestedBytes": 365034
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.13691699999999998,
+          0.1395,
+          0.142667
+        ],
+        "allocations": 698,
+        "requestedBytes": 372400
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.137166,
+          0.140459,
+          0.14666700000000002
+        ],
+        "allocations": 708,
+        "requestedBytes": 373677
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.137625,
+          0.13920800000000003,
+          0.143792
+        ],
+        "allocations": 727,
+        "requestedBytes": 375314
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.138083,
+          0.139583,
+          0.142875
+        ],
+        "allocations": 708,
+        "requestedBytes": 373835
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.138709,
+          0.166625,
+          0.216584
+        ],
+        "allocations": 753,
+        "requestedBytes": 377520
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.13808399999999998,
+          0.138917,
+          0.14162499999999997
+        ],
+        "allocations": 727,
+        "requestedBytes": 375423
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.140042,
+          0.149042,
+          0.21375
+        ],
+        "allocations": 737,
+        "requestedBytes": 379112
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.13875,
+          0.15220899999999998,
+          0.189916
+        ],
+        "allocations": 708,
+        "requestedBytes": 363177
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.15425,
+          0.160417,
+          0.169792
+        ],
+        "allocations": 715,
+        "requestedBytes": 445753
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.153208,
+          0.157917,
+          0.159417
+        ],
+        "allocations": 699,
+        "requestedBytes": 444268
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.153583,
+          0.15770800000000001,
+          0.16141699999999998
+        ],
+        "allocations": 706,
+        "requestedBytes": 444938
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.153458,
+          0.156833,
+          0.158917
+        ],
+        "allocations": 707,
+        "requestedBytes": 445130
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.154084,
+          0.157375,
+          0.158708
+        ],
+        "allocations": 719,
+        "requestedBytes": 446180
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.152792,
+          0.156084,
+          0.16
+        ],
+        "allocations": 685,
+        "requestedBytes": 442468
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.153084,
+          0.15620799999999999,
+          0.158417
+        ],
+        "allocations": 696,
+        "requestedBytes": 443866
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.153625,
+          0.15712500000000001,
+          0.15920800000000002
+        ],
+        "allocations": 715,
+        "requestedBytes": 445489
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.15308300000000002,
+          0.155916,
+          0.158375
+        ],
+        "allocations": 696,
+        "requestedBytes": 444207
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.15454199999999998,
+          0.158083,
+          0.159667
+        ],
+        "allocations": 741,
+        "requestedBytes": 447740
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.153625,
+          0.156666,
+          0.157167
+        ],
+        "allocations": 715,
+        "requestedBytes": 445733
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.15437499999999998,
+          0.157792,
+          0.16054200000000002
+        ],
+        "allocations": 725,
+        "requestedBytes": 449214
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.153875,
+          0.15695800000000001,
+          0.21645799999999998
+        ],
+        "allocations": 697,
+        "requestedBytes": 444298
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.107458,
+          0.109584,
+          0.11366699999999999
+        ],
+        "allocations": 645,
+        "requestedBytes": 257568
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.10754100000000001,
+          0.11012499999999999,
+          0.110583
+        ],
+        "allocations": 645,
+        "requestedBytes": 257213
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.10708400000000001,
+          0.110042,
+          0.110792
+        ],
+        "allocations": 636,
+        "requestedBytes": 256570
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.10708300000000001,
+          0.107667,
+          0.110416
+        ],
+        "allocations": 637,
+        "requestedBytes": 256692
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.107667,
+          0.11,
+          0.111125
+        ],
+        "allocations": 649,
+        "requestedBytes": 257668
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.1065,
+          0.108708,
+          0.110167
+        ],
+        "allocations": 616,
+        "requestedBytes": 254458
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.106708,
+          0.107375,
+          0.112875
+        ],
+        "allocations": 626,
+        "requestedBytes": 255699
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.10725,
+          0.109625,
+          0.149875
+        ],
+        "allocations": 645,
+        "requestedBytes": 257328
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.10612500000000001,
+          0.106792,
+          0.109667
+        ],
+        "allocations": 626,
+        "requestedBytes": 255831
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.107791,
+          0.110458,
+          0.11558399999999999
+        ],
+        "allocations": 671,
+        "requestedBytes": 259574
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.1055,
+          0.10825,
+          0.109834
+        ],
+        "allocations": 645,
+        "requestedBytes": 257443
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.106041,
+          0.107333,
+          0.109959
+        ],
+        "allocations": 655,
+        "requestedBytes": 261214
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.105375,
+          0.108208,
+          0.111375
+        ],
+        "allocations": 627,
+        "requestedBytes": 255817
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.13966599999999998,
+          0.14275,
+          0.147125
+        ],
+        "allocations": 727,
+        "requestedBytes": 375674
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.140541,
+          0.294042,
+          0.334708
+        ],
+        "allocations": 727,
+        "requestedBytes": 375375
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.140292,
+          0.14216700000000002,
+          0.254042
+        ],
+        "allocations": 718,
+        "requestedBytes": 374692
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.138375,
+          0.141209,
+          0.14741600000000002
+        ],
+        "allocations": 719,
+        "requestedBytes": 374880
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.138333,
+          0.141041,
+          0.142416
+        ],
+        "allocations": 730,
+        "requestedBytes": 365160
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.13745900000000003,
+          0.139792,
+          0.142584
+        ],
+        "allocations": 698,
+        "requestedBytes": 372526
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.137875,
+          0.140875,
+          0.143333
+        ],
+        "allocations": 708,
+        "requestedBytes": 373803
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.138292,
+          0.141541,
+          0.150709
+        ],
+        "allocations": 727,
+        "requestedBytes": 375440
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.137667,
+          0.14125,
+          0.149917
+        ],
+        "allocations": 708,
+        "requestedBytes": 373961
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.13924999999999998,
+          0.143542,
+          0.146167
+        ],
+        "allocations": 753,
+        "requestedBytes": 377646
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.138709,
+          0.1405,
+          0.14333400000000002
+        ],
+        "allocations": 727,
+        "requestedBytes": 375549
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.138958,
+          0.14266600000000002,
+          0.144208
+        ],
+        "allocations": 737,
+        "requestedBytes": 379238
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.138042,
+          0.14225,
+          0.179041
+        ],
+        "allocations": 708,
+        "requestedBytes": 363303
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.155167,
+          0.15779100000000001,
+          0.159875
+        ],
+        "allocations": 713,
+        "requestedBytes": 445764
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.15375,
+          0.155625,
+          0.160166
+        ],
+        "allocations": 697,
+        "requestedBytes": 444249
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.152167,
+          0.157333,
+          0.159416
+        ],
+        "allocations": 704,
+        "requestedBytes": 444949
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.152334,
+          0.156959,
+          0.158625
+        ],
+        "allocations": 705,
+        "requestedBytes": 445133
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.15279099999999998,
+          0.15795800000000002,
+          0.16145800000000002
+        ],
+        "allocations": 717,
+        "requestedBytes": 446221
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.15170799999999998,
+          0.156,
+          0.163
+        ],
+        "allocations": 683,
+        "requestedBytes": 442509
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.15204199999999998,
+          0.15779100000000001,
+          0.163125
+        ],
+        "allocations": 694,
+        "requestedBytes": 443877
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.152292,
+          0.15604200000000001,
+          0.15912500000000002
+        ],
+        "allocations": 713,
+        "requestedBytes": 445500
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.154,
+          0.158084,
+          0.202291
+        ],
+        "allocations": 694,
+        "requestedBytes": 444218
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.153875,
+          0.157792,
+          0.162083
+        ],
+        "allocations": 739,
+        "requestedBytes": 447751
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.152625,
+          0.157167,
+          0.160666
+        ],
+        "allocations": 713,
+        "requestedBytes": 445744
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.15345899999999998,
+          0.158917,
+          0.16075
+        ],
+        "allocations": 723,
+        "requestedBytes": 449247
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.152333,
+          0.15537499999999999,
+          0.1575
+        ],
+        "allocations": 695,
+        "requestedBytes": 444339
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.106625,
+          0.111458,
+          0.11412499999999999
+        ],
+        "allocations": 645,
+        "requestedBytes": 257459
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.1065,
+          0.108333,
+          0.109708
+        ],
+        "allocations": 645,
+        "requestedBytes": 257104
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.105917,
+          0.10875,
+          0.11225
+        ],
+        "allocations": 636,
+        "requestedBytes": 256461
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.106041,
+          0.10866600000000001,
+          0.109958
+        ],
+        "allocations": 637,
+        "requestedBytes": 256583
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.106375,
+          0.10725,
+          0.109417
+        ],
+        "allocations": 649,
+        "requestedBytes": 257559
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.105209,
+          0.108375,
+          0.13674999999999998
+        ],
+        "allocations": 616,
+        "requestedBytes": 254349
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.105709,
+          0.111458,
+          0.14945799999999998
+        ],
+        "allocations": 626,
+        "requestedBytes": 255590
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.107583,
+          0.111958,
+          0.11375
+        ],
+        "allocations": 645,
+        "requestedBytes": 257219
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.106458,
+          0.1095,
+          0.111292
+        ],
+        "allocations": 626,
+        "requestedBytes": 255722
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.108292,
+          0.110209,
+          0.111791
+        ],
+        "allocations": 671,
+        "requestedBytes": 259465
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.107208,
+          0.108625,
+          0.110666
+        ],
+        "allocations": 645,
+        "requestedBytes": 257334
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.107833,
+          0.108334,
+          0.112583
+        ],
+        "allocations": 655,
+        "requestedBytes": 261105
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.10658300000000001,
+          0.107208,
+          0.112541
+        ],
+        "allocations": 627,
+        "requestedBytes": 255708
+      }
+    },
+    "bare": {
+      "original-column-book-both": {
+        "ms": [
+          0.24125000000003638,
+          0.24479100000007747,
+          0.24716699999999037
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.24195799999984047,
+          0.2475419999998394,
+          0.2509580000000824
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.24083299999983865,
+          0.2452499999999418,
+          0.24708299999997507
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.24116700000013225,
+          0.24708299999997507,
+          0.25029200000017227
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.2419999999999618,
+          0.24679200000014134,
+          0.2477920000001177
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.2403750000000855,
+          0.24479199999996126,
+          0.24708299999997507
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.2426669999999831,
+          0.25433399999997164,
+          0.2754580000000715
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.24195800000006784,
+          0.2542910000001939,
+          0.30708400000003166
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.24091700000008132,
+          0.24433399999998073,
+          0.2476249999999709
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.24350000000004002,
+          0.24787499999979445,
+          0.25004100000001017
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.2417089999999007,
+          0.24587499999984175,
+          0.24837499999989632
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.2420839999999771,
+          0.24704200000019227,
+          0.25016600000003564
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.24058400000012625,
+          0.24725000000012187,
+          0.24887499999999818
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.26025000000004184,
+          0.26604199999997036,
+          0.26904100000001563
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.2641670000000431,
+          0.2675420000000486,
+          0.2692090000000462
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.26570799999990413,
+          0.29691600000001017,
+          0.32787499999994907
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.26233400000000984,
+          0.2672500000001037,
+          0.27212499999996
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.26320800000007694,
+          0.2686670000000504,
+          0.2736250000000382
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.25979099999995015,
+          0.26558299999987867,
+          0.2722919999998794
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.26158299999997325,
+          0.26774999999997817,
+          0.2710419999998521
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.2626669999999649,
+          0.30025000000000546,
+          0.7140419999998358
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.2639160000001084,
+          0.2890829999998914,
+          0.3235829999998714
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.26350000000002183,
+          0.26887499999998,
+          0.27016600000001745
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.2605829999999969,
+          0.26529200000004494,
+          0.2740000000001146
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.26291700000001583,
+          0.26824999999985266,
+          0.2719170000000304
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.2614579999999478,
+          0.267165999999861,
+          0.27233400000000074
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.18133299999999508,
+          0.1853329999999005,
+          0.18716700000004494
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.18204199999991033,
+          0.22474999999985812,
+          0.45383300000003146
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.18358299999999872,
+          0.1875,
+          0.19183299999986048
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.18195799999989504,
+          0.18979200000012497,
+          0.1996670000000904
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.18191600000000108,
+          0.19125000000008185,
+          0.19520799999986593
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.18229100000007747,
+          0.18475000000012187,
+          0.18733400000019174
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.18087500000001455,
+          0.18637499999999818,
+          0.18850000000020373
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.18120799999996962,
+          0.18458400000008623,
+          0.18624999999997272
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.18241600000010294,
+          0.1894999999999527,
+          0.21883399999978792
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.18345799999997325,
+          0.1933329999999387,
+          0.22708399999987705
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.18133299999999508,
+          0.18554199999994125,
+          0.19158300000003692
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.18137499999988904,
+          0.18770800000015697,
+          0.19120799999996052
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.18095899999980247,
+          0.1994590000001608,
+          0.2194579999998041
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.2430840000000103,
+          0.24645799999996143,
+          0.2484590000000253
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.2417080000000169,
+          0.25,
+          0.2511250000000018
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.23962500000004638,
+          0.24708299999997507,
+          0.25162499999999
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.24004200000001674,
+          0.24558400000000802,
+          0.2515419999999722
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.24179099999997788,
+          0.24695900000000393,
+          0.2569159999999897
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.24312499999996362,
+          0.2626250000000141,
+          0.30812499999996135
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.2423329999999737,
+          0.24966600000004746,
+          0.25124999999997044
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.24158299999999144,
+          0.24683399999997846,
+          0.2641669999999863
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.24116699999996172,
+          0.24766699999997854,
+          0.24995799999999235
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.24462499999992815,
+          0.3185829999999896,
+          0.5660830000000487
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.24354199999999082,
+          0.25891699999999673,
+          0.289291999999989
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.24454100000002654,
+          0.2732090000000653,
+          0.322667000000024
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.2414169999999558,
+          0.24808400000000574,
+          0.2514580000000137
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.26412500000003547,
+          0.2762089999999944,
+          0.32150000000001455
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.2626670000000786,
+          0.26816599999995105,
+          0.27358300000003055
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.2633339999999862,
+          0.26766700000007404,
+          0.26987499999995634
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.26166699999998855,
+          0.26908399999990706,
+          0.27379099999996015
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.26158299999997325,
+          0.2663749999999254,
+          0.27224999999998545
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.2631669999999531,
+          0.26804200000003675,
+          0.27608299999997143
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.26483299999995324,
+          0.27575000000001637,
+          0.2858330000000251
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.2621669999999767,
+          0.2714169999999285,
+          0.3406249999999318
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.2618330000000242,
+          0.2663750000000391,
+          0.2802090000000135
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.262833999999998,
+          0.271082999999976,
+          0.274332999999956
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.26320799999996325,
+          0.2898329999999305,
+          0.3279169999999567
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.26208299999996143,
+          0.2690420000000131,
+          0.27254100000004655
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.2622920000000022,
+          0.26908399999990706,
+          0.26949999999999363
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.18487500000000523,
+          0.1894580000000019,
+          0.190166999999974
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.18404200000000515,
+          0.19520800000000804,
+          0.2236249999999984
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.1823750000000075,
+          0.18883299999998826,
+          0.19416599999999562
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.18225000000001046,
+          0.19200000000000728,
+          0.22783299999997553
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.18416600000000471,
+          0.1948329999999885,
+          0.22550000000001091
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.18720799999999826,
+          0.2219170000000048,
+          0.24912500000000648
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.32279100000000227,
+          0.7206670000000059,
+          0.7732919999999979
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.18316599999999994,
+          0.18824999999998226,
+          0.19291699999999423
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.1890420000000006,
+          0.19712499999999977,
+          0.20270800000000122
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.1831250000000182,
+          0.18762499999996862,
+          0.19233400000001666
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.18787500000000534,
+          0.19604099999999391,
+          0.2207080000000019
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.1826250000000016,
+          0.18945899999999938,
+          0.19337500000000318
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.18170799999998621,
+          0.18787500000001955,
+          0.19129200000000424
+        ]
+      }
+    }
+  }
+}
