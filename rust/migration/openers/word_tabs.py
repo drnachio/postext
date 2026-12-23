@@ -17,13 +17,13 @@ from word_sections import compare
 CASES = json.loads(Path(__file__).with_name('word-tabs.json').read_text())
 
 
-def projection(path):
+def projection(path, cases=CASES):
     case = path.parent.name
     with ZipFile(path) as book:
         doc = ET.fromstring(book.read('word/document.xml'))
         data = ET.fromstring(book.read('customXml/item1.xml'))
         source = json.loads(zlib.decompress(base64.b64decode(data.text), -15))
-    check(source['snapshot']['chapters'][0]['markdown'] == CASES[case]['markdown'], path)
+    check(source['snapshot']['chapters'][0]['markdown'] == cases[case]['markdown'], path)
     names = Counter(values(doc, 'bookmarkStart', 'name'))
     titles, stories, repeats = [], [], []
     for field in source['fragments']:

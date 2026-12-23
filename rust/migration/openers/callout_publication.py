@@ -144,11 +144,11 @@ def inspect(path):
     return dict(nonSpace=re.sub(r'\s+', '', body), words=body.split(), parts=parts, **props)
 
 
-def read(folder):
+def read(folder, cases=CASES):
     samples, binary = {}, {}
     for file in FILES:
         samples[file], binary[file] = {}, {}
-        for case in sorted(CASES):
+        for case in sorted(cases):
             path = folder / case / file
             samples[file][case] = inspect(path)
             binary[file][case] = digest(path.read_bytes())
@@ -169,7 +169,7 @@ def compare(host, candidate):
     return table
 
 
-def validators(folder, original):
+def validators(folder, original, samples=CASES, missing=MISSING):
     root = folder.with_name(folder.name + '-validation')
     result = {}
     for flavour, expected in [('ua1', ['7.21.5', '7.21.7', '7.21.8']),
@@ -190,13 +190,13 @@ def validators(folder, original):
                 failures[case] = clauses
             else:
                 check(report.get('isCompliant') == 'true' and not clauses, file)
-        check(cases == set(CASES) and set(failures) == MISSING, flavour, cases, failures)
+        check(cases == set(samples) and set(failures) == missing, flavour, cases, failures)
         result[flavour] = dict(passed=len(cases)-len(failures), failed=failures)
-    for case in CASES:
+    for case in samples:
         for kind in ('fixed', 'flow'):
             log = (root / f'{case}-{kind}.epub.log').read_text()
             check('No errors or warnings detected.' in log and '0 fatals / 0 errors / 0 warnings' in log, log)
-    result['epubcheck'] = 2*len(CASES)
+    result['epubcheck'] = 2*len(samples)
     return result
 
 
