@@ -119,6 +119,9 @@ A middle edit with two columns takes 6.130 ms in Rust and
   and the [first line after a callout title](CONFORMANCE.md#return-a-callout-property-to-its-owner-2646)
   in prior imports. Native [editable callouts](CONFORMANCE.md#editable-word-callouts-2644)
   have separate evidence from the positioned page writer.
+  [Editable section checks](CONFORMANCE.md#editable-word-sections-after-92c69bad0-2649)
+  cover 66 printed pairs in LibreOffice. A styled heading
+  inside a box still loses its artwork on fixed Word pages.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

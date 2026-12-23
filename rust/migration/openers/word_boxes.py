@@ -205,6 +205,7 @@ def main():
     for arg in ('check', 'output', 'before'):
         parser.add_argument('--' + arg, type=Path)
     parser.add_argument('--require', action='store_true', help='require all logical documents')
+    parser.add_argument('--require-sections', action='store_true', help='also enforce the heading bands in #2649')
     parser.add_argument('--require-fixed', action='store_true', help='require all positioned documents')
     args = parser.parse_args()
     roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
@@ -230,9 +231,9 @@ def main():
             if key.endswith('/facsimile.docx'):
                 continue
             # The native figure citation also carries a local destination.
-            # The open heading section difference belongs to #2649.
+            # Keep the earlier #2644 replay available before #2649.
             allowed = {'anchors'} if key.startswith('group/') else (
-                {'sections'} if key == 'headings/book.docx' else set())
+                {'sections'} if key == 'headings/book.docx' and not args.require_sections else set())
             check(set(changed) <= allowed, key, changed)
     print('differences', dict(Counter(f for fields in diff.values() for f in fields)))
     if args.before:

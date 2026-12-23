@@ -1,0 +1,113 @@
+{
+  "inputs": "b42d863d1db6c0479f959946f691037c60524c9e8ddf757b5c7d37b517806e03",
+  "reference": "0741a9be471e5434189b420872b1dbeab5579ba0f1e9f9751b404856d116c6b4",
+  "direct": "18680da34daccdcf6f2f239fde50038164c64d66629735acfde3f36c9aab8fcc",
+  "comparison": {
+    "matches": {
+      "book.docx": 33,
+      "manuscript.docx": 33,
+      "facsimile.docx": 32
+    },
+    "different": {
+      "words": 1,
+      "story": 1,
+      "figures": 1
+    },
+    "files": {
+      "inside/facsimile.docx": [
+        "words",
+        "story",
+        "figures"
+      ]
+    }
+  },
+  "fixed": "f529011fd5c5285eea64ea64b539330903bb57ef20ee63acfa63ea0ac61d6e1a",
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.385334,
+        "p95": 0.45725,
+        "p99": 0.66725,
+        "bytes": 8387
+      },
+      "manuscript.docx": {
+        "p50": 0.436542,
+        "p95": 0.573667,
+        "p99": 0.752791,
+        "bytes": 7880
+      },
+      "facsimile.docx": {
+        "p50": 0.326041,
+        "p95": 0.381625,
+        "p99": 0.5145,
+        "bytes": 8138
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.336792,
+        "p95": 0.435792,
+        "p99": 0.623542,
+        "bytes": 8387
+      },
+      "manuscript.docx": {
+        "p50": 0.410875,
+        "p95": 0.582041,
+        "p99": 0.785167,
+        "bytes": 7880
+      },
+      "facsimile.docx": {
+        "p50": 0.287375,
+        "p95": 0.37475,
+        "p99": 0.50225,
+        "bytes": 8138
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.417917,
+        "p95": 0.467125,
+        "p99": 0.530959,
+        "bytes": 8339,
+        "allocations": 4954,
+        "allocatedBytes": 1524677
+      },
+      "manuscript.docx": {
+        "p50": 0.388083,
+        "p95": 0.435708,
+        "p99": 0.49075,
+        "bytes": 7874,
+        "allocations": 4865,
+        "allocatedBytes": 1483991
+      },
+      "facsimile.docx": {
+        "p50": 0.22875,
+        "p95": 0.25025,
+        "p99": 0.326334,
+        "bytes": 8224,
+        "allocations": 1021,
+        "allocatedBytes": 1198332
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.475042,
+        "p95": 0.576292,
+        "p99": 0.677167,
+        "bytes": 8339
+      },
+      "manuscript.docx": {
+        "p50": 0.441709,
+        "p95": 0.487167,
+        "p99": 0.592916,
+        "bytes": 7874
+      },
+      "facsimile.docx": {
+        "p50": 0.277125,
+        "p95": 0.30825,
+        "p99": 0.390791,
+        "bytes": 8224
+      }
+    }
+  }
+}

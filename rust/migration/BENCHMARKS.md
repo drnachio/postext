@@ -19126,3 +19126,85 @@ within the same configuration path.
 | 1.x Node | 417,071,104 | 266,747,904 |
 | Cargo | 14,303,232 | 6,520,832 |
 | Bare WASM | 192,806,912 | 130,695,168 |
+
+### Word sections after 92c69bad0 (#2649)
+
+Use the [source settings procedure](#word-sections-with-source-settings-before-2649)
+with the new binaries and a fresh `D`. Replace the projection
+comparison with the command below and check the returns with
+`--require --check "$p/section-returns-bands.json"`. Run again
+with `--smoke` on each producer for an untimed check. The
+projections and review outcomes must remain identical.
+
+```sh
+python3 -B migration/openers/word_sections.py "$D" "$D/direct" "$D/bare" \
+  --before "$p/sections-source.json" --require --check "$p/sections-bands.json"
+```
+
+Medians of the per-input p50 / p95 / p99 in ms on the same M4
+with 32 GiB. Five warm-ups and 101 timed samples. The native
+book takes longer to write than 1.x on Node on these inputs.
+Reading a book return takes less time. The native book requests
+1,524,677 bytes in 4,954 allocations at the median. Its return
+requests 308,681.5 bytes in 637 allocations. The export / review
+binaries are 15,305,568 / 2,067,104 bytes native and 17,157,205 /
+2,057,628 bytes on bare WASM.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .385334 / .457250 / .667250 | .436542 / .573667 / .752791 | .326041 / .381625 / .514500 |
+| 1.x Node | .336792 / .435792 / .623542 | .410875 / .582041 / .785167 | .287375 / .374750 / .502250 |
+| Cargo | .417917 / .467125 / .530959 | .388083 / .435708 / .490750 | .228750 / .250250 / .326334 |
+| Bare WASM | .475042 / .576292 / .677167 | .441709 / .487167 / .592916 | .277125 / .308250 / .390791 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .313792 / .375188 / .445667 | .247667 / .284562 / .343687 | .358521 / .422396 / .497167 |
+| 1.x Node | .297125 / .355959 / .443667 | .232167 / .275479 / .334729 | .340333 / .408687 / .486083 |
+| Cargo | .123125 / .141458 / .165792 | .096979 / .105667 / .121813 | .136750 / .156042 / .181230 |
+| Bare WASM | .210209 / .239146 / .265750 | .162958 / .182354 / .209709 | .225646 / .267270 / .305938 |
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 440,893,440 | 272,924,672 |
+| 1.x Node | 418,136,064 | 267,337,728 |
+| Cargo | 14,336,000 | 6,602,752 |
+| Bare WASM | 191,791,104 | 132,661,248 |
+
+#### Interleave the two native section writers
+
+Use the release example from `292d074e1` as `A` and from
+`92c69bad0` as `B`. Set `BEFORE` and `AFTER` to the two
+absolute direct-output directories and choose an empty `P`.
+The checker compares all 1,188 files byte for byte with their
+respective controls before computing any medians.
+
+```sh
+i=0
+for k in A B B A A B B A A B B A
+do
+  exe="$A"
+  if [ "$k" = B ]
+  then
+    exe="$B"
+  fi
+  env PATH="" "$exe" "$P/$k$i" --sections
+  i=$((i+1))
+done
+python3 -B migration/openers/box_cost.py "$P" --sections "$BEFORE" "$AFTER"
+```
+
+[Three ABBA cycles](results/word/sections-paired.json) give
+these medians across the six processes per binary.
+
+| Native export | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Book | .442541 / .497834 / .559978 | .417980 / .466209 / .535062 |
+| Manuscript | .389499 / .439938 / .501229 | .391667 / .435167 / .495479 |
+| Facsimile | .229104 / .260521 / .312667 | .227479 / .254979 / .314688 |
+
+The paired book p95 falls 6.4%. At the median the book loses
+1,034 archive bytes, 102 allocations and 30,699 requested bytes.
+Omitting unused running parts is a saving even with more sections.
+The manuscript and facsimile controls show smaller timing changes.
+These short documents give no estimate of the cost on a long book.

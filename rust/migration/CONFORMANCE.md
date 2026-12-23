@@ -13731,3 +13731,38 @@ the first page. In `furniture`, Dawn and folio 2 appear instead of
 Dusk and folio 3. In `opener` the new opening label is missing.
 The 132 unchanged saves and 128 edits of saved copies already
 produce the expected sources on all four readers.
+
+### Editable Word sections after 92c69bad0 (#2649)
+
+[All 33 books and 33 neutral manuscripts](results/word/sections-bands.json)
+now match the source-configured reference projection, including
+the section starts, per-section story, running parts, field
+instructions, folios, chapter note restarts, column widths and
+break controls. Both Rust targets produce identical files. Both
+original hosts also agree. Each reader handles all
+[390 returns](results/word/section-returns-bands.json). The
+independent package checker and property-order scan pass across
+198 files and 1,078 parts, including the hidden title. The
+fixed control remains unchanged. It still differs from the
+reference in the two designed titles in `inside`.
+
+Use the [same independent save and print procedure](#independent-word-section-replay-before-2649)
+with `sections-office-bands.json`. Require a clean order check.
+All [66 pairs](results/word/sections-office-bands.json) match
+page by page in LibreOffice 26.8.2.2 with PyMuPDF 1.27.2.3.
+All 132 saves preserve the review map. Each of the four readers
+recovers the exact Markdown in 132 unchanged files and 128
+edits to the saved copies. These are page transcripts. They do
+not establish pixel equivalence, or behavior in Microsoft Word.
+
+Also replay the [22 callout inputs](openers/word-boxes.json)
+using the historical call shape. Compare the
+[outputs](results/word/boxes-bands.json) with
+`--require --require-sections`. Both logical designs match all
+44 controls. This includes the previously different sequence
+in `headings/book.docx`. The extra native destination on the
+grouped figure citation remains. All
+[597 returns](results/word/box-returns-bands.json) pass, as do
+the earlier 459 and 597 inputs, 452 saved-box returns, 950
+figure controls and 818 title checks. These replays retain the
+previously documented differences in diagnostic reports.
