@@ -20,6 +20,12 @@ use crate::{
 use serde_json::Value;
 use std::{collections::BTreeSet, ops::Range};
 
+/// A designed title occupies the page band even when the ordinary
+/// style alone would keep it in one column.
+pub(crate) fn page_band(styles: &crate::Styles, block: &crate::Block, style: &ParagraphStyle) -> bool {
+    Head::resolve(&styles.settings, block, style).is_some()
+}
+
 pub(crate) struct Projected {
     pub name: Option<String>,
     pub listed: bool,

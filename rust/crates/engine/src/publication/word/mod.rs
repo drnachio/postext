@@ -62,6 +62,7 @@ impl Default for Options {
 struct Writer<'a> {
     styles: Arc<Styles>,
     fonts: fonts::Plan,
+    slots: furniture::Slots,
     plain: bool,
     fixed: bool,
     meta: Metadata,
@@ -151,6 +152,7 @@ impl<'a> Writer<'a> {
         let meta = options.metadata.for_document(doc, fm)?;
         let styles = doc.resolved_styles()?;
         Ok(Self {
+            slots: furniture::Slots::read(&styles.settings),
             styles,
             fonts: fonts::Plan::default(),
             plain: format == Format::DocxSemantic,

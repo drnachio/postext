@@ -124,7 +124,7 @@ impl Writer<'_> {
             self.warnings.push(d);
         }
         let span = attr("span").map_or(design.cfg["span"] == "page", |v| v == "page");
-        self.band(s, span)?;
+        self.band(s, id, super::Piece::Flow(span))?;
         let frame = Frame::new(self, &design, s.boxes.last().map(|o| o.inner), span, attr("label").unwrap_or(""))?;
         if frame.before >= 20 {
             self.spacer(frame.before, true)?;
@@ -200,6 +200,8 @@ impl Writer<'_> {
             parent.height.emu += open.height.emu;
             parent.height.stacked |= open.height.stacked;
             parent.measured = self.body.len();
+        } else {
+            s.section.end_table(self.body.len());
         }
         if open.after >= 20 {
             self.spacer(open.after, false)?;

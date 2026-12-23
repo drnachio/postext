@@ -306,7 +306,7 @@ impl Writer<'_> {
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
         let span = res.placement_in(doc).spans_page(styles.page.columns, true);
-        let crossing = self.band(s, span)?;
+        let crossing = self.band(s, id, super::Piece::Flow(span))?;
         if let Some(name) = self.anchors.get(res.id())
             && (!explicit || s.source.outline.targets.get(res.id()).is_some_and(|t| t.block == id))
         {
@@ -345,11 +345,17 @@ impl Writer<'_> {
         if self.body.len() == start {
             self.body.push_str("<w:p/>");
         }
+        if s.boxes.is_empty() {
+            s.section.end_figure(&self.body);
+        }
         self.body.push_str("</w:sdtContent></w:sdt>");
         s.in_resource = false;
         s.no_indent = no_indent;
         if !explicit || id.index + 1 >= s.source.chapters[id.chapter].len() {
             return Ok(());
+        }
+        if s.boxes.is_empty() {
+            s.section.gap(self.body.len());
         }
         self.gap_paragraph(gap)
     }

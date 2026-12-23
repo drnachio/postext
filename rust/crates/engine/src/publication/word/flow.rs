@@ -3,6 +3,10 @@
 pub(super) mod callout;
 mod equations;
 mod figures;
+mod folios;
+mod section;
+use folios::Folios;
+use section::{Piece, Section, SectionEnd};
 mod heading;
 mod tables;
 use super::{
@@ -26,13 +30,6 @@ fn can_place(resource: &crate::Resource) -> bool {
         || d["table"]["model"]["rows"].is_array()
 }
 
-#[derive(Copy, Clone, PartialEq)]
-enum SectionEnd {
-    Band,
-    Chapter,
-    Document,
-}
-
 pub(super) struct Story<'a> {
     pub source: &'a Manuscript<'a>,
     pub cancel: &'a CancellationToken,
@@ -42,9 +39,8 @@ pub(super) struct Story<'a> {
     boxes: Vec<callout::Open>,
     pub(super) in_resource: bool,
     no_indent: bool,
-    heading: Option<&'a crate::layout::furniture::RunningChapter>,
-    wide: Option<bool>,
-    continued: bool,
+    section: Section,
+    folios: Folios,
 }
 impl Story<'_> {
     pub(super) fn callout_style(&self) -> Option<&Arc<crate::ParagraphStyle>> {
@@ -86,6 +82,8 @@ impl Writer<'_> {
     pub(super) fn flow(&mut self, source: &Manuscript<'_>, job: &mut Job<'_>) -> Result<()> {
         self.body.push_str("<w:body>");
         let mut chapter_names = vec![];
+        let mut numbering = Vec::with_capacity(source.chapters.len());
+        let mut folios = if self.plain { Folios::default() } else { Folios::book(&self.styles) };
         let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
         let mut boxes = std::collections::BTreeMap::new();
         for (c, chapter) in source.document.chapters().enumerate() {
@@ -105,6 +103,14 @@ impl Writer<'_> {
                     }
                 };
                 if b.footnote.is_some() {
+                    continue;
+                }
+                if let BlockKind::Directive(name) = &b.kind
+                    && name.as_ref() == "numbering"
+                {
+                    if !self.plain {
+                        folios.change(b, &self.styles);
+                    }
                     continue;
                 }
                 // Only well-paired fences can become a table. Retain the
@@ -161,6 +167,8 @@ impl Writer<'_> {
                     }
                 }
             }
+            numbering.push(folios);
+            folios = folios.next();
         }
         let mut placed = std::collections::BTreeSet::new();
         for (c, chapter) in source.chapters.iter().enumerate() {
@@ -176,15 +184,8 @@ impl Writer<'_> {
                 boxes: Vec::new(),
                 no_indent: false,
                 in_resource: false,
-                heading: source
-                    .outline
-                    .chapters
-                    .range(BlockId { chapter: c, index: 0 }..)
-                    .take_while(|(id, _)| id.chapter == c)
-                    .map(|(_, value)| value)
-                    .next(),
-                wide: None,
-                continued: false,
+                section: Section::default(),
+                folios: numbering[c],
             };
             for (index, step) in source.outline.body(chapter) {
                 if index % 128 == 0 {
@@ -220,7 +221,7 @@ impl Writer<'_> {
                     continue;
                 }
                 if b.is_markdown_table() {
-                    self.band(&mut s, false)?;
+                    self.band(&mut s, id, Piece::Flow(false))?;
                     self.literal_table(&mut s, id, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
                     continue;
                 }
@@ -232,21 +233,19 @@ impl Writer<'_> {
                     self.figure(&mut s, id, resource, true)?;
                     continue;
                 }
-                let heading = matches!(b.kind, BlockKind::Heading(_)).then(|| self.styles.of(b));
-                let span = heading.as_ref().is_some_and(|h| h.span);
-                self.band(&mut s, span)?;
-                if let BlockKind::Directive(name) = &b.kind
-                    && matches!(name.as_ref(), "pagebreak" | "columnbreak")
-                {
-                    self.controls += 1;
-                    let breaks = self.controls;
-                    let kind = if name.as_ref() == "pagebreak" { "page" } else { "column" };
-                    write!(
-                        self.body,
-                        r#"<w:sdt><w:sdtPr><w:tag w:val="ptx:{name}"/><w:id w:val="{breaks}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent><w:p><w:r><w:br w:type="{kind}"/></w:r></w:p></w:sdtContent></w:sdt>"#
-                    )?;
-                    continue;
+                if let BlockKind::Directive(name) = &b.kind {
+                    match name.as_ref() {
+                        "numbering" => continue,
+                        "pagebreak" | "columnbreak" => {
+                            self.flow_break(&mut s, id, name)?;
+                            continue;
+                        }
+                        _ => {}
+                    }
                 }
+                let heading = matches!(b.kind, BlockKind::Heading(_)).then(|| self.styles.of(b));
+                let piece = heading.as_deref().map_or(Piece::Flow(false), |h| Piece::Heading(b, h));
+                self.band(&mut s, id, piece)?;
                 let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
                 let mut designed = false;
                 if let Some(style) = heading {
@@ -264,7 +263,7 @@ impl Writer<'_> {
                     }
                 }
             }
-            self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Chapter })?;
+            self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
     }
@@ -424,140 +423,6 @@ impl Writer<'_> {
         }
         self.review.wrap(&mut self.body, &runs, f, s.origin(r, &role, false))?;
         self.body.push_str("</w:p>");
-        Ok(())
-    }
-
-    // A section describes the content *before* its end marker. Start
-    // the chapter at its first real width and coalesce adjacent pieces.
-    fn band(&mut self, story: &mut Story<'_>, span: bool) -> Result<bool> {
-        // A cell cannot contain a Word section break.
-        if !story.boxes.is_empty() {
-            return Ok(false);
-        }
-        let wide = !self.plain && self.styles.page.columns > 1 && span;
-        let change = story.wide.is_some_and(|prev| prev != wide);
-        if change {
-            self.section(story, SectionEnd::Band)?;
-            story.continued = true;
-        }
-        story.wide = Some(wide);
-        Ok(change && wide)
-    }
-
-    fn section(&mut self, story: &Story<'_>, end: SectionEnd) -> Result<()> {
-        let heading = story.heading;
-        let meta = &story.source.chapters[0].front.metadata;
-        let chapter = story.chapter;
-        let last = end == SectionEnd::Document;
-        let notes = !story.source.outline.notes.is_empty();
-        let wide = story.wide.unwrap_or(false);
-        // Word balances columns above a continuous section break.
-        // Leave an empty single-column section on this same page. A
-        // trailing table must keep its own row heights and spans.
-        const MARK: &str = r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>"#;
-        let level = end != SectionEnd::Band
-            && !wide
-            && !self.plain
-            && self.styles.page.columns > 1
-            && self.styles.page.balance
-            && !self.body.ends_with("</w:tbl>");
-        for tail in [false, true] {
-            if tail && !level {
-                break;
-            }
-            let continuous = story.continued || tail;
-            let paragraph = !last || level && !tail;
-            if paragraph {
-                self.body.push_str(MARK);
-            } else if tail {
-                self.body.push_str(MARK);
-                self.body.push_str("</w:pPr></w:p>");
-            }
-            self.body.push_str("<w:sectPr>");
-            let opener = if continuous {
-                None
-            } else {
-                story.source.chapters[chapter]
-                    .blocks()
-                    .find(|b| b.footnote.is_none())
-                    .map(|b| crate::DesignRole::leading(b, &self.styles))
-                    .filter(|&role| role != crate::DesignRole::Body || chapter == 0 && self.special_first_sheet())
-            };
-            let mut start = String::new();
-            if notes {
-                let conf = &self.styles.settings["footnotes"];
-                let restart = match conf["numbering"].as_str() {
-                    Some("page") if conf["placement"] != "chapterEnd" => "eachPage",
-                    Some("chapter" | "page") if !continuous => "eachSect",
-                    _ => "continuous",
-                };
-                let format = match conf["numberFormat"].as_str() {
-                    Some("symbols") => "chicago",
-                    Some("lower-roman") => "lowerRoman",
-                    Some("upper-roman") => "upperRoman",
-                    Some("lower-alpha") => "lowerLetter",
-                    Some("upper-alpha") => "upperLetter",
-                    _ => "",
-                };
-                start.push_str("<w:footnotePr>");
-                if !format.is_empty() {
-                    write!(start, r#"<w:numFmt w:val="{format}"/>"#)?;
-                }
-                write!(start, r#"<w:numStart w:val="1"/><w:numRestart w:val="{restart}"/></w:footnotePr>"#)?;
-            }
-            if continuous {
-                start.push_str(r#"<w:type w:val="continuous"/>"#);
-            } else if chapter > 0 {
-                let parity = self.styles.settings["headings"]["levels"]
-                    .as_array()
-                    .and_then(|levels| levels.iter().find(|h| h["level"] == 1))
-                    .and_then(|h| h["breakBefore"]["parity"].as_str());
-                let kind =
-                    if !self.plain && matches!(parity, Some("odd" | "always-odd")) { "oddPage" } else { "nextPage" };
-                write!(start, r#"<w:type w:val="{kind}"/>"#)?;
-            }
-            if self.plain {
-                self.body.push_str(r#"<w:footerReference w:type="default" r:id="rIdFtr1"/>"#);
-                self.body.push_str(&start);
-                self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
-            } else {
-                self.furniture_refs(heading.unwrap_or(&Default::default()), meta, opener, chapter == 0)?;
-                self.body.push_str(&start);
-                let page = &self.styles.page;
-                let t = |px| twips(px, page.dpi);
-                let m = page.margins;
-                write!(
-                    self.body,
-                    r#"<w:pgSz w:w="{}" w:h="{}"/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>"#,
-                    t(page.width),
-                    t(page.height),
-                    t(m.top),
-                    t(m.right),
-                    t(m.bottom),
-                    t(m.left),
-                    t(m.top / 2.),
-                    t(m.bottom / 2.)
-                )?;
-                if page.columns > 1 && !wide && !tail {
-                    write!(self.body, r#"<w:cols w:num="{}" w:space="{}"/>"#, page.columns, t(page.gutter))?;
-                } else {
-                    self.body.push_str(r#"<w:cols w:space="720"/>"#);
-                }
-                if opener.is_some() {
-                    self.body.push_str("<w:titlePg/>");
-                }
-                if page.writing.vertical() {
-                    self.body.push_str(r#"<w:textDirection w:val="tbRl"/>"#);
-                }
-                if self.styles.body.rtl {
-                    self.body.push_str("<w:bidi/>");
-                }
-            }
-            self.body.push_str(r#"<w:docGrid w:linePitch="360"/></w:sectPr>"#);
-            if paragraph {
-                self.body.push_str("</w:pPr></w:p>");
-            }
-        }
         Ok(())
     }
 }

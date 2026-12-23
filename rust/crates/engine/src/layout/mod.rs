@@ -9,6 +9,7 @@ mod exchange;
 pub(crate) use exchange::Exchange;
 mod flow;
 mod folios;
+pub(crate) use folios::positive as folio_start;
 pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;

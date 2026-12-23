@@ -11,7 +11,7 @@ impl Numbering {
     }
 }
 
-fn positive(raw: &str) -> Option<i64> {
+pub(crate) fn positive(raw: &str) -> Option<i64> {
     let s = raw.trim();
     let mut n = 0i64;
     for c in s.strip_prefix('+').unwrap_or(s).chars() {

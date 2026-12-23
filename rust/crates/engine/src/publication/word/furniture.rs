@@ -32,26 +32,50 @@ pub(super) fn hex(value: &Value) -> String {
     let c = Color::read(value, Color::BLACK);
     format!("{:02X}{:02X}{:02X}", c.r, c.g, c.b)
 }
+/// Variant selection is a document setting. A named heading can
+/// introduce different running matter after the first chapter.
+#[derive(Default)]
+pub(super) struct Slots {
+    pub present: bool,
+    pub parity: bool,
+    pub hide_first: bool,
+}
+
+impl Slots {
+    pub(super) fn read(settings: &Value) -> Self {
+        let mut slots = Self::default();
+        for (i, owner) in
+            std::iter::once(settings).chain(settings["headingStyles"].as_array().into_iter().flatten()).enumerate()
+        {
+            for name in ["header", "footer"] {
+                let slot = &owner[name];
+                if slot["enabled"] == false {
+                    continue;
+                }
+                for el in slot["elements"].as_array().into_iter().flatten() {
+                    if el["enabled"] == false
+                        || !el["when"].is_null()
+                        || !matches!(el["kind"].as_str(), Some("text" | "rule"))
+                    {
+                        continue;
+                    }
+                    slots.present = true;
+                    slots.parity |= matches!(el["parity"].as_str(), Some("even" | "odd"));
+                    if i == 0 {
+                        slots.hide_first |= el["hideOnFirstPage"] == true;
+                    }
+                }
+            }
+        }
+        slots
+    }
+}
+
 impl Writer<'_> {
     pub(super) fn border_width(&self, value: &Value) -> i64 {
         let dpi = self.styles.page.dpi;
         (pixels(value, dpi, self.styles.body.text.size).unwrap_or(dpi / 144.) * 576. / dpi).round().clamp(2., 96.)
             as i64
-    }
-
-    // A book that opens on a body paragraph has no heading-based
-    // override. The native first-sheet flag still needs a distinct part.
-    pub(super) fn special_first_sheet(&self) -> bool {
-        ["header", "footer"].iter().any(|key| {
-            let slot = &self.styles.settings[key];
-            slot["enabled"] != false
-                && slot["elements"].as_array().is_some_and(|elements| {
-                    elements.iter().any(|el| {
-                        el["hideOnFirstPage"] == true
-                            && crate::layout::furniture::visible(el, DesignRole::Body, true, false)
-                    })
-                })
-        })
     }
 
     fn furniture(
@@ -99,6 +123,9 @@ impl Writer<'_> {
             if value.is_empty() {
                 continue;
             }
+            if !runs.is_empty() {
+                text_run(&mut runs, "\u{2003}", "")?;
+            }
             let alignment = match element["align"].as_str() {
                 Some("right" | "end") => "right",
                 Some("center") => "center",
@@ -134,6 +161,9 @@ impl Writer<'_> {
         for header in [true, false] {
             let (kind, prefix) = if header { ("header", "Hdr") } else { ("footer", "Ftr") };
             for (parity, odd, first) in [("default", true, false), ("even", false, false), ("first", true, true)] {
+                if !odd && !self.slots.parity {
+                    continue;
+                }
                 let role = if first {
                     let Some(role) = opener else { continue };
                     role

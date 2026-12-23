@@ -136,7 +136,7 @@ impl Writer<'_> {
         }
         let hyphenate = !self.plain && !self.fixed && self.styles.body.hyphenate;
         write!(settings, r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="{hyphenate}"/>"#)?;
-        if !self.fixed && !self.plain {
+        if !self.fixed && !self.plain && self.slots.parity {
             settings.push_str("<w:evenAndOddHeaders/>");
         }
         settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#);

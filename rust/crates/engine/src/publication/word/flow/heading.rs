@@ -15,7 +15,7 @@ use std::fmt::Write;
 
 const PAGE: &str = r#"<w:pageBreakBefore/>"#;
 const CONTINUE: &str = r#"<w:pageBreakBefore w:val="0"/>"#;
-const HIDDEN: &str = r#"<w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>"#;
+const HIDDEN_SPACING: &str = r#"<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>"#;
 
 // Add the run property to the writer's own XML. Text runs are already
 // escaped. Preserve formatting, bookmark ownership and inline hyperlinks.
@@ -58,10 +58,11 @@ impl Writer<'_> {
         let (runs, f) = self.runs(s, h.id, h.range, &h.block.text, false)?;
         write!(
             self.body,
-            r#"<w:p><w:pPr><w:pStyle w:val="{}"/>{}{}<w:outlineLvl w:val="{}"/></w:pPr>"#,
+            r#"<w:p><w:pPr><w:pStyle w:val="{}"/>{}{}{}<w:outlineLvl w:val="{}"/></w:pPr>"#,
             look.style,
+            if look.hidden { "<w:keepNext/>" } else { "" },
             look.props,
-            if look.hidden { HIDDEN } else { "" },
+            if look.hidden { HIDDEN_SPACING } else { "" },
             h.outline
         )?;
         for name in h.anchors {
@@ -154,7 +155,9 @@ impl Writer<'_> {
             if let Some(boundary) = breaks.get(&i) {
                 self.body.push_str(boundary);
             }
-            let props = if moved && i == 0 && !starts_table { PAGE } else { "" };
+            // The section start already moves a top-level designed
+            // heading. Its title can follow a label or an illustration.
+            let props = if moved && i == 0 && !starts_table && (!s.boxes.is_empty() || self.plain) { PAGE } else { "" };
             let role = format!("design:{}", e.key);
             match &e.content {
                 Content::Title { label, prefix, suffix } => {

@@ -3,6 +3,8 @@
 mod callouts;
 #[path = "word_pages/figures.rs"]
 mod figures;
+#[path = "word_pages/sections.rs"]
+mod sections;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use postext_engine::{
     CONFIG_VERSION, CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, OpenOptions, Snapshot,
