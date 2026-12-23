@@ -15924,3 +15924,35 @@ the doctest in each suite. The separate IDML check passes
 against 433 captured operations. Both feature sets pass
 Clippy on all targets with warnings denied. Formatting and
 all-feature rustdoc with warnings denied pass.
+
+### Paragraphs crossing unequal measures before reflow (#2670)
+
+[These additional stories](openers/column-turns.mjs) exercise
+a single long paragraph, a start in column two, a whole
+move, an adjacent paragraph, quotes, numbered and bulleted
+lists, links, accents, a heading, first-line indentation,
+short rows, a footnote, hard breaks, an orphan rule and
+italics. The eight settings include right-ragged and
+justified text with both breaking modes, a wider side,
+equal measures, vertical text and balancing. Insert four
+UTF-16 units before the first `bay.` or at the start.
+
+In the [baseline](results/typography/column-turns-before.json)
+on engine 4ef579cc2 both pairs agree internally. The 1.x
+hosts emit 4,829 lines on 425 pages with 850 columns.
+Rust emits 458 pages with 916 columns. Of 256 states, 70
+match completely, 74 agree on text and intervals and 223
+agree on page count. Content and placement reports agree
+in 247 states. All 16 notes have the same first caller.
+Four differences remain even on equal columns, all in
+numbered or bulleted lists. Distinguish those in the
+follow-up from changes caused by switching width.
+
+In the longer default `split` control from the preceding
+side comparison, the first nine lines at 323 px consume
+UTF-16 0..619. Nine lines in the 165 px side slot consume
+620..952. The next main column finishes the paragraph in
+four more lines. Rust uses the 165 px measure throughout,
+reaching only 332 at the first cut and taking 32 lines
+instead of 22. Check each range independently of the
+unchanged page count.

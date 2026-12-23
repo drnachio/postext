@@ -8540,3 +8540,35 @@ reservations. Retain the distinction between ordinary calls,
 deferred groups, continuations and spread placement. Verify
 the earlier prefix independently of the already placed note
 and preserve the existing bounds on passes and pages.
+
+## 312 — Rebreak a paragraph where the text measure changes (#2670)
+
+The body paginator owns the actual page, column and first
+unplaced line. Shaping owns the character boundaries and the
+breaks. Let the paginator request a new total line count on
+entry to a column. Keep the existing fixed-measure entry point
+and the 1.x packed block representation. A caller that has no
+variable measures needs no font access, shaping callback or
+additional arrays. Abort the trial if the caller cannot make
+progress. Keep that failure out of published snapshots.
+
+A whole block can move before its first line is placed. At a
+different width, remeasure the block including its first indent
+and opening. After any accepted lines, keep those line objects,
+their break positions, spans and glyphs. Break only the remaining
+text for the next physical measure, restoring offsets to the
+original paragraph. Use the existing continuation code for text
+in linked frames. Follow the half-pixel tolerance in
+[the original line loop](../../packages/postext/src/pipeline/build/pass/lines/lineColumn.ts).
+Stay in logical column order even on a mirrored sheet. A
+float-only slot can never request a body measure.
+
+A balancing trial may choose another cut. A reservation pass
+may move an entire paragraph. Keep their changes private until
+the corresponding trial wins. Earlier snapshots retain their
+own measurements. Mark width-dependent results for edit
+invalidation. Check the retained result against a fresh run.
+Include reserved slots, equal widths and same-width continuations
+as controls. Compare direct Rust with bare WASM and both 1.x
+hosts using real fonts. Check the complete text and source
+intervals even where the hosts have different line breaks.

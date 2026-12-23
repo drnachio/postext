@@ -60,7 +60,7 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
     for key, row in cases.items():
         if group in ('cuts', 'nested', 'columns'):
             selected = row['inspectMixed']['inspectContent']
-        elif group in ('side', 'directnotes'):
+        elif group in ('side', 'directnotes', 'turns'):
             selected = row['inspectTailbands']
         else:
             selected = row['inspect' + group.title()]

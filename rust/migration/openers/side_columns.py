@@ -1,4 +1,5 @@
 """Audit physical slots, text, cuts and note ownership on unequal page columns."""
+import sys
 from box_cuts import coverage as basics
 from closing_insets import channels
 from statement_pages import check, main
@@ -28,4 +29,8 @@ def coverage(key, host, direct, totals):
 
 
 if __name__ == '__main__':
-    main('side', 128, channels, coverage, __doc__)
+    if '--turns' in sys.argv:
+        sys.argv.remove('--turns')
+        main('turns', 128, channels, coverage, __doc__)
+    else:
+        main('side', 128, channels, coverage, __doc__)

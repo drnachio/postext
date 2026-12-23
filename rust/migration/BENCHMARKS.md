@@ -22380,3 +22380,29 @@ Edits used 1142 / 207169.5 and 1010 / 230939 respectively.
 Native and bare peak RSS in bytes were 182059008 / 422920192
 and 185614336 / 470384640. Peak footprints were 177603088 /
 379816792 and 181109264 / 427232136.
+
+### Paragraphs crossing unequal measures before reflow (#2670)
+
+Use the [side comparison](#unequal-page-columns-before-2670)
+on engine 4ef579cc2 with `--column-turns` in place of
+`--side-columns`. Run `side_columns.py --turns` and check
+[the original capture](results/typography/column-turns-before.json).
+Each of the 128 documents has five warm-ups and 101 samples
+on the same M4 during concurrent compilation and test runs.
+The two 1.x clients rebuild the edited document. The two
+direct engines edit a retained snapshot. Report the median
+document p50 / p95 / p99 in microseconds.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 318.104 / 1244.812 / 2657.604 | 325.813 / 992.438 / 3343.209 | 153.480 / 162.416 / 180.208 | 211.250 / 246.042 / 284.354 |
+| Changed | 379.729 / 1337.000 / 3266.020 | 313.605 / 1101.958 / 3097.063 | 139.833 / 152.417 / 157.646 | 210.521 / 220.166 / 240.729 |
+
+Composition and editing use 1266.5 / 785 allocation requests
+and 504389 / 283443 requested bytes at the native median.
+Maximum RSS in bytes in column order was 1246904320 /
+765493248 / 183402496 / 461127680. Peak footprint was
+1285025240 / 760609192 / 178848272 / 418139160. The earlier
+Rust path avoids every change of measure. Only 70 of 256
+layouts agree. Read these times as the cost of the old
+algorithm with its known layout errors.

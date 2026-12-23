@@ -1,0 +1,1560 @@
+{
+  "inputs": "cfbc4c211648c6d5a22331b65eb466fc2fb7375b53194cf6178d9e0523e3863b",
+  "reference": "d324e641be292113cb8ba175509dd221523fe2a306955a09b6b43b2d064ddb51",
+  "direct": "1b4231d60f1cb168c4a84752d8e3b045351568200892a7965fa11b77226ac16e",
+  "totals": {
+    "states": 256,
+    "pages": 425,
+    "boxes": 0,
+    "blocks": 1439,
+    "lines": 4829,
+    "markers": 32
+  },
+  "equal": {
+    "all": 70,
+    "pages": 223,
+    "frames": 256,
+    "headings": 256,
+    "order": 119,
+    "generated": 256,
+    "markers": 256,
+    "text": 74,
+    "sources": 74,
+    "positions": 74,
+    "warnings": 247,
+    "objects": 256,
+    "content": 251,
+    "placement": 252,
+    "citers": 256,
+    "areas": 242,
+    "anchors": 256,
+    "placementOfNotes": 242,
+    "noteLines": 242,
+    "columns": 192,
+    "used": 79
+  },
+  "different": {
+    "turns/open/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/bullet/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/link/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/link/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/open/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/open/text/hard/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/open/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/bullet/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/link/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/link/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/heading/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/greedy/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/greedy/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/greedy/text/hard/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/greedy/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "content",
+      "used"
+    ],
+    "turns/justified/text/bullet/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "content",
+      "used"
+    ],
+    "turns/justified/text/link/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/link/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/heading/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/justified/text/hard/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/hard/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/justified/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "content",
+      "used"
+    ],
+    "turns/tight/text/bullet/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "content",
+      "used"
+    ],
+    "turns/tight/text/link/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/link/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/heading/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/tight/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "content",
+      "used"
+    ],
+    "turns/tight/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/tight/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/tight/text/hard/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/tight/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/whole/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/whole/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/second/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/second/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/quote/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/quote/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/list/open": [
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "placement",
+      "used"
+    ],
+    "turns/reverse/text/list/edit": [
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "placement",
+      "used"
+    ],
+    "turns/reverse/text/bullet/open": [
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "placement",
+      "used"
+    ],
+    "turns/reverse/text/bullet/edit": [
+      "text",
+      "sources",
+      "positions",
+      "warnings",
+      "placement",
+      "used"
+    ],
+    "turns/reverse/text/link/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/link/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/heading/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/heading/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/reverse/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/reverse/text/hard/edit": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/reverse/text/orphan/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/orphan/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/reverse/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/half/text/list/open": [
+      "used"
+    ],
+    "turns/half/text/list/edit": [
+      "used"
+    ],
+    "turns/half/text/bullet/open": [
+      "used"
+    ],
+    "turns/half/text/bullet/edit": [
+      "used"
+    ],
+    "turns/turned/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/narrow/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/narrow/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/bullet/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/link/open": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/link/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/turned/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/turned/text/hard/edit": [
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/turned/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "turns/balanced/text/wide/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/wide/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/narrow/open": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/narrow/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/second/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/second/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/quote/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/quote/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/list/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/list/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/bullet/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/bullet/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/link/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/link/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/accents/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/accents/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/heading/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/indent/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/indent/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/hard/open": [
+      "text",
+      "sources",
+      "positions"
+    ],
+    "turns/balanced/text/hard/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/italic/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "turns/balanced/text/italic/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 425,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 458,
+    "directObjects": 0,
+    "samePayloads": 247,
+    "textEqual": 70,
+    "wideStories": 16,
+    "wideMatched": 2,
+    "referenceColumns": 850,
+    "referenceNotes": 16,
+    "referenceSecondaryRows": 410,
+    "directColumns": 916,
+    "directNotes": 16,
+    "directSecondaryRows": 525,
+    "narrowStories": 16,
+    "narrowMatched": 2,
+    "wholeStories": 16,
+    "wholeMatched": 14,
+    "secondStories": 16,
+    "secondMatched": 2,
+    "quoteStories": 16,
+    "quoteMatched": 2,
+    "listStories": 16,
+    "listMatched": 0,
+    "bulletStories": 16,
+    "bulletMatched": 0,
+    "linkStories": 16,
+    "linkMatched": 2,
+    "accentsStories": 16,
+    "accentsMatched": 2,
+    "headingStories": 16,
+    "headingMatched": 5,
+    "indentStories": 16,
+    "indentMatched": 2,
+    "shortStories": 16,
+    "shortMatched": 16,
+    "noteStories": 16,
+    "noteMatched": 2,
+    "hardStories": 16,
+    "hardMatched": 2,
+    "orphanStories": 16,
+    "orphanMatched": 14,
+    "italicStories": 16,
+    "italicMatched": 3,
+    "reference/raggedLine": 7,
+    "direct/raggedLine": 18,
+    "direct/frame-overflow": 4
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.318104,
+          1.2448125,
+          2.657604
+        ],
+        "changed": [
+          0.379729,
+          1.337,
+          3.2660204999999998
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.325813,
+          0.9924375000000001,
+          3.3432085000000002
+        ],
+        "changed": [
+          0.3136045,
+          1.1019585,
+          3.097063
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1534795,
+          0.1624165,
+          0.180208
+        ],
+        "edit": [
+          0.139833,
+          0.152417,
+          0.157646
+        ]
+      },
+      "requests": {
+        "compose": [
+          1266.5,
+          1266.5,
+          1266.5
+        ],
+        "edit": [
+          785.0,
+          785.0,
+          785.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          504389.0,
+          504389.0,
+          504389.0
+        ],
+        "edit": [
+          283443.0,
+          283443.0,
+          283443.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.21125,
+          0.246042,
+          0.284354
+        ],
+        "edit": [
+          0.210521,
+          0.2201665,
+          0.240729
+        ]
+      }
+    }
+  }
+}
