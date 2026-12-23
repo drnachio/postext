@@ -151,6 +151,17 @@ A middle edit with two columns takes 6.130 ms in Rust and
   characters with substituted fonts even when the review file
   imports cleanly. Check the target application's print output
   before publication ([#2668](https://github.com/drnachio/postext/issues/2668)).
+- [Local columns](CONFORMANCE.md#read-and-edit-an-authored-column-group-2622)
+  carry their own ranges, rules and child geometry. Preserve each
+  [first caller](CONFORMANCE.md#first-visible-caller-on-each-reserved-note-2671)
+  when an inset splits. Older 1.x output could use the next
+  paragraph's index, overlap notes with the last group or
+  [place a long definition above the PDF page](CONFORMANCE.md#long-definitions-before-2674).
+  Check the first printed words of each note and follow the
+  actual links in previously produced files. Both PDF profiles
+  accepted the clipped examples. [Continuation checks](CONFORMANCE.md#continuing-oversized-notes-2674)
+  compare every note line before and after splitting. Regenerate
+  affected PDFs and review any change in pagination or numbering.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

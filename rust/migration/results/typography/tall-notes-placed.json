@@ -1,0 +1,147 @@
+{
+  "inputs": "3e5adb1011aed099f01df5edca586f432dadfb572db4d093e0b067f0fe169f05",
+  "reference": "7ff469717bdaafc141e15619875bcc90f2dd5b04b3901227bd63051448b7eef0",
+  "direct": "e0b5cf98361dea88148a30f266e84b2f220ce46ea73961925701394469670d2c",
+  "totals": {
+    "states": 128,
+    "pages": 487,
+    "boxes": 187,
+    "blocks": 2880,
+    "lines": 2880,
+    "markers": 0
+  },
+  "equal": {
+    "all": 128,
+    "pages": 128,
+    "frames": 128,
+    "headings": 128,
+    "order": 128,
+    "generated": 128,
+    "markers": 128,
+    "text": 128,
+    "sources": 128,
+    "positions": 128,
+    "warnings": 128,
+    "objects": 128,
+    "content": 128,
+    "placement": 128,
+    "citers": 128,
+    "areas": 128,
+    "anchors": 128,
+    "placementOfNotes": 128,
+    "noteLines": 128,
+    "definitions": 128
+  },
+  "different": {},
+  "coverage": {
+    "referenceBoxes": 187,
+    "referencePages": 487,
+    "referenceObjects": 0,
+    "directBoxes": 187,
+    "directPages": 487,
+    "directObjects": 0,
+    "samePayloads": 128,
+    "referenceDefinitions": 256,
+    "referenceFragments": 438,
+    "referenceContinuations": 182,
+    "referenceWrongIndex": 0,
+    "referenceLowAreas": 0,
+    "referenceHighAreas": 0,
+    "referenceLines": 3608,
+    "referenceAboveTrim": 0,
+    "referenceOutside": 0,
+    "directDefinitions": 256,
+    "directFragments": 438,
+    "directContinuations": 182,
+    "directWrongIndex": 0,
+    "directLowAreas": 0,
+    "directHighAreas": 0,
+    "directLines": 3608,
+    "directAboveTrim": 0,
+    "directOutside": 0,
+    "referenceSourceGaps": 0,
+    "directSourceGaps": 0
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          1.1022085000000001,
+          3.11025,
+          5.7625625
+        ],
+        "changed": [
+          1.4596665,
+          3.794771,
+          5.9985835
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.695812,
+          1.1926455,
+          3.2692915
+        ],
+        "changed": [
+          0.8043125,
+          1.5848955,
+          3.884104
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          1.4390415,
+          9.227625,
+          19.028625
+        ],
+        "edit": [
+          0.7118955,
+          3.9535415,
+          10.667979
+        ]
+      },
+      "requests": {
+        "compose": [
+          2820.0,
+          2820.0,
+          2820.0
+        ],
+        "edit": [
+          1988.0,
+          1988.0,
+          1988.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          1870624.5,
+          1870624.5,
+          1870624.5
+        ],
+        "edit": [
+          726765.0,
+          726765.0,
+          726765.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          1.731271,
+          7.298583000000001,
+          12.4992295
+        ],
+        "edit": [
+          1.0392085,
+          4.0454165,
+          8.3995835
+        ]
+      }
+    }
+  }
+}

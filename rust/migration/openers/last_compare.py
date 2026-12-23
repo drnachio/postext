@@ -54,8 +54,8 @@ def compare(before, after, baseline):
     return result
 
 
-if __name__ == '__main__':
-    parser = ArgumentParser(description=__doc__)
+def main(comparison, description):
+    parser = ArgumentParser(description=description)
     for name in ('before', 'after', 'baseline'):
         parser.add_argument(name, type=Path)
     for name in ('check', 'output', 'paired', 'cost'):
@@ -63,9 +63,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.cost and not args.paired:
         parser.error('--cost needs --paired')
-    result = compare(args.before, args.after, json.loads(args.baseline.read_text()))
+    result = comparison(args.before, args.after, json.loads(args.baseline.read_text()))
     if args.check:
-        check(result == json.loads(args.check.read_text()), 'terminal note record changed')
+        check(result == json.loads(args.check.read_text()), 'note record changed')
     if args.output:
         with args.output.open('x') as out:
             print(json.dumps(result, indent=2, allow_nan=False), file=out)
@@ -74,3 +74,7 @@ if __name__ == '__main__':
         if args.cost:
             with args.cost.open('x') as out:
                 print(json.dumps(costs, indent=2, allow_nan=False), file=out)
+
+
+if __name__ == '__main__':
+    main(compare, __doc__)

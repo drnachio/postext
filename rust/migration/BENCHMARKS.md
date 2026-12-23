@@ -21900,3 +21900,63 @@ p=migration/results/typography
 python3 -B migration/openers/tall_notes.py "$d" "$native" "$bare" --check "$p/tall-notes-before.json"
 python3 -B migration/openers/tall_publications.py "$books" previous --validators --check "$p/tall-publications-before.json"
 ```
+
+### Continuing oversized definitions (#2674)
+
+Repeat [the original captures](#oversized-footnotes-before-2674)
+with the updated host and Rust versions, using separate
+directories and both updated bridges. Keep the 1.x output
+after the change alongside the old native files to check
+[the intermediate comparison](results/typography/tall-notes-split-reference.json).
+The [second host check](results/typography/tall-notes-moved.json)
+guards the actual words and the scope of each new number.
+The [four-target capture](results/typography/tall-notes-placed.json)
+reports five warm-ups then 101 measured runs per case and
+operation on the same M4. These unpaired runs overlap other
+builds and test suites. Their p95 and p99 vary substantially.
+The first two columns rebuild the changed document. Only
+the last two edit a retained one. Times in ms are medians
+of case p50 / p95 / p99.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 1.1022 / 3.1103 / 5.7626 | 0.6958 / 1.1926 / 3.2693 | 1.4390 / 9.2276 / 19.0286 | 1.7313 / 7.2986 / 12.4992 |
+| Changed | 1.4597 / 3.7948 / 5.9986 | 0.8043 / 1.5849 / 3.8841 | 0.7119 / 3.9535 / 10.6680 | 1.0392 / 4.0454 / 8.3996 |
+
+Native allocation medians were 2,820 requests for 1,870,624.5 B
+to compose and 1,988 for 726,765 B to edit. The original edit
+median was 1,992.5 for the same byte count. Maximum RSS in
+table order was 753860608 / 720666624 / 183009280 / 462766080 B.
+Peak footprint was 751991256 / 713386808 / 178504208 / 423447144 B.
+The isolated geometry examples were 10,985,616 B and 11,835,110 B.
+Two independent builds produced the same 1,368,694 B layout
+module (274 B larger, 567,004 B with Node default gzip).
+Its SHA-256 is `3ab9aad81fc6c9b8e7a5644c63955933dde7175c71ac81001a1f9ebb472d11f1`.
+The arm64 Node add-on was 2,220,704 B. A separate smoke run
+with the preceding add-on, without the new entry point, also
+preserved all 128 host results.
+
+For [the eight publication controls](results/typography/tall-publications-placed.json)
+maximum RSS was 631832576 / 559038464 / 15581184 / 163381248 B.
+Peak footprint was 585033272 / 540287728 / 9355648 / 121522888 B.
+Median native PDF allocation volume remained 809910 B over
+691.5 requests. The two publication probes were 16,240,720 B
+and 18,110,439 B. Check the different page count of `double`
+before comparing export cost. Native fixed EPUB generation
+is slower than either host in this capture.
+
+| Output | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| PDF | 20.0982 / 30.5470 / 33.0624 | 21.7372 / 33.4527 / 41.7198 | 0.4592 / 3.4072 / 7.0348 | 0.6035 / 1.9204 / 2.9186 |
+| Fixed HTML | 0.3118 / 0.9144 / 1.1067 | 0.3453 / 1.0885 / 2.0844 | 0.4255 / 2.3689 / 8.8076 | 0.8159 / 1.8639 / 2.2245 |
+| Fixed EPUB | 1.8161 / 4.3333 / 6.3941 | 1.7495 / 4.8871 / 6.0794 | 3.8688 / 15.7197 / 22.9150 | 3.7086 / 8.0919 / 11.7454 |
+| Reflowable EPUB | 1.1053 / 2.5477 / 4.5452 | 1.0827 / 3.1253 / 4.4939 | 0.0907 / 0.2340 / 0.9320 | 0.1091 / 0.3436 / 0.4186 |
+| IDML | 2.1432 / 5.9869 / 9.8026 | 2.1321 / 6.7610 / 10.7924 | 0.5093 / 3.1288 / 9.2449 | 0.8611 / 1.8607 / 4.4862 |
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/tall_compare.py "$old" "$d" "$p/tall-notes-before.json" --check "$p/tall-notes-moved.json"
+python3 -B migration/openers/tall_notes.py "$d" "$old_native" "$old_bare" --check "$p/tall-notes-split-reference.json"
+python3 -B migration/openers/tall_notes.py "$d" "$native" "$bare" --before "$p/tall-notes-split-reference.json" --check "$p/tall-notes-placed.json" --verify --require
+python3 -B migration/openers/tall_publications.py "$books" placed --validators --verify --check "$p/tall-publications-placed.json"
+```

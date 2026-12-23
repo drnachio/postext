@@ -15531,3 +15531,59 @@ target page. In both sets veraPDF accepts 8/8 for UA-1 and
 8/8 for A-2u, and EPUBCheck accepts 16/16. The counted tokens
 are present in all other tested formats. The check of editable
 IDML concerns story text, without a desktop layout pass.
+
+### Continuing oversized notes (#2674)
+
+The [comparison of original and updated 1.x output](results/typography/tall-notes-moved.json)
+checks both engines in the host, identical input, individual
+caller indices and every text range. Of 128 states, 14 stay
+identical. The other 114 now fit the notes. 103 change page
+count, adding 143 pages across the run. 110 body rows change
+column or page. For 11 states the second note starts on a new
+vertical spread. Its number restarts at 1 on that spread.
+The earlier note continues without a second number. The
+corresponding references change with the definitions. The
+[checker](openers/tall_compare.py) rejects any other change
+in authored text or source offsets.
+
+The [updated 1.x output against the previous native implementation](results/typography/tall-notes-split-reference.json)
+matches in 17/128 states. Keeping that intermediate comparison
+separates the two migrations. The [updated native and bare
+results](results/typography/tall-notes-placed.json) agree with
+both 1.x hosts on all 128. The four paths produce 487 pages,
+187 boxes, 2,880 body lines and 256 definitions. All 3,608
+definition lines fall inside the text area. There are 438 pieces,
+182 of them continuations. No body intersection, lost source
+interval or incorrect caller remains in this set. Replaying
+the separate 628 shorter note states and the 704 earlier
+inset, proof and resource controls preserves their recorded
+results.
+
+A terminal column with no receiving paragraph can spend
+its full depth. If a long direct note needs a fresh frame,
+the earlier text stays and the call moves with its first
+lines. A second call that cannot share a continuation waits.
+Both host paths and the standalone library reject a separator
+that cannot fit with a single note line. The host checks for
+cancellation when consuming queued pieces. The 2,000-word
+regression also exercises a final call that arrives while a
+previous definition is still being set. Queuing that call
+must not open an empty page.
+
+The [publication check](results/typography/tall-publications-placed.json)
+counts printed words, destinations and logical notes. All
+141 previously clipped words are visible. All 16 links on
+each host land within the destination page. A continuation
+keeps one logical Note and has no second HTML anchor.
+All four hosts retain the numbered words in the five formats.
+Within each implementation all 40 files are byte-identical
+across its two hosts. veraPDF accepts 8/8 for UA-1 and 8/8
+for A-2u for each writer. EPUBCheck accepts 16/16 for each.
+
+Check each title separately. Seven of eight agree on page
+count and the first note target. The two-column example
+still takes three sheets through 1.x and two in Rust. 1.x
+balances the final group after the first paragraph. Rust
+starts it under that paragraph and uses the free column for
+the note. Track this independently with #2622. Preserve these
+files when rechecking the closing band.

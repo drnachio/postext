@@ -1,0 +1,1273 @@
+{
+  "before": {
+    "inputs": "3e5adb1011aed099f01df5edca586f432dadfb572db4d093e0b067f0fe169f05",
+    "output": "1a3f30f26fdc33372d9afcbd85a9ec9f7b18ea9465edf383bac2899794fa0cf1"
+  },
+  "corrected": {
+    "inputs": "3e5adb1011aed099f01df5edca586f432dadfb572db4d093e0b067f0fe169f05",
+    "output": "7ff469717bdaafc141e15619875bcc90f2dd5b04b3901227bd63051448b7eef0"
+  },
+  "counts": {
+    "states": 128,
+    "movedBodyRows": 110,
+    "addedPages": 143,
+    "renumbered": 11,
+    "repaginated": 103
+  },
+  "changes": {
+    "tall/double/almost/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/almost/edit": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/head/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/single/head/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/double/head/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/head/edit": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/head/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/head/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/spread/head/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": true
+    },
+    "tall/spread/head/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/single/first/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/first/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/first/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/first/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/first/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/first/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/first/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": true
+    },
+    "tall/spread/first/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/alone/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/single/alone/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/double/alone/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        1,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/alone/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        1,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/alone/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/alone/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/spread/alone/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/spread/alone/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        1,
+        2
+      ],
+      "renumbered": false
+    },
+    "tall/single/last/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/last/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/last/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/last/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/last/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/last/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/last/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/last/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/both/open": {
+      "pages": [
+        2,
+        5
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/single/both/edit": {
+      "pages": [
+        3,
+        6
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/double/both/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/double/both/edit": {
+      "pages": [
+        2,
+        4
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/both/open": {
+      "pages": [
+        2,
+        5
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/both/edit": {
+      "pages": [
+        3,
+        6
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/spread/both/open": {
+      "pages": [
+        3,
+        6
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": true
+    },
+    "tall/spread/both/edit": {
+      "pages": [
+        4,
+        7
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/single/together/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/together/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/together/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/together/edit": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/together/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/together/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/together/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/together/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/deep/open": {
+      "pages": [
+        2,
+        6
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/single/deep/edit": {
+      "pages": [
+        3,
+        7
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/double/deep/open": {
+      "pages": [
+        2,
+        4
+      ],
+      "parts": [
+        2,
+        8
+      ],
+      "renumbered": false
+    },
+    "tall/double/deep/edit": {
+      "pages": [
+        2,
+        5
+      ],
+      "parts": [
+        2,
+        8
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/deep/open": {
+      "pages": [
+        2,
+        6
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/deep/edit": {
+      "pages": [
+        3,
+        7
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": false
+    },
+    "tall/spread/deep/open": {
+      "pages": [
+        3,
+        7
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": true
+    },
+    "tall/spread/deep/edit": {
+      "pages": [
+        4,
+        8
+      ],
+      "parts": [
+        2,
+        6
+      ],
+      "renumbered": true
+    },
+    "tall/single/stack/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/stack/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/stack/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/stack/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/stack/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/stack/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/stack/open": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/stack/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/cut/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/cut/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/cut/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/cut/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/cut/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/cut/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/cut/open": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/cut/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/same/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/same/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/same/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/same/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/same/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/same/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/same/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": true
+    },
+    "tall/spread/same/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/next/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/next/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/next/open": {
+      "pages": [
+        1,
+        2
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/next/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/next/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/next/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/next/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": true
+    },
+    "tall/spread/next/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/direct/open": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/direct/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/double/direct/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/direct/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/direct/open": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/direct/edit": {
+      "pages": [
+        4,
+        5
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/direct/open": {
+      "pages": [
+        5,
+        6
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/spread/direct/edit": {
+      "pages": [
+        5,
+        6
+      ],
+      "parts": [
+        2,
+        3
+      ],
+      "renumbered": false
+    },
+    "tall/single/previous/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/single/previous/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/previous/open": {
+      "pages": [
+        2,
+        2
+      ],
+      "parts": [
+        3,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/double/previous/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        3,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/previous/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/previous/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/spread/previous/open": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": true
+    },
+    "tall/spread/previous/edit": {
+      "pages": [
+        3,
+        4
+      ],
+      "parts": [
+        3,
+        4
+      ],
+      "renumbered": true
+    },
+    "tall/single/numbered/open": {
+      "pages": [
+        2,
+        4
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/single/numbered/edit": {
+      "pages": [
+        3,
+        5
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/double/numbered/open": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/double/numbered/edit": {
+      "pages": [
+        2,
+        3
+      ],
+      "parts": [
+        2,
+        5
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/numbered/open": {
+      "pages": [
+        2,
+        4
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/vertical/numbered/edit": {
+      "pages": [
+        3,
+        5
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": false
+    },
+    "tall/spread/numbered/open": {
+      "pages": [
+        3,
+        5
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": true
+    },
+    "tall/spread/numbered/edit": {
+      "pages": [
+        4,
+        6
+      ],
+      "parts": [
+        2,
+        4
+      ],
+      "renumbered": true
+    }
+  }
+}

@@ -1,0 +1,538 @@
+{
+  "legacy": {
+    "detail": {
+      "both": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            83.0
+          ]
+        ]
+      },
+      "control": {
+        "noteTags": 2,
+        "pages": 1,
+        "targets": [
+          [
+            0,
+            20.0,
+            149.0
+          ],
+          [
+            0,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "direct": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            50.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "double": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "first": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "following": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            50.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "shared": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "vertical": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            20.0
+          ],
+          [
+            2,
+            20.0,
+            20.0
+          ]
+        ]
+      }
+    },
+    "hashes": {
+      "both/book.idml": "4d50207f900fea9265be4da48f87a1b9afcbf933514914cdbb204d34d247ba2a",
+      "both/fixed.epub": "2460f219515587f266bdecab85ca15d56ac48a4e02742a0a34fa1d60a4d257f6",
+      "both/fixed.html": "2b28800fbccda75eca450934196594d5dd321629f2392601af559f7be23b12bc",
+      "both/flow.epub": "4e46bccbfa5c60d444d21da27f0fc222d2cad7017c1c76fc44367b8c5235705d",
+      "both/ua1.pdf": "c5bf50aa0d6d356516c74189a2ea763b841b1f150a6fe3f48bb87b139cadbae1",
+      "control/book.idml": "8b1a55fa9470c438217a6199c47fac747423e22064190d8c2c2a51763b3206c6",
+      "control/fixed.epub": "f7191e1c4db80b9f38ca2b2dee35354a2592930910eded0f19f352562a32744d",
+      "control/fixed.html": "65a5cd73c3851065b9af28fa2f0a598b9318f53aa92eeff57254615f55564153",
+      "control/flow.epub": "399010b85dd5457fb710c7951b60b8bb76a9f17011a42391335c3537e537c8e4",
+      "control/ua1.pdf": "b0b583ea6e2b6ca0828d1016c6ff3699eecea4fc2dcffded2124a21e8f9d104e",
+      "direct/book.idml": "791656e8d1b52cf129e272dcd40ac5d3ad48e547531be35ebf1a97b98a3b1c7e",
+      "direct/fixed.epub": "ea22b6a440e7ddbc480302e167c41beba9e243a512bd73fe58a7aa6abb10f94b",
+      "direct/fixed.html": "9c133b92a5577ede09a0a988da3a502e585b11957b7cdddc5879c2727ec013e5",
+      "direct/flow.epub": "42744b96955433854a2a8c2a52cedf0baa0bda682b55e0e8e22f1e9fefe7e035",
+      "direct/ua1.pdf": "851005a52fc7c1153df379632663145d98f54974ae6e9d3f8658cac463192f71",
+      "double/book.idml": "0a7c8d9355891ca900f055827c024fdbbc57f0dbf9e4c82969c4937fff7dee9d",
+      "double/fixed.epub": "619e499b8bdbc80440fc7a049e4e23f74cb73c1a4328dd8eca37fa54c72463ef",
+      "double/fixed.html": "cdc7661bbee7195efa0fc83200fffa0ea1ff21c8df66d2059735d69805bc9a2f",
+      "double/flow.epub": "fe29bb6bf6ffa6fd020edb364d9f58690b8950d431d09c173fe11bd41b3c1ff7",
+      "double/ua1.pdf": "617135cf16aba3d9cb79591362c44ad3b7ddaa5e5d061ec634cc0e381860a471",
+      "first/book.idml": "12a4c42b8c5ced701b2d651aee8645726aac9bf1bcd869fdebedbdda94082b1d",
+      "first/fixed.epub": "df716e9827795430ec7c76931707d2719008c94e62950cb01d532315b67f1231",
+      "first/fixed.html": "7a1a2df62d4b690f74ad6e1e98533266a10aea82f2833ea9e5f69fe939775c5f",
+      "first/flow.epub": "fe29bb6bf6ffa6fd020edb364d9f58690b8950d431d09c173fe11bd41b3c1ff7",
+      "first/ua1.pdf": "658d715406cede97fa9612e8f0330cb720748ae2665d836cb09452f50326b256",
+      "following/book.idml": "52cb62daeee34c1c42652844a8084b22d30018f968393ee2cb0c3f3da5307b4d",
+      "following/fixed.epub": "465ef5b447e641d69d3ed36da104514adec96364c9a62635e8ec53975525b860",
+      "following/fixed.html": "b96779ff9c6a79aa830c142b91284c2735200c11d928371ac52365bf8791e4e8",
+      "following/flow.epub": "c0baef466f5cf92fe72c1d741f22447651bd8e5b623e43101ce5608a783eb277",
+      "following/ua1.pdf": "69cedc9eca6348d7ec17c53a2c52d44c4b40a2cb4959e965207bee333c44359b",
+      "shared/book.idml": "81d799b8650f578f397bd7260749bfa56d4c9ddf87b0982b03adde8e56b42584",
+      "shared/fixed.epub": "c4d6ee0a3adaa90b61a8d2cb5289e826ccff4bb068e66890ccc2994757cdaea8",
+      "shared/fixed.html": "81574a8b591e675e3862647aed7b86e6494e3c792cda8918f7c371399f6ccfa1",
+      "shared/flow.epub": "e10c48b4264c45e4b8726797fa14a65ecb7b018f3d7ebf51eea5073d60f7c3bb",
+      "shared/ua1.pdf": "2c8de8dfa3acf0c3bef17d6919e0dc955fdf958de8f3ee361bd68aef6800ea22",
+      "vertical/book.idml": "ea7ba27e821bdaaa6fcf7841d08ee12c8e9c9d974cd4720d1811668e6b039c16",
+      "vertical/fixed.epub": "86003c7472f2ed266e9e81eb41ad5f6ba94274da14adfdf3db53113dbce64966",
+      "vertical/fixed.html": "91a12f120bb9af72b451cd64162b69e691f2f6622e55d524526e336961007d4d",
+      "vertical/flow.epub": "847b13c8c39f926269707d5a142e2fd5bfda8f14ae28777929359d73c3e1b18c",
+      "vertical/ua1.pdf": "9dab1baea7143e35d90f403167710d4e71c579d53166cef04c95f4c3dc012672"
+    },
+    "summary": {
+      "book.idmlComplete": 8,
+      "fixed.epubComplete": 8,
+      "fixed.htmlComplete": 8,
+      "flow.epubComplete": 8,
+      "links": 16,
+      "lostWords": 0,
+      "noteTags": 16,
+      "outsideLinks": 0,
+      "pages": 22,
+      "ua1.pdfComplete": 8,
+      "wrongPage": 0
+    },
+    "validation": {
+      "2u": {
+        "failed": {},
+        "passed": 8
+      },
+      "epubcheck": 16,
+      "ua1": {
+        "failed": {},
+        "passed": 8
+      }
+    }
+  },
+  "medians": {
+    "bare": {
+      "book.idml": {
+        "bytes": 12106.5,
+        "p50": 0.8611254999998437,
+        "p95": 1.8607499999998254,
+        "p99": 4.4861874999999145
+      },
+      "fixed.epub": {
+        "bytes": 31048.5,
+        "p50": 3.708562000000029,
+        "p95": 8.091854499999954,
+        "p99": 11.745437499999525
+      },
+      "fixed.html": {
+        "bytes": 138284.5,
+        "p50": 0.8159379999997327,
+        "p95": 1.863895500000126,
+        "p99": 2.2245210000000952
+      },
+      "flow.epub": {
+        "bytes": 3625.0,
+        "p50": 0.10906249999970896,
+        "p95": 0.3436460000000352,
+        "p99": 0.4186460000000807
+      },
+      "ua1.pdf": {
+        "bytes": 17747.0,
+        "p50": 0.6034785000006195,
+        "p95": 1.9203750000001492,
+        "p99": 2.9185834999998406
+      }
+    },
+    "direct": {
+      "book.idml": {
+        "allocatedBytes": 1192695.0,
+        "allocations": 4933.5,
+        "bytes": 12106.5,
+        "p50": 0.5093125000000001,
+        "p95": 3.128791,
+        "p99": 9.2449165
+      },
+      "fixed.epub": {
+        "allocatedBytes": 1794549.0,
+        "allocations": 847.5,
+        "bytes": 31048.5,
+        "p50": 3.8688335,
+        "p95": 15.719729000000001,
+        "p99": 22.9150415
+      },
+      "fixed.html": {
+        "allocatedBytes": 1279078.0,
+        "allocations": 296.0,
+        "bytes": 138284.5,
+        "p50": 0.425542,
+        "p95": 2.368854,
+        "p99": 8.807583
+      },
+      "flow.epub": {
+        "allocatedBytes": 501571.5,
+        "allocations": 335.0,
+        "bytes": 3625.0,
+        "p50": 0.09068699999999999,
+        "p95": 0.2339795,
+        "p99": 0.931979
+      },
+      "ua1.pdf": {
+        "allocatedBytes": 809910.0,
+        "allocations": 691.5,
+        "bytes": 17747.0,
+        "p50": 0.45916650000000003,
+        "p95": 3.4071875,
+        "p99": 7.0348125
+      }
+    },
+    "native": {
+      "book.idml": {
+        "bytes": 12364.5,
+        "p50": 2.132104500001333,
+        "p95": 6.761042000000089,
+        "p99": 10.792374500000733
+      },
+      "fixed.epub": {
+        "bytes": 6829.0,
+        "p50": 1.749521000000641,
+        "p95": 4.887124999999287,
+        "p99": 6.0794165000006615
+      },
+      "fixed.html": {
+        "bytes": 36158.5,
+        "p50": 0.3452710000010484,
+        "p95": 1.0885000000007494,
+        "p99": 2.0843960000011066
+      },
+      "flow.epub": {
+        "bytes": 6210.0,
+        "p50": 1.0826880000022356,
+        "p95": 3.1252705000001697,
+        "p99": 4.493875000000116
+      },
+      "ua1.pdf": {
+        "bytes": 16012.5,
+        "p50": 21.7372079999991,
+        "p95": 33.452666500000305,
+        "p99": 41.71979199999987
+      }
+    },
+    "wasm": {
+      "book.idml": {
+        "bytes": 12364.5,
+        "p50": 2.1432084999996732,
+        "p95": 5.986916500000007,
+        "p99": 9.802604500000598
+      },
+      "fixed.epub": {
+        "bytes": 6829.0,
+        "p50": 1.8161039999999957,
+        "p95": 4.33331249999992,
+        "p99": 6.394124500000544
+      },
+      "fixed.html": {
+        "bytes": 36158.5,
+        "p50": 0.3117920000004233,
+        "p95": 0.9144374999996217,
+        "p99": 1.106729000000314
+      },
+      "flow.epub": {
+        "bytes": 6210.0,
+        "p50": 1.1052710000012667,
+        "p95": 2.547708000001421,
+        "p99": 4.545166500000505
+      },
+      "ua1.pdf": {
+        "bytes": 16012.5,
+        "p50": 20.098166499999707,
+        "p95": 30.547041499999523,
+        "p99": 33.062395500001344
+      }
+    }
+  },
+  "rust": {
+    "detail": {
+      "both": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            83.0
+          ]
+        ]
+      },
+      "control": {
+        "noteTags": 2,
+        "pages": 1,
+        "targets": [
+          [
+            0,
+            20.0,
+            149.0
+          ],
+          [
+            0,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "direct": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            50.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "double": {
+        "noteTags": 2,
+        "pages": 2,
+        "targets": [
+          [
+            0,
+            220.63,
+            39.0
+          ],
+          [
+            1,
+            220.63,
+            160.0
+          ]
+        ]
+      },
+      "first": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "following": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            50.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "shared": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            39.0
+          ],
+          [
+            2,
+            20.0,
+            160.0
+          ]
+        ]
+      },
+      "vertical": {
+        "noteTags": 2,
+        "pages": 3,
+        "targets": [
+          [
+            1,
+            20.0,
+            20.0
+          ],
+          [
+            2,
+            20.0,
+            20.0
+          ]
+        ]
+      }
+    },
+    "hashes": {
+      "both/book.idml": "a81bc296f82544b43fc44df12ff8c0f07008278adb7aac0eaed7c6f16ffd36af",
+      "both/fixed.epub": "d484be7170cd82b34bb5aabc3cf6890b3aed5597e6065e6b3fa237b675cd5cc4",
+      "both/fixed.html": "c309d0d5cd8c20292fc0735dae3c3d75ee03b4901089e8dd249fff0714c3a845",
+      "both/flow.epub": "5b6f6c6582a6da043c3f6faf7932a31d950ab542c1e7ed9efa96311372248f5d",
+      "both/ua1.pdf": "eb48f28abe104db134b8af46532d90c501e8cfc3ae8e42a936f83916448466b1",
+      "control/book.idml": "6e29eb88a8e6d4e066bf15669826dbc657a17f93e2ce943a2dd961c2f99576ba",
+      "control/fixed.epub": "97faa3a73b438cae3d96354fe787f27abf97343d1141f972ad5871e9f6e55193",
+      "control/fixed.html": "8650649566c65abea2774b188f6ec356ce5d9c194f64663cfccfcc627e82941b",
+      "control/flow.epub": "d8e08acb4f4d9d844150cf680558d6d2e30299fa1cb782e1349dff913425c97e",
+      "control/ua1.pdf": "7682fdbcac44ed78505355f33768c8a21694e2749adfcfecf5f33dc7417ce1b3",
+      "direct/book.idml": "8b1599e6e0c73f7e32d3124d66a0ba0f740e36a6d306a9a46e2cb2523b5494af",
+      "direct/fixed.epub": "c083c8d211916ea261a08239b9d864f9d81f60529fee23c1fd6c51ffb0aac0c3",
+      "direct/fixed.html": "411ea4c6ff1fe0d6bbc619caa852cefdca136e9d17f6e365f81816b03c6bc7cd",
+      "direct/flow.epub": "0c7fe2b42eba9dacf6c77ef689cfdefb5f55ea88874107fedc3704bdd031e1c4",
+      "direct/ua1.pdf": "65c6387e39e806b805bd956508415aea96ce39a76fd57e35fd68473fc8a7bb67",
+      "double/book.idml": "10db601716348b536edc96afdf9ca668014496714a793739aa6270555cdd1356",
+      "double/fixed.epub": "147d4b592cc5ce3078f6adaf49f8150e2e76d573e9458e831a02316fa61dccbe",
+      "double/fixed.html": "408f5dcd41a94b5f3097931afa2ae0919da299e0b30ac59bed3af0df437ddf27",
+      "double/flow.epub": "f5debf46d5c2401e00645edda864e21357759647e0efe46073888e6215963276",
+      "double/ua1.pdf": "3389f8e6a35214e8c7d23015c0c5f2c43520e4e95faaca35618e24fbc698b0a4",
+      "first/book.idml": "1212e905cb86b757928622267497f02d7047dfe792a91ccda997d7eac72f7daf",
+      "first/fixed.epub": "f4d8c14f63af7e89fab03d5d8bd3ab854a9533616346b985a4830f346e2756dd",
+      "first/fixed.html": "031c0799f7e24061f19b409f5165118d9f1267e9c30cfc41e58fb1642c71569c",
+      "first/flow.epub": "a83c87fc9149a76f8a9843865bc00b50b2826a105889996c630bb5a1598955ad",
+      "first/ua1.pdf": "0163129cad9acc29372813e72f0a7b74b8902cdf2a40405891db4b8397431f42",
+      "following/book.idml": "02c757e55bf6b33c2425e1b956c2a6002f6fcf94b1273a2035e82d1a5b6affb1",
+      "following/fixed.epub": "431542ab9c56c0a25c92462e2788e28aac0ac0426dcf29d17dcd6dc10a3a76e0",
+      "following/fixed.html": "b8503ab647170ae9ed3160b90443f02610a3461505782a1dd6ce80a10acd2475",
+      "following/flow.epub": "34e29bf4184e52a771cad14e6e55a04b0cf272de54955d7eed1ed23b60436024",
+      "following/ua1.pdf": "b907f9c9d801a1bacb6a47d4de65097ff34897a8624dd15c949bf1a6ae9656bb",
+      "shared/book.idml": "f7a4a7614b49e2c89d9b7dd691a461a16c3dff9d39e40cc7a64991280e64a836",
+      "shared/fixed.epub": "21b46223b3ec6bb38145bb130c57c4132f31724aa7eec37f1aba3d6d43849ad3",
+      "shared/fixed.html": "b42de3273474fd3a99b399c9181bf9abeeb61503931b4908547d309519c9aa3d",
+      "shared/flow.epub": "1b136c1a5da21e3306de80c929390993927bde4929cf9a8b6ad781e81acddef8",
+      "shared/ua1.pdf": "b42269c0a67a331f0b7a1a8d315f4b1d23e16e0ad11c6b5c371e7a0f4fa1fdf4",
+      "vertical/book.idml": "2c5d8a36adc023f3f49ef0392832e1483b0deb616a481020ff0eaaef2c861339",
+      "vertical/fixed.epub": "99affe686afc3995c5d14b7b42173fac1c9b55ef6cb32c5021910ebe9c24d5aa",
+      "vertical/fixed.html": "3ffbc1ac0237ddff96861dfa0484da956677cd075b36fb1177ec8ac329a145a6",
+      "vertical/flow.epub": "1b53239523ecac0dafd93d4abb82ae9aad3814d9911d56f42b251fd9f94e8253",
+      "vertical/ua1.pdf": "eaf51bc014f2683b139138914069864277455205f1053ddb4a02e48e97e98743"
+    },
+    "summary": {
+      "book.idmlComplete": 8,
+      "fixed.epubComplete": 8,
+      "fixed.htmlComplete": 8,
+      "flow.epubComplete": 8,
+      "links": 16,
+      "lostWords": 0,
+      "noteTags": 16,
+      "outsideLinks": 0,
+      "pages": 21,
+      "ua1.pdfComplete": 8,
+      "wrongPage": 0
+    },
+    "validation": {
+      "2u": {
+        "failed": {},
+        "passed": 8
+      },
+      "epubcheck": 16,
+      "ua1": {
+        "failed": {},
+        "passed": 8
+      }
+    }
+  }
+}

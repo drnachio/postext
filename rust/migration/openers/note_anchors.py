@@ -57,6 +57,7 @@ def alternate(reference, paired, size=58):
                 folder = paired / f'{label}{n}'
                 record, rows = capture(folder, h, size)
                 check(record == reference[key], (folder, h))
+                check(all(row['count'] == result['samples'] for row in rows.values()), (folder, 'sample count'))
                 runs.append(timed(rows)['ms'])
             medians = {op:[round(median(v),7) for v in zip(*(run[op] for run in runs),strict=True)] for op in runs[0]}
             print(h, label, medians)

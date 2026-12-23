@@ -1,0 +1,729 @@
+{
+  "inputs": "3e5adb1011aed099f01df5edca586f432dadfb572db4d093e0b067f0fe169f05",
+  "reference": "7ff469717bdaafc141e15619875bcc90f2dd5b04b3901227bd63051448b7eef0",
+  "direct": "c057c7efca9fc0e4a69e6edcb39903dd848148b7d8baeeee236e943c948877c9",
+  "totals": {
+    "states": 128,
+    "pages": 487,
+    "boxes": 187,
+    "blocks": 2880,
+    "lines": 2880,
+    "markers": 0
+  },
+  "equal": {
+    "all": 17,
+    "pages": 118,
+    "frames": 128,
+    "headings": 128,
+    "order": 121,
+    "generated": 128,
+    "markers": 128,
+    "text": 127,
+    "sources": 128,
+    "positions": 121,
+    "warnings": 128,
+    "objects": 128,
+    "content": 128,
+    "placement": 128,
+    "citers": 128,
+    "areas": 19,
+    "anchors": 120,
+    "placementOfNotes": 19,
+    "noteLines": 21,
+    "definitions": 127
+  },
+  "different": {
+    "tall/single/almost/open": [
+      "pages",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/almost/edit": [
+      "pages",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/almost/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/almost/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/almost/open": [
+      "pages",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/almost/edit": [
+      "pages",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/almost/open": [
+      "pages",
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "definitions"
+    ],
+    "tall/spread/almost/edit": [
+      "pages",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/head/open": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/head/edit": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/head/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/head/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/head/open": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/head/edit": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/head/open": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/head/edit": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/first/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/first/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/first/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/first/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/first/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/first/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/first/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/first/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/alone/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/alone/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/alone/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/alone/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/alone/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/alone/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/alone/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/alone/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/last/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/last/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/last/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/last/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/last/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/last/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/last/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/last/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/both/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/both/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/both/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/both/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/both/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/both/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/both/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/both/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/together/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/together/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/together/open": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/together/edit": [
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/together/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/together/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/together/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/together/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/deep/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/deep/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/deep/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/deep/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/deep/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/deep/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/deep/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/deep/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/stack/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/stack/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/stack/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/stack/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/stack/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/stack/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/stack/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/stack/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/cut/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/cut/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/cut/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/cut/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/cut/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/cut/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/cut/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/cut/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/same/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/same/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/same/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/same/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/same/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/same/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/same/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/same/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/direct/open": [
+      "order",
+      "positions"
+    ],
+    "tall/single/direct/edit": [
+      "pages",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "tall/double/direct/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/direct/open": [
+      "order",
+      "positions"
+    ],
+    "tall/vertical/direct/edit": [
+      "pages",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "tall/spread/direct/open": [
+      "pages",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/direct/edit": [
+      "pages",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/previous/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/previous/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/previous/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/previous/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/previous/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/previous/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/previous/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/previous/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/numbered/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/single/numbered/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/numbered/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/double/numbered/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/numbered/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/vertical/numbered/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/numbered/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "tall/spread/numbered/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 187,
+    "referencePages": 487,
+    "referenceObjects": 0,
+    "directBoxes": 187,
+    "directPages": 493,
+    "directObjects": 0,
+    "samePayloads": 128,
+    "referenceDefinitions": 256,
+    "referenceFragments": 438,
+    "referenceContinuations": 182,
+    "referenceWrongIndex": 0,
+    "referenceLowAreas": 0,
+    "referenceHighAreas": 0,
+    "referenceLines": 3608,
+    "referenceAboveTrim": 0,
+    "referenceOutside": 0,
+    "directDefinitions": 256,
+    "directFragments": 442,
+    "directContinuations": 186,
+    "directWrongIndex": 0,
+    "directLowAreas": 0,
+    "directHighAreas": 0,
+    "directLines": 3608,
+    "directAboveTrim": 0,
+    "directOutside": 0,
+    "referenceSourceGaps": 0,
+    "directSourceGaps": 0
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          1.1022085000000001,
+          3.11025,
+          5.7625625
+        ],
+        "changed": [
+          1.4596665,
+          3.794771,
+          5.9985835
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.695812,
+          1.1926455,
+          3.2692915
+        ],
+        "changed": [
+          0.8043125,
+          1.5848955,
+          3.884104
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.829209,
+          2.016771,
+          2.252854
+        ],
+        "edit": [
+          0.5159795,
+          1.6021874999999999,
+          1.718146
+        ]
+      },
+      "requests": {
+        "compose": [
+          2820.5,
+          2820.5,
+          2820.5
+        ],
+        "edit": [
+          1992.5,
+          1992.5,
+          1992.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          1871200.5,
+          1871200.5,
+          1871200.5
+        ],
+        "edit": [
+          726765.0,
+          726765.0,
+          726765.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          1.3571455000000001,
+          3.5924585,
+          4.266583
+        ],
+        "edit": [
+          0.842125,
+          2.7860415,
+          3.2742085000000003
+        ]
+      }
+    }
+  }
+}
