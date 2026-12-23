@@ -50,8 +50,21 @@ pub struct AnswerBox {
     pub kind: Kind,
     /// Ink used for pointers and matching dots.
     pub ink: Color,
-    pub(crate) rules: Arc<[PathElement]>,
-    pub(crate) dots: Arc<[PathElement]>,
+    pub(crate) layers: Arc<[Layer]>,
+}
+/// One path of a drawn part, under its letters.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Layer {
+    pub path: Arc<[PathElement]>,
+    pub color: Color,
+    pub pen: Pen,
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Pen {
+    Fill,
+    Stroke(f64),
+    /// Width, then the lengths of a dash and of the space after it.
+    Dashed(f64, [f64; 2]),
 }
 /// Physical control or part of a control. Long blanks may appear in
 /// several lines. A word search stores the extent of the entire board.

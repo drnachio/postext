@@ -1327,7 +1327,7 @@ fn append(
     let owner = fragments.len();
     ids.push(owner);
     fragments.push(piece);
-    let Content::Inset(_) = &item.content else { return };
+    let Content::Inset(inset) = &item.content else { return };
     let body = fragments[owner].callout.as_ref().unwrap().body;
     let mut list = children::Children { plan, owner, ids, fragments, groups: vec![] };
     list.place(item, s, body, selected.copied().unwrap_or_else(|| s.lines.clone().into()));
@@ -1353,6 +1353,13 @@ fn append(
     frame.highlights = highlights;
     if !groups.is_empty() {
         frame.groups = groups.into();
+    }
+    if inset.turned {
+        let [x, y] = [bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.];
+        let turn = Transform([-1., 0., 0., -1., 2. * x, 2. * y]);
+        for f in &mut fragments[owner..end] {
+            f.transform = f.transform.then(turn);
+        }
     }
 }
 

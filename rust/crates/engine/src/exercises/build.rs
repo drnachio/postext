@@ -4,6 +4,7 @@ use super::{
     settings::{Settings, words},
 };
 use crate::{Block, BlockId, BlockKind, CancellationToken, Inline, ParsedChapter, Result, Styles, markup::ListKind};
+use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
@@ -26,6 +27,27 @@ pub(crate) fn resolve(
     Ok(result)
 }
 impl Exercises {
+    pub(super) fn settings<'a>(
+        &self,
+        style: &'a Value,
+        styles: &'a Styles,
+        locale: &'a str,
+        width: f64,
+    ) -> Settings<'a> {
+        let config = &*styles.settings;
+        let scale = 72. / styles.page.dpi;
+        Settings {
+            style,
+            cfg: config,
+            locale,
+            teacher: self.digital.teacher,
+            seed: config["exercises"]["seed"].as_f64().unwrap_or(1.).floor() as i64,
+            size: styles.body.text.size * scale,
+            line: styles.body.text.leading * scale,
+            width,
+            vertical: styles.body.writing.vertical(),
+        }
+    }
     fn empty(styles: &Styles, locale: &str) -> Self {
         Self { values: vec![], blocks: BTreeMap::new(), digital: DigitalSettings::new(&styles.settings, locale) }
     }
@@ -88,16 +110,7 @@ impl Exercises {
             let style = self.digital.style(b.attrs.get("style"));
             let width = *measure
                 .get_or_insert_with(|| page.frames(0, false).first().map_or(1., |r| page.writing.measure(*r) * scale));
-            let mut settings = Settings {
-                style,
-                cfg: config,
-                locale,
-                teacher: self.digital.teacher,
-                seed: config["exercises"]["seed"].as_f64().unwrap_or(1.).floor() as i64,
-                size: styles.body.text.size * scale,
-                line: styles.body.text.leading * scale,
-                width,
-            };
+            let mut settings = self.settings(style, styles, locale, width);
             settings.width = settings.measure();
             let n = &style["number"];
             let count = counters.entry(n["counter"].as_str().unwrap_or("exercise").to_owned()).or_default();
@@ -135,6 +148,7 @@ impl Exercises {
                 grids: vec![],
                 truth: self.digital.truth(style),
                 legacy_areas: vec![],
+                keys: vec![],
             };
             let first = area;
             item.expand(c, b, &settings, &mut self.blocks, &mut area, cancel)?;
@@ -234,7 +248,7 @@ fn is_list(b: &Block) -> bool {
 pub(super) fn attr<'a>(b: &'a Block, k: &str) -> &'a str {
     b.attrs.get(k).map_or("", String::as_str)
 }
-fn options(s: &str) -> (Vec<String>, Vec<usize>, bool) {
+pub(super) fn options(s: &str) -> (Vec<String>, Vec<usize>, bool) {
     let mut raw = vec![];
     let mut word = String::new();
     let mut depth = 0usize;
@@ -464,6 +478,7 @@ impl Exercise {
             *area += 2;
         }
         self.key = keys.join(" · ");
+        self.keys = keys;
         Ok(())
     }
 }
@@ -675,13 +690,13 @@ impl Exercise {
         let open = self.kind == Kind::Open;
         let bare = open && attr(start, "area") == "none";
         let area_kind = match attr(start, "area") {
-            "" if start.attrs.contains_key("cells") => "grid",
+            "" if start.attrs.contains_key("cells") && s.style["area"]["kind"] != "tianzige" => "grid",
             "" => s.style["area"]["kind"].as_str().unwrap_or("lines"),
             other => other,
         };
         let spacing = s.pt(
             &s.style["area"]["spacing"],
-            s.line * if open && matches!(area_kind, "tianzige" | "grid") { 1.2 } else { 1.35 },
+            s.line * if !sort && matches!(area_kind, "tianzige" | "grid") { 1.2 } else { 1.35 },
         );
         let count = if open { lists.len().max(1) } else { lists.len() };
         if sort {

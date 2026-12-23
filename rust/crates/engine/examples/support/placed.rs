@@ -12,8 +12,8 @@ fn rect(r: Rect) -> Value {
 }
 
 fn works(f: &Fragment) -> bool {
-    use GeneratedKind::{BibliographyEntry, BibliographyHeading};
-    f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading))
+    use GeneratedKind::{BibliographyEntry, BibliographyHeading, Exercise};
+    f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_)))
 }
 
 pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {

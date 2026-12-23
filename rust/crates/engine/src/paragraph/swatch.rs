@@ -98,6 +98,7 @@ pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
     Chip {
         kind: InlineBoxKind::Swatch,
         paths: crate::paint::FramePaths::new(Rect::new(0., 0., side, side), radius, border, background, stroke),
+        rule: None,
         // The default palette square uses a single filled and stroked rect.
         plain_swatch: plain,
         named_swatch: fill.is_some(),

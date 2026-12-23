@@ -108,17 +108,32 @@ pub(in crate::layout) struct Passage<'a> {
     source: Option<&'a Block>,
     pub container: Option<Arc<Container>>,
     seen: bool,
+    /// The container stands around a box and sets the text inside it.
+    around: bool,
 }
 impl<'a> Passage<'a> {
     pub fn new(source: Option<&'a Block>) -> Self {
         let source = source.filter(|b| matches!(&b.kind,BlockKind::Begin(s) if s.as_ref()=="paragraphs"));
-        Self { source, container: None, seen: false }
+        Self { source, container: None, seen: false, around: false }
+    }
+    /// A box. The containers around it set its text again in its own body.
+    pub fn frame(
+        stack: &[Self],
+        styles: &crate::Styles,
+        body: &ParagraphStyle,
+        frame: Option<&Value>,
+    ) -> crate::Result<Self> {
+        let mut container = None;
+        for b in stack.iter().filter(|p| p.container.is_some()).filter_map(|p| p.source) {
+            container = Container::open(styles, b, body, container.as_ref(), frame)?.or(container);
+        }
+        Ok(Self { source: None, container, seen: false, around: true })
     }
     /// The innermost container with a style, and whether it is the one
     /// that the next closing fence ends.
     pub fn innermost(stack: &[Self]) -> Option<(&Arc<Container>, bool)> {
         let at = stack.iter().rposition(|p| p.container.is_some())?;
-        Some((stack[at].container.as_ref()?, at + 1 == stack.len()))
+        Some((stack[at].container.as_ref()?, at + 1 == stack.len() && !stack[at].around))
     }
     pub fn group(stack: &mut [Self], b: &Block) -> Option<(&'a Block, bool)> {
         if !matches!(b.kind, BlockKind::Paragraph) || b.verse || b.footnote.is_some() {

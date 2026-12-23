@@ -3,6 +3,7 @@
 //! slices. A worker can set many paragraphs without reopening its fonts.
 mod accessible;
 mod address;
+mod canvas;
 mod capitals;
 pub(crate) use capitals::{capitalized, uppercase as upper_unit};
 pub(crate) mod chip;
@@ -428,7 +429,12 @@ impl Composer {
                     && plain
                     && !style.writing.vertical()
                     && plain_words(text, style);
-                self.input.set_chips(&chips, faces.space);
+                let fields =
+                    !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
+                // Cells space a chip as they space its words, without the
+                // least gap of its style.
+                let cells = route == cjk::Route::Cells && !fields;
+                self.input.set_chips(&chips, if cells { f64::INFINITY } else { faces.space });
                 self.input.set_equations(&equations, widths.at(0).0);
                 self.input.set_code(&examples);
                 if !prepared
@@ -442,8 +448,6 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
-                let fields =
-                    !annotated && !style.writing.vertical() && raw.contains('\t') && self.input.label.is_none();
                 let result = if fields {
                     aligned = true;
                     None

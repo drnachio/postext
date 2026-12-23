@@ -19,6 +19,8 @@ mod quotes;
 mod rewrite;
 pub(crate) use rewrite::glossary::BookGlossary;
 pub(crate) mod space;
+mod strip;
+pub(crate) use strip::Strip;
 mod text;
 
 use crate::sequence::Sequence;

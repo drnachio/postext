@@ -191,7 +191,6 @@ pub(super) fn quoted_width(
     ctx: &Context<'_>,
     p: &Piece,
 ) -> Result<Option<f64>> {
-    use postext_measure::cjk::classes::is_cjk_here;
     let input = ctx.input;
     let range = &p.units;
     if input.boundaries.is_empty()
@@ -202,6 +201,15 @@ pub(super) fn quoted_width(
     {
         return Ok(None);
     }
+    cells_width(worker, ink, ctx, p)
+}
+
+/// A word with CJK characters as the sum of its cells and of the runs
+/// between them. None if it has no cell.
+pub(super) fn cells_width(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, p: &Piece) -> Result<Option<f64>> {
+    use postext_measure::cjk::classes::is_cjk_here;
+    let input = ctx.input;
+    let range = &p.units;
     let edges = &input.clusters;
     let first = edges.partition_point(|&e| e as usize <= range.start);
     let last = edges.partition_point(|&e| e as usize <= range.end);
@@ -239,6 +247,23 @@ pub(super) fn quoted_width(
         width += add(run, range.end)?;
     }
     Ok(Some(width))
+}
+
+/// Whether a CJK character stands on either side of a cut. Cells meet at
+/// their own widths, without the kerning of the face.
+pub(super) fn meets_cell(ctx: &Context<'_>, cut: usize) -> bool {
+    use postext_measure::cjk::classes::is_cjk_here;
+    let units = &ctx.input.units;
+    let scalar = |range: std::ops::Range<usize>, last: bool| {
+        let mut all = char::decode_utf16(units.get(range)?.iter().copied());
+        let ch = if last { all.last() } else { all.next() };
+        ch?.ok().map(u32::from)
+    };
+    let before = scalar(cut.saturating_sub(2)..cut, true);
+    let after = scalar(cut..(cut + 2).min(units.len()), false);
+    let enclosed = ctx.style.cjk["enclosedAsCjk"] != false;
+    before.is_some_and(|cp| is_cjk_here(cp, None, after, enclosed))
+        || after.is_some_and(|cp| is_cjk_here(cp, before, None, enclosed))
 }
 
 // The solver flags explicit orientations and combined cells. Its

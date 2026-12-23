@@ -1,6 +1,7 @@
 //! Atomic inline labels. Only the single replacement character enters
 //! paragraph breaking. The label retains real glyphs for every backend.
 use super::{Composer, Input, Measures};
+use crate::exercises::print::{ROOM, UPRIGHT};
 use crate::{
     Alignment, Color, Inline, ParagraphStyle, PlacedLine, Rect, Result, WritingMode,
     markup::{Attributes, Span, Text},
@@ -27,6 +28,8 @@ pub struct Chip {
     /// Kind of content represented by this box.
     pub kind: InlineBoxKind,
     pub(crate) paths: crate::paint::FramePaths,
+    // A rule under the box in place of its outline.
+    pub(crate) rule: Option<crate::paint::Rule>,
     pub(crate) plain_swatch: bool,
     pub(crate) named_swatch: bool,
     /// Resolved style identifier.
@@ -122,6 +125,7 @@ impl Composer {
             inner.hyphenate = false;
             inner.tighten = None;
             inner.text.italic |= span.marks.italic || v["italic"] == true;
+            inner.text.italic &= !span.attrs.contains_key(UPRIGHT);
             if span.marks.bold || v["bold"] == true {
                 inner.text.weight = inner.text.bold_weight
             }
@@ -147,23 +151,25 @@ impl Composer {
                 ));
             }
         }
-        let width = (actual + 2. * (pad + border)).max(min_width);
+        let room = span.attrs.get(ROOM).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.);
+        let width = (actual.max(room) + 2. * (pad + border)).max(min_width);
         let padding = (width - actual) * 0.5 - border;
         if let Some(line) = &mut placed {
             line.bounds.x = padding + border
         }
         let radius = radius.min((ascent + descent).min(width) * 0.5);
+        let bounds = Rect::new(0., 0., width, ascent + descent);
+        let rule = v["underline"]
+            .as_str()
+            .filter(|_| border > 0. && stroke.a != 0)
+            .map(|kind| crate::paint::Rule::under(bounds, border, kind));
+        let outline = if rule.is_some() { Color::CLEAR } else { stroke };
         Ok(Chip {
             kind: InlineBoxKind::Label,
             plain_swatch: false,
             named_swatch: false,
-            paths: crate::paint::FramePaths::new(
-                Rect::new(0., 0., width, ascent + descent),
-                radius,
-                border,
-                background,
-                stroke,
-            ),
+            paths: crate::paint::FramePaths::new(bounds, radius, border, background, outline),
+            rule,
             style: v["id"].as_str().unwrap_or("").into(),
             field,
             attrs: span.attrs.clone(),
@@ -181,6 +187,21 @@ impl Composer {
             stroke,
             gap,
         })
+    }
+    /// Advance of words in a chip style, without its padding. Every em
+    /// space at their end counts as one em.
+    pub(crate) fn label_width(&mut self, label: &str, id: &str, style: &ParagraphStyle) -> Result<f64> {
+        let words = label.trim_end_matches('\u{2003}');
+        let spaces = label[words.len()..].chars().count() as f64;
+        let span = Span {
+            range: 0..1,
+            marks: Default::default(),
+            role: Inline::Object("chip".into(), words.into()),
+            attrs: Attributes::from([("style".to_owned(), id.to_owned())]),
+            replacement: None,
+        };
+        let chip = self.chip(&span, words, style)?;
+        Ok(chip.label.map_or(0., |l| l.line.advance) + spaces * chip.size)
     }
     pub(super) fn chips(&mut self, text: &Text, style: &ParagraphStyle) -> Result<Vec<(usize, Arc<Chip>)>> {
         let mut chips = vec![];

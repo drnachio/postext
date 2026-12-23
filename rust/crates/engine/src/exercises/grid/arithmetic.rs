@@ -4,6 +4,10 @@ struct Boxed {
     width: usize,
     height: usize,
     cells: Vec<(usize, usize, char, Option<String>)>,
+    /// Both ends of each rule, column before row.
+    rules: Vec<[f64; 4]>,
+    /// Column of a long division's bracket.
+    bracket: Option<f64>,
 }
 fn len(s: &str) -> usize {
     s.chars().count()
@@ -13,7 +17,11 @@ fn parts(s: &str) -> (usize, usize) {
 }
 impl Boxed {
     fn new(width: usize, height: usize) -> Self {
-        Self { width, height, cells: vec![] }
+        Self { width, height, cells: vec![], rules: vec![], bracket: None }
+    }
+    /// A rule over a row, between two columns.
+    fn rule(&mut self, row: usize, from: f64, to: usize) {
+        self.rules.push([from, row as f64, to as f64, row as f64]);
     }
     fn write(&mut self, row: usize, col: usize, text: &str, key: Option<&str>) {
         for (i, c) in text.chars().enumerate() {
@@ -39,6 +47,10 @@ impl Boxed {
                 out.write(2 + i, width - shift - len(part), part, Some(&format!("a{k}_p{}_", i + 1)));
             }
             out.write(out.height - 1, width - len(q), q, answer);
+            out.rule(2, 0., width);
+            if !op.partial.is_empty() {
+                out.rule(out.height - 1, 0., width);
+            }
             return out;
         }
         if !matches!(op.sign, '÷' | ':') {
@@ -52,6 +64,7 @@ impl Boxed {
             out.write(1, 0, &sign, None);
             out.write(1, w - bi, b, None);
             out.write(2, w - qi, q, answer);
+            out.rule(2, 0., out.width);
             return out;
         }
         let opts = &s.style["arithmetic"];
@@ -72,6 +85,9 @@ impl Boxed {
                 out.write(0, len(a) + 1, b, None);
                 out.write(1, len(a) + 1, q, answer);
                 out.write(working, len(a).saturating_sub(len(r)), r, Some(&mark));
+                let stem = len(a) as f64 + 0.5;
+                out.rule(1, stem, out.width);
+                out.rules.push([stem, 0., stem, 2.]);
                 out
             }
             "inline" => {
@@ -97,6 +113,8 @@ impl Boxed {
                 }
                 out.write(1, 0, b, None);
                 out.write(1, lead, a, None);
+                out.rule(1, lead as f64, end);
+                out.bracket = Some(lead as f64);
                 out
             }
         }
@@ -173,6 +191,13 @@ pub(super) fn build(
     grid.cell_pt = cell;
     grid.width_pt = cell * width as f64;
     for ((id, b), (top, left)) in items.into_iter().zip(offsets) {
+        // Numbers read left to right on every page. Where the page mirrors
+        // the drawing, each operation is mirrored in its own box first.
+        let x = |c: f64| left as f64 + if grid.rtl { b.width as f64 - c } else { c };
+        let rules: Vec<_> = b.rules.iter().map(|r| [x(r[0]), r[1] + top as f64, x(r[2]), r[3] + top as f64]).collect();
+        let arc = b.bracket.map(|c| [x(c), (top + 1) as f64, if grid.rtl { -0.3 } else { 0.3 }]);
+        grid.rules.extend(rules);
+        grid.arcs.extend(arc);
         for (r, c, text, name) in b.cells {
             if c >= b.width || r >= b.height {
                 return Err(Error::Layout("invalid arithmetic cell".into()));

@@ -157,12 +157,21 @@ fn carry(ctx: &Context<'_>, tokens: &[Unit], from: usize, end: usize) -> usize {
 /// divided at its hyphens, dashes and syllables, and the kerning across
 /// those places belongs to it for as long as the line does not end there.
 fn seams(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, tokens: &mut [Unit]) -> Result<Vec<f64>> {
+    for token in tokens.iter_mut().filter(|u| !u.piece.space) {
+        if let Some(width) = super::cjk::cells_width(worker, ink, ctx, &token.piece)? {
+            token.piece.width = width;
+        }
+    }
     let mut seams = vec![0.; tokens.len()];
     let mut before = tokens.first().map_or(0., |u| u.piece.width);
     for i in 1..tokens.len() {
         let (one, two) = (&tokens[i - 1].piece, &tokens[i].piece);
         let own = two.width;
-        if one.joins(two, ctx.input) && !is_tab(ctx, &tokens[i]) && !is_tab(ctx, &tokens[i - 1]) {
+        if one.joins(two, ctx.input)
+            && !is_tab(ctx, &tokens[i])
+            && !is_tab(ctx, &tokens[i - 1])
+            && !super::cjk::meets_cell(ctx, two.units.start)
+        {
             let mut pair = one.clone();
             pair.units.end = two.units.end;
             seams[i] = ink.measure(worker, ctx, &pair)? - before - own;

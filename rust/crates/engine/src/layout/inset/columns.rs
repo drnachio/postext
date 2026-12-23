@@ -154,6 +154,7 @@ impl Scope {
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
             body: body.clone(),
+            text: parent.map(|p| p.text.clone()).unwrap_or_default(),
             lists: parent.map(|p| p.lists.clone()).unwrap_or_default(),
             column_gap: default_gap,
             frame: Frame {
@@ -178,6 +179,7 @@ impl Scope {
                 rules: Rules::read(&plan.styles.settings),
                 indivisible: vec![],
                 snap_top: false,
+                turned: false,
                 children: vec![],
                 prefix: vec![0.],
                 monotone: true,

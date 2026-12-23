@@ -37,7 +37,7 @@ for(const tag of Array.from(tags).sort()) {
   const w=p.exerciseWords(tag);
   const exercise={};
   for(const key of ['exercise','trueFalse','check','showSolution','hideSolution','reset','correct','wrong','hint','blank','score','checkLeft','noChecksLeft','resetLeft'])exercise[key]=w[key];
-  labels[tag]={player:scormWords(tag),exercise,across:w.across,down:w.down};
+  labels[tag]={player:scormWords(tag),exercise,across:w.across,down:w.down,solutions:w.solutions};
 }
 emit('labels.json',JSON.stringify(labels,null,2)+'\n');
 console.log(tags.size+' locales, '+(check?'verified':'written'));

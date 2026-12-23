@@ -148,6 +148,58 @@ impl FramePaths {
     }
 }
 
+/// A rule along the lower edge of an inline box.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Rule {
+    /// Open segments, to be stroked.
+    Line(Arc<[PathElement]>),
+    /// Round dots, to be filled.
+    Dots(Arc<[PathElement]>),
+}
+impl Rule {
+    /// `kind` is solid, dashed or dotted. A dot is one stroke wide.
+    pub(crate) fn under(bounds: Rect, width: f64, kind: &str) -> Self {
+        use crate::{PathElement::*, Point};
+        let y = bounds.bottom() - width / 2.;
+        let step = width * if kind == "dotted" { 2.2 } else { 5. };
+        let count = ((bounds.width / step).ceil().max(1.) as usize).min(10_000);
+        let from = |i: usize| bounds.x + i as f64 * step;
+        match kind {
+            "dotted" => {
+                let mut out = Vec::with_capacity(count * 6);
+                for i in 0..count {
+                    circle(&mut out, Point::new(from(i), y), width / 2.);
+                }
+                Self::Dots(out.into())
+            }
+            "dashed" => Self::Line(
+                (0..count)
+                    .flat_map(|i| {
+                        let end = (from(i) + 3. * width).min(bounds.right());
+                        [Move(Point::new(from(i), y)), Line(Point::new(end, y))]
+                    })
+                    .collect(),
+            ),
+            _ => Self::Line([Move(Point::new(bounds.x, y)), Line(Point::new(bounds.right(), y))].into()),
+        }
+    }
+}
+
+/// Add a closed circle to a path.
+pub(crate) fn circle(out: &mut Vec<PathElement>, at: crate::Point, r: f64) {
+    use crate::{PathElement::*, Point};
+    let t = r * 0.5522847498307936;
+    let p = |dx, dy| Point::new(at.x + dx, at.y + dy);
+    out.extend([
+        Move(p(r, 0.)),
+        Cubic(p(r, t), p(t, r), p(0., r)),
+        Cubic(p(-t, r), p(-r, t), p(-r, 0.)),
+        Cubic(p(-r, -t), p(-t, -r), p(0., -r)),
+        Cubic(p(t, -r), p(r, -t), p(r, 0.)),
+        Close,
+    ]);
+}
+
 pub(crate) fn rounded(box_: Rect, radius: f64, border: f64) -> Arc<[PathElement]> {
     rounded_elements(box_, radius, border).map(Arc::from).unwrap_or_default()
 }

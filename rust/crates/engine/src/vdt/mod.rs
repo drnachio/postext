@@ -241,6 +241,9 @@ impl VisualDocument {
             return self.column_source(group);
         }
         if let Some(g) = &fragment.generated {
+            if let GeneratedKind::Exercise(owner) = g.kind {
+                return self.source_units(owner, 0..0);
+            }
             self.source_units(fragment.block, g.source.clone())
         } else {
             placement_source(

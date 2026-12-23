@@ -37,6 +37,9 @@ impl Grid {
             cells: vec![String::new(); rows * columns],
             width_pt: if kind == Kind::Match { s.width } else { columns as f64 * size },
             unplaced: vec![],
+            clues: vec![],
+            rules: vec![],
+            arcs: vec![],
         })
     }
 }

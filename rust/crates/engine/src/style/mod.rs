@@ -481,45 +481,7 @@ impl Styles {
         for style in array(&full["paragraphStyles"]) {
             let key = string(&style["id"], string(&style["name"], ""));
             if !key.is_empty() {
-                let mut p = main.overlay(style, &page)?;
-                if style["bodyText"].is_object() {
-                    p = p.overlay(&style["bodyText"], &page)?
-                }
-                // Every size of the body counts at the size of the style:
-                // an em is an em of this text. What only the body sets is
-                // not a property of the style.
-                if style["lineHeight"].is_null() && style["bodyText"]["lineHeight"].is_null() {
-                    p.text.leading = paragraph::positive(&body["lineHeight"], page.dpi, p.text.size)?;
-                }
-                let own_first = !style["firstLineIndent"].is_null();
-                if !own_first && style["bodyText"]["firstLineIndent"].is_null() {
-                    p.first_indent = dim(&body["firstLineIndent"], page.dpi, p.text.size, 0.);
-                }
-                p.indent = 0.;
-                p.text.italic = style["italic"] == true;
-                p.small_caps = style["smallCaps"] == true;
-                p.uppercase = style["textTransform"] == "uppercase";
-                if style["letterSpacing"].is_null() {
-                    p.text.tracking = 0.;
-                }
-                p.local_breaks(body, style, locale);
-                let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
-                p.inset = px("indent");
-                p.end_inset = Some(px("endIndent"));
-                p.between = px("spaceBetween");
-                p.before = dim(&style["marginTop"], page.dpi, p.text.size, 0.);
-                p.after = dim(&style["marginBottom"], page.dpi, p.text.size, 0.);
-                p.snap = false;
-                p.snap_container = style["snapToGrid"] != false;
-                p.snap_top = Some(style["snapTopToGrid"] == true);
-                let hang = px("hangingIndent");
-                if hang > 0. {
-                    p.indent = hang;
-                    if !own_first {
-                        p.first_indent = 0.;
-                    }
-                }
-                named.insert(key.to_owned(), Arc::new(p));
+                named.insert(key.to_owned(), Arc::new(main.named(style, body, &page, locale)?));
             }
         }
         Ok(Self {

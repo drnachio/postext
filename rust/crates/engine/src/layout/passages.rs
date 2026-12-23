@@ -3,7 +3,8 @@
 //! due around it. The fence itself is not a block: its margins act on the
 //! space already pending between the blocks around it.
 use super::{Content, Item, inset::length};
-use crate::{Alignment, Block, BlockKind, ParagraphStyle, Styles, vdt::Role};
+use crate::{Alignment, Block, BlockKind, ParagraphStyle, Result, Styles, vdt::Role};
+use serde_json::Value;
 use std::sync::Arc;
 
 /// A length written on a fence or heading. A bare number counts characters.
@@ -28,10 +29,17 @@ pub(super) struct Container {
 
 impl Container {
     /// The container that `b` opens, or None for a fence that leaves the
-    /// text as it was. `outer` is the innermost container around it.
-    pub fn open(styles: &Styles, b: &Block, body: &ParagraphStyle, outer: Option<&Arc<Self>>) -> Option<Arc<Self>> {
+    /// text as it was. `outer` is the innermost container around it and
+    /// `frame` the text settings of the box they stand in.
+    pub fn open(
+        styles: &Styles,
+        b: &Block,
+        body: &ParagraphStyle,
+        outer: Option<&Arc<Self>>,
+        frame: Option<&Value>,
+    ) -> Result<Option<Arc<Self>>> {
         if !matches!(&b.kind, BlockKind::Begin(name) if name.as_ref() == "paragraphs") {
-            return None;
+            return Ok(None);
         }
         let style = b.attrs.get("style");
         let layout = |p: &mut ParagraphStyle| {
@@ -68,12 +76,12 @@ impl Container {
             any
         };
         if let Some(key) = style {
-            let mut style = styles.named.get(key)?.clone();
+            let Some(mut style) = styles.named_in(key, frame)? else { return Ok(None) };
             let mut own = style.as_ref().clone();
             if layout(&mut own) {
                 style = Arc::new(own);
             }
-            return Some(Arc::new(Self {
+            return Ok(Some(Arc::new(Self {
                 tail: if style.after < 0. { style.after } else { style.after.max(style.between) },
                 before: style.before,
                 after: style.after,
@@ -81,18 +89,18 @@ impl Container {
                 snap_top: style.snap_top == Some(true),
                 collapse: style.collapse_containers,
                 style,
-            }));
+            })));
         }
         // Attributes alone: the text around the fence, with no margins of
         // the fence's own.
         let mut own = outer.map_or(body, |c| &c.style).clone();
         if !layout(&mut own) {
-            return None;
+            return Ok(None);
         }
         if outer.is_none() {
             own.between = own.after;
         }
-        Some(Arc::new(Self {
+        Ok(Some(Arc::new(Self {
             tail: outer.map_or(own.after, |c| c.tail),
             before: 0.,
             after: 0.,
@@ -100,7 +108,7 @@ impl Container {
             snap_top: outer.is_some_and(|c| c.snap_top),
             collapse: outer.map_or(own.collapse_containers, |c| c.collapse),
             style: Arc::new(own),
-        }))
+        })))
     }
 }
 

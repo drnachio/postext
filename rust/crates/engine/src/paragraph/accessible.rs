@@ -18,6 +18,7 @@ impl Chip {
                 .map(|s| s.trim())
                 .filter(|s| !s.is_empty())
                 .or(self.field.as_deref())
+                .or_else(|| self.attrs.get(crate::exercises::print::BLANK).map(String::as_str))
                 .unwrap_or_default()
         };
         Cow::Borrowed(if label.is_empty() { fallback() } else { label })

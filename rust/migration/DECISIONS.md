@@ -8638,3 +8638,43 @@ The space after a paragraph container follows its last block. The
 grid snap covers what it can of the bottom margin and the next
 block receives only the rest. Keep both quantities separate in
 the kernel instead of adding a rounded sum in the engine.
+
+## 316 — Set an exercise as parts of the story (#2679)
+
+An exercise is written as one fence and printed as a box, columns,
+paragraphs, ruled areas and grids. Expand it into those parts while
+the chapter is measured, and let the flow place them like authored
+blocks. The authored tree stays as it was read, so a caret, an edit
+and a reader still address the source.
+
+A paragraph made for an exercise carries the block that owns it.
+Its lines keep the offsets of the authored words where a line
+comes from one block, and the address of the fence where it joins
+several. 1.x gives every such paragraph the offset of the opening
+fence and counts printed characters from there, which in a shuffled
+item can run past the item. Comparisons accept either address when
+both lie inside the same exercise and accept nothing else.
+
+A drawn area reserves whole thousandths of a point, as a design of
+1.x does.
+
+## 317 — A paragraph style takes the text of its box (#2679)
+
+Inside a box, the type fields a paragraph style leaves unset come
+from the body of the box. With `paragraphStylesInBoxes: document`
+they come from the body text of the document. Resolve the style
+for the box and keep the result with the paragraph. The spacing of
+the paragraphs around a box does not reach into it.
+
+The left and right settings of a box name the sides where lines
+start and end in the document. On a page read from the right the
+whole box turns over. `start` and `end` follow the box itself.
+
+## 318 — Measure text in the words of a canvas (#2679)
+
+A browser shapes a string in words cut at spaces and at each CJK
+character, so a face kerns a kana with the mark after it but not
+with the next kana. 1.x measures and paints that way. Cut a run
+that is not right to left at the same places (`paragraph/canvas.rs`)
+before it reaches the shaper. In a paragraph with tab stops, CJK
+text is measured one cell at a time and has no kerning between cells.

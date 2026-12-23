@@ -617,6 +617,10 @@ pub enum GeneratedKind {
     Contents(Arc<ContentsEntry>),
     /// A standalone run-in label, closing mark, or both in an empty statement.
     Statement,
+    /// A paragraph of a printed exercise that joins several blocks or none,
+    /// such as a word bank, a row of options or a key. It names the opening
+    /// block of the exercise. A list of solutions stands elsewhere.
+    Exercise(BlockId),
     /// Title of a bibliography.
     BibliographyHeading,
     /// Formatted entry with the original work identifier.

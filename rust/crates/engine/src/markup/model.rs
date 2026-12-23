@@ -356,7 +356,7 @@ impl Block {
             && self.model.as_ref().is_some_and(|m| m["table"]["model"]["rows"].is_array())
     }
 
-    pub(super) fn new(kind: BlockKind, length: Offset) -> Self {
+    pub(crate) fn new(kind: BlockKind, length: Offset) -> Self {
         Self {
             kind,
             length,

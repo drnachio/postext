@@ -26,6 +26,8 @@ pub(super) struct Scope {
     anchor: Option<Arc<str>>,
     column_gap: f64,
     pub body: Arc<ParagraphStyle>,
+    /// Text settings of the box, for the paragraph styles inside.
+    pub text: Arc<Value>,
     pub lists: Value,
     pub frame: Frame,
 }
@@ -63,6 +65,8 @@ pub(super) struct Frame {
     pub style: Arc<str>,
     pub inner: f64,
     pub snap_top: bool,
+    /// Printed upside down about its centre.
+    pub turned: bool,
     pub keep: bool,
     minimum: usize,
     child_minimum: usize,
@@ -117,23 +121,34 @@ impl Scope {
         let (cfg, lists) = if listing {
             (crate::style::listing::frame(plan.styles), Value::Null)
         } else {
-            // The authored selector is type. An absent or unknown one
-            // chooses the first public declaration, even if a later
-            // declaration has the same id as the factory Note.
-            let kind = attr("type");
-            let first = first_style(plan).and_then(|s| s["id"].as_str());
-            if let Some(list) = plan.doc.config()["calloutStyles"].as_array()
-                && !list.is_empty()
-                && matches!(&b.kind, crate::BlockKind::Begin(name) if name.as_ref() == "callout")
-                && let Some(requested) = kind.or_else(|| attr("style"))
-                && (if kind.is_some() { !list.iter().any(|s| s["id"] == requested) } else { Some(requested) != first })
-            {
-                let mut d =
-                    Diagnostic::warning("unknownCalloutType", format!("using the first callout style for {requested}"));
-                d.source = plan.chapters[id.chapter].range(id.index);
-                diagnostics.push(d);
+            if let Some(model) = b.model.as_ref().filter(|_| matches!(b.kind, crate::BlockKind::Begin(_))) {
+                // A box made for an exercise brings its own declaration.
+                plan.styles.callout_configuration(Some(model))
+            } else {
+                // The authored selector is type. An absent or unknown one
+                // chooses the first public declaration, even if a later
+                // declaration has the same id as the factory Note.
+                let kind = attr("type");
+                let first = first_style(plan).and_then(|s| s["id"].as_str());
+                if let Some(list) = plan.doc.config()["calloutStyles"].as_array()
+                    && !list.is_empty()
+                    && matches!(&b.kind, crate::BlockKind::Begin(name) if name.as_ref() == "callout")
+                    && let Some(requested) = kind.or_else(|| attr("style"))
+                    && (if kind.is_some() {
+                        !list.iter().any(|s| s["id"] == requested)
+                    } else {
+                        Some(requested) != first
+                    })
+                {
+                    let mut d = Diagnostic::warning(
+                        "unknownCalloutType",
+                        format!("using the first callout style for {requested}"),
+                    );
+                    d.source = plan.chapters[id.chapter].range(id.index);
+                    diagnostics.push(d);
+                }
+                configuration(plan, kind)
             }
-            configuration(plan, kind)
         };
         let page = &plan.styles.page;
         let v = &cfg["body"];
@@ -161,7 +176,7 @@ impl Scope {
         let mut left = px(&cfg["padding"]["left"]);
         let mut top = px(&cfg["padding"]["top"]);
         let mut right = px(&cfg["padding"]["right"]);
-        let stripe = (stripe["enabled"] == true).then(|| {
+        let mut stripe = (stripe["enabled"] == true).then(|| {
             let width = px(&stripe["width"]);
             let side = match stripe["side"].as_str() {
                 Some("top") => {
@@ -172,7 +187,7 @@ impl Scope {
                     right += width;
                     Side::Right
                 }
-                Some(s) if (s == "start" && body.rtl) || (s == "end" && !body.rtl) => {
+                Some(s) if s == if body.rtl == plan.styles.body.rtl { "end" } else { "start" } => {
                     right += width;
                     Side::Right
                 }
@@ -183,6 +198,18 @@ impl Scope {
             };
             (side, Color::read(&stripe["color"], Color::BLACK), width)
         });
+        // The settings name sides of the flow: left is where the document's
+        // lines start, so a right-to-left page turns the whole box over.
+        if plan.styles.body.rtl && !page.writing.vertical() {
+            std::mem::swap(&mut left, &mut right);
+            if let Some((side, ..)) = &mut stripe {
+                *side = match side {
+                    Side::Left => Side::Right,
+                    Side::Right => Side::Left,
+                    Side::Top => Side::Top,
+                };
+            }
+        }
         let inner = width - left - right;
         if !(inner.is_finite() && inner > 0.) {
             return Err(Error::Layout("callout has no inner measure".into()));
@@ -233,6 +260,7 @@ impl Scope {
             start,
             column_gap: dim(&cfg["columnGap"], page.dpi, em, 1.5 * em).max(0.),
             body: Arc::new(body),
+            text: Arc::new(cfg["body"].clone()),
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
             lists,
@@ -265,6 +293,7 @@ impl Scope {
                 rules: Rules::read(&plan.styles.settings),
                 indivisible: Vec::new(),
                 snap_top: cfg["snapTopToGrid"] == true,
+                turned: attr("turn") == Some("180"),
                 children: Vec::new(),
                 prefix: vec![0.],
                 monotone: true,

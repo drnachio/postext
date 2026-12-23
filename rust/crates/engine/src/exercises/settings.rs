@@ -77,7 +77,7 @@ fn styles(cfg: &Value) -> Vec<Value> {
     }
     resolved
 }
-fn color<'a>(v: &'a Value, fallback: &'a str) -> &'a str {
+pub(super) fn color<'a>(v: &'a Value, fallback: &'a str) -> &'a str {
     v["hex"].as_str().or_else(|| v.as_str()).unwrap_or(fallback)
 }
 impl DigitalSettings {
@@ -106,6 +106,10 @@ impl DigitalSettings {
     }
     pub(crate) fn style(&self, key: Option<&String>) -> &Value {
         self.styles.iter().find(|s| key.is_some_and(|k| s["id"] == *k)).unwrap_or(&self.styles[0])
+    }
+    /// Main colour of the publication.
+    pub(crate) fn main(&self) -> &str {
+        &self.main
     }
     pub(super) fn counters(&self) -> BTreeMap<&str, u8> {
         let mut out = BTreeMap::new();
@@ -172,6 +176,7 @@ pub(super) struct Settings<'a> {
     pub size: f64,
     pub line: f64,
     pub width: f64,
+    pub vertical: bool,
 }
 impl Settings<'_> {
     pub fn measure(&self) -> f64 {
@@ -203,14 +208,23 @@ impl Settings<'_> {
     pub fn num(&self, n: usize) -> String {
         self.local(&n.to_string())
     }
+    /// Mark after an option's letter where the style names none.
+    pub fn suffix(&self) -> &'static str {
+        match self.lang() {
+            "zh" => ".",
+            "ja" => "",
+            _ => ")",
+        }
+    }
     pub fn label(&self, n: usize, bare: bool) -> String {
         let options = &self.style["options"];
-        let (default, suffix) = match self.lang() {
-            "zh" => ("alpha-upper", "."),
-            "ja" => ("katakana", ""),
-            "ar" => ("abjad", ")"),
-            _ => ("alpha-lower", ")"),
+        let default = match self.lang() {
+            "zh" => "alpha-upper",
+            "ja" => "katakana",
+            "ar" => "abjad",
+            _ => "alpha-lower",
         };
+        let suffix = self.suffix();
         let style = options["labels"].as_str().unwrap_or(default);
         let name = match style {
             "none" => return String::new(),

@@ -676,7 +676,20 @@ impl Outline {
         exercises: &crate::exercises::Exercises,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Text {
-        let local = exercises.blocks.get(&id);
+        self.set(id, b, labels, exercises.blocks.get(&id), diagnostics)
+    }
+    /// Text of a block without the marks of a digital exercise.
+    pub fn printed(&self, id: BlockId, b: &Block, labels: &Labels, diagnostics: &mut Vec<Diagnostic>) -> Text {
+        self.set(id, b, labels, None, diagnostics)
+    }
+    fn set(
+        &self,
+        id: BlockId,
+        b: &Block,
+        labels: &Labels,
+        local: Option<&crate::exercises::BlockSettings>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Text {
         let prefix = local
             .map(|v| v.prefix.as_str())
             .filter(|p| !p.is_empty())

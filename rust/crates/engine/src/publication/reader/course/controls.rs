@@ -1,7 +1,7 @@
 use super::{AnswerPolicy, N, Reader, Unit, Xml, data, json, words};
 use crate::{
     BlockId, Error, Page, Rect, Result,
-    exercises::{AnswerBox, Exercise, SlotKind},
+    exercises::{AnswerBox, Exercise, Pen, SlotKind},
     markup::Text,
     publication::svg,
     vdt::{Object, Table},
@@ -207,14 +207,22 @@ impl Reader<'_> {
                 c.fill.hex()
             )?;
         }
-        if !a.rules.is_empty() {
-            write!(out, r#"<path stroke="{}" stroke-width="{}" fill="none" d=""#, t.stroke.hex(), N(t.stroke_width))?;
-            svg::contours(out, &a.rules)?;
-            out.push_str("\"/>")
-        }
-        if !a.dots.is_empty() {
-            write!(out, r#"<path fill="{}" d=""#, a.ink.hex())?;
-            svg::contours(out, &a.dots)?;
+        for layer in a.layers.iter() {
+            let ink = layer.color.hex();
+            match layer.pen {
+                Pen::Fill => write!(out, r#"<path fill="{ink}" d=""#)?,
+                Pen::Stroke(width) => {
+                    write!(out, r#"<path stroke="{ink}" stroke-width="{}" fill="none" d=""#, N(width))?
+                }
+                Pen::Dashed(width, [on, off]) => write!(
+                    out,
+                    r#"<path stroke="{ink}" stroke-width="{}" stroke-dasharray="{} {}" fill="none" d=""#,
+                    N(width),
+                    N(on),
+                    N(off)
+                )?,
+            }
+            svg::contours(out, &layer.path)?;
             out.push_str("\"/>")
         }
         out.push_str("</svg>");

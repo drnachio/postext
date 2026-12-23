@@ -280,8 +280,20 @@ impl Ink {
         if matches!(form, Form::FullWidth | Form::Vertical) {
             options.features.push((*b"fwid", 1));
         }
-        worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
-        let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);
+        let glyphs: Arc<[ShapedGlyph]> = if direction != RunDirection::RightToLeft && super::canvas::may_cut(s) {
+            let mut all = Vec::new();
+            let mut start = 0;
+            for word in super::canvas::words(s) {
+                let word = &s[word];
+                worker.shape_graphemes_into(part.font, word, &options, &mut self.scratch)?;
+                all.extend(self.scratch.iter().map(|g| ShapedGlyph { cluster: g.cluster + start, ..*g }));
+                start += word.encode_utf16().count() as u32;
+            }
+            all.into()
+        } else {
+            worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
+            Arc::from(&self.scratch[..])
+        };
         if self.count >= 32_768 {
             self.words.clear();
             self.count = 0;

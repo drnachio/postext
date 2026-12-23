@@ -276,10 +276,16 @@ impl PageWriter<'_, '_> {
                     0.,
                     Shape::Box {
                         color: chip.background,
-                        border: Some((chip.stroke, chip.border)),
+                        border: chip.rule.is_none().then_some((chip.stroke, chip.border)),
                         radius: (chip.radius - chip.border / 2.).max(0.),
                     },
                 )?;
+                if chip.rule.is_some() {
+                    let b = chip.bounds();
+                    let edge = crate::Rect::new(b.x, b.bottom() - chip.border / 2., b.width, 0.);
+                    let edge = chip.placement(pen, placed.baseline(), vertical).bounds(edge);
+                    self.shape(edge, 0., Shape::Rule(chip.stroke, chip.border))?;
+                }
                 let label = chip.text();
                 let prefix = match span.map(|s| &s.role) {
                     Some(Inline::Object(kind, _)) => kind.encode_utf16().count() + 2,

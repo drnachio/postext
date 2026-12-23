@@ -237,6 +237,7 @@ pub(super) fn label(
         stroke: if border > 0. { c.stroke } else { Color::CLEAR },
         gap: 0.,
         paths: Default::default(),
+        rule: None,
         plain_swatch: false,
         named_swatch: false,
     };

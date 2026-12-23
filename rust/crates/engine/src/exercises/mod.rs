@@ -7,6 +7,8 @@ mod areas;
 mod build;
 mod grading;
 mod grid;
+mod looks;
+pub(crate) mod print;
 mod random;
 mod settings;
 mod wire;
@@ -15,8 +17,10 @@ use crate::{BlockId, ParsedChapter, Snapshot, SourceRange};
 use std::collections::BTreeMap;
 
 pub use areas::{AnswerBox, Field, Paper};
+pub(crate) use areas::{Layer, Pen};
 pub(crate) use build::resolve;
 pub use grading::{Answer, Verdict, normalize};
+pub(crate) use looks::{Inks, Looks, ems};
 pub use settings::DigitalSettings;
 #[cfg(feature = "course")]
 pub(crate) use settings::words;
@@ -167,6 +171,23 @@ pub struct Grid {
     pub width_pt: f64,
     /// Words that the bounded generator could not place.
     pub unplaced: Vec<String>,
+    /// Clues of a crossword in printed order.
+    pub clues: Vec<Clue>,
+    // Rules of the operations and arcs of long divisions, in cells.
+    pub(crate) rules: Vec<[f64; 4]>,
+    pub(crate) arcs: Vec<[f64; 3]>,
+}
+/// One numbered clue of a crossword.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Clue {
+    /// Whether the word reads across the grid.
+    pub across: bool,
+    /// Number of its first cell, in the digits of the publication.
+    pub number: String,
+    /// List item that holds the word and its clue.
+    pub block: BlockId,
+    /// Row and column of the first cell, zero based.
+    pub cell: [usize; 2],
 }
 
 /// One assessment, independent of its layout in physical pages.
@@ -211,6 +232,8 @@ pub struct Exercise {
     // The 1.x player expects a second set of box identifiers for
     // ungraded areas emitted again by a worked solution.
     legacy_areas: Vec<(usize, usize)>,
+    // One entry of the key per item, before they are joined.
+    keys: Vec<String>,
 }
 impl Exercise {
     /// Source interval, including the opening and closing directives.

@@ -559,6 +559,51 @@ impl ParagraphStyle {
         Ok(marker)
     }
 
+    /// A declared paragraph style over the text of the publication.
+    pub(crate) fn named(&self, style: &Value, body: &Value, page: &PageStyle, locale: &str) -> Result<Self> {
+        let mut p = self.overlay(style, page)?;
+        if style["bodyText"].is_object() {
+            p = p.overlay(&style["bodyText"], page)?
+        }
+        // Every size of the body counts at the size of the style:
+        // an em is an em of this text. What only the body sets is
+        // not a property of the style.
+        if style["lineHeight"].is_null() && style["bodyText"]["lineHeight"].is_null() {
+            p.text.leading = positive(&body["lineHeight"], page.dpi, p.text.size)?;
+        }
+        let own_first = !style["firstLineIndent"].is_null();
+        if !own_first && style["bodyText"]["firstLineIndent"].is_null() {
+            p.first_indent = dim(&body["firstLineIndent"], page.dpi, p.text.size, 0.);
+        }
+        p.indent = 0.;
+        p.text.bold_color = Color::read(&style["boldColor"], p.text.bold_color);
+        p.text.italic_color = Color::read(&style["italicColor"], p.text.italic_color);
+        p.text.italic = style["italic"] == true;
+        p.small_caps = style["smallCaps"] == true;
+        p.uppercase = style["textTransform"] == "uppercase";
+        if style["letterSpacing"].is_null() {
+            p.text.tracking = 0.;
+        }
+        p.local_breaks(body, style, locale);
+        let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
+        p.inset = px("indent");
+        p.end_inset = Some(px("endIndent"));
+        p.between = px("spaceBetween");
+        p.before = dim(&style["marginTop"], page.dpi, p.text.size, 0.);
+        p.after = dim(&style["marginBottom"], page.dpi, p.text.size, 0.);
+        p.snap = false;
+        p.snap_container = style["snapToGrid"] != false;
+        p.snap_top = Some(style["snapTopToGrid"] == true);
+        let hang = px("hangingIndent");
+        if hang > 0. {
+            p.indent = hang;
+            if !own_first {
+                p.first_indent = 0.;
+            }
+        }
+        Ok(p)
+    }
+
     /// Apply a paragraph style or a local typographic override.
     pub fn overlay(&self, v: &Value, page: &PageStyle) -> Result<Self> {
         let mut p = self.clone();
@@ -671,6 +716,46 @@ impl super::Styles {
     /// Resolve a box body against this publication. An omitted first
     /// indent or line height can be in em, so resolve it again at the
     /// local type size. A physical dimension keeps its absolute length.
+    /// A paragraph style inside a box. The type it leaves open is that of
+    /// the box, whose `body` settings are given.
+    pub(crate) fn styled_in(&self, style: &Value, frame: &Value) -> Result<super::ParagraphStyle> {
+        let body = &self.settings["bodyText"];
+        let open = ["fontFamily", "fontSize", "lineHeight", "fontWeight", "boldFontWeight", "color"]
+            .iter()
+            .any(|field| style[field].is_null());
+        if !open || !frame.is_object() || body["paragraphStylesInBoxes"] == "document" {
+            return self.body.named(style, body, &self.page, &self.locale);
+        }
+        let boxed = self.callout_body(frame)?;
+        let mut base = self.body.as_ref().clone();
+        let text = &mut base.text;
+        text.family = boxed.text.family.clone();
+        text.size = boxed.text.size;
+        text.leading = boxed.text.leading;
+        text.weight = boxed.text.weight;
+        text.bold_weight = boxed.text.bold_weight;
+        text.color = boxed.text.color;
+        text.bold_color = boxed.text.bold_color;
+        text.italic_color = boxed.text.italic_color;
+        text.word_spacing = boxed.text.word_spacing;
+        base.tabs = boxed.tabs;
+        if frame["lineHeight"].is_null() {
+            return base.named(style, body, &self.page, &self.locale);
+        }
+        let mut body = body.clone();
+        body["lineHeight"] = frame["lineHeight"].clone();
+        base.named(style, &body, &self.page, &self.locale)
+    }
+    /// The same for a declared style.
+    pub(crate) fn named_in(&self, key: &str, frame: Option<&Value>) -> Result<Option<Arc<super::ParagraphStyle>>> {
+        let Some(own) = self.named.get(key) else { return Ok(None) };
+        let declared = |v: &&Value| super::string(&v["id"], super::string(&v["name"], "")) == key;
+        match (frame, super::array(&self.settings["paragraphStyles"]).iter().rfind(declared)) {
+            (Some(frame), Some(style)) if frame.is_object() => Ok(Some(Arc::new(self.styled_in(style, frame)?))),
+            _ => Ok(Some(own.clone())),
+        }
+    }
+
     pub(crate) fn callout_body(&self, v: &Value) -> Result<super::ParagraphStyle> {
         let base = &self.settings["bodyText"];
         let mut p = self.body.overlay(v, &self.page)?;

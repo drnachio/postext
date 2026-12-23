@@ -12,7 +12,7 @@ pub use qr::QrInk;
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};
 pub use path::{Brush, GlyphCache, Path, PathElement, Winding, contours};
-pub(crate) use path::{FramePaths, rounded};
+pub(crate) use path::{FramePaths, Rule, circle, rounded};
 pub use postext_shaping::PaintOutput;
 
 /// Porter-Duff source-over is the default for an ordinary page.

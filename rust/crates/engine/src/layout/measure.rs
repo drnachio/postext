@@ -2,15 +2,17 @@ use super::{
     Content, Control, Item, Plan, Working, inset, objects,
     opening::{self, Passage},
     passages::{Container, Margins},
+    printed,
     reuse::Input,
 };
+use crate::exercises::print::Part;
 use crate::{
     Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Measures, Paragraph, ParagraphStyle, Result, Stage,
     Statistics,
     markup::Text,
     runtime::Job,
     style::PageBreak,
-    vdt::{LineRole, Role},
+    vdt::{Generated, GeneratedKind, LineRole, Role},
 };
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -284,6 +286,14 @@ fn note(
     }))
 }
 
+fn frame_body<'a>(
+    plan: &Plan<'a>,
+    page: Option<&'a super::flow::fixed::Prepared>,
+    index: usize,
+) -> &'a Arc<ParagraphStyle> {
+    page.and_then(|p| p.format(index)).map_or(&plan.styles.body, |f| &f.body)
+}
+
 pub(super) fn all(
     plan: &Plan<'_>,
     worker: &mut Composer,
@@ -349,20 +359,14 @@ pub(super) fn all(
             }
             items.append(notes);
         };
-        for (index, step) in plan.outline.body(c) {
-            count += 1;
-            if count % 32 == 1 {
-                job.send(Stage::Measure, count - 1, Some(total))?
+        let mut source = printed::Source::new(c, plan.outline.body(c));
+        loop {
+            if count % 32 == 0 {
+                job.send(Stage::Measure, count.min(total), Some(total))?
             } else {
                 job.cancel.check()?
             }
-            if scopes.is_empty() {
-                margins.settle(&mut list);
-            }
-            let id = BlockId { chapter, index };
-            if hidden_through.is_some_and(|end| index <= end) {
-                continue;
-            }
+            count += 1;
             let scoped;
             let (story, width) = if part_end.is_some() && active.is_none() {
                 let (styles, sheet) = part_scope.as_ref().unwrap();
@@ -371,9 +375,57 @@ pub(super) fn all(
             } else {
                 (plan, measure)
             };
+            let Some(step) = source.next(plan, story, worker, diagnostics)? else { break };
+            if scopes.is_empty() {
+                margins.settle(&mut list);
+            }
+            let held;
+            let index = match &step {
+                printed::Step::Body(index, _) => *index,
+                printed::Step::Part(part) => part.index(),
+            };
+            let id = BlockId { chapter, index };
+            if hidden_through.is_some_and(|end| index <= end) {
+                continue;
+            }
+            // Boxes and paragraphs of an exercise have no block of their
+            // own in the chapter.
+            let mut synthetic = false;
+            let mut inside = false;
+            let mut print = None;
             let b = match step {
-                super::BodyBlock::Authored(b) => b,
-                super::BodyBlock::Picture(key) => {
+                printed::Step::Part(Part::Open(_, fence) | Part::Close(_, fence)) => {
+                    synthetic = true;
+                    held = fence;
+                    &*held
+                }
+                printed::Step::Part(Part::Authored(index)) => {
+                    inside = true;
+                    c.block(index).ok_or(Error::InvalidPosition)?
+                }
+                printed::Step::Part(Part::Text(p)) => {
+                    let body = frame_body(plan, active.as_ref(), index);
+                    let scope = scopes.last().map(|(s, _)| s);
+                    let style = source.styled(&p, scope.map(|s| s.text.as_ref()), story.styles)?;
+                    let style = printed::spaced(&p, style, scope.map_or(body, |s| &s.body));
+                    print = Some((style, p.generated));
+                    held = Box::new(p.block(c.block(index).ok_or(Error::InvalidPosition)?));
+                    &*held
+                }
+                printed::Step::Part(part) => {
+                    let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
+                    let frame = active.as_ref().and_then(|p| p.format(index));
+                    let measure = scopes.last().map_or(frame.map_or(width, |f| f.measure), |(s, _)| s.measure());
+                    let mut draw = super::activities::Drawing { plan: story, worker, block: id, ex, width: measure };
+                    list.push(match part {
+                        Part::Area(_, slot, shown) => draw.area(slot, shown, job.cancel)?,
+                        _ => draw.grid(&ex.grids[0], job.cancel)?,
+                    });
+                    lists.active = None;
+                    continue;
+                }
+                printed::Step::Body(_, super::BodyBlock::Authored(b)) => b,
+                printed::Step::Body(_, super::BodyBlock::Picture(key)) => {
                     if let Some(resource) = plan.doc.resource(key)
                         && seen.insert(key.clone())
                     {
@@ -386,6 +438,8 @@ pub(super) fn all(
                     continue;
                 }
             };
+            let authored = !synthetic && print.is_none();
+            let original = if authored { c.block(index) } else { None };
             if matches!(&b.kind,BlockKind::Begin(s) if &**s=="part")
                 && let Some(&end) = plan.outline.parts.get(&id)
             {
@@ -416,7 +470,9 @@ pub(super) fn all(
                 names.pop();
                 continue;
             }
-            if let Some(mut page) = fixed.at(index, b)? {
+            if let Some(b) = original
+                && let Some(mut page) = fixed.at(index, b)?
+            {
                 if scopes.is_empty() {
                     page.start = list.len();
                     active = Some(page);
@@ -448,6 +504,7 @@ pub(super) fn all(
                 lists.active = None;
             }
             let frame = active.as_ref().and_then(|p| p.format(index));
+            let root = plan;
             let plan = story;
             let measure = frame.map_or(width, |f| f.measure);
             if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
@@ -457,33 +514,18 @@ pub(super) fn all(
             let column_measure = measure;
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]
-            super::cited::append_list(plan, id, true, &mut list, worker, measure, job.cancel)?;
-            let exercise = plan.exercises.blocks.get(&id);
-            if let Some(index) = exercise.and_then(|s| s.grid) {
-                let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
-                let grid = &ex.grids[index];
-                if !grid.unplaced.is_empty() {
-                    diagnostics.push(
-                        Diagnostic::warning(
-                            "unplaced-words",
-                            format!("{} words did not fit the exercise grid", grid.unplaced.len()),
-                        )
-                        .at(c.range(id.index).unwrap()),
-                    );
-                }
-                list.push(super::activities::grid(plan, worker, id, ex, grid, measure, job.cancel)?);
-                lists.active = None;
-            }
-            if exercise.is_some_and(|s| s.hidden) {
-                continue;
+            if authored {
+                super::cited::append_list(plan, id, true, &mut list, worker, measure, job.cancel)?;
             }
             if b.footnote.is_some() {
                 continue;
             }
-            let body = frame.map_or(&plan.styles.body, |f| &f.body);
+            let body = frame_body(plan, active.as_ref(), index);
             let enclosing = scopes.last().map_or(body, |(s, _)| &s.body);
-            let mut style = plan.styles.of_in(b, enclosing);
-            let mut kind = LineRole::Body;
+            let ordinal = print.as_ref().and_then(|(_, ordinal)| *ordinal);
+            let printed = print.is_some();
+            let mut style = print.map_or_else(|| plan.styles.of_in(b, enclosing), |(style, _)| style);
+            let mut kind = if ordinal.is_some() { LineRole::Generated } else { LineRole::Body };
             let mut semantic = role(b);
             let mut generated = None;
             match &b.kind {
@@ -518,7 +560,7 @@ pub(super) fn all(
                     }
                     continue;
                 }
-                BlockKind::Begin(name) if boxes && inset::boxed(name) => {
+                BlockKind::Begin(name) if (boxes || synthetic) && inset::boxed(name) => {
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
                     }
@@ -529,11 +571,11 @@ pub(super) fn all(
                     };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
                     scope.append_statement(None, plan, worker, &mut list, diagnostics)?;
+                    names.push(Passage::frame(&names, plan.styles, &scope.body, Some(&scope.text))?);
                     scopes.push((scope, std::mem::take(&mut lists)));
-                    names.push(Passage::new(None));
                     continue;
                 }
-                BlockKind::End(name) if boxes && inset::boxed(name) => {
+                BlockKind::End(name) if (boxes || synthetic) && inset::boxed(name) => {
                     names.pop();
                     if let Some((scope, outer)) = scopes.pop() {
                         scope.append_statement(Some(id), plan, worker, &mut list, diagnostics)?;
@@ -543,9 +585,10 @@ pub(super) fn all(
                     continue;
                 }
                 BlockKind::Begin(_) => {
-                    let mut passage = Passage::new(Some(b));
+                    let mut passage = Passage::new(original);
                     let outer = Passage::innermost(&names).map(|(c, _)| c);
-                    passage.container = Container::open(plan.styles, b, enclosing, outer);
+                    passage.container =
+                        Container::open(plan.styles, b, enclosing, outer, scopes.last().map(|(s, _)| s.text.as_ref()))?;
                     if let Some(c) = &passage.container
                         && frame.is_none()
                         && scopes.is_empty()
@@ -643,8 +686,9 @@ pub(super) fn all(
                 }
                 _ => (),
             }
-            let group = Passage::group(&mut names, b);
-            if matches!(b.kind, BlockKind::Paragraph)
+            let group = original.and_then(|b| Passage::group(&mut names, b));
+            if !printed
+                && matches!(b.kind, BlockKind::Paragraph)
                 && let Some((container, closes)) = Passage::innermost(&names)
             {
                 style = container.style.clone();
@@ -681,7 +725,8 @@ pub(super) fn all(
                     s.snap_top = Some(closes && container.snap_top && matches!(previous, Some(BlockKind::Begin(_))));
                 } else {
                     // Only the first paragraph of the passage takes it.
-                    s.before = if matches!(previous, Some(BlockKind::Paragraph)) { 0. } else { container.before };
+                    let opens = matches!(previous, Some(BlockKind::Begin(name)) if name.as_ref() == "paragraphs");
+                    s.before = if opens { container.before } else { 0. };
                 }
             }
             if style.hidden {
@@ -730,7 +775,7 @@ pub(super) fn all(
                     plan,
                     id,
                     lists::Options {
-                        label: exercise.and_then(|s| s.marker.as_deref()),
+                        label: None,
                         previous: None,
                         local: scopes
                             .last()
@@ -778,8 +823,12 @@ pub(super) fn all(
                 } else {
                     Text::plain(&value, 0)
                 }
+            } else if printed {
+                b.text.clone()
+            } else if inside && let Some(text) = source.passage(root, plan, id, &mut style, worker, diagnostics)? {
+                text
             } else {
-                plan.outline.text(id, b, plan.labels, plan.exercises, diagnostics)
+                plan.outline.printed(id, b, plan.labels, diagnostics)
             };
             if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_))
                 || b.text.spans.iter().any(|s| !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_)))
@@ -790,27 +839,45 @@ pub(super) fn all(
                 );
             }
             let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
-            let opening = opening::resolve(
-                plan.styles,
-                c,
-                index,
-                group,
-                active.as_ref().and_then(|p| p.opening_heading(index)),
-                !scopes.is_empty(),
-                &style,
-            );
-            let paragraph = work.measure(
-                id,
-                Input { text, length, style: style.clone(), width },
-                worker,
-                stats,
-                opening,
-                listing.as_ref().map(|_| crate::paragraph::listing::Options {
-                    block: b,
-                    styles: plan.styles,
-                    cancel: job.cancel,
-                }),
-            )?;
+            let generated = ordinal.map(|(ordinal, owner)| {
+                Arc::new(Generated {
+                    ordinal,
+                    kind: GeneratedKind::Exercise(owner),
+                    design: None,
+                    text: text.clone(),
+                    before: false,
+                    source: 0..0,
+                })
+            });
+            let opening = if printed {
+                None
+            } else {
+                opening::resolve(
+                    plan.styles,
+                    c,
+                    index,
+                    group,
+                    active.as_ref().and_then(|p| p.opening_heading(index)),
+                    !scopes.is_empty(),
+                    &style,
+                )
+            };
+            let paragraph = if generated.is_some() {
+                worker.text(&text, length, &style, &Measures::uniform(&width))?
+            } else {
+                work.measure(
+                    id,
+                    Input { text, length, style: style.clone(), width },
+                    worker,
+                    stats,
+                    opening,
+                    listing.as_ref().map(|_| crate::paragraph::listing::Options {
+                        block: b,
+                        styles: plan.styles,
+                        cancel: job.cancel,
+                    }),
+                )?
+            };
             if listing.is_some()
                 && paragraph.lines.iter().any(|l| l.listing.as_ref().is_some_and(|v| v.clipped.is_some()))
             {
@@ -853,7 +920,7 @@ pub(super) fn all(
                 }
                 Content::Designed(Arc::new(prepared))
             } else {
-                Content::Text { paragraph, kind, marker, generated: None }
+                Content::Text { paragraph, kind, marker, generated }
             };
             list.push(Item {
                 id,
@@ -864,10 +931,6 @@ pub(super) fn all(
             });
             if let Some(scope) = listing {
                 scope.close(&mut list, Some(index));
-            }
-            if let Some(slot) = exercise.and_then(|s| s.answer) {
-                let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
-                list.push(super::activities::area(plan, worker, id, ex, &ex.slots[slot], measure, job.cancel)?);
             }
             for (i, span) in b.text.spans.iter().enumerate() {
                 match &span.role {
@@ -880,6 +943,10 @@ pub(super) fn all(
                         }
                     }
                     Inline::Footnote(_) | Inline::Citation(_) => {
+                        // A printed line may join several blocks, so its
+                        // spans are not the ones the citations count.
+                        let source = &c.block(index).ok_or(Error::InvalidPosition)?.text.spans;
+                        let i = if printed { source.iter().position(|s| s.role == span.role).unwrap_or(i) } else { i };
                         // On a composed page the note band spans the content
                         // area independently of the citing frame's measure.
                         let width = if plan.styles.settings["footnotes"]["placement"] != "chapterEnd" && frame.is_some()

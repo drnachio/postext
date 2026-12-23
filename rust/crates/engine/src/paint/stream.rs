@@ -1,4 +1,5 @@
-use super::{Brush, Command, DisplayList, Group, Letters, Owner, Path, Winding};
+use super::{Brush, Command, Dashed, DisplayList, Group, Letters, Owner, Path, Winding};
+use crate::exercises::Pen;
 use crate::{
     Color, Error, LineId, Location, PlacedLine, Point, Rect, Result, Snapshot, Transform,
     vdt::{Decoration, Fragment, Object, Table, TableRules},
@@ -191,7 +192,13 @@ impl<'a> Stream<'a, '_> {
             let fill = if chip.plain_swatch { bounds.expand(-chip.border / 2.) } else { bounds };
             (self.send)(Command::Path(chip.paths.fill(fill), Brush::Fill(chip.background, Winding::NonZero)))?;
         }
-        if chip.stroke.a != 0 && chip.border > 0. {
+        if let Some(rule) = &chip.rule {
+            let (path, brush) = match rule {
+                super::Rule::Line(p) => (p, Brush::Stroke(chip.stroke, chip.border)),
+                super::Rule::Dots(p) => (p, Brush::Fill(chip.stroke, Winding::NonZero)),
+            };
+            (self.send)(Command::Path(Path::Contours(path), brush))?;
+        } else if chip.stroke.a != 0 && chip.border > 0. {
             (self.send)(Command::Path(
                 chip.paths.stroke(bounds, chip.border),
                 Brush::Stroke(chip.stroke, chip.border),
@@ -207,14 +214,16 @@ impl<'a> Stream<'a, '_> {
             let mut group = Group::new(Owner::Decoration);
             group.transform = Transform::translation(Point::new(table.bounds.x, table.bounds.y));
             (self.send)(Command::Push(group))?;
-            if !sheet.rules.is_empty() {
-                (self.send)(Command::Path(
-                    Path::Contours(&sheet.rules),
-                    Brush::Stroke(table.stroke, table.stroke_width),
-                ))?;
-            }
-            if !sheet.dots.is_empty() {
-                (self.send)(Command::Path(Path::Contours(&sheet.dots), Brush::Fill(sheet.ink, Winding::NonZero)))?;
+            for layer in sheet.layers.iter() {
+                let path = Path::Contours(&layer.path);
+                let color = layer.color;
+                (self.send)(match &layer.pen {
+                    Pen::Fill => Command::Path(path, Brush::Fill(color, Winding::NonZero)),
+                    Pen::Stroke(width) => Command::Path(path, Brush::Stroke(color, *width)),
+                    Pen::Dashed(width, pattern) => {
+                        Command::Dashed(Dashed { path: &layer.path, color, width: *width, pattern, factor: 1. })
+                    }
+                })?;
             }
             (self.send)(Command::Pop)?;
             return Ok(());

@@ -179,6 +179,8 @@ pub(super) fn build(
         for p in selected {
             let entry = &entries[p.index];
             let n = s.num(numbers[&p.at]);
+            let cell = [(p.at.0 - best.top) as usize, (p.at.1 - best.left) as usize];
+            grid.clues.push(super::super::Clue { across, number: n.clone(), block: entry.id, cell });
             items.push(format!("{n} {}", entry.name));
             over.entry(entry.id).or_default().replacement = Some(format!("{label} {n}. {}", entry.clue));
         }

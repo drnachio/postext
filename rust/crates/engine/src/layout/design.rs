@@ -248,7 +248,7 @@ impl Label {
     ) -> Result<Arc<Line>> {
         self.measured(worker, style, text, at, width, None)
     }
-    fn fit(
+    pub(super) fn fit(
         &mut self,
         worker: &mut Composer,
         style: &ParagraphStyle,

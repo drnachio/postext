@@ -27,7 +27,8 @@
       "resetLeft": "Begin weer ({n} oor)"
     },
     "across": "Dwars",
-    "down": "Af"
+    "down": "Af",
+    "solutions": "Oplossings"
   },
   "ar": {
     "player": {
@@ -57,7 +58,8 @@
       "resetLeft": "أعد المحاولة (بقي {n})"
     },
     "across": "أفقيًا",
-    "down": "عموديًا"
+    "down": "عموديًا",
+    "solutions": "الحلول"
   },
   "be": {
     "player": {
@@ -87,7 +89,8 @@
       "resetLeft": "Пачаць спачатку (засталося {n})"
     },
     "across": "Па гарызанталі",
-    "down": "Па вертыкалі"
+    "down": "Па вертыкалі",
+    "solutions": "Адказы"
   },
   "bg": {
     "player": {
@@ -117,7 +120,8 @@
       "resetLeft": "Започни отново (остават {n})"
     },
     "across": "Водоравно",
-    "down": "Отвесно"
+    "down": "Отвесно",
+    "solutions": "Отговори"
   },
   "bn": {
     "player": {
@@ -147,7 +151,8 @@
       "resetLeft": "আবার চেষ্টা করুন ({n} বাকি)"
     },
     "across": "পাশাপাশি",
-    "down": "উপর-নিচ"
+    "down": "উপর-নিচ",
+    "solutions": "সমাধান"
   },
   "ca": {
     "player": {
@@ -177,7 +182,8 @@
       "resetLeft": "Torna a començar (en queden {n})"
     },
     "across": "Horitzontals",
-    "down": "Verticals"
+    "down": "Verticals",
+    "solutions": "Solucions"
   },
   "cs": {
     "player": {
@@ -207,7 +213,8 @@
       "resetLeft": "Začít znovu (zbývá {n})"
     },
     "across": "Vodorovně",
-    "down": "Svisle"
+    "down": "Svisle",
+    "solutions": "Řešení"
   },
   "cy": {
     "player": {
@@ -237,7 +244,8 @@
       "resetLeft": "Dechrau eto ({n} ar ôl)"
     },
     "across": "Ar draws",
-    "down": "I lawr"
+    "down": "I lawr",
+    "solutions": "Atebion"
   },
   "da": {
     "player": {
@@ -267,7 +275,8 @@
       "resetLeft": "Start forfra ({n} tilbage)"
     },
     "across": "Vandret",
-    "down": "Lodret"
+    "down": "Lodret",
+    "solutions": "Løsninger"
   },
   "de": {
     "player": {
@@ -297,7 +306,8 @@
       "resetLeft": "Neu beginnen (noch {n})"
     },
     "across": "Waagerecht",
-    "down": "Senkrecht"
+    "down": "Senkrecht",
+    "solutions": "Lösungen"
   },
   "el": {
     "player": {
@@ -327,7 +337,8 @@
       "resetLeft": "Από την αρχή (απομένουν {n})"
     },
     "across": "Οριζόντια",
-    "down": "Κάθετα"
+    "down": "Κάθετα",
+    "solutions": "Λύσεις"
   },
   "en": {
     "player": {
@@ -357,7 +368,8 @@
       "resetLeft": "Try again ({n} left)"
     },
     "across": "Across",
-    "down": "Down"
+    "down": "Down",
+    "solutions": "Solutions"
   },
   "es": {
     "player": {
@@ -387,7 +399,8 @@
       "resetLeft": "Volver a empezar (quedan {n})"
     },
     "across": "Horizontales",
-    "down": "Verticales"
+    "down": "Verticales",
+    "solutions": "Soluciones"
   },
   "et": {
     "player": {
@@ -417,7 +430,8 @@
       "resetLeft": "Alusta uuesti ({n} alles)"
     },
     "across": "Paremale",
-    "down": "Alla"
+    "down": "Alla",
+    "solutions": "Lahendused"
   },
   "eu": {
     "player": {
@@ -447,7 +461,8 @@
       "resetLeft": "Hasi berriro ({n} geratzen dira)"
     },
     "across": "Horizontalean",
-    "down": "Bertikalean"
+    "down": "Bertikalean",
+    "solutions": "Ebazpenak"
   },
   "fi": {
     "player": {
@@ -477,7 +492,8 @@
       "resetLeft": "Aloita alusta ({n} jäljellä)"
     },
     "across": "Vaakaan",
-    "down": "Pystyyn"
+    "down": "Pystyyn",
+    "solutions": "Ratkaisut"
   },
   "fr": {
     "player": {
@@ -507,7 +523,8 @@
       "resetLeft": "Recommencer (encore {n})"
     },
     "across": "Horizontalement",
-    "down": "Verticalement"
+    "down": "Verticalement",
+    "solutions": "Corrigés"
   },
   "ga": {
     "player": {
@@ -537,7 +554,8 @@
       "resetLeft": "Tosaigh arís ({n} fágtha)"
     },
     "across": "Trasna",
-    "down": "Síos"
+    "down": "Síos",
+    "solutions": "Freagraí"
   },
   "gl": {
     "player": {
@@ -567,7 +585,8 @@
       "resetLeft": "Comezar de novo (quedan {n})"
     },
     "across": "Horizontais",
-    "down": "Verticais"
+    "down": "Verticais",
+    "solutions": "Solucións"
   },
   "gu": {
     "player": {
@@ -597,7 +616,8 @@
       "resetLeft": "ફરી પ્રયાસ કરો ({n} બાકી)"
     },
     "across": "આડું",
-    "down": "ઊભું"
+    "down": "ઊભું",
+    "solutions": "ઉકેલ"
   },
   "hi": {
     "player": {
@@ -627,7 +647,8 @@
       "resetLeft": "फिर से करें ({n} शेष)"
     },
     "across": "बाएँ से दाएँ",
-    "down": "ऊपर से नीचे"
+    "down": "ऊपर से नीचे",
+    "solutions": "हल"
   },
   "hr": {
     "player": {
@@ -657,7 +678,8 @@
       "resetLeft": "Počni ispočetka (preostalo {n})"
     },
     "across": "Vodoravno",
-    "down": "Okomito"
+    "down": "Okomito",
+    "solutions": "Rješenja"
   },
   "hu": {
     "player": {
@@ -687,7 +709,8 @@
       "resetLeft": "Újrakezdés (még {n})"
     },
     "across": "Vízszintes",
-    "down": "Függőleges"
+    "down": "Függőleges",
+    "solutions": "Megoldások"
   },
   "is": {
     "player": {
@@ -717,7 +740,8 @@
       "resetLeft": "Byrja aftur ({n} eftir)"
     },
     "across": "Lárétt",
-    "down": "Lóðrétt"
+    "down": "Lóðrétt",
+    "solutions": "Lausnir"
   },
   "it": {
     "player": {
@@ -747,7 +771,8 @@
       "resetLeft": "Ricomincia (ancora {n})"
     },
     "across": "Orizzontali",
-    "down": "Verticali"
+    "down": "Verticali",
+    "solutions": "Soluzioni"
   },
   "ja": {
     "player": {
@@ -777,7 +802,8 @@
       "resetLeft": "やり直す（残り{n}回）"
     },
     "across": "ヨコのカギ",
-    "down": "タテのカギ"
+    "down": "タテのカギ",
+    "solutions": "解答"
   },
   "km": {
     "player": {
@@ -807,7 +833,8 @@
       "resetLeft": "សាកម្ដងទៀត (នៅសល់ {n})"
     },
     "across": "ផ្ដេក",
-    "down": "បញ្ឈរ"
+    "down": "បញ្ឈរ",
+    "solutions": "ចម្លើយ"
   },
   "kn": {
     "player": {
@@ -837,7 +864,8 @@
       "resetLeft": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ({n} ಉಳಿದಿವೆ)"
     },
     "across": "ಅಡ್ಡ",
-    "down": "ಉದ್ದ"
+    "down": "ಉದ್ದ",
+    "solutions": "ಉತ್ತರಗಳು"
   },
   "ko": {
     "player": {
@@ -867,7 +895,8 @@
       "resetLeft": "다시 하기 ({n}회 남음)"
     },
     "across": "가로 열쇠",
-    "down": "세로 열쇠"
+    "down": "세로 열쇠",
+    "solutions": "정답"
   },
   "la": {
     "player": {
@@ -897,7 +926,8 @@
       "resetLeft": "Iterum incipe (restant {n})"
     },
     "across": "Transversa",
-    "down": "Deorsum"
+    "down": "Deorsum",
+    "solutions": "Solutiones"
   },
   "lo": {
     "player": {
@@ -927,7 +957,8 @@
       "resetLeft": "ລອງໃໝ່ (ເຫຼືອ {n} ເທື່ອ)"
     },
     "across": "ລວງນອນ",
-    "down": "ລວງຕັ້ງ"
+    "down": "ລວງຕັ້ງ",
+    "solutions": "ຄຳຕອບ"
   },
   "lt": {
     "player": {
@@ -957,7 +988,8 @@
       "resetLeft": "Pradėti iš naujo (liko {n})"
     },
     "across": "Horizontaliai",
-    "down": "Vertikaliai"
+    "down": "Vertikaliai",
+    "solutions": "Sprendimai"
   },
   "lv": {
     "player": {
@@ -987,7 +1019,8 @@
       "resetLeft": "Sākt no jauna (atlikušas {n})"
     },
     "across": "Horizontāli",
-    "down": "Vertikāli"
+    "down": "Vertikāli",
+    "solutions": "Atrisinājumi"
   },
   "mk": {
     "player": {
@@ -1017,7 +1050,8 @@
       "resetLeft": "Почни одново (преостануваат {n})"
     },
     "across": "Водоравно",
-    "down": "Вертикално"
+    "down": "Вертикално",
+    "solutions": "Решенија"
   },
   "ml": {
     "player": {
@@ -1047,7 +1081,8 @@
       "resetLeft": "വീണ്ടും ശ്രമിക്കുക ({n} ബാക്കി)"
     },
     "across": "വിലങ്ങനെ",
-    "down": "നെടുകെ"
+    "down": "നെടുകെ",
+    "solutions": "ഉത്തരങ്ങൾ"
   },
   "my": {
     "player": {
@@ -1077,7 +1112,8 @@
       "resetLeft": "ထပ်ကြိုးစားပါ ({n} ကြိမ် ကျန်)"
     },
     "across": "အလျားလိုက်",
-    "down": "ဒေါင်လိုက်"
+    "down": "ဒေါင်လိုက်",
+    "solutions": "အဖြေများ"
   },
   "nb": {
     "player": {
@@ -1107,7 +1143,8 @@
       "resetLeft": "Start på nytt ({n} igjen)"
     },
     "across": "Vannrett",
-    "down": "Loddrett"
+    "down": "Loddrett",
+    "solutions": "Løsninger"
   },
   "nn": {
     "player": {
@@ -1137,7 +1174,8 @@
       "resetLeft": "Start på nytt ({n} att)"
     },
     "across": "Vassrett",
-    "down": "Loddrett"
+    "down": "Loddrett",
+    "solutions": "Løysingar"
   },
   "pa": {
     "player": {
@@ -1167,7 +1205,8 @@
       "resetLeft": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ({n} ਬਾਕੀ)"
     },
     "across": "ਖੱਬੇ ਤੋਂ ਸੱਜੇ",
-    "down": "ਉੱਪਰ ਤੋਂ ਹੇਠਾਂ"
+    "down": "ਉੱਪਰ ਤੋਂ ਹੇਠਾਂ",
+    "solutions": "ਹੱਲ"
   },
   "pl": {
     "player": {
@@ -1197,7 +1236,8 @@
       "resetLeft": "Zacznij od nowa (zostało {n})"
     },
     "across": "Poziomo",
-    "down": "Pionowo"
+    "down": "Pionowo",
+    "solutions": "Rozwiązania"
   },
   "pt": {
     "player": {
@@ -1227,7 +1267,8 @@
       "resetLeft": "Recomeçar (restam {n})"
     },
     "across": "Horizontais",
-    "down": "Verticais"
+    "down": "Verticais",
+    "solutions": "Gabarito"
   },
   "ro": {
     "player": {
@@ -1257,7 +1298,8 @@
       "resetLeft": "Ia-o de la capăt (mai sunt {n})"
     },
     "across": "Orizontal",
-    "down": "Vertical"
+    "down": "Vertical",
+    "solutions": "Soluții"
   },
   "ru": {
     "player": {
@@ -1287,7 +1329,8 @@
       "resetLeft": "Начать заново (осталось {n})"
     },
     "across": "По горизонтали",
-    "down": "По вертикали"
+    "down": "По вертикали",
+    "solutions": "Ответы"
   },
   "sk": {
     "player": {
@@ -1317,7 +1360,8 @@
       "resetLeft": "Začať znova (zostáva {n})"
     },
     "across": "Vodorovne",
-    "down": "Zvisle"
+    "down": "Zvisle",
+    "solutions": "Riešenia"
   },
   "sl": {
     "player": {
@@ -1347,7 +1391,8 @@
       "resetLeft": "Začni znova (še {n})"
     },
     "across": "Vodoravno",
-    "down": "Navpično"
+    "down": "Navpično",
+    "solutions": "Rešitve"
   },
   "sr": {
     "player": {
@@ -1377,7 +1422,8 @@
       "resetLeft": "Почни испочетка (преостало {n})"
     },
     "across": "Водоравно",
-    "down": "Усправно"
+    "down": "Усправно",
+    "solutions": "Решења"
   },
   "sr-latn": {
     "player": {
@@ -1407,7 +1453,8 @@
       "resetLeft": "Počni ponovo (preostalo {n})"
     },
     "across": "Vodoravno",
-    "down": "Uspravno"
+    "down": "Uspravno",
+    "solutions": "Rešenja"
   },
   "sv": {
     "player": {
@@ -1437,7 +1484,8 @@
       "resetLeft": "Börja om ({n} kvar)"
     },
     "across": "Vågrätt",
-    "down": "Lodrätt"
+    "down": "Lodrätt",
+    "solutions": "Lösningar"
   },
   "ta": {
     "player": {
@@ -1467,7 +1515,8 @@
       "resetLeft": "மீண்டும் முயல்க ({n} மீதம்)"
     },
     "across": "குறுக்காக",
-    "down": "நெடுக்காக"
+    "down": "நெடுக்காக",
+    "solutions": "விடைகள்"
   },
   "te": {
     "player": {
@@ -1497,7 +1546,8 @@
       "resetLeft": "మళ్లీ ప్రయత్నించండి ({n} మిగిలాయి)"
     },
     "across": "అడ్డం",
-    "down": "నిలువు"
+    "down": "నిలువు",
+    "solutions": "సమాధానాలు"
   },
   "th": {
     "player": {
@@ -1527,7 +1577,8 @@
       "resetLeft": "ลองอีกครั้ง (เหลือ {n} ครั้ง)"
     },
     "across": "แนวนอน",
-    "down": "แนวตั้ง"
+    "down": "แนวตั้ง",
+    "solutions": "เฉลย"
   },
   "tr": {
     "player": {
@@ -1557,7 +1608,8 @@
       "resetLeft": "Baştan başla ({n} kaldı)"
     },
     "across": "Soldan sağa",
-    "down": "Yukarıdan aşağıya"
+    "down": "Yukarıdan aşağıya",
+    "solutions": "Çözümler"
   },
   "uk": {
     "player": {
@@ -1587,7 +1639,8 @@
       "resetLeft": "Почати знову (залишилося {n})"
     },
     "across": "По горизонталі",
-    "down": "По вертикалі"
+    "down": "По вертикалі",
+    "solutions": "Відповіді"
   },
   "zh": {
     "player": {
@@ -1617,6 +1670,7 @@
       "resetLeft": "重做（还剩 {n} 次）"
     },
     "across": "横向",
-    "down": "纵向"
+    "down": "纵向",
+    "solutions": "参考答案"
   }
 }
