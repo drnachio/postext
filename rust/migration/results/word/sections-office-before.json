@@ -1,0 +1,761 @@
+{
+  "office": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pymupdf": "1.27.2.3",
+  "pairs": 66,
+  "inputs": {
+    "host-lead-book": "09c3055d287c2cbab2894a1350faa1b489d35b67be9510ad7d99aadff7c9088f",
+    "direct-lead-book": "9f7142277260bbbe8bfbdbc33f6e1d76b8397e5cff53be7c130c37f5ff0328ab",
+    "host-lead-manuscript": "783bdb0123e5ae3129e71450c74827579220892cad578e5b1fd21659570691f9",
+    "direct-lead-manuscript": "1dbc06c6b7479f28aba298d9d706d2aadea4fd6911f8d3895d881727db3dfbfa",
+    "host-pair-book": "41cee5d855fb0d7bc2f5e82a7497b456793ddc4f54432009b14e3143712ff6b8",
+    "direct-pair-book": "9298f804c45b80abafaa933f201ee7d11f35f9a38e09716606286a8717a28169",
+    "host-pair-manuscript": "05476c0eb93d994516c682eff1c3823a8d911d3c44e5553c5481168777995ff4",
+    "direct-pair-manuscript": "311a154828ac9228952c41d2bc7921fe4eb655847b2a0812eb495061a32b6861",
+    "host-book-book": "35d75a105443202278e0404a40cf4cd17071ba49aff239e72e74e39f2d403216",
+    "direct-book-book": "389995faa73c19185b52bdd3e08a2de9d64e9a04534b3c54e657452b91b478c3",
+    "host-book-manuscript": "0aba782f2d365ea6af01e10bd4a7b154acefa2339d70248d71c75fb806f6134d",
+    "direct-book-manuscript": "c5ecf73ac0a2db05590de81890b6bce386663f8a23159aae2a3c6246386dcc03",
+    "host-opening-book": "7e30faf512e8dcf0110615ff953340839f0c7f394b573827b38ac24be65f446d",
+    "direct-opening-book": "89d1a15b4a74044f3cc0b2641f7a3ca4a5643ee1a2b74968755915cf30357d0b",
+    "host-opening-manuscript": "1a1bf6d45c953fd0b5ae919926b6c992b06b8f6e1187707964926ca1546d2f46",
+    "direct-opening-manuscript": "d664b3fce90b3f133077043c26c20dcf00a9e3801ca0d886972e2fdd389738b8",
+    "host-plain-book": "0a3200bb7db157f4108d32b1c95300be7bba2223dccbb44492fa84dff534c613",
+    "direct-plain-book": "e7a20a71350aa62f8060445321ad238b59d3573cdc61beb9beba9e6f03b5975e",
+    "host-plain-manuscript": "3806ea8204d3a33c8e2c4a7bfcd6c1f7da10cf6cc34803163c7ea5f87499879f",
+    "direct-plain-manuscript": "52780927adcb8d78f17853f993e6eb61637f67650a656a14196c203baf2c7914",
+    "host-even-book": "57c0f3a216cd8a12ce32f0629ef9c780be28e67b3488b87e73573c244780eae8",
+    "direct-even-book": "9af1c78699290c9c2a13c49ddf03f3721ffe134d96be1b7f9936437f128f737e",
+    "host-even-manuscript": "72e748b9b305bd1841fa846ae3393905870e409320e02b7c09a24dfaed44c889",
+    "direct-even-manuscript": "8ae6a17dda85dbfb42eb0d46ca66b4f03f068b178a93ebe53499baafb0ef4124",
+    "host-forced-book": "74f7d36cb89223f8400900a879e1c1a5ff3912e69b481cea06efe27176e132a4",
+    "direct-forced-book": "0d578b0255c41cf72e679f07cd8d9c0c6fa0161e948cc2ae01f2333f637f2f88",
+    "host-forced-manuscript": "dabad34695677b7c3a7c0eb7b970be2b79a9d427d4a98f051cbde2eb8d36a1ac",
+    "direct-forced-manuscript": "da74488a398a37972414e00f40e9c59992017d8ec5b5563dd283e168f9b28b09",
+    "host-noBreak-book": "824cc9105a670013c2c4c532dc7f1c832725dc31cfb17f5f11d41b929bcdcc53",
+    "direct-noBreak-book": "b78b277a89281e312818518f036f59824aee7447913493f83ea8519c3195db4c",
+    "host-noBreak-manuscript": "403b8ca51af2f064b2ab3fb3149d27c0808201e9fa3f6156f87a34d75c415d78",
+    "direct-noBreak-manuscript": "a5accbb66e79c89304dc464785424931b6a774ff2b98447750144e1e470fb228",
+    "host-continuous-book": "095785149fd1c351770487f761fa05c42163190d915379b4fdfd4bd905ececb3",
+    "direct-continuous-book": "d44a2fa6fa8a1ab0f427d611ebfd6a7473cda9b43dde5875badb7aad61dfa4c5",
+    "host-continuous-manuscript": "6a39ce468b22cdb7a7dda83614330601e58adf1ac4e5b7a97bdad75b37a08060",
+    "direct-continuous-manuscript": "38b05b16119d2270c12f551570dce0886dac9c87dde457fe8719451d58c91481",
+    "host-separate-book": "b97fb8d74b1d66b7971fe8d0262551558b6d477c55ee1e711432600999353640",
+    "direct-separate-book": "893985179364c526f1572f43ea1eaf9a24c07bfa22ac0009e8f178f8b28ddd9a",
+    "host-separate-manuscript": "1530e4b2bb7a1dcdadcaee37714efa394b9ae1b6e5c82b7e5fa4b2eee2a939cc",
+    "direct-separate-manuscript": "265d63cdaca9a45f759f8ad7646946d9ea32d30e28cbd43d853ebe4189124783",
+    "host-following-book": "72a8c62d070b49fdfe52909b28740cce9b8fdb748d03fb55bfbb154123c1aeb3",
+    "direct-following-book": "0fea02148fb9c46b97980df5c730a7d9f3bc4043d1e7264aa3f4d6c4bf6c5b80",
+    "host-following-manuscript": "496519ce828266da55e47eb15633d1eccaf2068c2e5cd2144a5f4e19255c76d4",
+    "direct-following-manuscript": "2b1284f1c55662dc261369437b0c1066be404aab2e83d20fb7e306b6677cbe09",
+    "host-inline-book": "2de1813ea5d3e1cc8c8d22888b2232104ff8ecae1b83605006e7cc12f41acef9",
+    "direct-inline-book": "9310f0a1e3bba1cc5b95bf879968d322ec447cde44a4b6456573f59212f57e4b",
+    "host-inline-manuscript": "2df87df8ac48806de8a0302501ad30d337992188d0a1fc5a32f2970ab4eee1e4",
+    "direct-inline-manuscript": "ab777bac53e2dcad098aca0a2736ca6b6035b862dd7a0167576b5b33b8789f49",
+    "host-hidden-book": "4d306fe1a4fe83527c89a33c0da8c6344f4066d5c5cc504af9c7c1b28c7fe98b",
+    "direct-hidden-book": "7c0b7d4ea176b74541638f51a06adfc95e787933a50eb1531b4d5f6a46fe26de",
+    "host-hidden-manuscript": "1f6ce351a0a80a8885ea06e39083397d5d315414551b797442cd79e95182dd65",
+    "direct-hidden-manuscript": "f5ca692a17e7e5d214050f67a361d973ee1f0330ba535fd11e7a91981de14279",
+    "host-inside-book": "229c5d5fd995229aa2c50433a97d0e49a5d19ccce8f163e93a59ded2b32cdd77",
+    "direct-inside-book": "7d615d31f88659ca46c5d2b247f74695a3da3cce641fbce220193f0e5f7efc0d",
+    "host-inside-manuscript": "2e0da95201f8af39a454f6cdb7a16d6d8c1ad2b78ceddc531904d0034d78b04a",
+    "direct-inside-manuscript": "a00e2558c6b5d5967bfd1998d3f0d22870cf3cc9ab5d33a3482c79f58159e87d",
+    "host-ending-book": "6d104b164266cc060f75e28942ea244bcf1841269d16dd32b3459046fd1f8646",
+    "direct-ending-book": "c5fdc5abd8207869d83f6e336e21f2d61030047be71fcc8f6a7a93f3d9b7039a",
+    "host-ending-manuscript": "32371c9ee2dd6372f8aef894f6c09014c72b56c2a82d367ce8f01c31c93d539c",
+    "direct-ending-manuscript": "9b80c01dcd5b3a567e4f4e9ff09f125c5348ba6dd119c106e12c00b9dd0a1f3f",
+    "host-empty-book": "00f312e4ed0c535727986a76e976811d64221d606356ab08bf44f65705e6a5ef",
+    "direct-empty-book": "69f32b94e09ad372faaecd2844f43a5064b31142742b049da02dd42b0f45ef5f",
+    "host-empty-manuscript": "587115680d04662cc067e37185db0cd4cbcba75681542eb73a6e823936032e2d",
+    "direct-empty-manuscript": "ebd65b036fd98b68e3603904179b84a8bcdba4462ce0d7b700a0ea4ad6ad03ed",
+    "host-solo-book": "ed1a2b3eab2f7e63d1e6c8f3aac25c059c18858e397e77b93507f9b078c53c90",
+    "direct-solo-book": "49ca31a8e7952c672d80dd787b5d402159ce3b9ef46f0db39b298cae104518d4",
+    "host-solo-manuscript": "a0a9b3d0ec4e1ae2083270bbcaf829698fd2201d3d4ae71c5c2081abc1156dce",
+    "direct-solo-manuscript": "c39b36fbe373baf38a2976792e1c0472f169b690ad21c205203744318f92b10a",
+    "host-between-book": "9f69f8cf848ae01906efaac017a5ccac3a7119a31ef58289c704ab062a8cc1a9",
+    "direct-between-book": "0bc2b9f69f79183e5e28fd454affed448b270619f13a2c45255e679fe299df3b",
+    "host-between-manuscript": "58834ca20881a11b9e30f1c09623e6a6f5eb931111d01270f159d0baaffaf13a",
+    "direct-between-manuscript": "c5c68e9e6f91a6c8f64b0a11244678430d4092ef205edbabf2049b6bd7811516",
+    "host-first-book": "e1108dab91b5e3bd8dd5cad68361f2acae9a9ab7629d8da28ceabdd1a8df40e6",
+    "direct-first-book": "1cf77874a90d9f33028cd1d4dd40e0e5c7d1e28d89bda4e7b0034e9761df7aa1",
+    "host-first-manuscript": "0996b51fe6cc82292ec2c96854c5f3f7ac87bd9bfe2a0091344bb92fecb41c33",
+    "direct-first-manuscript": "68e147cece199e8e34d50d9399bb8e438529acb43cbcab7b336d6a76fe4a33ba",
+    "host-end-book": "f3e095057bdeef80d62ef7b89b05ccb99b35093e3f0840196ad3b4746c4beb71",
+    "direct-end-book": "22d35ac2aa81a72a8f4bd4866a1d362ddf4d8f12590f56ae93c3d5116e8c973f",
+    "host-end-manuscript": "2e5ca9b7a8a1d830d830a7122cc69806340bc84a6ba105eb19892d9b703fd7fe",
+    "direct-end-manuscript": "b650bebbc46c0f9069569b0c77f50cb20d725109b5bc7a6045ee7da7fc92e4b7",
+    "host-column-book": "16590bfc3604e116cdd69dfd1bab0bdb35dab277596e8c8e3810d0eac2cd11d4",
+    "direct-column-book": "84db795873593c926bf1561af4670720a5745d64cd5bb1e3a61302476486343f",
+    "host-column-manuscript": "82b07cbb16d7c181dfac2413376bcffcd61a812d16e3d7b2d0ea5cdf6bbfdec7",
+    "direct-column-manuscript": "65d29707c999e219eb29d3fad573b73850d5476e4ae826ef043f62899a05c791",
+    "host-kept-book": "d02f5b248be0aa4a241b2c4f11f6100963bdc154dad55245eb1b3904d9f95107",
+    "direct-kept-book": "1f75c2da3d833bc481c71fcb10b9a7f9f2b12f51f3e4d9aec923edb46eb6b96c",
+    "host-kept-manuscript": "d0d7b31d8cc27aa606bc2fd27c461045fc1608e740795098167a663de9c97c13",
+    "direct-kept-manuscript": "41a89c6eb91c79f0ea90a5e6d61409e13f16d5ef3a74d1f15cd8fc00b0246900",
+    "host-close-book": "df7abde1bd5672f04db03cd684736d41f546e0dabe346dbb959d7542e4c745a0",
+    "direct-close-book": "0f1ee00c5e2c6a26e319615ccc3a4ca8dff851c6997befee3696cd2ed8b14dab",
+    "host-close-manuscript": "aefcceea96ed3f41b8c9ab31ee6fa729fcfc158c19b48e13b6191b6d212efb95",
+    "direct-close-manuscript": "154b3e9628c60c6d832b2cff162fb3a873c9956a5634fb632e8626173dd60dd9",
+    "host-footnotes-book": "224c31276eba24e22aa71e6f845a1528c037540913a52372260aae3eb50eff8b",
+    "direct-footnotes-book": "daaef45b183bfdd7df2be946eaf75d881998119b9f58fbcd85ceecfd409bb67b",
+    "host-footnotes-manuscript": "8b0eadc2320fe24f0590696a80a7817239d7d859ed661fb80aa7598bc3307804",
+    "direct-footnotes-manuscript": "77525644981f3f17e8fb4488534346a9ba2c5a87042f1ee2f1a7d2c64e01cd18",
+    "host-roman-book": "b1c293cf7e486cfde6769d277351fa3b3ff6bfad3501ca21a83b01bb086506e0",
+    "direct-roman-book": "1257f92c058cda46f9690a57c3b36baa29e805ddb91e7d0319c4a79ccdc1c1ff",
+    "host-roman-manuscript": "aee256841d9e2eeaad5c77eec216ac3273e53629635228b7410efc8bf58699bd",
+    "direct-roman-manuscript": "ebc0d8b9d4dc3e27c7e2809effcdc63e82f1855e6083d6a6085e457cd048df07",
+    "host-named-book": "6253699ac4637cd9a7e2265fe653d89dd48808d8809de5c32f6ca35ff6a1a19c",
+    "direct-named-book": "58f29af1ff11f88a65e9332b322e4f44b26fe01a79a7a5f3fecfcf1c60c8f63b",
+    "host-named-manuscript": "e25533c6787478bcf60592eddf3e46d926cdfaad348087ede9d7bdfbb1347781",
+    "direct-named-manuscript": "5ded7a798a504448b51689bec69549a56ed6e8da375210c06403bdb3d6a607e6",
+    "host-notesInBody-book": "e95ff8c4b445f5d007485fc280affdfc8bb81ef3fb6e965af75c10eccf389ba3",
+    "direct-notesInBody-book": "08b9a20845cb91b18018443465b5fabcc275d43c782a1505317550c5b36d3d11",
+    "host-notesInBody-manuscript": "7aa3a0c30dc0a15df01d549fd13d34a805451cedcb56aa68f75472ec59ab519a",
+    "direct-notesInBody-manuscript": "38481bd02372cc2cd9072334fd6609abaa3345c6ed1b9133fa9491dc9a328012",
+    "host-furniture-book": "b66fdb5bcd96869b6bfe6a50987f1aa8538bbbffdd46cf84dcc276a2f72c37a3",
+    "direct-furniture-book": "e6f55d62189e99805025456772d618bb76483b7a90a3f311d90fe485975eecd0",
+    "host-furniture-manuscript": "df3913dc14d2cf48098b47706de7f623af8fffc8057c60036d85b51939684bc9",
+    "direct-furniture-manuscript": "9b4ac82a8e417927c22183ed7b0264a69dab9df52aa5e182b7f6204456f5150d",
+    "host-opener-book": "733ca8ceee2e2c442ef5fd67e1daac4c14d1c613c00c297c8d48a2c1a37da02b",
+    "direct-opener-book": "557751ac93544bf4236a40d21ed3a17968425f42d8c550f682b9d5cd0085c5f0",
+    "host-opener-manuscript": "d38253adbe99ab1c674d1a39334090d0259ed69eb5a7b2abbf2906c349702bc2",
+    "direct-opener-manuscript": "c902f620655071518051b75b80b2ad54a9b7ccbed7773f9407c16cc3c91b3bf2",
+    "host-spread-book": "6dfa51c7976dd4030ce456cad460afcf47f03b9ab9e3116731b56d73b4bcd0b1",
+    "direct-spread-book": "1b630936c3112e6ac0823c0bdf1ea08a0dafae599296de68918133843cc628de",
+    "host-spread-manuscript": "2be959f90eea02866736cd5dde435d73f80201c89cfa0840adee19ad7776a4a5",
+    "direct-spread-manuscript": "9b41b1c2af1a4b72cea098942ef5ad7ecc083018ae72967edef018a1abcc2e9c",
+    "host-manual-book": "abfb3b66abd969d2444ba5b29692b272932c9919303ccf095224a3801575280f",
+    "direct-manual-book": "07cb3a997de38df62dc3f51e964dd8bb92a33b8ca7bad56d9c0510be7eaeb47c",
+    "host-manual-manuscript": "4f0f286f8e322637bb8b4a4124a4aa9635f18fadd2473429660ec50f60a86ec6",
+    "direct-manual-manuscript": "06edc8b5d6272a4ada4c667f6b6910a6cee30efe8366c354b03c37cdc527298d",
+    "host-unbalanced-book": "1d01f3172407eceab9527528ceca97b88d81c53b3e2ee82eafea7c208474f67b",
+    "direct-unbalanced-book": "64606272fdf9b2835bbecbd4711f58123f58fb9074c544662e4cbb16a3ff80d9",
+    "host-unbalanced-manuscript": "1ea41b36541fb7d90d41c82987632ccab75f9e916164c2897cb92547dd81ed18",
+    "direct-unbalanced-manuscript": "b093cc3939913693ebeb8bde37f93ffabadc425163061878fc3500f4e375b35e",
+    "host-alternating-book": "864c1431bdab0290fa8c3822c98f10ee6357e8141af0740c48cb45a1d1b0cf4f",
+    "direct-alternating-book": "e3eb10455f872cd4334dd08098f7c2eded893ac3ba32f87a93de6a72f935f75b",
+    "host-alternating-manuscript": "5600d1f25852fa187c794df4ec7676897cfbd82f19fa903c3722ce85e74cd067",
+    "direct-alternating-manuscript": "0d6acd6059c405705edd77ba8060a484298c40d0d6d1155ea51bd0363296a04e"
+  },
+  "pages": {
+    "lead-book": {
+      "host": [
+        "DawnNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationAfter."
+      ]
+    },
+    "lead-manuscript": {
+      "host": [
+        "1DawnAfter."
+      ],
+      "direct": [
+        "1DawnAfter."
+      ]
+    },
+    "pair-book": {
+      "host": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "pair-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "book-book": {
+      "host": [
+        "DawnNavigationMar\u00e9e.ShoreInside.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationMar\u00e9e.ShoreInside.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "book-manuscript": {
+      "host": [
+        "1DawnMar\u00e9e.ShoreInside.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnMar\u00e9e.ShoreInside.",
+        "2DuskAfter."
+      ]
+    },
+    "opening-book": {
+      "host": [
+        "Intro.",
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "Intro.",
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "opening-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DawnFirst.",
+        "3DuskAfter."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DawnFirst.",
+        "3DuskAfter."
+      ]
+    },
+    "plain-book": {
+      "host": [
+        "DawnFirst.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "DawnFirst.",
+        "DuskAfter."
+      ]
+    },
+    "plain-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "even-book": {
+      "host": [
+        "Intro.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "Intro.",
+        "DuskAfter."
+      ]
+    },
+    "even-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DuskAfter."
+      ]
+    },
+    "forced-book": {
+      "host": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "forced-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "noBreak-book": {
+      "host": [
+        "DawnNavigationFirst.DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.DuskNavigationAfter."
+      ]
+    },
+    "noBreak-manuscript": {
+      "host": [
+        "1DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.DuskAfter."
+      ]
+    },
+    "continuous-book": {
+      "host": [
+        "DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "DawnFirst.DuskAfter."
+      ]
+    },
+    "continuous-manuscript": {
+      "host": [
+        "1DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.DuskAfter."
+      ]
+    },
+    "separate-book": {
+      "host": [
+        "Intro.DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "Intro.DawnFirst.DuskAfter."
+      ]
+    },
+    "separate-manuscript": {
+      "host": [
+        "1Intro.DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "1Intro.DawnFirst.DuskAfter."
+      ]
+    },
+    "following-book": {
+      "host": [
+        "Intro.",
+        "NoonMidpoint.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "Intro.",
+        "NoonMidpoint.",
+        "DuskAfter."
+      ]
+    },
+    "following-manuscript": {
+      "host": [
+        "1Intro.NoonMidpoint.DuskAfter."
+      ],
+      "direct": [
+        "1Intro.NoonMidpoint.DuskAfter."
+      ]
+    },
+    "inline-book": {
+      "host": [
+        "Intro.",
+        "NoonAfter."
+      ],
+      "direct": [
+        "Intro.",
+        "NoonAfter."
+      ]
+    },
+    "inline-manuscript": {
+      "host": [
+        "1Intro.NoonAfter."
+      ],
+      "direct": [
+        "1Intro.NoonAfter."
+      ]
+    },
+    "hidden-book": {
+      "host": [
+        "First.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "First.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "hidden-manuscript": {
+      "host": [
+        "1First.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1First.",
+        "2DuskAfter."
+      ]
+    },
+    "inside-book": {
+      "host": [
+        "Intro.DawnNavigationFirst.DuskNavigationAfter.Outside."
+      ],
+      "direct": [
+        "Intro.DawnNavigationFirst.DuskNavigationAfter.Outside."
+      ]
+    },
+    "inside-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DawnFirst.DuskAfter.Outside."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DawnFirst.DuskAfter.Outside."
+      ]
+    },
+    "ending-book": {
+      "host": [
+        "Intro.ShoreInside."
+      ],
+      "direct": [
+        "Intro.ShoreInside."
+      ]
+    },
+    "ending-manuscript": {
+      "host": [
+        "1Intro.ShoreInside."
+      ],
+      "direct": [
+        "1Intro.ShoreInside."
+      ]
+    },
+    "empty-book": {
+      "host": [
+        ""
+      ],
+      "direct": [
+        ""
+      ]
+    },
+    "empty-manuscript": {
+      "host": [
+        "1"
+      ],
+      "direct": [
+        "1"
+      ]
+    },
+    "solo-book": {
+      "host": [
+        "Intro.After."
+      ],
+      "direct": [
+        "Intro.After."
+      ]
+    },
+    "solo-manuscript": {
+      "host": [
+        "1Intro.After."
+      ],
+      "direct": [
+        "1Intro.After."
+      ]
+    },
+    "between-book": {
+      "host": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "between-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "first-book": {
+      "host": [
+        "",
+        "DawnNavigationAfter."
+      ],
+      "direct": [
+        "",
+        "DawnNavigationAfter."
+      ]
+    },
+    "first-manuscript": {
+      "host": [
+        "1DawnAfter."
+      ],
+      "direct": [
+        "1",
+        "2DawnAfter."
+      ]
+    },
+    "end-book": {
+      "host": [
+        "Intro."
+      ],
+      "direct": [
+        "Intro.",
+        ""
+      ]
+    },
+    "end-manuscript": {
+      "host": [
+        "1Intro."
+      ],
+      "direct": [
+        "1Intro."
+      ]
+    },
+    "column-book": {
+      "host": [
+        "Intro.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "Intro.DuskNavigationAfter."
+      ]
+    },
+    "column-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DuskAfter."
+      ]
+    },
+    "kept-book": {
+      "host": [
+        "Intro.",
+        "Second.After."
+      ],
+      "direct": [
+        "Intro.",
+        "Second.After."
+      ]
+    },
+    "kept-manuscript": {
+      "host": [
+        "1Intro.",
+        "2Second.",
+        "3After."
+      ],
+      "direct": [
+        "1Intro.",
+        "2Second.",
+        "3After."
+      ]
+    },
+    "close-book": {
+      "host": [
+        "Intro.ShoreInside.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "Intro.ShoreInside.",
+        "DuskAfter."
+      ]
+    },
+    "close-manuscript": {
+      "host": [
+        "1Intro.ShoreInside.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1Intro.ShoreInside.",
+        "2DuskAfter."
+      ]
+    },
+    "footnotes-book": {
+      "host": [
+        "DawnNavigationFirst.11Onenote.",
+        "DuskNavigationAfter.22Anothernote."
+      ],
+      "direct": [
+        "DawnNavigationFirst.11Onenote.",
+        "DuskNavigationAfter.22Anothernote."
+      ]
+    },
+    "footnotes-manuscript": {
+      "host": [
+        "1DawnFirst.11Onenote.",
+        "2DuskAfter.11Anothernote."
+      ],
+      "direct": [
+        "1DawnFirst.11Onenote.",
+        "2DuskAfter.11Anothernote."
+      ]
+    },
+    "roman-book": {
+      "host": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "roman-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "named-book": {
+      "host": [
+        "Intro.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "Intro.DuskAfter."
+      ]
+    },
+    "named-manuscript": {
+      "host": [
+        "1Intro.DuskAfter."
+      ],
+      "direct": [
+        "1Intro.DuskAfter."
+      ]
+    },
+    "notesInBody-book": {
+      "host": [
+        "Intro.",
+        "DuskAfter.11Onenote."
+      ],
+      "direct": [
+        "Intro.",
+        "DuskAfter.11Onenote."
+      ]
+    },
+    "notesInBody-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DuskAfter.11Onenote."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DuskAfter.11Onenote."
+      ]
+    },
+    "furniture-book": {
+      "host": [
+        "Dawn1DawnNavigationFirst.",
+        "Dusk3DuskNavigationAfter."
+      ],
+      "direct": [
+        "Dawn1DawnNavigationFirst.",
+        "Dawn2DuskNavigationAfter."
+      ]
+    },
+    "furniture-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "opener-book": {
+      "host": [
+        "Intro.",
+        "LaterOpeningDuskNavigationAfter."
+      ],
+      "direct": [
+        "Intro.",
+        "LaterDuskNavigationAfter."
+      ]
+    },
+    "opener-manuscript": {
+      "host": [
+        "1Intro.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1Intro.",
+        "2DuskAfter."
+      ]
+    },
+    "spread-book": {
+      "host": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ],
+      "direct": [
+        "DawnNavigationFirst.",
+        "DuskNavigationAfter."
+      ]
+    },
+    "spread-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "manual-book": {
+      "host": [
+        "DawnFirst.DuskAfter."
+      ],
+      "direct": [
+        "DawnFirst.DuskAfter."
+      ]
+    },
+    "manual-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "unbalanced-book": {
+      "host": [
+        "DawnFirst.",
+        "DuskAfter."
+      ],
+      "direct": [
+        "DawnFirst.",
+        "DuskAfter."
+      ]
+    },
+    "unbalanced-manuscript": {
+      "host": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ],
+      "direct": [
+        "1DawnFirst.",
+        "2DuskAfter."
+      ]
+    },
+    "alternating-book": {
+      "host": [
+        "Intro.NoonBetween.DuskAfter."
+      ],
+      "direct": [
+        "Intro.NoonBetween.DuskAfter."
+      ]
+    },
+    "alternating-manuscript": {
+      "host": [
+        "1Intro.NoonBetween.DuskAfter."
+      ],
+      "direct": [
+        "1Intro.NoonBetween.DuskAfter."
+      ]
+    }
+  }
+}

@@ -14,6 +14,13 @@ from word_boxes import CASES, inspect
 RUN = re.compile(r'(<w:t\b[^>]*>)([^<]*)(</w:t>)')
 
 
+def same_map(path, target):
+    def payload(z):
+        return ''.join(ET.fromstring(z.read('customXml/item1.xml')).text.split())
+    with ZipFile(path) as original, ZipFile(target) as saved:
+        check(payload(original) == payload(saved), target, 'changed review map')
+
+
 def patched(archive, changes, *, mapped=False):
     with ZipFile(BytesIO(archive)) as book:
         body = book.read('word/document.xml').decode()
@@ -119,10 +126,7 @@ def main():
                     target = args.saved / f'{writer}-{case}-{file}' if args.saved else path
                     archive = target.read_bytes()
                     if args.saved:
-                        with ZipFile(path) as original, ZipFile(target) as saved:
-                            def payload(z):
-                                return ''.join(ET.fromstring(z.read('customXml/item1.xml')).text.split())
-                            check(payload(original) == payload(saved), target, 'changed review map')
+                        same_map(path, target)
                     for key, live, changes, expected, status in trials(case, file, fields):
                         name = '-'.join([writer, case, file[:-5], key])
                         content = patched(archive, changes) if changes else archive

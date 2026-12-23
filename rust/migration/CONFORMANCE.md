@@ -13709,3 +13709,25 @@ Column counts now differ in 23 of the 33 styled stories.
 All [390 returns](results/word/section-returns-source.json)
 still pass on each path. The historical results remain available
 with their original call shape.
+
+### Independent Word section replay before #2649
+
+The [printed record](results/word/sections-office-before.json)
+uses the two source-configured reference and native stories per
+input from `7128a92a3`. Follow the
+[callout office procedure](#save-and-print-the-two-editable-designs-in-libreoffice)
+with `--sections` on both invocations of `office_boxes.py` and
+`section_returns.py` in place of `box_returns.py`. Change the
+report to `sections-office-before.json`. The order check on
+these original files identifies one `keepNext` after
+`pageBreakBefore` in the hidden native manuscript. Retain the
+file as written to observe how the reader handles it.
+
+LibreOffice printed and saved all 132 copies. Sixty of 66 pairs
+agree on the sequence of pages with whitespace removed, including
+fields. A stray blank sheet opens `first` in the manuscript and
+closes `end` in the book. In `column` and `named`, Dusk stays on
+the first page. In `furniture`, Dawn and folio 2 appear instead of
+Dusk and folio 3. In `opener` the new opening label is missing.
+The 132 unchanged saves and 128 edits of saved copies already
+produce the expected sources on all four readers.

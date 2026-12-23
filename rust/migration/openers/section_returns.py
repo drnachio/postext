@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
-from box_returns import RUN, patched
+from box_returns import RUN, patched, same_map
 from exchange import check, digest
 from figure_returns import FILES, resource
 from word_sections import CASES
@@ -30,6 +30,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     for key in ('hosts', 'direct', 'dest'):
         parser.add_argument(key, type=Path)
+    parser.add_argument('--saved', type=Path, help='review the editable files after an office save')
     args = parser.parse_args()
     args.dest.mkdir()
     wanted = {}
@@ -38,7 +39,13 @@ def main():
             for case, row in CASES.items():
                 source = row['markdown']
                 for file in FILES:
+                    if args.saved and file == 'facsimile.docx':
+                        continue
                     path = root/case/file
+                    if args.saved:
+                        saved = args.saved / f'{host}-{case}-{file}'
+                        same_map(path, saved)
+                        path = saved
                     changes = list(edits(path, source))
                     for action in (['clean', 'change'] if changes else ['clean']):
                         key = '-'.join([host, case, path.stem, action])

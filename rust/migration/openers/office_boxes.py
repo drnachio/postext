@@ -1,4 +1,4 @@
-"""Check editable callouts in an independent Word consumer on an isolated copy."""
+"""Check editable stories in an independent Word consumer on an isolated copy."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -52,15 +52,26 @@ def verify(pdf, case, file):
     return [dict(units=len(text.encode('utf-16-le')) // 2, sha256=digest(text.encode())) for text in pages]
 
 
+def section_pages(pdf):
+    """Keep short page transcripts including fields, repeated heads and blank sheets."""
+    import fitz
+    with fitz.open(pdf) as doc:
+        return [''.join(p.get_text().split()) for p in doc]
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--prepare', type=Path, nargs=2, metavar=('HOST', 'DIRECT'))
     parser.add_argument('--version')
+    parser.add_argument('--sections', action='store_true')
     for key in ('output', 'check'):
         parser.add_argument('--' + key, type=Path)
     args = parser.parse_args()
-    pairs = [(case, file) for case in CASES for file in FILES if file != 'facsimile.docx']
+    cases = CASES
+    if args.sections:
+        from word_sections import CASES as cases
+    pairs = [(case, file) for case in cases for file in FILES if file != 'facsimile.docx']
     writers = ('host', 'direct')
     if args.prepare:
         for sub in ('in', 'pdf', 'docx'):
@@ -83,16 +94,20 @@ def main():
             slug = f'{writer}-{key}'
             source = args.folder / 'in' / (slug + '.docx')
             report['inputs'][slug] = digest(source.read_bytes())
-            pages[writer] = verify(args.folder / 'pdf' / (slug + '.pdf'), case, file)
+            pdf = args.folder / 'pdf' / (slug + '.pdf')
+            pages[writer] = section_pages(pdf) if args.sections else verify(pdf, case, file)
         report['pages'][key] = pages
         if pages['host'] != pages['direct']:
-            different[key] = {w: [p['units'] for p in ps] for w, ps in pages.items()}
+            different[key] = pages if args.sections else {w: [p['units'] for p in ps] for w, ps in pages.items()}
     if args.check:
         check(json.loads(args.check.read_text()) == report, 'external rendering changed')
     if args.output:
         with args.output.open('x') as out:
             print(json.dumps(report, indent=2), file=out)
-    print(len(pairs), 'matching pairs of texts, different page divisions', different)
+    if args.sections:
+        print(len(pairs) - len(different), 'equal page transcripts, differences', different)
+    else:
+        print(len(pairs), 'matching pairs of texts, different page divisions', different)
 
 
 if __name__ == '__main__':
