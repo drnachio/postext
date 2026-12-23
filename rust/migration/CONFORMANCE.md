@@ -13766,3 +13766,50 @@ grouped figure citation remains. All
 the earlier 459 and 597 inputs, 452 saved-box returns, 950
 figure controls and 818 title checks. These replays retain the
 previously documented differences in diagnostic reports.
+
+### Run-in statements and placed callout labels before #2650 and #2647
+
+The [printed cases](openers/word-tabs.json) start from the Markdown
+and author settings. The [Word checker](openers/word_tabs.py) reads
+the XML, joins its painted text, verifies a bookmark per recorded
+fragment, compares the stored Markdown and inspects every map run.
+Both JavaScript hosts agree byte for byte, as do the Rust targets.
+The writers agree on all 70 editable projections and 4 of 35
+fixed projections. The latter have 16 title differences, 12
+visible text differences and 14 different paragraph maps. The
+original has 17 fixed title fields, Rust has none. Some titles
+are repeated without a second field. Positions, appearance and
+editability require separate checks.
+
+In a copy of the original facsimile, changing the generated
+`Lemma 1` to `Lemma 9` rewrites `Inside.` as `9nside.` in the
+original reader. Dropping the proof mark after `Inside 🦉` leaves
+an unmatched high surrogate. The development Rust reader refuses
+that old atom even on a clean return. An insertion before the
+label reaches the paragraph on both readers. Compare old returns
+with the pre-review source, including the first and last characters
+of every affected paragraph and adjacent list markers.
+
+[Alter just the Word runs](openers/run_returns.py), leaving the map
+and snapshot bytes in place. The [checker](openers/run_checks.py)
+requires the entire resulting chapter, unchanged catalog values,
+change flag and edit disposition. It separates changes to generated
+text from independent corrections. A detached label with no
+bookmark has no edit to report. Reproduce with the [measurement
+procedure](BENCHMARKS.md#word-statements-before-2650). On these
+456 inputs the original reader passes 373 and the Rust reader
+317. There are 67 and 27 unwanted source changes respectively
+from generated-only edits, five split surrogates on the original
+and twelve unreadable files on Rust. These are counts of synthetic
+trials across both writers.
+
+The [position checker](openers/callout_pages.py) compares 80 open
+and edited states, 92 pages, 94 frames, 82 title groups, 86 lines,
+72 source ranges, 40 tabs and two rules. All page counts agree.
+Six states agree completely. Frame geometry agrees in 62, title
+lines in 64, source ownership in eight, labels in 40 and rules
+in 78. All 40 positive tab states lack their native tab. The
+first probe asks the old native line API for a title source,
+which can yield the enclosing declaration. A header can own
+only the specific attribute that it displays. See the [page
+baseline](BENCHMARKS.md#callout-positions-before-2647).

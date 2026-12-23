@@ -1,0 +1,404 @@
+{
+  "inputs": "e0577d465ef9d53f75ead7af9799f18cff9a7d66722efc0cb606c340a1f2ecbe",
+  "reference": "32b9e12d25164e7a4edb896fa406d9fcf9d41f3b0a0b078d52f0fd9cfd6639ae",
+  "direct": "d1670422bcb41691bd8133532715462e8ff0561c97f3611cae64dd712bfa0612",
+  "totals": {
+    "states": 80,
+    "pages": 92,
+    "frames": 94,
+    "labels": 40,
+    "rules": 2,
+    "headers": 82,
+    "lines": 86,
+    "authored": 72
+  },
+  "equal": {
+    "all": 6,
+    "pages": 80,
+    "frames": 62,
+    "headers": 64,
+    "sources": 8,
+    "labels": 40,
+    "rules": 78
+  },
+  "different": {
+    "tabs/title/open": [
+      "sources"
+    ],
+    "tabs/title/edit": [
+      "sources"
+    ],
+    "tabs/shift/open": [
+      "sources"
+    ],
+    "tabs/shift/edit": [
+      "sources"
+    ],
+    "tabs/default/open": [
+      "sources"
+    ],
+    "tabs/default/edit": [
+      "sources"
+    ],
+    "tabs/duplicate/open": [
+      "sources"
+    ],
+    "tabs/duplicate/edit": [
+      "sources"
+    ],
+    "tabs/quotes/open": [
+      "sources"
+    ],
+    "tabs/quotes/edit": [
+      "sources"
+    ],
+    "tabs/quoted/open": [
+      "sources"
+    ],
+    "tabs/quoted/edit": [
+      "sources"
+    ],
+    "tabs/uppercase/open": [
+      "sources"
+    ],
+    "tabs/uppercase/edit": [
+      "sources"
+    ],
+    "tabs/ligature/open": [
+      "headers",
+      "sources"
+    ],
+    "tabs/ligature/edit": [
+      "headers",
+      "sources"
+    ],
+    "tabs/narrow/open": [
+      "headers",
+      "sources"
+    ],
+    "tabs/narrow/edit": [
+      "headers",
+      "sources"
+    ],
+    "tabs/indent/open": [
+      "sources"
+    ],
+    "tabs/indent/edit": [
+      "sources"
+    ],
+    "tabs/tracked/open": [
+      "sources"
+    ],
+    "tabs/tracked/edit": [
+      "sources"
+    ],
+    "tabs/span/open": [
+      "sources"
+    ],
+    "tabs/span/edit": [
+      "sources"
+    ],
+    "tabs/columns/open": [
+      "sources"
+    ],
+    "tabs/columns/edit": [
+      "sources"
+    ],
+    "tabs/nested/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/nested/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/inherited/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/inherited/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/no-style/open": [
+      "sources"
+    ],
+    "tabs/no-style/edit": [
+      "sources"
+    ],
+    "tabs/tab-only/open": [
+      "labels"
+    ],
+    "tabs/tab-only/edit": [
+      "labels"
+    ],
+    "tabs/tab-empty/open": [
+      "sources"
+    ],
+    "tabs/tab-empty/edit": [
+      "sources"
+    ],
+    "tabs/tab-before/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-before/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-left/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-left/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-right/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-right/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-foot/open": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-foot/edit": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-under/open": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-under/edit": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-joined/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-joined/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-joined-foot/open": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-joined-foot/edit": [
+      "frames",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-rule/open": [
+      "sources",
+      "labels",
+      "rules"
+    ],
+    "tabs/tab-rule/edit": [
+      "sources",
+      "labels",
+      "rules"
+    ],
+    "tabs/tab-small/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-small/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-negative/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-negative/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-inherited/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-inherited/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-shift/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-shift/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-gap/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-gap/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-repeat/open": [
+      "sources",
+      "labels"
+    ],
+    "tabs/tab-repeat/edit": [
+      "sources",
+      "labels"
+    ],
+    "tabs/stray/open": [
+      "sources"
+    ],
+    "tabs/stray/edit": [
+      "sources"
+    ],
+    "tabs/split-once/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/split-once/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/split-repeat/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/split-repeat/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/split-dot/open": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/split-dot/edit": [
+      "frames",
+      "headers",
+      "sources",
+      "labels"
+    ],
+    "tabs/statement/open": [
+      "sources"
+    ],
+    "tabs/statement/edit": [
+      "sources"
+    ]
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.0723955,
+          0.09827050000000001,
+          0.200229
+        ],
+        "changed": [
+          0.067625,
+          0.096458,
+          0.1914375
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.07368749999999999,
+          0.0956455,
+          0.226146
+        ],
+        "changed": [
+          0.069375,
+          0.09822900000000001,
+          0.32660449999999996
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.054479,
+          0.055146,
+          0.0601245
+        ],
+        "edit": [
+          0.022354,
+          0.0225625,
+          0.025354
+        ]
+      },
+      "requests": {
+        "compose": [
+          1120.0,
+          1120.0,
+          1120.0
+        ],
+        "edit": [
+          693.5,
+          693.5,
+          693.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          155147.0,
+          155147.0,
+          155147.0
+        ],
+        "edit": [
+          67082.0,
+          67082.0,
+          67082.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.0670415,
+          0.071438,
+          0.0762915
+        ],
+        "edit": [
+          0.0272915,
+          0.0294375,
+          0.032125
+        ]
+      }
+    }
+  }
+}

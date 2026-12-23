@@ -19208,3 +19208,96 @@ The paired book p95 falls 6.4%. At the median the book loses
 Omitting unused running parts is a saving even with more sections.
 The manuscript and facsimile controls show smaller timing changes.
 These short documents give no estimate of the cost on a long book.
+
+### Callout positions before #2647
+
+Use `d5ae9455e`. In the [mixed opener procedure](openers/mixed.mjs),
+run one group with `opt=--callout-pages`. Keep `--modules` and the
+private font directories separate. Use the same `comic_dialogue`
+binaries, `--named` and `--bench-book`. Replace the final comparison
+with this check from the repository root.
+
+```sh
+python3 -B rust/migration/openers/callout_pages.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check rust/migration/results/word/callout-pages-before.json
+```
+
+Repeat with `--smoke` on the original hosts and native binary,
+omitting `--bench-book` on bare WASM. The check ignores timing
+and verifies both states of every case. The [40 inputs](openers/callout-pages.mjs)
+use the book measurement environment. The
+[report](results/word/callout-pages-before.json) gives medians of
+per-input p50 / p95 / p99 in ms. The host columns time a full
+composition with the changed source. Rust retains the session
+and applies one edit. The baseline omits the native label work.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Full | .072396 / .098271 / .200229 | .073687 / .095645 / .226146 | .054479 / .055146 / .060125 | .067042 / .071438 / .076292 |
+| Changed | .067625 / .096458 / .191438 | .069375 / .098229 / .326604 | .022354 / .022563 / .025354 | .027292 / .029438 / .032125 |
+
+Direct composition requests 155,147 bytes in 1,120 allocations
+at the median. An edit requests 67,082 bytes in 693.5. Peak RSS
+in column order was 799,965,184 / 722,157,568 / 181,403,648 /
+477,970,432 bytes, including loaded font data. The example
+executables are 10,744,704 and 11,561,060 bytes.
+
+### Word statements before #2650
+
+Use `d5ae9455e` and the [Word measurement environment](#word-figure-fields-before-2643)
+with the source settings option on both JavaScript hosts. In
+`rust`, choose a fresh absolute `D` and preserve it for replay.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --tabs --source-config
+done
+env PATH="" "$n/title_publication" "$D/direct" --tabs
+node migration/openers/publication-wasm.mjs "$w/title_publication.wasm" "$D/bare" --tabs
+p=migration/results/word
+python3 -B migration/openers/word_tabs.py "$D" "$D/direct" "$D/bare" --check "$p/statement-writers-before.json"
+r="$D/returns"
+python3 -B migration/openers/run_returns.py "$D" "$D/direct" "$r"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/run_checks.py "$r" "$r/test" --check "$p/statement-reviews-before.json"
+```
+
+[Export](results/word/statement-writers-before.json) covers all 35
+cases. [Review](results/word/statement-reviews-before.json) uses the
+15 statement cases, 106 book, 106 manuscript and 244 facsimile
+returns. Five warm-ups and 101 samples on the M4 with 32 GiB.
+Medians of per-input p50 / p95 / p99 in ms, including the cost of
+rejecting damaged files. Repeat with `--smoke` on each producer
+for an untimed check. It includes the precise invalid surrogate
+outcomes of the old reader escaped in the result hash.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .375750 / .558500 / .706000 | .491042 / .749167 / .932417 | .319083 / .479542 / .627292 |
+| 1.x Node | .337209 / .494292 / .626333 | .441625 / .658541 / .830834 | .281084 / .401792 / .509625 |
+| Cargo | .412000 / .464083 / .510583 | .406625 / .456375 / .514125 | .221417 / .243292 / .299709 |
+| Bare WASM | .467792 / .534959 / .625875 | .463667 / .530000 / .621084 | .258417 / .282917 / .372375 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .304230 / .355375 / .425125 | .284271 / .340916 / .406750 | .327812 / .385250 / .456854 |
+| 1.x Node | .284792 / .318375 / .387313 | .268041 / .301250 / .362499 | .310375 / .351000 / .416855 |
+| Cargo | .119500 / .127687 / .137750 | .112458 / .118230 / .126959 | .126521 / .133146 / .140771 |
+| Bare WASM | .204355 / .243334 / .309812 | .188146 / .211625 / .242084 | .209771 / .231063 / .270397 |
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 386,367,488 | 274,268,160 |
+| 1.x Node | 367,296,512 | 262,471,680 |
+| Cargo | 15,564,800 | 6,209,536 |
+| Bare WASM | 184,221,696 | 160,792,576 |
+
+At the median the native fixed writer requests 1,176,415 bytes
+in 978 allocations and its reader 321,654 in 595. The export
+and review executables are 15,322,080 and 2,067,104 bytes native,
+17,180,963 and 2,057,628 bytes on bare WASM.

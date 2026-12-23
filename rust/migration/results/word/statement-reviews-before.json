@@ -1,0 +1,934 @@
+{
+  "inputs": "e32ceaafdbd0b2e2fe8770fb248cca5acd4c9c6fd58594dc34282b58d076ddec",
+  "requests": "8452f071fe839356471c244765e7b4349b23dbcabaa4b2cccff777f616eb0f17",
+  "expected": {
+    "clean": 90,
+    "body": 194,
+    "title": 32,
+    "generated": 102,
+    "generated-body": 31,
+    "changed-since-export": 2,
+    "unmapped": 4,
+    "unmapped-body": 1
+  },
+  "wasm": {
+    "counts": {
+      "clean": 90,
+      "body": 194,
+      "title": 32,
+      "changed-since-export": 2,
+      "generated": 35,
+      "generated-body": 15,
+      "unmapped": 4,
+      "unmapped-body": 1
+    },
+    "failures": {
+      "host-run-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-run-facsimile-before": [
+        "applied"
+      ],
+      "host-run-facsimile-count": [
+        "applied"
+      ],
+      "host-run-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-run-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-run-facsimile-stale": [
+        "changed-since-export",
+        "applied"
+      ],
+      "host-runPlain-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runPlain-facsimile-before": [
+        "applied"
+      ],
+      "host-runPlain-facsimile-count": [
+        "applied"
+      ],
+      "host-runPlain-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runBold-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runBold-facsimile-before": [
+        "applied"
+      ],
+      "host-runBold-facsimile-count": [
+        "applied"
+      ],
+      "host-runBold-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runBold-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runQuote-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runQuote-facsimile-before": [
+        "applied"
+      ],
+      "host-runQuote-facsimile-count": [
+        "applied"
+      ],
+      "host-runQuote-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runQuote-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runEmoji-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runEmoji-facsimile-before": [
+        "applied"
+      ],
+      "host-runEmoji-facsimile-count": [
+        "applied"
+      ],
+      "host-runEmoji-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runEmoji-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runList-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runList-facsimile-before": [
+        "applied"
+      ],
+      "host-runList-facsimile-count": [
+        "applied"
+      ],
+      "host-runList-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runList-facsimile-both": [
+        "applied",
+        "applied"
+      ],
+      "host-runWide-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runWide-facsimile-before": [
+        "applied"
+      ],
+      "host-runWide-facsimile-count": [
+        "applied"
+      ],
+      "host-runWide-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runWide-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runMatch-facsimile-name": [
+        "applied"
+      ],
+      "host-runMatch-facsimile-before": [
+        "applied"
+      ],
+      "host-runMatch-facsimile-count": [
+        "applied"
+      ],
+      "host-runMatch-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runMatch-facsimile-both": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runSimple-facsimile-name": [
+        "overlap",
+        "applied",
+        "applied"
+      ],
+      "host-runSimple-facsimile-before": [
+        "applied"
+      ],
+      "host-runSimple-facsimile-count": [
+        "applied"
+      ],
+      "host-runSimple-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runProof-facsimile-name": [
+        "overlap",
+        "applied"
+      ],
+      "host-runProof-facsimile-before": [
+        "applied"
+      ],
+      "host-runProof-facsimile-count": [
+        "applied"
+      ],
+      "host-runProof-facsimile-note": [
+        "overlap",
+        "applied"
+      ],
+      "host-runProof-facsimile-both": [
+        "overlap",
+        "applied"
+      ],
+      "host-runProof-facsimile-change": [
+        "applied"
+      ],
+      "host-runProof-facsimile-drop": [
+        "applied"
+      ],
+      "host-runProof-facsimile-add": [
+        "applied"
+      ],
+      "host-runProof-facsimile-proof": [
+        "applied",
+        "applied"
+      ],
+      "host-mark-facsimile-change": [
+        "applied"
+      ],
+      "host-mark-facsimile-drop": [
+        "applied"
+      ],
+      "host-mark-facsimile-add": [
+        "applied"
+      ],
+      "host-mark-facsimile-proof": [
+        "applied",
+        "applied"
+      ],
+      "host-markEmoji-facsimile-change": [
+        "applied"
+      ],
+      "host-markEmoji-facsimile-drop": [
+        "applied"
+      ],
+      "host-markEmoji-facsimile-add": [
+        "applied"
+      ],
+      "host-markEmoji-facsimile-proof": [
+        "applied"
+      ],
+      "host-markBold-facsimile-change": [
+        "applied"
+      ],
+      "host-markBold-facsimile-drop": [
+        "applied"
+      ],
+      "host-markBold-facsimile-add": [
+        "applied"
+      ],
+      "host-markBold-facsimile-proof": [
+        "applied"
+      ],
+      "host-markList-facsimile-change": [
+        "applied"
+      ],
+      "host-markList-facsimile-drop": [
+        "applied"
+      ],
+      "host-markList-facsimile-add": [
+        "applied"
+      ],
+      "host-markList-facsimile-proof": [
+        "applied",
+        "applied"
+      ],
+      "direct-run-facsimile-before": [
+        "applied"
+      ],
+      "direct-runPlain-facsimile-before": [
+        "applied"
+      ],
+      "direct-runBold-facsimile-before": [
+        "applied"
+      ],
+      "direct-runQuote-facsimile-before": [
+        "applied"
+      ],
+      "direct-runEmoji-facsimile-before": [
+        "applied"
+      ],
+      "direct-runWide-facsimile-before": [
+        "applied"
+      ],
+      "direct-runMatch-facsimile-before": [
+        "applied"
+      ],
+      "direct-runSimple-facsimile-before": [
+        "applied"
+      ],
+      "direct-runProof-facsimile-before": [
+        "applied"
+      ],
+      "direct-runProof-facsimile-add": [
+        "applied"
+      ],
+      "direct-mark-facsimile-add": [
+        "applied"
+      ],
+      "direct-markEmoji-facsimile-add": [
+        "applied"
+      ],
+      "direct-markBold-facsimile-add": [
+        "applied"
+      ],
+      "direct-markList-facsimile-add": [
+        "applied"
+      ]
+    },
+    "hash": "5199f3096a5fa0ea930ceb40c0312ed5bac188aa0a75d2dc12920f5b983b4ccf",
+    "reasons": {
+      "overlap": 26,
+      "changed-since-export": 3,
+      "generated": 72
+    },
+    "source": {
+      "exact": 383,
+      "unexpected": 73,
+      "changedByLabel": 67,
+      "splitSurrogate": 5
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 89,
+      "body": 179,
+      "title": 32,
+      "generated": 8,
+      "generated-body": 3,
+      "changed-since-export": 1,
+      "unmapped": 4,
+      "unmapped-body": 1
+    },
+    "failures": {
+      "host-run-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-run-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-run-facsimile-before": [
+        "applied"
+      ],
+      "host-run-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-run-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-run-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-run-facsimile-first": [
+        "non-contiguous"
+      ],
+      "host-run-facsimile-insert": [
+        "non-contiguous"
+      ],
+      "host-run-facsimile-prepend": [
+        "generated"
+      ],
+      "host-run-facsimile-shifted": [
+        "non-contiguous"
+      ],
+      "host-run-facsimile-conflict": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-run-facsimile-stale": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-runPlain-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runPlain-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runPlain-facsimile-before": [
+        "applied"
+      ],
+      "host-runPlain-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runPlain-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runBold-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runBold-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runBold-facsimile-before": [
+        "applied"
+      ],
+      "host-runBold-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runBold-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runBold-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runQuote-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runQuote-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runQuote-facsimile-before": [
+        "applied"
+      ],
+      "host-runQuote-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runQuote-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runQuote-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runEmoji-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runEmoji-facsimile-name": "invalid source position or range",
+      "host-runEmoji-facsimile-before": "archive error: DOCX: invalid review range",
+      "host-runEmoji-facsimile-count": "invalid source position or range",
+      "host-runEmoji-facsimile-note": "invalid source position or range",
+      "host-runEmoji-facsimile-both": "invalid source position or range",
+      "host-runList-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runList-facsimile-before": [
+        "applied"
+      ],
+      "host-runList-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runList-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runList-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-runWide-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runWide-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runWide-facsimile-before": [
+        "applied"
+      ],
+      "host-runWide-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runWide-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runWide-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runMatch-facsimile-body": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-runMatch-facsimile-name": [
+        "non-contiguous"
+      ],
+      "host-runMatch-facsimile-before": [
+        "applied"
+      ],
+      "host-runMatch-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runMatch-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runMatch-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous",
+        "applied"
+      ],
+      "host-runSimple-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runSimple-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "host-runSimple-facsimile-before": [
+        "applied"
+      ],
+      "host-runSimple-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runSimple-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-body": [
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-name": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-before": [
+        "applied"
+      ],
+      "host-runProof-facsimile-count": [
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-both": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "host-runProof-facsimile-add": [
+        "applied"
+      ],
+      "host-runProof-facsimile-proof": [
+        "non-contiguous",
+        "generated"
+      ],
+      "host-mark-facsimile-add": [
+        "applied"
+      ],
+      "host-markEmoji-facsimile-clean": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-next": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-body": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-change": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-drop": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-add": "archive error: DOCX: invalid review range",
+      "host-markEmoji-facsimile-proof": "archive error: DOCX: invalid review range",
+      "host-markBold-facsimile-add": [
+        "applied"
+      ],
+      "host-markList-facsimile-add": [
+        "applied"
+      ],
+      "direct-run-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-run-facsimile-before": [
+        "applied"
+      ],
+      "direct-run-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-run-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-run-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-run-facsimile-stale": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runPlain-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runPlain-facsimile-before": [
+        "applied"
+      ],
+      "direct-runPlain-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runPlain-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runBold-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runBold-facsimile-before": [
+        "applied"
+      ],
+      "direct-runBold-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runBold-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runBold-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runQuote-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runQuote-facsimile-before": [
+        "applied"
+      ],
+      "direct-runQuote-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runQuote-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runQuote-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runEmoji-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runEmoji-facsimile-before": [
+        "applied"
+      ],
+      "direct-runEmoji-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runEmoji-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runEmoji-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runWide-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runWide-facsimile-before": [
+        "applied"
+      ],
+      "direct-runWide-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runWide-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runWide-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runMatch-facsimile-name": [
+        "non-contiguous"
+      ],
+      "direct-runMatch-facsimile-before": [
+        "applied"
+      ],
+      "direct-runMatch-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runMatch-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runMatch-facsimile-both": [
+        "non-contiguous",
+        "applied",
+        "applied"
+      ],
+      "direct-runSimple-facsimile-name": [
+        "non-contiguous",
+        "generated",
+        "non-contiguous"
+      ],
+      "direct-runSimple-facsimile-before": [
+        "applied"
+      ],
+      "direct-runSimple-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runSimple-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runProof-facsimile-name": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runProof-facsimile-before": [
+        "applied"
+      ],
+      "direct-runProof-facsimile-count": [
+        "non-contiguous"
+      ],
+      "direct-runProof-facsimile-note": [
+        "non-contiguous",
+        "non-contiguous"
+      ],
+      "direct-runProof-facsimile-both": [
+        "non-contiguous",
+        "applied"
+      ],
+      "direct-runProof-facsimile-change": [
+        "non-contiguous"
+      ],
+      "direct-runProof-facsimile-drop": [
+        "non-contiguous"
+      ],
+      "direct-runProof-facsimile-add": [
+        "applied"
+      ],
+      "direct-runProof-facsimile-proof": [
+        "applied",
+        "non-contiguous"
+      ],
+      "direct-mark-facsimile-change": [
+        "non-contiguous"
+      ],
+      "direct-mark-facsimile-drop": [
+        "non-contiguous"
+      ],
+      "direct-mark-facsimile-add": [
+        "applied"
+      ],
+      "direct-mark-facsimile-proof": [
+        "applied",
+        "non-contiguous"
+      ],
+      "direct-markEmoji-facsimile-change": [
+        "non-contiguous"
+      ],
+      "direct-markEmoji-facsimile-drop": [
+        "non-contiguous"
+      ],
+      "direct-markEmoji-facsimile-add": [
+        "applied"
+      ],
+      "direct-markEmoji-facsimile-proof": [
+        "applied",
+        "non-contiguous"
+      ],
+      "direct-markBold-facsimile-change": [
+        "non-contiguous"
+      ],
+      "direct-markBold-facsimile-drop": [
+        "non-contiguous"
+      ],
+      "direct-markBold-facsimile-add": [
+        "applied"
+      ],
+      "direct-markBold-facsimile-proof": [
+        "applied",
+        "non-contiguous"
+      ],
+      "direct-markList-facsimile-change": [
+        "non-contiguous"
+      ],
+      "direct-markList-facsimile-drop": [
+        "non-contiguous"
+      ],
+      "direct-markList-facsimile-add": [
+        "applied"
+      ],
+      "direct-markList-facsimile-proof": [
+        "applied",
+        "non-contiguous"
+      ]
+    },
+    "hash": "f861ba8b96b8a517dd45c7390c422af96a706f02643834b2c5e619f9f9704457",
+    "reasons": {
+      "non-contiguous": 137,
+      "generated": 27,
+      "changed-since-export": 1
+    },
+    "source": {
+      "exact": 395,
+      "unexpected": 49,
+      "changedByLabel": 27,
+      "unreadable": 12
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 106,
+        "ms": [
+          0.30423,
+          0.355375,
+          0.425125
+        ]
+      },
+      "manuscript": {
+        "inputs": 106,
+        "ms": [
+          0.284271,
+          0.340916,
+          0.40675
+        ]
+      },
+      "facsimile": {
+        "inputs": 244,
+        "ms": [
+          0.327812,
+          0.38525,
+          0.456854
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 106,
+        "ms": [
+          0.284792,
+          0.318375,
+          0.387313
+        ]
+      },
+      "manuscript": {
+        "inputs": 106,
+        "ms": [
+          0.268041,
+          0.30125,
+          0.362499
+        ]
+      },
+      "facsimile": {
+        "inputs": 244,
+        "ms": [
+          0.310375,
+          0.351,
+          0.416855
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 106,
+        "ms": [
+          0.1195,
+          0.127687,
+          0.13775
+        ],
+        "allocations": 639.0,
+        "requestedBytes": 304334.0
+      },
+      "manuscript": {
+        "inputs": 106,
+        "ms": [
+          0.112458,
+          0.11823,
+          0.126959
+        ],
+        "allocations": 643.0,
+        "requestedBytes": 269650.5
+      },
+      "facsimile": {
+        "inputs": 244,
+        "ms": [
+          0.126521,
+          0.133146,
+          0.140771
+        ],
+        "allocations": 595.0,
+        "requestedBytes": 321654.0
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 106,
+        "ms": [
+          0.204355,
+          0.243334,
+          0.309812
+        ]
+      },
+      "manuscript": {
+        "inputs": 106,
+        "ms": [
+          0.188146,
+          0.211625,
+          0.242084
+        ]
+      },
+      "facsimile": {
+        "inputs": 244,
+        "ms": [
+          0.209771,
+          0.231063,
+          0.270397
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "inputs": "d37915cad35a1d91408c530189c44043d7c6baca72bbb64e33b9ba2a344155a8",
+  "wasm": {
+    "files": "080afe05ee11046d6afa71d3a933e0d4828269c34380cecaf58b89d3b5d562db",
+    "logical": "d8097f128be31530fe49ab4cb5a77eb0eb9b4bf8abee2c3c445434b48a3d3aa5",
+    "statements": "dd4820e0d2d5a631eae6514290c684ce56918179126f828554eddba3063b09cf",
+    "callouts": "de16aa99891386c151f05c30f1d601d9cabce033ebf1ea8ef4886645fe4d8f07",
+    "visible": "3ceacb8b9c7251f5d51b9e64a1f425390e8c9316bff2602fb78bad9c5e6011a7",
+    "fields": 17,
+    "repeated": {
+      "run/facsimile.docx": 21,
+      "runPlain/facsimile.docx": 9,
+      "runBold/facsimile.docx": 21,
+      "runQuote/facsimile.docx": 21,
+      "runEmoji/facsimile.docx": 21,
+      "runList/facsimile.docx": 19,
+      "runWide/facsimile.docx": 39,
+      "runMatch/facsimile.docx": 21,
+      "runSimple/facsimile.docx": 9,
+      "runProof/facsimile.docx": 21,
+      "mark/facsimile.docx": 2,
+      "markEmoji/facsimile.docx": 2,
+      "markBold/facsimile.docx": 2,
+      "markList/facsimile.docx": 2
+    }
+  },
+  "direct": {
+    "files": "5aab0630e59427215a79afcf2937ce4453951c4b4760d57d4d22dcbfcd1db1e1",
+    "logical": "d8097f128be31530fe49ab4cb5a77eb0eb9b4bf8abee2c3c445434b48a3d3aa5",
+    "statements": "202d8a95c58853437a4d59cb9180dc970e6c70da9851136e57bb7c2ba99a578a",
+    "callouts": "066be9b3d7180aaa45dfba225ef9240cf32c7652aeb795a15860d7798635797b",
+    "visible": "dcb3344e193868ff9cae165152f15d5569adc3c3b1e8800515e933c8c5561ff1",
+    "fields": 0,
+    "repeated": {}
+  },
+  "comparison": {
+    "matches": {
+      "book.docx": 35,
+      "manuscript.docx": 35,
+      "facsimile.docx": 4
+    },
+    "different": {
+      "titles": 16,
+      "words": 12,
+      "stories": 14,
+      "overlaps": 14
+    },
+    "files": {
+      "title/facsimile.docx": [
+        "titles"
+      ],
+      "both/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "first/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "tab/facsimile.docx": [
+        "words"
+      ],
+      "same/facsimile.docx": [
+        "titles"
+      ],
+      "quotes/facsimile.docx": [
+        "titles"
+      ],
+      "repeat/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "split/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "top/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "bottom/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "joined/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "color/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "upper/facsimile.docx": [
+        "titles"
+      ],
+      "sharp/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "narrow/facsimile.docx": [
+        "titles"
+      ],
+      "run/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "cards/facsimile.docx": [
+        "words",
+        "titles"
+      ],
+      "emoji/facsimile.docx": [
+        "titles"
+      ],
+      "runPlain/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runBold/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runQuote/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runEmoji/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runList/facsimile.docx": [
+        "words",
+        "stories",
+        "overlaps"
+      ],
+      "runWide/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runMatch/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runSimple/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "runProof/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "mark/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "markEmoji/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "markBold/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ],
+      "markList/facsimile.docx": [
+        "stories",
+        "overlaps"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.37575,
+        "p95": 0.5585,
+        "p99": 0.706,
+        "bytes": 7948
+      },
+      "manuscript.docx": {
+        "p50": 0.491042,
+        "p95": 0.749167,
+        "p99": 0.932417,
+        "bytes": 8364
+      },
+      "facsimile.docx": {
+        "p50": 0.319083,
+        "p95": 0.479542,
+        "p99": 0.627292,
+        "bytes": 8004
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.337209,
+        "p95": 0.494292,
+        "p99": 0.626333,
+        "bytes": 7948
+      },
+      "manuscript.docx": {
+        "p50": 0.441625,
+        "p95": 0.658541,
+        "p99": 0.830834,
+        "bytes": 8364
+      },
+      "facsimile.docx": {
+        "p50": 0.281084,
+        "p95": 0.401792,
+        "p99": 0.509625,
+        "bytes": 8004
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.412,
+        "p95": 0.464083,
+        "p99": 0.510583,
+        "bytes": 8026,
+        "allocations": 5141,
+        "allocatedBytes": 1523275
+      },
+      "manuscript.docx": {
+        "p50": 0.406625,
+        "p95": 0.456375,
+        "p99": 0.514125,
+        "bytes": 8425,
+        "allocations": 5142,
+        "allocatedBytes": 1529634
+      },
+      "facsimile.docx": {
+        "p50": 0.221417,
+        "p95": 0.243292,
+        "p99": 0.299709,
+        "bytes": 8017,
+        "allocations": 978,
+        "allocatedBytes": 1176415
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.467792,
+        "p95": 0.534959,
+        "p99": 0.625875,
+        "bytes": 8026
+      },
+      "manuscript.docx": {
+        "p50": 0.463667,
+        "p95": 0.53,
+        "p99": 0.621084,
+        "bytes": 8425
+      },
+      "facsimile.docx": {
+        "p50": 0.258417,
+        "p95": 0.282917,
+        "p99": 0.372375,
+        "bytes": 8017
+      }
+    }
+  }
+}
