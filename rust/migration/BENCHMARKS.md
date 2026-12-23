@@ -18345,3 +18345,36 @@ and note lines on the short controls, six origins and 124 baselines
 differ. Twelve pictures are lifted after placement at the foot.
 The original builder alone fails to settle on two unedited cases.
 All 16 section states agree.
+
+### A picture before, after or between page-wide titles (#2640)
+
+Use [the opening picture replay](#pictures-beside-spanning-titles-before-2640)
+with `--bands` in both commands in place of `--openers`. Use the
+[same hosts, fonts and Cargo examples](#an-explicit-paragraph-picture-and-a-cited-picture-2640-2641).
+The new control moves the same illustration to the start, below the
+opening text of the first design or immediately ahead of a second
+design. It crosses a column or a page and can float to either edge,
+choose automatically or stay inline. Each input has one, two or three
+columns. The edit lengthens the first title. This group also exercises
+a lone three-line paragraph above the first title.
+
+[Before changing the band reservations](results/composed/float-growth-bands-before.json)
+all four builds agree on the picture page in 288 states, its column
+in 160 and its rectangle in 224. The full pictures agree in 118 and
+the entire projection in 102. Both pairs agree internally. The 1.x
+projection contains 296 sheets, 1,408 columns and 1,144 body blocks.
+Keep this file for `--before`. The checker verifies each position and
+order in both states.
+
+| Target | Compose p50 / p95 / p99, ms | Changed p50 / p95 / p99, ms |
+| --- | --- | --- |
+| 1.x WASM | .148541 / .182146 / .527896 | .156959 / .187541 / .418917 |
+| 1.x Node | .149688 / .178229 / .425354 | .155104 / .186875 / .552647 |
+| Cargo | .132292 / .134313 / .139166 | .061625 / .062458 / .066750 |
+| Bare WASM | .172458 / .179208 / .184480 | .085167 / .088916 / .092021 |
+
+Medians over 144 documents, 101 samples each on the M4 with 32 GiB.
+Changed means a new 1.x build or a retained insertion on either
+direct target. Cargo requests 303,046 bytes in 1,342 allocations
+for composition and 136,757 bytes in 730 for the edit. A second
+untimed run reproduces the hashes and all 1,390 field differences.

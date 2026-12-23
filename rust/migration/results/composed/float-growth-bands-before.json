@@ -1,0 +1,3671 @@
+{
+  "reference": {
+    "inputs": "1ff38b7b7a622242f73171ad66786a0b4c263f9691438a65bf61393b163fbecc",
+    "hosts": "97bdbb5365c9d9404b039957888407d5bfe667d0645f400f28de19c46e0a9584"
+  },
+  "native": "1a7bfbb60472b8259180925513ca83a2039e881f963e16e699e17a165472bbfc",
+  "counts": {
+    "states": 288,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 0,
+    "matched": 102,
+    "figures": 288,
+    "sheets": 296,
+    "columns": 1408,
+    "strips": 0,
+    "textBlocks": 1144,
+    "legends": 288,
+    "matched_converged": 288,
+    "matched_body": 188,
+    "matched_pages": 188,
+    "matched_strips": 288,
+    "matched_figures": 118,
+    "matched_figure_page": 288,
+    "matched_figure_column": 160,
+    "matched_figure_frame": 224,
+    "matched_figure_picture": 224,
+    "matched_figure_source": 288,
+    "matched_figure_lines": 202,
+    "unequalFields": 1390
+  },
+  "differences": {
+    "keepers/1/open/first/top/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/top/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/top/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/top/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/first/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/between/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/open/between/here/page/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.3.2",
+          "332",
+          "320.0"
+        ],
+        [
+          "body.4.2",
+          "356",
+          "344.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "204",
+          "192.0"
+        ],
+        [
+          "pages.0.1.used",
+          "204",
+          "192.0"
+        ]
+      ]
+    },
+    "keepers/1/open/between/here/page/edit": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.3.2",
+          "380",
+          "368.0"
+        ],
+        [
+          "body.4.2",
+          "404",
+          "392.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "252",
+          "240.0"
+        ],
+        [
+          "pages.0.1.used",
+          "252",
+          "240.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/top/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/top/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/top/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/top/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/first/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/here/page/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.3.2",
+          "332",
+          "320.0"
+        ],
+        [
+          "body.4.2",
+          "356",
+          "344.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "204",
+          "192.0"
+        ],
+        [
+          "pages.0.1.used",
+          "204",
+          "192.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/between/here/page/edit": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.3.2",
+          "380",
+          "368.0"
+        ],
+        [
+          "body.4.2",
+          "404",
+          "392.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "252",
+          "240.0"
+        ],
+        [
+          "pages.0.1.used",
+          "252",
+          "240.0"
+        ]
+      ]
+    },
+    "keepers/2/open/first/top/column/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/top/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/bottom/column/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/first/bottom/column/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/first/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/first/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/after/top/column/original": {
+      "mismatches": 15,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.248031496063",
+          "95.24803149606299"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "200.848031496063",
+          "104.84803149606299"
+        ]
+      ]
+    },
+    "keepers/2/open/after/top/column/edit": {
+      "mismatches": 15,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "215.248031496063",
+          "95.24803149606299"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "224.848031496063",
+          "104.84803149606299"
+        ]
+      ]
+    },
+    "keepers/2/open/after/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/after/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/after/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/after/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/after/here/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "272.84803149606296",
+          "272.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/between/top/column/original": {
+      "mismatches": 21,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.248031496063",
+          "95.24803149606299"
+        ]
+      ]
+    },
+    "keepers/2/open/between/top/column/edit": {
+      "mismatches": 21,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "215.248031496063",
+          "95.24803149606299"
+        ]
+      ]
+    },
+    "keepers/2/open/between/bottom/column/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/between/bottom/column/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/between/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ]
+      ]
+    },
+    "keepers/2/open/between/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ]
+      ]
+    },
+    "keepers/2/open/between/auto/column/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/between/auto/column/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/between/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ]
+      ]
+    },
+    "keepers/2/open/between/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ]
+      ]
+    },
+    "keepers/2/open/between/here/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "272.84803149606296",
+          "272.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/between/here/page/original": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.3.1",
+          "5",
+          "7"
+        ],
+        [
+          "body.4.1",
+          "5",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 36}, 'used': 36}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 36.0}, 'used': 36.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/open/between/here/page/edit": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.3.1",
+          "5",
+          "7"
+        ],
+        [
+          "body.4.1",
+          "5",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 36}, 'used': 36}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 36.0}, 'used': 36.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/top/column/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/top/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/top/page/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "155.5",
+          "251.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/top/page/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "68",
+          "188.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "188.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "155.5",
+          "275.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/bottom/column/original": {
+      "mismatches": 11,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/bottom/column/edit": {
+      "mismatches": 11,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/bottom/page/original": {
+      "mismatches": 12,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/bottom/page/edit": {
+      "mismatches": 12,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/auto/page/original": {
+      "mismatches": 12,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/auto/page/edit": {
+      "mismatches": 12,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/here/page/original": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body",
+          "[[0, 3, 140, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fille",
+          "[[0, 3, 140.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], "
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.3.used",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.4.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/first/here/page/edit": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body",
+          "[[0, 3, 140, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fille",
+          "[[0, 3, 140.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], "
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.3.used",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.4.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/top/column/original": {
+      "mismatches": 15,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.248031496063",
+          "95.24803149606299"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "200.848031496063",
+          "104.84803149606299"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/top/column/edit": {
+      "mismatches": 15,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "215.248031496063",
+          "95.24803149606299"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "224.848031496063",
+          "104.84803149606299"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/bottom/column/original": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/bottom/column/edit": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/bottom/page/original": {
+      "mismatches": 11,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "249.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/bottom/page/edit": {
+      "mismatches": 11,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "285.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/auto/column/original": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/auto/column/edit": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/auto/page/original": {
+      "mismatches": 11,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "249.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/auto/page/edit": {
+      "mismatches": 11,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "285.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/here/column/original": {
+      "mismatches": 13,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "239.248031496063",
+          "227.248031496063"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "248.848031496063",
+          "236.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/here/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "263.248031496063",
+          "251.248031496063"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "272.84803149606296",
+          "260.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/here/page/original": {
+      "mismatches": 18,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "249.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/after/here/page/edit": {
+      "mismatches": 18,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "285.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/top/column/original": {
+      "mismatches": 21,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.248031496063",
+          "95.24803149606299"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/top/column/edit": {
+      "mismatches": 21,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "140",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "215.248031496063",
+          "95.24803149606299"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/top/page/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "347.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/top/page/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "188",
+          "284.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "284.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "371.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/bottom/column/original": {
+      "mismatches": 13,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/bottom/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/bottom/page/original": {
+      "mismatches": 14,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "248.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "248.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "335.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/bottom/page/edit": {
+      "mismatches": 14,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "284",
+          "272.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "284",
+          "272.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "371.5",
+          "359.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/auto/column/original": {
+      "mismatches": 13,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/auto/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 24.0, ['The harbour changed every winter.', 'Notes on the tide and the ships']], ["
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/auto/page/original": {
+      "mismatches": 14,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "248.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "248.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "335.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/auto/page/edit": {
+      "mismatches": 14,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "4"
+        ],
+        [
+          "figures.0.frame.y",
+          "284",
+          "272.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "284",
+          "272.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "371.5",
+          "359.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/here/column/original": {
+      "mismatches": 13,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.248031496063",
+          "179.248031496063"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "200.848031496063",
+          "188.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/here/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "140",
+          "128.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "140",
+          "128.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "215.248031496063",
+          "203.248031496063"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "224.848031496063",
+          "212.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/here/page/original": {
+      "mismatches": 6,
+      "maxDelta": 12.000000000000028,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "152.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "239.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "249.1"
+        ]
+      ]
+    },
+    "keepers/2/balanced/between/here/page/edit": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "188",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "275.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "285.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/3/open/first/top/column/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/top/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/first/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/after/top/column/original": {
+      "mismatches": 18,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "103.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/open/after/top/column/edit": {
+      "mismatches": 18,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "103.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/open/between/top/column/original": {
+      "mismatches": 26,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "4",
+          "7"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/open/between/top/column/edit": {
+      "mismatches": 26,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "4",
+          "7"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/open/between/bottom/column/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/bottom/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/bottom/page/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/bottom/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/auto/column/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/auto/column/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/auto/page/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/auto/page/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ]
+      ]
+    },
+    "keepers/3/open/between/here/page/original": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.3.1",
+          "7",
+          "10"
+        ],
+        [
+          "body.4.1",
+          "7",
+          "10"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 36}, 'used': 36}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 36.0}, 'used': 36.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/open/between/here/page/edit": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.3.1",
+          "7",
+          "10"
+        ],
+        [
+          "body.4.1",
+          "7",
+          "10"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 36}, 'used': 36}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 36.0}, 'used': 36.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/top/column/original": {
+      "mismatches": 13,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body.0.1",
+          "1",
+          "0"
+        ],
+        [
+          "body.0.2",
+          "20",
+          "128.0"
+        ],
+        [
+          "body.1.2",
+          "164",
+          "200.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/top/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body.0.1",
+          "1",
+          "0"
+        ],
+        [
+          "body.0.2",
+          "20",
+          "128.0"
+        ],
+        [
+          "body.1.2",
+          "164",
+          "200.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/top/page/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "155.5",
+          "251.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/top/page/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "164.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "155.5",
+          "251.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/bottom/column/original": {
+      "mismatches": 14,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/bottom/column/edit": {
+      "mismatches": 14,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/bottom/page/original": {
+      "mismatches": 15,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/bottom/page/edit": {
+      "mismatches": 15,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/auto/column/original": {
+      "mismatches": 13,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body.0.1",
+          "1",
+          "0"
+        ],
+        [
+          "body.0.2",
+          "20",
+          "128.0"
+        ],
+        [
+          "body.1.2",
+          "164",
+          "200.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/auto/column/edit": {
+      "mismatches": 13,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "body.0.1",
+          "1",
+          "0"
+        ],
+        [
+          "body.0.2",
+          "20",
+          "128.0"
+        ],
+        [
+          "body.1.2",
+          "164",
+          "200.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/auto/page/original": {
+      "mismatches": 15,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/auto/page/edit": {
+      "mismatches": 15,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/here/page/original": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 4, 140, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fille",
+          "[[0, 4, 140.0, 12.0, ['The harbour changed every winter.']], [0, 5, 140.0, 12.0, ['Notes on the "
+        ],
+        [
+          "pages.0.4.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.4.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.5.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/first/here/page/edit": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 4, 140, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fille",
+          "[[0, 4, 140.0, 12.0, ['The harbour changed every winter.']], [0, 5, 140.0, 12.0, ['Notes on the "
+        ],
+        [
+          "pages.0.4.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.4.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.5.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/top/column/original": {
+      "mismatches": 18,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "103.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/top/column/edit": {
+      "mismatches": 18,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "103.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/bottom/column/original": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/bottom/column/edit": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/bottom/page/original": {
+      "mismatches": 14,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/bottom/page/edit": {
+      "mismatches": 14,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/auto/column/original": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/auto/column/edit": {
+      "mismatches": 10,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.1.frame.height",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/auto/page/original": {
+      "mismatches": 14,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/auto/page/edit": {
+      "mismatches": 14,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/here/column/original": {
+      "mismatches": 14,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "165.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "175.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/here/column/edit": {
+      "mismatches": 14,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "165.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "199.43070866141733",
+          "175.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/here/page/original": {
+      "mismatches": 24,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/after/here/page/edit": {
+      "mismatches": 24,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/top/column/original": {
+      "mismatches": 26,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "4",
+          "7"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/top/column/edit": {
+      "mismatches": 26,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.column",
+          "4",
+          "7"
+        ],
+        [
+          "figures.0.frame.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "189.83070866141733",
+          "93.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/top/page/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "347.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/top/page/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "260.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "347.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/bottom/column/original": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/bottom/column/edit": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/bottom/page/original": {
+      "mismatches": 18,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "323.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/bottom/page/edit": {
+      "mismatches": 18,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "323.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/auto/column/original": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/auto/column/edit": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 12.0, ['The harbour changed every winter.']], [0, 1, 20.0, 12.0, ['Notes on the ti"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "36",
+          "12.0"
+        ],
+        [
+          "pages.0.0.used",
+          "36",
+          "12.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/auto/page/original": {
+      "mismatches": 18,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "323.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/auto/page/edit": {
+      "mismatches": 18,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.column",
+          "3",
+          "6"
+        ],
+        [
+          "figures.0.frame.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "260",
+          "236.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "347.5",
+          "323.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/here/column/original": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "237.83070866141733",
+          "213.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "247.43070866141733",
+          "223.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/here/column/edit": {
+      "mismatches": 17,
+      "maxDelta": 24.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "237.83070866141733",
+          "213.83070866141733"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "247.43070866141733",
+          "223.43070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/here/page/original": {
+      "mismatches": 6,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    },
+    "keepers/3/balanced/between/here/page/edit": {
+      "mismatches": 6,
+      "maxDelta": 24.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "140.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "251.5",
+          "227.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "261.1",
+          "237.1"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1485415,
+          0.182146,
+          0.5278959999999999
+        ],
+        "changed": [
+          0.1569585,
+          0.1875415,
+          0.4189165
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.149688,
+          0.17822949999999999,
+          0.425354
+        ],
+        "changed": [
+          0.15510400000000002,
+          0.1868755,
+          0.5526465
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1322915,
+          0.1343125,
+          0.1391665
+        ],
+        "edit": [
+          0.061625,
+          0.062458,
+          0.06675
+        ]
+      },
+      "requests": {
+        "compose": [
+          1342.0,
+          1342.0,
+          1342.0
+        ],
+        "edit": [
+          730.0,
+          730.0,
+          730.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          303046.0,
+          303046.0,
+          303046.0
+        ],
+        "edit": [
+          136757.0,
+          136757.0,
+          136757.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1724585,
+          0.17920799999999998,
+          0.18447950000000002
+        ],
+        "edit": [
+          0.0851665,
+          0.088916,
+          0.0920205
+        ]
+      }
+    }
+  }
+}

@@ -41,7 +41,7 @@ def evidence(a, b, counts, cited=False):
 
 
 
-def explain_legends(host, rust):
+def explain_legends(host, rust, translated):
     """Reconstruct geometry both ways. Never replace a compared scalar."""
     data = Counter()
     for key in host:
@@ -82,8 +82,11 @@ def explain_legends(host, rust):
                     offset = bounds["height"] * 0.8
                     check(bounds["y"] == (at + local) + shift and baseline == (at + (local + offset)) + shift,
                           (key, index, row, "1.x translated field"))
-                    check(native["y"] == page_y + local and axis == native["y"] + offset,
-                          (key, index, row, "native line"))
+                    if translated:
+                        check(s == t, (key, index, row, "translated native line"))
+                    else:
+                        check(native["y"] == page_y + local and axis == native["y"] + offset,
+                              (key, index, row, "native line"))
                     data["rows"] += 1
                     data["differentOrigins"] += bounds["y"] != native["y"]
                     data["differentBaselines"] += baseline != axis
@@ -103,6 +106,12 @@ def run(args):
         names = ("implicit early next late repeat alias list heading chain box nested group "
                  "columns formula pair two note note-body default")
         check(cases.keys() == {"cite/" + key for key in names.split()}, "cited picture matrix")
+    elif args.bands:
+        expected = {f"keepers/{n}/{mode}/{where}/{p}/{span}"
+                    for n in (1, 2, 3) for mode in ("open", "balanced")
+                    for where in ("first", "after", "between") for p in ("bottom", "auto", "top", "here")
+                    for span in ("column", "page")}
+        check(cases.keys() == expected, "successive band matrix")
     elif args.openers or args.paragraph:
         positions = ("paragraph",) if args.paragraph else ("bottom", "auto", "top", "here", "inline")
         expected = {f"keepers/{n}/{mode}/figure/{p}/{span}/{h}"
@@ -139,7 +148,7 @@ def run(args):
                 if args.require_anchors:
                     check(anchors == right["anchors"], (key, state, "anchors"))
                     check(left["warnings"] == right["warnings"], (key, state, "warnings"))
-            elif args.openers or args.paragraph:
+            elif args.openers or args.paragraph or args.bands:
                 check([f["id"] for f in left["figures"]] == ["lamp"], key)
             else:
                 check(any(f["id"] == "wide" for f in left["figures"]), key)
@@ -152,9 +161,9 @@ def run(args):
         check(reference == original["reference"], "changed 1.x input or geometry")
     print(dict(counts))
     out = dict(reference=reference, native=digest(after), counts=counts, differences=differences)
-    if args.explain_legends:
-        check(not args.chapters and not args.openers and not args.paragraph and not args.cited, "use the short controls for the legend proof")
-        out["legendArithmetic"] = explain_legends(hosts[0], direct)
+    if args.explain_legends or args.translated_legends:
+        check(not args.chapters and not args.openers and not args.paragraph and not args.cited and not args.bands, "use the short controls for the legend proof")
+        out["legendArithmetic"] = explain_legends(hosts[0], direct, args.translated_legends)
         print(out["legendArithmetic"])
     if args.check:
         expected = json.loads(args.check.read_text())
@@ -180,13 +189,16 @@ if __name__ == "__main__":
     matrix = parser.add_mutually_exclusive_group()
     matrix.add_argument("--chapters", action="store_true")
     matrix.add_argument("--openers", action="store_true")
+    matrix.add_argument("--bands", action="store_true")
     matrix.add_argument("--paragraph", action="store_true")
     matrix.add_argument("--cited", action="store_true")
     parser.add_argument("--require-anchors", action="store_true")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--check", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--explain-legends", action="store_true")
+    proof = parser.add_mutually_exclusive_group()
+    proof.add_argument("--explain-legends", action="store_true")
+    proof.add_argument("--translated-legends", action="store_true")
     parser.add_argument("--require", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     run(parser.parse_args())

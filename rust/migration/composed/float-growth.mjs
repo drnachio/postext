@@ -7,7 +7,8 @@ import {designs} from '../openers/cases.mjs';
 
 const paragraph=process.argv.includes('--paragraph');
 const cited=process.argv.includes('--cited');
-const openers=cited||paragraph||process.argv.includes('--openers');
+const bands=process.argv.includes('--bands');
+const openers=bands||cited||paragraph||process.argv.includes('--openers');
 const faces=await import(openers?'../openers/faces.mjs':'../comics/faces.mjs');
 const {missing}=faces;
 const p=openers?faces.p:await faces.read('index');
@@ -108,6 +109,31 @@ function* chapters(){
   }
 }
 
+// A release can precede the first heading, follow it, or fall
+// between two headings on the same sheet. Keep the edit in the
+// title across all three orders.
+function* successive(row,make){
+  const blocks=row.markdown.split('\n\n');
+  const [art,title,body]=blocks.slice(-3);
+  assert.match(art,/^::resource/);
+  const chap='# Tide tables {#tables}';
+  for(const [where,parts] of [
+    ['first',[art,body,title,body]],
+    ['after',[body,title,body,art,body]],
+    ['between',[body,title,body,art,chap,body]],
+  ]){
+    const markdown=parts.join('\n\n');
+    const at=markdown.indexOf(title)+2;
+    const [lamp]=row.resources;
+    for(const position of ['top','bottom','auto','here'])for(const span of ['column','page']){
+      const placement={position,span};
+      const key=row.key.replace(/figure\/top$/,[where,position,span].join('/'));
+      const resources=[{...lamp,bitmap:{...lamp.bitmap,height:80},placement}];
+      yield make({...row,key,markdown,resources},at,row.inspectGrowth.insert);
+    }
+  }
+}
+
 // Match the existing keeper insertion. The legacy inline input stays
 // in the original matrix. Exercise paragraph placement separately
 // so the frozen reference and its invalid value remain unchanged.
@@ -118,6 +144,7 @@ function* openerPictures(){
   for(const row of designs(make,'keepers')){
     if(!row.key.endsWith('/figure/top'))continue;
     if(cited){yield* citations(row);return;}
+    if(bands){yield* successive(row,make);continue;}
     const [lamp]=row.resources;
     for(const position of paragraph?['paragraph']:['top','bottom','auto','here','inline']){
       for(const size of [1,2,'page'])for(const height of [80,240]){
