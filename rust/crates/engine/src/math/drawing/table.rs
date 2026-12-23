@@ -86,7 +86,9 @@ impl Style {
         let em = self.em;
         let width = ex(b.w + 2. * (widest + 0.8), em).max(measure.unwrap_or(0.));
         let height = ex(b.h + b.d, em);
-        let depth = ex(b.d, em);
+        // As in unnumbered math, the public box retains the reported
+        // total height when it is recovered from ascent and depth.
+        let ascent = height - ex(b.d, em);
         let h = pos(b.h);
         let units = pos(b.h + b.d);
         let scale = (height / units).min(width);
@@ -108,8 +110,8 @@ impl Style {
         }
         Ok(MathLayout {
             width,
-            ascent: height - depth,
-            depth,
+            ascent,
+            depth: height - ascent,
             scale: 1.,
             view_box: Rect::new(0., 0., width, height),
             ink: b.ink.into(),

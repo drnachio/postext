@@ -150,6 +150,8 @@ fn alone(mut node: &Node) -> &Node {
     }
     node
 }
+mod shapes;
+use shapes::{is_shape, shape};
 fn next_is_boundary(n: &Node) -> bool {
     let n = alone(n);
     n.name() == "mo" && (matches!(n.text(), "," | ";" | "⁡" | "." | "∣") || relation(n.text()).is_some())
@@ -252,8 +254,27 @@ impl Writer {
                 {
                     return false;
                 }
-                !next_is_boundary(next)
+                !next_is_boundary(next) && !is_shape(next)
             });
+            if is_shape(single) {
+                let before = i.checked_sub(2).map(|p| alone(&children[p]));
+                self.draw_shape(single, before, next)?;
+                previous = Some("shape");
+                operand = true;
+                continue;
+            }
+            if single.name() == "mo" {
+                let left = previous == Some("shape");
+                let right = next.is_some_and(is_shape);
+                if (left || right) && self.shape_operator(single.text(), left, right) {
+                    if left && single.text() == ":" && next.is_some_and(|n| n.name() == "mn") {
+                        self.out.push('#');
+                    }
+                    previous = Some("mo");
+                    operand = false;
+                    continue;
+                }
+            }
             if single.name() == "mo" && single.text() == "|" {
                 in_bars = !in_bars;
             }
@@ -358,6 +379,10 @@ impl Writer {
     fn visit(&mut self, node: &Node, back: bool) -> Option<()> {
         let text = node.text();
         let children = node.children();
+        if let Some(sign) = shape(node) {
+            self.out.push_str(sign);
+            return Some(());
+        }
         match node.name() {
             "mrow"
                 if children.len() == 3
@@ -552,6 +577,7 @@ impl Writer {
         if under {
             let lower = alone(&children[1]);
             if alone(base).name() == "mi"
+                && shape(alone(base)).is_none()
                 && alone(base).text().chars().count() == 1
                 && lower.name() == "mn"
                 && lower.text().bytes().all(|b| b.is_ascii_digit())

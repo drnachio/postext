@@ -49,6 +49,30 @@ fn text_group(s: &str) -> String {
     }
     value
 }
+// Proof endings use a math fragment in a text label. Keep unmatched
+// delimiters, escaped dollars and unrelated label text untouched.
+fn visible_label(raw: &str) -> String {
+    if !raw.contains('$') {
+        return raw.to_owned();
+    }
+    let mut result = String::new();
+    let mut rest = raw;
+    while let Some((before, after)) = rest.split_once('$') {
+        let Some((math, suffix)) = after.split_once('$') else { return raw.to_owned() };
+        if before.ends_with('\\') {
+            return raw.to_owned();
+        }
+        let Some(sign) = math.trim().strip_prefix('\\').and_then(symbols::proof_symbol) else {
+            return raw.to_owned();
+        };
+        result.push_str(&text_group(before));
+        result.push_str(sign);
+        rest = suffix;
+    }
+    result.push_str(&text_group(rest));
+    result
+}
+
 impl<'a> Reader<'a> {
     fn take(&mut self) -> Result<char> {
         let c = self.rest.chars().next().ok_or_else(|| bad("unexpected end"))?;
@@ -161,8 +185,8 @@ impl<'a> Reader<'a> {
             if self.at_command("\\tag") {
                 self.eat("\\tag");
                 let star = self.eat("*");
-                let label = self.raw()?;
-                self.labels.push(if star { label.into() } else { format!("({label})") });
+                let label = visible_label(self.raw()?);
+                self.labels.push(if star { label } else { format!("({label})") });
                 continue;
             }
             if self.at_command("\\notag") {
@@ -210,6 +234,9 @@ impl<'a> Reader<'a> {
             '~' => Ok(Node::token("mtext", "\u{a0}")),
             '\\' => {
                 let cmd = self.command_name()?;
+                if let Some(sign) = symbols::proof_symbol(cmd) {
+                    return Ok(Node::token("mi", sign));
+                }
                 if let Some(c) = symbols::symbol(cmd) {
                     return Ok(symbols::simple(c));
                 }

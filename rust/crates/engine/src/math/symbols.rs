@@ -18,6 +18,16 @@ pub(super) fn simple(c: char) -> Node {
         _ => Node::token("mo", c),
     }
 }
+// TeX classifies these commands as identifiers. The same Unicode
+// characters typed as operators need not have that role.
+pub(super) fn proof_symbol(command: &str) -> Option<&'static str> {
+    match command {
+        "square" | "Box" => Some("◻"),
+        "blacksquare" => Some("◼"),
+        _ => None,
+    }
+}
+
 pub(super) fn symbol(cmd: &str) -> Option<char> {
     Some(match cmd {
         "alpha" => 'α',
