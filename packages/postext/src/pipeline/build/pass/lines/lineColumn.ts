@@ -67,6 +67,10 @@ export function createLineColumn(deps: LineColumnDeps) {
         const keptInsets = insetsBefore(blockTurn.wrapInsets, placed);
         const again = measureContentBlock(rawBlock, blockTurn.blockIdx, blockTurn.brokenForWidth, blockMeasureCtx, {
           styleOverride, restColumnWidths: steps, ...(keepBreaks ? { keepBreaks } : {}),
+          // Tracking belongs to the accepted prefix. A new runt fix can
+          // change that prefix and leave wide lines in a narrow slot
+          // when the guard below rejects the new measurement (#2677).
+          looseness: 0, trackingEm: -(blockTurn.runtTracking ?? 0) / 1000,
           ...(keptInsets.length > 0 ? { lineInsets: keptInsets } : {}),
         });
         const lines = again && (again.letterSpacingPx ?? 0) === (blockTurn.letterSpacingPx ?? 0)
