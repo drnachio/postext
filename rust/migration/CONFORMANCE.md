@@ -15179,3 +15179,33 @@ under the opt-out. The other 48 differences involve
 frame remains in the original VDT when empty. These checks
 use short lines so they cannot establish wrapping parity
 between unequal measures.
+
+### Fixed body warning after #2668
+
+The [independent print](#substitution-in-multi-line-word-text-boxes-before-2668)
+shows why a successful Word round trip can still conceal
+missing lines on paper. In the fixed writer, check
+`unfitted-body-lines` before delivering a document. It
+flags a horizontal multi-line body, quote or list box
+with a separate space run, an internal space and a word
+whose advances are unavailable. A generated prefix with
+the more specific risk keeps `unfitted-line-prefix` on
+that box. Both warnings are advisory. Each code is emitted
+at most once per export. Rust records the first affected
+page and source in these controls. JS delivers the warning
+to `onWarning`. The bare test adapter returns the recorded
+diagnostics separately from the archive.
+
+[Repeat the check](BENCHMARKS.md#fixed-body-warning-after-2668).
+On all four targets the new warning identifies 14 of 33
+unembedded documents, including all eleven incomplete
+prints and three that print fully here. No embedded control
+triggers it. The adjacent 318 cases per writer check the
+two weights, the prefix, ordinary text, links and tabbed
+boxes. All 384 archives per target retain their previous
+bytes. This preserves existing import evidence, including
+the [continued paragraphs](#protecting-a-continued-word-paragraph-2667).
+There is no general guarantee of visibility with substituted
+fonts. Embed the actual measured faces where licensed and
+inspect the last lines on the destination system. The check
+does not simulate Microsoft Word.

@@ -54,6 +54,36 @@ def verify(folder):
     print('All four hosts agree on the warning for', len(CASES)*len(FILES), 'files each.')
 
 
+def related(paths):
+    # Include the 1.x writer, the two weights of the prefix case, and
+    # documents where every letter is present despite the print risk.
+    prefix = 'unfitted-line-prefix'
+    regular = {k: prefix for k in ('ascii', 'break', 'plain', 'wrapped')}
+    regular['narrow'] = RISK
+    counts = (42, 42, 129, 105)
+    cohorts = (regular, dict.fromkeys(regular, RISK),
+               {'narrow': RISK, 'wrapped': prefix}, {'runWide': RISK})
+    for folder, count, cohort in zip(paths, counts, cohorts, strict=True):
+        expected = {(case, FILES[0]): [code] for case, code in cohort.items()}
+        for host in ('wasm', 'native', 'direct', 'directw'):
+            base = folder/host
+            rows = json.loads((base/'report.json').read_text())['results']
+            check(len(rows) == count == len({(r['span'], r['file']) for r in rows}), base)
+            actual = {}
+            for row in rows:
+                name = (row['span'], row['file'])
+                if host.startswith('direct'):
+                    text = (base/name[0]/(name[1]+'.log')).read_text()
+                    codes = re.findall(r'code: "([^"]+)"', text)
+                else:
+                    codes = row['warnings']
+                notices = [c for c in codes if c.startswith('unfitted-')]
+                if notices:
+                    actual[name] = notices
+            check(actual == expected, base, actual)
+    print(sum(counts), 'adjacent documents per host, all expected warnings')
+
+
 def alternate(root, reference):
     # This advisory must not change any export. Verify both cohorts
     # against the same byte-for-byte reference for their target.
@@ -65,12 +95,15 @@ def alternate(root, reference):
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
+    parser.add_argument('--related', type=Path, nargs=4, metavar=('REGULAR', 'BOLD', 'PROOFS', 'TABS'))
     parser.add_argument('--paired', type=Path, nargs=2, metavar=('RUNS', 'TABS'))
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.output and not args.paired:
         parser.error('--output requires --paired')
     verify(args.folder)
+    if args.related:
+        related(args.related)
     if args.paired:
         summary = alternate(*args.paired)
         if args.output:

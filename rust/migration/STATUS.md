@@ -143,6 +143,8 @@ A middle edit with two columns takes 6.130 ms in Rust and
   pages. Use Markdown to request a join across text boxes.
   Treat [`unfitted-line-prefix`](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
   as a reason to check generated prefixes and hyphenated lines.
+  [`unfitted-body-lines`](CONFORMANCE.md#fixed-body-warning-after-2668)
+  flags possible reflow in a multi-line text box.
   Supply true bold metrics and embed the fonts where licensed.
   [Mirrored body frames](CONFORMANCE.md#right-to-left-measures-on-paper-after-2666)
   now honor the right inset. Eleven of 33 controls print fewer

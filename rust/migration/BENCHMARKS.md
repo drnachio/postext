@@ -21391,3 +21391,63 @@ Peak RSS was 701,726,720 / 687,292,416 / 182,124,544 /
 1,154 allocations and 258,122 B, the retained edit 641.5
 and 126,991.5 B at the median. Both Rust probes are the
 same binaries as the original column-group measurement.
+
+### Fixed body warning after #2668
+
+Repeat [the corrected language run](#word-spacing-with-the-closing-gap-preserved-2666-2655)
+at 2e6eb86e2. Keep the same LibreOffice print directory.
+[Median input p50 / p95 / p99](results/word/bidi-warned.json)
+in ms, five warm-ups then 101 writes on the M4. Warning
+delivery through the bare test adapter is checked outside
+the write timer.
+
+| Writer | Without embedded faces | Embedded | Peak process RSS (B) |
+| --- | --- | --- | ---: |
+| 1.x WASM | .445125 / 1.363541 / 2.063875 | 19.346875 / 24.337541 / 31.809500 | 304152576 |
+| 1.x Node | .464000 / 1.516000 / 2.259125 | 19.039209 / 24.370750 / 27.708083 | 274415616 |
+| Cargo | .245250 / .732791 / 1.064750 | 13.502541 / 17.932041 / 20.228958 | 17940480 |
+| Bare WASM | .275583 / .627417 / 1.034375 | 15.624750 / 18.660250 / 21.570417 | 167903232 |
+
+The native fixture grows from 16170048 to 16170400 B and
+bare WASM from 18025406 to 18028085 B, including the test
+adapter. Median allocation calls and requested bytes stay
+at 912 / 1157294 and 1497 / 2598467 respectively for plain
+and embedded exports. Fourteen files add two requests and
+633 B each. The other 52 have no change. Native p95 on
+the fourteen goes from .786458 to .794229 ms on separate runs.
+
+For a second, [interleaved measurement](results/word/body-warnings-cost.json),
+use A = afcb17b72 and B = 2e6eb86e2. Use the same drivers
+on both editions, `--tabs` on all four writers and the authored
+`--source-config` on the JS paths. Build separate JS distributions
+and native and bare executables. Use `ABBA` three times,
+`A0` through `A11` with a letter for each edition. Alternate
+`wasm native direct bare` and its reverse starting with the
+forward order. Test each of the 35 documents in three modes
+per host and pass. Compare all 5040 archives byte for byte
+with the same A smoke recording per host.
+
+| Fixed without embedding | A median p50 / p95 / p99 (ms) | B median p50 / p95 / p99 (ms) |
+| --- | --- | --- |
+| 1.x WASM | .376938 / .987125 / 1.583959 | .375937 / .987854 / 1.514063 |
+| 1.x Node | .315729 / .784813 / 1.332876 | .319895 / .729292 / 1.310125 |
+| Cargo | .240708 / .468146 / .747563 | .239667 / .507896 / .857083 |
+| Bare WASM | .287645 / .587125 / 1.044980 | .290958 / .614416 / 1.016625 |
+
+Native p95 increases 8.5% and bare WASM 4.6%. Only
+`runWide` emits the warning in this group. Its native
+p95 moves from .567417 to .586771 ms. The other 34 move
+from .465209 to .495812 ms. The host was also compiling
+code during the experiment. Keep these observed costs
+separate from any causal estimate of emitting a warning.
+
+```sh
+o=migration/openers
+python3 -B "$o/bidi_pages.py" "$D" --locale --office "$R" --check migration/results/word/bidi-spaced.json
+python3 -B "$o/body_warnings.py" "$D" --related "$regular" "$bold" "$proofs" "$tabs" \
+  --paired "$runs" "$tabsBefore"
+```
+
+Use output directories for `--word-fit` with the regular face
+alias and with `--true-bold`, then `--proofs` and `--tabs`.
+`tabsBefore` is the pre-change smoke recording of the last set.
