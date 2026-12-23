@@ -7,6 +7,10 @@ import {project} from './projection.mjs';
 import {p,missing,hash,openings} from './faces.mjs';
 import {capture,p as recorded} from '../comics/capture.mjs';
 assert.equal(recorded,p,'use --modules with the compiled original 1.x sources');
+if(process.argv.includes('--math')){
+  await p.initMathEngine();
+  assert(p.isMathReady(),'the math control needs a running engine');
+}
 
 // Author text and source offsets are independent controls. Include
 // every code unit of non-BMP letters, and keep the CRLF/editor tests

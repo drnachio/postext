@@ -69,6 +69,7 @@ def main():
     parser.add_argument('direct', type=Path)
     parser.add_argument('dest', type=Path)
     parser.add_argument('--detached', action='store_true', help='host labels with a generated target')
+    parser.add_argument('--native-detached', action='store_true', help='both writers map the detached label')
     args = parser.parse_args()
     args.dest.mkdir()
     wanted = {}
@@ -80,8 +81,9 @@ def main():
                     book = (root / case / file).read_bytes()
                     for key, edits, live, expected, status in changes(case, file == FILES[2], source, writer):
                         name = '-'.join([writer, case, file[:-5], key])
-                        if args.detached and writer == 'host' and case == 'runList' and file == FILES[2]:
-                            status = status.replace('generated', 'reported')
+                        explicit = args.native_detached or (args.detached and writer == 'host')
+                        if explicit and case == 'runList' and file == FILES[2]:
+                            status = status.replace('generated', 'reported').replace('unmapped', 'reported')
                         archive = patched(book, edits) if edits else book
                         (args.dest / (name + '.docx')).write_bytes(archive)
                         picture = resource('catalog')

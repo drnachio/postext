@@ -14052,3 +14052,58 @@ codes match in all 62 states, frames in 12, complete results in
 among 296 blocks and 299 lines on 66 pages. Treating a detached
 lead as a title drops the suffix, changes the geometry and removes
 the paragraph from the interchange stream.
+
+### Standalone run-ins after #2653
+
+The [page comparison](results/word/statement-pages-detached.json)
+keeps the original inputs and both original outputs. All 62
+states agree on headings, marker text, expanded order, UTF-16
+source intervals, warning codes and pages. Complete matches rise
+from 10 to 56. Both Rust targets agree on every state before
+and after editing. The [test cases](../crates/engine/tests/callouts/fields.rs)
+also switch placement in both directions in one session, compare
+whole pages to fresh composition, click a label, visit the first
+list item and cover nested and empty callouts.
+
+- In `italic-body` the requested face differs. The reference
+  lead is 101.4453125 px wide on open and the placed Rust lead
+  is 95.791015625 px. Track face selection in #2654.
+- In `end` the original hosts align the proof mark at the end
+  of the measure. The Rust text still has a nonbreaking space
+  and no stretch in this run. Track the terminal row in #2655.
+- In `formula` both original hosts reserve a 16 px placeholder
+  without `initMathEngine()`. The frame is 57 px tall against
+  48.47864 px in Rust. Repeating both host runs with the math
+  engine initialized gives the identical 48.47864 px frame and
+  complete projection for each formula state. The checker requires
+  that only this case change on the original hosts. Preserve the
+  first hash and the initialized control separately.
+
+The existing 80 callout projections and the separate spanning
+title publication check pass unchanged. The Word check compares
+every byte of the 105 files to the previous native writer. Only
+`runList/facsimile.docx` changes. Its detached story, final stop,
+zero extent and complete generated run now match 1.x. Its two
+list items retain separate authored units. All 35 visible texts
+and 29 complete facsimile projections match. Story segmentation
+or mapping still differs on `runWide`, `runProof`, `mark`,
+`markEmoji`, `markBold` and `markList`.
+
+All four readers handle all 456 current returns and the earlier
+456-return control. Eight current detached changes are reported
+without altering any source, and two accompany a valid body
+change. The Rust reader emits `docxGeneratedReview`. The existing
+JavaScript API returns a generated rejection at the unmapped
+position. The [review verifier](openers/run_checks.py) requires
+these outcomes as well as exact chapter text and resource fields.
+
+The [publication check](results/word/callout-publication-detached.json)
+also compares all 175 Rust files to the previous native edition.
+Only the five `runList` files change. All 35 IDML word sequences
+now agree when reading paragraph breaks between Content elements.
+The comparison retains each writer's segmentation. The 126 Rust
+stories and 86 original stories still partition the text differently.
+EPUBCheck passes 70/70 current Rust files. Both PDF profiles
+remain at 28/35 for each writer. The seven missing-character
+controls still fail. The [other physical and semantic differences](#callout-reading-fields-after-2652)
+remain visible, including 16 cross-writer PDF raster differences.

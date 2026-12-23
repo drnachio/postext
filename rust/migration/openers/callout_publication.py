@@ -266,6 +266,8 @@ def main():
         parser.add_argument('--' + key, type=Path)
     parser.add_argument('--validated', action='store_true')
     parser.add_argument('--require-reading', action='store_true')
+    parser.add_argument('--require-detached', action='store_true')
+    parser.add_argument('--previous', type=Path, help='previous Rust writer for the detached paragraph check')
     parser.add_argument('--placed', type=Path)
     args = parser.parse_args()
     roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
@@ -280,8 +282,12 @@ def main():
     result['differences'] = compare(host, direct)
     if args.placed:
         check_changes(args.placed, args.direct, direct)
-    if args.require_reading:
-        result['reading'] = verify_reading(roots, host, direct, result['differences'])
+    if args.previous:
+        for file in FILES:
+            changed = [k for k in CASES if (args.previous / k / file).read_bytes() != (args.direct / k / file).read_bytes()]
+            check(changed == ['runList'], file, changed)
+    if args.require_reading or args.require_detached:
+        result['reading'] = verify_reading(roots, host, direct, result['differences'], args.require_detached)
     if args.validated:
         result['validation'] = {h: validators(roots[h], h == 'wasm') for h in ('wasm', 'direct')}
     if args.before:

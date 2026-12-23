@@ -19757,3 +19757,121 @@ at the median. An edit requests 80,080 bytes in 756. Peak RSS
 in column order was 736,608,256 / 685,703,168 / 182,517,760 /
 460,783,616 bytes including loaded resources. The two example
 executables are 10,762,720 and 11,589,340 bytes.
+
+### Standalone run-ins after #2653
+
+Build the examples on `6a7e97f78` and use the checks on this
+revision. Follow the [earlier measurements](#detached-statements-before-2653)
+on the M4 with 32 GiB. Keep a second copy of the original hosts
+in `$math`, adding `--math --smoke` to `--statements` for both.
+Enable the original math runtime only for the second host run.
+From `rust` run the two [page checks](openers/statement_pages.py).
+
+```sh
+p=migration/results/word/statement-pages
+python3 -B migration/openers/statement_pages.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --math "$math" --before "$p-before.json" --check "$p-detached.json"
+```
+
+The [single pass](results/word/statement-pages-detached.json)
+gives direct p95 .117250 ms for composition and .031291 ms for
+editing, with bare WASM .148833 and .043000 ms. Peak RSS was
+182,747,136 and 488,620,032 bytes. The two example sizes were
+10,762,720 and 11,592,813 bytes. For a less order-sensitive
+comparison, set `A` and `B` to the absolute base names of the
+`comic_dialogue` executables from `8c13413c1` and `6a7e97f78`.
+Place each WASM file next to its native executable with the
+suffix `.wasm`. Use an empty `$out` directory.
+
+```sh
+n=0
+for v in A B B A A B B A A B B A
+do
+  exe="$A"
+  if test "$v" = B
+  then
+    exe="$B"
+  fi
+  env PATH="" "$exe" --named "$POSTEXT_NAMED_FONTS" \
+    < "$d/wasm/mixed-inputs.jsonl" > "$out/$v$n-direct.jsonl"
+  node migration/comics/wasm.mjs "$exe.wasm" --named --bench-book \
+    < "$d/wasm/mixed-inputs.jsonl" > "$out/$v$n-bare.jsonl"
+  n=$((n+1))
+done
+python3 -B migration/openers/paired_mixed.py "$out" "$p-before.json" "$p-detached.json"
+```
+
+[Six runs per version](results/word/statement-pages-detached-pairs.json),
+each checked against its own revision's state digest. Medians
+of per-run medians of per-input p50 / p95 / p99 values in µs.
+Each input has five warm-ups and 101 samples.
+
+| Operation | Previous Cargo | Current Cargo | Previous bare WASM | Current bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 70.271 / 72.729 / 77.646 | 106.771 / 110.750 / 115.563 | 87.708 / 93.292 / 97.313 | 134.333 / 141.501 / 151.208 |
+| Edit | 29.188 / 29.479 / 32.625 | 29.792 / 30.083 / 32.521 | 37.063 / 40.480 / 43.792 | 37.875 / 42.083 / 45.980 |
+
+At p95 the full operation takes 52% longer on Cargo and the
+local edit takes 2% longer. The added paragraph needs its own
+rich shaping and placement. Allocation requests rise by 109
+and 32,919 bytes for full composition and by 20 and 4,012
+bytes for editing. These costs include the extra work required
+for the correct output. Avoid extrapolating them to a long book.
+
+Follow [Word statements](#word-statements-before-2650) with the
+two current original hosts using `--source-config`. Set `$old`
+to the previous Rust publication directory from #2651. Generate
+fresh archives and review requests in a separate directory.
+Use the same reader commands on `$r` as in the original protocol.
+
+```sh
+p=migration/results/word
+python3 -B migration/openers/word_tabs.py "$D" "$D/direct" "$D/bare" \
+  --previous "$old" --require-titles --require-detached \
+  --before "$p/statement-writers-placed.json" --check "$p/statement-writers-detached.json"
+r="$D/detached"
+python3 -B migration/openers/run_returns.py "$D" "$D/direct" "$r" --native-detached
+# Run all four readers here.
+python3 -B migration/openers/run_checks.py "$r" "$r/test" \
+  --require --check "$p/statement-reviews-detached.json"
+```
+
+[Facsimile export](results/word/statement-writers-detached.json)
+covers 35 inputs. [Facsimile review](results/word/statement-reviews-detached.json)
+covers 244 returns from the 456-input replay. Medians of per-input
+p50 / p95 / p99 in ms. The two 1.x writer columns reuse the prior
+measurements. The review uses the same reader binaries as #2651.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Export | .311542 / .335834 / .407250 | .278209 / .358584 / .452917 | .219959 / .230583 / .249292 | .261333 / .270958 / .300250 |
+| Review | .327750 / .346083 / .408979 | .311291 / .328958 / .395792 | .129417 / .132647 / .137417 | .212062 / .218937 / .225209 |
+
+Direct facsimile medians are 1,015 requests for 1,188,659 bytes
+on export and 664 requests for 329,122 bytes on review. The one
+affected case is a small fraction of either measurement.
+
+Repeat [the other five publications](#callout-publication-with-ordered-fields-2652)
+on the new Rust pair. Set `$previous` to that earlier Rust output
+directory. Run the same validation on the new files, then use
+`--smoke` and omit `--validated` on a second set of outputs.
+
+```sh
+p=migration/results/word/callout-publication
+python3 -B migration/openers/callout_publication.py "$D" "$D/direct" "$D/bare" \
+  --previous "$previous" --before "$p-reading.json" --require-reading \
+  --require-detached --validated --check "$p-detached.json"
+```
+
+[Result](results/word/callout-publication-detached.json)
+in ms with the same aggregation. Only one file changes for each
+format. These timings describe the complete sample, including
+the seven negative PDF font controls.
+
+| Format | 1.x WASM | 1.x Node | Cargo | Bare WASM | Cargo requests / bytes |
+| --- | --- | --- | --- | --- | --- |
+| `ua1.pdf` | 6.223583 / 7.316334 / 7.924042 | 6.168834 / 7.227625 / 7.745459 | .121125 / .126667 / .129167 | .163208 / .171500 / .180208 | 456 / 679504 |
+| `fixed.html` | .027083 / .031000 / .037666 | .025292 / .030417 / .036292 | .091042 / .097334 / .099834 | .195417 / .201000 / .208542 | 145 / 250314 |
+| `fixed.epub` | .247541 / .468375 / 1.532417 | .243250 / .449667 / 1.547250 | .463916 / .520167 / .596291 | .644958 / .749125 / .837250 | 431 / 726644 |
+| `flow.epub` | .565042 / .854041 / 1.981042 | .643917 / .795792 / 1.775292 | .055708 / .057084 / .059708 | .068583 / .070000 / .073125 | 294 / 488911 |
+| `book.idml` | .623167 / 1.359375 / 3.312541 | .610333 / 1.330958 / 3.267209 | .194375 / .197834 / .203833 | .243084 / .252334 / .276833 | 1203 / 746982 |

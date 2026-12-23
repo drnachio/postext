@@ -1,0 +1,46 @@
+"""Interleave two Rust revisions and require each run to match its recorded state hash."""
+from argparse import ArgumentParser
+import json
+from pathlib import Path
+from statistics import median
+
+from mixed import check, digest, read, timed
+
+
+def measure(folder, files):
+    controls = [json.loads(p.read_text()) for p in files]
+    for prop in ('inputs', 'reference'):
+        check(controls[0][prop] == controls[1][prop], prop)
+    result = dict(order='ABBA' * 3, samples=101, warmups=5, inputs=controls[0]['inputs'])
+    for target in ('direct', 'bare'):
+        summary = result[target] = {}
+        for label, expected in zip('AB', controls, strict=True):
+            runs = []
+            for n, key in enumerate(result['order']):
+                if key != label:
+                    continue
+                path = folder / f'{label}{n}-{target}.jsonl'
+                measurements = read(path)
+                check(digest({k: r['control'] for k, r in measurements.items()}) == expected['direct'], path)
+                runs.append(timed(measurements))
+            data = {}
+            for field, ops in runs[0].items():
+                data[field] = {}
+                for name in ops:
+                    samples = zip(*(r[field][name] for r in runs), strict=True)
+                    data[field][name] = [round(median(s), 7) for s in samples]
+            print(target, label, data)
+            summary[label] = dict(control=expected['direct'], runs=runs, medians=data)
+    return result
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('controls', type=Path, nargs=2)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    evidence = measure(args.folder, args.controls)
+    if args.output:
+        with args.output.open('x') as out:
+            print(json.dumps(evidence, indent=2, allow_nan=False), file=out)

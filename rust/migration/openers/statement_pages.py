@@ -46,6 +46,7 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
     for name in ('before', 'output', 'check'):
         parser.add_argument('--' + name, type=Path)
     parser.add_argument('--require', action='store_true')
+    parser.add_argument('--math', type=Path, help='same 1.x inputs composed with the math engine ready')
     args = parser.parse_args()
     cases, other = (read(args.folder / h / 'mixed-inputs.jsonl') for h in ('wasm', 'native'))
     check(cases == other and len(cases) == expected, group + ' input set')
@@ -87,6 +88,23 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
         result['coverage'] = dict(actual)
         print(result['coverage'])
     print(result['totals'], result['equal'])
+    if args.math:
+        check(group == 'statements', group)
+        ready = {}
+        for h in ('wasm', 'native'):
+            check(read(args.math / h / 'mixed-inputs.jsonl') == cases, h)
+            warmed = read(args.math / h / 'mixed-results.jsonl')
+            check(list(warmed) == list(cases), h)
+            for key, item in warmed.items():
+                reference = runs[h][key]['control']
+                observed = item['control']
+                if key == 'statements/formula':
+                    check(reference != observed and observed == runs['direct'][key]['control'], (h, key))
+                else:
+                    check(reference == observed, (h, key))
+            ready[h] = digest({k: r['control'] for k, r in warmed.items()})
+        check(ready['wasm'] == ready['native'], ready)
+        result['mathReady'] = ready['wasm']
     if args.before:
         old = json.loads(args.before.read_text())
         for field in ('inputs', 'reference', 'totals'):

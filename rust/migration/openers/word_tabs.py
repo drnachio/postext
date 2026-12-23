@@ -50,7 +50,7 @@ def projection(path):
     return dict(words=' '.join(visible.split()), titles=titles, stories=stories, overlaps=len(repeats))
 
 
-def statements(key, row, host):
+def statements(key, row, detached):
     """Compare every mapped UTF-16 unit, including the first and last scalar."""
     source = CASES[key]['markdown'].encode('utf-16-le')
     origins = []
@@ -68,7 +68,9 @@ def statements(key, row, host):
             check([min(seen), max(seen)+1] == span and seen == sorted(set(seen)), key, span)
             origins.extend(seen)
         else:
-            check(host and key == 'runList' and target == dict(kind='generated'), key, target)
+            check(detached and key == 'runList' and target == dict(kind='generated'), key, target)
+            check(text == 'Lemma\u00a01 (The coast).' and span == [0, 0] and runs == [-1, units(text)],
+                  key, text, span, runs)
     # Authored units should be identical across the two writers. Count
     # only active body and list characters, excluding syntax and markup.
     md = CASES[key]['markdown']
@@ -81,7 +83,7 @@ def statements(key, row, host):
                          and not (i < 2 and line.startswith(('- ', '> ')))]
         start += units(line)
     check(origins == expected, key, origins, expected)
-    if host and key == 'runList':
+    if detached and key == 'runList':
         check(sum(r[2]['kind'] == 'generated' for r in row['stories']) == 1, key, 'missing label')
 
 
@@ -133,6 +135,8 @@ def main():
     parser.add_argument('--original', nargs=3, type=Path, metavar=('HOSTS', 'DIRECT', 'BARE'))
     parser.add_argument('--require-statements', action='store_true')
     parser.add_argument('--require-titles', action='store_true')
+    parser.add_argument('--require-detached', action='store_true')
+    parser.add_argument('--previous', type=Path, help='previous Rust writer for the detached paragraph check')
     args = parser.parse_args()
     roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
     if args.original:
@@ -147,16 +151,24 @@ def main():
     print(delta['matches'], delta['different'])
     for h in ('wasm', 'direct'):
         print(h, 'facsimile fields', result[h]['fields'], 'overlapping maps', len(result[h]['repeated']))
-        if args.require_statements:
+        if args.require_statements or args.require_detached:
             check(not result[h]['repeated'], h, result[h]['repeated'])
             rows = host if h == 'wasm' else direct
             for key in STATEMENTS:
-                statements(key, rows[key + '/facsimile.docx'], h == 'wasm')
+                statements(key, rows[key + '/facsimile.docx'], h == 'wasm' or args.require_detached)
+    if args.previous:
+        changed = [key for key in direct if (args.previous / key).read_bytes() != (args.direct / key).read_bytes()]
+        check(changed == ['runList/facsimile.docx'], changed)
+    if args.require_detached:
+        case = 'runList/facsimile.docx'
+        check(host[case]['stories'] == direct[case]['stories'], case, direct[case]['stories'])
     if args.before:
         old = json.loads(args.before.read_text())
         check(result['inputs'] == old['inputs'], 'cases changed')
         for h in ('wasm', 'direct'):
             fields = ('logical', 'statements') if args.require_titles else ('logical', 'callouts', 'visible')
+            if args.require_detached:
+                fields = ('logical', 'callouts')
             for field in fields:
                 check(old[h][field] == result[h][field], h, field)
         if args.require_titles:
