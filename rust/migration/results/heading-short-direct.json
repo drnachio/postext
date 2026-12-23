@@ -1,0 +1,120 @@
+{
+  "reference": {
+    "inputs": "6c80f01d35f907f96ad75944b52f2fe5a39c3f62484007d889d5470590f5fc51",
+    "control": "560a0d65fe6efd50c4424d7108d82fd89538f26886387e1e569e095c9eaff8a6"
+  },
+  "native": "43e825722766f91e73ab9406c1527774d4882bf809676299cc34ddefeb1e2cce",
+  "counts": {
+    "states": 200,
+    "exact": 200,
+    "ordinaryPages": 336,
+    "body": 728,
+    "heads": 200,
+    "slots": 200,
+    "columns": 990,
+    "pages": 336,
+    "advanced": 200,
+    "opener": 200,
+    "text": 200,
+    "equal_headingHeights": 200,
+    "equal_headingLines": 200,
+    "equal_headingSpans": 200,
+    "equal_reservations": 200,
+    "equal_artwork": 200,
+    "equal_bodyText": 200,
+    "equal_bodySources": 200,
+    "equal_bodyPlacement": 200,
+    "equal_columnFrames": 200,
+    "equal_pages": 200,
+    "equal_columns": 200,
+    "equal_heads": 200,
+    "equal_body": 200,
+    "equal_slots": 200,
+    "equal_warnings": 200
+  },
+  "differences": {},
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.0879585,
+            0.10293749999999999,
+            0.19600050000000002
+          ],
+          "changed": [
+            0.0933335,
+            0.11381250000000001,
+            0.1758545
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.088646,
+            0.1064585,
+            0.17093799999999998
+          ],
+          "changed": [
+            0.0930415,
+            0.1083125,
+            0.1787085
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.106791,
+            0.10881199999999999,
+            0.112979
+          ],
+          "edit": [
+            0.0516875,
+            0.0527085,
+            0.0560625
+          ]
+        },
+        "requests": {
+          "compose": [
+            1109.0,
+            1109.0,
+            1109.0
+          ],
+          "edit": [
+            533.5,
+            533.5,
+            533.5
+          ]
+        },
+        "bytes": {
+          "compose": [
+            234698.0,
+            234698.0,
+            234698.0
+          ],
+          "edit": [
+            107507.0,
+            107507.0,
+            107507.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.137458,
+            0.1419585,
+            0.1462505
+          ],
+          "edit": [
+            0.0680415,
+            0.069958,
+            0.07377049999999999
+          ]
+        }
+      }
+    }
+  }
+}

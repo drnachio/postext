@@ -436,7 +436,8 @@ impl Flow {
             && cfg.cols_per_page > 1
             && self.balance
             && space.can_balance(section)
-            && begins.blocks_in_col == 0
+            && begins.used_height == 0.
+            && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
             && begins.col_index == 0
             && self.output.cursor.page_index == section
             && !items.is_empty()
@@ -560,7 +561,14 @@ impl Flow {
             {
                 self.top += config.baseline_grid;
             }
-            self.cursor = FlowCursor { page_index: self.cursor.page_index, ..FlowCursor::default() };
+            // The first column holds the heading. The remaining ones
+            // have only a reservation. Only an empty column spends
+            // one of the four moves allowed before an emergency cut.
+            self.cursor = FlowCursor {
+                page_index: self.cursor.page_index,
+                blocks_in_col: u32::from(matches!(items[0].content, Content::Designed(_))),
+                ..FlowCursor::default()
+            };
         }
         Ok(consumed)
     }

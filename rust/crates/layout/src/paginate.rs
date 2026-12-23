@@ -432,6 +432,10 @@ pub fn paginate_observed(
         let opening = openings.binary_search_by_key(&i, |o| o.block).ok().map(|pos| openings[pos]);
         let mut start_line: u32 = 0;
         let mut part_idx: u32 = 0;
+        // A short frame (for example below a page-wide title) can yield
+        // to the next one before sacrificing protected paragraph lines.
+        // Bound the retries per block, even across a successful split.
+        let mut short_moves = 0;
         let mut rewound_to: Option<usize> = None;
         let mut need_host_yield = false;
 
@@ -466,6 +470,7 @@ pub fn paginate_observed(
             let height = frames
                 .binary_search_by_key(&(cursor.page_index, cursor.col_index), |entry| (entry.page, entry.column))
                 .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height).max(0.0));
+            let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
             let natural = (required as f64) * line_height;
@@ -609,8 +614,9 @@ pub fn paginate_observed(
                     }
                 }
 
-                // Empty full-height column: never overflow past column foot (EF-97).
-                if choice.split_at == 0 && is_first {
+                // In an empty full-height column or after four short
+                // moves, fit as much as possible above the foot (EF-97).
+                if choice.split_at == 0 && is_first && !short {
                     let max_fit = lines_per_avail.min(remain_lines.saturating_sub(1));
                     if max_fit >= 1 {
                         choice.split_at = max_fit;
@@ -675,6 +681,9 @@ pub fn paginate_observed(
             // A reserved frame may have too little room even for one line.
             // A sparse list ends, so deferring cannot loop on a uniform cap.
             if height < cfg.col_height - FIT_EPS {
+                if short {
+                    short_moves += 1;
+                }
                 advance_col(&mut cursor, cfg.cols_per_page);
                 run_trailing_headings = 0;
                 continue;
@@ -1036,6 +1045,52 @@ mod frame_tests {
             assert_eq!(s.len(), 3);
             assert_eq!(&s[1][2..6], &[1, 0, 0, 4]);
             assert_eq!(&s[2][2..6], &[2, 0, 4, 8]);
+        }
+    }
+
+    #[test]
+    fn protected_lines_can_leave_four_empty_short_columns() {
+        let cfg = FlowRunConfig { col_height: 460., baseline_grid: 12., body_line_height: 12., cols_per_page: 5 };
+        let mut out = FlowRunOutput::default();
+        let flags = BLK_FLAG_CAN_SPLIT | BLK_FLAG_AVOID_WIDOWS | BLK_FLAG_AVOID_ORPHANS;
+        for height in [16., 28.] {
+            let limits = (0..5).map(|column| FlowFrame { page: 0, column, height }).collect::<Vec<_>>();
+            for (blocks_in_col, expected) in [(0, [0, 4, 0, (height / 12.) as u32]), (1, [1, 0, 0, 3])] {
+                paginate_in_frames(
+                    1,
+                    &[3, flags, 2, 2, 0, 0],
+                    &[12., 0., 0., 1000., 1000., 10.],
+                    cfg,
+                    FlowCursor { blocks_in_col, ..FlowCursor::default() },
+                    &mut out,
+                    &limits,
+                );
+                let (s, rest) = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>();
+                assert!(rest.is_empty());
+                assert_eq!(&s[0][2..6], &expected);
+                assert_eq!(s.last().unwrap()[5], 3);
+                assert_eq!(s.len(), if blocks_in_col == 0 { 2 } else { 1 });
+                assert_eq!(s[0][6] & SLICE_FLAG_FORCE_EMPTY_COL, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn a_full_frame_or_one_grid_line_of_reservation_still_uses_the_emergency_cut() {
+        let flags = BLK_FLAG_CAN_SPLIT | BLK_FLAG_AVOID_WIDOWS | BLK_FLAG_AVOID_ORPHANS;
+        let mut out = FlowRunOutput::default();
+        for (height, expected) in [(24., [0, 0, 0, 2]), (12., [0, 0, 0, 1]), (11., [0, 1, 0, 2])] {
+            paginate_in_frames(
+                1,
+                &[3, flags, 2, 2, 0, 0],
+                &[12., 0., 0., 1000., 1000., 10.],
+                FlowRunConfig { col_height: 24., baseline_grid: 12., body_line_height: 12., cols_per_page: 2 },
+                FlowCursor::default(),
+                &mut out,
+                &[FlowFrame { page: 0, column: 0, height }],
+            );
+            assert_eq!(&out.slices_u32[2..6], &expected);
+            assert_eq!(out.slices_u32.len(), 2 * SLICE_U32_STRIDE);
         }
     }
 

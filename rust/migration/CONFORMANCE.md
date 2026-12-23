@@ -11773,3 +11773,38 @@ baseline. Missing resources, named styles, split column streams,
 page-relative positions and alternate fonts still need investigation.
 The projection does not test publication tags, raster output,
 accessible text export or arbitrary independent custom fields.
+
+### Short-column recovery below designed titles (#2625)
+
+The kernel now bypasses the emergency split in an empty frame
+shortened by more than one baseline. Four such moves belong to one
+block. The next frame may force a cut if a line fits. A full-height
+empty column and a reservation of exactly one grid line retain the
+ordinary emergency rule. A zero-height reservation cannot emit an
+empty line. The first column holds the spanning title. It consumes
+none of the four empty-column moves.
+
+The visible heads of the other columns follow the next page-grid
+line, capped at the foot. A body line retains its independent origin.
+For example, after a 425 px unsnapped heading in a 440 px frame,
+the other four column heads are at 432 px. A 12 px line allowed
+to start at 425 px consumes 5 px of that visible frame. The
+[integration test](../crates/engine/tests/heading_bands.rs) checks
+both protected and free lines and replays an edit against a clean book.
+The [kernel tests](../crates/layout/src/paginate.rs) cover the limit,
+emergency cut and sparse frame sequences.
+
+Both direct builds agree exactly with both original hosts in
+[200 short states](results/heading-short-direct.json) and
+[64 limit states](results/heading-limits-direct.json). This removes
+the previous 50 and four differences. Rebuilt 1.x WASM and Node
+hosts reproduce the two input and control digests. Both pass 12,230
+package tests with 12 skipped. The other seven opener group counts
+remain as [reported above](#placed-heading-bands-and-source-ownership-2617-2623).
+The 49 composed suites retain their report results relative to
+d349caafd. Raw changes in the bound and named streams are confined
+to the two copies of guide chapter 10 affected by #2617.
+A separate replay matched the 3,446 illustration controls and all
+900 stills. The stills include 112 reported overflows. Keep the
+[separate publication issue](https://github.com/drnachio/postext/issues/2627)
+open even where all columns agree.

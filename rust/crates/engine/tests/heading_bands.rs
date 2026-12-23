@@ -349,3 +349,48 @@ fn a_protected_image_uses_the_same_crop_for_the_vdt_and_the_painter() -> Result<
     assert_eq!(drawn, [img.as_ref()]);
     Ok(())
 }
+
+#[test]
+fn the_title_column_does_not_spend_an_empty_column_retry() -> Result<()> {
+    let e = engine()?;
+    let text = format!("# Tide\n\n{}", "The harbour changed every winter. ".repeat(5));
+    let mut cfg = config();
+    cfg["page"]["width"] = json!({"value":940,"unit":"pt"});
+    cfg["layout"] = json!({"layoutType":"multiple","columnCount":5});
+    for field in ["avoidWidows", "avoidOrphans"] {
+        cfg["bodyText"][field] = json!(true);
+    }
+    for field in ["widowMinLines", "orphanMinLines"] {
+        cfg["bodyText"][field] = json!(2);
+    }
+    let h = &mut cfg["headings"]["levels"][0];
+    h["marginBottom"] = json!({"value":0,"unit":"pt"});
+    h["snapToGrid"] = json!(false);
+    h["advancedDesign"] = json!({"enabled":true,"minHeight":{"value":425,"unit":"pt"},
+        "slot":{"elements":[{"id":"title","kind":"text","content":"{titleText}"}]}});
+    let mut session = e.session(Document::markdown(text.as_str()).with_config(cfg.clone())?)?;
+    let v = session.compose()?;
+    let p = v.page(0).unwrap();
+    assert_eq!(p.columns.len(), 5);
+    assert_eq!(p.heading_band(0).unwrap().bounds.height, 425.);
+    assert_eq!(p.fragments.len(), 1);
+    assert_eq!(p.columns[0].used, 425.);
+    for c in &p.columns[1..] {
+        assert_eq!(c.flow_bounds.y, p.content.y + 432.);
+        assert_eq!(c.flow_bounds.height, 8.);
+        assert_eq!(c.used, 0.);
+    }
+    assert_eq!(v.page_count(), 2);
+    assert!(v.page(1).unwrap().fragments[0].lines.len() >= 3);
+    let at = text.find("harbour").unwrap();
+    let after = session.edit(Edit::new(&v, 0, at..at + 7, "bay"))?.snapshot;
+    assert!(e.compose(after.document())?.pages().eq(after.pages()));
+    cfg["bodyText"]["avoidWidows"] = json!(false);
+    cfg["bodyText"]["avoidOrphans"] = json!(false);
+    let free = e.compose(&Document::markdown(text.as_str()).with_config(cfg)?)?;
+    let first = free.page(0).unwrap();
+    assert_eq!(first.fragments[1].lines.len(), 1);
+    assert_eq!(first.fragments[2].bounds.y, first.content.y + 425.);
+    assert_eq!(first.columns[1].used, 5.);
+    Ok(())
+}

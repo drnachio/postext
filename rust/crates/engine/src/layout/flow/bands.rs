@@ -65,7 +65,7 @@ pub(super) struct Bands<'a> {
     start: f64,
     // The title belongs to column zero even though all columns start
     // their body below it. Keep the public frame of that column intact.
-    opener: bool,
+    opener: Option<[f64; 2]>,
     columns: Vec<Column>,
     slots: Vec<Vec<usize>>,
     used: Vec<Position>,
@@ -82,7 +82,7 @@ impl<'a> Bands<'a> {
             mode,
             band: 0,
             start: 0.,
-            opener: false,
+            opener: None,
             columns: Vec::with_capacity(n),
             slots: vec![Vec::new(); n],
             used: vec![Position::default(); n],
@@ -170,7 +170,7 @@ impl<'a> Bands<'a> {
             let measure = self.mode.measure(frame);
             let (top, free) = self.layout.space.area(self.page as u32, c as u32, depth);
             let limit = end.unwrap_or(depth);
-            let start = if self.opener && c == 0 { 0. } else { self.start };
+            let start = self.opener.map_or(self.start, |heads| heads[usize::from(c != 0)]);
             let begin = start.max(top);
             let visible = end.or(cap).unwrap_or(limit).min(top + free);
             // A cap is measured from the band origin across all columns.
@@ -180,7 +180,7 @@ impl<'a> Bands<'a> {
             let spent = (position.bottom - begin).max(0.) + left;
             let full = depth - begin;
             let occupied = occupied(full, spent);
-            let mut height = if self.opener && end.is_none() && cap.is_none() {
+            let mut height = if self.opener.is_some() && end.is_none() && cap.is_none() {
                 visible - begin
             } else if !self.mode.vertical() && (end.is_some() || cap.is_some() || start > 0.) {
                 ((frame.y + visible) - (frame.y + start)) - (begin - start)
@@ -195,7 +195,7 @@ impl<'a> Bands<'a> {
             let flow_bounds = self.mode.physical(frame, 0., begin, measure, height);
             self.columns.push(Column {
                 index: self.columns.len(),
-                band: self.band - usize::from(self.opener),
+                band: self.band - usize::from(self.opener.is_some()),
                 spanning: false,
                 bounds,
                 flow_bounds,
@@ -230,7 +230,13 @@ impl<'a> Bands<'a> {
             if self.start > 0. || self.slots.iter().any(|ids| !ids.is_empty()) {
                 self.emit(Some(s.y));
             }
-            self.opener = true;
+            // The remaining frames start on the page grid. Body rows
+            // keep their own origin at the foot of the design, including
+            // an unsnapped title whose first line extends above a frame.
+            let pitch = geometry.styles.body.text.leading;
+            let head = ((s.y + s.depth - 0.01) / pitch).ceil() * pitch;
+            let full = self.mode.depth(self.frames[0]);
+            self.opener = Some([s.y, head.min(full).max(s.y)]);
             piece.column = self.columns.len();
             append(geometry, item, s, piece, &mut self.slots[0], fragments);
             self.band += 1;
@@ -239,7 +245,7 @@ impl<'a> Bands<'a> {
         } else if s.wide && !s.floating {
             let top = self.used.iter().map(|pos| pos.bottom).fold(self.start, f64::max).min(s.y);
             self.emit(Some(top));
-            self.opener = false;
+            self.opener = None;
             let gap = if matches!(&item.content, super::Content::Display(d) if d.floating.is_none())
                 && geometry.styles.settings["layout"]["inlineResourceGap"] != "above"
             {

@@ -17323,3 +17323,37 @@ bytes at the median relative to omitting the design. These are
 small chapters with one changed heading. Production figures still
 need long chapters, chapter interdependencies and visible page
 delivery. The original runtime performs a full rebuild for the edit.
+
+### The four-move limit below an opener (#2625)
+
+Repeat [the original driver](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in short limits`. Append `--require --check
+"rust/migration/results/heading-$group-direct.json"` to the Python
+command. The two original runs are unchanged. The retained edit on
+these M4 samples changes the title, including one case with an
+explicit page break below it. Each row gives the median of the
+individual p50, p95 and p99 results in ms, after five warmups
+and 101 timed iterations.
+
+| Group and operation | Native Rust | Bare WASM | Native requests / bytes at p50 |
+| --- | ---: | ---: | ---: |
+| [Short](results/heading-short-direct.json) full | .10679 / .10881 / .11298 | .13746 / .14196 / .14625 | 1,109 / 234,698 |
+| Short edit | .05169 / .05271 / .05606 | .06804 / .06996 / .07377 | 533.5 / 107,507 |
+| [Limits](results/heading-limits-direct.json) full | .11038 / .11227 / .11613 | .14519 / .14860 / .15331 | 1,137 / 241,668 |
+| Limits edit | .08104 / .08179 / .08419 | .11054 / .11367 / .11644 | 839.5 / 176,332 |
+
+Native and bare process peak RSS were 182,173,696 and 457,900,032
+bytes on short, then 181,747,712 and 453,967,872 bytes on limits.
+Relative to [the placed design](results/heading-short-placed.json),
+median short edit requests fell by four, requested bytes stayed the
+same and median edit time rose by about 0.00021 ms. These figures
+do not establish a speed change. The purpose is to keep protected
+lines together.
+
+Two independent source builds of the shared JS kernel produced
+the same optimized WASM SHA-256
+`8e4380bebf93a0598f90ece220491c05b9f93d3ebe935af6177b1a162f6f1816`.
+The module measures 1,368,456 bytes and 567,033 with raw DEFLATE
+(+39 and +10 bytes). The macOS arm64 Node addon measures 2,220,544
+bytes. The direct no-default-features measurement examples on this
+machine are 10,632,480 and 11,410,776 bytes including their harness.

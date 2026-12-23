@@ -91,8 +91,12 @@ A middle edit with two columns takes 6.130 ms in Rust and
   column records match. A [separate ordinary-text comparison](CONFORMANCE.md#ordinary-pages-and-design-reservations-before-migration-2614-2617-2618)
   found four guide states with outstanding heading and body differences.
   [The archive survey](CONFORMANCE.md#advanced-heading-use-in-projects-2617)
-  counts 1,521 advanced heading placements. Keep this gate independent
-  of the composed-frame comparison.
+  counts 1,521 advanced heading placements. The [native heading
+  API](../crates/engine/README.md#query-and-edit-a-designed-heading)
+  exposes slot geometry and editable text. [Short columns](CONFORMANCE.md#short-column-recovery-below-designed-titles-2625)
+  agree in 264 states. The [full archive projection](CONFORMANCE.md#placed-heading-bands-and-source-ownership-2617-2623)
+  still differs in 136 of 142 states. Check mid-page breaks, named
+  styles and accessible publication independently.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)
