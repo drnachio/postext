@@ -320,7 +320,7 @@ impl Frame {
             .map(|line| {
                 let bounds = mode.physical(b, self.left + line.offset, y, line.natural, line.height);
                 y += line.height;
-                PlacedLine { bounds, line: line.clone(), role: LineRole::Generated }
+                PlacedLine::new(bounds, line.clone(), LineRole::Generated)
             })
             .collect();
         let body = mode.physical(b, self.left, self.top + header.height, self.inner, self.body_depth(rows));

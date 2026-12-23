@@ -111,9 +111,33 @@ pub struct PlacedLine {
     pub line: Arc<Line>,
     /// Source and purpose.
     pub role: LineRole,
+    // Difference between translating a paragraph-local baseline and
+    // adding the same offset to the already translated line box.
+    baseline_shift: f64,
 }
 
 impl PlacedLine {
+    /// Place an independently positioned line in a sheet or frame.
+    pub fn new(bounds: Rect, line: Arc<Line>, role: LineRole) -> Self {
+        Self { bounds, line, role, baseline_shift: 0. }
+    }
+
+    /// Keep shaping shareable when the same local row is placed at
+    /// different origins. An absolute baseline is formed by translating
+    /// the paragraph's local baseline once, just as its line box is.
+    pub(crate) fn at_row(mut self, top: f64, depth: f64) -> Self {
+        if depth != 0. && !self.line.writing.vertical() {
+            let baseline = self.line.baseline;
+            let at = top + (depth + baseline);
+            self.baseline_shift = at - (self.bounds.y + baseline);
+        }
+        self
+    }
+
+    pub(crate) fn relocated(&self, bounds: Rect) -> Self {
+        Self { bounds, ..self.clone() }
+    }
+
     /// Query the checkbox without inspecting any drawing commands.
     pub fn task_box(&self) -> Option<TaskBox> {
         let task = self.line.task?;
@@ -123,10 +147,15 @@ impl PlacedLine {
 
     /// Alphabetic baseline offset in the logical 1.x exchange VDT.
     /// Vertical native glyph positions already refer to the central axis.
-    /// The font argument remains for compatibility. New clients can
-    /// query [Line::alphabetic_baseline] directly.
+    /// This includes the placement adjustment for the current row.
+    /// [Line::alphabetic_baseline] returns the paragraph-local value.
+    /// The font argument remains for compatibility.
     pub fn exchange_baseline(&self, _fonts: &crate::FontLibrary) -> f64 {
-        self.line.alphabetic_baseline()
+        if self.baseline_shift == 0. {
+            self.line.alphabetic_baseline()
+        } else {
+            self.baseline() - self.bounds.y + self.line.alphabetic_offset
+        }
     }
     /// Unjustified logical box of a line in a 1.x exchange frame.
     /// On a mirrored page the advance starts at the right edge.
@@ -145,7 +174,7 @@ impl PlacedLine {
         if self.line.writing.vertical() {
             Point::new(p.x, p.y + self.line.alignment)
         } else {
-            Point::new(p.x + self.line.alignment, p.y)
+            Point::new(p.x + self.line.alignment, p.y + self.baseline_shift)
         }
     }
     /// Advance box for one aligned field gap in the upright fragment.
@@ -219,7 +248,7 @@ impl PlacedLine {
         if self.line.writing.vertical() {
             self.bounds.x + self.line.baseline
         } else {
-            self.bounds.y + self.line.baseline
+            self.bounds.y + self.line.baseline + self.baseline_shift
         }
     }
     /// Locate the origin of a shaped glyph in page coordinates.

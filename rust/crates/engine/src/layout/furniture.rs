@@ -8,7 +8,7 @@ use super::Plan;
 use crate::{
     Color, Composer, DesignRole, Page, Rect, Result,
     style::dim,
-    vdt::{Decoration, DecorationSource, PlacedLine, RunningElement, RunningKind, RunningOwner},
+    vdt::{Decoration, DecorationSource, RunningElement, RunningKind, RunningOwner},
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -384,7 +384,7 @@ impl Cache {
                 let bounds = slot.bounds(entry.width, entry.height);
                 let start = out.len();
                 out.extend(entry.lines.iter().map(|l| {
-                    let l = PlacedLine { bounds: l.bounds.translate(bounds.origin()), ..l.clone() };
+                    let l = l.relocated(l.bounds.translate(bounds.origin()));
                     (Decoration::Text(l), slot.source.clone())
                 }));
                 let mut element = slot.element(RunningKind::Text, bounds, start..out.len());

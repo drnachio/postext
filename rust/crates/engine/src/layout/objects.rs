@@ -14,7 +14,7 @@ pub(super) fn paragraph_lines(p: &Paragraph, left: f64, top: f64, role: LineRole
     let mut y = top;
     for line in p.lines.iter() {
         let bounds = Rect::new(left + line.offset, y, line.natural, line.height);
-        out.push(PlacedLine { bounds, line: line.clone(), role });
+        out.push(PlacedLine::new(bounds, line.clone(), role));
         y += line.height;
     }
 }

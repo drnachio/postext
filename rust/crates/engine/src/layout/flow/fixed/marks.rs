@@ -36,7 +36,7 @@ fn placed(p: &Paragraph, bounds: Rect, mut y: f64) -> impl Iterator<Item = Place
     p.lines.iter().map(move |line| {
         let area = line.writing.physical(bounds, line.offset, y, line.natural, line.height);
         y += line.height;
-        PlacedLine { bounds: area, line: line.clone(), role: LineRole::Generated }
+        PlacedLine::new(area, line.clone(), LineRole::Generated)
     })
 }
 

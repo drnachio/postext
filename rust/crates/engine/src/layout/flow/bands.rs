@@ -11,10 +11,48 @@ pub(super) fn occupied(depth: f64, spent: f64) -> f64 {
 }
 
 #[derive(Clone, Copy, Default)]
-struct Position {
+pub(super) struct Position {
     bottom: f64,
+    remaining: Option<f64>,
+    previous_depth: f64,
     // Grid snapping assigns the remaining depth from scratch.
     snapped: bool,
+}
+
+impl Position {
+    // Cap the unspent space at the instant a new foot or balanced
+    // cut takes effect. Do not round a balance by adding to used.
+    fn trim(&self, depth: f64) -> f64 {
+        match self.remaining {
+            Some(free) if self.previous_depth != depth => (free - (self.previous_depth - depth)).max(0.),
+            Some(free) => free,
+            None => depth,
+        }
+    }
+
+    /// The kernel works in consumed height. The physical column debits
+    /// leading space and block height separately. Keep both origins so a
+    /// sequence of fractional line heights does not lose a rounding step.
+    pub(super) fn place(&mut self, depth: f64, top: f64, grid: f64, s: &Slice) -> Slice {
+        let available = self.trim(depth) - s.before;
+        self.previous_depth = depth;
+        let y = depth - available;
+        self.bottom = s.y + s.depth;
+        // A snapped block owns the space up to the grid line. Reuse
+        // the break decision but charge from the physical cursor.
+        let block = if s.grid_end && grid > 0. {
+            let ticks = (((s.y - top) + s.depth) / grid).round();
+            (ticks * grid - y).max(0.)
+        } else {
+            s.depth
+        };
+        self.remaining = Some(available - block);
+        Slice { y, depth: block, ..s.clone() }
+    }
+
+    pub(super) fn used(self, depth: f64) -> f64 {
+        if self.remaining.is_some() { depth - self.trim(depth) } else { occupied(depth, self.bottom) }
+    }
 }
 
 pub(super) struct Bands<'a> {
@@ -69,14 +107,38 @@ impl<'a> Bands<'a> {
 
     // Resolve the flow cursor once in the physical band. Keep the
     // solver's logical heights intact for remaining space and trials.
-    pub fn fragment(&self, geometry: &Geometry<'_>, item: &Item, s: &Slice, frame: Rect) -> Fragment {
+    pub fn fragment(&mut self, geometry: &Geometry<'_>, item: &Item, s: &Slice, frame: Rect) -> Fragment {
         if s.wide || s.floating {
             return super::fragment(geometry, item, s, frame);
         }
         let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
         let top = self.start + self.layout.space.top(self.page as u32, s.column as u32);
-        if cap.is_none() && top == 0. {
-            return super::fragment(geometry, item, s, frame);
+        if self.start == 0. {
+            let position = &mut self.used[s.column];
+            let depth = self.mode.depth(frame);
+            if !position.snapped && !item.is_strip() {
+                let free = self.layout.space.depth_for(s, depth);
+                let height = if let Some(limit) = cap.filter(|limit| *limit <= top + free) {
+                    if position.remaining.is_none() {
+                        position.remaining = Some(free);
+                        position.previous_depth = free;
+                    }
+                    let area = if self.mode.vertical() { limit } else { (frame.y + limit) - frame.y };
+                    (area - top).max(0.)
+                } else {
+                    free
+                };
+                let placed = position.place(height, top, geometry.styles.body.text.leading, s);
+                let column = if top == 0. {
+                    frame
+                } else {
+                    self.mode.physical(frame, 0., top, self.mode.measure(frame), depth - top)
+                };
+                return super::fragment(geometry, item, &placed, column);
+            }
+            if top == 0. && cap.is_none() {
+                return super::fragment(geometry, item, s, frame);
+            }
         }
         let page = &geometry.styles.page;
         let base = page.page_to_flow(page.trim()).bounds(self.content).y;
@@ -128,15 +190,15 @@ impl<'a> Bands<'a> {
                 bounds,
                 flow_bounds,
                 used: {
-                    if late && end.is_none() {
+                    if end.is_none() && self.start == 0. && !position.snapped && position.remaining.is_some() {
+                        position.used(if cap.is_none() { free } else { height }) + left
+                    } else if late && end.is_none() {
                         height - ((full - spent) - (full - height)).max(0.)
                     } else if !position.snapped && end.is_none() && cap == Some(visible) && spent < height {
                         // Trim the unspent space by the cut, then consume
                         // the laid out blocks. This is the same arithmetic
                         // that establishes the cursor within the band.
                         height - ((full - (full - height)) - spent).max(0.)
-                    } else if end.is_none() && cap.is_none() && begin == 0. && free == depth && !position.snapped {
-                        occupied
                     } else {
                         spent
                     }
@@ -185,7 +247,7 @@ impl<'a> Bands<'a> {
             });
             self.band += 1;
             self.start = end;
-            self.used.fill(Position { bottom: end, snapped: false });
+            self.used.fill(Position { bottom: end, ..Position::default() });
         } else {
             if !s.floating {
                 let bottom = if item.is_strip() {

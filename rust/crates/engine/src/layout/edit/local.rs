@@ -384,7 +384,7 @@ impl Change {
                     let end = f.first_line + body_rows(f);
                     let mut lines = Vec::with_capacity(f.lines.len());
                     bounds = bounds.union(f.paint_bounds());
-                    f.opening = super::super::flow::place_text(
+                    f.opening = super::super::flow::RowOrigin::Paragraph.place_text(
                         &mut lines,
                         self.visible(),
                         &self.measured.style,

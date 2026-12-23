@@ -156,8 +156,18 @@ fn cancelling_the_stretch_pass_keeps_the_prior_geometry_and_source_window() -> R
 }
 
 #[test]
-fn the_declaration_after_a_split_paragraph_waits_for_an_empty_head() -> Result<()> {
-    let e = engine()?;
+fn head_and_foot_reservations_debit_the_column_at_their_release() -> Result<()> {
+    let mut e = engine()?;
+    // The title and furniture defaults ask for Open Sans. Falling
+    // back to Comic Neue changes a line break and the following cut.
+    for (weight, bytes) in [
+        (600, include_bytes!("../../../../packages/postext-cli/fonts/OpenSans-600.ttf").as_slice()),
+        (700, include_bytes!("../../../../packages/postext-cli/fonts/OpenSans-700.ttf").as_slice()),
+    ] {
+        let mut face = postext_engine::FontDescriptor::new("Open Sans");
+        face.weight = weight;
+        e.register_font(face, bytes)?;
+    }
     let sentence = "La composición tipográfica editorial exige columnas alineadas, rejilla base estable y márgenes consistentes en cada página del documento. ";
     let prose = |n| sentence.repeat(n).trim_end().to_owned();
     let mut body = format!("# Documento de prueba\n\n{}\n\n", prose(6));
@@ -183,11 +193,16 @@ fn the_declaration_after_a_split_paragraph_waits_for_an_empty_head() -> Result<(
     let settings = json!({"bodyText":{"fontFamily":"Comic Neue"},"captionStyle":{"fontFamily":"Comic Neue"},
         "headings":{"balancing":{"enabled":true,"maxLinesPerHeading":0,"stretchAfterLists":false,
           "stretchAfterFloats":false,"looseParagraphs":false}}});
-    let mut session = e.session(book(&body, settings, pictures, None)?)?;
+    let mut session = e.session(book(&body, settings.clone(), pictures.clone(), None)?)?;
     let view = session.compose()?;
     let at = body.find("::resource{id=\"fig-4\"}").unwrap();
     let changed = session.edit(Edit::new(&view, 0, at..at, &format!("{}\n\n", prose(2))))?.snapshot;
-    for (v, six, col_height) in [(&view, 0, 1450.), (&changed, 1, 1600.)] {
+    // A cap trims the unspent height before the head figure on
+    // one side, after it on the other. Keep both subtraction orders.
+    for (v, six, col_height, used) in [
+        (&view, 0, 1449.9999999999995, [1449.9999999999998; 2]),
+        (&changed, 1, 1599.9999999999995, [1599.9999999999998, 1549.9999999999998]),
+    ] {
         let mut slots = vec![];
         for page in v.pages() {
             for f in page.fragments.iter() {
@@ -202,10 +217,40 @@ fn the_declaration_after_a_split_paragraph_waits_for_an_empty_head() -> Result<(
         assert_eq!(slots, [(0, 1), (1, 1), (2, 0), (3, 0), (3, 1), (4, six), (5, 0), (5, 1)]);
         assert_eq!(v.page_count(), 6);
         for col in v.page(5).unwrap().columns.iter() {
-            assert_eq!(col.flow_bounds.height.round(), col_height);
+            assert_eq!(col.flow_bounds.height, col_height);
+            assert_eq!(col.used, used[col.index]);
         }
     }
     assert!(changed.pages().eq(e.compose(changed.document())?.pages()));
+
+    // At the foot the figure is released *after* its citing paragraph.
+    // The following heading must start on the same subpixel after undo.
+    for p in &mut pictures {
+        p["placement"]["position"] = "bottom".into();
+    }
+    let mut session = e.session(book(&body, settings, pictures, None)?)?;
+    let view = session.compose()?;
+    let check = |v: &Snapshot| {
+        let page = v.page(4).unwrap();
+        let col = &page.columns[1];
+        assert_eq!(col.used, 1699.9999999999995);
+        let title = col
+            .fragments
+            .iter()
+            .map(|&n| &page.fragments[n])
+            .find(|f| f.lines.first().is_some_and(|l| l.text() == "Detalle 7"))
+            .unwrap();
+        assert_eq!(title.bounds.y, 1661.2204724409448);
+        assert_eq!(title.bounds.height, 124.99999999999977);
+    };
+    check(&view);
+    let insert = format!("{}\n\n", prose(2));
+    let changed = session.edit(Edit::new(&view, 0, at..at, &insert))?.snapshot;
+    assert_eq!(changed.page(4).unwrap().columns[1].used, 1500.);
+    assert!(changed.pages().eq(e.compose(changed.document())?.pages()));
+    let undo = session.edit(Edit::new(&changed, 0, at..at + insert.len(), ""))?.snapshot;
+    check(&undo);
+    assert!(undo.pages().eq(view.pages()));
     Ok(())
 }
 

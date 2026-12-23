@@ -91,6 +91,8 @@ impl Flow {
                 y: top + self.top + y,
                 depth: bottom - y,
                 wide,
+                before: y - cursor.used_height,
+                grid_end: last && item.style.snap,
                 floating: false,
                 lines: start..end,
             });
@@ -141,7 +143,9 @@ pub(super) fn balance_tails(plan: &Geometry<'_>, items: &[Item], out: &mut Pagin
         let s = &mut out.slices[i];
         if shift > grid * 0.1 {
             s.y += shift;
+            s.before += shift;
         }
         s.depth = height;
+        s.grid_end = false;
     }
 }

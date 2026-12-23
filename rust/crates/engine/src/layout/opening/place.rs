@@ -26,12 +26,12 @@ pub(in crate::layout) fn place(
         if let Some(line) = &cap.hanging {
             let at = if style.rtl { x + cap.letter.advance } else { x - line.advance };
             let b = Rect::new(at, first - line.baseline, line.advance, line.height);
-            lines.push(PlacedLine { role: LineRole::Hanging, line: line.clone(), bounds: b });
+            lines.push(PlacedLine::new(b, line.clone(), LineRole::Hanging));
         }
         let base = first + (cap.sink - 1) as f64 * style.text.leading;
         let line = &cap.letter;
         let b = Rect::new(x, base - line.baseline, line.advance, line.height);
-        lines.push(PlacedLine { role: LineRole::Initial, line: line.clone(), bounds: b });
+        lines.push(PlacedLine::new(b, line.clone(), LineRole::Initial));
         if opening.notice.is_none() && range.end < cap.sink && range.end < p.lines.len() {
             Arc::make_mut(&mut opening).notice = Some(InitialNotice::Split);
         }

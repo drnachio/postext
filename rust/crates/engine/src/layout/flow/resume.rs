@@ -3,7 +3,7 @@
 //! A published page is final for this attempt. Only the snapshot is provisional.
 use super::{
     Content, Flow, Geometry, Item, LineRole, Page, PageBreak, Pages, Pagination, Role, balance, bands::Bands, floats,
-    fragment, furniture, rejoin, run_config,
+    furniture, rejoin, run_config,
 };
 use crate::{
     BlockId, Document, Error, Fragment, Offset, Result, Snapshot, Stage,
@@ -193,7 +193,7 @@ pub(in crate::layout) fn resume(
     let mut source = entries.iter_from(start.index);
     let len = entries.len() - start.index;
     let styles = old.styles();
-    let plan = Geometry { styles, max_pages };
+    let plan = Geometry { rows: super::RowOrigin::Paragraph, styles, max_pages };
     let config = run_config(&plan);
     let space = floats::Space::default();
     let mut flow = Flow::default();
@@ -248,7 +248,7 @@ pub(in crate::layout) fn resume(
                 bands = frames(s.page);
             }
             let item = &items[s.item];
-            let piece = fragment(&plan, item, s, bands.rect(s, item));
+            let piece = bands.fragment(&plan, item, s, bands.rect(s, item));
             if updated.is_empty()
                 && places.is_empty()
                 && item.id != id

@@ -288,11 +288,11 @@ impl Panel {
                 fill: t.fill,
                 border: None,
             });
-            PlacedLine {
-                line: t.line.clone(),
-                bounds: lettering(x + t.pad, y + t.height / 2. + t.baseline * scale, &t.line),
-                role: LineRole::Generated,
-            }
+            PlacedLine::new(
+                lettering(x + t.pad, y + t.height / 2. + t.baseline * scale, &t.line),
+                t.line.clone(),
+                LineRole::Generated,
+            )
         });
         let mut title = vec![];
         let mut y = self.title_y;
@@ -301,7 +301,7 @@ impl Panel {
         {
             for line in t.set.lines.iter() {
                 let bounds = lettering(self.title_x + t.indent * scale, y, line);
-                title.push(PlacedLine { bounds, line: line.clone(), role: LineRole::Generated });
+                title.push(PlacedLine::new(bounds, line.clone(), LineRole::Generated));
                 y += line.height * scale;
             }
         }

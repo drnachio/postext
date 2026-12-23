@@ -323,6 +323,21 @@ text. `Missing` means the proof really lost glyphs. Use
 `EngineOptions::strict_fonts` to stop on a missing family or glyph.
 Running page numbers and titles can have no source paragraph.
 
+### Placed lines and fractional positions
+
+Use `PlacedLine::baseline()` and `PlacedLine::glyph_origin(index)`
+for the line in its fragment. Apply `Fragment::transform` once to
+obtain sheet coordinates. `Line::baseline` is the offset of a
+shaped row. Adding it to an already translated box can round
+differently from translating the whole paragraph. For a 1.x
+projection apply `exchange_baseline` to the logical top of
+`exchange_bounds`. Vertical text retains its central axis.
+
+When constructing an independent line with the 0.1 preview, use
+`PlacedLine::new(bounds, line, role)` in place of a struct literal.
+The engine keeps the precise placement adjustment private. Retain
+or clone an existing placement when you need its exact geometry.
+
 ### Opening letters in the visual tree
 
 A heading level or a `:::paragraphs` group can give the paragraph

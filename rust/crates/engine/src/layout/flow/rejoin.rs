@@ -130,7 +130,7 @@ impl Window<'_> {
                 if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                     return None;
                 }
-                let piece = fragment(plan, item, s, frame);
+                let piece = bands.fragment(plan, item, s, frame);
                 // The prefix must deliver the same first ordinary paragraph.
                 if from == 0 && item.id != self.id && piece != previous.fragments[0] {
                     return None;
@@ -193,7 +193,7 @@ pub(super) fn boundary(old: &Snapshot, id: BlockId) -> Option<(usize, BlockId)> 
 
 pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Region>> {
     let Some((first, mut expected)) = boundary(old, id) else { return Ok(None) };
-    let plan = Geometry { styles: old.styles(), max_pages: PAGE_LIMIT + 1 };
+    let plan = Geometry { rows: super::RowOrigin::Paragraph, styles: old.styles(), max_pages: PAGE_LIMIT + 1 };
     let mut window = Window { old, id, first, measured, items: Vec::new() };
     let mut row = 0;
     for index in first..first + PAGE_LIMIT {

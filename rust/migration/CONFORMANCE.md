@@ -11575,3 +11575,53 @@ slots. Both have the right ordinary heading lines in 158 states,
 height in 98, page labels and count in 160 and body text and ranges
 in all 164. Only 64 match body placement. Verify the input and
 original geometry digests with [the same benchmark](BENCHMARKS.md#heading-labels-before-substitution-2617).
+
+### Column arithmetic, grid rows and released pictures (#2621)
+
+[Repeat the placement runs](BENCHMARKS.md#physical-column-debits-2621).
+The [trim comparison](results/heading-trims-direct.json) is exact
+for 150 states, including all 521 body lines and 180 column frames.
+The six affected states derived from `illustrated-timeline-spread`
+also match. The [mixed group](results/heading-mixed-placed.json)
+moves from 22 to 28 exact states out of 38. Direct diagnostics
+still include `spreadMismatch`, `templateUnknown` and `slotEmpty`
+in the two revisions of each invalid case. The four remaining
+guide states include page-wide heading designs and loose paragraph
+balancing (#2617 and #2619). This measurement isolates the column
+change from those features.
+
+[All 16 section states](results/composed/float-growth-sections-placed.json)
+now agree across both 1.x paths and the two Rust targets. The
+[previous projection](results/composed/float-growth-sections-direct.json)
+recorded 422 differing body fields, 58 column fields and 64 inline
+picture fields. No epsilon is used. Compare 100 sheets, 200
+columns, 936 text blocks, 128 figures and 128 legends, including
+the original and the insertion beside the fourth declaration.
+A foot picture can become eligible partway through a column.
+On page index 4 in `sections/bottom/safe` the first two blocks
+consume space in a 2362.2047244094488 px column. The third sees
+1703.346456692913 px. The following heading begins at
+1661.2204724409448 px and consumes 124.99999999999977 px. An
+early debit changes both numbers. The [retained test](../crates/engine/tests/picture_growth.rs)
+also verifies exact used depth, the two closing frames, fresh
+composition after insertion and restoration after undo.
+
+The smaller 91 picture controls keep their previous raw results,
+including the unresolved caption positions. The 154 strip and 47
+book controls still match. The single drawing displacement in
+`comic-double-spread/content.en.md` remains. All 49 composed
+comparison reports retain their previous results. Of 2,824 layout
+inputs only `flow-parts`, `flow-open-part` and `flow-author` changed
+their raw coordinates. In the contents projection all 23 changed
+values with a matching expected field now agree. The additional
+flattened page rows repeat nine line origins and four matching
+marker rows. The last changed origin belongs to the ordinary
+heading “Morning”, at y 915.3871391076113 in both the original
+builder and direct placement. The separate 61 object records
+remain identical. Fixed text frames use their existing placement
+and transforms.
+
+[Source and paint checks](../crates/engine/tests/edits.rs) exercise
+a fractional origin, edit and undo. The public shaped row can be
+shared by multiple placements. Read `PlacedLine::baseline` for its
+physical position, including the paragraph-local correction.

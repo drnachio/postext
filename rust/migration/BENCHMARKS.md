@@ -17144,3 +17144,79 @@ Peak RSS was 742,834,176 / 709,574,656 / 182,042,624 / 458,424,320
 bytes. At p50 a direct build requested 197,840 bytes in 845 calls
 and the retained edit 36,981 bytes in 231. The [missing labels](CONFORMANCE.md#placed-heading-labels-before-substitution-2617)
 make this an incomplete editorial workload.
+
+### Physical column debits (#2621)
+
+Rebuild the direct targets for [the mixed harness](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618).
+Use `--trims --require --before rust/migration/results/heading-trims-before.json --check rust/migration/results/heading-trims-direct.json`
+on its checker. Repeat [the figure controls](#protected-floats-before-growth-2615)
+with `--chapters` and `--require` on the checker and the original
+`float-growth-sections-before.json` as the reference. Reuse the
+same font files. See [the trim run](results/heading-trims-direct.json)
+and [the section run](results/composed/float-growth-sections-placed.json).
+
+M4, five warmups, 101 samples per input. Each cell reports the
+median across inputs of p50 / p95 / p99 in ms. The two 1.x paths
+rebuild the changed book. The two direct paths apply an edit
+to a retained session and check the result against a fresh build.
+
+| Change | 1.x WASM | 1.x Node addon | Native Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| 75 trims | .0599 / .0707 / .1015 | .0590 / .0704 / .1270 | .0181 / .0183 / .0192 | .0247 / .0251 / .0282 |
+| Eight sections | 15.987 / 17.389 / 17.800 | 12.593 / 14.450 / 16.149 | 3.707 / 3.756 / 3.784 | 4.962 / 5.030 / 5.164 |
+
+The native section edit previously measured 3.725 / 3.800 / 3.881.
+The median allocation cost grew from 33,407.5 requests and 4,228,679
+bytes to 33,448.5 and 4,252,563. The bare p50 moved from 4.951
+to 4.962 ms. Peak RSS of the two direct processes was 90,734,592
+and 313,081,856 bytes. These small timing differences on one machine
+do not establish a speedup.
+
+To [compare the last page](results/composed/column-debits.json),
+build the same release example in two clean directories, once at
+`df8bca706` and once with the column changes. Set `before` and
+`after` to the absolute paths of those two executables. Use
+separate Cargo targets. Both editions use in-memory source and
+the bundled Lora. Run these commands on macOS from the repository root.
+
+```sh
+(cd rust && cargo build --offline --locked --release --no-default-features \
+  -p postext-engine --example flow_edits)
+d=$(mktemp -d)
+for version in before after; do
+  mkdir "$d/$version"
+  bin="$before"
+  if [ "$version" = after ]; then bin="$after"; fi
+  for pages in 100 500 1000 5000; do
+    for case_name in tail-back folio-back; do
+      root="$d/$version/$case_name-$pages"
+      /usr/bin/time -l env PATH= "$bin" "$case_name" "$pages" 101 --require \
+        > "$root.json" 2> "$root.log" || exit 1
+    done
+  done
+done
+python3 -B rust/migration/composed/column-debits.py "$d/before" "$d/after" "$d/report.json"
+```
+
+The [checker](composed/column-debits.py) reuses the work and timing
+checks from the earlier series, including page reuse in both
+directions and a comparison with the published work counters.
+It reports initial composition, first changed page, paragraph
+preview and retained edit timings, allocation calls and bytes,
+and peak process RSS where available.
+
+| Initial pages | Native final edit p50 / p95 / p99 ms | With running matter | Allocation requests | Bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | .01608 / .01854 / .01946 | .01417 / .02079 / .02296 | 169 | 28,847 |
+| 500 | .01208 / .01329 / .01421 | .01921 / .02313 / .02542 | 187 | 25,423 |
+| 1,000 | .01492 / .01946 / .02392 | .02200 / .03050 / .03942 | 194 | 28,287 |
+| 5,000 | .02233 / .03342 / .04158 | .03113 / .03921 / .04667 | 212 | 32,543 |
+
+At 5,000 pages the earlier p95 was .02788 ms for plain pages
+and .04550 ms with running matter. Each sample kept the same
+request count and added 256 bytes to the median edit allocation.
+Initial composition requested an additional 1,484,256 and 1,524,272
+bytes respectively. Every edit retained 4,999 pages at that size.
+The test moves a line onto a new sheet or removes that sheet.
+Edits near the beginning, global totals and interactive display
+latency have different costs.

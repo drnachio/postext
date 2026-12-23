@@ -39,6 +39,8 @@ struct Slice {
     y: f64,
     depth: f64,
     wide: bool,
+    before: f64,
+    grid_end: bool,
     floating: bool,
 }
 #[derive(Clone, Copy)]
@@ -154,7 +156,17 @@ impl Pagination {
     }
 }
 
+// A flow column translates the measured paragraph to the page once.
+// A composed frame carries line boxes through its inset and frame
+// transforms. Keep those rows relative to the final upright line.
+#[derive(Clone, Copy)]
+pub(super) enum RowOrigin {
+    Paragraph,
+    Frame,
+}
+
 struct Geometry<'a> {
+    rows: RowOrigin,
     styles: &'a crate::Styles,
     max_pages: usize,
 }
@@ -514,6 +526,8 @@ impl Flow {
                         origin
                     }
                 },
+                before: geo[1],
+                grid_end: loc[6] & SLICE_FLAG_SNAPPED != 0,
                 floating: isolated,
                 depth: if isolated { items[index].height() } else { geo[3] },
                 wide,
@@ -711,29 +725,36 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
     Ok(out)
 }
 
-// Cuts and first_line refer to body rows. Other shaped lines belong
-// to their row but never consume a row in the pagination kernel.
-pub(super) fn place_text(
-    lines: &mut Vec<PlacedLine>,
-    paragraph: &crate::Paragraph,
-    style: &crate::ParagraphStyle,
-    range: Range<usize>,
-    bounds: Rect,
-    kind: LineRole,
-) -> Option<Arc<crate::Opening>> {
-    let writing = style.writing;
-    let opening = super::opening::place(lines, paragraph, style, range.clone(), bounds);
-    let mut depth = 0.;
-    for line in &paragraph.lines[range] {
-        if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
-            let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
-            lines.push(PlacedLine { bounds: b, line: label.clone(), role: LineRole::Marker });
+impl RowOrigin {
+    // Cuts and first_line refer to body rows. Other shaped lines belong
+    // to their row but never consume a row in the pagination kernel.
+    pub(super) fn place_text(
+        self,
+        lines: &mut Vec<PlacedLine>,
+        paragraph: &crate::Paragraph,
+        style: &crate::ParagraphStyle,
+        range: Range<usize>,
+        bounds: Rect,
+        kind: LineRole,
+    ) -> Option<Arc<crate::Opening>> {
+        let writing = style.writing;
+        let opening = super::opening::place(lines, paragraph, style, range.clone(), bounds);
+        let mut depth = 0.;
+        let place = |row: PlacedLine, d| match self {
+            Self::Paragraph => row.at_row(bounds.y, d),
+            Self::Frame => row,
+        };
+        for line in &paragraph.lines[range] {
+            if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
+                let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
+                lines.push(place(PlacedLine::new(b, label.clone(), LineRole::Marker), depth));
+            }
+            let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
+            lines.push(place(PlacedLine::new(b, line.clone(), kind), depth));
+            depth += line.height;
         }
-        let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
-        lines.push(PlacedLine { bounds: b, line: line.clone(), role: kind });
-        depth += line.height;
+        opening
     }
-    opening
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
@@ -766,9 +787,9 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                     line.offset
                 };
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
-                lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
+                lines.push(PlacedLine::new(area, line.clone(), LineRole::Marker));
             }
-            opening = place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
+            opening = plan.rows.place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
         }
         Content::Display(d) => {
             // The inline reservation can include a grid adjustment.
@@ -829,14 +850,12 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 let physical = |r: Rect| if map == Transform::IDENTITY { r } else { map.bounds(r) };
                 bounds = physical(flow);
                 let on_page = |r: Rect| physical(r.translate(flow.origin()));
-                lines.extend(d.lines.iter().map(|line| PlacedLine { bounds: on_page(line.bounds), ..line.clone() }));
+                lines.extend(d.lines.iter().map(|line| line.relocated(on_page(line.bounds))));
                 caption_background = d.caption_background.as_deref().map(|&(r, color)| Arc::new((on_page(r), color)));
                 object = Some(Arc::new(crate::vdt::Object::Comic(board.on_sheet(flow, bounds.origin()))));
             } else {
                 let delta = bounds.origin();
-                lines.extend(
-                    d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }),
-                );
+                lines.extend(d.lines.iter().map(|line| line.relocated(line.bounds.translate(delta))));
                 caption_background =
                     d.caption_background.as_deref().map(|&(r, color)| Arc::new((r.translate(delta), color)));
                 object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
@@ -932,7 +951,7 @@ pub(super) fn paginate(
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
     let style = &plan.styles.page;
-    let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
+    let geometry = Geometry { rows: RowOrigin::Paragraph, styles: plan.styles, max_pages: plan.max_pages };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
     if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {

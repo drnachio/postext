@@ -1,0 +1,495 @@
+{
+  "reference": {
+    "inputs": "949081fcf74e6f36f1448053d7cc083ea5d55779f67b7c80f70c9d1abdccb0cd",
+    "control": "61ad0608d3b5ffd22507cf9d26c4dca279dca8c3f9a420369605e8cae312df3f"
+  },
+  "native": "a986d13bf25aa1314425d77e912888727443d33066ac4a226c2038d51830fae3",
+  "counts": {
+    "states": 38,
+    "exact": 28,
+    "ordinaryPages": 82,
+    "body": 716,
+    "heads": 36,
+    "slots": 4,
+    "columns": 102,
+    "pages": 166,
+    "equal_headingHeights": 34,
+    "equal_headingLines": 34,
+    "equal_headingSpans": 38,
+    "equal_reservations": 34,
+    "equal_artwork": 34,
+    "equal_bodyText": 34,
+    "equal_bodySources": 34,
+    "equal_bodyPlacement": 34,
+    "equal_columnFrames": 34,
+    "equal_pages": 38,
+    "equal_columns": 34,
+    "equal_heads": 34,
+    "equal_body": 34,
+    "equal_slots": 34,
+    "equal_warnings": 32,
+    "advanced": 4,
+    "opener": 4,
+    "box": 20,
+    "text": 16,
+    "rule": 4
+  },
+  "differences": {
+    "spread/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['spreadMismatch']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "spread/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['spreadMismatch']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "unknown/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "unknown/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['templateUnknown']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "no-flow/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "no-flow/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['slotEmpty']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/bundles/postext-guide.postext#10/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 59,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          162
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/bundles/postext-guide.postext#10/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 59,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          163
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "packages/postext-sandbox/assets/postext-guide.postext#10/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 59,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          162
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "packages/postext-sandbox/assets/postext-guide.postext#10/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': ",
+          "[[0, 0, {'x': 236.2204724409449, 'y': 1842.5196850393702, 'width': 1582.677165354331, 'height': "
+        ],
+        "lengths": [
+          11,
+          14
+        ]
+      },
+      "heads": {
+        "mismatches": 59,
+        "maxDelta": 1689.9999999999998,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame",
+          "[[0, 0, 'listItem', {'text': 'Composed pages: templates and frames', 'source': [73, 112], 'frame"
+        ],
+        "lengths": [
+          168,
+          163
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 2, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            2.492334,
+            4.246,
+            4.716708
+          ],
+          "changed": [
+            2.463083,
+            4.094833,
+            4.602625
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            2.466833,
+            4.289583,
+            4.886833
+          ],
+          "changed": [
+            2.397833,
+            4.134625,
+            4.364875
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            2.016292,
+            2.060667,
+            2.110166
+          ],
+          "edit": [
+            0.027125,
+            0.027458,
+            0.027709
+          ]
+        },
+        "requests": {
+          "compose": [
+            9360,
+            9360,
+            9360
+          ],
+          "edit": [
+            376,
+            376,
+            376
+          ]
+        },
+        "bytes": {
+          "compose": [
+            3507654,
+            3507654,
+            3507654
+          ],
+          "edit": [
+            60072,
+            60072,
+            60072
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            2.677208,
+            2.827292,
+            2.93175
+          ],
+          "edit": [
+            0.064333,
+            0.082416,
+            0.095291
+          ]
+        }
+      }
+    },
+    "guide": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            16.4341665,
+            19.141542,
+            22.762604500000002
+          ],
+          "changed": [
+            14.732417,
+            17.076332999999998,
+            17.7183955
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            15.680208,
+            18.970062499999997,
+            20.756228999999998
+          ],
+          "changed": [
+            13.808437000000001,
+            16.538229,
+            17.156520999999998
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            13.049729,
+            13.191187500000002,
+            13.359854
+          ],
+          "edit": [
+            1.3965,
+            1.423708,
+            1.5176669999999999
+          ]
+        },
+        "requests": {
+          "compose": [
+            57937.0,
+            57937.0,
+            57937.0
+          ],
+          "edit": [
+            13342.0,
+            13342.0,
+            13342.0
+          ]
+        },
+        "bytes": {
+          "compose": [
+            8937707.0,
+            8937707.0,
+            8937707.0
+          ],
+          "edit": [
+            1951533.0,
+            1951533.0,
+            1951533.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            17.162021,
+            18.870958,
+            19.266687
+          ],
+          "edit": [
+            1.799521,
+            1.9230414999999998,
+            2.120021
+          ]
+        }
+      }
+    }
+  }
+}

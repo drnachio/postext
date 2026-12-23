@@ -460,3 +460,74 @@ mod figures;
 mod inline;
 #[path = "edits/rejoin.rs"]
 mod rejoin;
+
+#[test]
+fn fractional_placement_keeps_the_block_origin_through_edits_and_paint() {
+    let e = engine();
+    let mut witnesses = 0;
+    for dpi in [96., 137., 150., 203.] {
+        let start = "A winter voyage.\n\n";
+        let text = start.to_string()
+            + &"The page contains a note on the letters and maps of Portugal. ".repeat(5)
+            + "\n\nAn island.";
+        let cfg = json!({"page":{"dpi":dpi,"sizePreset":"17x24","margins":{
+            "top":{"unit":"pt","value":18},"bottom":{"unit":"pt","value":18}}},
+            "layout":{"layoutType":"single"},
+            "header":{"elements":[]},"footer":{"elements":[]},
+            "bodyText":{"textAlign":"left","fontSize":{"unit":"pt","value":11},
+              "firstLineIndent":{"unit":"pt","value":0},"lineHeight":{"unit":"pt","value":14},
+              "paragraphSpacing":false,"hyphenation":{"enabled":false}}});
+        let mut session = e.session(book(&text).with_config(cfg).unwrap()).unwrap();
+        let base = session.compose().unwrap();
+        let at = start.len();
+        let insert = "More from the logbook. ".repeat(9);
+        let update = session.edit(Edit::new(&base, 0, at..at, &insert)).unwrap();
+        assert_ne!(
+            base.page(0).unwrap().fragments[1].lines.len(),
+            update.snapshot.page(0).unwrap().fragments[1].lines.len()
+        );
+        let reverted = session.edit(Edit::new(&update.snapshot, 0, at..at + insert.len(), "")).unwrap();
+        assert!(base.pages().eq(reverted.snapshot.pages()));
+        for v in [&base, &update.snapshot, &reverted.snapshot] {
+            compare(&e, v);
+            let page = v.page(0).unwrap();
+            let column = &page.columns[0];
+            let mut remaining = column.bounds.height;
+            let mut glyphs = Vec::new();
+            for f in page.fragments.iter() {
+                let top = column.bounds.y + (column.bounds.height - remaining);
+                assert_eq!(f.bounds.y, top);
+                let mut depth = 0.;
+                for l in f.lines.iter() {
+                    let at = top + (depth + l.line.baseline);
+                    assert_eq!(l.bounds.y, top + depth);
+                    assert_eq!(l.baseline(), at);
+                    assert_eq!(l.bounds.y + l.exchange_baseline(v.fonts()), at);
+                    if l.bounds.y + l.line.baseline != at {
+                        witnesses += 1;
+                    }
+                    for (i, g) in l.line.glyphs.iter().enumerate() {
+                        let p = l.glyph_origin(i).unwrap();
+                        if g.origin.y == l.line.baseline {
+                            assert_eq!(p.y, at);
+                        }
+                        glyphs.push(p);
+                    }
+                    depth += l.line.height;
+                }
+                remaining -= f.bounds.height;
+            }
+            assert_eq!(column.used, column.bounds.height - remaining);
+            let mut drawn = vec![];
+            v.paint(0, None, |cmd| {
+                if let postext_engine::Command::Glyphs(g) = cmd {
+                    drawn.extend(g.glyphs.iter().map(|glyph| g.origin + glyph.origin));
+                }
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(drawn, glyphs);
+        }
+    }
+    assert!(witnesses > 0);
+}

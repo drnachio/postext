@@ -133,7 +133,7 @@ pub(super) fn position(
             l.alignment = -l.alignment;
         }
         let role = if row.editable { LineRole::Body } else { LineRole::Generated };
-        PlacedLine { bounds: projection.bounds(rect), line, role }
+        PlacedLine::new(projection.bounds(rect), line, role)
     })
 }
 

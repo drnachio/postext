@@ -140,11 +140,11 @@ impl Composer {
                 .ok_or_else(|| crate::Error::Layout("inline label declined".into()))?;
             if let Some(line) = paragraph.lines.first() {
                 actual = line.advance;
-                placed = Some(PlacedLine {
-                    bounds: Rect::new(0., ascent - line.baseline, actual, line.height),
-                    line: line.clone(),
-                    role: LineRole::Body,
-                });
+                placed = Some(PlacedLine::new(
+                    Rect::new(0., ascent - line.baseline, actual, line.height),
+                    line.clone(),
+                    LineRole::Body,
+                ));
             }
         }
         let width = (actual + 2. * (pad + border)).max(min_width);

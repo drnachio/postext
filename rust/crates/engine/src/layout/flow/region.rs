@@ -80,12 +80,13 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
             },
         });
     }
-    let plan = Geometry { styles: old.styles(), max_pages: usize::MAX };
+    let plan = Geometry { rows: super::RowOrigin::Paragraph, styles: old.styles(), max_pages: usize::MAX };
     let placement = placement(&plan, &items, job)?;
     if placement.slices.len() != items.len() {
         return Ok(None);
     }
-    let mut used = 0.0_f64;
+    let mut position = super::bands::Position::default();
+    let depth = plan.styles.page.writing.depth(column.bounds);
     let mut fragments = Vec::with_capacity(items.len());
     for (index, s) in placement.slices.iter().enumerate() {
         if s.item != index
@@ -96,12 +97,11 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         {
             return Ok(None);
         }
-        fragments.push(fragment(&plan, &items[index], s, column.bounds));
-        used = used.max(s.y + s.depth);
+        let placed = position.place(depth, 0., plan.styles.body.text.leading, s);
+        fragments.push(fragment(&plan, &items[index], &placed, column.bounds));
     }
     let mut page = page.clone();
-    Arc::make_mut(&mut page.columns)[0].used =
-        super::bands::occupied(plan.styles.page.writing.depth(column.bounds), used);
+    Arc::make_mut(&mut page.columns)[0].used = position.used(depth);
     page.fragments = fragments.into();
     Ok(Some(page))
 }

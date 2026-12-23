@@ -228,6 +228,8 @@ pub(super) fn reserve(
                 y: top + offset,
                 depth,
                 wide: false,
+                before: 0.,
+                grid_end: false,
                 floating: true,
             });
         }

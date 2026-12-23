@@ -7019,3 +7019,41 @@ inspect actual SVG view boxes and PDF media boxes. Exercise a
 deliberate factory dimension on each axis and an inherited value
 surviving a localized preset change. Keep geometry differences
 after pagination separate from the sheet configuration test.
+
+## 259 — Place flow rows in the physical column's order (#2621)
+
+**Context.** The break solver exposes consumed height. The 1.x
+[block placement](../../packages/postext/src/pipeline/blocks/placement.ts)
+subtracts leading space and then block height from the remaining
+column budget. A grid-aligned heading owns space up to a specific
+grid line. A [foot figure](../../packages/postext/src/pipeline/build/pass/floats/floatPlace.ts)
+can be released after text has already spent some of that budget.
+Reordering the arithmetic changes the low bits of the VDT, even
+when line and page breaks are identical.
+
+**Decision.** Preserve the kernel's break and grid flags, exact
+leading debit and full logical coordinates. Replay the physical
+reservations in [Bands](../crates/engine/src/layout/flow/bands.rs).
+Charge a balance cut when it takes effect, a figure below a
+citation after its release and the remainder of a snapped row from
+the current cursor. Only columns with a deferred debit need a list
+of previous foot depths. Keep the reservation history local to
+pagination. Use the same placement on fresh pages, at a resumed
+column and when reflowing a retained page.
+
+Translate a horizontal paragraph's local baseline once. Store its
+correction with [PlacedLine](../crates/engine/src/vdt/model.rs),
+so the same shaped line can serve multiple physical origins. Paint,
+glyph queries and exchange use the placed baseline. A composed
+frame keeps its independent transforms and final upright line
+origin. Vertical lines retain their central axis.
+
+**Consequences.** A slice retains one extra scalar of spacing.
+A placed line retains one scalar for baseline translation. No
+glyph buffer needs to be copied for this correction. The 0.1
+preview now constructs independent lines using `PlacedLine::new`.
+The pre-existing Rust CLI wrapper, serialized VDT and binding
+protocols keep their signatures. Check physical coordinates
+exactly on fractional trims and verify the moment of each debit
+in [the figure test](../crates/engine/tests/picture_growth.rs).
+No reference or tolerance changes.

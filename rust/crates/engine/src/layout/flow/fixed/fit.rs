@@ -715,6 +715,8 @@ impl SheetBuilder<'_> {
                             y: part.y + shift + gap * piece_number as f64 + rise,
                             depth: (part.height - rise).max(0.),
                             wide: false,
+                            before: 0.,
+                            grid_end: false,
                             floating: false,
                         };
                         let placement = fragment(self.geometry, item, &slice, bounds);

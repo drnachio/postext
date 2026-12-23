@@ -27,6 +27,9 @@ pub(super) struct Reservations {
 #[derive(Default)]
 pub(super) struct Space {
     bands: BTreeMap<(u32, u32), Band>,
+    // A picture released by a paragraph shortens the column only
+    // after that paragraph. Keep the prior bottom for each debit.
+    foot_changes: BTreeMap<(u32, u32), Vec<(usize, f64)>>,
     // A delayed head float occupying the foot of the closing page
     // cannot also accept the trial cut for a shorter band.
     deferred: std::collections::BTreeSet<u32>,
@@ -55,6 +58,12 @@ impl Space {
     pub fn area(&self, page: u32, column: u32, depth: f64) -> (f64, f64) {
         let b = self.slot(page, column);
         (b.head, (depth - b.head - b.foot).max(0.))
+    }
+    pub fn depth_for(&self, s: &Slice, depth: f64) -> f64 {
+        let key = (s.page as u32, s.column as u32);
+        let b = self.slot(key.0, key.1);
+        let prior = self.foot_changes.get(&key).and_then(|cuts| cuts.iter().find(|(after, _)| s.item <= *after));
+        (depth - b.head - prior.map_or(b.foot, |c| c.1)).max(0.)
     }
     pub fn available(&self, page: u32, column: u32, wide: bool, depth: f64) -> f64 {
         let b = if wide { self.shared(page) } else { self.slot(page, column) };
@@ -459,6 +468,8 @@ impl Floats {
                     y,
                     depth,
                     wide: if dedicated || upright { cols > 1 } else { wide },
+                    before: 0.,
+                    grid_end: false,
                     floating: true,
                 });
                 continue;
@@ -579,6 +590,15 @@ impl Floats {
                 if (band.head + band.foot + min_body.max(through_anchor) <= height + 0.01)
                     || (through_anchor == 0. && head + foot == 0.0 && at >= 0.0 && at + depth <= height + 0.01)
                 {
+                    if !top
+                        && !entry.before
+                        && !wide
+                        && across == 1
+                        && let Some(s) = closing.or(anchor)
+                        && (s.page, s.column) == (page as usize, column as usize)
+                    {
+                        space.foot_changes.entry((page, column)).or_default().push((s.item, foot));
+                    }
                     for c in range {
                         space.bands.insert((page, c), band);
                     }
@@ -611,6 +631,8 @@ impl Floats {
                         y: at,
                         depth,
                         wide,
+                        before: 0.,
+                        grid_end: false,
                         floating: true,
                     });
                     break;
