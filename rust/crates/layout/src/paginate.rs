@@ -410,8 +410,50 @@ pub fn paginate_in_band(
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
     edges: FlowEdges,
-    mut rewind: impl FnMut(HeadingRewind),
+    rewind: impl FnMut(HeadingRewind),
 ) -> u32 {
+    paginate_by_column(blocks, pages, initial, out, trial, edges, ColumnEvents { rewind, lines: |_| None })
+}
+
+/// A new attempt to place part or all of a paragraph. A keep can
+/// rewind into an earlier block. Do not retain speculative cuts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ColumnTurn {
+    /// Index into the current batch of blocks.
+    pub block: usize,
+    /// Number of lines of this block already placed in this run.
+    pub first_line: u32,
+    /// Physical sheet index.
+    pub page: u32,
+    /// Logical text column in reading order on this sheet.
+    pub column: u32,
+}
+
+/// Optional remeasurement at column boundaries and observation of
+/// rollback. Both callbacks operate on the current trial only.
+pub struct ColumnEvents<R, L> {
+    /// Observe displaced headings as in [paginate_observed].
+    pub rewind: R,
+    /// Return the total line count including the prefix already placed.
+    /// Return None to keep the current count. A count no greater than
+    /// the prefix aborts the trial at this block. Discard its output.
+    pub lines: L,
+}
+
+/// Paginate as in [paginate_in_band] with text measures determined
+/// by the receiving column. Keep all previously placed lines intact,
+/// and use the same height per line as in the original [FlowBlocks].
+/// The caller must ensure that each split advances through the text.
+pub fn paginate_by_column(
+    blocks: FlowBlocks<'_>,
+    pages: FlowPages,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    trial: FlowTrial<'_>,
+    edges: FlowEdges,
+    events: ColumnEvents<impl FnMut(HeadingRewind), impl FnMut(ColumnTurn) -> Option<u32>>,
+) -> u32 {
+    let ColumnEvents { mut rewind, mut lines } = events;
     let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
     let FlowLimits { frames, openings } = trial.limits;
     let mut remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor| {
@@ -438,7 +480,7 @@ pub fn paginate_in_band(
         if ub + BLOCK_U32_STRIDE > blocks_u32.len() || fb + BLOCK_F64_STRIDE > blocks_f64.len() {
             break;
         }
-        let total_lines = blocks_u32[ub];
+        let mut total_lines = blocks_u32[ub];
         let flags = blocks_u32[ub + 1];
         if (flags & BLK_FLAG_HOST_FALLBACK) != 0 || total_lines == 0 {
             break;
@@ -486,6 +528,18 @@ pub fn paginate_in_band(
             // A split, carry or heading rewind can change sheets even
             // while processing a single input block.
             let cfg = if cursor.page_index == initial.page_index { pages.first } else { pages.following };
+            if let Some(count) = lines(ColumnTurn {
+                block: i,
+                first_line: start_line,
+                page: cursor.page_index,
+                column: cursor.col_index,
+            }) {
+                if count <= start_line {
+                    need_host_yield = true;
+                    break;
+                }
+                total_lines = count;
+            }
             let remain_lines = total_lines - start_line;
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
@@ -886,6 +940,46 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+
+    #[test]
+    fn a_new_measure_changes_only_the_unplaced_part_of_the_current_block() {
+        let cfg = FlowRunConfig { col_height: 30., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let ints = [7, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0];
+        let dimensions = [10., 0., 0., 0., 0., 0., 10., 0., 0., 0., 0., 0.];
+        let mut out = FlowRunOutput::default();
+        for stop in [false, true] {
+            let mut visits = Vec::new();
+            paginate_by_column(
+                FlowBlocks { count: 2, ints: &ints, dimensions: &dimensions },
+                FlowPages::uniform(cfg),
+                FlowCursor::default(),
+                &mut out,
+                FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+                FlowEdges::default(),
+                ColumnEvents {
+                    rewind: |_| unreachable!(),
+                    lines: |t: ColumnTurn| {
+                        visits.push((t.block, t.page, t.column, t.first_line));
+                        match (t.block, t.first_line) {
+                            (0, 3) if stop => Some(3),
+                            (0, 3) => Some(10),
+                            (0, 6) => Some(8),
+                            _ => None,
+                        }
+                    },
+                },
+            );
+            if stop {
+                assert_eq!(out.blocks_consumed, 0);
+                assert_eq!(visits, [(0, 0, 0, 0), (0, 0, 1, 3)]);
+                continue;
+            }
+            assert_eq!(out.blocks_consumed, 2);
+            assert_eq!(visits, [(0, 0, 0, 0), (0, 0, 1, 3), (0, 1, 0, 6), (1, 1, 0, 0)]);
+            let cuts = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0.iter().map(|s| s[4]..s[5]).collect::<Vec<_>>();
+            assert_eq!(cuts, [0..3, 3..6, 6..8, 0..1]);
+        }
+    }
 
     #[test]
     fn only_a_heading_on_the_same_opener_sheet_inherits_the_visible_top() {
