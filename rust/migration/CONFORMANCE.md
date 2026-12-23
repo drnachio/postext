@@ -12673,3 +12673,26 @@ python3 -B migration/openers/office-review.py "$d/saved-edits" --flow --check "$
   heading elements. In both positions the original produces four
   stories. The Rust writer joins three labels to the body and omits the
   plate and rule. Body frame metrics and links also differ.
+
+### Reader replay after the hidden title fix (#2633)
+
+The [direct reader replay](results/heading-word-corpus-hidden.json)
+covers all 9,492 complete returns including 3,164 historical files.
+Use the [current input roots](#facsimile-extents-and-duplicate-fields-across-books-2631-2632)
+and rerun `word_corpus` for both variants with the f1006e6bc reader.
+The current results agree with the 559cf88b9 recording for each input
+and the historical results agree with a844ddd00. To verify only current
+files, after both groups are ready run from `rust/`
+
+~~~sh
+p=migration/results/heading-word-corpus
+python3 -B migration/word-corpus.py --formatted "$repeat/formatted" \
+  --semantic "$repeat/semantic" --current-only --check "$p-hidden.json"
+~~~
+
+The private historical inputs use the same [extended limits and
+replay](#whole-book-review-after-protecting-heading-fields-2629-2630)
+as before. Recheck them with `--historical DIR --log NAME` in place of
+`--current-only`. No change was required to the earlier evidence. The
+corpus has separate original and returned chapter comparisons. It
+does not emulate the hidden title mutations from the synthetic controls.

@@ -17781,3 +17781,58 @@ The styled package took 5,245 allocation requests and 1,603,062 bytes
 in the native export process. The neutral export took 5,044 and
 1,506,070. The IDML control used 1,375 requests and 728,986 bytes.
 The neutral direct median exceeded both JS medians in this run.
+
+### Paired cost of unchanged reviews (#2633)
+
+[Paired results](results/heading-hidden-paired.json) limit the
+experiment to the 234 returns that already passed on all four hosts.
+Use the same [input packages](CONFORMANCE.md#keep-mapped-hidden-text-during-word-review-2633)
+for both builds. Set `before` to the absolute path of the optimized
+Rust example at a9fd59611 and `after` to the matching binary at
+f1006e6bc. Both include the same measurement code. From `rust/` run
+
+~~~sh
+c=migration/openers/hidden-cost.py
+python3 -B "$c" "$d/paired" --prepare "$d/edits"
+for job in before1 after1 after2 before2
+do
+  case "$job" in before*) exe=$before ;; *) exe=$after ;; esac
+  env PATH="" "$exe" "$d/paired" > "$d/paired/$job.jsonl"
+done
+python3 -B "$c" "$d/paired"
+~~~
+
+The checker verifies every complete result against the original
+recording, averages the two observations of each per-file percentile,
+then takes the median across files. The order reverses in the second
+pair. The machine was shared with a build and historical book replay.
+Each process used five warmups and 101 samples per file.
+
+| Native reader | p50 ms | p95 ms | p99 ms | Median requests | Median bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| a9fd59611 | 0.158209 | 0.298240 | 0.351573 | 647 | 239,112 |
+| f1006e6bc | 0.160781 | 0.311031 | 0.364354 | 647 | 239,112 |
+
+Each file had the same median allocation counts and volumes across
+all four processes. The individual process medians in order were
+0.187604, 0.199896, 0.131479 and 0.122208 ms. Load variation exceeds
+the difference between the two reader medians.
+
+The [separate book replay](CONFORMANCE.md#reader-replay-after-the-hidden-title-fix-2633)
+used a 1,379,888-byte native executable. Time for one open and review
+per package is in ms. [Raw percentiles](results/heading-word-corpus-hidden.json)
+include both JS producers' archives and the historical data. These
+runs overlapped one another, compilation and the full test suite.
+
+| Variant | Producer | p50 | p95 | p99 | Maximum |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Styled facsimile | WASM | 9.432 | 3622.909 | 5693.863 | 7203.310 |
+| Styled facsimile | Node addon | 9.657 | 3655.330 | 5773.475 | 7143.254 |
+| Styled facsimile | Historical | 10.316 | 2930.884 | 7636.104 | 9357.074 |
+| Semantic | WASM | 1.554 | 333.163 | 496.489 | 721.928 |
+| Semantic | Node addon | 1.550 | 332.778 | 510.205 | 815.779 |
+| Semantic | Historical | 0.766 | 128.979 | 224.122 | 252.188 |
+
+The combined historical job took 705.30 seconds and reached
+931,053,568 bytes maximum RSS. Reading the largest editable archives
+remains a background operation.
