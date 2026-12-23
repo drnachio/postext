@@ -1,0 +1,414 @@
+{
+  "inputs": "41f849feffc68d883d61eb75ad5a89357cd9bf84c1819484224510345fdb1763",
+  "reference": "5c7807c00abd725cc70c5cab0bc8b0f0df4f48bc7396a084fb9e195753f218b4",
+  "direct": "33a5f9cbbaaa50367fe539a38a07f2c548783c40980d6b9e99613e17e7ed34e7",
+  "cases": 70,
+  "complete": 0,
+  "fields": {
+    "mathml": 8,
+    "unsupported": 70,
+    "unknownMacros": 8,
+    "labels": 62,
+    "error": 70,
+    "braille": 8,
+    "ascii": 8
+  },
+  "different": {
+    "0": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "1": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "2": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "3": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "4": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "5": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "6": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "7": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "8": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "9": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "10": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "11": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "12": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "13": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "14": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "15": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "16": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "17": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "18": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "19": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "20": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "21": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "22": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "23": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "24": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "25": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "26": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "27": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "28": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "29": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "30": [
+      "labels"
+    ],
+    "31": [
+      "labels"
+    ],
+    "32": [
+      "labels"
+    ],
+    "33": [
+      "labels"
+    ],
+    "34": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "35": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "36": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "37": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "38": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "39": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "40": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "41": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "42": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "43": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "44": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "45": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "46": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "47": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "48": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "49": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "50": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "51": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "52": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "53": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "54": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "55": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "56": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "57": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "58": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "59": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "60": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "61": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "62": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "63": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "64": [
+      "labels"
+    ],
+    "65": [
+      "labels"
+    ],
+    "66": [
+      "labels"
+    ],
+    "67": [
+      "labels"
+    ],
+    "68": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ],
+    "69": [
+      "mathml",
+      "unknownMacros",
+      "braille",
+      "ascii"
+    ]
+  }
+}

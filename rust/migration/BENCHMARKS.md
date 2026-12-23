@@ -20023,3 +20023,69 @@ with the same aggregation. Maximum RSS was 592,936,960 and
 | Hit | 2.250 / 2.626 / 4.334 | 1.833 / 2.480 / 5.208 |
 | Caret | 0.855 / 1.084 / 1.771 | 0.834 / 1.063 / 1.438 |
 | Selection | 2.250 / 2.750 / 5.417 | 2.271 / 2.896 / 4.813 |
+
+### TeX proof signs before #2658
+
+From `rust` on the M4 with 32 GiB use `ff8e2a206`, the existing
+1.149.1 build and the native extension. Set `d` and `s` to
+different empty directories, and `target` to the Cargo target
+directory. Build with the pinned lockfile.
+
+```sh
+cargo build --locked --release --no-default-features -p postext-engine --example math_geometry
+cargo build --locked --release --no-default-features --features publication -p postext-engine --example math_probe
+python3 -B migration/openers/proof_squares.py > "$d/inputs"
+python3 -B migration/openers/proof_squares.py --smoke > "$s/inputs"
+python3 -B migration/openers/proof_context.py > "$s/context"
+for h in wasm native
+do
+  for t in "$d" "$s"
+  do
+    POSTEXT_ENGINE="$h" node migration/math-geometry.mjs < "$t/inputs" > "$t/$h.jsonl"
+  done
+  POSTEXT_ENGINE="$h" node migration/math-host.mjs < "$s/inputs" > "$s/$h-logical.jsonl"
+  POSTEXT_ENGINE="$h" node migration/math-host.mjs < "$s/context" > "$s/$h-context.jsonl"
+done
+for t in "$d" "$s"
+do
+  env PATH="" "$target/release/examples/math_geometry" < "$t/inputs" > "$t/rust.jsonl"
+done
+for item in logical context
+do
+  input=inputs
+  if test "$item" = context
+  then
+    input=context
+  fi
+  env PATH="" "$target/release/examples/math_probe" < "$s/$input" > "$s/rust-$item.jsonl"
+done
+p=migration/results/typography/proof
+python3 -B migration/openers/proof_geometry.py "$s" "$s" rust rust --check "$p-squares-before.json"
+python3 -B migration/openers/proof_logical.py "$s" rust --check "$p-logical-before.json"
+```
+
+For timing give the geometry checker `"$d" "$s"` and use
+`--output` with a fresh file instead of `--check`. The 30
+controls repeat 106 times, with the first five cycles excluded.
+The [baseline](results/typography/proof-squares-before.json)
+reports medians of per-formula p50 / p95 / p99 in µs. Native
+layout and contour expansion are separate. The original host
+clears the cache for the first render, then reads it again.
+The native measurement includes writing coordinates to strings.
+
+| Operation | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| 1.x WASM uncached | 109.938 | 262.750 | 438.709 |
+| 1.x WASM cached | .521 | 1.354 | 2.521 |
+| 1.x Node uncached | 105.188 | 157.417 | 323.042 |
+| 1.x Node cached | .500 | .980 | 1.771 |
+| Cargo layout | .979 | 1.396 | 2.146 |
+| Cargo paths | 44.854 | 47.479 | 56.438 |
+| Cargo total | 45.854 | 48.646 | 57.584 |
+
+Native layout requested a median 15.5 allocations and 3,478 bytes.
+Maximum RSS was 320,864 and 326,912 KiB on original hosts and
+3,047,424 bytes in the direct geometry probe. Original math
+initialization took 50.599 and 47.746 ms. The two Rust probes
+occupied 1,213,696 and 667,232 bytes. The JavaScript package
+tests were active during this run.

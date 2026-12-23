@@ -1,0 +1,410 @@
+{
+  "inputs": "2014474e21cf574363865bf0f1e015e482643f3d5b708ef031aec5be4d4726c1",
+  "reference": "80655cf0dc3a258a0393a18a05804b9c5fb6e134ff734a1fe8d30a31489c039a",
+  "direct": "853e94dabe0a4bd834f283c41516783be231f202843979d30ff6f3fc84ea30cc",
+  "totals": {
+    "cases": 30,
+    "originalPaths": 81,
+    "directPaths": 297
+  },
+  "equal": {
+    "labels": 24,
+    "mathml": 12,
+    "unknownMacros": 12,
+    "unsupported": 30,
+    "braille": 12,
+    "ascii": 12,
+    "widthPx": 10,
+    "heightPx": 9,
+    "ascentPx": 12,
+    "depthPx": 9,
+    "viewBox": 10,
+    "scale": 30,
+    "error": 30,
+    "paint": 6,
+    "all": 5
+  },
+  "largestPaintError": 0.0,
+  "different": [
+    {
+      "index": 0,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 1,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 2,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 3,
+      "fields": [
+        "labels",
+        "paths"
+      ]
+    },
+    {
+      "index": 4,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 5,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 6,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 7,
+      "fields": [
+        "labels",
+        "paths"
+      ]
+    },
+    {
+      "index": 10,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 11,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 12,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 13,
+      "fields": [
+        "labels",
+        "widthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 14,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 15,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 16,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 17,
+      "fields": [
+        "labels",
+        "widthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 20,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 21,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 22,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 23,
+      "fields": [
+        "labels",
+        "heightPx",
+        "depthPx",
+        "paths"
+      ]
+    },
+    {
+      "index": 24,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 25,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 26,
+      "fields": [
+        "mathml",
+        "unknownMacros",
+        "braille",
+        "ascii",
+        "widthPx",
+        "heightPx",
+        "ascentPx",
+        "depthPx",
+        "viewBox",
+        "paths"
+      ]
+    },
+    {
+      "index": 27,
+      "fields": [
+        "labels",
+        "heightPx",
+        "depthPx",
+        "paths"
+      ]
+    },
+    {
+      "index": 29,
+      "fields": [
+        "heightPx",
+        "depthPx"
+      ]
+    }
+  ],
+  "medians": {
+    "wasm": {
+      "coldMs": [
+        0.1099375,
+        0.26275,
+        0.4387085
+      ],
+      "hotMs": [
+        0.0005205,
+        0.001354,
+        0.002521
+      ]
+    },
+    "native": {
+      "coldMs": [
+        0.105188,
+        0.157417,
+        0.3230415
+      ],
+      "hotMs": [
+        0.0005,
+        0.0009795,
+        0.0017705
+      ]
+    },
+    "direct": {
+      "coldMs": [
+        0.045854,
+        0.048646,
+        0.057583499999999996
+      ],
+      "layoutMs": [
+        0.000979,
+        0.0013959999999999999,
+        0.0021460000000000003
+      ],
+      "pathsMs": [
+        0.044854000000000005,
+        0.047479,
+        0.0564375
+      ],
+      "requests": [
+        15.5,
+        15.5,
+        15.5
+      ],
+      "bytes": [
+        3477.5,
+        3477.5,
+        3477.5
+      ]
+    }
+  }
+}

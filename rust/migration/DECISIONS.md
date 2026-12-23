@@ -7975,3 +7975,21 @@ A mark alone may need an initial gap of zero source length.
 The result must be shared by paint, hit testing, queries and
 fixed-page writers. Keep semantic objects and the evidence
 for repeated edits independent of the stretched gap.
+
+## 290 — Interpret TeX proof symbols once (#2658)
+
+TeX square commands are identifiers with the geometric shape
+as their value. An authored Unicode symbol can have a different
+MathML role. Distinguish the two when reading commands. Use
+the same command lookup for a formula inside a side label.
+Keep the original TeX in the annotation and the visible Unicode
+label in the parsed formula. Unrelated tag text continues to
+use the ordinary text path.
+
+Use the bundled mathematical outlines and the existing label
+positioning. Keep total height stable when deriving depth for a
+tagged equation. Translate a shape in Nemeth with its shape
+indicator, observing adjacency to signs, fences and other
+shapes. Keep side labels out of the expression being transcribed,
+as in the original host. Geometry, MathML and Braille require
+separate assertions.

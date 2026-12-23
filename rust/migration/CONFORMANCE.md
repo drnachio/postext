@@ -14234,3 +14234,26 @@ retained, both originals give the five headers from the old test.
 Both variants agree with Rust in modern and legacy first-page
 mode. Keep the two contracts in the Rust suite. No writer change
 or regenerated Word snapshot was needed.
+
+### TeX proof signs before #2658
+
+The [geometry sample](results/typography/proof-squares-before.json)
+includes 30 formulas at 10, 13.5 and 24 px. The original pair
+agrees. The two square commands fall through to visible command
+names in native inspection. At 10 px `\square` has seven paths
+and width 33.14116 px against one and 7.7792 px in 1.x.
+The tags on the 13.5 px page even widen the display. Of 297
+native and 81 original paths, only the six unrelated formulas
+have the same paint. Five complete projections agree. At 24 px,
+the depth of `a+1\tag{3}` differs by 1.78e−15 px and adding it
+back to the ascent gives a different height.
+
+The [logical controls](results/typography/proof-logical-before.json)
+include 70 equations with relations, operators, numbers,
+scripts, fractions, fences, adjacent symbols, side labels and
+`\Box`. Eight have the same MathML and Braille. Their visible
+side labels differ. None match in full. Retain all comparisons
+including the TeX annotation, unknown commands, unsupported
+elements, Nemeth and Braille ASCII. The geometry test uses
+the existing [paint comparison](math-geometry-diff.py), reports
+the largest matching path delta, and requires exact dimensions.
