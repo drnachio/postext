@@ -8,10 +8,10 @@ from statistics import median
 from mixed import check, digest, read, timed
 
 
-def capture(folder, host):
+def capture(folder, host, size=58):
     inputs = read(folder / host / 'mixed-inputs.jsonl')
     rows = read(folder / host / 'mixed-results.jsonl')
-    check(list(inputs) == list(rows) and len(rows) == 58, host)
+    check(list(inputs) == list(rows) and len(rows) == size, host)
     check(all(r['host'] == host for r in rows.values()), host)
     return dict(inputs=digest(inputs), output=digest({k:r['control'] for k,r in rows.items()})), rows
 
@@ -45,7 +45,7 @@ def verify(reference, after):
     print('Both hosts match the independent correction in all 116 states.')
 
 
-def alternate(reference, paired):
+def alternate(reference, paired, size=58):
     result = dict(order='ABBA' * 3, samples=101, warmups=5, inputs=reference['before']['inputs'])
     for h in ('wasm','native'):
         summary = result[h] = {}
@@ -55,7 +55,7 @@ def alternate(reference, paired):
                 if letter != label:
                     continue
                 folder = paired / f'{label}{n}'
-                record, rows = capture(folder,h)
+                record, rows = capture(folder, h, size)
                 check(record == reference[key], (folder, h))
                 runs.append(timed(rows)['ms'])
             medians = {op:[round(median(v),7) for v in zip(*(run[op] for run in runs),strict=True)] for op in runs[0]}

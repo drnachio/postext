@@ -21760,3 +21760,38 @@ python3 -B migration/openers/note_modes.py "$d" "$native" "$bare" \
 python3 -B migration/openers/paired_mixed.py "$runs" "$p-before.json" "$p-resolved.json"
 cargo test --locked --all-features -p postext-engine --test notes --test reader --test pdf
 ```
+
+### Terminal groups after the 1.x correction (#2673)
+
+Follow [the pending-note procedure](#pending-and-terminal-notes-before-2622-and-2673)
+with `--last-notes`. Use the same kernels, fonts, inputs
+and 1.x builds before (2966103e5) and after (62b2d7b8d).
+For the pair directory use the order and host rotation of
+[the first-caller run](#caller-identity-and-note-areas-after-2671).
+The original direct and bare Rust results stay in
+`last-notes-before.json`.
+
+```sh
+p=migration/results/typography/last-notes
+python3 -B migration/openers/last_compare.py "$before" "$after" "$p-before.json" \
+  --check "$p-moved.json" --paired "$paired"
+```
+
+[All 12 passes](results/typography/last-notes-cost.json)
+reproduce the preserved response hashes. Each has 64
+documents, two states, five warm-ups and 101 samples on
+each host. Median of six p50 / p95 / p99 values in µs,
+M4 with 32 GiB.
+
+| 1.x operation | Before | With space check |
+| --- | --- | --- |
+| WASM compose | 274.636 / 772.635 / 2065.781 | 282.657 / 839.010 / 2102.583 |
+| WASM changed | 377.323 / 1113.177 / 3218.948 | 394.010 / 1062.906 / 3251.542 |
+| Node compose | 270.042 / 791.219 / 1838.855 | 274.719 / 778.011 / 2064.396 |
+| Node changed | 375.448 / 1040.354 / 3090.312 | 375.688 / 1019.646 / 3164.646 |
+
+The 40 additional pages in 128 states are included. WASM
+compose p95 rises 8.6%, Node compose p95 falls 1.7% and
+both changed p95 values fall. The largest p99 increase is
+12.3% on Node compose. In a separate full run after the
+change, peak RSS is 708296704 / 700137472 B on WASM / Node.

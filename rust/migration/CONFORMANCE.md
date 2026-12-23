@@ -15419,3 +15419,33 @@ vertical and horizontal PDFs have two note structures in each
 profile. The newer profile labels each as a footnote. These
 are in-process structure checks. There was no external profile
 validation for this particular fixture.
+
+### Terminal groups clear of their notes in 1.x (#2673)
+
+On the [same two 1.x hosts](openers/last_compare.py) all
+49 frame and 37 line collisions disappear. The [movement
+record](results/typography/last-notes-moved.json) retains
+before and after areas. In 128 states every body line,
+group rectangle, caller and definition source stays the
+same. All 256 notes are present with their original text
+and first citation index. 53 states change. 40 add a page.
+The others use a free principal column or share a page
+already required by the facing spread.
+
+The four changes outside the original collisions are edited
+nested boxes, one per layout. At 72 dpi the last one starts
+at y = 20, ends at 132, has 6 px bottom margin and consumes
+to 150 after the 13 px grid snap. Only 21 px of the column
+remain. The original 29.5 px note area starts at 141.5.
+Keeping the same available-height test as for a stranded
+note (#1369) protects the post-box grid and margin. The
+separate test of an exact fit keeps the notes in place.
+A 0.02 px shortfall moves them. The placement tolerance is
+0.01 px.
+
+[The 192 states with cuts](results/typography/note-cuts-before.json),
+192 writing-mode states and 116 earlier note states all keep
+their original 1.x projections on both hosts. This tests
+terminal collections which fit in a fresh body column.
+It does not establish how to divide a single definition
+taller than an empty column.
