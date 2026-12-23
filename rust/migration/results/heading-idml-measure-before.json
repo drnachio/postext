@@ -1,0 +1,2008 @@
+{
+  "original": {
+    "page": {
+      "sha256": "a35e53befb1a7f0c2479ebe51791d1980b513dfffbd5d4533a47a8eb94c17b18",
+      "paragraphs": {
+        "$ID/[No paragraph style]": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/[No paragraph style]",
+            "Name": "$ID/[No paragraph style]",
+            "Imported": "false"
+          },
+          "properties": []
+        },
+        "$ID/NormalParagraphStyle": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/NormalParagraphStyle",
+            "Name": "$ID/NormalParagraphStyle",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "$ID/[No paragraph style]"
+            ]
+          ]
+        },
+        "opener": {
+          "attributes": {
+            "Self": "ParagraphStyle/opener",
+            "Name": "opener",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/opener",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "12",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "14.4"
+            ]
+          ]
+        },
+        "Body": {
+          "attributes": {
+            "Self": "ParagraphStyle/Body",
+            "Name": "Body",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Body",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "11",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "FirstLineIndent": "16.5"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "15"
+            ]
+          ]
+        },
+        "Heading 2": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 2",
+            "Name": "Heading 2",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 2",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Bold",
+            "PointSize": "15",
+            "FillColor": "Color/R=41 G=90 B=163",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "SpaceAfter": "12.6"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "18"
+            ]
+          ]
+        }
+      },
+      "ranges": [
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 2"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+        }
+      ],
+      "runs": [
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Cape",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Verde",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Navigation",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Study",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "the",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "diagram.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "A",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "signal",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Look",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "back",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "at",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ]
+      ],
+      "threading": [
+        [
+          "First light",
+          null,
+          null
+        ],
+        [
+          "Cape Verde",
+          null,
+          null
+        ],
+        [
+          "Navigation",
+          null,
+          null
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          null,
+          4
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          3,
+          null
+        ]
+      ],
+      "frames": [
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "90 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "14.4",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        }
+      ],
+      "colors": {
+        "Color/Black": [
+          "CMYK",
+          "0 0 0 100"
+        ],
+        "Color/Paper": [
+          "CMYK",
+          "0 0 0 0"
+        ],
+        "Color/Registration": [
+          "CMYK",
+          "100 100 100 100"
+        ],
+        "Color/R=0 G=0 B=0": [
+          "RGB",
+          "0 0 0"
+        ],
+        "Color/R=17 G=34 B=51": [
+          "RGB",
+          "17 34 51"
+        ],
+        "Color/R=41 G=90 B=163": [
+          "RGB",
+          "41 90 163"
+        ]
+      },
+      "fonts": [
+        {
+          "Self": "di1FontnEB Garamond Regular",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Regular",
+          "PostScriptName": "$ID/",
+          "Status": "NotAvailable",
+          "FontStyleName": "Regular",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        },
+        {
+          "Self": "di1FontnEB Garamond Bold",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Bold",
+          "PostScriptName": "$ID/",
+          "Status": "NotAvailable",
+          "FontStyleName": "Bold",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        }
+      ]
+    },
+    "column": {
+      "sha256": "93b10fa01412858f8b75a97953660dc3860fa74952594068a676b201cece89b3",
+      "paragraphs": {
+        "$ID/[No paragraph style]": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/[No paragraph style]",
+            "Name": "$ID/[No paragraph style]",
+            "Imported": "false"
+          },
+          "properties": []
+        },
+        "$ID/NormalParagraphStyle": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/NormalParagraphStyle",
+            "Name": "$ID/NormalParagraphStyle",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "$ID/[No paragraph style]"
+            ]
+          ]
+        },
+        "Heading 1": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 1",
+            "Name": "Heading 1",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 1",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "12",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "14.4"
+            ]
+          ]
+        },
+        "Body": {
+          "attributes": {
+            "Self": "ParagraphStyle/Body",
+            "Name": "Body",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Body",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "11",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "FirstLineIndent": "16.5"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "15"
+            ]
+          ]
+        },
+        "Heading 2": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 2",
+            "Name": "Heading 2",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 2",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Bold",
+            "PointSize": "15",
+            "FillColor": "Color/R=41 G=90 B=163",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "SpaceAfter": "12.6"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "18"
+            ]
+          ]
+        }
+      },
+      "ranges": [
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 2"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+        }
+      ],
+      "runs": [
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Cape",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Verde",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Navigation",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Study",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "the",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "diagram.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "A",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "signal",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Look",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "back",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "at",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ]
+      ],
+      "threading": [
+        [
+          "First light",
+          null,
+          null
+        ],
+        [
+          "Cape Verde",
+          null,
+          null
+        ],
+        [
+          "Navigation",
+          null,
+          null
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          null,
+          4
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          3,
+          null
+        ]
+      ],
+      "frames": [
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "90 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "14.4",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        }
+      ],
+      "colors": {
+        "Color/Black": [
+          "CMYK",
+          "0 0 0 100"
+        ],
+        "Color/Paper": [
+          "CMYK",
+          "0 0 0 0"
+        ],
+        "Color/Registration": [
+          "CMYK",
+          "100 100 100 100"
+        ],
+        "Color/R=0 G=0 B=0": [
+          "RGB",
+          "0 0 0"
+        ],
+        "Color/R=17 G=34 B=51": [
+          "RGB",
+          "17 34 51"
+        ],
+        "Color/R=41 G=90 B=163": [
+          "RGB",
+          "41 90 163"
+        ]
+      },
+      "fonts": [
+        {
+          "Self": "di1FontnEB Garamond Regular",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Regular",
+          "PostScriptName": "$ID/",
+          "Status": "NotAvailable",
+          "FontStyleName": "Regular",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        },
+        {
+          "Self": "di1FontnEB Garamond Bold",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Bold",
+          "PostScriptName": "$ID/",
+          "Status": "NotAvailable",
+          "FontStyleName": "Bold",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        }
+      ]
+    }
+  },
+  "direct": {
+    "page": {
+      "sha256": "bd1d910ccaadc1d8773feacf79d5839aa8ab4d155cd1006065988ddf161d1d33",
+      "paragraphs": {
+        "$ID/[No paragraph style]": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/[No paragraph style]",
+            "Name": "$ID/[No paragraph style]",
+            "Imported": "false"
+          },
+          "properties": []
+        },
+        "$ID/NormalParagraphStyle": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/NormalParagraphStyle",
+            "Name": "$ID/NormalParagraphStyle",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "$ID/[No paragraph style]"
+            ]
+          ]
+        },
+        "opener": {
+          "attributes": {
+            "Self": "ParagraphStyle/opener",
+            "Name": "opener",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/opener",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "12",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "14.4"
+            ]
+          ]
+        },
+        "Body": {
+          "attributes": {
+            "Self": "ParagraphStyle/Body",
+            "Name": "Body",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Body",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "11",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "FirstLineIndent": "16.5",
+            "RightIndent": "83.7251"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "15"
+            ]
+          ]
+        },
+        "Heading 2": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 2",
+            "Name": "Heading 2",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 2",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "15",
+            "FillColor": "Color/Main Color",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "RightIndent": "133.4401",
+            "SpaceAfter": "12.6"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "18"
+            ]
+          ]
+        }
+      },
+      "ranges": [
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/opener"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 2"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body",
+          "RightIndent": "63.6721"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+        }
+      ],
+      "runs": [
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Cape",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Verde",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Navigation",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Study",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "the",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "diagram.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "A",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "signal",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Look",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "back",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "at",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ]
+      ],
+      "threading": [
+        [
+          "First light",
+          null,
+          null
+        ],
+        [
+          "Cape Verde",
+          null,
+          null
+        ],
+        [
+          "Navigation",
+          null,
+          null
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          null,
+          4
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          3,
+          null
+        ]
+      ],
+      "frames": [
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "90 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "14.4",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        }
+      ],
+      "colors": {
+        "Color/Black": [
+          "CMYK",
+          "0 0 0 100"
+        ],
+        "Color/Paper": [
+          "CMYK",
+          "0 0 0 0"
+        ],
+        "Color/Registration": [
+          "CMYK",
+          "100 100 100 100"
+        ],
+        "Color/R=0 G=0 B=0": [
+          "RGB",
+          "0 0 0"
+        ],
+        "Color/R=17 G=34 B=51": [
+          "RGB",
+          "17 34 51"
+        ],
+        "Color/Main Color": [
+          "RGB",
+          "41 90 163"
+        ]
+      },
+      "fonts": [
+        {
+          "Self": "di1FontnEB Garamond Regular",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Regular",
+          "PostScriptName": "EBGaramond-Regular",
+          "Status": "Installed",
+          "FontStyleName": "Regular",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "EB Garamond Regular",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        }
+      ]
+    },
+    "column": {
+      "sha256": "b78d0749b79bbf73d4e4200105a43c6c37f86b1b0531cd783cc9269d5a78251e",
+      "paragraphs": {
+        "$ID/[No paragraph style]": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/[No paragraph style]",
+            "Name": "$ID/[No paragraph style]",
+            "Imported": "false"
+          },
+          "properties": []
+        },
+        "$ID/NormalParagraphStyle": {
+          "attributes": {
+            "Self": "ParagraphStyle/$ID/NormalParagraphStyle",
+            "Name": "$ID/NormalParagraphStyle",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "$ID/[No paragraph style]"
+            ]
+          ]
+        },
+        "Heading 1": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 1",
+            "Name": "Heading 1",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 1",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "12",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "14.4"
+            ]
+          ]
+        },
+        "Body": {
+          "attributes": {
+            "Self": "ParagraphStyle/Body",
+            "Name": "Body",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Body",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "11",
+            "FillColor": "Color/R=0 G=0 B=0",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "FirstLineIndent": "16.5",
+            "RightIndent": "83.7251"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "15"
+            ]
+          ]
+        },
+        "Heading 2": {
+          "attributes": {
+            "Self": "ParagraphStyle/Heading 2",
+            "Name": "Heading 2",
+            "Imported": "false",
+            "NextStyle": "ParagraphStyle/Heading 2",
+            "Hyphenation": "false",
+            "Composer": "$ID/HL Single",
+            "MinimumWordSpacing": "0",
+            "DesiredWordSpacing": "100",
+            "MaximumWordSpacing": "1000",
+            "MinimumLetterSpacing": "0",
+            "DesiredLetterSpacing": "0",
+            "MaximumLetterSpacing": "0",
+            "MinimumGlyphScaling": "100",
+            "DesiredGlyphScaling": "100",
+            "MaximumGlyphScaling": "100",
+            "SingleWordJustification": "LeftAlign",
+            "KeepLinesTogether": "false",
+            "KeepAllLinesTogether": "false",
+            "KeepWithNext": "0",
+            "KerningMethod": "$ID/Metrics",
+            "Ligatures": "true",
+            "AlignToBaseline": "false",
+            "BalanceRaggedLines": "NoBalancing",
+            "LastLineIndent": "0",
+            "FontStyle": "Regular",
+            "PointSize": "15",
+            "FillColor": "Color/Main Color",
+            "Tracking": "0",
+            "Justification": "LeftAlign",
+            "RightIndent": "133.4401",
+            "SpaceAfter": "12.6"
+          },
+          "properties": [
+            [
+              "BasedOn",
+              "ParagraphStyle/$ID/NormalParagraphStyle"
+            ],
+            [
+              "AppliedFont",
+              "EB Garamond"
+            ],
+            [
+              "Leading",
+              "18"
+            ]
+          ]
+        }
+      },
+      "ranges": [
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 1"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Heading 2"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/Body",
+          "RightIndent": "63.6721"
+        },
+        {
+          "AppliedParagraphStyle": "ParagraphStyle/$ID/NormalParagraphStyle"
+        }
+      ],
+      "runs": [
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Cape",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Verde",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Navigation",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Study",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "the",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "diagram.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "A",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "signal",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "Look",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "back",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "at",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "First",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          " ",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ],
+        [
+          "light.",
+          {
+            "AppliedCharacterStyle": "CharacterStyle/$ID/[No character style]",
+            "NoBreak": "true"
+          }
+        ]
+      ],
+      "threading": [
+        [
+          "First light",
+          null,
+          null
+        ],
+        [
+          "Cape Verde",
+          null,
+          null
+        ],
+        [
+          "Navigation",
+          null,
+          null
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          null,
+          4
+        ],
+        [
+          "Study the diagram.A signalLook back at First light.",
+          3,
+          null
+        ]
+      ],
+      "frames": [
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 6",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "12",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "90 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        },
+        {
+          "TextColumnCount": "1",
+          "FirstBaselineOffset": "FixedHeight",
+          "MinimumFirstBaselineOffset": "14.4",
+          "VerticalJustification": "TopAlign",
+          "InsetSpacing": "0 0 0 3",
+          "AutoSizingType": "Off",
+          "IgnoreWrap": "false"
+        }
+      ],
+      "colors": {
+        "Color/Black": [
+          "CMYK",
+          "0 0 0 100"
+        ],
+        "Color/Paper": [
+          "CMYK",
+          "0 0 0 0"
+        ],
+        "Color/Registration": [
+          "CMYK",
+          "100 100 100 100"
+        ],
+        "Color/R=0 G=0 B=0": [
+          "RGB",
+          "0 0 0"
+        ],
+        "Color/R=17 G=34 B=51": [
+          "RGB",
+          "17 34 51"
+        ],
+        "Color/Main Color": [
+          "RGB",
+          "41 90 163"
+        ]
+      },
+      "fonts": [
+        {
+          "Self": "di1FontnEB Garamond Regular",
+          "FontFamily": "EB Garamond",
+          "Name": "EB Garamond Regular",
+          "PostScriptName": "EBGaramond-Regular",
+          "Status": "Installed",
+          "FontStyleName": "Regular",
+          "FontType": "OpenTypeTT",
+          "WritingScript": "0",
+          "FullName": "EB Garamond Regular",
+          "FullNameNative": "",
+          "FontStyleNameNative": "",
+          "PlatformName": "$ID/",
+          "Version": ""
+        }
+      ]
+    }
+  },
+  "differences": {
+    "page": {
+      "Body.RightIndent": [
+        null,
+        "83.7251"
+      ],
+      "Heading 2.FillColor": [
+        "Color/R=41 G=90 B=163",
+        "Color/Main Color"
+      ],
+      "Heading 2.FontStyle": [
+        "Bold",
+        "Regular"
+      ],
+      "Heading 2.RightIndent": [
+        null,
+        "133.4401"
+      ],
+      "5.RightIndent": [
+        null,
+        "63.6721"
+      ]
+    },
+    "column": {
+      "Body.RightIndent": [
+        null,
+        "83.7251"
+      ],
+      "Heading 2.FillColor": [
+        "Color/R=41 G=90 B=163",
+        "Color/Main Color"
+      ],
+      "Heading 2.FontStyle": [
+        "Bold",
+        "Regular"
+      ],
+      "Heading 2.RightIndent": [
+        null,
+        "133.4401"
+      ],
+      "5.RightIndent": [
+        null,
+        "63.6721"
+      ]
+    }
+  }
+}

@@ -12733,3 +12733,33 @@ All 28 native poster cases retain the earlier publication evidence.
 The procedure for [style properties](#line-measure-and-paragraph-indents-2634)
 measures a separate right-indent problem. InDesign desktop checks
 remain part of #2471.
+
+## Line measure and paragraph indents (#2634)
+
+Inspect each [editable InDesign output](#editable-indesign-heading-artwork-2628)
+again with the following command. The new comparison checks paragraph
+style definitions, local overrides, font families, leading, effective
+character properties on the ordered content nodes, frame preferences,
+thread edges and resolved color values. Both host pairs must agree
+on the complete archives. Set `p=migration/results/heading`.
+
+~~~sh
+python3 -B migration/openers/idml-measure.py "$d" "$d/direct" "$d/bare" \
+  --check "$p-idml-measure-before.json"
+~~~
+
+The [initial measurements](results/heading-idml-measure-before.json)
+expose three extra end indents in the native files for each span.
+One body paragraph style has 83.7251 pt, a secondary heading has
+133.4401 pt and a later paragraph has a 63.6721 pt override. The
+outside edges of all five text frames still agree. Typography checks
+are essential even where the XML package is readable and the story
+order is correct.
+
+The registered test library aliases a regular face for all weights.
+The native document describes the actual registered Regular face and
+retains a named Main Color swatch. The original does not receive font
+files. It requests Bold for the second heading and gives that swatch
+an RGB name. Both colors are RGB (41, 90, 163). The comparison
+requires these differences explicitly and retains each font table.
+The fixture is unsuitable for evaluating a real bold outline.
