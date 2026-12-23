@@ -21603,3 +21603,40 @@ Native medians are 1458.5 requests and 287570.5 B for composition,
 Read the two open flow differences and 32 writing-mode cases in
 [conformance](CONFORMANCE.md#first-visible-caller-on-each-reserved-note-2671)
 before drawing comparisons across the two engines.
+
+### Query the placed slots in a column group (#2622)
+
+Replay [the session commands](#callout-requests-on-a-retained-session-2647-2450)
+with `--columns` on both `session-fields-bench.mjs` and
+`session_fields.py`. Replace the check file with
+`rust/migration/results/typography/column-sessions.json`.
+Use the release addon and WASM from #2660 for A and from
+104d1e2e6 for B, with rasterization and IDML import. Keep
+the TypeScript client at 104d1e2e6 throughout. A reads the
+first paragraph at fragment index 1. B reads the whole group
+at 1 and the first child separately at 2. A cannot fetch
+this geometry or the notices. The page now includes the
+six slot rectangles, divider rules and source ranges.
+The caret response stays at 183 B.
+
+The [12 alternating passes](results/typography/column-sessions.json)
+use 25 warm-ups then 1,001 timed requests for each operation
+and host. Median of the six p95s in µs on an M4, 32 GiB,
+Node 24.22.1. The JSON file retains all p50, p95 and p99
+values. Bytes measure the serialized result.
+
+| Request | Bytes before / after | Node before / after | WASM before / after |
+| --- | --- | --- | --- |
+| Fragment 1 | 630 / 1262 | 23.271 / 58.042 | 41.979 / 86.813 |
+| Caret | 183 / 183 | 8.501 / 10.854 | 11.354 / 11.229 |
+| Selection | 1086 / 1110 | 29.605 / 56.959 | 57.792 / 63.958 |
+| Page | 5490 / 6793 | 156.812 / 369.896 | 221.604 / 321.688 |
+| Child | — / 971 | — / 27.917 | — / 44.584 |
+| Notices | — / 283 | — / 8.292 | — / 9.438 |
+
+Keep the [first capture](results/typography/column-session-before.json)
+and [standalone update](results/typography/column-session-groups.json)
+made with concurrent work separate. The updated addon is
+17857488 B, WASM 18731181 B and Python's shared library
+17418976 B on this host. Direct Rust can borrow the slot
+and page slices without serializing them.

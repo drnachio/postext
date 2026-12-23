@@ -10,6 +10,7 @@ def main():
     parser.add_argument('folder', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', type=Path)
+    parser.add_argument('--columns', action='store_true')
     args = parser.parse_args()
     order = 'abba' * 3
     runs = []
@@ -25,7 +26,7 @@ def main():
             rows = [r[host] for g, r in zip(order, runs, strict=True) if g == group]
             expected = {'fragment', 'caret', 'select', 'page'}
             if group == 'b':
-                expected.add('line')
+                expected.update(('child', 'notices') if args.columns else ('line',))
             assert len(rows) == 6 and all(set(r) == expected for r in rows)
             for op in rows[0]:
                 lengths = {r[op]['bytes'] for r in rows}

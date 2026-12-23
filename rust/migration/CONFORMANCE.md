@@ -15312,3 +15312,44 @@ Run `column_notes.py` as [documented](BENCHMARKS.md#caller-identity-and-note-are
 adding `--verify` for the corrected writer. The full TypeScript
 suite at this step passes 12,369 tests with 12 skipped in each
 host. All four targeted assertions failed before the change.
+
+### Read and edit an authored column group (#2622)
+
+[The independent replay](results/typography/columns-groups.json)
+matches 252 of the 256 original and edited states, up from 108.
+All 384 pages and all 196 frames agree across both 1.x hosts
+and both Rust builds. Count 3,137 body blocks, 3,852 lines,
+16 list markers and four pictures in the reference. All the
+placement and content payloads agree, including two narrow
+groups, four unsupported flow values, four empty captions and
+four callout overflows. For every retained edit the native and
+bare probes also check a fresh composition. Test the fixed
+frames separately. They share the legal cuts and balancing
+solver. Their geometry still comes from the template.
+
+The original probe counts four states with a footnote differently
+because it reads the 1.x body and omits the page's floats. The
+Rust side reads all paragraph fragments including notes. Keep
+that discrepancy in the record. The [note comparison](openers/column_notes.py)
+checks those same four states with both surfaces, including
+the authoring ranges and the position in reading order (#2671).
+
+On the native side, `Fragment::column_group` identifies the
+outer transparent frame. An inner group lives on the enclosing
+`Callout::groups`. A slot can be empty in a parallel continuation.
+Check the children through their half-open ranges, including
+nested boxes. Test the parent, the line, the caret, the selection
+and the divider rectangles. Use `Snapshot::column_notices` to
+inspect fences independently of resource warnings.
+
+The [session control](openers/session-columns.mjs) starts with
+six 22.5 px slots and five dividers. Changing the attributes
+reduces this to two groups of three children, one divider and
+no notices. The UTF-8 start of the fence is one beyond the
+UTF-16 start. Check `columnGroups` before reading the frame and
+calling `columnNotices`. The Rust protocol and Python tests
+reject stale revisions. With IDML import and raster enabled the
+addon, bare module hosted in Node, Chrome, a Web Worker and
+Python agree over 1,582 sessions, 14,503 replies and 3,959,234
+binary bytes each. A separate 102 retained states and 55
+publications pass in each of the two Node hosts.
