@@ -49,6 +49,37 @@ function anchors(xml: string, name: string): { x: number; y: number; cx: number;
   return out;
 }
 
+describe('empty advances before a closing sign (#2664)', () => {
+  const shape = (options: Partial<DisplayLine>, rotation = 0): TextItem => ({
+    kind: 'text', role: 'body', rotate: rotation, bbox: { x: 10, y: 29, width: 300, height: 28 },
+    lines: [
+      lineOf([run('Inside.', 10, 52)]),
+      lineOf([run('', 10, 295), run('x', 305, 5)], { last: true, map: [-1], baseline: 54, ...options }),
+    ],
+  });
+  const render = async (item: TextItem) => (await textItemRuns(context(), item)).join('');
+
+  it('pins the last line inside the rotated box and leaves the authored line alone', async () => {
+    const item = shape({}, 90);
+    const xml = await render(item);
+    const alignments = [...xml.matchAll(/<w:jc w:val="(.*?)"/g)].map(m => m[1]);
+    expect(alignments).toEqual(['left', 'right']);
+    expect(xml).toContain('rot="5400000"');
+    expect(xml).not.toContain('<w:tab/>');
+    expect(item.lines.map(l => l.align)).toEqual(['left', 'left']);
+  });
+
+  it('leaves authored text, other writing directions and intermediate lines alone', async () => {
+    for (const options of [{ map: [7] }, { vertical: true }, { last: false }, { width: 310 }]) {
+      expect(await render(shape(options))).not.toContain('<w:jc w:val="right"/>');
+    }
+    // In a bidi paragraph Word itself reverses left and right.
+    const bidi = await render(shape({ rtl: true }));
+    expect(bidi).toContain('<w:bidi/>');
+    expect(bidi).toBe(await render(shape({ rtl: true, map: [7] })));
+  });
+});
+
 describe.runIf(existsSync(loraPath))('formatted Word export, round four (#1444)', () => {
   const plan: WordFontPlan = {
     faces: [{ family: 'Lora PTX', slot: 'regular', bytes: new Uint8Array(readFileSync(loraPath)) }],

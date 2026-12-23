@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readExportMap } from '../anchors/exportMap.js';
 import { editDocx } from '../roundtrip/fixture.test-helper.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
-import { build, config, unzip } from './formatted.test-helper.js';
+import { build, config, documentXml, unzip } from './formatted.test-helper.js';
 import { facsimileDocx } from './index.js';
 
 async function print(body: string, mark = '') {
@@ -13,8 +13,9 @@ async function print(body: string, mark = '') {
   }] }));
   const bytes = await facsimileDocx({ chapters, docs: [doc], date: '2026-01-01T00:00:00Z' });
   const review = (f: (s: string) => string) => applyDocxEdits(editDocx(bytes, f), { chapters });
-  const fragments = readExportMap(unzip(bytes))!.fragments;
-  return { doc, fragments, markdown, review };
+  const parts = unzip(bytes);
+  const fragments = readExportMap(parts)!.fragments;
+  return { doc, fragments, markdown, review, xml: documentXml(parts) };
 }
 
 describe('statement source ownership in a Word facsimile (#2650)', () => {
@@ -38,6 +39,21 @@ describe('statement source ownership in a Word facsimile (#2650)', () => {
     expect(fragment.atoms ?? []).toEqual([]);
     const revised = review(xml => xml.replace('Lemma', 'Claim').replace('🦉', '🍋').replace('✓', 'x'));
     expect(revised.chapters[0]!.markdown).toBe(markdown.replace('🦉', '🍋'));
+    expect(revised.edits.some(e => e.reason === 'generated')).toBe(true);
+  });
+
+  it.each(['~~~\nInside.\n~~~', '## Inside.'])('holds the isolated sign after %s at the end of the measure', async body => {
+    const { xml, fragments, review, markdown } = await print(body, 'x');
+    const sign = fragments.find(f => f.text === 'x')!;
+    expect(sign.target.kind).toBe('generated');
+    expect(sign.map).toEqual([-1]);
+    const at = xml.indexOf('>x</w:t>');
+    expect(at).toBeGreaterThan(0);
+    const paragraph = xml.slice(xml.lastIndexOf('<w:p>', at), at);
+    expect(paragraph).toContain('<w:jc w:val="right"/>');
+    expect(paragraph).not.toContain('<w:tab/>');
+    const revised = review(word => word.replace('>x</w:t>', '>k</w:t>'));
+    expect(revised.chapters[0]!.markdown).toBe(markdown);
     expect(revised.edits.some(e => e.reason === 'generated')).toBe(true);
   });
 

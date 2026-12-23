@@ -234,10 +234,26 @@ export function measuredMarker(ctx: WriterContext, item: TextItem): TextItem {
   return { ...item, lines, bbox: { ...item.bbox, x: left, width: right - left } };
 }
 
+// An isolated proof sign has an empty advance up to the last word.
+// Word has no run for those pixels. Pin the word to the measured end
+// without writing a space into the review fragment (#2664).
+function endAlignedSign(item: TextItem): TextItem {
+  const lines = item.lines;
+  const line = lines[lines.length - 1];
+  if (!line || !line.last || line.align !== 'left' || line.rtl || line.vertical) return item;
+  if (item.role !== 'body' && item.role !== 'quote' && item.role !== 'list') return item;
+  const pad = line.runs[0];
+  const end = line.runs[line.runs.length - 1];
+  if (!pad || pad.text !== '' || !(pad.width > 0) || !end?.text || !line.text) return item;
+  if (line.map.length !== line.text.length || line.map.some(n => n >= 0)) return item;
+  if (Math.abs(end.x + end.width - (line.x + line.width)) > 0.05) return item;
+  return { ...item, lines: [...lines.slice(0, -1), { ...line, align: 'right' }] };
+}
+
 /** A text item's text boxes and the drawings over them. */
 export async function textItemRuns(ctx: WriterContext, input: TextItem, opts: TextItemOptions = {}): Promise<string[]> {
   if (input.lines.length === 0) return [];
-  const item = measuredMarker(ctx, input);
+  const item = endAlignedSign(measuredMarker(ctx, input));
   const vertical = item.lines.some((l) => l.vertical);
   if (vertical) ctx.warn('vertical-text', 'vertical text is set in East Asian (eaVert) text boxes; Word centres the glyphs on its own line axis, so positions across a column are approximate');
   const plans = planLines(ctx, item.lines);

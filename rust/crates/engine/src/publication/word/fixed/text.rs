@@ -172,7 +172,6 @@ impl PageWriter<'_, '_> {
         let name = style(role, level);
         let style = f.filter(|_| slot.is_none() && role != "callout").and_then(|f| self.view.paragraph_style(f.block));
         let vertical = first.line.writing.vertical();
-        let rtl = first.line.rtl;
         let pitch = match lines {
             [one] => self.lone_pitch(one).or_else(|| {
                 // In the absence of written font metrics use the design
@@ -275,64 +274,9 @@ impl PageWriter<'_, '_> {
         } else {
             style.map_or(Alignment::Left, |p| p.align)
         };
-        // As in the display list, a proof line just wider than its
-        // measure is justified, even on the last line. Compare the
-        // placed advances including the space before the sign.
-        let tail = lines.last().unwrap();
-        let force_end = align == Alignment::Justify
-            && !rtl
-            && !vertical
-            && tail.line.last
-            && tail.line.advance > tail.line.measure
-            && text.and_then(|t| t.spans.last()).is_some_and(|s| s.proof_end())
-            && tail.line.runs.iter().any(|r| r.space);
-        let split_at =
-            if force_end && lines.len() > 1 && lines[..lines.len() - 1].iter().all(|l| l.line.space_ratio.is_none()) {
-                lines.len() - 1
-            } else {
-                lines.len()
-            };
-        let group = &lines[..split_at];
-        let jc = match align {
-            Alignment::Justify
-                if (force_end && split_at == lines.len()) || group.iter().any(|l| l.line.space_ratio.is_some()) =>
-            {
-                "both"
-            }
-            Alignment::Center => "center",
-            Alignment::Right if !rtl => "right",
-            Alignment::Left if rtl => "right",
-            Alignment::End => "right",
-            _ => "left",
-        };
-        let margin = twips(slack, dpi);
-        let mut indent = [margin, 0, 0];
-        if matches!(jc, "both" | "center") {
-            indent[1] = margin;
-        }
-        if jc == "right" {
-            indent = [0, margin, 0];
-        }
-        if group.len() == 1 && split_at < lines.len() {
-            indent[0] += twips(inline(first) - start, dpi);
-        } else if group.len() > 1 {
-            let normal = inline(&lines[1]);
-            indent[0] += twips(normal - start, dpi);
-            indent[2] = twips(inline(first) - normal, dpi);
-        }
-        let tabs = if (jc == "left" || jc == "both" && !force_end) && !rtl && !vertical {
-            self.tabs(group, rect.x, indent[0])?
-        } else {
-            super::tabs::Tabs::default()
-        };
-        let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0, tabs.xml())?;
-        let split = if split_at < lines.len() {
-            let at = twips(inline(tail) - rect.x, dpi);
-            let end = twips(rect.right() - inline(tail) - tail.line.measure, dpi);
-            Some((split_at, paragraph(&name, pitch, rtl, "both", [at, end, 0], 0, "")?))
-        } else {
-            None
-        };
+        let plan = super::groups::Measure { name: &name, pitch, align, start, rect, slack };
+        let super::groups::Groups { head: mut xml, tabs, split, justify_last: force_end } =
+            self.groups(lines, text, plan, inline)?;
         let ctx = Content { text, offset, note_prefix, size: base, role, justify_last: force_end };
         let (mut runs, mut log) = self.lines(lines, &ctx, &tabs, split)?;
         // A justified paragraph continued on the next page or column must

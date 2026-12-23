@@ -196,3 +196,31 @@ fn square_aliases_use_math_paths_only_when_enabled() {
         }
     }
 }
+
+#[test]
+#[cfg(feature = "publication")]
+fn the_closing_letter_wraps_alone_without_moving_the_authored_word_in_word() {
+    use postext_engine::{CancellationToken, ExportOptions, Format, publication::word::WordDocument};
+
+    let source = input("Inside🦉");
+    let e = engine();
+    let view = e.compose(&book(&source, config(143, "x"))).unwrap();
+    check_end(&view, &source, true);
+    let opt = ExportOptions { embed_fonts: false, ..Default::default() };
+    let bytes = view.export_with(Format::DocxFacsimile, &opt, &CancellationToken::new(), |_| {}).unwrap().bytes;
+    let story = postext_compress::unzip(&bytes, 32 << 20)
+        .unwrap()
+        .into_iter()
+        .find(|f| f.name == b"word/document.xml")
+        .unwrap();
+    let xml = std::str::from_utf8(&story.data).unwrap();
+    let start = xml.find(">Inside").unwrap();
+    let end = xml.find(">x</w:t>").unwrap();
+    let head = &xml[xml[..start].rfind("<w:p>").unwrap()..start];
+    let closing = &xml[xml[..end].rfind("<w:p>").unwrap()..end];
+    assert!(head.contains(r#"<w:jc w:val="left"/>"#));
+    assert!(closing.contains(r#"<w:jc w:val="right"/>"#), "{closing}");
+    assert!(!closing.contains("<w:tab/>") && !closing.contains("Inside"));
+    let word = WordDocument::open(bytes).unwrap();
+    assert!(word.apply(view.document()).unwrap().changes.is_empty());
+}

@@ -93,3 +93,28 @@ fn a_link_survives_as_one_anchor_and_a_multiword_sign_stays_inline() {
     assert_eq!(pkg.map()["fragments"][1]["text"], "Lemma\u{a0}1. Inside. Done here");
     assert!(review(pkg, &doc, &[]).changes.is_empty());
 }
+
+#[test]
+fn an_empty_advance_needs_its_own_alignment_and_no_extra_character() {
+    for case in ["code", "table", "heading", "formula", "both", "nested", "emptyPlain", "formulaTag"] {
+        let (doc, pkg) = write(case);
+        let text = if case == "formulaTag" { "\u{a0}" } else { "x" };
+        let map = pkg.map();
+        let fragment = map["fragments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["text"] == text && f["target"]["kind"] == "generated")
+            .unwrap();
+        assert_eq!(fragment["m"], json!([-1, 1]), "{case}");
+        let tag = format!(r#"w:name="_ptx_{}""#, fragment["id"].as_str().unwrap());
+        let before = pkg.story().split_once(&tag).unwrap().0;
+        let props = before.rsplit_once("<w:p>").unwrap().1;
+        assert!(
+            props.contains(r#"<w:ind w:left="0" w:right="40" w:firstLine="0"/><w:jc w:val="right"/>"#),
+            "{case} {props}"
+        );
+        assert!(!props.contains("<w:tabs>"));
+        assert!(review(pkg, &doc, &[]).changes.is_empty(), "{case}");
+    }
+}

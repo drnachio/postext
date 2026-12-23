@@ -2,6 +2,7 @@
 //! page-sized section. Only the anchor paragraph participates in Word flow.
 mod equations;
 mod fit;
+mod groups;
 mod heading;
 mod runs;
 mod shape;
