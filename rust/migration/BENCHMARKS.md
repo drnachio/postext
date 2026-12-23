@@ -22100,3 +22100,44 @@ Peak footprint was 1349271848 / 718582504 / 182845992 / 403344312 B.
 p=migration/results/typography
 python3 -B migration/openers/side_columns.py "$d" "$native" "$bare" --check "$p/side-columns-before.json"
 ```
+
+### Interleaving the first closing-band change (#2622)
+
+[Inset cases](results/typography/closing-insets-cost.json)
+and [prose cases](results/typography/closing-prose-cost.json)
+compare engine 6ccdd7394 and d3f11e1ca. The harness is
+unchanged between builds. For each set, alternate ABBA
+three times, reverse host order on alternate passes and
+verify the complete control digest on each pass through
+`paired_mixed.py`. Both sets use the M4, five warm-ups
+and 101 samples for each of the 128 documents. In total
+6,144 document runs reproduce the respective results.
+Debug builds, checks and other captures overlapped these
+runs. The table gives medians of the six pass medians of
+the document percentiles in microseconds.
+
+| Set | Build and operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- | --- |
+| Insets | Native compose | 98.833 / 103.084 / 114.031 | 98.938 / 103.687 / 115.500 |
+| Insets | Native edit | 29.646 / 30.542 / 33.250 | 30.104 / 30.979 / 33.740 |
+| Insets | Bare compose | 122.052 / 137.250 / 159.386 | 122.260 / 155.156 / 225.521 |
+| Insets | Bare edit | 37.718 / 42.969 / 49.781 | 38.886 / 45.355 / 57.291 |
+| Prose | Native compose | 138.729 / 148.406 / 154.979 | 142.562 / 155.375 / 175.906 |
+| Prose | Native edit | 37.458 / 38.802 / 42.239 | 38.282 / 42.542 / 47.844 |
+| Prose | Bare compose | 174.667 / 187.760 / 200.011 | 176.354 / 199.052 / 207.312 |
+| Prose | Bare edit | 48.302 / 52.104 / 55.875 | 48.417 / 53.208 / 58.396 |
+
+Native edit p95 rose 1.4% on the inset set and 9.6% on the
+prose set. The edit medians used 12.5 more requests and
+1,116 more bytes for insets, 0.5 more requests and 20
+more bytes for prose. Bare WASM p95 rose 13.0% on inset
+composition and 2.1% on prose edits. The trial solver
+allocates a temporary slice buffer. Compare its reuse
+under the same protocol before changing the retained state.
+
+```sh
+p=migration/results/typography
+for set in closing-insets closing-prose; do
+  python3 -B migration/openers/paired_mixed.py "$runs/$set" "$p/$set-before.json" "$p/$set-fitted.json"
+done
+```
