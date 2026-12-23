@@ -137,6 +137,9 @@ A middle edit with two columns takes 6.130 ms in Rust and
   retain their measured edge in horizontal text. Inspect the printed
   output when fonts are substituted. A re-saved DOCX can preserve
   all the text while a page hides the end of a paragraph.
+  Treat [`unfitted-line-prefix`](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
+  as a reason to check generated prefixes and hyphenated lines.
+  Supply true bold metrics and embed the fonts where licensed.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

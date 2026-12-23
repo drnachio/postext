@@ -20911,3 +20911,47 @@ embedding, 1,756 and 4,548,903 with both files. The two
 embedded native archives have median lengths of 189,903
 and 389,691 bytes. Keep font choice and the reader's
 ability to display all the words in the comparison.
+
+### Pinned Word titles with and without embedding (#2665)
+
+Repeat the [previous procedure](#word-font-substitution-before-2665)
+at `eb5e97477` with the checks in this revision. Preserve
+the old directories in `OLD` and `OLD_B`. Keep `D`, `B`,
+`R` and `T` for the new runs. The direct and bare examples
+occupy 15,806,464 and 17,672,043 bytes. The comparison
+reads every changed box and checks that other package
+members are intact.
+
+```sh
+o=migration/openers
+p=migration/results/word/fit
+python3 -B "$o/proof_fit.py" "$D" direct --older "$OLD" --check "$p-pinned-regular.json"
+python3 -B "$o/proof_fit.py" "$B" direct --true-bold --older "$OLD_B" --check "$p-pinned-bold.json"
+python3 -B "$o/proof_print.py" "$R" --office 26.8.2.2 --before "$p-prints-before-regular.json" --check "$p-prints-pinned-regular.json"
+python3 -B "$o/proof_print.py" "$T" --office 26.8.2.2 --before "$p-prints-before-bold.json" --check "$p-prints-pinned-bold.json"
+```
+
+Median p50 / p95 / p99 in ms over the same 21 inputs.
+See [regular](results/word/fit-pinned-regular.json) and
+[bold](results/word/fit-pinned-bold.json) for the corresponding
+sizes and counts. RSS in bytes includes the whole host process.
+
+| Metrics | Host | Ordinary | Embedded | RSS |
+| --- | --- | --- | --- | ---: |
+| Regular | 1.x WASM | .378125 / 1.094333 / 1.267125 | 15.511416 / 23.899542 / 33.008375 | 244416512 |
+| Regular | 1.x Node | .286959 / .357750 / .525416 | 11.946750 / 12.341584 / 12.733542 | 257605632 |
+| Regular | Rust | .229125 / .237334 / .274167 | 10.545750 / 10.935291 / 11.383791 | 15794176 |
+| Regular | Rust WASM | .270458 / .286833 / .298792 | 12.571041 / 12.751125 / 12.842750 | 167116800 |
+| Bold | 1.x WASM | .328416 / .384959 / .567084 | 26.957166 / 27.542375 / 29.192334 | 302694400 |
+| Bold | 1.x Node | .284875 / .321833 / .485667 | 23.262750 / 23.828583 / 24.181041 | 291405824 |
+| Bold | Rust | .227208 / .232417 / .234167 | 21.174708 / 21.732875 / 22.650958 | 18153472 |
+| Bold | Rust WASM | .266000 / .278667 / .293166 | 24.629083 / 25.299250 / 25.702167 | 169820160 |
+
+Regular metrics take 1,017 native requests and 1,188,796 B
+ordinarily, 1,459 and 2,592,585 B embedded. Actual bold takes
+1,017 and 1,186,317 B, then 1,756 and 4,549,346 B. Median
+embedded sizes remain 189,903 and 389,691 B. The regular
+1.x WASM p95 more than doubled while other jobs were active.
+Neither that increase nor the lower native times isolate
+the effect of this change. Compare the [printed words](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
+alongside timing.

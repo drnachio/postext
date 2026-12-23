@@ -14783,3 +14783,47 @@ line. Providing the true bold metrics changes the first
 break and restores the text even without embedding on this
 machine. The manual check covers this renderer and its fonts.
 It leaves Microsoft Word and other environments open.
+
+### Callout titles and prefix fit on paper (#2665)
+
+Repeat the [face substitution test](#substituted-faces-in-callout-boxes-before-2665)
+using [the same controls](openers/word-fit.json). In the
+[regular](results/word/fit-prints-pinned-regular.json) and
+[bold](results/word/fit-prints-pinned-bold.json) runs, 84/84
+pairs now have the same visible non-space text in LibreOffice
+26.8.2.2. All thirteen clipped titles recover their final
+characters. The RTL control starts at 303.35 pt in both
+unembedded versions, up from 28.15 pt in Rust. With the
+regular face embedded they both start at 314.25 pt, within
+0.05 pt of the composed origin. This measures the title only.
+Body indents in the same file remain open in #2666.
+
+Of 84 packages per writer, 40 change in 1.x. Only title
+width or vertical extent and, for RTL, the horizontal position
+needed to retain the old right edge change. The 363.5 pt title
+now has a 365.5 pt box and a 2 pt start inset. In Rust, four
+packages change, all limited to the paragraph alignment and
+indents of the RTL title. Retain the same run XML and review
+maps. Both target pairs agree on bytes. The four readers
+restore 168/168 originals and 168/168 re-saves each. Rechecking
+the earlier 105 title and 129 proof files, Rust retains every
+byte and 1.x changes 18 and one respectively. The 456 title
+and 802 proof reviews all pass per reader.
+
+**Text can still disappear on paper while remaining intact
+in a saved DOCX.** For `wrapped`, `ascii`, `plain` and `break`
+with regular metrics and substitution, the two writers now
+raise `unfitted-line-prefix`. All four still clip on this
+machine. The bare benchmark adapter only returns bytes. Test
+the warning on the direct API and both JS hosts. With actual
+bold metrics or with embedding, all four retain their final
+lines and none raise the warning. The warning identifies a
+risk. It cannot predict every substitution or office program.
+
+In a separate 72-print experiment, increasing the width
+by 8 pt restored one line but moved its closing mark by 8 pt.
+An extra 15 pt of height put the new baseline at 93.5 pt,
+below the box ending at 89.75 pt. Disabling wrapping pushed
+a mark outside its slot and lost it on a narrower page.
+`w:fitText` did not repair the print. Preserve the composed
+positions. Supply the actual faces and check the final print.

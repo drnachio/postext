@@ -1,0 +1,269 @@
+{
+  "evidence": {
+    "inputs": "c01f8280bfb19317ecbf55add75a31701422fc75c5f51fdd7b5c88d5788b9ae4",
+    "faces": 2,
+    "warnings": {
+      "wasm": [],
+      "native": [],
+      "direct": []
+    },
+    "wasm": {
+      "files": "7b98161b4b861398c9882bb7bc0b7c136241da7dc8f31141c84f67f95b8db4df",
+      "frames": "604982cabf079def6cae3b9492847fbb2fc5170ca3a8b07ab01864bbdadc3099",
+      "count": 42,
+      "headers": {
+        "header/facsimile.docx": [
+          [
+            26.25,
+            51.5,
+            365.5,
+            16.2
+          ]
+        ],
+        "header/embedded.docx": [
+          [
+            26.25,
+            49.42,
+            365.5,
+            18.8
+          ]
+        ]
+      },
+      "delta": {
+        "header/facsimile.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "header/embedded.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "noNumber/facsimile.docx": [
+          [
+            "cx",
+            449364,
+            4641850
+          ]
+        ],
+        "noNumber/embedded.docx": [
+          [
+            "cx",
+            449364,
+            4641850
+          ]
+        ],
+        "adjacent/facsimile.docx": [
+          [
+            "cx",
+            2416620,
+            4641850
+          ]
+        ],
+        "adjacent/embedded.docx": [
+          [
+            "cx",
+            2416620,
+            4641850
+          ]
+        ],
+        "rightToLeft/facsimile.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "rightToLeft/embedded.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "vertical/facsimile.docx": [
+          [
+            "cy",
+            1103439,
+            5530850
+          ]
+        ],
+        "vertical/embedded.docx": [
+          [
+            "cy",
+            1103439,
+            5530850
+          ]
+        ],
+        "twoColumns/facsimile.docx": [
+          [
+            "cx",
+            1103439,
+            2093850
+          ]
+        ],
+        "twoColumns/embedded.docx": [
+          [
+            "cx",
+            1103439,
+            2093850
+          ]
+        ],
+        "linked/facsimile.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "linked/embedded.docx": [
+          [
+            "cx",
+            1103439,
+            4641850
+          ]
+        ],
+        "top/facsimile.docx": [
+          [
+            "cx",
+            610565,
+            4224528
+          ]
+        ],
+        "top/embedded.docx": [
+          [
+            "cx",
+            610565,
+            4224528
+          ]
+        ],
+        "bottom/facsimile.docx": [
+          [
+            "cx",
+            610565,
+            4641850
+          ]
+        ],
+        "bottom/embedded.docx": [
+          [
+            "cx",
+            610565,
+            4641850
+          ]
+        ],
+        "joined/facsimile.docx": [
+          [
+            "cx",
+            610565,
+            4641850
+          ]
+        ],
+        "joined/embedded.docx": [
+          [
+            "cx",
+            610565,
+            4641850
+          ]
+        ]
+      }
+    },
+    "direct": {
+      "files": "ed1e95c4a1d8064be9dbbf82c8677c5eb94fec1ea61ec09c001de082d046d9ed",
+      "frames": "6818f0d3dedeae65519d6cc57b6b72e5d8168a18073dc4ac6a9d45ee9ef01022",
+      "count": 42,
+      "headers": {
+        "header/facsimile.docx": [
+          [
+            26.25,
+            51.5,
+            367.5,
+            16.2
+          ]
+        ],
+        "header/embedded.docx": [
+          [
+            26.25,
+            49.42,
+            367.5,
+            18.8
+          ]
+        ]
+      },
+      "delta": {
+        "rightToLeft/facsimile.docx": [
+          "logicalStart"
+        ],
+        "rightToLeft/embedded.docx": [
+          "logicalStart"
+        ]
+      }
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile.docx": {
+        "p50": 0.328416,
+        "p95": 0.384959,
+        "p99": 0.567084,
+        "bytes": 8000
+      },
+      "embedded.docx": {
+        "p50": 26.957166,
+        "p95": 27.542375,
+        "p99": 29.192334,
+        "bytes": 389588
+      }
+    },
+    "native": {
+      "facsimile.docx": {
+        "p50": 0.284875,
+        "p95": 0.321833,
+        "p99": 0.485667,
+        "bytes": 8000
+      },
+      "embedded.docx": {
+        "p50": 23.26275,
+        "p95": 23.828583,
+        "p99": 24.181041,
+        "bytes": 389588
+      }
+    },
+    "direct": {
+      "facsimile.docx": {
+        "p50": 0.227208,
+        "p95": 0.232417,
+        "p99": 0.234167,
+        "bytes": 8076,
+        "allocations": 1017,
+        "allocatedBytes": 1186317
+      },
+      "embedded.docx": {
+        "p50": 21.174708,
+        "p95": 21.732875,
+        "p99": 22.650958,
+        "bytes": 389691,
+        "allocations": 1756,
+        "allocatedBytes": 4549346
+      }
+    },
+    "bare": {
+      "facsimile.docx": {
+        "p50": 0.266,
+        "p95": 0.278667,
+        "p99": 0.293166,
+        "bytes": 8076
+      },
+      "embedded.docx": {
+        "p50": 24.629083,
+        "p95": 25.29925,
+        "p99": 25.702167,
+        "bytes": 389691
+      }
+    }
+  }
+}

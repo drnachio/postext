@@ -94,6 +94,14 @@ def scope(old, new):
     return delta
 
 
+def notices(root, report):
+    if report['engine'] == 'rust':
+        return sorted(k + '/' + f for k in CASES for f in FILES
+                      if 'unfitted-line-prefix' in (root/k/(f + '.log')).read_text())
+    return sorted(r['span'] + '/' + r['file'] for r in report['results']
+                  if 'unfitted-line-prefix' in r['warnings'])
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
@@ -110,6 +118,11 @@ def main():
         root = args.folder/label
         hashes, frames = read(root, evidence['faces'])
         report = json.loads((root/'report.json').read_text())
+        if args.older and host != 'bare':
+            # The bare publication example returns bytes only.
+            expected = [] if args.true_bold else [k + '/' + FILES[0] for k in ('ascii','break','plain','wrapped')]
+            evidence.setdefault('warnings', {})[host] = actual = notices(root, report)
+            check(actual == expected, host, actual, 'font substitution warning')
         if report['samples']:
             times[host] = timing(root, CASES, FILES)
         if host in ('wasm', 'direct'):
