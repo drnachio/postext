@@ -1,7 +1,7 @@
 //! A boxed passage is one flow item but retains the measured source
 //! paragraphs. Prefix depths make a cut independent of preceding pages.
 mod columns;
-pub(super) use columns::{Cursor, Span};
+pub(super) use columns::{Cursor, Span, length};
 mod nested;
 mod tab;
 use super::{Content, Control, Item, Plan, measure};

@@ -1,0 +1,437 @@
+//! The empty grid lines at the foot of each column that should be full,
+//! and the places in it that could take them.
+use super::{Boxes, Policy};
+use crate::{
+    layout::flow::{BTreeMap, Content, Control, Geometry, Item, PageBreak, Pagination, Slice, balance::adjustable},
+    vdt::Role,
+};
+use std::ops::RangeInclusive;
+
+const EPS: f64 = 0.01;
+
+/// Where an adjustment goes. The head of a column is addressed by its
+/// place, since the block that opens it may have started before it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Key {
+    Block(usize),
+    Head(u32, u32),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Kind {
+    Heading(u8),
+    List,
+    Display,
+    /// Under a float, and the float itself when it covers more columns.
+    Float(Option<Wide>),
+    /// A box that ends the column, and the room under it.
+    Box(f64),
+    Loose,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Wide {
+    pub slice: usize,
+    pub under: usize,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Candidate {
+    pub key: Key,
+    pub kind: Kind,
+    pub item: usize,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct Gap {
+    pub page: usize,
+    pub column: usize,
+    pub lines: usize,
+    pub candidates: Vec<Candidate>,
+}
+
+type Shape = BTreeMap<(usize, usize, usize), Vec<(usize, bool)>>;
+
+/// Pages between two forced breaks. No line moves across either.
+#[derive(Clone, Debug)]
+pub(super) struct Segment {
+    pub pages: RangeInclusive<usize>,
+    pub gaps: Vec<Gap>,
+    pub shape: Shape,
+    pub rounds: usize,
+    pub done: bool,
+}
+
+impl Segment {
+    pub fn empty(&self) -> usize {
+        self.gaps.iter().map(|g| g.lines).sum()
+    }
+    pub fn box_room(&self) -> f64 {
+        let rooms = self.gaps.iter().flat_map(|g| &g.candidates);
+        rooms.filter_map(|c| if let Kind::Box(px) = c.kind { Some(px) } else { None }).sum()
+    }
+    pub fn settled(&self) -> bool {
+        self.empty() == 0 && self.box_room() <= super::BOX_EPS
+    }
+    pub fn frames(&self, key: Key) -> bool {
+        self.gaps.iter().flat_map(|g| &g.candidates).any(|c| c.key == key && matches!(c.kind, Kind::Box(_)))
+    }
+    /// The first page and column that hold other content in `next`.
+    pub fn divergence(&self, next: &[Self]) -> Option<(usize, usize)> {
+        self.shape
+            .iter()
+            .find(|(place, blocks)| {
+                next.iter().find(|s| s.pages.contains(&place.0)).and_then(|s| s.shape.get(place)) != Some(blocks)
+            })
+            .map(|(place, _)| (place.0, place.2))
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Break {
+    None,
+    Column,
+    Page,
+}
+
+fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
+    if last.item >= next.item {
+        return Break::None;
+    }
+    let following = &items[next.item];
+    let mut result = match following.style.break_before {
+        PageBreak::Auto if items[last.item].id.chapter == following.id.chapter => Break::None,
+        PageBreak::Column => Break::Column,
+        _ => Break::Page,
+    };
+    for item in &items[last.item + 1..next.item] {
+        match &item.content {
+            Content::Control(Control::Break { target: PageBreak::Column, .. }) if result == Break::None => {
+                result = Break::Column;
+            }
+            Content::Control(Control::Break { target: PageBreak::Column, .. }) => (),
+            Content::Control(
+                Control::Break { .. }
+                | Control::PageFence
+                | Control::Comic { .. }
+                | Control::Sheets(_)
+                | Control::Part(_)
+                | Control::EndPart,
+            ) => return Break::Page,
+            _ => (),
+        }
+    }
+    result
+}
+
+struct Column<'a> {
+    band: usize,
+    index: usize,
+    slices: Vec<&'a Slice>,
+    // The title across the page stays in the first column. One that opens
+    // the page is out of sight there.
+    anchor: bool,
+    titled: bool,
+    used: f64,
+}
+
+impl Column<'_> {
+    fn tail(&self) -> &Slice {
+        self.slices[self.slices.len() - 1]
+    }
+}
+
+fn hidden(item: &Item) -> bool {
+    item.style.hidden || matches!(item.content, Content::HeadingAnchor)
+}
+
+pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], placed: &Pagination) -> Vec<Segment> {
+    let body: Vec<&Slice> = placed.slices.iter().filter(|s| !s.floating).collect();
+    let mut out = vec![];
+    let mut open = Segment { pages: 0..=0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false };
+    let mut first = 0;
+    let mut start = 0;
+    while start < body.len() {
+        let page = body[start].page;
+        let end = start + body[start..].partition_point(|s| s.page == page);
+        let more = end < body.len();
+        let flows = more && forced(body[end - 1], body[end], items) != Break::Page;
+        let sheet = Sheet { plan, policy, items, placed, page, flows };
+        sheet.read(&body[start..end], body.get(end).copied(), &mut open);
+        if !flows {
+            open.pages = first..=page;
+            first = page + 1;
+            out.push(std::mem::replace(
+                &mut open,
+                Segment { pages: 0..=0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false },
+            ));
+        }
+        start = end;
+    }
+    let at_float = placed.slices.partition_point(|s| s.page < first);
+    if let Some(last) = out.last_mut()
+        && at_float < placed.slices.len()
+    {
+        last.pages = *last.pages.start()..=placed.slices[placed.slices.len() - 1].page;
+    }
+    for s in &mut out {
+        s.done = s.settled();
+    }
+    out
+}
+
+struct Sheet<'a> {
+    plan: &'a Geometry<'a>,
+    policy: &'a Policy,
+    items: &'a [Item],
+    placed: &'a Pagination,
+    page: usize,
+    flows: bool,
+}
+
+impl Sheet<'_> {
+    fn read(&self, body: &[&Slice], next: Option<&Slice>, out: &mut Segment) {
+        let page = self.page;
+        let columns = self.columns(body);
+        let first = self.placed.slices.partition_point(|s| s.page < page);
+        let floats = || {
+            self.placed.slices[first..]
+                .iter()
+                .enumerate()
+                .take_while(|(_, s)| s.page == page)
+                .filter(|(_, s)| s.floating)
+        };
+        for c in &columns {
+            out.shape.insert((page, c.band, c.index), c.slices.iter().map(|s| (s.item, s.lines.start > 0)).collect());
+        }
+        for (_, f) in floats() {
+            out.shape.entry((page, usize::MAX, f.column)).or_default().push((f.item, false));
+        }
+        if self.placed.parts.contains_key(&page) {
+            return;
+        }
+        let styles = self.plan.styles;
+        let style = &styles.page;
+        let grid = styles.body.text.leading;
+        let depth = style.writing.depth(style.content_area(0));
+        let count = style.frames(0, styles.body.rtl).len();
+        let last_band = body.iter().filter(|s| s.wide).count();
+        for (at, c) in columns.iter().enumerate() {
+            let last = at + 1 == columns.len();
+            let cut = self.placed.caps.get(&(page, c.band)).filter(|cut| !cut.after_layout);
+            let closes = last && !self.flows && cut.is_none();
+            let beside = |used: &dyn Fn(&Column<'_>) -> f64| {
+                columns.iter().filter(|k| k.band == c.band && k.index != c.index).map(used).reduce(f64::max)
+            };
+            let (top, free) = self.placed.space.area(page as u32, c.index as u32, depth);
+            let foot = top + free;
+            let limit = match cut {
+                Some(cut) => cut.depth.min(foot),
+                None if c.band < last_band => beside(&|k| k.used).unwrap_or(0.).max(c.used),
+                None => foot,
+            };
+            if closes {
+                if let Some(px) = self.closing_box(c, limit, beside(&|k| self.ink(k)), grid) {
+                    let item = c.tail().item;
+                    let candidates = vec![Candidate { key: Key::Block(item), kind: Kind::Box(px), item }];
+                    out.gaps.push(Gap { page, column: c.index, lines: 0, candidates });
+                }
+                continue;
+            }
+            let after = body.iter().find(|s| s.item > c.tail().item && !s.wide).copied();
+            let after = if last { next } else { after };
+            if after.is_some_and(|n| forced(c.tail(), n, self.items) == Break::Column) {
+                continue;
+            }
+            // The tail of a list keeps its margin and its grid line below
+            // it. A line that fits there is empty all the same.
+            let mut spare = limit - c.used;
+            if matches!(self.items[c.tail().item].role, Role::ListItem(_)) {
+                spare = spare.max(limit - self.ink(c));
+            }
+            if (cut.is_some() || !self.flows)
+                && let Some(level) = beside(&|k| k.used)
+            {
+                // Such a band ends with its tallest column.
+                spare = spare.max(limit - c.used).min((level - c.used).max(0.));
+            }
+            let mut gap = Gap {
+                page,
+                column: c.index,
+                lines: ((spare + EPS) / grid).floor().max(0.) as usize,
+                candidates: vec![],
+            };
+            self.last_box(c, limit, top, grid, count > 1, &mut gap);
+            if gap.lines == 0 && gap.candidates.is_empty() {
+                continue;
+            }
+            self.places(c, top, first, &floats().collect::<Vec<_>>(), &mut gap);
+            out.gaps.push(gap);
+        }
+    }
+
+    fn columns<'s>(&self, body: &[&'s Slice]) -> Vec<Column<'s>> {
+        let mut out: Vec<Column<'s>> = vec![];
+        let mut band = 0;
+        let mut anchor = false;
+        let mut titled = false;
+        for &s in body {
+            if s.wide {
+                band += 1;
+                anchor = matches!(self.items[s.item].content, Content::Designed(_));
+                titled = anchor && s.y > EPS;
+                continue;
+            }
+            if out.last().is_none_or(|c| (c.band, c.index) != (band, s.column)) {
+                let first = s.column == 0;
+                out.push(Column {
+                    band,
+                    index: s.column,
+                    slices: vec![],
+                    anchor: anchor && first,
+                    titled: titled && first,
+                    used: 0.,
+                });
+            }
+            if let Some(c) = out.last_mut() {
+                c.slices.push(s);
+            }
+        }
+        for c in &mut out {
+            let tail = c.tail();
+            let refund = self.placed.heading_space.get(&(self.page, c.band, c.index)).copied().unwrap_or(0.);
+            c.used = tail.y + tail.depth + self.placed.gap(tail) + refund;
+        }
+        out
+    }
+
+    /// The foot of the last line, or of the frame that closes the column.
+    fn ink(&self, c: &Column<'_>) -> f64 {
+        let s = c.tail();
+        let item = &self.items[s.item];
+        match &item.content {
+            Content::Text { .. } => s.y + s.lines.len() as f64 * item.height(),
+            Content::Inset(frame) => s.y + frame.depth(s.lines.clone()),
+            _ => s.y + s.depth,
+        }
+    }
+
+    /// The last column of a section ends where its text ends. A box there
+    /// still settles level with the last line beside it, if that is less
+    /// than a line away.
+    fn closing_box(&self, c: &Column<'_>, limit: f64, level: Option<f64>, grid: f64) -> Option<f64> {
+        let s = c.tail();
+        if self.policy.boxes == Boxes::Off
+            || !matches!(self.items[s.item].content, Content::Inset(_))
+            || c.slices.len() < 2 && !c.titled
+            || s.lines.start > 0
+        {
+            return None;
+        }
+        let foot = self.ink(c);
+        let px = fraction((level? - foot).min(limit - foot), grid);
+        (px > grid * 0.1).then_some(px)
+    }
+
+    fn last_box(&self, c: &Column<'_>, limit: f64, top: f64, grid: f64, beside: bool, gap: &mut Gap) {
+        let s = c.tail();
+        if !matches!(self.items[s.item].content, Content::Inset(_)) {
+            return;
+        }
+        let opens = c.slices.len() == 1 && !c.titled;
+        if opens && (c.anchor || c.band > 0 || top <= 0. || !self.flows) {
+            return;
+        }
+        let closing = !self.flows;
+        let part = s.lines.start > 0;
+        let foot = if part { limit } else { ((limit + EPS) / grid).floor() * grid };
+        let mut px = foot - self.ink(c);
+        if closing && !opens && !part {
+            px = fraction(px, grid);
+            gap.lines = 0;
+        }
+        if px > grid * 0.1 && beside {
+            if self.policy.boxes != Boxes::Off {
+                let key = if opens { Key::Head(s.page as u32, s.column as u32) } else { Key::Block(s.item) };
+                gap.candidates.push(Candidate { key, kind: Kind::Box(px), item: s.item });
+            }
+            gap.lines = gap.lines.max((px / grid + EPS).floor() as usize);
+        }
+    }
+
+    fn places(&self, c: &Column<'_>, top: f64, first: usize, floats: &[(usize, &Slice)], gap: &mut Gap) {
+        let closing = !self.flows;
+        let styles = self.plan.styles;
+        let mut visible = c.titled;
+        for (i, s) in c.slices.iter().enumerate() {
+            let item = &self.items[s.item];
+            if hidden(item) || item.style.span && matches!(item.content, Content::Designed(_)) {
+                continue;
+            }
+            let opens = !std::mem::replace(&mut visible, true);
+            if matches!(item.content, Content::Inset(_)) {
+                continue;
+            }
+            let leads = i == 0 && !c.anchor;
+            let under = leads && c.band == 0 && top > 0.;
+            let head = Key::Head(s.page as u32, s.column as u32);
+            let mut add = |key, kind| {
+                gap.candidates.push(Candidate { key, kind, item: s.item });
+            };
+            let fresh = s.lines.start == 0 && !matches!(&item.content, Content::Text { generated: Some(_), .. });
+            let prev = i.checked_sub(1).map(|p| &self.items[c.slices[p].item]);
+            let heading = if let Role::Heading(n) = item.role { Some(n) } else { None };
+            if let Some(level) = heading
+                && (!leads && !(opens && closing) || under && !closing)
+                && i + 1 < c.slices.len()
+            {
+                add(if under { head } else { Key::Block(s.item) }, Kind::Heading(level));
+            } else if under && !closing {
+                add(head, Kind::Float(self.wide(c, first, floats)));
+            } else if heading.is_none()
+                && fresh
+                && let Some(prev) = prev
+            {
+                let list = matches!(prev.role, Role::ListItem(_));
+                let display =
+                    matches!(prev.role, Role::Formula | Role::Score) || matches!(prev.content, Content::Inset(_));
+                if list && !matches!(item.role, Role::ListItem(_)) {
+                    add(Key::Block(s.item), Kind::List);
+                } else if display && !matches!(item.role, Role::Formula | Role::Score) {
+                    add(Key::Block(s.item), Kind::Display);
+                }
+            }
+            if self.policy.loose > 0
+                && item.role == Role::Paragraph
+                && s.lines == (0..item.lines())
+                && item.lines() >= 2
+                && !item.style.span
+                && adjustable(styles, &item.style)
+                && matches!(&item.content, Content::Text { paragraph, generated: None, .. } if paragraph.opening.is_none())
+            {
+                add(Key::Block(s.item), Kind::Loose);
+            }
+        }
+    }
+
+    /// The lowest float over this column that also stands over another one.
+    fn wide(&self, c: &Column<'_>, first: usize, floats: &[(usize, &Slice)]) -> Option<Wide> {
+        let count = self.plan.styles.page.frames(0, self.plan.styles.body.rtl).len();
+        let head = c.slices[0].y;
+        floats
+            .iter()
+            .filter_map(|&(i, f)| {
+                let Content::Display(d) = &self.items[f.item].content else { return None };
+                let span = if f.wide { 0..count } else { f.column..(f.column + d.columns.max(1)).min(count) };
+                (span.len() > 1 && span.contains(&c.index) && f.y + f.depth <= head + 0.5)
+                    .then(|| (f.y + f.depth, Wide { slice: first + i, under: span.len() }))
+            })
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, w)| w)
+    }
+}
+
+/// What is left of a distance after its whole lines.
+fn fraction(px: f64, grid: f64) -> f64 {
+    px - (px / grid + EPS).floor() * grid
+}

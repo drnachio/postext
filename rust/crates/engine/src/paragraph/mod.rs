@@ -87,7 +87,7 @@ fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
 // The direction of a box says nothing about the majority script of
 // the words in it. A Latin story in an RTL frame can still tighten.
 // Use the same Unicode joining table as the rich word measurer.
-fn mostly_joining(value: &str) -> bool {
+pub(crate) fn mostly_joining(value: &str) -> bool {
     use postext_measure::rich::tokenize::joins_letters;
     use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
     if value.is_ascii() {

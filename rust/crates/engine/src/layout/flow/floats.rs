@@ -339,7 +339,6 @@ impl Floats {
         let height = style.writing.depth(frames[0]);
         let origin = style.page_to_flow(style.trim()).bounds(style.content_area(0)).y;
         let cols = frames.len() as u32;
-        let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
         debug_assert!(flow.slices.is_sorted_by_key(|s| s.item));
         let mut chapters = BTreeMap::new();
         let mut starts = groups::Starts::default();
@@ -551,10 +550,7 @@ impl Floats {
                         || (entry.position == FloatPosition::Auto
                             || entry.position == FloatPosition::Unrecognised
                                 && anchored.is_some_and(|(p, _)| p == page))
-                            && (!wide || !first)
-                            && (!first && item.is_strip()
-                                || upright && column > 0
-                                || (depth + grid) <= height * fraction));
+                            && (!wide || !first));
                 let (at, band) = if top {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
                     (origin_y + head, Band { head: head + need, foot, ..Band::default() })

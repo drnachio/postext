@@ -8,9 +8,13 @@ use crate::{
 use std::num::NonZeroU32;
 
 /// A change of hyperlink alone must not disable kerning around a word.
+/// Neither does inline code that has no style of its own.
 /// Authored styling and adjacent distinct targets retain their boundaries.
-pub(super) fn joined(one: &Span, two: &Span) -> bool {
-    matches!((&one.role, &two.role), (Inline::Text, Inline::Link(_)) | (Inline::Link(_), Inline::Text))
+pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
+    let word = |s: &Span| matches!(s.role, Inline::Text) || plain_code && matches!(s.role, Inline::Code);
+    let link = |s: &Span| matches!(s.role, Inline::Link(_));
+    let code = matches!(one.role, Inline::Code) || matches!(two.role, Inline::Code);
+    (word(one) && link(two) || link(one) && word(two) || code && word(one) && word(two))
         && one.marks == two.marks
         && one.range.end == two.range.start
 }

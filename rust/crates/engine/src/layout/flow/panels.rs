@@ -78,6 +78,7 @@ impl Flow {
                 used_height: used,
                 blocks_in_col: u32::from(used > 0.),
                 pending_spacing: self.cursor.pending_spacing,
+                exact_spacing: self.cursor.exact_spacing,
                 ..FlowCursor::default()
             };
         }
@@ -96,10 +97,25 @@ impl Flow {
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
-            let y = closing::origin(cursor, item.style.before, frame.snap_top, grid);
+            let mut y = closing::origin(cursor, item.style.before, frame.snap_top, grid);
+            if occupied {
+                if start.row == 0 {
+                    y += plan.levers.above(index);
+                }
+            } else {
+                y += plan.levers.head(cursor.page_index, cursor.col_index);
+            }
             let key = (cursor.page_index as usize, self.band);
-            if cols > 1
+            if let Some(caps) = &plan.levers.caps {
+                if cols > 1
+                    && cursor.col_index == 0
+                    && let Some(&cut) = caps.get(&key)
+                {
+                    out.caps.entry(key).or_insert(cut);
+                }
+            } else if cols > 1
                 && plan.styles.page.balance
+                && !plan.levers.open
                 && grid > 0.
                 && cursor.col_index == 0
                 && cursor.used_height <= 0.

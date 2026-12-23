@@ -96,7 +96,13 @@ impl Composer {
         }
         // Vertical composition has its own rotation, compression and
         // combined-number policy. Hard breaks still delimit paragraphs.
-        if style.writing.vertical() || raw.contains(['\n', '\u{2028}', '\u{2029}']) || style.small_caps {
+        // A design label in Chinese or Japanese closes its punctuation as
+        // the text does, on one line however long it is.
+        let cells = measure == Measure::Design
+            && rows.is_none()
+            && super::cjk::route(raw, style, true) == super::cjk::Route::Cells;
+        let width = if cells { width.max((raw.len() + 1) as f64 * style.text.size * 3.) } else { width };
+        if cells || style.writing.vertical() || raw.contains(['\n', '\u{2028}', '\u{2029}']) || style.small_caps {
             return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
         }
         let mut stacks = faces::Stacks::default();

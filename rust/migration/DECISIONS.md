@@ -8610,3 +8610,31 @@ retained edits share one answer.
 Rebreaking the remaining text of a tightened paragraph keeps the
 tracking of its accepted lines (ADR 313). Store that value on the
 result. A third column needs it as much as the second.
+
+## 315 — Balance columns in rounds over whole placements (#2679)
+
+A column that ends short takes whole grid lines where a reader
+expects space: a box that closes it, headings, the end of a list,
+under a formula, box or float. Paragraphs run a line long only
+after that. `layout/flow/stretch` proposes these levers for every
+short column at once, places the document again and compares each
+run of pages between two forced breaks. It keeps the share of a
+run that leaves fewer empty lines and refuses the others. At most
+ten rounds change a run and thirty change a document, first with
+the closing bands uncut, then after their cuts.
+
+The kernel knows nothing of editorial order. It accepts space
+above a block or at the head of a column, and only when its caller
+asks through `FlowEdges` or a block flag. 1.x embeds the same
+kernel, passes neither and places what it placed before.
+
+Trials do not mutate the measured chapter. Each paragraph record
+keeps its longer and shorter setting, with the limits and width
+that produced them. An edit elsewhere reads them again. A block
+that a round could have moved is marked as sensitive, so an edit
+to it takes the complete path and has to equal a fresh composition.
+
+The space after a paragraph container follows its last block. The
+grid snap covers what it can of the bottom margin and the next
+block receives only the rest. Keep both quantities separate in
+the kernel instead of adding a rounded sum in the engine.

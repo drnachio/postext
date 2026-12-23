@@ -3,8 +3,14 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {load,p,missing,openings} from './faces.mjs';
+import {createCiteprocEngine,STYLES,LOCALES} from '../../../packages/postext-citeproc/dist/index.js';
 
 export async function projects(sample){
+  // Without its two optional engines 1.x prints a grey box for each
+  // formula and the raw key of each citation, unlike a published book.
+  await p.initMathEngine();
+  assert(p.isMathReady(),'the chapters need a running math engine');
+  p.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));
   const cases=JSON.parse(readFileSync(new URL('../results/heading-uses-isolated.json',import.meta.url),'utf8'));
   const {openBundleZip,readBundle}=await load('bundle/index');
   const root=new URL('../../../',import.meta.url);
@@ -27,7 +33,7 @@ export async function projects(sample){
       const pos=raw.match(/^\s*#{1,6}[\t ]+/)?.[0].length;
       if(pos===undefined){console.warn('non-ATX heading',key,raw.slice(0,40));continue}
       assert.deepEqual([...missing],[],key);
-      rows.push(sample({key,markdown,resources:catalog,config},block.sourceStart+pos,'2 '));
+      rows.push({...sample({key,markdown,resources:catalog,config},block.sourceStart+pos,'2 '),inspectChapters:true});
     }
   }
   return rows;

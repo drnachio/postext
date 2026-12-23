@@ -167,6 +167,7 @@ pub extern "C" fn layout_paginate_flow(
             blocks_in_col,
             trailing_headings,
             regains_under: regains_under != 0,
+            exact_spacing: None,
         };
         let slices =
             paginate_flow_run(block_count, &s.flow_blocks_u32, &s.flow_blocks_f64, cfg, initial, &mut s.flow_out);

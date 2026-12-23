@@ -24,6 +24,7 @@ mod objects;
 mod opening;
 mod outline;
 mod parts;
+mod passages;
 mod reuse;
 mod sections;
 pub(crate) use flow::{Tail, fixed::SheetPlan};
@@ -139,6 +140,9 @@ impl Item {
                 paragraph.depth
             }
             Content::Inset(frame) => frame.depth(0..frame.rows()),
+            Content::Text { paragraph, .. } if let Some((depth, _)) = self.style.band => {
+                depth / paragraph.lines.len().max(1) as f64
+            }
             _ => self.style.text.leading,
         }
     }

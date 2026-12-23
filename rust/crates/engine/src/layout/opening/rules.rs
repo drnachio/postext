@@ -1,6 +1,7 @@
 //! Determine eligibility while walking the parsed chapter. The innermost
 //! paragraph group owns its first running paragraph. A routed heading can
 //! still supply an initial when it occupies a different story.
+use crate::layout::passages::Container;
 use crate::{Block, BlockKind, ParagraphStyle, ParsedChapter, Styles, style::dim};
 use serde_json::Value;
 use std::sync::Arc;
@@ -104,15 +105,20 @@ impl Rule {
 }
 
 pub(in crate::layout) struct Passage<'a> {
-    pub name: Option<&'a str>,
     source: Option<&'a Block>,
+    pub container: Option<Arc<Container>>,
     seen: bool,
 }
 impl<'a> Passage<'a> {
     pub fn new(source: Option<&'a Block>) -> Self {
-        let name = source.and_then(|b| b.attrs.get("style").map(String::as_str));
         let source = source.filter(|b| matches!(&b.kind,BlockKind::Begin(s) if s.as_ref()=="paragraphs"));
-        Self { name, source, seen: false }
+        Self { source, container: None, seen: false }
+    }
+    /// The innermost container with a style, and whether it is the one
+    /// that the next closing fence ends.
+    pub fn innermost(stack: &[Self]) -> Option<(&Arc<Container>, bool)> {
+        let at = stack.iter().rposition(|p| p.container.is_some())?;
+        Some((stack[at].container.as_ref()?, at + 1 == stack.len()))
     }
     pub fn group(stack: &mut [Self], b: &Block) -> Option<(&'a Block, bool)> {
         if !matches!(b.kind, BlockKind::Paragraph) || b.verse || b.footnote.is_some() {

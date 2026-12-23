@@ -390,7 +390,27 @@ impl<'a> Reader<'a> {
             }
             "begin" => self.table(depth),
             "ce" => super::chemistry::molecule(self.raw()?),
-            "text" | "textrm" | "textnormal" | "mbox" | "textit" | "textbf" | "operatorname" => {
+            // The name is mathematics in the upright face. The starred form
+            // sets its limits as those of a maximum.
+            "operatorname" => {
+                let star = self.eat("*");
+                let mark = |mut n: Node| {
+                    n.operator = true;
+                    n
+                };
+                let rest = self.rest;
+                let s = self.raw()?;
+                Ok(if s.contains(['\\', '{', '}', '$', '^', '_']) {
+                    self.rest = rest;
+                    mark(Node::row(styled(self.argument_nodes(depth)?, "normal")))
+                } else if star {
+                    Node::token("mo", text_group(s)).attr("movablelimits", "true")
+                } else {
+                    let name = mark(Node::token("mi", text_group(s)));
+                    if s.trim().chars().count() == 1 { name.attr("mathvariant", "normal") } else { name }
+                })
+            }
+            "text" | "textrm" | "textnormal" | "mbox" | "textit" | "textbf" => {
                 let s = self.raw()?.replace("\\%", "%").replace("\\&", "&").replace("\\#", "#");
                 let s = s.as_str();
                 if s.contains('$') && cmd == "text" {
@@ -428,8 +448,7 @@ impl<'a> Reader<'a> {
                 if s.contains(['\\', '{', '}', '$']) {
                     return Err(bad("nested text markup"));
                 }
-                let mut token = Node::token(if cmd == "operatorname" { "mi" } else { "mtext" }, text_group(s));
-                token.operator = cmd == "operatorname";
+                let token = Node::token("mtext", text_group(s));
                 Ok(match cmd {
                     "textbf" => token.attr("mathvariant", "bold"),
                     "textit" => token.attr("mathvariant", "italic"),

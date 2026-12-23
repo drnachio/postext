@@ -307,6 +307,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         if row["inspectCallouts"] == true {
             return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::callouts);
         }
+        if row["inspectChapters"] == true {
+            return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::chapters);
+        }
         let project =
             if row["includeChildren"] == true { super::mixed::project::<true> } else { super::mixed::project::<false> };
         return super::float_growth::measure(&engine, doc, edit, rec, project);

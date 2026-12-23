@@ -382,7 +382,7 @@ pub(super) fn build(
         style.after = below.max(inset.map_or(0., |p| p.after));
     } else if floating.is_none() {
         style.before = style.text.leading;
-        style.after = 0.;
+        style.after = plan.styles.body.after;
     }
     let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;
     let mut sizing_plan = None;

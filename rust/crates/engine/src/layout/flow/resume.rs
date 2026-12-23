@@ -193,7 +193,8 @@ pub(in crate::layout) fn resume(
     let mut source = entries.iter_from(start.index);
     let len = entries.len() - start.index;
     let styles = old.styles();
-    let plan = Geometry { chapters: &[], rows: super::RowOrigin::Paragraph, styles, max_pages };
+    let plan =
+        Geometry { chapters: &[], rows: super::RowOrigin::Paragraph, styles, max_pages, levers: &super::stretch::NONE };
     let config = run_config(&plan);
     let space = floats::Space::default();
     let mut flow = Flow::default();

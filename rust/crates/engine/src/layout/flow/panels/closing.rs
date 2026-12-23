@@ -80,7 +80,7 @@ pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64)
     if cursor.blocks_in_col == 0 {
         return cursor.used_height;
     }
-    let y = cursor.used_height + cursor.pending_spacing.max(before);
+    let y = cursor.used_height + cursor.owed(true).max(before);
     if snap_top || cursor.regains_under { snap(y, grid) } else { y }
 }
 
@@ -213,7 +213,7 @@ fn find(
             {
                 depth -= fit.slack;
             }
-            return Some(Cut { depth, natural: current.tallest, after_layout: false });
+            return Some(Cut { depth, natural: current.tallest, after_layout: false, closing: true });
         }
     }
     None

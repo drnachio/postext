@@ -33,9 +33,9 @@ impl Flow {
         &mut self,
         plan: &Geometry<'_>,
         items: &[Item],
+        first: usize,
         cfg: FlowRunConfig,
         room: f64,
-        extras: &[f64],
     ) -> Option<f64> {
         let following = &items[1..];
         let count = following
@@ -70,15 +70,18 @@ impl Flow {
         self.heading_follows = false;
         self.external_next = false;
         self.following_space = 0.;
-        self.pack(plan, &following[..following.len().min(count + 1)], cfg.baseline_grid);
+        self.pack(plan, &following[..following.len().min(count + 1)], first + 1, cfg.baseline_grid);
         // The spanning title lives in the preceding run. Pass its keep
         // to the first body block just as pack does within a run.
         if count == 0 {
             self.ints[1] |= super::BLK_FLAG_KEEP_WITH_NEXT;
         }
-        for (i, &extra) in extras.iter().take(count).enumerate() {
-            let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
-            *before = before.max(items[i].style.after) + extra;
+        for (i, title) in items.iter().take(count).enumerate() {
+            let extra = plan.levers.above(first + 1 + i);
+            if extra > 0. {
+                let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
+                *before = before.max(title.style.after) + extra;
+            }
         }
         paginate_flow_run(
             probe,
@@ -96,6 +99,7 @@ impl Flow {
         &mut self,
         plan: &Geometry<'_>,
         items: &[Item],
+        first: usize,
         cfg: FlowRunConfig,
         space: &floats::Space,
         out: &mut Pagination,
@@ -123,7 +127,7 @@ impl Flow {
         let group = space.group(page, self.band);
         let offset = group.offset(page, 0, true);
         let bottom = snap(last.max(self.top + offset));
-        let top = snap(bottom + self.cursor.pending_spacing.max(item.style.before));
+        let top = snap(bottom + self.cursor.owed(true).max(item.style.before));
         let limit = offset + group.available(page, 0, true, cfg.col_height);
         let body = &plan.styles.body;
         let title = head.depth + item.style.after;
@@ -152,10 +156,10 @@ impl Flow {
             && let Some(previous) = out.caps.get(&key)
             && previous.natural > bottom + FIT_EPS
         {
-            let at = snap(snap(previous.natural) + self.cursor.pending_spacing.max(item.style.before));
+            let at = snap(snap(previous.natural) + self.cursor.owed(true).max(item.style.before));
             prior = Some(at);
             self.deferred_cap = at + title + min_lines as f64 * grid > limit + FIT_EPS
-                || self.keep_headings(plan, items, cfg, limit - at, &[]).is_some();
+                || self.keep_headings(plan, items, first, cfg, limit - at).is_some();
         }
         if item.style.keep_next
             && let Some(next) = items.get(1)
@@ -211,7 +215,7 @@ impl Flow {
         // First check the minimum against the snapped title. Only
         // a title that entered its band can leave a reservation behind.
         if item.style.keep_next
-            && let Some(spacing) = self.keep_headings(plan, items, cfg, limit - top, &[])
+            && let Some(spacing) = self.keep_headings(plan, items, first, cfg, limit - top)
         {
             if let Some(band) = out.boundaries.get_mut(&key) {
                 band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
@@ -224,103 +228,5 @@ impl Flow {
         }
         self.top = top - offset;
         self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
-    }
-}
-
-impl Flow {
-    /// An uninterrupted run below an opener can absorb whole lines
-    /// above the interior headings. With no intervening floats or
-    /// adjustable paragraphs, this translation preserves all breaks.
-    pub(super) fn balance_heading_runs(
-        &mut self,
-        plan: &Geometry<'_>,
-        items: &[Item],
-        cfg: FlowRunConfig,
-        space: &floats::Space,
-        out: &mut Pagination,
-    ) {
-        let policy = &plan.styles.settings["headings"]["balancing"];
-        let grid = cfg.baseline_grid;
-        let max = policy["maxLinesPerHeading"].as_u64().unwrap_or(4) as usize;
-        if max == 0
-            || cfg.cols_per_page != 1
-            || grid <= 0.
-            || policy["enabled"] == false
-            || plan.styles.page.writing.vertical()
-        {
-            return;
-        }
-        for end in 1..out.slices.len() {
-            let last = &out.slices[end - 1];
-            let next = &out.slices[end];
-            if last.page + 1 != next.page
-                || last.item + 1 != next.item
-                || !matches!(items[last.item].role, Role::Heading(_))
-                || items[next.item].style.break_before != PageBreak::Auto
-                || !matches!(items[next.item].content, Content::Text { .. })
-                || space.available(last.page as u32, 0, false, cfg.col_height) != cfg.col_height
-            {
-                continue;
-            }
-            let spare = ((cfg.col_height - last.y - last.depth + FIT_EPS) / grid).floor() as usize;
-            if spare == 0 {
-                continue;
-            }
-            let mut first = end - 1;
-            while first > 0
-                && out.slices[first - 1].page == last.page
-                && out.slices[first - 1].item + 1 == out.slices[first].item
-                && matches!(items[out.slices[first - 1].item].role, Role::Heading(_))
-            {
-                first -= 1;
-            }
-            let run = &out.slices[first..end];
-            let head = &run[0];
-            if run.len() < 3
-                || head.y != 0.
-                || !items[head.item].style.span
-                || !matches!(items[head.item].content, Content::Designed(_))
-                || run[1..].iter().any(|s| {
-                    s.wide
-                        || s.floating
-                        || items[s.item].style.hidden
-                        || !matches!(items[s.item].content, Content::Text { .. })
-                })
-            {
-                continue;
-            }
-            // One line per candidate per round, higher headings first.
-            // The final heading cannot take a line above itself.
-            let mut order: Vec<_> = (1..run.len() - 1).collect();
-            order.sort_unstable_by_key(|&i| {
-                let Role::Heading(level) = items[run[i].item].role else { unreachable!() };
-                (level, i)
-            });
-            let mut extra = vec![0.; order.len()];
-            for (rank, &i) in order.iter().enumerate() {
-                let lines = spare.saturating_sub(rank).div_ceil(order.len()).min(max);
-                extra[i - 1] = lines as f64 * grid;
-            }
-            if head.page > 0
-                && let Some((&(page, band), b)) =
-                    out.boundaries.range((head.page - 1, 0)..=(head.page - 1, usize::MAX)).next_back()
-                && b.reservation.is_some()
-            {
-                // A stretched heading may leave the preceding frame
-                // sooner. Re-run just that keep before changing ink.
-                let Some(spacing) = self.keep_headings(plan, &items[head.item..], cfg, cfg.col_height - b.top, &extra)
-                else {
-                    continue;
-                };
-                out.heading_space.insert((page, band + 1, 0), spacing);
-            }
-            let mut shift = 0.;
-            for (i, s) in out.slices[first + 1..end].iter_mut().enumerate() {
-                let gap = extra.get(i).copied().unwrap_or(0.);
-                s.before += gap;
-                shift += gap;
-                s.y += shift;
-            }
-        }
     }
 }

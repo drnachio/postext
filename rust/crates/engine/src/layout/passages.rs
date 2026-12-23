@@ -1,0 +1,156 @@
+//! `:::paragraphs` containers. Each fence resolves once to the style of
+//! its paragraphs, the style of a paragraph that closes it and the space
+//! due around it. The fence itself is not a block: its margins act on the
+//! space already pending between the blocks around it.
+use super::{Content, Item, inset::length};
+use crate::{Alignment, Block, BlockKind, ParagraphStyle, Styles, vdt::Role};
+use std::sync::Arc;
+
+/// A length written on a fence or heading. A bare number counts characters.
+pub(super) fn extent(raw: &str, dpi: f64, em: f64) -> Option<f64> {
+    match raw.trim().parse::<f64>() {
+        Ok(n) if n >= 0. && n.is_finite() => Some(n * em),
+        _ => length(raw, dpi, em),
+    }
+}
+
+pub(super) struct Container {
+    pub style: Arc<ParagraphStyle>,
+    /// Space below a paragraph that closes the container.
+    pub tail: f64,
+    pub before: f64,
+    /// The authored margin, for a container that closes on another block.
+    pub after: f64,
+    pub snap: bool,
+    pub snap_top: bool,
+    pub collapse: bool,
+}
+
+impl Container {
+    /// The container that `b` opens, or None for a fence that leaves the
+    /// text as it was. `outer` is the innermost container around it.
+    pub fn open(styles: &Styles, b: &Block, body: &ParagraphStyle, outer: Option<&Arc<Self>>) -> Option<Arc<Self>> {
+        if !matches!(&b.kind, BlockKind::Begin(name) if name.as_ref() == "paragraphs") {
+            return None;
+        }
+        let style = b.attrs.get("style");
+        let layout = |p: &mut ParagraphStyle| {
+            let mut any = false;
+            let align = b.attrs.get("align").and_then(|v| match v.trim().to_ascii_lowercase().as_str() {
+                "start" | "left" => Some(Alignment::Start),
+                "end" | "right" => Some(Alignment::End),
+                "center" | "centre" => Some(Alignment::Center),
+                "justify" => Some(Alignment::Justify),
+                _ => None,
+            });
+            if let Some(align) = align {
+                any = true;
+                p.align = align;
+                // Ragged text does not hyphenate as justified text does,
+                // unless its style has a zone of its own.
+                if align != Alignment::Justify && p.zone.is_none() {
+                    p.hyphenate = false;
+                }
+            }
+            for (name, end) in [("indent", false), ("endIndent", true)] {
+                let Some(raw) = b.attrs.get(name) else { continue };
+                any = true;
+                let px = extent(raw, p.dpi, p.text.size);
+                if let Some(px) = px {
+                    // Without an end inset the start one serves both sides.
+                    let other = p.end_inset.unwrap_or(p.inset);
+                    p.end_inset = Some(if end { px } else { other });
+                    if !end {
+                        p.inset = px;
+                    }
+                }
+            }
+            any
+        };
+        if let Some(key) = style {
+            let mut style = styles.named.get(key)?.clone();
+            let mut own = style.as_ref().clone();
+            if layout(&mut own) {
+                style = Arc::new(own);
+            }
+            return Some(Arc::new(Self {
+                tail: if style.after < 0. { style.after } else { style.after.max(style.between) },
+                before: style.before,
+                after: style.after,
+                snap: style.snap_container,
+                snap_top: style.snap_top == Some(true),
+                collapse: style.collapse_containers,
+                style,
+            }));
+        }
+        // Attributes alone: the text around the fence, with no margins of
+        // the fence's own.
+        let mut own = outer.map_or(body, |c| &c.style).clone();
+        if !layout(&mut own) {
+            return None;
+        }
+        if outer.is_none() {
+            own.between = own.after;
+        }
+        Some(Arc::new(Self {
+            tail: outer.map_or(own.after, |c| c.tail),
+            before: 0.,
+            after: 0.,
+            snap: outer.is_none_or(|c| c.snap),
+            snap_top: outer.is_some_and(|c| c.snap_top),
+            collapse: outer.map_or(own.collapse_containers, |c| c.collapse),
+            style: Arc::new(own),
+        }))
+    }
+}
+
+/// Container margins met since the last block of the flow. A positive one
+/// collapses with the space already pending and a negative one is added to
+/// it, in the order written.
+pub(super) struct Margins {
+    at: usize,
+    pull: f64,
+    floor: f64,
+}
+
+impl Default for Margins {
+    fn default() -> Self {
+        Self { at: 0, pull: 0., floor: f64::NEG_INFINITY }
+    }
+}
+
+impl Margins {
+    pub fn push(&mut self, next: usize, margin: f64) {
+        if self.is_empty() {
+            self.at = next;
+        }
+        if margin < 0. {
+            self.pull += margin;
+            self.floor += margin;
+        } else {
+            self.floor = self.floor.max(margin);
+        }
+    }
+    pub fn is_empty(&self) -> bool {
+        self.pull == 0. && self.floor == f64::NEG_INFINITY
+    }
+    /// Give the margins to the first block of the flow after the fences.
+    /// Notes and floats take no room here, and a break drops them.
+    pub fn settle(&mut self, list: &mut [Item]) {
+        if self.is_empty() {
+            return;
+        }
+        let next = list.iter_mut().skip(self.at).find(|item| {
+            !matches!(item.role, Role::Note(_))
+                && !matches!(&item.content, Content::Display(d) if d.floating.is_some())
+                && !matches!(item.content, Content::HeadingAnchor)
+        });
+        let Some(item) = next else { return };
+        if !matches!(item.content, Content::Control(_)) {
+            let style = Arc::make_mut(&mut item.style);
+            style.before = style.before.max(self.floor);
+            style.pull = self.pull;
+        }
+        *self = Self::default();
+    }
+}

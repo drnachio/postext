@@ -48,6 +48,7 @@ fn class(n: &Node) -> i8 {
             },
             _ => operator(n).0,
         },
+        "mrow" | "mstyle" if n.operator => OP,
         "mi" if n.operator || super::super::symbols::function(&n.text) => OP,
         "mspace" => SPACE,
         "mrow"

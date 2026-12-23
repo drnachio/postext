@@ -8,7 +8,10 @@ use crate::{
     vdt::{LineRole, Role},
 };
 use postext_layout::paginate::ColumnTurn;
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 const WIDTH_TOLERANCE: f64 = 0.5;
 
@@ -26,9 +29,23 @@ pub(super) struct Fitting<'a, 'p> {
     pub figures: &'a mut floats::widths::Widths,
     pub stats: &'a mut Statistics,
     pub original: &'a mut BTreeMap<usize, Paragraph>,
+    /// Paragraphs that balancing set a line longer or shorter.
+    pub keep: BTreeSet<usize>,
 }
 
-impl Fitting<'_, '_> {
+impl<'p> Fitting<'_, 'p> {
+    /// The same measurements for one more placement.
+    pub fn again(&mut self) -> Fitting<'_, 'p> {
+        Fitting {
+            plan: self.plan,
+            worker: self.worker,
+            work: self.work,
+            figures: self.figures,
+            stats: self.stats,
+            original: self.original,
+            keep: self.keep.clone(),
+        }
+    }
     pub fn fit(&mut self, items: &mut [Item], proposals: &[Slice]) -> Result<bool> {
         self.figures.fit(self.plan, self.worker, items, proposals)
     }
@@ -55,7 +72,7 @@ pub(super) fn place(
         let item = &mut items[index];
         // A tracking change selected by the final balancing pass
         // belongs to that paragraph even on a retry.
-        if !fit.work.sensitive.contains(&item.id)
+        if !fit.keep.contains(&index)
             && let Content::Text { paragraph, .. } = &mut item.content
         {
             *paragraph = prior;

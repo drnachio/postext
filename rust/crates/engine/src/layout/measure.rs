@@ -1,6 +1,7 @@
 use super::{
     Content, Control, Item, Plan, Working, inset, objects,
     opening::{self, Passage},
+    passages::{Container, Margins},
     reuse::Input,
 };
 use crate::{
@@ -25,6 +26,100 @@ fn role(b: &Block) -> Role {
         BlockKind::ListItem(_, n, _) => Role::ListItem(*n),
         _ => Role::Paragraph,
     }
+}
+
+/// Whether a paragraph opens at the edge of its measure: under a heading or
+/// an explicit space, at the head of a box, or after the formula it cut.
+/// Fences do not count as blocks, and neither does a float.
+fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block) -> bool {
+    let c = &plan.chapters[chapter];
+    let settings = &plan.styles.settings;
+    let previous = index.checked_sub(1).and_then(|i| c.block(i));
+    if b.continues
+        || settings["math"]["indentAfterDisplay"] == false
+            && previous.is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
+    {
+        return true;
+    }
+    let after_heading = settings["bodyText"]["indentAfterHeading"] == false;
+    // What a box does follows what headings do, unless it is written.
+    let in_box = match &plan.doc.config()["bodyText"]["indentFirstInBox"] {
+        serde_json::Value::Bool(v) => !v,
+        _ => after_heading,
+    };
+    if !after_heading && !in_box {
+        return false;
+    }
+    let (mut space, mut boxed, mut closed) = (false, false, 0_usize);
+    let mut heading = false;
+    for p in (0..index).rev().filter_map(|i| c.block(i)) {
+        match &p.kind {
+            BlockKind::Directive(name) => space |= name.as_ref() == "space",
+            BlockKind::End(_) => closed += 1,
+            BlockKind::Begin(_) if closed > 0 => closed -= 1,
+            BlockKind::Begin(name) => boxed |= name.as_ref() == "callout",
+            BlockKind::Resource(key) if plan.doc.block_resource(p).is_some_and(|v| !objects::inline(plan, key, &v)) => {
+            }
+            kind => {
+                heading = matches!(kind, BlockKind::Heading(_));
+                break;
+            }
+        }
+    }
+    (space || heading) && after_heading || boxed && in_box
+}
+
+/// A heading's own `indent`, `firstLineIndent` and `jidori`. A bare number
+/// counts characters of the body and 0 clears what the level sets.
+fn place_attributes(style: &mut Arc<ParagraphStyle>, b: &Block, body: f64) {
+    let read = |name: &str| b.attrs.get(name).and_then(|raw| super::passages::extent(raw, style.dpi, body));
+    let (indent, first) = (read("indent"), read("firstLineIndent"));
+    let fill = b.attrs.get("jidori").map(|raw| raw.trim().parse::<f64>().ok().filter(|n| *n > 1. && n.is_finite()));
+    if indent.is_none() && first.is_none() && fill.is_none() {
+        return;
+    }
+    let s = Arc::make_mut(style);
+    if let Some(px) = indent {
+        (s.inset, s.end_inset) = (px, Some(0.));
+    }
+    if let Some(px) = first {
+        s.first_indent = px;
+    }
+    if let Some(fill) = fill {
+        s.fill = fill;
+    }
+}
+
+/// The whole body lines a heading takes and how far down them its first
+/// line goes. The middle of its characters meets the middle of the body
+/// characters that the same lines would hold.
+fn line_band(
+    worker: &mut Composer,
+    body: &ParagraphStyle,
+    p: &Paragraph,
+    style: &ParagraphStyle,
+    span: u32,
+) -> Result<(f64, f64)> {
+    let pitch = body.text.leading;
+    let leading = style.text.leading;
+    let count = p.lines.len() as f64;
+    let lines = f64::from(span).max(((count * leading - 0.01) / pitch).ceil()).max(1.);
+    let mut axis = |style: &ParagraphStyle| -> Result<f64> {
+        let depth = style.text.leading;
+        if style.writing.vertical() {
+            return Ok(depth / 2.);
+        }
+        let sample = worker.mark("中", style, 1e7)?;
+        let central = sample
+            .and_then(|l| l.runs.first().map(|r| r.font))
+            .and_then(|font| worker.fonts().get(font))
+            .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
+        Ok(depth * 0.8 - central * style.text.size)
+    };
+    let centre = axis(body)? + (lines - 1.) * pitch / 2.;
+    let own = axis(style)? + (count - 1.) * leading / 2.;
+    let depth = lines * pitch;
+    Ok((depth, (centre - own).max(0.).min((depth - count * leading).max(0.))))
 }
 
 // Local edits can only publish without the diagnostic pass if it would
@@ -234,6 +329,7 @@ pub(super) fn all(
         let mut hidden_through = None;
         let mut part_end = None;
         let mut names: Vec<Passage<'_>> = vec![];
+        let mut margins = Margins::default();
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
         let mut notes = vec![];
@@ -259,6 +355,9 @@ pub(super) fn all(
                 job.send(Stage::Measure, count - 1, Some(total))?
             } else {
                 job.cancel.check()?
+            }
+            if scopes.is_empty() {
+                margins.settle(&mut list);
             }
             let id = BlockId { chapter, index };
             if hidden_through.is_some_and(|end| index <= end) {
@@ -444,11 +543,32 @@ pub(super) fn all(
                     continue;
                 }
                 BlockKind::Begin(_) => {
-                    names.push(Passage::new(Some(b)));
+                    let mut passage = Passage::new(Some(b));
+                    let outer = Passage::innermost(&names).map(|(c, _)| c);
+                    passage.container = Container::open(plan.styles, b, enclosing, outer);
+                    if let Some(c) = &passage.container
+                        && frame.is_none()
+                        && scopes.is_empty()
+                        && c.before != 0.
+                    {
+                        margins.push(list.len(), c.before);
+                    }
+                    names.push(passage);
                     continue;
                 }
                 BlockKind::End(_) => {
-                    names.pop();
+                    // A paragraph took the closing margin with its style.
+                    if let Some(c) = names.pop().and_then(|p| p.container)
+                        && frame.is_none()
+                        && scopes.is_empty()
+                        && c.after != 0.
+                        && !index
+                            .checked_sub(1)
+                            .and_then(|i| plan.chapters[chapter].block(i))
+                            .is_some_and(|prev| matches!(prev.kind, BlockKind::Paragraph))
+                    {
+                        margins.push(list.len(), c.after);
+                    }
                     continue;
                 }
                 #[cfg(feature = "csl")]
@@ -525,9 +645,9 @@ pub(super) fn all(
             }
             let group = Passage::group(&mut names, b);
             if matches!(b.kind, BlockKind::Paragraph)
-                && let Some(local) = names.iter().rev().filter_map(|s| s.name).find_map(|s| plan.styles.named.get(s))
+                && let Some((container, closes)) = Passage::innermost(&names)
             {
-                style = local.clone();
+                style = container.style.clone();
                 // Reapply attributes inherited from the passage after
                 // selecting its named face, language and text geometry.
                 if let Some(lang) = &b.language
@@ -541,25 +661,27 @@ pub(super) fn all(
                 if let Some(dir) = &b.direction {
                     Arc::make_mut(&mut style).rtl = dir.as_ref() == "rtl";
                 }
-                // Inside a named passage the outer margins belong only
-                // to the boundaries. Adjacent children use spaceBetween.
-                if index > 0
-                    && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Paragraph))
-                    && style.before != 0.
-                {
-                    Arc::make_mut(&mut style).before = 0.;
-                }
-                let after = match c.block(index + 1).map(|next| &next.kind) {
-                    Some(BlockKind::Paragraph) => local.between,
-                    Some(BlockKind::End(name))
-                        if name.as_ref() == "paragraphs" && local.collapse_containers && local.after >= 0. =>
-                    {
-                        local.after.max(enclosing.after)
-                    }
-                    _ => local.after,
+                let previous = index.checked_sub(1).and_then(|i| c.block(i)).map(|p| &p.kind);
+                let tail = closes && matches!(c.block(index + 1).map(|p| &p.kind), Some(BlockKind::End(_)));
+                let s = Arc::make_mut(&mut style);
+                let collapse = container.collapse && container.tail >= 0.;
+                s.after = if !tail {
+                    container.style.between
+                } else if collapse {
+                    container.tail.max(enclosing.after)
+                } else {
+                    container.tail
                 };
-                if after != style.after {
-                    Arc::make_mut(&mut style).after = after;
+                if frame.is_none() && scopes.is_empty() {
+                    // The margin above acts on the space already pending
+                    // when the fence opens. See Margins.
+                    s.before = 0.;
+                    s.snap = tail && container.snap;
+                    s.carry_after = s.snap && collapse;
+                    s.snap_top = Some(closes && container.snap_top && matches!(previous, Some(BlockKind::Begin(_))));
+                } else {
+                    // Only the first paragraph of the passage takes it.
+                    s.before = if matches!(previous, Some(BlockKind::Paragraph)) { 0. } else { container.before };
                 }
             }
             if style.hidden {
@@ -576,18 +698,14 @@ pub(super) fn all(
             }
             if matches!(b.kind, BlockKind::Math(_)) {
                 style = Arc::new(style.equation(&plan.styles.settings["math"]));
-            } else if b.continues
-                || (index > 0
-                    && plan.styles.settings["math"]["indentAfterDisplay"] == false
-                    && c.block(index - 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_))))
+            } else if matches!(b.kind, BlockKind::Paragraph)
+                && style.first_indent != 0.
+                && style.indent == 0.
+                && opens_flush(plan, chapter, index, b)
             {
                 Arc::make_mut(&mut style).first_indent = 0.;
-            } else if let BlockKind::Heading(_) = b.kind {
-            } else if index > 0
-                && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Heading(_)))
-                && plan.styles.settings["bodyText"]["indentAfterHeading"] == false
-            {
-                Arc::make_mut(&mut style).first_indent = 0.0;
+            } else if matches!(b.kind, BlockKind::Heading(_)) {
+                place_attributes(&mut style, b, plan.styles.body.text.size);
             }
             if plan.styles.settings["math"]["keepWithLeadIn"] == true
                 && c.block(index + 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
@@ -704,6 +822,14 @@ pub(super) fn all(
             if paragraph.lines.is_empty() {
                 continue;
             }
+            if let Some(lines) = style.line_span
+                && matches!(b.kind, BlockKind::Heading(_))
+                && super::headings::Head::resolve(&plan.styles.settings, b, &style).is_none()
+            {
+                let band = line_band(worker, &plan.styles.body, &paragraph, &style, lines)?;
+                let s = Arc::make_mut(&mut style);
+                (s.before, s.after, s.band) = (0., 0., Some(band));
+            }
             let marker = marker.map(|m| m.place(&paragraph));
             check(plan, id, &paragraph, &style, diagnostics)?;
             let content = if matches!(b.kind, BlockKind::Heading(_))
@@ -767,6 +893,7 @@ pub(super) fn all(
                 }
             }
         }
+        margins.settle(&mut list);
         fixed.finish(diagnostics);
         while let Some((scope, _)) = scopes.pop() {
             scope.close(&mut list, None);

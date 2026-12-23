@@ -22466,3 +22466,34 @@ to the one-line rows of `short` goes from 5 to about 38 µs. Those
 rows are remeasured for the side column, which rules out the local
 edit path. Letting that path use the width of the receiving column
 is the next saving to look for.
+
+### Balancing short columns in rounds (#2679)
+
+Build [`balance_cost`](../crates/engine/examples/balance_cost.rs)
+at 4431dd49f (A) and at this revision (B). The book has sections
+with headings, paragraphs and lists, and every page is part of one
+run without a forced break. Alternate the builds in ABBA order
+three times on an idle M4. [The receipt](results/typography/balance-cost.json)
+has nine compositions and 101 edits per pass, 41 in the long book.
+Medians of p50 / p95 / p99 in ms:
+
+| Book and operation | A | B |
+| --- | --- | --- |
+| 51 pages, one column, compose | 45.14 / 47.86 / 47.86 | 44.28 / 47.23 / 47.23 |
+| 51 pages, one column, edit | 4.40 / 4.66 / 4.82 | 3.60 / 3.91 / 4.14 |
+| 40 pages, two columns, compose | 38.97 / 42.52 / 42.52 | 47.22 / 50.19 / 50.19 |
+| 40 pages, two columns, edit | 4.24 / 4.54 / 4.70 | 4.46 / 4.82 / 4.90 |
+| 320 pages, two columns, compose | 314.48 / 324.66 / 324.66 | 393.95 / 406.18 / 406.18 |
+| 320 pages, two columns, edit | 34.06 / 34.66 / 34.91 | 42.29 / 42.91 / 43.09 |
+
+A stopped after the first short column. B tries them all, so the
+first composition of a two-column book costs 18 to 25% more at p95.
+The first version of B took 137 ms for the edit at 320 pages. Most
+of that repeated the paragraph trials of the previous revision.
+Keeping them with the measured paragraph removed it.
+
+Neither build reaches 16 ms for an edit in the long book. A page
+that balancing could move rules out the local path, and the whole
+book is then placed again from retained measurements. Placing only
+the run of pages between two forced breaks is the next saving to
+look for.

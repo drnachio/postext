@@ -2,7 +2,7 @@
 //! crop coordinates and lazy byte resolver as figures in the main flow.
 use super::{Design, Slot, geometry::Size};
 use crate::{
-    Color, Rect, Styles,
+    Color, Rect, Styles, Transform,
     layout::objects,
     paint::FramePaths,
     style::dim,
@@ -13,12 +13,15 @@ use std::sync::Arc;
 use objects::crop;
 
 /// Position a resource in a design box without reading or decoding its payload.
+/// `upright` maps the box to the sheet where the picture stands when the text
+/// around it runs vertically: the box takes the picture's proportions turned.
 pub(in crate::layout) fn image(
     v: &serde_json::Value,
     id: &str,
     doc: &crate::Document,
     styles: &Styles,
     size: (Option<f64>, Option<f64>),
+    upright: Option<Transform>,
     bounds: impl FnOnce(f64, f64) -> Rect,
 ) -> Option<Image> {
     let spec = doc.resource(id)?.editorial(doc);
@@ -45,6 +48,7 @@ pub(in crate::layout) fn image(
     };
     let w = objects::value(&data["width"], 1.) * scale * img.crop.map_or(1., |r| r.width);
     let h = objects::value(&data["height"], 1.) * scale * img.crop.map_or(1., |r| r.height);
+    let (w, h) = if upright.is_some() { (h, w) } else { (w, h) };
     let (width, height) = match size {
         (Some(x), Some(y)) => (x, y),
         (Some(x), None) => (x, x * h / w),
@@ -69,10 +73,11 @@ pub(in crate::layout) fn image(
                 .then(|| crate::Point::new(focus["x"].as_f64().unwrap_or(0.5), focus["y"].as_f64().unwrap_or(0.5))),
             ..Default::default()
         }
-        .place(b)
+        .place(upright.map_or(b, |map| map.bounds(b)))
         .ok()?;
         img.crop = (cut.source.width < 1. - 1e-6 || cut.source.height < 1. - 1e-6).then_some(cut.source);
-        img.bounds = b.intersection(cut.bounds)?;
+        let back = upright.map_or(Some(Transform::IDENTITY), Transform::inverse)?;
+        img.bounds = b.intersection(back.bounds(cut.bounds))?;
     } else {
         let fit = (width / w).min(height / h);
         let (dw, dh) = (w * fit, h * fit);
@@ -97,7 +102,7 @@ pub(in crate::layout) fn panel(v: &serde_json::Value, styles: &Styles, bounds: R
 
 impl Slot<'_> {
     fn image(&self, id: &str, plan: &Design<'_>, size: Size) -> Option<Image> {
-        image(self.definition, id, plan.doc, plan.styles, (size.width, size.height), |w, h| self.bounds(w, h))
+        image(self.definition, id, plan.doc, plan.styles, (size.width, size.height), None, |w, h| self.bounds(w, h))
     }
     fn panel(&self, styles: &Styles, bounds: Rect) -> RunningBox {
         panel(&self.definition["style"], styles, bounds, styles.body.text.size)

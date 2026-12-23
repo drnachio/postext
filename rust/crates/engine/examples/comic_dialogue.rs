@@ -15,6 +15,8 @@ mod illustrated;
 mod illustrated_input;
 #[path = "support/mixed.rs"]
 mod mixed;
+#[path = "support/placed.rs"]
+mod placed;
 #[path = "support/sheet_view.rs"]
 mod sheet_view;
 #[path = "support/utterance.rs"]

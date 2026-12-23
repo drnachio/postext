@@ -260,7 +260,11 @@ impl Lists {
                 ListKind::Bullet => measure.shape(settings.bullet(level_style))?,
             }
         };
-        let Some(line) = line else { return Ok(None) };
+        // An empty mark still sets the item: its margins, its gap and its
+        // hanging lines do not depend on what the mark prints.
+        let line = line.unwrap_or_else(|| {
+            Arc::new(crate::Line::spacer(&marker, 0., marker.text.leading, marker.text.leading * 0.8))
+        });
         let em = style.text.size;
         let px = |v| dim(v, page.dpi, em, 0.0);
         let width = if let Some(number) = previous_number {
@@ -284,8 +288,7 @@ impl Lists {
         };
         let mut placed = if metric.is_some() {
             measure.style = &marker;
-            let Some(label) = measure.shape(&line.text)? else { return Ok(None) };
-            label
+            measure.shape(&line.text)?.unwrap_or(line)
         } else {
             line
         };
@@ -310,6 +313,7 @@ impl Lists {
         self.previous_spacing = spacing;
         style.after = if ends { px(settings.dimension("marginBottom")) } else { 0.0 };
         style.snap = ends;
+        style.snap_top = Some(previous.is_none() && base["snapTopToGrid"] == true);
         let marker_start = indent + align;
         if marker_start.abs() > 1e-8 {
             Arc::make_mut(&mut placed).offset = marker_start;

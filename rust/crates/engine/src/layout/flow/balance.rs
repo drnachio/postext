@@ -1,6 +1,4 @@
-use super::{Content, FlowRunConfig, FlowRunOutput, Item, Pagination, Plan, Role, SLICE_F64_STRIDE};
-use crate::{Composer, Measures, Result, Statistics, runtime::Job};
-use std::collections::BTreeSet;
+use super::{Content, FlowRunConfig, FlowRunOutput, Item, Role, SLICE_F64_STRIDE};
 
 // A trailing band already within one line of level closes on the grid
 // *after* placement. No second solve or cursor adjustment is needed.
@@ -119,20 +117,36 @@ pub(super) fn cap(
         {
             return false;
         }
-        buf.slices_f64
-            .as_chunks::<SLICE_F64_STRIDE>()
-            .0
-            .iter()
-            .zip(buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0)
-            .all(|(s, entry)| {
-                let item = &items[entry[0] as usize];
-                let depth = match &item.content {
-                    Content::Inset(_) => s[2],
-                    _ if matches!(item.role, Role::Heading(_)) => s[2],
-                    _ => s[3],
-                };
-                space.top(page, entry[3]) + s[0] + depth <= cap + 0.01
-            })
+        // The last block of a column ends at its ink. Its margin and its
+        // grid line belong to nothing there.
+        buf.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().zip(slices).enumerate().all(|(i, (s, entry))| {
+            let item = &items[entry[0] as usize];
+            let ends = slices.get(i + 1).is_none_or(|next| next[3] != entry[3]);
+            let inked = matches!(item.role, Role::ListItem(_)) && ends
+                || matches!(item.content, Content::Inset(_))
+                || matches!(item.role, Role::Heading(_));
+            space.top(page, entry[3]) + s[0] + if inked { s[2] } else { s[3] } <= cap + 0.01
+        })
+    };
+    // A delivered first cut gets one attempt to reclaim the whole lines
+    // that its columns leave empty, below their ink.
+    let raise = |lines: usize, probe: &mut FlowRunOutput, solve: &mut dyn FnMut(f64, &mut FlowRunOutput) -> u32| {
+        let target = lines as f64 * grid;
+        let positions = probe.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        let sizes = probe.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
+        let mut bottoms = (0..config.cols_per_page).map(|c| space.top(page, c)).collect::<Vec<_>>();
+        for (pos, g) in positions.iter().zip(sizes) {
+            let b = &mut bottoms[pos[3] as usize];
+            *b = b.max(space.top(page, pos[3]) + g[0] + g[2]);
+        }
+        let slack = bottoms.iter().map(|b| ((target - b + 0.01) / grid).floor() as usize).sum::<usize>() / columns;
+        if slack == 0 || slack >= lines {
+            return target;
+        }
+        let tighter = (lines - slack) as f64 * grid;
+        solve(tighter, probe);
+        let whole = probe.cursor.page_index == page && probe.blocks_consumed as usize == items.len();
+        if whole && fits_depth(probe, tighter) { tighter } else { target }
     };
     if items.iter().any(Item::is_strip)
         || reserved == 0.
@@ -156,32 +170,7 @@ pub(super) fn cap(
                 && probe.blocks_consumed as usize == items.len()
                 && fits_depth(&probe, target)
             {
-                if lines == lo && reserved > 0. {
-                    // A delivered first cap gets one attempt to reclaim
-                    // whole spare lines. Test it against actual ink-bearing
-                    // block bottoms, before trailing grid padding.
-                    let positions = probe.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
-                    let sizes = probe.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
-                    let mut bottoms = (0..config.cols_per_page).map(|c| space.top(page, c)).collect::<Vec<_>>();
-                    for (pos, g) in positions.iter().zip(sizes) {
-                        let y = space.top(page, pos[3]) + g[0] + g[2];
-                        let b = &mut bottoms[pos[3] as usize];
-                        *b = b.max(y);
-                    }
-                    let slack =
-                        bottoms.iter().map(|b| ((target - b + 0.01) / grid).floor() as usize).sum::<usize>() / columns;
-                    if slack > 0 && slack < lines {
-                        let tighter = (lines - slack) as f64 * grid;
-                        solve(tighter, &mut probe);
-                        if probe.cursor.page_index == page
-                            && probe.blocks_consumed as usize == items.len()
-                            && fits_depth(&probe, tighter)
-                        {
-                            return Some(tighter);
-                        }
-                    }
-                }
-                return Some(target);
+                return Some(if lines == lo { raise(lines, &mut probe, solve) } else { target });
             }
         }
         return None;
@@ -211,6 +200,7 @@ pub(super) fn cap(
         }
         return Some(lines as f64 * grid);
     }
+    let first = lo;
     while lo <= hi {
         let mid = lo + (hi - lo) / 2;
         let target = mid as f64 * grid;
@@ -219,13 +209,18 @@ pub(super) fn cap(
             && probe.blocks_consumed as usize == items.len()
             && fits_depth(&probe, target);
         if fits {
-            selected = Some(target);
+            selected = Some(mid);
             hi = mid - 1;
         } else {
             lo = mid + 1;
         }
     }
-    selected
+    let lines = selected?;
+    if lines > first {
+        return Some(lines as f64 * grid);
+    }
+    solve(lines as f64 * grid, &mut probe);
+    Some(raise(lines, &mut probe, solve))
 }
 
 pub(super) fn adjustable(styles: &crate::Styles, style: &crate::ParagraphStyle) -> bool {
@@ -236,118 +231,4 @@ pub(super) fn adjustable(styles: &crate::Styles, style: &crate::ParagraphStyle) 
         && styles.body.optimal
         && style.optimal
         && (style.align == crate::Alignment::Justify || (ragged && style.align != crate::Alignment::Center))
-}
-
-pub(super) fn loosen(
-    plan: &Plan<'_>,
-    worker: &mut Composer,
-    items: &mut [Item],
-    placed: &Pagination,
-    stats: &mut Statistics,
-    sensitive: &mut BTreeSet<crate::BlockId>,
-    job: &Job<'_>,
-) -> Result<bool> {
-    let settings = &plan.styles.settings["headings"]["balancing"];
-    if settings["looseParagraphs"] == false || !plan.styles.body.optimal {
-        return Ok(false);
-    }
-    let mut changed = false;
-    let frames = plan.styles.page.frames(0, plan.styles.body.rtl);
-    let mode = plan.styles.page.writing;
-    let grid = plan.styles.body.text.leading;
-    let max = if settings["trackParagraphs"] == false {
-        0.0
-    } else {
-        settings["maxTracking"].as_f64().unwrap_or(10.0).clamp(0.0, 100.0)
-    };
-    let slices = &placed.slices;
-    let mut start = 0;
-    let mut modified = BTreeSet::new();
-    while start < slices.len() {
-        let page = slices[start].page;
-        let col = slices[start].column;
-        let mut end = start + 1;
-        while end < slices.len() && slices[end].page == page && slices[end].column == col {
-            end += 1
-        }
-        let from = start;
-        start = end;
-        if end == slices.len()
-            || matches!(&items[slices[end].item].content,Content::Display(d) if d.floating.is_some())
-            || matches!(&items[slices[end-1].item].content,Content::Display(d) if d.floating.is_some())
-            || slices[end].item > slices[end - 1].item + 1
-            || slices[end].wide
-            || items[slices[end].item].style.break_before != crate::style::PageBreak::Auto
-        {
-            continue;
-        }
-        let used = slices[end - 1].y + slices[end - 1].depth;
-        let frame = frames[col];
-        let need = ((mode.depth(frame) - used + 0.01) / grid).floor() as usize;
-        if need == 0 || need > settings["maxLooseParagraphs"].as_u64().unwrap_or(2) as usize {
-            continue;
-        }
-        let mut candidates = slices[from..end]
-            .iter()
-            .filter_map(|s| {
-                let item = &items[s.item];
-                if s.lines.start != 0
-                    || s.lines.end != item.lines()
-                    || item.lines() < 2
-                    || item.role != Role::Paragraph
-                    || item.style.span
-                    || !adjustable(plan.styles, &item.style)
-                    || matches!(&item.content,Content::Text{paragraph,..} if paragraph.opening.is_some())
-                    || modified.contains(&s.item)
-                {
-                    return None;
-                }
-                Some(s.item)
-            })
-            .collect::<Vec<_>>();
-        candidates.sort_by_key(|&i| std::cmp::Reverse(items[i].lines()));
-        let mut budget = need;
-        for i in candidates {
-            let item = &mut items[i];
-            sensitive.insert(item.id);
-            let b = plan.chapters[item.id.chapter].block(item.id.index).unwrap();
-            let Content::Text { paragraph, generated: None, .. } = &mut item.content else { continue };
-            let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
-            let width = mode.measure(frame);
-            let mut measures = Measures::uniform(&width);
-            measures.looseness = 1;
-            let mut rung = 0.0;
-            loop {
-                job.cancel.check()?;
-                let mut style = item.style.as_ref().clone();
-                style.text.tracking += rung / 1000.0 * style.text.size;
-                let candidate = worker.text(&text, b.length.utf16, &style, &measures)?;
-                stats.measured += 1;
-                if candidate.lines.len() == paragraph.lines.len() + 1
-                    && !candidate.runt
-                    && candidate.lines.iter().all(|l| {
-                        !l.overfull && (l.last || l.required_space_ratio().is_none_or(|r| r <= style.max_space + 1e-9))
-                    })
-                {
-                    *paragraph = candidate;
-                    modified.insert(i);
-                    changed = true;
-                    budget -= 1;
-                    break;
-                }
-                if rung >= max || style.rtl {
-                    break;
-                }
-                rung = (rung + 5.0).min(max);
-            }
-            if budget == 0 {
-                break;
-            }
-        }
-        // Later columns need fresh space budgets after a change upstream.
-        if changed {
-            break;
-        }
-    }
-    Ok(changed)
 }

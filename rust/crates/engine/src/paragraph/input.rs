@@ -260,7 +260,7 @@ impl Input {
                 let link = matches!(span.role, Inline::Link(_));
                 if start == next
                     && (!linked || !link)
-                    && previous_span.is_some_and(|prev| super::links::joined(prev, span))
+                    && previous_span.is_some_and(|prev| super::links::joined(prev, span, style.inline_code.is_none()))
                     && let Some(s) = self.spans.last_mut()
                 {
                     s.len += (end - start) as u32;

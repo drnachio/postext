@@ -1,0 +1,129 @@
+//! Collect ordinary text and heading slots independently of composed frames.
+//! All positions are in the logical 1.x exchange frame and source offsets
+//! refer to UTF-16 code units within the original Markdown chapter.
+use postext_engine::{
+    Rect, Snapshot,
+    vdt::{HeadingContent, LineRole, Role},
+};
+use serde_json::{Value, json};
+
+fn rect(r: Rect) -> Value {
+    json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
+}
+
+pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
+    let mut pages = vec![];
+    let mut columns = vec![];
+    let mut heads = vec![];
+    let mut body = vec![];
+    let mut slots: Vec<Value> = vec![];
+    for p in snapshot.pages() {
+        let page = p.index;
+        let axes = snapshot.styles().page.page_to_flow(p.trim);
+        pages.push(json!([page, p.label.as_ref(), p.composed.is_some()]));
+        if p.composed.is_some() {
+            continue;
+        }
+        for c in p.columns.iter() {
+            let column = c.index;
+            columns.push(json!([page, column, rect(axes.bounds(c.flow_bounds)), c.used]));
+            for &index in c.fragments.iter() {
+                let f = &p.fragments[index];
+                let kind = match f.role {
+                    Role::Paragraph => "paragraph",
+                    Role::Heading(_) => "heading",
+                    Role::ListItem(_) => "listItem",
+                    _ => continue,
+                };
+                if !INCLUDE_CHILDREN && f.parent.is_some() {
+                    continue;
+                }
+                let band = p.heading_band(index);
+                if let Some(band) = band {
+                    let at = postext_engine::vdt::Location { page, fragment: index };
+                    let marks = band
+                        .elements
+                        .iter()
+                        .enumerate()
+                        .map(|(i, m)| {
+                            let mut lines = vec![];
+                            let kind = match &m.content {
+                                HeadingContent::Text { lines: range, .. } => {
+                                    for l in &f.lines[range.clone()] {
+                                        lines.push(json!([
+                                            l.text(),
+                                            // 1.x keeps the logical offset and the
+                                            // alphabetic baseline of vertical text.
+                                            if axes.0[0] < 0. { -l.line.alignment } else { l.line.alignment },
+                                            if l.line.writing.vertical() {
+                                                axes.bounds(l.bounds).y + l.exchange_baseline(snapshot.fonts())
+                                            } else {
+                                                l.baseline()
+                                            },
+                                            l.line.natural
+                                        ]));
+                                    }
+                                    "text"
+                                }
+                                HeadingContent::Rule(_) => "rule",
+                                HeadingContent::Box(_) => "box",
+                                HeadingContent::Image(_) => "image",
+                                _ => unreachable!(),
+                            };
+                            let mut mark = json!({"kind":kind,"id":m.id.as_ref(),"frame":rect(axes.bounds(m.bounds)),
+                            "source":snapshot.heading_element_source(at,i).map(|r|[r.start.utf16,r.end.utf16]),
+                            "ink":m.ink.as_deref().or((kind=="text").then_some("#000000")),"lines":lines});
+                            if let Some(href) = &m.href {
+                                mark["href"] = json!(href.as_ref())
+                            }
+                            if let HeadingContent::Image(image) = &m.content {
+                                mark["file"] = json!(image.file.as_deref());
+                                mark["alt"] = json!((!image.alt.is_empty()).then_some(image.alt.as_ref()));
+                                mark["crop"] = json!(image.crop.map(rect));
+                            }
+                            mark
+                        })
+                        .collect::<Vec<_>>();
+                    let Role::Heading(level) = f.role else { unreachable!() };
+                    let span = snapshot.source(f.block).map(|s| [s.start.utf16, s.end.utf16]);
+                    slots.push(json!({"page":page,"column":column,"level":level,"style":band.style.as_deref(),
+                        "owner":band.opener,"advanced":band.advanced,"source":span,"frame":rect(axes.bounds(band.bounds)),"marks":marks}));
+                }
+                let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
+                let rows = lines.iter().filter(|l| l.role == LineRole::Body).map(|l| {
+                    let r = l.exchange_bounds(axes);
+                    let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
+                    json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),
+                        "baseline":r.y+l.exchange_baseline(snapshot.fonts()),"hyphen":l.line.hyphenated})
+                });
+                if let Role::Heading(level) = f.role {
+                    let span = snapshot.source(f.block).map(|s| [s.start.utf16, s.end.utf16]);
+                    heads.push(json!({"page":page,"column":column,"level":level,"hidden":f.hidden||band.is_some_and(|b|b.opener),
+                        "source":span,"frame":rect(axes.bounds(f.bounds)),"lines":rows.collect::<Vec<_>>()}));
+                } else if !f.hidden {
+                    body.extend(rows.map(|r| json!([page, column, kind, r])));
+                }
+            }
+        }
+    }
+    let warnings = snapshot
+        .diagnostics()
+        .iter()
+        .map(|d| {
+            if INCLUDE_CHILDREN {
+                json!([d.code, d.source.map(|r| r.start.utf16), d.source.map(|r| r.end.utf16)])
+            } else {
+                json!(d.code)
+            }
+        })
+        .collect::<Vec<_>>();
+    json!({"pages":pages,"columns":columns,"heads":heads,"body":body,"slots":slots,"warnings":warnings})
+}
+
+/// Whole chapters of the real books: the text inside boxes and column
+/// groups too, with the notices reduced to the codes that 1.x lists.
+pub fn chapters(snapshot: &Snapshot) -> Value {
+    let mut result = project::<true>(snapshot);
+    result["warnings"] = json!(snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>());
+    result
+}

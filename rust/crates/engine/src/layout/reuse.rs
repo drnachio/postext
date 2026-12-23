@@ -4,7 +4,7 @@ use crate::{
     BlockId, Composer, Measures, Paragraph, ParagraphStyle, ParsedChapter, Result, Snapshot, Statistics, markup::Text,
 };
 use std::collections::BTreeSet;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 #[derive(Clone, Debug)]
 pub(crate) struct Measured {
@@ -15,6 +15,20 @@ pub(crate) struct Measured {
     pub paragraph: Paragraph,
     pub plain_greedy: bool,
     pub(super) opening: Option<Arc<super::opening::Rule>>,
+    /// The paragraph a line longer and a line shorter, as balancing last
+    /// tried it. Each revision that keeps this record asks for them again.
+    pub(super) longer: OnceLock<Box<Trial>>,
+    pub(super) shorter: OnceLock<Box<Trial>>,
+}
+
+/// One attempt to set a paragraph with another number of lines. A missing
+/// paragraph means that no tracking within the limit gives them.
+#[derive(Clone, Debug)]
+pub(super) struct Trial {
+    /// Largest tracking and loosest line, which depend on the settings.
+    pub limits: [f64; 2],
+    pub width: f64,
+    pub paragraph: Option<Paragraph>,
 }
 
 impl Measured {
@@ -35,7 +49,17 @@ impl Measured {
     }
     pub(crate) fn new(text: Text, length: usize, style: Arc<ParagraphStyle>, width: f64, paragraph: Paragraph) -> Self {
         let plain_greedy = crate::paragraph::plain_greedy(&text, &style);
-        Self { text, length, style, width, paragraph, plain_greedy, opening: None }
+        Self {
+            text,
+            length,
+            style,
+            width,
+            paragraph,
+            plain_greedy,
+            opening: None,
+            longer: OnceLock::new(),
+            shorter: OnceLock::new(),
+        }
     }
 }
 

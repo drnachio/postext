@@ -105,6 +105,11 @@ pub const BLK_FLAG_HOST_FALLBACK: u32 = 1 << 13;
 /// An atomic block may accept a smaller height in this particular frame.
 /// Only used with the native trial callback in `paginate_with_fitting`.
 pub const BLK_FLAG_TRY_FIT: u32 = 1 << 14;
+/// The block collapses its own margin with the exact space owed by the
+/// block above, not with the whole grid lines that running text takes.
+pub const BLK_FLAG_EXACT_GAP: u32 = 1 << 15;
+/// This block has an entry in [FlowEdges::spaces].
+pub const BLK_FLAG_SPACED: u32 = 1 << 16;
 
 /// Per-block `u32` stride in flat staging buffer:
 /// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
@@ -141,6 +146,17 @@ pub struct FlowCursor {
     pub blocks_in_col: u32,
     pub trailing_headings: u32,
     pub regains_under: bool,
+    /// The part of `pending_spacing` really owed, where that field was
+    /// rounded up to whole grid lines. None means it was not rounded.
+    pub exact_spacing: Option<f64>,
+}
+
+impl FlowCursor {
+    /// Space owed to the next block. A heading, formula or box returns
+    /// to the grid by itself and takes only the exact remainder.
+    pub fn owed(&self, exact: bool) -> f64 {
+        self.exact_spacing.filter(|_| exact).unwrap_or(self.pending_spacing)
+    }
 }
 
 /// Geometry parameters constant across a contiguous flow run.
@@ -171,6 +187,7 @@ impl Default for FlowCursor {
             blocks_in_col: 0,
             trailing_headings: 0,
             regains_under: false,
+            exact_spacing: None,
         }
     }
 }
@@ -195,6 +212,49 @@ fn advance_col(cursor: &mut FlowCursor, cols_per_page: u32) {
     cursor.blocks_in_col = 0;
     cursor.trailing_headings = 0;
     cursor.regains_under = false;
+    cursor.exact_spacing = None;
+}
+
+/// The space a finished block takes and leaves to the next one.
+struct Close {
+    height: f64,
+    snapped: bool,
+    pending: f64,
+    exact: Option<f64>,
+}
+
+impl Close {
+    fn at(y: f64, ink: f64, margin: f64, snap: bool, grid: f64, carry: Option<f64>, foot: Option<f64>) -> Self {
+        let mut out = Self { height: ink, snapped: snap, pending: margin, exact: None };
+        if snap {
+            let bottom = snap_up(y + ink + margin, grid);
+            // A negative margin can return above the text, but never
+            // above the top of its own block.
+            out.height = (bottom - y).max(0.0);
+            out.pending = 0.0;
+            // The grid line below the foot is outside the column. End
+            // the block at the foot and drop the space it still owed.
+            if let Some(room) = foot.map(|v| v - y)
+                && out.height > room + FIT_EPS
+                && ink <= room + FIT_EPS
+            {
+                out.height = ink.max(room);
+                out.snapped = false;
+                return out;
+            }
+        } else if carry.is_some() {
+            out.height += margin;
+            out.pending = 0.0;
+        }
+        if let Some(gap) = carry {
+            let owed = gap - (out.height - ink);
+            if owed > 0.01 {
+                out.pending = snap_up(owed, grid);
+                out.exact = Some(owed);
+            }
+        }
+        out
+    }
 }
 
 /// Paginates a contiguous run of standard flow blocks into exact column slices.
@@ -390,7 +450,7 @@ pub fn paginate_observed(
 /// Context that lives just outside the current contiguous block run.
 /// Keeping it separate leaves all packed block and slice strides intact.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct FlowEdges {
+pub struct FlowEdges<'a> {
     /// Position of the first visible heading below a spanning opener,
     /// relative to the grid origin. Align heading starts in the other
     /// columns of this sheet when the first heading was placed here.
@@ -398,6 +458,40 @@ pub struct FlowEdges {
     /// Additional space in layout units between the last heading and
     /// the first text in the next run. This may be a fraction of a line.
     pub following_space: f64,
+    /// Sorted by block. Read only for blocks with [BLK_FLAG_SPACED].
+    pub spaces: &'a [FlowSpace],
+    /// Space above the first block of a column. Sorted by page, column.
+    pub heads: &'a [FlowHead],
+    /// End a snapped block at the column foot when its text fits but its
+    /// margin or grid line does not. A trial cut keeps the overrun.
+    pub keep_foot: bool,
+}
+
+/// Space around a block that is not a plain collapsing margin.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowSpace {
+    /// Index into the current batch of blocks.
+    pub block: usize,
+    /// Added to the pending space above the block, before it collapses
+    /// with the block's own margin. Usually a negative container margin.
+    pub pull: f64,
+    /// Space due below the block, measured from its text. The grid snap
+    /// spends part of it and the rest is owed to the next block.
+    pub carry: Option<f64>,
+    /// Added above the block once its margins and its grid line are
+    /// settled, unless it opens a column. Column balancing uses it.
+    pub extra: f64,
+}
+
+/// Room added between the head of a column and its first block.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowHead {
+    /// Physical sheet index.
+    pub page: u32,
+    /// Logical text column in reading order on this sheet.
+    pub column: u32,
+    /// Added space in layout units.
+    pub height: f64,
 }
 
 /// Paginate as in [paginate_observed] with a preceding opener or
@@ -409,7 +503,7 @@ pub fn paginate_in_band(
     initial: FlowCursor,
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
-    edges: FlowEdges,
+    edges: FlowEdges<'_>,
     rewind: impl FnMut(HeadingRewind),
 ) -> u32 {
     paginate_by_column(blocks, pages, initial, out, trial, edges, ColumnEvents { rewind, lines: |_| None })
@@ -450,7 +544,7 @@ pub fn paginate_by_column(
     initial: FlowCursor,
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
-    edges: FlowEdges,
+    edges: FlowEdges<'_>,
     events: ColumnEvents<impl FnMut(HeadingRewind), impl FnMut(ColumnTurn) -> Option<u32>>,
 ) -> u32 {
     let ColumnEvents { mut rewind, mut lines } = events;
@@ -515,6 +609,14 @@ pub fn paginate_by_column(
         // A keep can rewind to a preceding heading. Look up by index
         // so that no transient state survives that rollback.
         let opening = openings.binary_search_by_key(&i, |o| o.block).ok().map(|pos| openings[pos]);
+        let space = if flags & BLK_FLAG_SPACED != 0 {
+            edges
+                .spaces
+                .binary_search_by_key(&i, |s| s.block)
+                .map_or_else(|_| FlowSpace::default(), |at| edges.spaces[at])
+        } else {
+            FlowSpace::default()
+        };
         let mut start_line: u32 = 0;
         let mut part_idx: u32 = 0;
         // A short frame (for example below a page-wide title) can yield
@@ -546,6 +648,9 @@ pub fn paginate_by_column(
 
             if !is_first {
                 spacing_before = cursor.pending_spacing;
+                if part_idx == 0 {
+                    spacing_before = cursor.owed(flags & BLK_FLAG_EXACT_GAP != 0) + space.pull;
+                }
                 if (is_heading || collapse_top) && margin_top > spacing_before {
                     spacing_before = margin_top;
                 }
@@ -553,6 +658,13 @@ pub fn paginate_by_column(
                     let target = snap_up(cursor.used_height + spacing_before, cfg.baseline_grid);
                     spacing_before = target - cursor.used_height;
                 }
+                if part_idx == 0 {
+                    spacing_before += space.extra;
+                }
+            } else if let Ok(at) =
+                edges.heads.binary_search_by_key(&(cursor.page_index, cursor.col_index), |h| (h.page, h.column))
+            {
+                spacing_before = edges.heads[at].height;
             } else if is_heading
                 && i > 0
                 && cursor.page_index == initial.page_index
@@ -634,19 +746,16 @@ pub fn paginate_by_column(
                 }
 
                 let y = cursor.used_height + spacing_before;
-                let mut block_height = total_remain_height;
-                let mut snapped_flag = 0_u32;
-                let mut next_pending = margin_bottom;
-
                 // Only an unsplit block takes its margin to the grid. The end
                 // of a split one leaves the margin pending, as in 1.x (#2670).
-                if snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0 {
-                    let natural_bottom = y + total_remain_height + margin_bottom;
-                    let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
-                    block_height = snapped_bottom - y;
-                    snapped_flag = SLICE_FLAG_SNAPPED;
-                    next_pending = 0.0;
-                }
+                let snap = snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0;
+                let foot = edges.keep_foot.then_some(height);
+                // The end of a split paragraph owes that space in full.
+                let owed = space.carry.filter(|_| can_split && part_idx > 0).unwrap_or(margin_bottom);
+                let carry = space.carry.filter(|_| part_idx == 0);
+                let close = Close::at(y, total_remain_height, owed, snap, cfg.baseline_grid, carry, foot);
+                let block_height = close.height;
+                let snapped_flag = if close.snapped { SLICE_FLAG_SNAPPED } else { 0 };
 
                 let mut sflags = SLICE_FLAG_WHOLE | snapped_flag;
                 if fit.is_some() {
@@ -667,7 +776,8 @@ pub fn paginate_by_column(
                 out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
 
                 cursor.used_height = y + block_height;
-                cursor.pending_spacing = next_pending;
+                cursor.pending_spacing = close.pending;
+                cursor.exact_spacing = close.exact;
                 cursor.blocks_in_col += 1;
                 if is_heading {
                     cursor.trailing_headings += 1;
@@ -804,16 +914,11 @@ pub fn paginate_by_column(
                 spacing_before = 0.0;
             }
             let y = cursor.used_height + spacing_before;
-            let mut block_height = total_remain_height;
-            let mut snapped_flag = 0_u32;
-            let mut next_pending = margin_bottom;
-            if snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0 {
-                let natural_bottom = y + total_remain_height + margin_bottom;
-                let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
-                block_height = snapped_bottom - y;
-                snapped_flag = SLICE_FLAG_SNAPPED;
-                next_pending = 0.0;
-            }
+            let snap = snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0;
+            let carry = space.carry.filter(|_| part_idx == 0);
+            let close = Close::at(y, total_remain_height, margin_bottom, snap, cfg.baseline_grid, carry, None);
+            let block_height = close.height;
+            let snapped_flag = if close.snapped { SLICE_FLAG_SNAPPED } else { 0 };
             let sflags = SLICE_FLAG_WHOLE | SLICE_FLAG_FIRST_IN_COL | SLICE_FLAG_FORCE_EMPTY_COL | snapped_flag;
             out.slices_u32.extend_from_slice(&[
                 i as u32,
@@ -826,7 +931,8 @@ pub fn paginate_by_column(
             ]);
             out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
             cursor.used_height = y + block_height;
-            cursor.pending_spacing = next_pending;
+            cursor.pending_spacing = close.pending;
+            cursor.exact_spacing = close.exact;
             cursor.blocks_in_col += 1;
             if is_heading {
                 cursor.trailing_headings += 1;

@@ -16,6 +16,7 @@ pub(super) use pages::Pages;
 mod region;
 mod rejoin;
 mod resume;
+mod stretch;
 pub(super) mod turns;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
@@ -54,6 +55,8 @@ struct Cut {
     // A band that was already level only loses the space below its
     // text. A balanced band receives the limit before placing text.
     after_layout: bool,
+    // The band ends its section, and no wide block stands under it.
+    closing: bool,
 }
 #[derive(Default)]
 struct Pagination {
@@ -197,6 +200,7 @@ struct Geometry<'a> {
     chapters: &'a [Arc<crate::ParsedChapter>],
     styles: &'a crate::Styles,
     max_pages: usize,
+    levers: &'a stretch::Levers,
 }
 
 const RUN_LIMIT: usize = 4096;
@@ -236,6 +240,7 @@ struct Flow {
     ints: Vec<u32>,
     dimensions: Vec<f64>,
     openings: Vec<FlowOpening>,
+    spaces: Vec<FlowSpace>,
     output: FlowRunOutput,
 }
 impl Flow {
@@ -303,24 +308,55 @@ impl Flow {
         }
     }
 
-    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], grid: f64) {
+    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], offset: usize, grid: f64) {
         self.ints.clear();
         self.dimensions.clear();
         self.openings.clear();
+        self.spaces.clear();
         let body = &plan.styles.settings["bodyText"];
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
             let next_heading = next.map_or(self.heading_follows, |n| matches!(n.role, Role::Heading(_)));
-            let heading_run = next_heading && matches!(item.role, Role::Heading(_));
+            // Two headings with only fences between them keep one rhythm.
+            // The box or the columns that hold the second still count as a
+            // block for the other rules.
+            let heading_run = matches!(item.role, Role::Heading(_))
+                && (next_heading
+                    || next.is_some_and(|n| matches!(n.content, Content::Inset(_)))
+                        && plan.chapters.get(item.id.chapter).is_some_and(|c| {
+                            (item.id.index + 1..)
+                                .map_while(|i| c.block(i))
+                                .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
+                                .is_some_and(|b| matches!(b.kind, crate::BlockKind::Heading(_)))
+                        }));
             let head = if let Role::Heading(n) = item.role {
                 let b = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index));
                 Some(plan.styles.heading_grid(n, b))
             } else {
                 None
             };
-            let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
+            // The gap under an inline resource counts from its foot. The
+            // grid snap spends part of it and the rest is owed below.
+            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none());
+            let below = plan.styles.settings["layout"]["inlineResourceGap"] != "above";
+            let carry = if inline && below { Some(grid) } else { style.carry_after.then_some(style.after) };
+            let extra = plan.levers.above(offset + i);
+            let spaced = style.pull != 0. || carry.is_some() || extra != 0.;
+            if spaced {
+                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra });
+            }
+            let running = matches!(item.role, Role::Paragraph | Role::Quote);
+            let mut flags = 0;
             for (on, bit) in [
+                // Text without a margin of its own follows a negative
+                // one from the container above it.
+                (!running || style.before > 0., BLK_FLAG_COLLAPSE_TOP_MARGIN),
+                (spaced, BLK_FLAG_SPACED),
+                (
+                    matches!(item.role, Role::Heading(_) | Role::Formula) || matches!(item.content, Content::Inset(_)),
+                    BLK_FLAG_EXACT_GAP,
+                ),
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
                 (
                     matches!(&item.content,Content::Display(d) if d.floating.is_none() && d.picture_fit.is_some()),
@@ -344,8 +380,10 @@ impl Flow {
                 (head.is_some_and(|g| g.regain) && !style.snap && !next_heading, BLK_FLAG_REGAIN_GRID),
                 (
                     head.is_some()
-                        && body["snapTopToGrid"] == true
-                        && next.is_some_and(|n| matches!(n.role, Role::Paragraph | Role::Quote)),
+                        && next.is_some_and(|n| {
+                            matches!(n.role, Role::Paragraph | Role::Quote)
+                                && n.style.snap_top.unwrap_or(body["snapTopToGrid"] == true)
+                        }),
                     BLK_FLAG_NEXT_SNAPS_TOP,
                 ),
                 (next.is_some() || self.external_next || self.following_space > 0., BLK_FLAG_HAS_NEXT),
@@ -358,7 +396,10 @@ impl Flow {
                         _ if matches!(item.role, Role::Formula) => {
                             plan.styles.settings["math"]["snapTopToGrid"] == true
                         }
-                        _ => head.map_or_else(|| body["snapTopToGrid"] == true, |g| g.top),
+                        _ => head.map_or_else(
+                            || style.snap_top.unwrap_or(body["snapTopToGrid"] == true),
+                            |g| g.top || style.band.is_some() && style.snap,
+                        ),
                     },
                     BLK_FLAG_SNAP_TOP_TO_GRID,
                 ),
@@ -387,21 +428,14 @@ impl Flow {
                 0,
             ]);
             let height = if matches!(item.content, Content::HeadingAnchor) { 0. } else { item.height().max(0.01) };
-            // The grid absorbs part of the gap below an inline resource.
-            // Carry the rest to the next item so it collapses at a column
-            // break and with the next item's own top margin.
-            let owed = if i > 0
-                && matches!(&items[i-1].content,Content::Display(d) if d.floating.is_none())
-                && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
-            {
-                grid
-            } else {
-                0.
-            };
             self.dimensions.extend_from_slice(&[
                 height,
-                style.before.max(owed),
-                style.after.max(0.0),
+                style.before,
+                match carry {
+                    Some(_) if !inline => 0.,
+                    _ if running => style.after,
+                    _ => style.after.max(0.),
+                },
                 body["widowPenalty"].as_f64().unwrap_or(1000.0),
                 body["orphanPenalty"].as_f64().unwrap_or(1000.0),
                 body["slackWeight"].as_f64().unwrap_or(10.0),
@@ -436,13 +470,14 @@ impl Flow {
         } else {
             balance::Visit::First
         };
-        self.pack(plan, items, config.baseline_grid);
+        self.pack(plan, items, offset, config.baseline_grid);
         if continuation > 0 {
             let total = turns.as_ref().and_then(|v| v.length(offset)).unwrap_or(self.ints[0] as usize);
             self.ints[0] = total.checked_sub(continuation).filter(|n| *n > 0).ok_or(Error::InvalidPosition)? as u32;
             // The kernel sees a first part here. The snap of a list tail
             // belongs to a block that was never split.
-            self.ints[1] &= !BLK_FLAG_SNAP_TO_GRID;
+            self.ints[1] &= !(BLK_FLAG_SNAP_TO_GRID | BLK_FLAG_SPACED);
+            self.dimensions[2] = items[0].style.after;
             // Do not invoke the kernel's emergency first-block split
             // when only an indivisible widow/orphan tail remains.
             let first = &items[0].style;
@@ -455,6 +490,11 @@ impl Flow {
         let mut cfg = config;
         let mut begins = self.cursor;
         if wide {
+            // A spanning embed owes its gap to the band below it.
+            self.ints[1] &= !BLK_FLAG_SPACED;
+            if matches!(items[0].content, Content::Display(_)) {
+                self.dimensions[2] = 0.;
+            }
             if begins.col_index != 0 || begins.blocks_in_col != 0 {
                 let max = out
                     .slices
@@ -469,6 +509,7 @@ impl Flow {
                     used_height: max,
                     blocks_in_col: 1,
                     pending_spacing: self.cursor.pending_spacing,
+                    exact_spacing: self.cursor.exact_spacing,
                     ..FlowCursor::default()
                 };
             }
@@ -488,7 +529,7 @@ impl Flow {
             && !items[0].style.hidden
             && group.occupancy(section, cfg.cols_per_page).extra == 0.)
             .then(|| {
-                let at = begins.used_height + begins.pending_spacing.max(self.dimensions[1]);
+                let at = begins.used_height + begins.owed(true).max(self.dimensions[1]);
                 if self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0 && cfg.baseline_grid > 0. {
                     ((at - 0.01) / cfg.baseline_grid).ceil() * cfg.baseline_grid
                 } else {
@@ -527,7 +568,15 @@ impl Flow {
                     limits: FlowLimits { frames: &probe, openings: &self.openings },
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
-                FlowEdges { heading_start, following_space: self.following_space },
+                FlowEdges {
+                    heading_start,
+                    following_space: self.following_space,
+                    spaces: &self.spaces,
+                    heads: &plan.levers.heads,
+                    // A trial cut keeps the overrun, which is how the
+                    // margin of its last block reaches the next band.
+                    keep_foot: cap >= cfg.col_height,
+                },
                 ColumnEvents {
                     rewind: |event: HeadingRewind| {
                         if record && event.spacing > 0. {
@@ -546,10 +595,29 @@ impl Flow {
             }
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
-        if !wide
+        if let Some(caps) = &plan.levers.caps {
+            // A balancing round keeps the cuts of the layout it improves.
+            // One that no longer holds its band is missing from the result.
+            if !wide
+                && begins.col_index == 0
+                && self.output.cursor.page_index == section
+                && let Some(&cut) = caps.get(&(section as usize, self.band))
+            {
+                if !cut.after_layout {
+                    solve(cut.depth - self.top, &mut self.output, true);
+                }
+                let whole = self.output.blocks_consumed as usize == items.len();
+                if whole && self.output.cursor.page_index == section {
+                    out.caps.insert((section as usize, self.band), cut);
+                } else {
+                    solve(cfg.col_height, &mut self.output, true);
+                }
+            }
+        } else if !wide
             && opening.is_none()
             && cfg.cols_per_page > 1
             && (self.balance || tail.is_some())
+            && !(plan.levers.open && (self.closing || tail.is_some()))
             && space.can_balance(section, self.band)
             && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
@@ -582,7 +650,7 @@ impl Flow {
             } else if self.closing
                 && let Some(cap) = balance::level(&self.output, cfg, group)
             {
-                out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true });
+                out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true, closing: true });
             } else if let Some(cap) = balance::cap(
                 &self.output,
                 cfg,
@@ -596,7 +664,10 @@ impl Flow {
                     self.would_shorten = cap + self.top < natural - FIT_EPS;
                 } else {
                     solve(cap, &mut self.output, true);
-                    out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: false });
+                    out.caps.insert(
+                        key,
+                        Cut { depth: cap + self.top, natural, after_layout: false, closing: self.closing },
+                    );
                 }
             }
         }
@@ -913,7 +984,7 @@ fn placement_with(
         if item.style.break_before != PageBreak::Auto {
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
         }
-        flow.heading_band(plan, &items[i..], config, space, &mut out);
+        flow.heading_band(plan, &items[i..], i, config, space, &mut out);
         let wide = item.style.span
             && (columns > 1 || out.boundaries.contains_key(&(flow.cursor.page_index as usize, flow.band)));
         if wide
@@ -995,7 +1066,6 @@ fn placement_with(
             }
         }
     }
-    flow.balance_heading_runs(plan, items, config, space, &mut out);
     panels::balance_tails(plan, items, &mut out, config);
     Ok(out)
 }
@@ -1086,7 +1156,11 @@ fn placed_fragment(
             // A vertical footnote continuation uses the unshifted
             // baseline offset of each placed line, like a fixed frame.
             let origin = if writing.vertical() && slice.floating { RowOrigin::Frame } else { plan.rows };
-            opening = origin.place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
+            // The characters of a heading in whole lines stand in their middle.
+            let area = item.style.band.map_or(bounds, |(depth, shift)| {
+                writing.physical(bounds, 0., shift, writing.measure(bounds), depth - shift)
+            });
+            opening = origin.place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), area, *kind);
         }
         Content::Display(d) => {
             // The inline reservation can include a grid adjustment.
@@ -1257,35 +1331,34 @@ pub(super) fn paginate(
         chapters: plan.chapters,
         styles: plan.styles,
         max_pages: plan.max_pages,
+        levers: &stretch::NONE,
     };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut widths = floats::widths::Widths::default();
     let mut original = BTreeMap::new();
     work.sensitive.clear();
-    let mut placed = floats.place(
-        &geometry,
-        &mut items,
-        job,
-        diagnostics,
-        Some(turns::Fitting { plan, worker, work, figures: &mut widths, stats, original: &mut original }),
-    )?;
-    if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {
-        growth::fill(&geometry, &floats, &mut items, &mut placed, job)?;
+    let fit = turns::Fitting {
+        plan,
+        worker,
+        work,
+        figures: &mut widths,
+        stats,
+        original: &mut original,
+        keep: Default::default(),
+    };
+    let mut round = stretch::Round { plan: &geometry, floats: &floats, items: &mut items, job, fit };
+    let mut placed = floats.place(&geometry, round.items, round.job, diagnostics, Some(round.fit.again()))?;
+    let mut sensitive = std::collections::BTreeSet::new();
+    let mut moved = false;
+    if plan.styles.settings["headings"]["balancing"]["enabled"] != false {
+        if floats.growth {
+            growth::fill(&geometry, &floats, round.items, &mut placed, round.job)?;
+        }
+        moved = stretch::balance(round, &mut placed, diagnostics, &mut sensitive)?;
     }
-    work.unreserved = floats.is_empty();
-    if plan.styles.settings["headings"]["balancing"]["enabled"] != false
-        && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
-    {
-        work.unreserved = false;
-        placed = floats.place(
-            &geometry,
-            &mut items,
-            job,
-            diagnostics,
-            Some(turns::Fitting { plan, worker, work, figures: &mut widths, stats, original: &mut original }),
-        )?;
-    }
-    work.sensitive.extend(original.keys().map(|&i| items[i].id));
+    sensitive.extend(original.keys().map(|&i| items[i].id));
+    work.unreserved = floats.is_empty() && !moved;
+    work.sensitive = sensitive;
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
         .slices

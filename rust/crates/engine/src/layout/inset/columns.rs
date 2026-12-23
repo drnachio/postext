@@ -80,7 +80,7 @@ fn integer(input: &str) -> Option<usize> {
     })
 }
 
-fn length(text: &str, dpi: f64, em: f64) -> Option<f64> {
+pub(in crate::layout) fn length(text: &str, dpi: f64, em: f64) -> Option<f64> {
     let s = text.trim();
     if s.starts_with('-') || s.trim_end_matches(|c: char| c.is_ascii_alphabetic() || c.is_whitespace()).ends_with('.') {
         return None;

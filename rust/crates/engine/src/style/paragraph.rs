@@ -119,7 +119,7 @@ pub struct TextStyle {
     pub word_spacing: f64,
 }
 
-fn positive(v: &Value, dpi: f64, em: f64) -> Result<f64> {
+pub(super) fn positive(v: &Value, dpi: f64, em: f64) -> Result<f64> {
     let n = pixels(v, dpi, em)?;
     if (0.01..=1e6).contains(&n) { Ok(n) } else { Err(Error::Configuration("text dimension out of range".into())) }
 }
@@ -264,6 +264,22 @@ pub struct ParagraphStyle {
     pub collapse_containers: bool,
     /// Document grid snapping for total block height.
     pub snap: bool,
+    /// Whether a container in this style returns the text to the grid.
+    pub snap_container: bool,
+    /// Open the block on a grid line. None follows the text around it.
+    pub snap_top: Option<bool>,
+    /// Snap under the text alone and owe the rest of `after` to the next
+    /// block, instead of taking the whole margin into the snap.
+    pub carry_after: bool,
+    /// Added to the space above, before it collapses with `before`.
+    pub pull: f64,
+    /// Whole body lines a heading takes, its characters centred in them.
+    pub line_span: Option<u32>,
+    /// Spread a one-line heading over this many characters of its size.
+    pub fill: Option<f64>,
+    /// Depth of the lines of a heading with `line_span`, and the distance
+    /// from its top to the first line.
+    pub band: Option<(f64, f64)>,
     /// Layout constraint for the start.
     pub break_before: PageBreak,
     /// Insert a mandatory separator before applying the requested parity.
@@ -378,6 +394,23 @@ impl ParagraphStyle {
         self.kashida = b.kashida;
         self.justify_tracking = b.justify_tracking;
     }
+    /// The room a heading takes beside its margins. Its indents count in
+    /// characters of the body, as the grid does.
+    pub(super) fn heading_place(&mut self, v: &Value, body: f64) {
+        if !v["lineSpan"].is_null() {
+            self.line_span = v["lineSpan"].as_f64().filter(|n| *n >= 1. && *n < 1e6).map(|n| n.round() as u32);
+        }
+        if !v["jidori"].is_null() {
+            self.fill = v["jidori"].as_f64().filter(|n| *n > 1. && n.is_finite());
+        }
+        if !v["indent"].is_null() {
+            self.inset = dim(&v["indent"], self.dpi, body, 0.).max(0.);
+            self.end_inset = Some(0.);
+        }
+        if !v["firstLineIndent"].is_null() {
+            self.first_indent = dim(&v["firstLineIndent"], self.dpi, body, 0.).max(0.);
+        }
+    }
     pub(super) fn heading_breaks(&mut self, body: &Value) {
         self.optimal = self.align == Alignment::Justify && body["optimalLineBreaking"] != false;
         self.hyphenate = false;
@@ -449,6 +482,13 @@ impl ParagraphStyle {
             before: 0.,
             after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
             snap: false,
+            snap_container: true,
+            snap_top: None,
+            carry_after: false,
+            pull: 0.,
+            line_span: None,
+            fill: None,
+            band: None,
             break_before,
             force_separator,
             keep_next: v["keepWithNext"] == true,
@@ -611,6 +651,7 @@ impl ParagraphStyle {
         p.small_caps = false;
         p.first_indent = 0.0;
         p.indent = 0.0;
+        p.heading_place(&resolved, self.text.size);
         p.orphans = 1;
         p.widows = 1;
         p.heading_breaks(&full["bodyText"]);
@@ -639,6 +680,27 @@ impl super::Styles {
             p.text.size,
             p.first_indent,
         );
+        // A length hangs the turnovers at the size of the box. The first
+        // line keeps an indent only when the box writes one.
+        match &v["hangingIndent"] {
+            Value::Bool(true) => (p.indent, p.first_indent) = (p.first_indent.max(p.indent), 0.),
+            Value::Bool(false) => {
+                if p.indent != 0. {
+                    (p.first_indent, p.indent) = (p.indent, 0.);
+                }
+            }
+            length => {
+                let px = dim(length, self.page.dpi, p.text.size, 0.);
+                if px > 0. {
+                    p.indent = px;
+                    if v["firstLineIndent"].is_null() {
+                        p.first_indent = 0.;
+                    }
+                } else if base["hangingIndent"] == true {
+                    (p.indent, p.first_indent) = (p.first_indent, 0.);
+                }
+            }
+        }
         if v["textAlign"].is_null() && p.align != Alignment::Justify || v["textAlign"] == "start" {
             p.align = Alignment::Start;
         }

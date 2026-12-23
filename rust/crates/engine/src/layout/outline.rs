@@ -289,7 +289,7 @@ impl Outline {
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
                             let n = numbering::render(s, &counters, counters[k], "decimal", styles);
                             number = n.trim().into();
-                            out.prefixes.insert(id, n + prop("numberSeparator").unwrap_or(" "));
+                            out.prefixes.insert(id, collapsed(&(n + prop("numberSeparator").unwrap_or(" "))));
                         }
                         let title = crate::markup::part::continuous(&crate::markup::part::printable(&b.text).value);
                         if k == 0 {
@@ -693,7 +693,7 @@ impl Outline {
                     let value = label.unwrap_or_else(|| {
                         diagnostics
                             .push(Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}")));
-                        format!("[{key}]")
+                        "?".to_owned()
                     });
                     changes.insert(i, value);
                 }
@@ -756,4 +756,21 @@ impl Outline {
             _ => String::new(),
         }
     }
+}
+
+/// A heading's number is text: a run of white space in it is one space.
+/// Wide and no-break spaces stay.
+fn collapsed(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut space = false;
+    for c in text.chars() {
+        let blank = matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{c}');
+        if !blank {
+            out.push(c);
+        } else if !space {
+            out.push(' ');
+        }
+        space = blank;
+    }
+    out
 }

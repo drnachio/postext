@@ -87,8 +87,10 @@ impl Layout<'_> {
             "image" => {
                 let key = e["resourceId"].as_str().unwrap_or_default();
                 let (name, _) = self.fields.label(key, false, false);
+                let upright = self.projection.filter(|_| styles.body.writing.vertical());
+                let size = (p.width, p.height);
                 let Some(mut image) =
-                    artwork::image(e, &name.text, self.plan.doc, styles, (p.width, p.height), |w, h| p.rect(w, h))
+                    artwork::image(e, &name.text, self.plan.doc, styles, size, upright, |w, h| p.rect(w, h))
                 else {
                     return Ok(None);
                 };
@@ -110,7 +112,18 @@ impl Layout<'_> {
                 };
                 let mut style = if default { self.head.style.clone() } else { design::face(styles, e)? };
                 if default {
-                    color = ink(self.head.property("color")).or_else(|| ink(&styles.settings["headings"]["color"]));
+                    // As written, so that the level's built-in colour does
+                    // not hide the one of all headings or of the book.
+                    let own = self.plan.doc.config();
+                    let level = own["headings"]["levels"]
+                        .as_array()
+                        .and_then(|levels| levels.iter().find(|v| v["level"] == self.head.level["level"]));
+                    let main = own["colorPalette"].as_array().and_then(|p| p.iter().find(|v| v["id"] == "main-color"));
+                    color = ink(&self.head.named["color"])
+                        .or_else(|| ink(&level?["color"]))
+                        .or_else(|| ink(&own["headings"]["color"]))
+                        .or_else(|| ink(&main?["value"]))
+                        .or_else(|| ink(&styles.settings["headings"]["color"]));
                 }
                 if let Some(c) = color.as_deref().and_then(Color::from_hex) {
                     style.text.color = c
