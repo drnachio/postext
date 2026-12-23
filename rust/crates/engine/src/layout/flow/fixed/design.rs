@@ -16,9 +16,14 @@ pub(super) fn page_style(styles: &Styles, template: &Template) -> PageStyle {
     }
     let px = |v: &Value, default: f64| dim(v, styles.page.dpi, styles.body.text.size, default);
     let p = &mut result;
-    p.width = px(&cfg["width"], p.width);
-    p.height = px(&cfg["height"], p.height);
+    let (width, height) = cfg["sizePreset"]
+        .as_str()
+        .and_then(crate::style::trim::preset)
+        .map_or((p.width, p.height), |size| size.pixels(p.dpi));
+    p.width = px(&cfg["width"], width);
+    p.height = px(&cfg["height"], height);
     let m = &cfg["margins"];
+    p.mirror = m["mirror"].as_bool().unwrap_or(p.mirror);
     p.margins.top = px(&m["top"], p.margins.top);
     p.margins.right = px(&m["right"], p.margins.right);
     p.margins.bottom = px(&m["bottom"], p.margins.bottom);

@@ -16,7 +16,12 @@ impl Findings {
             return;
         }
         self.keys(v, path, "sizePreset width height margins");
-        self.choice(v,path,"sizePreset","custom 11x17 12x19 17x24 21x28 broadsheet berliner tabloid compact 70x90/32 84x108/32 60x90/16 70x108/16 84x108/16 60x84/8","custom");
+        if let Some(raw) = v.get("sizePreset")
+            && !crate::style::trim::names().any(|name| raw == name)
+        {
+            let issue = Issue::new("unknownConfigValue", format!("{path}/sizePreset"), string(raw), "custom");
+            self.push(if raw.is_string() { issue.suggest(crate::style::trim::names()) } else { issue });
+        }
         for key in ["width", "height"] {
             if let Some(size) = v.get(key)
                 && !(size["value"].as_f64().is_some_and(|n| n > 0.) && size["unit"].is_string())

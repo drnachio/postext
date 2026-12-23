@@ -5,7 +5,15 @@ use std::io::{self, BufRead};
 use std::path::Path;
 use std::time::Instant;
 
-fn project(case: &Value, adopt: bool, keys: bool, languages: bool) -> Result<Value> {
+#[derive(Clone, Copy)]
+enum Projection {
+    Book,
+    Keys,
+    Languages,
+    Trims,
+}
+
+fn project(case: &Value, adopt: bool, projection: Projection) -> Result<Value> {
     let path = Path::new(case["file"].as_str().unwrap());
     let options = OpenOptions { locale: case["request"].as_str().map(str::to_owned), ..Default::default() };
     let bytes = (path.extension().is_some_and(|e| e == "postext")).then(|| std::fs::read(path).unwrap());
@@ -26,13 +34,19 @@ fn project(case: &Value, adopt: bool, keys: bool, languages: bool) -> Result<Val
     } else {
         (book, t.elapsed().as_secs_f64() * 1000.)
     };
-    if languages {
+    if matches!(projection, Projection::Trims) {
+        let styles = book.resolved_styles()?;
+        return Ok(json!({"file":case["file"],"request":case["request"],"locale":book.locale(),
+            "chapters":book.chapter_count(),"sizePreset":styles.settings["page"]["sizePreset"],
+            "dpi":styles.page.dpi,"trim":[styles.page.width,styles.page.height]}));
+    }
+    if matches!(projection, Projection::Languages) {
         let styles = book.resolved_styles()?;
         return Ok(json!({"file":case["file"],"request":case["request"],"locale":book.locale(),
             "chapters":book.chapter_count(),"tag":styles.locale.as_ref(),"language":styles.body.text.shaping_language(),
             "keep":styles.body.cjk["wordBreak"] == "keep-all"}));
     }
-    if keys {
+    if matches!(projection, Projection::Keys) {
         let fields = book
             .unknown_config_keys()
             .iter()
@@ -58,11 +72,18 @@ fn project(case: &Value, adopt: bool, keys: bool, languages: bool) -> Result<Val
 
 fn main() {
     let adopt = std::env::args().skip(1).any(|s| s == "--adopt");
-    let languages = std::env::args().skip(1).any(|s| s == "--languages");
-    let keys = std::env::args().skip(1).any(|s| s == "--keys");
+    let projection = if std::env::args().any(|s| s == "--trims") {
+        Projection::Trims
+    } else if std::env::args().any(|s| s == "--languages") {
+        Projection::Languages
+    } else if std::env::args().any(|s| s == "--keys") {
+        Projection::Keys
+    } else {
+        Projection::Book
+    };
     for line in io::stdin().lock().lines() {
         let case: Value = serde_json::from_str(&line.unwrap()).unwrap();
-        let row = project(&case, adopt, keys, languages)
+        let row = project(&case, adopt, projection)
             .unwrap_or_else(|e| json!({"file":case["file"],"request":case["request"],"error":e.to_string()}));
         println!("{row}");
     }

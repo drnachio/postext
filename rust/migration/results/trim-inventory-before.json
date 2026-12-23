@@ -1,0 +1,931 @@
+{
+  "reference": "3a6b2889dcac230374309197d6f227cdfbece78b8844e3957db260827f57bfe7",
+  "cases": 2445,
+  "presets": {
+    "21x28": 36,
+    "60x90/16": 12,
+    "17x24": 374,
+    "custom": 1990,
+    "broadsheet": 1,
+    "berliner": 1,
+    "84x108/16": 9,
+    "84x108/32": 12,
+    "tabloid": 1,
+    "70x108/16": 9
+  },
+  "differentFiles": 23,
+  "differences": [
+    {
+      "file": "apps/web/public/cookbook/abai-kazakh-anthology/en/abai-kazakh-anthology.postext",
+      "request": null,
+      "locale": "kk",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/abai-kazakh-anthology/es/abai-kazakh-anthology.postext",
+      "request": null,
+      "locale": "kk",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/abai-kazakh-anthology/ru/abai-kazakh-anthology.postext",
+      "request": null,
+      "locale": "kk",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/broadsheet-six-columns/en/broadsheet-six-columns.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "broadsheet",
+      "dpi": 150,
+      "trim": [
+        2214.566929133858,
+        3525.590551181103
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/business-section-on-salmon/en/business-section-on-salmon.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "berliner",
+      "dpi": 150,
+      "trim": [
+        1860.2362204724411,
+        2775.590551181103
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext",
+      "request": null,
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext",
+      "request": null,
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/16",
+      "dpi": 150,
+      "trim": [
+        1210.6299212598426,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/kobzar-ukrainian-poems/en/kobzar-ukrainian-poems.postext",
+      "request": null,
+      "locale": "uk",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/kobzar-ukrainian-poems/es/kobzar-ukrainian-poems.postext",
+      "request": null,
+      "locale": "uk",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/kobzar-ukrainian-poems/ru/kobzar-ukrainian-poems.postext",
+      "request": null,
+      "locale": "uk",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/living-newspaper-video-loops/en/living-newspaper-video-loops.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "tabloid",
+      "dpi": 150,
+      "trim": [
+        1653.5433070866143,
+        2539.3700787401576
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/en/russian-novel-notes-by-page.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/en/russian-novel-notes-by-page.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/en/russian-novel-notes-by-page.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/es/russian-novel-notes-by-page.postext",
+      "request": null,
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/es/russian-novel-notes-by-page.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/es/russian-novel-notes-by-page.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/ru/russian-novel-notes-by-page.postext",
+      "request": null,
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/ru/russian-novel-notes-by-page.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-novel-notes-by-page/ru/russian-novel-notes-by-page.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "84x108/32",
+      "dpi": 150,
+      "trim": [
+        767.7165354330709,
+        1181.1023622047244
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/en/russian-physics-textbook.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/en/russian-physics-textbook.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/en/russian-physics-textbook.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/es/russian-physics-textbook.postext",
+      "request": null,
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/es/russian-physics-textbook.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/es/russian-physics-textbook.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/ru/russian-physics-textbook.postext",
+      "request": null,
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/ru/russian-physics-textbook.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/russian-physics-textbook/ru/russian-physics-textbook.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "60x90/16",
+      "dpi": 150,
+      "trim": [
+        856.2992125984252,
+        1269.6850393700788
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/en/stepped-verse-lesenka.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/en/stepped-verse-lesenka.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/en/stepped-verse-lesenka.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/es/stepped-verse-lesenka.postext",
+      "request": null,
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/es/stepped-verse-lesenka.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/es/stepped-verse-lesenka.postext",
+      "request": "ru",
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/ru/stepped-verse-lesenka.postext",
+      "request": null,
+      "locale": "ru",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/ru/stepped-verse-lesenka.postext",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/cookbook/stepped-verse-lesenka/ru/stepped-verse-lesenka.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "70x108/16",
+      "dpi": 150,
+      "trim": [
+        1003.9370078740159,
+        1535.4330708661419
+      ],
+      "measured": [
+        1003.9370078740156,
+        1417.3228346456692
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": null,
+      "locale": "en",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "ar",
+      "locale": "ar",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "ca",
+      "locale": "ca",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "de",
+      "locale": "de",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "es",
+      "locale": "es",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "fr",
+      "locale": "fr",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "it",
+      "locale": "it",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "ja",
+      "locale": "ja",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "pt",
+      "locale": "pt",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/designs/magazine.postext",
+      "request": "zh",
+      "locale": "zh",
+      "chapters": 0,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/presets/bioquimica-feduchi/preset.json",
+      "request": null,
+      "locale": "es",
+      "chapters": 1,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    },
+    {
+      "file": "apps/web/public/presets/bioquimica-feduchi/preset.json",
+      "request": "en",
+      "locale": "en",
+      "chapters": 1,
+      "sizePreset": "21x28",
+      "dpi": 300,
+      "trim": [
+        2480.314960629921,
+        3307.0866141732286
+      ],
+      "measured": [
+        2007.8740157480313,
+        2834.6456692913384
+      ]
+    }
+  ]
+}

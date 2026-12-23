@@ -17102,3 +17102,25 @@ The Rust edit requested 59,512 bytes in 134 calls. The
 678,772,736 / 181,862,400 / 477,986,816 bytes. The Rust edit
 requested 36,981 bytes in 234 calls. Concurrent builds and the
 small workloads make these timings particularly sensitive to noise.
+
+### Named trims at physical placement (#2620)
+
+Repeat [the trim baseline](#physical-trims-and-heading-claims-before-placement-2620-2617)
+with `--trims --check rust/migration/results/heading-trims-preset.json`
+on the checker. The [isolated result](results/heading-trims-preset.json)
+uses the same host observations as the baseline. This run measures
+flow with the resolved styles. Archive selection, loading and font
+setup are outside those timings.
+
+| Operation | Native p50 / p95 / p99 ms | Bare WASM p50 / p95 / p99 ms |
+| --- | ---: | ---: |
+| Full | .099292 / .101167 / .104167 | .128833 / .132250 / .136916 |
+| Edit | .018333 / .018542 / .018833 | .025166 / .025500 / .027250 |
+
+The median native allocation counts and volumes were unchanged at
+912 requests for 218,585 bytes per composition and 134 requests
+for 59,512 bytes per edit. Peak RSS was 181,682,176 / 474,267,648
+bytes. The release probes were 10,510,336 / 11,258,056 bytes.
+These costs are comparable with the baseline. See [the corpus
+comparison](CONFORMANCE.md#preset-resolution-through-opening-and-export-2620)
+for the scope of the geometry change.

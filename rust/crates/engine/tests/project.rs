@@ -628,3 +628,27 @@ fn direct_text_defaults_survive_an_in_memory_archive_and_temporary_overrides() -
     }
     Ok(())
 }
+
+#[test]
+fn trim_defaults_follow_the_selected_edition_without_modifying_the_bundle() -> Result<()> {
+    let source = files(
+        json!({
+            "version":1,"id":"atlas","name":"Atlas","locale":"en","configVersion":29,
+            "markdown":{"en":"east.md","fr":"west.md"},
+            "config":{"page":{"dpi":150,"sizePreset":"12x19","width":{"value":15,"unit":"cm"}}},
+            "localized":{"fr":{"config":{"page":{"sizePreset":"84x108/16"}}}}
+        }),
+        &[("east.md", "The channel."), ("west.md", "La Manche.")],
+    );
+    let opts = OpenOptions { locale: Some("fr".into()), ..Default::default() };
+    let book = opts.from_provider(Arc::new(source))?;
+    let before = book.to_bundle()?;
+    let sheet = postext_engine::Styles::for_document(&book)?;
+    assert_eq!(sheet.page.width, 15. / 2.54 * 150.);
+    assert_eq!(sheet.page.height, 260. / 25.4 * 150.);
+    assert!(book.config()["page"].get("height").is_none());
+    assert_eq!(before, book.to_bundle()?);
+    let english = Document::from_bundle(&before)?;
+    assert_eq!(postext_engine::Styles::for_document(&english)?.page.height, 19. / 2.54 * 150.);
+    Ok(())
+}

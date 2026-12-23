@@ -11500,3 +11500,57 @@ Use [the baseline commands](BENCHMARKS.md#physical-trims-and-heading-claims-befo
 to reproduce both groups. The original host pairs and direct target
 pairs agree separately. All four outputs remain subject to exact
 comparison including the final floating-point bit.
+
+### Preset resolution through opening and export (#2620)
+
+The [before record](results/trim-inventory-before.json) preserves
+all 57 divergent selections from 23 paths. With [the shared table](../crates/engine/src/style/trim.rs),
+all 2,445 editions from 602 archives and 11 directories agree on
+file, requested and selected locale, chapter count, preset, dpi and
+both physical dimensions. The two original hosts also match byte
+for byte. This step resolves styles without opening a font.
+
+```sh
+# Use the compiled 1.x packages and POSTEXT_NATIVE_PATH as above.
+out=$(mktemp -d)
+python3 -B rust/migration/project-cases.py > "$out/cases"
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node rust/migration/project-host.mjs --trims \
+    < "$out/cases" > "$out/$host"
+done
+(cd rust && cargo build --locked --no-default-features -p postext-engine --example project_probe)
+env PATH="" "${CARGO_TARGET_DIR:-$PWD/rust/target}/debug/examples/project_probe" --trims \
+  < "$out/cases" > "$out/direct"
+python3 -B rust/migration/openers/trim-inventory.py "$out/wasm" "$out/native" "$out/direct" \
+  --before rust/migration/results/trim-inventory-before.json --require
+```
+
+Use e04d3f73e with only the new probe adapters and `--check` in
+place of `--before`, omitting `--require`, to replay the prior
+counts. Use separate Cargo target directories for independent
+source trees. A cached binary built from a different source tree
+with the same package name and version can survive an incremental
+build when their targets are shared.
+
+In [the four-path placement check](results/heading-trims-preset.json),
+all 150 states agree on all heading data, body text and ranges,
+page labels, column frames and warnings. Resolve the 12 consumed
+heights, 489 baselines and 486 y values separately in #2621.
+The maximum absolute displacement is 2.984279490192421e-13 px.
+
+Replaying the standalone headings with this change alone affects
+the six states of the three Cyrillic specimens. Their first frame
+width grows from 826.771653543307 to 1033.4645669291338 px. The
+unchanged English-path input goes from 109 body lines to 92. The
+Spanish and Russian paths go from 110 to 92. The original host
+places 165. All three are seven pages in the direct build against
+four in 1.x, with no change in native diagnostics. These counts
+precede the slot work in #2617. The other 136 states are unchanged.
+
+[Style tests](../crates/engine/tests/style.rs) cover the fourteen
+names and custom at all four combinations of supplied dimensions.
+[The edition test](../crates/engine/tests/project.rs) retains an
+inherited width, reopens the other language and checks saved bytes.
+[The template tests](../crates/engine/tests/fixed_templates.rs)
+verify each sheet independently and inspect exported geometry.

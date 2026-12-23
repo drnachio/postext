@@ -8,7 +8,8 @@ const require = createRequire(new URL('../../packages/postext-cli/package.json',
 const {openBundleZip, readBundle, pickBundleMeta} = await import(pathToFileURL(require.resolve('postext/bundle')).href);
 const input = readFileSync(0,'utf8').trim().split('\n').map(line => JSON.parse(line));
 const languages = process.argv.includes('--languages');
-const checker = languages || process.argv.includes('--keys') ? await import(pathToFileURL(require.resolve('postext'))) : undefined;
+const trims = process.argv.includes('--trims');
+const checker = trims || languages || process.argv.includes('--keys') ? await import(pathToFileURL(require.resolve('postext'))) : undefined;
 if (checker && checker.activeEngineKind() !== process.env.POSTEXT_ENGINE) throw new Error('unexpected kernel');
 for (const {file, request} of input) {
   const zip = file.endsWith('.postext') ? openBundleZip(readFileSync(file)) : {
@@ -19,6 +20,12 @@ for (const {file, request} of input) {
   const start = performance.now();
   const book = await readBundle(zip.manifest, zip.readFile, {locale:request ?? undefined, onWarning:w => warnings.push(w)});
   const elapsed = performance.now() - start;
+  if (trims) {
+    const {sizePreset,width,height,dpi} = checker.resolvePageConfig(book.config.page);
+    const trim=[checker.dimensionToPx(width,dpi),checker.dimensionToPx(height,dpi)];
+    console.log(JSON.stringify({file, request, locale:book.locale, chapters:book.chapters.length, sizePreset, dpi, trim}));
+    continue;
+  }
   if (languages) {
     const {locale, bodyText, cjk} = book.config;
     const raw = {locale, bodyText:checker.resolveBodyTextConfig(bodyText, locale)};

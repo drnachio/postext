@@ -194,3 +194,39 @@ fn style_checks_preserve_scope_order_and_only_descend_into_named_tokens() {
     );
     assert_eq!(items[8].suggestion.as_deref(), Some("italic"));
 }
+
+#[test]
+fn preset_dimensions_are_independent_and_preserve_units() {
+    for (name, unit, w, h) in [
+        ("11x17", "cm", 11, 17),
+        ("12x19", "cm", 12, 19),
+        ("17x24", "cm", 17, 24),
+        ("21x28", "cm", 21, 28),
+        ("broadsheet", "mm", 375, 597),
+        ("berliner", "mm", 315, 470),
+        ("tabloid", "mm", 280, 430),
+        ("compact", "mm", 297, 420),
+        ("70x90/32", "mm", 107, 165),
+        ("84x108/32", "mm", 130, 200),
+        ("60x90/16", "mm", 145, 215),
+        ("70x108/16", "mm", 170, 260),
+        ("84x108/16", "mm", 205, 260),
+        ("60x84/8", "mm", 205, 290),
+        ("custom", "cm", 17, 24),
+    ] {
+        for mask in 0..4 {
+            let mut cfg = json!({"page":{"sizePreset":name,"dpi":150}});
+            for (i, key) in ["width", "height"].into_iter().enumerate() {
+                if mask & (1 << i) != 0 {
+                    cfg["page"][key] = json!({"unit":"cm","value":([17,24][i])});
+                }
+            }
+            let styles = Styles::resolve(&cfg, "en").unwrap();
+            for (i, key) in ["width", "height"].into_iter().enumerate() {
+                let expected = cfg["page"].get(key).cloned().unwrap_or_else(|| json!({"unit":unit,"value":([w,h][i])}));
+                assert_eq!(styles.settings["page"][key], expected, "{name} {mask}");
+                assert_eq!([styles.page.width, styles.page.height][i], pixels(&expected, 150., 0.).unwrap());
+            }
+        }
+    }
+}

@@ -73,27 +73,6 @@ fn cell(v: &Value, grid: &Value) -> Option<Value> {
         "rows":v["rows"].as_f64().unwrap_or(1.).round().clamp(1.,rows-y+1.)}))
 }
 
-// Names of supported trims. Explicit positive lengths override preset dimensions.
-pub(super) fn preset(name: &str) -> Option<(f64, f64)> {
-    Some(match name {
-        "11x17" => (110., 170.),
-        "12x19" => (120., 190.),
-        "17x24" => (170., 240.),
-        "21x28" => (210., 280.),
-        "broadsheet" => (375., 597.),
-        "berliner" => (315., 470.),
-        "tabloid" => (280., 430.),
-        "compact" => (297., 420.),
-        "70x90/32" => (107., 165.),
-        "84x108/32" => (130., 200.),
-        "60x90/16" => (145., 215.),
-        "70x108/16" => (170., 260.),
-        "84x108/16" => (205., 260.),
-        "60x84/8" => (205., 290.),
-        _ => return None,
-    })
-}
-
 pub(super) fn template(raw: &Value, mut fields: Value, paths: &Value) -> Value {
     let role = nonempty(&fields["role"]).unwrap_or("composed");
     let module = role == "module";
@@ -120,7 +99,7 @@ pub(super) fn template(raw: &Value, mut fields: Value, paths: &Value) -> Value {
     } else if fields["page"].is_object() {
         let page = &fields["page"];
         let mut normalized = json!({});
-        if let Some(id) = page["sizePreset"].as_str().filter(|id| *id == "custom" || preset(id).is_some()) {
+        if let Some(id) = page["sizePreset"].as_str().filter(|id| crate::style::trim::names().any(|name| name == *id)) {
             normalized["sizePreset"] = id.into();
         }
         for key in ["width", "height"] {

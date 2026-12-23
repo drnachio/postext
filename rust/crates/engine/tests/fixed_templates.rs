@@ -378,3 +378,53 @@ fn the_column_wrapper_follows_the_original_story_into_a_new_design() {
         assert_eq!(v.diagnostics().iter().any(|d| d.code == "frameContinuationLimit"), opening == 1);
     }
 }
+
+#[test]
+fn a_template_can_choose_a_preset_and_override_one_axis_only() {
+    let e = engine();
+    for (name, width) in [("84x108/16", 205. / 25.4 * 300.), ("12x19", 12. / 2.54 * 300.), ("custom", 1200.)] {
+        let (book, _) = doc(
+            &story("body", "A book."),
+            json!([
+                {"id":"p","area":"trim","page":{"sizePreset":name,"height":px(1610)},
+                  "frames":[frame("body",620,126)]}
+            ]),
+        );
+        let v = e.compose(&book).unwrap();
+        let p = v.page(0).unwrap();
+        assert_eq!((p.trim.width, p.trim.height), (width, 1610.), "{name}");
+        assert_eq!(v.styles().page.width, 1200.);
+        assert_eq!(v.styles().page.height, 1560.);
+        assert_eq!(p.content.width, width - v.styles().page.margins.left - v.styles().page.margins.right);
+        assert!(p.composed.is_some());
+    }
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn sheet_export_uses_the_physical_size_of_the_current_template() {
+    use postext_engine::Format;
+    let (book, _) = doc(
+        &story("body", "Impression."),
+        json!([
+            {"id":"p","area":"trim","page":{"sizePreset":"84x108/16"},
+              "frames":[frame("body",620,126)]}
+        ]),
+    );
+    let mut config = book.config().clone();
+    config["page"]["dpi"] = json!(254);
+    let v = engine().compose(&book.with_config(config).unwrap()).unwrap();
+    let svg = String::from_utf8(v.export(Format::Svg).unwrap().bytes).unwrap();
+    assert!(svg.contains(r#"viewBox="0 0 2050 2600""#), "{}", &svg[..210]);
+    #[cfg(feature = "pdf")]
+    {
+        let pdf = v.export(Format::Pdf).unwrap();
+        let s = String::from_utf8_lossy(&pdf.bytes);
+        let media = s.split_once("/MediaBox [").unwrap().1.split_once(']').unwrap().0;
+        let points: Vec<f64> = media.split_ascii_whitespace().map(|n| n.parse().unwrap()).collect();
+        for (pt, mm) in points.iter().zip([0., 0., 205., 260.]) {
+            assert!((pt - mm / 25.4 * 72.).abs() < 0.001, "{media}");
+        }
+        assert_eq!(points.len(), 4);
+    }
+}

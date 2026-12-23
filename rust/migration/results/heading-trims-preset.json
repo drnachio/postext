@@ -1,0 +1,1876 @@
+{
+  "reference": {
+    "inputs": "a412b47b2a1e7321a5ad493ed0dff701d44978cdea1f6ad34918a351df3202b2",
+    "control": "4a06ff87490992324a23c70a25fcb8390edd66b69f18e7f78eeb780c72bd99aa"
+  },
+  "native": "d52a7dedc9b39682670157785efe6ab6da821b7a96b12fedf1081b8e137c01f2",
+  "counts": {
+    "states": 150,
+    "exact": 0,
+    "ordinaryPages": 150,
+    "body": 521,
+    "heads": 150,
+    "slots": 0,
+    "columns": 180,
+    "pages": 150,
+    "equal_headingHeights": 150,
+    "equal_headingLines": 150,
+    "equal_headingSpans": 150,
+    "equal_reservations": 150,
+    "equal_artwork": 150,
+    "equal_bodyText": 150,
+    "equal_bodySources": 150,
+    "equal_bodyPlacement": 0,
+    "equal_columnFrames": 150,
+    "equal_pages": 150,
+    "equal_columns": 138,
+    "equal_heads": 150,
+    "equal_body": 0,
+    "equal_slots": 150,
+    "equal_warnings": 150
+  },
+  "differences": {
+    "trim/11x17/default/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "112.00000000000006",
+          "112.0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/default/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "112.00000000000006",
+          "112.0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "93.33333333333343",
+          "93.33333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "93.33333333333343",
+          "93.33333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/height/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/height/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/columns/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "291.66666666666674",
+          "291.66666666666663"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/11x17/columns/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "320.8333333333335",
+          "320.83333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 17,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/12x19/default/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/default/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/height/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/height/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/columns/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "262.5000000000001",
+          "262.5"
+        ]
+      },
+      "body": {
+        "mismatches": 14,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/12x19/columns/1": {
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/17x24/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/17x24/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/21x28/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/21x28/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/broadsheet/default/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/default/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.984279490192421e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.984279490192421e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/height/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/height/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/columns/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/broadsheet/columns/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/berliner/default/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/default/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/height/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/height/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/columns/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/berliner/columns/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/tabloid/default/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/default/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/height/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/height/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/columns/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/tabloid/columns/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/compact/default/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/default/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 7.815970093361102e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/height/0": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/height/1": {
+      "body": {
+        "mismatches": 2,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/columns/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/compact/columns/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.8421709430404007e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333348",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/70x90/32/default/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "112.00000000000006",
+          "112.0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/default/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 5.684341886080802e-14,
+        "first": [
+          "columns.0.3",
+          "112.00000000000006",
+          "112.0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/height/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/height/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/columns/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "320.8333333333335",
+          "320.83333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 17,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/70x90/32/columns/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "320.8333333333335",
+          "320.83333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 17,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333337",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/84x108/32/default/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/default/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/height/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/height/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/columns/0": {
+      "body": {
+        "mismatches": 14,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/84x108/32/columns/1": {
+      "body": {
+        "mismatches": 14,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/60x90/16/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/columns/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.3",
+          "233.33333333333326",
+          "233.33333333333337"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/60x90/16/columns/1": {
+      "body": {
+        "mismatches": 14,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/70x108/16/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/70x108/16/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/84x108/16/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/84x108/16/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/60x84/8/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/60x84/8/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/custom/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/custom/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.060417,
+            0.071084,
+            0.123084
+          ],
+          "changed": [
+            0.059916,
+            0.070708,
+            0.101458
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.060042,
+            0.068334,
+            0.096459
+          ],
+          "changed": [
+            0.058959,
+            0.070417,
+            0.127
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.099292,
+            0.101167,
+            0.104167
+          ],
+          "edit": [
+            0.018333,
+            0.018542,
+            0.018833
+          ]
+        },
+        "requests": {
+          "compose": [
+            912,
+            912,
+            912
+          ],
+          "edit": [
+            134,
+            134,
+            134
+          ]
+        },
+        "bytes": {
+          "compose": [
+            218585,
+            218585,
+            218585
+          ],
+          "edit": [
+            59512,
+            59512,
+            59512
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.128833,
+            0.13225,
+            0.136916
+          ],
+          "edit": [
+            0.025166,
+            0.0255,
+            0.02725
+          ]
+        }
+      }
+    }
+  }
+}

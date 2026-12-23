@@ -17,6 +17,7 @@ pub use marks::{CropMark, CutLines};
 pub use tabs::{TabAlign, TabLength, TabPosition, TabSettings, TabStop};
 mod page;
 mod parts;
+pub(crate) mod trim;
 pub use grid::CharacterGrid;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
@@ -230,6 +231,9 @@ impl Styles {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
         let mut full = crate::project::with_defaults(config);
+        if let Some(size) = config["page"]["sizePreset"].as_str().and_then(trim::preset) {
+            size.supply(&config["page"], &mut full["page"]);
+        }
         crate::vdt::reference::resolve(&mut full, config, locale);
         // Edition overlays are keyed. Once the edition is resolved the
         // supplied master replaces the factory list, including an empty one.

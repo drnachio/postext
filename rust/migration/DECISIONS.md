@@ -6993,3 +6993,29 @@ has the same title. Keep independent comparisons of the reservation,
 placed artwork, ordinary body and composed pages. A match for one
 does not clear the others. Retain the distinct part-page and hidden
 heading paths, with regression cases for each.
+
+## 258 — Resolve physical sheet sizes after edition selection (#2620)
+
+**Context.** A named trim defines the physical size on each axis
+that the selected edition leaves implicit. After copying the global
+factory values into a configuration it is impossible to distinguish
+a missing dimension from an explicit 17 cm width or 24 cm height.
+The same problem arises when a template replaces a book's trim.
+
+**Decision.** Share a [typed catalogue](../crates/engine/src/style/trim.rs)
+between template validation, normalization, edition defaults and
+physical template placement. Preserve each declared unit through
+pixel conversion. Resolve an axis from its explicit value, then
+the selected preset, then the surrounding default. A custom sheet
+contributes no implicit dimensions. Read margin mirroring from the
+template when supplied. Apply defaults only to resolved styles.
+Leave the authored manifest, Markdown, selected edition and other
+templates unchanged.
+
+**Consequences.** A new trim changes line breaking and pagination
+before it reaches a writer. Every consumer reads the resulting sheet
+geometry. Check the original hosts and both direct paths, and also
+inspect actual SVG view boxes and PDF media boxes. Exercise a
+deliberate factory dimension on each axis and an inherited value
+surviving a localized preset change. Keep geometry differences
+after pagination separate from the sheet configuration test.
