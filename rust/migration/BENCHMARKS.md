@@ -20796,3 +20796,52 @@ bytes in 660 allocations. The two publication examples
 occupy 15,409,024 and 17,268,774 bytes. Review probes
 occupy 2,222,192 and 2,212,092 bytes. These include the
 test entry points and their inputs.
+
+### Alternate the three positioned Word writers (#2661, #2664)
+
+Use the three sets of [fixed Word controls](#measure-empty-advances-in-docx-2664)
+from `U` and `I`. Keep a separate engine, runner and target
+directory per version. A is `d4ccc40d8`, B is `eb19c29f2` and C
+is `88924cff0`. The JS version in B is unchanged from A.
+Preserve the snapshots and use their respective packages to
+resolve `postext`, `postext/shaping` and `postext/word`.
+
+Run the 43-case `--proofs` publication commands without
+`--smoke`. Choose the version by the zero-based character
+index in `ABCCBABCAACBCABBAC`. This gives each of the six
+orders of three versions exactly once. Under a new directory
+`D`, make `A0`, `B1`, `C2` and so on. In each, run `wasm`,
+`native`, `direct` and `bare` one at a time, in reverse order
+on odd indices. Omit the first two for B. Keep `--source-config`
+for the two JS commands. Check each resulting ZIP against
+its own control before taking any medians.
+
+```sh
+python3 -B migration/openers/proof_cost.py "$D" "$U" "$I"
+```
+
+The [six passes per version and target](results/word/proof-cost.json)
+agree on all 7,740 ZIP comparisons. The numbers below are
+medians across those passes of the median of the 43 separate
+p50 / p95 / p99 samples, in ms. Compilation and the large
+return replay were finished. Other interactive use of the
+machine remained possible.
+
+| Host | A | B | C |
+| --- | --- | --- | --- |
+| Rust | .225979 / .248750 / .310105 | .230459 / .251479 / .309250 | .228875 / .255312 / .314250 |
+| Rust WASM | .273084 / .300395 / .383396 | .275208 / .304813 / .386709 | .275438 / .307875 / .401562 |
+| 1.x WASM | .333854 / .421438 / .565020 | same writer as A | .335750 / .420895 / .564771 |
+| 1.x Node | .293374 / .368312 / .505937 | same writer as A | .291833 / .357333 / .497417 |
+
+The median Rust p95 is 6.562 µs higher at C (+2.6%) and
+the Rust WASM median p95 is 7.480 µs higher (+2.5%).
+The individual ranges overlap. The B WASM measurements
+include a .782 ms pass. No trial was dropped. The median
+native request count goes from 1,061 to 1,063 and the
+volume from 1,220,612 to 1,223,540 bytes at B, remaining
+there at C. The unembedded median archive is 42 bytes
+larger. The two JS p95 changes are −.543 µs and −10.979 µs
+respectively. This compares repeated exports from retained
+snapshots of small inputs, without the cost of opening or
+composing them.
