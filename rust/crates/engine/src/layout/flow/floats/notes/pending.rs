@@ -52,7 +52,7 @@ impl Settings<'_> {
         for n in notes {
             job.cancel.check()?;
             let at = trace.first(n)?;
-            let mut index = at.inset;
+            let mut index = if let super::Site::Inset(i) = at.site { Some(i) } else { None };
             // Keep any earlier deferred calls ahead of a final box on
             // the opening page of a spread, even on a note-only leaf.
             if self.spread && at.frame.0 % 2 == 1 && terminal.is_some_and(|s| slot(s).0 == at.frame.0) {
@@ -118,7 +118,7 @@ impl Settings<'_> {
                 if resume == Some(end) {
                     let top = self.prior.slot(end.0, end.1).head;
                     let stop = (last.y + last.depth - top).max(0.);
-                    reservations.limits.entry(end).and_modify(|h| *h = h.min(stop)).or_insert(stop);
+                    reservations.cap(end, stop);
                 }
                 self.advance(end)
             };

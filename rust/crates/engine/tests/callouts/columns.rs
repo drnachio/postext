@@ -289,3 +289,72 @@ fn the_second_vertical_stack_translates_its_alphabetic_axis_without_moving_glyph
     assert_eq!(at(2), 33. + 10.3);
     assert_eq!(at(12), ((10.3 + 130.) - 130.) + 33.);
 }
+
+#[test]
+fn a_terminal_frame_spends_the_full_depth_on_notes() {
+    // At 13 words per line the first note has twelve lines. The second
+    // fits in the same frame only when no body row is charged there.
+    let src = noted(10, 8, false).replace("At the coast.", "Shore. ".repeat(150).trim());
+    let view = engine().compose(&book(&src, style(191))).unwrap();
+    assert_eq!(view.page_count(), 2);
+    let last = view.page(1).unwrap();
+    assert_eq!(last.notes().map(|n| n.lines.len()).collect::<Vec<_>>(), [12, 1]);
+    assert_eq!(last.note_areas[0].bounds, Rect::new(20., 31.5, 360., 139.5));
+}
+
+#[test]
+fn a_continued_definition_keeps_the_first_caller_and_all_source_words() {
+    let src = noted(10, 8, false).replace("At the coast.", "Shore. ".repeat(300).trim());
+    let view = engine().compose(&book(&src, style(191))).unwrap();
+    assert_eq!(view.page_count(), 3);
+    let mut next = src.find("Shore. Shore.").unwrap();
+    let mut rows = 0;
+    for page in view.pages().skip(1) {
+        let area = &page.note_areas[0];
+        assert!(area.bounds.y >= 20. && area.bounds.bottom() <= 171.);
+        let note = page.notes().next().unwrap();
+        assert_eq!(view.interchange_index(note), 13);
+        assert_eq!(note.first_line, rows);
+        for line in note.lines.iter() {
+            let at = view.line_source(note, line).unwrap().bytes();
+            assert_eq!(at.start, next);
+            next = at.end + 1;
+            rows += 1;
+        }
+    }
+    assert_eq!(rows, 24);
+    assert_eq!(next, src.find("\n\n[^m]:").unwrap() + 1);
+    assert_eq!(view.page(1).unwrap().notes().next().unwrap().lines.len(), 14);
+}
+
+#[test]
+fn an_oversized_direct_note_preserves_earlier_lines_and_the_next_caller() {
+    let src = format!(
+        "Marée.\n\nNew context.\n\nShore[^n].\n\nRoad[^m].\n\n{}\n\n[^n]: {}\n\n[^m]: Next to the road.",
+        rows(13),
+        "Shore. ".repeat(300).trim()
+    );
+    let view = engine().compose(&book(&src, style(191))).unwrap();
+    assert!(view.statistics().converged);
+    let first = view.page(0).unwrap();
+    assert_eq!(first.fragments.len(), 2);
+    assert_eq!(first.notes().count(), 0);
+    for (sheet, start) in [(1, 0), (2, 12)] {
+        let page = view.page(sheet).unwrap();
+        let note = page.notes().next().unwrap();
+        assert_eq!(view.interchange_index(note), 2);
+        assert_eq!(note.first_line, start);
+        assert_eq!(note.lines.len(), 12);
+    }
+    let next = view.page(3).unwrap();
+    assert_eq!(view.interchange_index(&next.fragments[0]), 3);
+    assert_eq!(view.interchange_index(next.notes().next().unwrap()), 3);
+}
+
+#[test]
+fn an_impossible_separator_fails_instead_of_emitting_empty_pages() {
+    let mut cfg = style(191);
+    cfg["footnotes"] = json!({"placement":"column","spaceAbove":{"value":300,"unit":"pt"}});
+    let result = engine().compose(&book(&noted(10, 8, false), cfg));
+    assert!(matches!(result, Err(postext_engine::Error::Layout(message)) if message.contains("note separator")));
+}
