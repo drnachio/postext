@@ -36,6 +36,9 @@ pub(super) struct Label {
     faces: Vec<rich::Face>,
 }
 impl Label {
+    pub fn marked(&self) -> bool {
+        !self.faces.is_empty()
+    }
     pub fn literal(&mut self, s: &str) {
         self.text.push_str(s);
         self.offsets.resize(self.offsets.len() + s.encode_utf16().count(), GENERATED);

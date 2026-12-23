@@ -11927,3 +11927,53 @@ Both fixed readers keep the lead and lose both actions and the accessible
 picture. All eight veraPDF passes (UA-1, 2u, UA-2, 4) and four EPUBCheck
 5.4.0 passes are green even in this state. These validators establish
 format conformance only within the tested profiles.
+
+### Resolved destinations and reading order (#2627)
+
+[New evidence](results/heading-publication-direct.json) preserves
+the reference files and [original measurements](results/heading-publication-before.json)
+from `c8756d98c`. In the commands above use the revised executable,
+module and checkout. Replace the final comparison with the following
+from `rust/`, using the same temporary directory.
+
+```sh
+python3 -B migration/openers/publication.py "$d" "$d/direct" --bare "$d/bare" \
+  --before migration/results/heading-publication-before.json \
+  --check migration/results/heading-publication-direct.json --require
+for profile in ua1 ua2 2u 4
+do
+  case "$profile" in
+    ua1|2u) file=ua1 ;;
+    *) file=ua2 ;;
+  esac
+  verapdf --format text --flavour "$profile" "$d/direct"/*/"$file.pdf"
+done
+for file in "$d/direct"/*/*.epub
+do
+  epubcheck --locale en "$file"
+done
+```
+
+The strict check rejects the old Rust files. Both spans now match the
+reference on all recorded fields of the ten common outputs. In each
+PDF the two reachable Link children of H1 contain marked content and
+own the actual annotations through OBJR. The displayed rectangles are
+[20,20,116,35] and [20,38,116,53] in top-left points. The first targets
+page two. The second URL ends in `/lantern`. Their names are *First light*
+and *Cape Verde*. The content figure carries *Brass lantern*. Text, word
+and image rectangles, the return link, structure order and outline
+match. All eight veraPDF 1.28.0 and four EPUBCheck 5.4.0 checks passed.
+
+The fixed EPUB has reciprocal, resolvable spine anchors. Reflow contains
+one metadata value and the actual unmodified PNG. The standalone SVG
+can follow the external action. A reference to a different sheet has
+no target in this one-sheet document. The two Rust targets agree on
+all 24 files. Both native PNGs retain their original bytes. Comparisons
+against 1.x cover selected observations. The two writers produce different byte streams.
+
+`heading_publication.rs` also covers inherited, missing and forbidden
+destinations, same-sheet SVG anchors, multiline actions, PDF/X-4 without
+annotations, decorative and undescribed figures, repeated plates, title
+fragments, composite attributes, emphasis and a retained URL edit with
+a full build and undo across six formats. Word and IDML files here remain
+the independent pre-change controls for #2628.

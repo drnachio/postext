@@ -80,6 +80,8 @@ pub(super) struct Piece<'a> {
     pub bounds: crate::Rect,
     pub after: &'a str,
     pub design: Option<&'a crate::markup::Text>,
+    /// A surrounding design anchor already handles all lines of this field.
+    pub linked: bool,
 }
 impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
     fn from(line: &'a crate::PlacedLine) -> Self {
@@ -87,6 +89,7 @@ impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
             line,
             range: 0..line.text().len(),
             design: None,
+            linked: false,
             bounds: line.advance_bounds(),
             after: if line.role.is_text() && line.role != crate::vdt::LineRole::Body { "" } else { "\n" },
         }

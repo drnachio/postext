@@ -1,4 +1,4 @@
-use super::super::book::{authored_link, external};
+use super::super::book::{Destination, authored_link};
 use super::{Reader, Xml};
 use crate::{
     Inline, Result,
@@ -60,6 +60,12 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool) -> Resu
     Ok(())
 }
 impl Reader<'_> {
+    pub(super) fn resolve(&self, destination: Destination<'_>) -> Option<String> {
+        match destination {
+            Destination::Item(i) => self.included(i).then(|| self.link(i)),
+            Destination::Url(url) => Some(url.to_owned()),
+        }
+    }
     pub(super) fn open_link(&self, out: &mut String, i: usize, k: usize, span: &Span, identify: bool) -> Result<bool> {
         let id = self.book.items[i].read.id;
         let mut note = false;
@@ -69,13 +75,7 @@ impl Reader<'_> {
                 note = true;
                 self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
             }
-            _ => authored_link(span).and_then(|url| {
-                if url.starts_with('#') {
-                    self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
-                } else {
-                    external(url).then(|| url.to_owned())
-                }
-            }),
+            _ => authored_link(span).and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;

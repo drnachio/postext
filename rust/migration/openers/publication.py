@@ -160,12 +160,68 @@ def differences(host, direct):
     return {k: v for k, v in changes.items() if v}
 
 
+def owners(path):
+    """Match the two reachable Link kids of H1 to real page annotations."""
+    with fitz.open(path) as book:
+        reachable, stack = set(), [int(book.xref_get_key(book.pdf_catalog(), 'StructTreeRoot')[1].split()[0])]
+        annotations = {link['xref'] for link in book[0].get_links()}
+        found = []
+        while stack:
+            i = stack.pop()
+            if i in reachable or book.xref_get_key(i, 'Type')[1] not in ('/StructTreeRoot', '/StructElem'):
+                continue
+            reachable.add(i)
+            kids = book.xref_get_key(i, 'K')[1]
+            stack.extend(int(n) for n in reversed(re.findall(r'(\d+) \d+ R', kids)))
+            if book.xref_get_key(i, 'S')[1] != '/Link':
+                continue
+            parent = int(book.xref_get_key(i, 'P')[1].split()[0])
+            if book.xref_get_key(parent, 'S')[1] != '/H1':
+                continue
+            ids = [int(n) for n in re.findall(r'/Obj\s+(\d+) \d+ R', kids)]
+            check(len(ids) == 1 and ids[0] in annotations and '/MCID' in kids, ('link content', path, i))
+            annotations.remove(ids[0])
+            found.append(book.xref_get_key(ids[0], 'Contents')[1])
+        check(not annotations and found == ['First light', 'Cape Verde'], ('title annotation parents', path, found))
+
+
+def verify(folder):
+    for span in ('page', 'column'):
+        root = folder / span
+        for profile in ('ua1', 'ua2'):
+            owners(root / (profile + '.pdf'))
+        flow = reader(root / 'flow.html')
+        check(flow['lead'] == flow['picture'] == 1, (span, 'HTML reflow'))
+        svg = reader(root / 'page.svg')
+        check(svg['picture'] == svg['external'] == 1 and not svg['internal'], (span, 'standalone SVG'))
+        with ZipFile(root / 'fixed.epub') as package:
+            pages = [ET.fromstring(package.read(f'OEBPS/pages/page-{n:04}.xhtml')) for n in (1, 2)]
+            for n, label in enumerate(('First light', 'A signal')):
+                actions = [e for e in pages[n].iter() if e.tag.endswith('}a')]
+                check(len(actions) == 2 - n, (span, n, 'fixed actions'))
+                if n == 0:
+                    check([e.get('aria-label') for e in actions] == [label, 'Cape Verde'], ('accessible names', span))
+                file, anchor = actions[0].get('href').split('#')
+                check(file == f'page-{2-n:04}.xhtml', ('other spine item', file))
+                titles = [e for e in pages[1-n].iter() if e.get('id') == anchor]
+                check(len(titles) == 1 and titles[0].tag.endswith(('}h1', '}h2')), ('EPUB target', anchor))
+        with ZipFile(root / 'flow.epub') as package:
+            body = ET.fromstring(package.read('OEBPS/text/chapter-001.xhtml'))
+            images = [e for e in body.iter() if e.tag.endswith('}img') and e.get('alt') == 'Brass lantern']
+            check(len(images) == 1, (span, 'reflow image'))
+            image = images[0].get('src')
+            check(image.startswith('../images/'), (span, image))
+            lamp = Path(__file__).resolve().parents[3] / 'packages/postext-idml/corpus/pictures/lamp.png'
+            check(package.read('OEBPS/' + image[3:]) == lamp.read_bytes(), (span, 'source plate'))
+
+
 def main():
     parser = ArgumentParser()
     for arg in ['hosts', 'direct']:
         parser.add_argument(arg, type=Path)
     for arg in ['before', 'check', 'output', 'bare']:
         parser.add_argument('--' + arg, type=Path)
+    parser.add_argument('--require', action='store_true')
     args = parser.parse_args()
     wasm, node = [evidence(args.hosts / engine) for engine in ('wasm', 'native')]
     check(wasm == node, 'different original artifacts')
@@ -177,6 +233,14 @@ def main():
                 check(other[span]['sha256'][file] == value, ('bare', span, file))
         check(other == direct, 'native and bare inspections differ')
     diff = differences(wasm, direct)
+    if args.require:
+        check(not diff, diff)
+        check(args.bare is not None, 'provide the bare module output')
+        verify(args.direct)
+        for engine in ('wasm', 'native'):
+            for span in ('page', 'column'):
+                for name in ('ua1.pdf', 'ua2.pdf'):
+                    owners(args.hosts / engine / span / name)
     record = dict(input=digest(Path(__file__).with_suffix('.json')), reference=wasm, native=direct, differences=diff)
     if args.before:
         old = json.loads(args.before.read_text())

@@ -304,7 +304,10 @@ impl<'a> Stream<'a, '_> {
         mapping: Transform,
     ) -> Result<()> {
         use crate::vdt::HeadingContent;
-        for element in band.elements.iter() {
+        for (index, element) in band.elements.iter().enumerate() {
+            if band.advanced {
+                (self.send)(Command::Push(Group::new(Owner::HeadingElement(element, index))))?;
+            }
             match &element.content {
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {
@@ -317,6 +320,9 @@ impl<'a> Stream<'a, '_> {
                 HeadingContent::Image(img) => self.image(img, mapping)?,
                 HeadingContent::Rule(color) => self.fill(element.bounds, *color)?,
                 HeadingContent::Box(panel) => self.painted_panel(element.bounds, panel)?,
+            }
+            if band.advanced {
+                (self.send)(Command::Pop)?;
             }
         }
         Ok(())

@@ -11,6 +11,7 @@ pub(super) struct Resource {
 pub(super) enum Picture {
     Block(usize),
     Section(usize, usize),
+    Heading(usize, usize),
     Cell(usize, usize, usize),
 }
 pub(super) struct Assets {
@@ -67,6 +68,7 @@ impl Assets {
         let mut files = vec![];
         let mut images = BTreeMap::new();
         let mut shared = BTreeMap::new();
+        let mut heading_files = BTreeSet::new();
         let mut has_pictures = false;
         let mut has_alt = true;
         let mut has_fields = false;
@@ -139,6 +141,20 @@ impl Assets {
                 files.push(Resource { path, asset });
                 Ok(())
             };
+            if let Some(band) = book.heading(i) {
+                for (index, el) in band.elements.iter().enumerate() {
+                    let crate::vdt::HeadingContent::Image(img) = &el.content else { continue };
+                    if img.decorative {
+                        continue;
+                    }
+                    // One full plate in reflow, even across a gutter. A
+                    // missing alternative must still reach diagnostics.
+                    let file = img.file.as_deref().unwrap_or(&img.id);
+                    if fixed || heading_files.insert(file) {
+                        add(Picture::Heading(i, index), Some(img))?;
+                    }
+                }
+            }
             if let Some(page) = book.section_page(i) {
                 for (element, _) in page.section_content() {
                     let index = element.decorations.start;

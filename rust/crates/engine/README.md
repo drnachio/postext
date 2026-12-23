@@ -4761,3 +4761,40 @@ diagnostic on its owning heading. Inspect diagnostics before sending
 pages to production. Named section style inheritance, graphical
 fidelity and each publication backend have independent checks in
 [the migration record](../../migration/CONFORMANCE.md).
+
+### Inspect a title link without a UI toolkit
+
+```rust
+use postext_engine::{Point, Snapshot};
+
+fn inspect(view: &Snapshot, page: usize, point: Point) {
+    if let Some(link) = view.heading_link_at(page, point) {
+        let source = view.heading_element_source(link.location, link.element);
+        println!("{} {:?} {:?}", link.href, link.bounds, source);
+        if link.href.starts_with('#') {
+            println!("{:?}", view.reference_location(link.href));
+        }
+    }
+}
+```
+
+The point and hit rectangle use the physical page's document pixels.
+The element index refers to the same snapshot as the returned location.
+Text selection stays independent. The link area includes padding and
+all lines. This query returns authored destinations, including relative
+destinations, without following them. Check the host application's URL
+policy before navigation. A missing internal target may have no location.
+
+The VDT carries expanded destinations. An explicit image override
+takes precedence over the underlying resource even when the value is
+rejected. Match `HeadingContent::Text { origin, .. }` to distinguish
+`HeadingText::Title`, `Attribute`, `Composite` and `Generated`. Use
+`..` for fields the application does not need. Display list clients can
+observe `Owner::HeadingElement` around an advanced element. Replaying
+the existing drawing commands once still produces all the ink.
+
+Tagged PDF and fixed readers retain interactive destinations. Print
+profiles omit annotations. A standalone SVG can address the same sheet
+and allowed external URLs. Cross-page links require a book context.
+Reflow uses a single title, extra authored values and a full illustration
+per source file, without page furniture or design-only actions.

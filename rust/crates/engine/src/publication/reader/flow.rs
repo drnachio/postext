@@ -445,7 +445,10 @@ impl Reader<'_> {
                 out.push_str("</code>")
             }
             if !is_list {
-                writeln!(out, "</{tag}>{end}")?
+                writeln!(out, "</{tag}>{end}")?;
+                if let Some(band) = self.book.heading(i) {
+                    self.heading_details(out, i, &t.value, band)?;
+                }
             }
         }
         if contents.is_some() {

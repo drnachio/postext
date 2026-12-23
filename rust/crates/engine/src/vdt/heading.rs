@@ -40,12 +40,34 @@ pub struct HeadingElement {
     /// A single front matter field. Resolve its chapter and offsets
     /// through [crate::Snapshot::heading_element_source].
     pub metadata: Option<&'static str>,
-    /// Authored destination. Consumers must validate it before navigation.
+    /// Destination after template expansion and image-resource inheritance.
+    /// Relative targets require a base. Validate against the consumer's
+    /// navigation policy before following any destination.
     pub href: Option<Arc<str>>,
     /// Resolved color spelling for interchange, when present.
     pub ink: Option<Arc<str>>,
     /// Text range, panel, rule or media.
     pub content: HeadingContent,
+}
+
+/// Source of a printed design label. This classification is independent
+/// of the case, shaping, truncation and direction of the visible glyphs.
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum HeadingText {
+    /// The heading title, possibly surrounded by other text.
+    Title,
+    /// A single authored heading attribute, named without the `attr.` prefix.
+    Attribute {
+        /// Name of the attribute.
+        key: Arc<str>,
+        /// The value contains inline emphasis interpreted during layout.
+        marked: bool,
+    },
+    /// A label combining other text with at least one populated attribute.
+    Composite,
+    /// Furniture, front matter or another generated label.
+    Generated,
 }
 
 /// Graphic content of a [HeadingElement].
@@ -55,6 +77,8 @@ pub enum HeadingContent {
     /// Range of lines in the heading fragment. Indices remain valid
     /// through a change in the absolute source offset of the whole block.
     Text {
+        /// Classification of the template used for this element.
+        origin: HeadingText,
         /// Lines of the visible element in layout order.
         lines: Range<usize>,
         /// The available space required shortening the authored label.
@@ -150,5 +174,47 @@ impl crate::Snapshot {
             }
         }
         None
+    }
+}
+
+/// A placed heading link under a point on a physical sheet. The address
+/// is borrowed from the snapshot. Its source may belong to a facing page.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeadingLink<'a> {
+    /// Owner of the title in the VDT.
+    pub location: super::Location,
+    /// Ordinal in [HeadingBand::elements].
+    pub element: usize,
+    /// Bounding rectangle on the page passed to the query.
+    pub bounds: Rect,
+    /// Expanded destination. Apply the application's navigation policy
+    /// before following it. Local references can be looked up through
+    /// [crate::Snapshot::reference_location].
+    pub href: &'a str,
+}
+
+impl crate::Snapshot {
+    /// Find the foremost linked title element at a physical page point.
+    /// This uses the whole element area, including padding between lines.
+    /// It does not navigate, open resources or change text hit testing.
+    pub fn heading_link_at(&self, page: usize, point: crate::Point) -> Option<HeadingLink<'_>> {
+        let p = self.page(page)?;
+        if p.composed.is_none() && p.heading_bands.is_empty() {
+            return None;
+        }
+        self.projected_fragments(page)?.rev().find_map(|placed| {
+            let at = placed.location;
+            let band = self.page(at.page)?.heading_band(at.fragment)?;
+            let transform = placed.fragment.transform;
+            let local = transform.inverse()?.apply(point - placed.offset);
+            band.elements.iter().enumerate().rev().find_map(|(element, el)| {
+                let href = el.href.as_deref()?;
+                if el.bounds.width <= 0. || el.bounds.height <= 0. || !el.bounds.contains(local) {
+                    return None;
+                }
+                let bounds = transform.bounds(el.bounds).translate(placed.offset);
+                Some(HeadingLink { location: at, element, bounds, href })
+            })
+        })
     }
 }

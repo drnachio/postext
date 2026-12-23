@@ -17437,9 +17437,10 @@ on an Apple M4 with 32 GiB, Node 24.22.1 and release Rust 1.99.
 [Reproduction and limitations](CONFORMANCE.md#check-the-contents-of-a-published-title-2627-2628).
 Five warmups then 101 exports per cell. Time covers publication from
 the retained composition through creation of bytes. Excludes artifact
-I/O, verification, WASM readback and native allocation instrumentation.
-The record has both spans, byte digests, the separate native allocation
-pass and all additional Rust formats. Page-wide p50 / p95 / p99 in ms
+I/O, verification, WASM readback and the two reads of the allocation
+counters. The counting allocator runs inside the native measurement.
+The record has both spans, byte digests, median allocation requests
+and bytes, and all additional Rust formats. Page-wide p50 / p95 / p99 in ms
 
 | Output | 1.x WASM | 1.x addon | Rust | Bare WASM |
 | --- | ---: | ---: | ---: | ---: |
@@ -17457,3 +17458,26 @@ slower on this fixture even before adding accessible actions. Do not
 generalize throughput from these two pages. The test binary including
 fixture data is 14,948,320 bytes on arm64 and 16,756,543 bytes for the
 import-free module. Linear memory at the end is 10,813,440 bytes.
+
+### Placed links and content figures (#2627)
+
+[After restoring navigation and reading structure](results/heading-publication-direct.json)
+on the same two-page input. Reference timings above are reused. The
+new page-wide samples below use the same warmups and percentiles.
+Maximum process RSS was 15,040,512 bytes for Rust and 186,302,464 bytes
+for the Node host of bare WASM. The executable and module including
+fixtures measure 14,983,264 and 16,789,745 bytes. The module ends with
+10,747,904 bytes of linear memory.
+
+| Output | Rust p50 / p95 / p99 ms | WASM p50 / p95 / p99 ms | Rust requests / bytes p50 |
+| --- | ---: | ---: | ---: |
+| PDF/UA-1 and A-2u | 1.062 / 1.103 / 1.164 | 1.217 / 1.294 / 1.343 | 789 / 1,815,323 |
+| PDF/UA-2 and A-4 | 1.005 / 1.071 / 1.128 | 1.168 / 1.210 / 1.236 | 789 / 1,812,192 |
+| Reflow EPUB | .065 / .068 / .071 | .085 / .088 / .093 | 366 / 497,022 |
+| Fixed EPUB | 1.211 / 1.285 / 1.309 | 1.670 / 1.903 / 2.043 | 651 / 1,022,984 |
+| Fixed HTML | .175 / .186 / .188 | .388 / .405 / .414 | 248 / 422,422 |
+
+The UA-1 median changed by less than .001 ms while gaining 62 allocation
+requests and 6,334 bytes. The fixed reading outputs remain slower than
+the reference on this case. Publication timings exclude composition and
+do not establish an interactive edit bound.

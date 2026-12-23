@@ -1,0 +1,1807 @@
+{
+  "input": "ab54232b5e5111b776613c297e017672aec8954aee86b5b0bdfb8dd46642bd30",
+  "reference": {
+    "page": {
+      "inspect": {
+        "ua1.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              350.0,
+              20.0,
+              400.0,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "ua2.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              350.0,
+              20.0,
+              400.0,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "fixed.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 2
+        },
+        "flow.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "fixed.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 1
+        }
+      },
+      "sha256": {
+        "ua1.pdf": "d2f9d86c6037dd8ad3a95cc1bc507849e631ec5983501722d94b9e695c40c7c8",
+        "ua2.pdf": "d4b3b9a63b884bbcac55d7fa02473eb52aeddcf3d7d87718bdc390c3d088d25c",
+        "fixed.html": "63b0663acf6ac344e893a088d7f12886f59147416b38c6e8b3056b8b57591efc",
+        "flow.epub": "18acb6f5f69d7c5ec6865fef7edc1c9f4caa7ec6efc52da193d8d8c83f95d63c",
+        "fixed.epub": "db5e8ad63bde2599bbec2a255be21bc76f71c9f82a99a7bb524b2d2566454180"
+      }
+    },
+    "column": {
+      "inspect": {
+        "ua1.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              149.3701,
+              20.0,
+              199.3701,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "ua2.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              149.3701,
+              20.0,
+              199.3701,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "fixed.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 2
+        },
+        "flow.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "fixed.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 1
+        }
+      },
+      "sha256": {
+        "ua1.pdf": "12df69a19c5b4cd7e8c143ac6dc1ba0a5ee25d8c845f4046c2675e0da5470146",
+        "ua2.pdf": "3957dcd2c00bfef5e7ca6f8751b18d02208cccfb68d7bd9961a385580ecb8bc2",
+        "fixed.html": "b2747fb7c1b4957515026a78591bd06741e78d41c3f3701e7b9c0655e3e5a8a0",
+        "flow.epub": "18acb6f5f69d7c5ec6865fef7edc1c9f4caa7ec6efc52da193d8d8c83f95d63c",
+        "fixed.epub": "0890ce37fcd66b1ad543bf036f294071a0698e43648c0b4e9bed7528ad8ec43a"
+      }
+    }
+  },
+  "native": {
+    "page": {
+      "inspect": {
+        "ua1.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              350.0,
+              20.0,
+              400.0,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "ua2.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              350.0,
+              20.0,
+              400.0,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "fixed.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 2
+        },
+        "flow.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "fixed.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 1
+        },
+        "flow.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "page.svg": {
+          "lead": 0,
+          "picture": 1,
+          "external": 1,
+          "internal": 0
+        },
+        "book.idml": {
+          "title": true,
+          "lead": true,
+          "images": 0,
+          "assets": 0
+        },
+        "book.docx": {
+          "title": true,
+          "lead": false,
+          "images": 0,
+          "assets": 0
+        },
+        "facsimile.docx": {
+          "title": true,
+          "lead": true,
+          "images": 0,
+          "assets": 0
+        }
+      },
+      "sha256": {
+        "ua1.pdf": "23ed435965845f0cee92b63e3392475824f737c8dc5e1f40a429be76dc6d6eb4",
+        "ua2.pdf": "9f19f2897410a991fb88593369df0256d30d28aadffb1a050e367f3767f71669",
+        "fixed.html": "87bd5a9852ba09d4d8ec51e6e127eca0465ab23c5f20fe484578515175e038d4",
+        "flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+        "fixed.epub": "08dc26f43f5debdc8c05a6ec18635cd8fd7b1c6f1214e414553001340f326b89",
+        "basic.pdf": "11bad3065ce787954c94038eea20f246f62f885967dfecf2108b3a03e4f5393a",
+        "flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+        "page.svg": "976d94762998d194c531c69100de1487980eaeafcc95b63bcf3d021296e5f975",
+        "page.png": "8fecb97cb7bddd281781612214c6c03f84b3825982575aba024c76b1b88242aa",
+        "book.idml": "bc2d3027f329091704630b1fd7de93b9e0238d74144721b0f79d96b229918d93",
+        "book.docx": "fdaae29df94b9a5d006ee28f8ba64494cb9f0fc5d4d4523c7cd7bb4e89c7cfc2",
+        "facsimile.docx": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02"
+      }
+    },
+    "column": {
+      "inspect": {
+        "ua1.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              149.3701,
+              20.0,
+              199.3701,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "ua2.pdf": {
+          "text": [
+            "First",
+            "light",
+            "Cape",
+            "Verde",
+            "Navigation",
+            "Study",
+            "the",
+            "diagram."
+          ],
+          "words": [
+            [
+              20.0,
+              19.916,
+              40.736,
+              35.576
+            ],
+            [
+              43.136,
+              19.916,
+              64.124,
+              35.576
+            ],
+            [
+              20.0,
+              37.916,
+              44.216,
+              53.576
+            ],
+            [
+              46.616,
+              37.916,
+              72.92,
+              53.576
+            ],
+            [
+              20.0,
+              55.916,
+              71.24,
+              71.576
+            ],
+            [
+              36.5,
+              110.923,
+              61.25,
+              125.278
+            ],
+            [
+              63.45,
+              110.923,
+              76.859,
+              125.278
+            ],
+            [
+              79.059,
+              110.923,
+              115.645,
+              125.278
+            ]
+          ],
+          "links": [
+            [
+              1,
+              [
+                20.0,
+                20.0,
+                116.0,
+                35.0
+              ]
+            ],
+            [
+              "https://example.org/lantern",
+              [
+                20.0,
+                38.0,
+                116.0,
+                53.0
+              ]
+            ]
+          ],
+          "figures": [
+            "Brass lantern"
+          ],
+          "tags": [
+            "/Document",
+            "/H1",
+            "/Link",
+            "/Link",
+            "/Figure",
+            "/P",
+            "/H2",
+            "/P",
+            "/Link"
+          ],
+          "nextLinks": [
+            0
+          ],
+          "pictures": [
+            [
+              149.3701,
+              20.0,
+              199.3701,
+              80.0
+            ]
+          ],
+          "toc": [
+            [
+              1,
+              "First light",
+              1
+            ],
+            [
+              2,
+              "A signal",
+              2
+            ]
+          ]
+        },
+        "fixed.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 2
+        },
+        "flow.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "fixed.epub": {
+          "lead": 1,
+          "picture": 1,
+          "external": 1,
+          "internal": 1
+        },
+        "flow.html": {
+          "lead": 1,
+          "picture": 1,
+          "external": 0,
+          "internal": 1
+        },
+        "page.svg": {
+          "lead": 0,
+          "picture": 1,
+          "external": 1,
+          "internal": 0
+        },
+        "book.idml": {
+          "title": true,
+          "lead": true,
+          "images": 0,
+          "assets": 0
+        },
+        "book.docx": {
+          "title": true,
+          "lead": false,
+          "images": 0,
+          "assets": 0
+        },
+        "facsimile.docx": {
+          "title": true,
+          "lead": true,
+          "images": 0,
+          "assets": 0
+        }
+      },
+      "sha256": {
+        "ua1.pdf": "fb8ae5f363f7f4a37c21f16db88e9c191bf9ea1494dc2f95ec8737c826a628ae",
+        "ua2.pdf": "f55fd8e9c91d423b86f2c1c4f1cc98df0f5a9ffdd3d715f00f2ac41e86d94fba",
+        "fixed.html": "3ff12f4fedf2d684a128415c6c4ccefaebcb80f6c784a644a9244662ddd9bfdb",
+        "flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+        "fixed.epub": "306c89680cf0973600e1d377db6760c161b27eeafb773219b9799dc48c4f8ba4",
+        "basic.pdf": "6ec6e6209110dd03cccdeac57bc1c39ab344aa5252bb53e8a993245d49030de7",
+        "flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+        "page.svg": "13d58be74aaa85e14cdae4819bfe08a77933cf90b1accc49be3114937b12ac2f",
+        "page.png": "e7d7babddef736632cb85f94240be756a78b3dc13b8f81af26eb37cd181ee9fa",
+        "book.idml": "bc2d3027f329091704630b1fd7de93b9e0238d74144721b0f79d96b229918d93",
+        "book.docx": "7269696b8acf279296de3ead8742c7e265f6a0ff4f2cdf8c7fd579ead5eac05c",
+        "facsimile.docx": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02"
+      }
+    }
+  },
+  "differences": {},
+  "metrics": {
+    "wasm": {
+      "version": "1.149.1",
+      "engine": "wasm",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "ua1.pdf",
+          "bytes": 15871,
+          "p50": 9.310499999999934,
+          "p95": 11.88816700000001,
+          "p99": 13.159790999999927
+        },
+        {
+          "span": "page",
+          "file": "flow.epub",
+          "bytes": 6849,
+          "p50": 0.803957999999966,
+          "p95": 0.971958000000086,
+          "p99": 2.0135409999998046
+        },
+        {
+          "span": "page",
+          "file": "fixed.epub",
+          "bytes": 5818,
+          "p50": 0.43849999999997635,
+          "p95": 0.7834169999998721,
+          "p99": 2.1486670000001595
+        },
+        {
+          "span": "page",
+          "file": "fixed.html",
+          "bytes": 7640,
+          "p50": 0.04983399999991889,
+          "p95": 0.06299999999987449,
+          "p99": 0.07295799999997143
+        },
+        {
+          "span": "page",
+          "file": "ua2.pdf",
+          "bytes": 15009,
+          "p50": 9.120375000000195,
+          "p95": 10.58179199999995,
+          "p99": 11.040667000000212
+        },
+        {
+          "span": "column",
+          "file": "ua1.pdf",
+          "bytes": 15891,
+          "p50": 8.976333000000068,
+          "p95": 10.029916999999841,
+          "p99": 11.200583999999708
+        },
+        {
+          "span": "column",
+          "file": "flow.epub",
+          "bytes": 6849,
+          "p50": 0.820332999999664,
+          "p95": 1.0105419999999867,
+          "p99": 2.132333000000017
+        },
+        {
+          "span": "column",
+          "file": "fixed.epub",
+          "bytes": 5899,
+          "p50": 0.40162499999996726,
+          "p95": 1.4359589999999116,
+          "p99": 2.096708000000035
+        },
+        {
+          "span": "column",
+          "file": "fixed.html",
+          "bytes": 7670,
+          "p50": 0.04733300000043528,
+          "p95": 0.05499999999983629,
+          "p99": 0.06837499999983265
+        },
+        {
+          "span": "column",
+          "file": "ua2.pdf",
+          "bytes": 15031,
+          "p50": 8.918249999999716,
+          "p95": 10.062124999999924,
+          "p99": 11.737250000000131
+        }
+      ]
+    },
+    "native": {
+      "version": "1.149.1",
+      "engine": "native",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "ua1.pdf",
+          "bytes": 15871,
+          "p50": 9.142124999999965,
+          "p95": 11.376875000000041,
+          "p99": 12.342416000000071
+        },
+        {
+          "span": "page",
+          "file": "flow.epub",
+          "bytes": 6849,
+          "p50": 0.8300830000000587,
+          "p95": 0.9429170000000795,
+          "p99": 2.053124999999909
+        },
+        {
+          "span": "page",
+          "file": "fixed.epub",
+          "bytes": 5818,
+          "p50": 0.42141700000001947,
+          "p95": 1.1124999999999545,
+          "p99": 2.291582999999946
+        },
+        {
+          "span": "page",
+          "file": "fixed.html",
+          "bytes": 7640,
+          "p50": 0.05016599999999016,
+          "p95": 0.06349999999997635,
+          "p99": 0.07600000000002183
+        },
+        {
+          "span": "page",
+          "file": "ua2.pdf",
+          "bytes": 15009,
+          "p50": 8.828915999999936,
+          "p95": 9.789042000000109,
+          "p99": 10.921084000000064
+        },
+        {
+          "span": "column",
+          "file": "ua1.pdf",
+          "bytes": 15891,
+          "p50": 8.737290999999914,
+          "p95": 9.813208000000031,
+          "p99": 10.85137500000019
+        },
+        {
+          "span": "column",
+          "file": "flow.epub",
+          "bytes": 6849,
+          "p50": 0.8130839999998898,
+          "p95": 0.9816250000003492,
+          "p99": 2.0193750000003092
+        },
+        {
+          "span": "column",
+          "file": "fixed.epub",
+          "bytes": 5899,
+          "p50": 0.39154199999984485,
+          "p95": 1.184125000000222,
+          "p99": 2.276249999999891
+        },
+        {
+          "span": "column",
+          "file": "fixed.html",
+          "bytes": 7670,
+          "p50": 0.04754099999991013,
+          "p95": 0.05791700000008859,
+          "p99": 0.0626670000001468
+        },
+        {
+          "span": "column",
+          "file": "ua2.pdf",
+          "bytes": 15031,
+          "p50": 8.77975000000015,
+          "p95": 9.939292000000023,
+          "p99": 10.94408299999941
+        }
+      ]
+    },
+    "direct": {
+      "engine": "rust",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "ua1.pdf",
+          "bytes": 17423,
+          "crc32": 1604393507,
+          "p50": 1.061666,
+          "p95": 1.102917,
+          "p99": 1.1640000000000001,
+          "allocations": 789,
+          "allocatedBytes": 1815323
+        },
+        {
+          "span": "page",
+          "file": "ua2.pdf",
+          "bytes": 16905,
+          "crc32": 3886664091,
+          "p50": 1.004625,
+          "p95": 1.070709,
+          "p99": 1.1282079999999999,
+          "allocations": 789,
+          "allocatedBytes": 1812192
+        },
+        {
+          "span": "page",
+          "file": "basic.pdf",
+          "bytes": 13400,
+          "crc32": 2216507208,
+          "p50": 1.003625,
+          "p95": 1.034542,
+          "p99": 1.043875,
+          "allocations": 744,
+          "allocatedBytes": 1774848
+        },
+        {
+          "span": "page",
+          "file": "flow.epub",
+          "bytes": 4328,
+          "crc32": 361531646,
+          "p50": 0.0645,
+          "p95": 0.068291,
+          "p99": 0.070917,
+          "allocations": 366,
+          "allocatedBytes": 497022
+        },
+        {
+          "span": "page",
+          "file": "fixed.epub",
+          "bytes": 21749,
+          "crc32": 3649989289,
+          "p50": 1.2107080000000001,
+          "p95": 1.28475,
+          "p99": 1.308792,
+          "allocations": 651,
+          "allocatedBytes": 1022984
+        },
+        {
+          "span": "page",
+          "file": "fixed.html",
+          "bytes": 41600,
+          "crc32": 3669152482,
+          "p50": 0.175042,
+          "p95": 0.185958,
+          "p99": 0.188417,
+          "allocations": 248,
+          "allocatedBytes": 422422
+        },
+        {
+          "span": "page",
+          "file": "flow.html",
+          "bytes": 3586,
+          "crc32": 1073537802,
+          "p50": 0.005125,
+          "p95": 0.006416,
+          "p99": 0.0065,
+          "allocations": 102,
+          "allocatedBytes": 18405
+        },
+        {
+          "span": "page",
+          "file": "page.svg",
+          "bytes": 25673,
+          "crc32": 2987388228,
+          "p50": 0.111875,
+          "p95": 0.11699999999999999,
+          "p99": 0.119625,
+          "allocations": 87,
+          "allocatedBytes": 221835
+        },
+        {
+          "span": "page",
+          "file": "page.png",
+          "bytes": 10930,
+          "crc32": 874014863,
+          "p50": 0.542416,
+          "p95": 0.558458,
+          "p99": 0.5645,
+          "allocations": 434,
+          "allocatedBytes": 2880402
+        },
+        {
+          "span": "page",
+          "file": "book.idml",
+          "bytes": 7806,
+          "crc32": 235403575,
+          "p50": 0.199958,
+          "p95": 0.208542,
+          "p99": 0.211709,
+          "allocations": 1375,
+          "allocatedBytes": 728986
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "bytes": 8920,
+          "crc32": 1888926671,
+          "p50": 0.408,
+          "p95": 0.423292,
+          "p99": 0.431667,
+          "allocations": 5050,
+          "allocatedBytes": 1544379
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "crc32": 3895924570,
+          "p50": 0.231375,
+          "p95": 0.242083,
+          "p99": 0.25158400000000003,
+          "allocations": 1183,
+          "allocatedBytes": 1221884
+        },
+        {
+          "span": "column",
+          "file": "ua1.pdf",
+          "bytes": 17449,
+          "crc32": 891848694,
+          "p50": 1.0337910000000001,
+          "p95": 1.06575,
+          "p99": 1.116833,
+          "allocations": 791,
+          "allocatedBytes": 1815827
+        },
+        {
+          "span": "column",
+          "file": "ua2.pdf",
+          "bytes": 16931,
+          "crc32": 1033730343,
+          "p50": 1.0173750000000001,
+          "p95": 1.053292,
+          "p99": 1.0855000000000001,
+          "allocations": 791,
+          "allocatedBytes": 1812696
+        },
+        {
+          "span": "column",
+          "file": "basic.pdf",
+          "bytes": 13426,
+          "crc32": 1022465636,
+          "p50": 1.013416,
+          "p95": 1.041291,
+          "p99": 1.0579999999999998,
+          "allocations": 746,
+          "allocatedBytes": 1775352
+        },
+        {
+          "span": "column",
+          "file": "flow.epub",
+          "bytes": 4328,
+          "crc32": 361531646,
+          "p50": 0.064917,
+          "p95": 0.067292,
+          "p99": 0.069375,
+          "allocations": 366,
+          "allocatedBytes": 497022
+        },
+        {
+          "span": "column",
+          "file": "fixed.epub",
+          "bytes": 21761,
+          "crc32": 3184831210,
+          "p50": 1.2049999999999998,
+          "p95": 1.2785,
+          "p99": 1.335083,
+          "allocations": 651,
+          "allocatedBytes": 1023020
+        },
+        {
+          "span": "column",
+          "file": "fixed.html",
+          "bytes": 41618,
+          "crc32": 1310508074,
+          "p50": 0.185916,
+          "p95": 0.188625,
+          "p99": 0.193542,
+          "allocations": 248,
+          "allocatedBytes": 422476
+        },
+        {
+          "span": "column",
+          "file": "flow.html",
+          "bytes": 3586,
+          "crc32": 1073537802,
+          "p50": 0.004834,
+          "p95": 0.005417,
+          "p99": 0.005458,
+          "allocations": 102,
+          "allocatedBytes": 18405
+        },
+        {
+          "span": "column",
+          "file": "page.svg",
+          "bytes": 25691,
+          "crc32": 2130216442,
+          "p50": 0.10900000000000001,
+          "p95": 0.117375,
+          "p99": 0.12141600000000001,
+          "allocations": 87,
+          "allocatedBytes": 221835
+        },
+        {
+          "span": "column",
+          "file": "page.png",
+          "bytes": 10837,
+          "crc32": 856947300,
+          "p50": 0.5689580000000001,
+          "p95": 0.654208,
+          "p99": 0.664208,
+          "allocations": 434,
+          "allocatedBytes": 2879523
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "bytes": 7806,
+          "crc32": 235403575,
+          "p50": 0.197708,
+          "p95": 0.22233299999999998,
+          "p99": 0.272125,
+          "allocations": 1375,
+          "allocatedBytes": 728986
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "bytes": 8910,
+          "crc32": 1641375618,
+          "p50": 0.403708,
+          "p95": 0.437708,
+          "p99": 0.453708,
+          "allocations": 5044,
+          "allocatedBytes": 1533814
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "crc32": 3895924570,
+          "p50": 0.229791,
+          "p95": 0.244167,
+          "p99": 0.24704099999999998,
+          "allocations": 1183,
+          "allocatedBytes": 1221884
+        }
+      ]
+    },
+    "bare": {
+      "engine": "bare",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "ua1.pdf",
+          "bytes": 17423,
+          "p50": 1.2172919999999863,
+          "p95": 1.2944169999999957,
+          "p99": 1.3428329999999988
+        },
+        {
+          "span": "page",
+          "file": "ua2.pdf",
+          "bytes": 16905,
+          "p50": 1.1684170000000051,
+          "p95": 1.209541999999999,
+          "p99": 1.235541999999981
+        },
+        {
+          "span": "page",
+          "file": "basic.pdf",
+          "bytes": 13400,
+          "p50": 1.1469579999999837,
+          "p95": 1.2379999999999995,
+          "p99": 1.4693750000000136
+        },
+        {
+          "span": "page",
+          "file": "flow.epub",
+          "bytes": 4328,
+          "p50": 0.08458300000000918,
+          "p95": 0.08754099999998743,
+          "p99": 0.09275000000002365
+        },
+        {
+          "span": "page",
+          "file": "fixed.epub",
+          "bytes": 21749,
+          "p50": 1.6701249999999845,
+          "p95": 1.9026250000000005,
+          "p99": 2.042874999999981
+        },
+        {
+          "span": "page",
+          "file": "fixed.html",
+          "bytes": 41600,
+          "p50": 0.3881250000000591,
+          "p95": 0.40475000000003547,
+          "p99": 0.41362500000002456
+        },
+        {
+          "span": "page",
+          "file": "flow.html",
+          "bytes": 3586,
+          "p50": 0.00791700000002038,
+          "p95": 0.00895900000000438,
+          "p99": 0.009957999999983258
+        },
+        {
+          "span": "page",
+          "file": "page.svg",
+          "bytes": 25673,
+          "p50": 0.24887499999999818,
+          "p95": 0.2562919999999167,
+          "p99": 0.26383399999997437
+        },
+        {
+          "span": "page",
+          "file": "page.png",
+          "bytes": 10930,
+          "p50": 1.723208999999997,
+          "p95": 1.8046659999999974,
+          "p99": 1.841374999999971
+        },
+        {
+          "span": "page",
+          "file": "book.idml",
+          "bytes": 7806,
+          "p50": 0.29700000000002547,
+          "p95": 0.5243750000000773,
+          "p99": 0.9340840000000981
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "bytes": 8920,
+          "p50": 0.5395829999999933,
+          "p95": 0.7536249999999427,
+          "p99": 1.3775839999998425
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "p50": 0.31054199999994125,
+          "p95": 0.4706670000000486,
+          "p99": 0.4937910000001011
+        },
+        {
+          "span": "column",
+          "file": "ua1.pdf",
+          "bytes": 17449,
+          "p50": 1.1892080000000078,
+          "p95": 1.283916999999974,
+          "p99": 1.3500830000000406
+        },
+        {
+          "span": "column",
+          "file": "ua2.pdf",
+          "bytes": 16931,
+          "p50": 1.152791999999863,
+          "p95": 1.224375000000009,
+          "p99": 1.3037500000000364
+        },
+        {
+          "span": "column",
+          "file": "basic.pdf",
+          "bytes": 13426,
+          "p50": 1.1365000000000691,
+          "p95": 1.36979099999985,
+          "p99": 1.5891659999999774
+        },
+        {
+          "span": "column",
+          "file": "flow.epub",
+          "bytes": 4328,
+          "p50": 0.08004099999993741,
+          "p95": 0.08466700000008132,
+          "p99": 0.0857499999999618
+        },
+        {
+          "span": "column",
+          "file": "fixed.epub",
+          "bytes": 21761,
+          "p50": 1.702541999999994,
+          "p95": 1.7468330000001515,
+          "p99": 1.7740410000001248
+        },
+        {
+          "span": "column",
+          "file": "fixed.html",
+          "bytes": 41618,
+          "p50": 0.3920829999999569,
+          "p95": 0.40183299999989686,
+          "p99": 0.4069999999999254
+        },
+        {
+          "span": "column",
+          "file": "flow.html",
+          "bytes": 3586,
+          "p50": 0.007792000000108601,
+          "p95": 0.010250000000041837,
+          "p99": 0.012167000000090411
+        },
+        {
+          "span": "column",
+          "file": "page.svg",
+          "bytes": 25691,
+          "p50": 0.25366699999995035,
+          "p95": 0.26620900000011716,
+          "p99": 0.27145900000004985
+        },
+        {
+          "span": "column",
+          "file": "page.png",
+          "bytes": 10837,
+          "p50": 1.767417000000023,
+          "p95": 1.810707999999977,
+          "p99": 1.8203340000000026
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "bytes": 7806,
+          "p50": 0.2674580000000333,
+          "p95": 0.283333999999968,
+          "p99": 0.2881250000000364
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "bytes": 8910,
+          "p50": 0.49424999999996544,
+          "p95": 0.5125829999999496,
+          "p99": 0.5179590000000189
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "p50": 0.29345899999998437,
+          "p95": 0.3104169999999158,
+          "p99": 0.32162500000004
+        }
+      ],
+      "artifactBytes": 16789745,
+      "linearMemoryAtEnd": 10747904
+    }
+  }
+}

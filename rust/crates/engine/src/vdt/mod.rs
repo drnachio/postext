@@ -15,7 +15,7 @@ pub use composed::{
 };
 pub(crate) use findings::Findings;
 mod heading;
-pub use heading::{HeadingBand, HeadingContent, HeadingElement};
+pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText};
 mod model;
 mod video;
 pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};

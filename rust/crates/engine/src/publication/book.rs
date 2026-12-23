@@ -1,10 +1,12 @@
 //! Borrow the native reading order once. All targets use the same
 //! destinations, cross-chapter labels and note backlinks.
+mod heading;
 use super::{ExportOptions, Metadata};
 use crate::{
     BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
     vdt::{Fragment, Location, Role},
 };
+pub(super) use heading::Destination;
 use std::{collections::BTreeMap, ops::Range};
 pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,

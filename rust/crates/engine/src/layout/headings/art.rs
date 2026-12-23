@@ -99,6 +99,7 @@ impl Layout<'_> {
             "text" => {
                 let text = if default { "{titleText}" } else { e["content"].as_str().unwrap_or_default() };
                 let (label, range) = self.fields.label(text, default, default || e["inlineMarks"] == true);
+                let origin = self.fields.origin(text, label.marked());
                 source = range;
                 metadata = match text.trim() {
                     "{title}" => Some("title"),
@@ -149,16 +150,54 @@ impl Layout<'_> {
                 }
                 let panel = (self.projection.is_some() && box_style.is_object())
                     .then(|| self.panel(box_style, map.bounds(bounds), style.text.size).0);
-                (bounds, HeadingContent::Text { lines: 0..lines.len(), truncated, panel })
+                (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), truncated, panel })
             }
             _ => return Ok(None),
         };
         if !bounds.is_valid() {
             return Ok(None);
         }
-        let href = e["link"].as_str().filter(|s| !s.is_empty()).map(Arc::from);
+        // An explicit override wins even when it expands to an empty
+        // or forbidden URL. Never follow a different resource in its place.
+        let href = match e["link"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(template) => destination(&self.fields.label(template, false, false).0.text),
+            None => match &content {
+                HeadingContent::Image(img) => {
+                    self.plan.doc.resource(&img.id).and_then(|r| r.metadata()["link"].as_str()).and_then(destination)
+                }
+                _ => None,
+            },
+        };
         let element =
             HeadingElement { id: id.into(), source, metadata, href, ink: color, bounds: map.bounds(bounds), content };
         Ok(Some(Placed { bounds, element, lines }))
     }
+}
+
+/// Resolve the destination syntax accepted by designed elements. Relative
+/// references remain inert until a consumer knows their base and policy.
+fn destination(raw: &str) -> Option<Arc<str>> {
+    let raw = raw.trim();
+    let value = match raw.strip_prefix('<').and_then(|s| s.split_once('>')) {
+        Some((url, _)) if !url.contains('<') => url.trim().replace(' ', "%20"),
+        _ => raw.split_whitespace().next()?.to_owned(),
+    };
+    let mut url = String::with_capacity(value.len());
+    let mut chars = value.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\\' && chars.peek().is_some_and(char::is_ascii_punctuation) {
+            url.push(chars.next()?);
+        } else if c.is_control() || c.is_whitespace() || c == '\\' {
+            return None;
+        } else {
+            url.push(c)
+        }
+    }
+    if let Some((scheme, _)) = url.split_once(':')
+        && !scheme.contains(['/', '#', '?'])
+        && !["https", "http", "mailto", "tel", "ftp"].iter().any(|s| s.eq_ignore_ascii_case(scheme))
+    {
+        return None;
+    }
+    (!url.is_empty()).then(|| Arc::from(url))
 }

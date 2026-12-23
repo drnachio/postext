@@ -90,6 +90,9 @@ pub enum Owner<'a> {
     /// An editorial element of a standalone section design. The index is
     /// the current decoration in the element's half-open range on this page.
     SectionElement(&'a crate::vdt::RunningElement, usize),
+    /// One part of a designed heading, with its index in the enclosing
+    /// fragment's heading band. Contains the original line or image commands.
+    HeadingElement(&'a crate::vdt::HeadingElement, usize),
     /// Header, footer, rule or page ornament.
     Decoration,
 }

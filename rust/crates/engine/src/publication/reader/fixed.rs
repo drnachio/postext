@@ -72,7 +72,7 @@ impl Reader<'_> {
         piece: Piece<'_>,
         seen: &mut BTreeSet<(usize, usize)>,
     ) -> Result<()> {
-        let Piece { line, ref range, bounds: r, after, design } = piece;
+        let Piece { line, ref range, bounds: r, after, design, linked } = piece;
         let l = &line.line;
         let item = &self.book.items[i];
         let x = |n: f64| N(100. * n / p.bounds.width);
@@ -148,15 +148,16 @@ impl Reader<'_> {
                 if let Some(j) = a.span.map(|x| x as usize)
                     && let Some(span) = text.and_then(|t| t.spans.get(j))
                 {
-                    let link = self.open_link(
-                        out,
-                        i,
-                        j,
-                        span,
-                        matches!(span.role, crate::Inline::Footnote(_))
-                            && p.index == self.book.call_page(i, j)
-                            && seen.insert((i, j)),
-                    )?;
+                    let link = !linked
+                        && self.open_link(
+                            out,
+                            i,
+                            j,
+                            span,
+                            matches!(span.role, crate::Inline::Footnote(_))
+                                && p.index == self.book.call_page(i, j)
+                                && seen.insert((i, j)),
+                        )?;
                     if let Some(chip) = a.chip.as_deref() {
                         super::objects::fixed(out, chip)?;
                     } else {
@@ -251,6 +252,11 @@ impl Reader<'_> {
                 write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?
             }
             out.push('>');
+            if let Some(band) = self.book.heading(i) {
+                self.fixed_heading(out, i, p, band, &mut seen)?;
+                writeln!(out, "</{tag}>")?;
+                continue;
+            }
             if let Some(obj) = f.object.as_deref() {
                 match obj {
                     Object::Image(img) if !img.decorative => {

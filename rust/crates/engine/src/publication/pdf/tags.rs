@@ -34,6 +34,7 @@ struct Figure {
 #[derive(Default)]
 pub(super) struct Tags {
     figures: BTreeMap<usize, Option<Figure>>,
+    heading_images: BTreeMap<(usize, usize), usize>,
     panels: BTreeMap<(usize, usize), usize>,
     balloons: BTreeMap<(usize, usize, usize), usize>,
     nodes: Vec<Node>,
@@ -195,6 +196,30 @@ impl Tags {
             } else {
                 t.child(Some(parent), kind)
             };
+            // The structure order follows the heading, even when the picture
+            // paints before its title. A linked figure keeps both its own
+            // description and the outer annotation's structure parent.
+            if let Some(band) = book.heading(i) {
+                for (index, el) in band.elements.iter().enumerate() {
+                    let crate::vdt::HeadingContent::Image(img) = &el.content else { continue };
+                    if img.decorative {
+                        continue;
+                    }
+                    let owner = if target.press.is_none() && book.heading_action(el).is_some() {
+                        t.child(Some(parent), "Link")
+                    } else {
+                        parent
+                    };
+                    let figure = t.child(Some(owner), "Figure");
+                    let alt = book.alternative(img);
+                    if alt.trim().is_empty() {
+                        log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", img.id)));
+                    } else {
+                        write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
+                    }
+                    t.heading_images.insert((i, index), figure);
+                }
+            }
             let item_nodes = first_node..t.nodes.len();
             t.items.push(Some(node));
             if let Some(board) = f.comic() {
@@ -460,7 +485,14 @@ impl Tags {
         )?;
         Ok(Some(figure))
     }
-    pub fn video_link(&self, figure: Option<usize>) -> Option<usize> {
+    pub fn heading_image(&self, item: usize, index: usize) -> Option<usize> {
+        self.heading_images.get(&(item, index)).copied()
+    }
+    pub fn heading_link(&mut self, item: usize) -> Option<usize> {
+        let heading = self.item(item)?;
+        Some(self.child(Some(heading), "Link"))
+    }
+    pub fn enclosing_link(&self, figure: Option<usize>) -> Option<usize> {
         self.nodes[figure?].parent.filter(|&i| self.nodes[i].kind == "Link")
     }
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {

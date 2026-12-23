@@ -84,6 +84,30 @@ impl<'a> Fields<'a> {
         let id = color["paletteId"].as_str()?;
         self.part?.palette.get(id).cloned()
     }
+    pub fn origin(&self, template: &str, marked: bool) -> crate::vdt::HeadingText {
+        use crate::vdt::HeadingText;
+        if template.contains("{titleText}") {
+            return HeadingText::Title;
+        }
+        let template = template.trim();
+        for part in template.split_inclusive('}') {
+            let Some((before, key)) = part.strip_suffix('}').and_then(|s| s.rsplit_once("{attr.")) else { continue };
+            if !key.as_bytes().first().is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_')
+                || !key.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+            {
+                continue;
+            }
+            if self.block.attrs.get(key).is_some_and(|s| !s.trim().is_empty()) {
+                return if part == template && before.is_empty() {
+                    HeadingText::Attribute { key: key.into(), marked }
+                } else {
+                    HeadingText::Composite
+                };
+            }
+        }
+        HeadingText::Generated
+    }
+
     pub fn label(&self, template: &str, default: bool, rich: bool) -> (Label, Option<Range<usize>>) {
         let mut label = Label::default();
         let mut source = None;

@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{
     Brush, Command, Error, Group, Inline, Owner, PlacedLine, Rect, Result, Transform, Winding,
-    publication::book::{authored_link, external},
+    publication::book::{Destination, authored_link},
 };
 use std::fmt::Write;
 
@@ -259,6 +259,7 @@ impl<'a> Output<'a> {
             Owner::CellImage(row, column) => {
                 p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));
             }
+            Owner::HeadingElement(el, index) => self.heading_element(p, el, index),
             Owner::SectionElement(e, _) => {
                 p.state.item = None;
                 p.state.tag = self.tags.section(p.index, e.decorations.start);
@@ -321,7 +322,7 @@ impl<'a> Output<'a> {
                 {
                     let alt = self.book.alternative(img);
                     p.links.push(Link {
-                        node: self.tags.video_link(p.state.tag),
+                        node: self.tags.enclosing_link(p.state.tag),
                         item,
                         rect,
                         span: usize::MAX,
@@ -551,16 +552,44 @@ impl<'a> Output<'a> {
         }
         Ok(())
     }
+    fn heading_element(&mut self, p: &mut Page<'a>, el: &'a crate::vdt::HeadingElement, index: usize) {
+        use crate::vdt::HeadingContent;
+        let Some(item) = p.state.item else { return };
+        let rect = p.state.map.bounds(el.bounds);
+        let action = self.target.press.is_none().then(|| self.book.heading_action(el)).flatten();
+        let image = matches!(el.content, HeadingContent::Image(_));
+        let figure = image.then(|| self.tags.heading_image(item, index)).flatten();
+        // Keep inline links within an unlinked title. A design link owns
+        // all of its lines, including a wrapped last line. Clearing item
+        // prevents a run span from becoming another annotation inside it.
+        if image {
+            p.state.panel = Some(rect);
+            p.state.tag = figure;
+        }
+        let Some(action) = action else { return };
+        let node = if figure.is_some() { self.tags.enclosing_link(figure) } else { self.tags.heading_link(item) };
+        p.state.item = None;
+        p.state.tag = figure.or(node);
+        p.links.push(Link {
+            node,
+            span: usize::MAX,
+            item,
+            rect,
+            target: self.action(action),
+            text: self.book.heading_label(item, el),
+            row: p.row,
+        });
+    }
+    fn action(&self, destination: Destination<'_>) -> String {
+        match destination {
+            Destination::Item(i) => self.destination(i),
+            Destination::Url(href) => format!(" /A << /Type /Action /S /URI /URI {} >>", string(href)),
+        }
+    }
     fn link(&self, i: usize, role: crate::vdt::LineRole, k: usize) -> Option<String> {
         let read = self.book.items[i].read;
         let span = read.line_text(role)?.spans.get(k)?;
-        let url = |href: &str| {
-            if href.starts_with('#') {
-                self.book.target(href).map(|p| self.destination(p))
-            } else {
-                external(href).then(|| format!(" /A << /Type /Action /S /URI /URI {} >>", string(href)))
-            }
-        };
+        let url = |href: &str| self.book.destination(href).map(|dest| self.action(dest));
         match &span.role {
             Inline::Reference(key) => self.book.target(key).map(|p| self.destination(p)),
             Inline::Footnote(key) => self.book.note(read.id.chapter, key).map(|p| self.destination(p)),

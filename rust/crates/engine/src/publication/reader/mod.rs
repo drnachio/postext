@@ -7,6 +7,7 @@ mod epub;
 mod fields;
 mod fixed;
 mod flow;
+mod heading;
 mod inline;
 mod nav;
 mod objects;

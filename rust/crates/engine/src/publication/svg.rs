@@ -132,7 +132,7 @@ struct Writer<'a> {
     paths: &'a mut Definitions,
     clips: usize,
     depth: usize,
-    video_link: Option<usize>,
+    link_depth: Option<usize>,
     standalone: bool,
     page: usize,
     defs: String,
@@ -143,14 +143,37 @@ impl Writer<'_> {
     fn group(&mut self, group: Group<'_>) -> Result<()> {
         let s = &mut self.body;
         self.depth += 1;
-        if self.standalone
-            && let Owner::Video(img) = group.owner
-            && let Some(url) = img.video_link()
-        {
-            let alt = img.alternative(self.view.document());
-            let name = if alt.trim().is_empty() { url } else { alt };
-            write!(s, r#"<a xlink:href="{}" aria-label="{}">"#, Xml(url), Xml(name))?;
-            self.video_link = Some(self.depth);
+        if self.standalone && self.link_depth.is_none() {
+            match group.owner {
+                Owner::Video(img) if let Some(url) = img.video_link() => {
+                    let alt = img.alternative(self.view.document());
+                    let name = if alt.trim().is_empty() { url } else { alt };
+                    write!(s, r#"<a xlink:href="{}" aria-label="{}">"#, Xml(url), Xml(name))?;
+                    self.link_depth = Some(self.depth);
+                }
+                Owner::HeadingElement(el, _) if let Some(href) = el.href.as_deref() => {
+                    // A standalone sheet cannot address another page.
+                    let local = href
+                        .starts_with('#')
+                        .then(|| self.view.reference_location(href))
+                        .flatten()
+                        .filter(|at| at.page == self.page);
+                    let dest = local.map(|at| format!("#pt-fragment-{}", at.fragment));
+                    if (super::book::external(href) || dest.is_some()) && el.bounds.width > 0. && el.bounds.height > 0.
+                    {
+                        let href = dest.as_deref().unwrap_or(href);
+                        write!(s, r#"<a xlink:href="{}""#, Xml(href))?;
+                        if !matches!(&el.content, crate::vdt::HeadingContent::Text { .. })
+                            && !matches!(&el.content, crate::vdt::HeadingContent::Image(img) if !img.decorative)
+                        {
+                            write!(s, r#" aria-label="{}""#, Xml(href))?;
+                        }
+                        write!(s, r#"><rect {} fill="transparent" aria-hidden="true"/>"#, BoxAttrs(el.bounds))?;
+                        self.link_depth = Some(self.depth);
+                    }
+                }
+                _ => {}
+            }
         }
         s.push_str("<g");
         match group.owner {
@@ -158,7 +181,7 @@ impl Writer<'_> {
                 let placed = paint.placed();
                 write!(s, r#" role="img" aria-label="{}""#, Xml(&placed.balloon.plain_text()))?;
             }
-            Owner::Video(img) if !img.decorative && self.video_link.is_none() => {
+            Owner::Video(img) if !img.decorative && self.link_depth.is_none() => {
                 write!(s, r#" role="img" aria-label="{}""#, Xml(img.alternative(self.view.document())))?;
             }
             Owner::Video(_) => s.push_str(" aria-hidden=\"true\""),
@@ -178,6 +201,9 @@ impl Writer<'_> {
                 }
             }
             Owner::Fragment(id, loc) => {
+                if self.standalone && self.view.page(self.page).is_some_and(|p| !p.heading_bands.is_empty()) {
+                    write!(s, r#" id="pt-fragment-{}""#, loc.fragment)?;
+                }
                 write!(
                     s,
                     r#" data-chapter="{}" data-block="{}" data-fragment="{}""#,
@@ -304,9 +330,9 @@ impl Writer<'_> {
             Command::Push(g) => self.group(g)?,
             Command::Pop => {
                 self.body.push_str("</g>");
-                if self.video_link == Some(self.depth) {
+                if self.link_depth == Some(self.depth) {
                     self.body.push_str("</a>");
-                    self.video_link = None;
+                    self.link_depth = None;
                 }
                 self.depth -= 1;
             }
@@ -375,7 +401,7 @@ pub(super) fn page_shared(
         page: options.page,
         clips: 0,
         depth: 0,
-        video_link: None,
+        link_depth: None,
         standalone,
         paths,
         defs: String::new(),
