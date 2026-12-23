@@ -1,0 +1,1854 @@
+{
+  "inputs": "f4aabb26bb17291c91b8f0f81520238bf0378400ea311e6cd9cb29a802757b69",
+  "reference": "984916e37c709446dd42de084b5e12231a20ced5a207c257c447621e1d2b702c",
+  "direct": "e30c369ac01cc26d75fcfdac44dfc1379c7c9ee205a3373b1aeda7fae7a4fdaf",
+  "totals": {
+    "states": 256,
+    "pages": 840,
+    "boxes": 1470,
+    "blocks": 3916,
+    "lines": 4304,
+    "markers": 0
+  },
+  "equal": {
+    "all": 52,
+    "pages": 140,
+    "frames": 52,
+    "headings": 52,
+    "order": 52,
+    "generated": 256,
+    "markers": 256,
+    "text": 256,
+    "sources": 256,
+    "positions": 52,
+    "warnings": 114,
+    "objects": 232,
+    "content": 236,
+    "placement": 54
+  },
+  "different": {
+    "nested/00/six/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "nested/00/seven/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "nested/00/seven/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/seven/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/eight/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/eight/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/eight/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/eight/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/picture/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "placement"
+    ],
+    "nested/01/picture/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "placement"
+    ],
+    "nested/10/picture/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "placement"
+    ],
+    "nested/11/picture/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "placement"
+    ],
+    "nested/00/pictures/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/01/pictures/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/10/pictures/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/11/pictures/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/00/text-first/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/00/text-first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/01/text-first/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/01/text-first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/10/text-first/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/10/text-first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/11/text-first/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/11/text-first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/00/sibling-before/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/sibling-before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/sibling-before/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/sibling-before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/sibling-before/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/sibling-before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/sibling-before/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/sibling-before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/sibling-after/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/sibling-after/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/sibling-after/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/sibling-after/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/sibling-after/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/sibling-after/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/sibling-after/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/sibling-after/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/once/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/once/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/once/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/once/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/once/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/once/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/once/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/once/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/siblings/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/siblings/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/siblings/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/siblings/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/siblings/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/siblings/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/siblings/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/siblings/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/both/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/both/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/both/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/both/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/both/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/both/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/both/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/both/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/nested/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/nested/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/nested/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/nested/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/nested/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/nested/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/nested/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/nested/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/nested-prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/nested-prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/nested-prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/nested-prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/nested-prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/nested-prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/nested-prose/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/nested-prose/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/min-outer/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/min-outer/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/min-outer/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/min-outer/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/min-outer/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/min-outer/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/min-outer/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/min-outer/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/min-inner/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/min-inner/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/min-inner/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/min-inner/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/min-inner/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/min-inner/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/min-inner/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/min-inner/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/child/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/child/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/child/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/child/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/child/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/child/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/child/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/child/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/single/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/single/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/single/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/single/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/single/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/single/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/single/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/single/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/label/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/label/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/label/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/label/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/label/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/label/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/label/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/label/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/outer-title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/outer-title/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/outer-title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/outer-title/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/outer-title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/outer-title/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/outer-title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/outer-title/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/both-titles/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/both-titles/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/both-titles/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/both-titles/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/both-titles/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/both-titles/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/both-titles/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/both-titles/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/local/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/local/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/local/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/local/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/local/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/local/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/local/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/local/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/margins/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/margins/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/margins/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/margins/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/margins/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/margins/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/margins/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/margins/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/space/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/space/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/space/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/space/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/space/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/space/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/space/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/space/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/empty/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/empty/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/empty/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/empty/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/small/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/small/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/small/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/small/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/wide/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/00/wide/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/01/wide/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/01/wide/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/10/wide/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/10/wide/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "nested/11/wide/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/11/wide/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "placement"
+    ],
+    "nested/00/adjacent/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/00/adjacent/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/01/adjacent/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/01/adjacent/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/10/adjacent/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/10/adjacent/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/11/adjacent/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "nested/11/adjacent/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 1470,
+    "referencePages": 840,
+    "referenceObjects": 40,
+    "directBoxes": 544,
+    "directPages": 712,
+    "directObjects": 40,
+    "samePayloads": 54,
+    "direct/calloutOverflow": 220,
+    "reference/calloutOverflow": 78,
+    "reference/emptyCaption": 32,
+    "direct/emptyCaption": 32
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.2642295,
+          0.38827100000000003,
+          1.828854
+        ],
+        "changed": [
+          0.2685005,
+          0.395104,
+          1.8787495
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.277125,
+          0.398188,
+          1.8238335
+        ],
+        "changed": [
+          0.276875,
+          0.39349999999999996,
+          1.8742085
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.155083,
+          0.179375,
+          0.1848125
+        ],
+        "edit": [
+          0.076542,
+          0.092625,
+          0.0951665
+        ]
+      },
+      "requests": {
+        "compose": [
+          2223.5,
+          2223.5,
+          2223.5
+        ],
+        "edit": [
+          1698.5,
+          1698.5,
+          1698.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          340309.0,
+          340309.0,
+          340309.0
+        ],
+        "edit": [
+          210492.0,
+          210492.0,
+          210492.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1823335,
+          0.186646,
+          0.194896
+        ],
+        "edit": [
+          0.092792,
+          0.09797900000000001,
+          0.102604
+        ]
+      }
+    }
+  }
+}

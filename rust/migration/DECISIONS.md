@@ -8041,3 +8041,28 @@ GFM conversions and empty captions, and the media inventory
 already includes the latter. Never add duplicate messages to
 the composition diagnostic index. Expose both channels to
 session clients with capability discovery and revision checks.
+
+## 293 — Address a cut inside an inset without copying its rows (#2662)
+
+Keep the cumulative height and line minima of each frame in
+its own coordinates. At a direct boundary its parent counts a
+nested frame as one atomic child. A cut inside that child
+instead uses the child's minima, as in `splitCalloutFragment`.
+Offer it only if the child allows a split or its remaining
+height exceeds a full column by more than 0.01 px. Check this
+again on continuation. Reserve the closing and opening material
+of every frame crossed. A column's remaining room and its full
+height have different roles here.
+
+Use consecutive positions for the visible slices passed through
+pagination. Map positions to local rows and offsets in a child
+using a sparse list of nested spans. Keep the original prefix
+search for flat boxes. Do not duplicate paragraph lines or
+construct a vector of every possible cut in each trial of the
+column balancer. Compute positions and charged height from the
+same range when building fragments, footnote anchors and
+nested descendants. The full measured tree remains immutable.
+This is internal layout state. Keep source positions, public
+fragment links and interchange formats independent of its row
+numbering. A truly unsplittable tail keeps the outer diagnostic
+and source from decision 292.

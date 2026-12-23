@@ -14486,3 +14486,19 @@ restoration and index shifts across an earlier glyph warning.
 The [SDK instructions](../crates/engine/README.md#check-a-callout-that-exceeds-its-column)
 explain the warning code change and the risk of text outside
 the printable area.
+
+### Nested callout continuations before #2662
+
+[32 fixtures](openers/nested-cuts.mjs) combine two independent
+keep flags, multiple frame and child minima, different spacing,
+titles, objects, multiple siblings, up to three levels, one
+and two columns, and a line edit. The [baseline](results/typography/nested-cuts-before.json)
+agrees on all 4,304 lines of text and their sources across
+3,916 blocks. Only 52/256 states match completely and only 140
+agree on page count. Rust produces 712 sheets against 840 and
+78 excess notices against 220. Both runs identify 32 empty
+captions. Only 54 states agree on all notices. A seven-line
+child that permits a split should have heights 81 and 45 px
+inside 102 and 66 px frames. Keeping it together should move
+the whole 105 px child to the second sheet. A much longer
+kept child may split until the remainder fits a full column.

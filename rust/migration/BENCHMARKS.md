@@ -20409,3 +20409,28 @@ while volume fell from 166,793.5 to 165,319.5 bytes. Edits
 went from 837.5 to 828.5 requests and 86,884 to 86,187 bytes.
 The new cut can change how many fragments the engine must
 produce. Bare WASM compose p95 and edit p99 rose.
+
+### Nested callout continuations before #2662
+
+Use [the cut procedure](#minimum-callout-cuts-before-2660)
+with `--nested-cuts` from `536895318` and engine `553f78b25`
+on the same M4. Add `--nested` to `box_cuts.py` and use
+`--check "$p/nested-cuts-before.json"`. Both optimized Rust
+probes match each other including a separate smoke pass and
+retained versus fresh controls. Keep JS's changed input as a
+full recompose. The [medians](results/typography/nested-cuts-before.json)
+are per-case p50 / p95 / p99 in µs with five warm-ups and
+101 samples. SDK compilation ran at the same time.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 264.230 / 388.271 / 1828.854 | 277.125 / 398.188 / 1823.834 | 155.083 / 179.375 / 184.813 | 182.334 / 186.646 / 194.896 |
+| Changed | 268.501 / 395.104 / 1878.750 | 276.875 / 393.500 / 1874.209 | 76.542 / 92.625 / 95.167 | 92.792 / 97.979 / 102.604 |
+
+Peak RSS was 761,479,168 / 751,583,232 / 183,992,320 /
+452,542,464 bytes. Native and bare artifacts measured
+10,897,856 / 11,737,777 bytes. Native compose requested
+2,223.5 allocations with 340,309 bytes at the median. An
+edit used 1,698.5 and 210,492 bytes. Compare the output
+work as well as time. Rust only builds 544 of the 1,470
+reference frames at this point.
