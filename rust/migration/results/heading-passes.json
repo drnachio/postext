@@ -1,0 +1,4084 @@
+{
+  "documents": 144,
+  "total": 714,
+  "maximum": 6,
+  "history": {
+    "keepers/1/open/60/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6c375cdf25598d912cea24fd9dd7bcd6bdd97df2b6c33127a47795581ab94b63"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6c375cdf25598d912cea24fd9dd7bcd6bdd97df2b6c33127a47795581ab94b63"
+      }
+    ],
+    "keepers/1/open/60/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "da2df9f285ec917b7aeedd954154f0dd3e727d2e4669cb8d203fcf6cea672afa"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "da2df9f285ec917b7aeedd954154f0dd3e727d2e4669cb8d203fcf6cea672afa"
+      }
+    ],
+    "keepers/1/open/60/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85b3e0fda28d847d8d21ae454d5f506d759f75b349e2589a1f19b37c280307c9"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85b3e0fda28d847d8d21ae454d5f506d759f75b349e2589a1f19b37c280307c9"
+      }
+    ],
+    "keepers/1/open/60/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "348a03d3acefc0f597f3d7aa3d0b3b0ecb0356a8e66b7d52c776d04127e6cd9d"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "348a03d3acefc0f597f3d7aa3d0b3b0ecb0356a8e66b7d52c776d04127e6cd9d"
+      }
+    ],
+    "keepers/1/open/60/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "69c2ecc4ece8e9bfd40c2ff8fffe193f2f30def2dba32440a3df53866717e383"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "69c2ecc4ece8e9bfd40c2ff8fffe193f2f30def2dba32440a3df53866717e383"
+      }
+    ],
+    "keepers/1/open/60/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f57763fe7f68d37f70c3142f53e7c935c03996ff6ec38d0c4c09b6a1ada038eb"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f57763fe7f68d37f70c3142f53e7c935c03996ff6ec38d0c4c09b6a1ada038eb"
+      }
+    ],
+    "keepers/1/open/60/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9465fa0914bada0a5d88be4853231a7680eef5f23f3c8cc2eb334f9295269b42"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9465fa0914bada0a5d88be4853231a7680eef5f23f3c8cc2eb334f9295269b42"
+      }
+    ],
+    "keepers/1/open/108/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d4a67612de42c55f74f7013336248d1072bf81e7be2a78ad1b2baba9dfddb85a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d4a67612de42c55f74f7013336248d1072bf81e7be2a78ad1b2baba9dfddb85a"
+      }
+    ],
+    "keepers/1/open/108/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c4f8aa2564d90b94e3907fad80344b054307989f40190a241b10c79eaf23c4ca"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c4f8aa2564d90b94e3907fad80344b054307989f40190a241b10c79eaf23c4ca"
+      }
+    ],
+    "keepers/1/open/108/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0869ee0cf71ba1a1f6f8eb5d9214f75f3b67f661817ee24f432780166aa3b248"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0869ee0cf71ba1a1f6f8eb5d9214f75f3b67f661817ee24f432780166aa3b248"
+      }
+    ],
+    "keepers/1/open/108/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f5cf1c10c15135365784e410123566bd19a527b3d8d955b27ab30ed36e843cb1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f5cf1c10c15135365784e410123566bd19a527b3d8d955b27ab30ed36e843cb1"
+      }
+    ],
+    "keepers/1/open/108/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ce34e498b26aefd8ab0d842c11f2bd6625889151abebf78504d19b00e60f356"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ce34e498b26aefd8ab0d842c11f2bd6625889151abebf78504d19b00e60f356"
+      }
+    ],
+    "keepers/1/open/108/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9a981d881621c015eea30433e287330894ae7183208d119799bacb767998448"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9a981d881621c015eea30433e287330894ae7183208d119799bacb767998448"
+      }
+    ],
+    "keepers/1/open/108/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "dc74f0ae78b2327b3503dcd49bd2fca563b6d4d1c949815bf5a5a6d7db18d8a2"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "dc74f0ae78b2327b3503dcd49bd2fca563b6d4d1c949815bf5a5a6d7db18d8a2"
+      }
+    ],
+    "keepers/1/open/204/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0c8eab3db328e5491480d39638e3a248d8e1172b31a9ca0b916a124f0cf2bcc"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0c8eab3db328e5491480d39638e3a248d8e1172b31a9ca0b916a124f0cf2bcc"
+      }
+    ],
+    "keepers/1/open/204/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bcffc9d3a998c4eea009a8d58ac8f2794c6d4ae5b9513d7d756779f4bb5945b3"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bcffc9d3a998c4eea009a8d58ac8f2794c6d4ae5b9513d7d756779f4bb5945b3"
+      }
+    ],
+    "keepers/1/open/204/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "540938c2c7aa4a73742cf5d3a6bf09de319e1ba5cc7be2e3d3d42e3f99fb7924"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "540938c2c7aa4a73742cf5d3a6bf09de319e1ba5cc7be2e3d3d42e3f99fb7924"
+      }
+    ],
+    "keepers/1/open/204/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4e589c4519ff1edd87acaf03ead5a979c0c6be468cd07838aceda26746bb8893"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4e589c4519ff1edd87acaf03ead5a979c0c6be468cd07838aceda26746bb8893"
+      }
+    ],
+    "keepers/1/open/204/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3a3b02f2cffb0619e8d677ae016636b115de6d5b514bcea8281c4b54a590968b"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3a3b02f2cffb0619e8d677ae016636b115de6d5b514bcea8281c4b54a590968b"
+      }
+    ],
+    "keepers/1/open/204/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      }
+    ],
+    "keepers/1/open/204/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      }
+    ],
+    "keepers/1/open/figure/top": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "7dec78b63fbcd4b9bc68252291fc5dc9b8d2ac02622f0d541997453883fc19ac"
+      }
+    ],
+    "keepers/1/open/figure/bottom": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4d9a918a49b020c03c1549a61d7e12e92fa8e19b77fa901efa4e85c108bb370a"
+      }
+    ],
+    "keepers/1/open/figure/inline": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4d9a918a49b020c03c1549a61d7e12e92fa8e19b77fa901efa4e85c108bb370a"
+      }
+    ],
+    "keepers/1/balanced/60/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6c375cdf25598d912cea24fd9dd7bcd6bdd97df2b6c33127a47795581ab94b63"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6c375cdf25598d912cea24fd9dd7bcd6bdd97df2b6c33127a47795581ab94b63"
+      }
+    ],
+    "keepers/1/balanced/60/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "da2df9f285ec917b7aeedd954154f0dd3e727d2e4669cb8d203fcf6cea672afa"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "da2df9f285ec917b7aeedd954154f0dd3e727d2e4669cb8d203fcf6cea672afa"
+      }
+    ],
+    "keepers/1/balanced/60/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85b3e0fda28d847d8d21ae454d5f506d759f75b349e2589a1f19b37c280307c9"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85b3e0fda28d847d8d21ae454d5f506d759f75b349e2589a1f19b37c280307c9"
+      }
+    ],
+    "keepers/1/balanced/60/run": [
+      {
+        "passes": 2,
+        "converged": true,
+        "sha256": "10daa49f2ce085540ef039f1598f28b0d55afac1de843afe784cfd9350650fcc",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  409,
+                  3
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  84,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [],
+            "extra": [
+              [
+                3,
+                48
+              ]
+            ],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  457,
+                  3
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  84,
+                  2
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 2,
+        "converged": true,
+        "sha256": "10daa49f2ce085540ef039f1598f28b0d55afac1de843afe784cfd9350650fcc"
+      }
+    ],
+    "keepers/1/balanced/60/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "69c2ecc4ece8e9bfd40c2ff8fffe193f2f30def2dba32440a3df53866717e383"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "69c2ecc4ece8e9bfd40c2ff8fffe193f2f30def2dba32440a3df53866717e383"
+      }
+    ],
+    "keepers/1/balanced/60/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f57763fe7f68d37f70c3142f53e7c935c03996ff6ec38d0c4c09b6a1ada038eb"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "f57763fe7f68d37f70c3142f53e7c935c03996ff6ec38d0c4c09b6a1ada038eb"
+      }
+    ],
+    "keepers/1/balanced/60/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9465fa0914bada0a5d88be4853231a7680eef5f23f3c8cc2eb334f9295269b42"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9465fa0914bada0a5d88be4853231a7680eef5f23f3c8cc2eb334f9295269b42"
+      }
+    ],
+    "keepers/1/balanced/108/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d4a67612de42c55f74f7013336248d1072bf81e7be2a78ad1b2baba9dfddb85a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d4a67612de42c55f74f7013336248d1072bf81e7be2a78ad1b2baba9dfddb85a"
+      }
+    ],
+    "keepers/1/balanced/108/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c4f8aa2564d90b94e3907fad80344b054307989f40190a241b10c79eaf23c4ca",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  336,
+                  3
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c4f8aa2564d90b94e3907fad80344b054307989f40190a241b10c79eaf23c4ca"
+      }
+    ],
+    "keepers/1/balanced/108/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0869ee0cf71ba1a1f6f8eb5d9214f75f3b67f661817ee24f432780166aa3b248"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0869ee0cf71ba1a1f6f8eb5d9214f75f3b67f661817ee24f432780166aa3b248"
+      }
+    ],
+    "keepers/1/balanced/108/run": [
+      {
+        "passes": 2,
+        "converged": true,
+        "sha256": "6a2549789db86ace0f8434c59ec0992c590e90bad74c1353b0cbbcbca9d29879",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  432,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  36,
+                  1
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [],
+            "extra": [
+              [
+                3,
+                12
+              ],
+              [
+                4,
+                12
+              ]
+            ],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  34.5,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  456,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  36,
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 2,
+        "converged": true,
+        "sha256": "6a2549789db86ace0f8434c59ec0992c590e90bad74c1353b0cbbcbca9d29879"
+      }
+    ],
+    "keepers/1/balanced/108/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ce34e498b26aefd8ab0d842c11f2bd6625889151abebf78504d19b00e60f356"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ce34e498b26aefd8ab0d842c11f2bd6625889151abebf78504d19b00e60f356"
+      }
+    ],
+    "keepers/1/balanced/108/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9a981d881621c015eea30433e287330894ae7183208d119799bacb767998448"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9a981d881621c015eea30433e287330894ae7183208d119799bacb767998448"
+      }
+    ],
+    "keepers/1/balanced/108/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "dc74f0ae78b2327b3503dcd49bd2fca563b6d4d1c949815bf5a5a6d7db18d8a2",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  348,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  120,
+                  5
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "dc74f0ae78b2327b3503dcd49bd2fca563b6d4d1c949815bf5a5a6d7db18d8a2"
+      }
+    ],
+    "keepers/1/balanced/204/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0c8eab3db328e5491480d39638e3a248d8e1172b31a9ca0b916a124f0cf2bcc"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0c8eab3db328e5491480d39638e3a248d8e1172b31a9ca0b916a124f0cf2bcc"
+      }
+    ],
+    "keepers/1/balanced/204/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bcffc9d3a998c4eea009a8d58ac8f2794c6d4ae5b9513d7d756779f4bb5945b3",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  240,
+                  3
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bcffc9d3a998c4eea009a8d58ac8f2794c6d4ae5b9513d7d756779f4bb5945b3"
+      }
+    ],
+    "keepers/1/balanced/204/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "540938c2c7aa4a73742cf5d3a6bf09de319e1ba5cc7be2e3d3d42e3f99fb7924",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  252,
+                  3
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "540938c2c7aa4a73742cf5d3a6bf09de319e1ba5cc7be2e3d3d42e3f99fb7924"
+      }
+    ],
+    "keepers/1/balanced/204/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4e589c4519ff1edd87acaf03ead5a979c0c6be468cd07838aceda26746bb8893"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4e589c4519ff1edd87acaf03ead5a979c0c6be468cd07838aceda26746bb8893"
+      }
+    ],
+    "keepers/1/balanced/204/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3a3b02f2cffb0619e8d677ae016636b115de6d5b514bcea8281c4b54a590968b"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3a3b02f2cffb0619e8d677ae016636b115de6d5b514bcea8281c4b54a590968b"
+      }
+    ],
+    "keepers/1/balanced/204/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      }
+    ],
+    "keepers/1/balanced/204/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "06273b2cb7048142441ad0c0ac9c541e693adb8d464e3d4487de44e874623571"
+      }
+    ],
+    "keepers/1/balanced/figure/top": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "7dec78b63fbcd4b9bc68252291fc5dc9b8d2ac02622f0d541997453883fc19ac"
+      }
+    ],
+    "keepers/1/balanced/figure/bottom": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4d9a918a49b020c03c1549a61d7e12e92fa8e19b77fa901efa4e85c108bb370a"
+      }
+    ],
+    "keepers/1/balanced/figure/inline": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0360d9de2efc018c53c366fd9b4867c3fb71a6d499e72ab6bd0442e281d1a7f1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "4d9a918a49b020c03c1549a61d7e12e92fa8e19b77fa901efa4e85c108bb370a"
+      }
+    ],
+    "keepers/2/open/60/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85357fff5b76b05cc93cafc639c877db921f301b6b832b0f4464757706c48f5f"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "85357fff5b76b05cc93cafc639c877db921f301b6b832b0f4464757706c48f5f"
+      }
+    ],
+    "keepers/2/open/60/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a61157926e76af62ed5edb4f27c58067e07e7a18de6c6b2712ff9e490e492a89"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a61157926e76af62ed5edb4f27c58067e07e7a18de6c6b2712ff9e490e492a89"
+      }
+    ],
+    "keepers/2/open/60/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c725104031c43f2f7d58234212ce36a53ed7d6cc8d8f0ff209d5304c640bf32b"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "c725104031c43f2f7d58234212ce36a53ed7d6cc8d8f0ff209d5304c640bf32b"
+      }
+    ],
+    "keepers/2/open/60/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e2a6e15e40aeb96ac45dabeab58c38300d599e1161ee97d56a0f20dac8abc3b9"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e2a6e15e40aeb96ac45dabeab58c38300d599e1161ee97d56a0f20dac8abc3b9"
+      }
+    ],
+    "keepers/2/open/60/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9d0ca52f5ea062f884cd29cb2f6d78b864b6631962c191b1256956ffc150397"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a9d0ca52f5ea062f884cd29cb2f6d78b864b6631962c191b1256956ffc150397"
+      }
+    ],
+    "keepers/2/open/60/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "083069295352ccb18ac4f8e38c40098c548835b2a1282703cb104ae9e16cccb2"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "083069295352ccb18ac4f8e38c40098c548835b2a1282703cb104ae9e16cccb2"
+      }
+    ],
+    "keepers/2/open/60/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "083069295352ccb18ac4f8e38c40098c548835b2a1282703cb104ae9e16cccb2"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "083069295352ccb18ac4f8e38c40098c548835b2a1282703cb104ae9e16cccb2"
+      }
+    ],
+    "keepers/2/open/108/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "2155303f10d70bce6ba24aba3b5d6dff45e487fcb941dae66d52b8e9d1e8dc60"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "2155303f10d70bce6ba24aba3b5d6dff45e487fcb941dae66d52b8e9d1e8dc60"
+      }
+    ],
+    "keepers/2/open/108/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "08cfc4b9405f6726e0fee168952f34e136f1798e3771d1b3ef2fe073f81c97e8"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "08cfc4b9405f6726e0fee168952f34e136f1798e3771d1b3ef2fe073f81c97e8"
+      }
+    ],
+    "keepers/2/open/108/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "189f19d31b2d16ad1d47bfbb8136bad7abb4a0742340b8be89b28e54c9f8868f"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "189f19d31b2d16ad1d47bfbb8136bad7abb4a0742340b8be89b28e54c9f8868f"
+      }
+    ],
+    "keepers/2/open/108/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "440da701805c450f23d0f4617a3829ba96097713b6b1f592012eceb0a3327899"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "440da701805c450f23d0f4617a3829ba96097713b6b1f592012eceb0a3327899"
+      }
+    ],
+    "keepers/2/open/108/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d30c3b04116e8e6bfb162ab855f553a5ac0078016ba055e569883665fb20160f"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d30c3b04116e8e6bfb162ab855f553a5ac0078016ba055e569883665fb20160f"
+      }
+    ],
+    "keepers/2/open/108/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "47fff724f76e691c6345f14260b2493fbd8448dcf75d02ca90a2a0e88ea7e03d"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "47fff724f76e691c6345f14260b2493fbd8448dcf75d02ca90a2a0e88ea7e03d"
+      }
+    ],
+    "keepers/2/open/108/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ea6792965a6a4374c87a0e2c4687734708b4a8ed56c167eb7111cdd71bbbc575"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ea6792965a6a4374c87a0e2c4687734708b4a8ed56c167eb7111cdd71bbbc575"
+      }
+    ],
+    "keepers/2/open/204/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "5c933c7c8c201032c3c4d3233b50e6fd1660d666a33f02ab673a329969dd1afb"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "5c933c7c8c201032c3c4d3233b50e6fd1660d666a33f02ab673a329969dd1afb"
+      }
+    ],
+    "keepers/2/open/204/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "383dbadbb5ae6bd6f316cf113896e00fed18ee2c131317c2807ab57ce7d4c5df"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "383dbadbb5ae6bd6f316cf113896e00fed18ee2c131317c2807ab57ce7d4c5df"
+      }
+    ],
+    "keepers/2/open/204/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "1cabc6f8dbf607c4766c0ce37675f7efc71a450b55497821a59a0a78ec6a57e7"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "1cabc6f8dbf607c4766c0ce37675f7efc71a450b55497821a59a0a78ec6a57e7"
+      }
+    ],
+    "keepers/2/open/204/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "cff0ac23ca45fcbb574eba9c9afc884141e290abd42abff3271ddf922ee5cd29"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "cff0ac23ca45fcbb574eba9c9afc884141e290abd42abff3271ddf922ee5cd29"
+      }
+    ],
+    "keepers/2/open/204/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e14a7c88cbcce86252af0e4177796b6579dceac1d3745f5e0f2bb996c1815d12"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e14a7c88cbcce86252af0e4177796b6579dceac1d3745f5e0f2bb996c1815d12"
+      }
+    ],
+    "keepers/2/open/204/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9f5a470439bb163a1739ddf0496b4907ffce6e28c1363dee98f489eb982a527a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9f5a470439bb163a1739ddf0496b4907ffce6e28c1363dee98f489eb982a527a"
+      }
+    ],
+    "keepers/2/open/204/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9f5a470439bb163a1739ddf0496b4907ffce6e28c1363dee98f489eb982a527a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9f5a470439bb163a1739ddf0496b4907ffce6e28c1363dee98f489eb982a527a"
+      }
+    ],
+    "keepers/2/open/figure/top": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "dcd46812e057f020a5e502767b1788043f87aa3da4650fb9f43844c1ffc7a0e8"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "290dbf287b3f301f34bcb430722707cb57f658a69c049ded8e80ec0dec9b3a6d"
+      }
+    ],
+    "keepers/2/open/figure/bottom": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ac71d5f5af24bdf921d48be751c0dafa5fae06fab2869ec728c0f27b6f04c262"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "10ee04422d4e5067c457cf0a972ebd5ba2aacabf025d55f4f450b4d3a77ffefd"
+      }
+    ],
+    "keepers/2/open/figure/inline": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ac71d5f5af24bdf921d48be751c0dafa5fae06fab2869ec728c0f27b6f04c262"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "10ee04422d4e5067c457cf0a972ebd5ba2aacabf025d55f4f450b4d3a77ffefd"
+      }
+    ],
+    "keepers/2/balanced/60/body": [
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "a214dd0d6f82d5bc4d0ce765e6f26b734176429a9f0a73f2667e4933278ecfaa"
+      },
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "a214dd0d6f82d5bc4d0ce765e6f26b734176429a9f0a73f2667e4933278ecfaa"
+      }
+    ],
+    "keepers/2/balanced/60/one": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "60c9ff37a713b56a1e95673a88aec5a5c97ee0ad8dd02900f9dd851ce022c872"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "60c9ff37a713b56a1e95673a88aec5a5c97ee0ad8dd02900f9dd851ce022c872"
+      }
+    ],
+    "keepers/2/balanced/60/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "d0fc2153a634909d86675bdd23f1e20c6f74cf72a7b7b37a3882f441a6db49b9"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "d0fc2153a634909d86675bdd23f1e20c6f74cf72a7b7b37a3882f441a6db49b9"
+      }
+    ],
+    "keepers/2/balanced/60/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "e77bf0a88be057cfa4479bb505b12b123db3a17d42b0d67f769ef41ec09748bf",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  460,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  409,
+                  3
+                ],
+                [
+                  320,
+                  160,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                0,
+                34,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  428,
+                  52,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  409,
+                  3
+                ],
+                [
+                  320,
+                  160,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                34,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  428,
+                  52,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  408,
+                  350.5,
+                  2
+                ],
+                [
+                  320,
+                  108,
+                  50.5,
+                  1
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  84,
+                  2
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                35,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  428,
+                  52,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  420,
+                  409,
+                  3
+                ],
+                [
+                  320,
+                  120,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                36,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  428,
+                  52,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  432,
+                  409,
+                  3
+                ],
+                [
+                  320,
+                  132,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 6,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  428,
+                  52,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  409,
+                  3
+                ],
+                [
+                  320,
+                  160,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "e77bf0a88be057cfa4479bb505b12b123db3a17d42b0d67f769ef41ec09748bf"
+      }
+    ],
+    "keepers/2/balanced/60/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ee254e91e9b9237b4641dd8def4ab9f6b3dde020f3eb000199440c309db51a8a"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ee254e91e9b9237b4641dd8def4ab9f6b3dde020f3eb000199440c309db51a8a"
+      }
+    ],
+    "keepers/2/balanced/60/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "8161a2d1695315a2265cc50860a7c23259081cebfbe6dc06d885a1b564d00dc6"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "8161a2d1695315a2265cc50860a7c23259081cebfbe6dc06d885a1b564d00dc6"
+      }
+    ],
+    "keepers/2/balanced/60/split": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "b679a6fbfbb4851fb87a95734f305d6e019e859539b0f899bb060ef7dc2df9e8"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "b679a6fbfbb4851fb87a95734f305d6e019e859539b0f899bb060ef7dc2df9e8"
+      }
+    ],
+    "keepers/2/balanced/108/body": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "430a123f6209b9c0d2f1a5e4f62244663f7bc37578933c077e9a0cc2ac8d6bfa"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "430a123f6209b9c0d2f1a5e4f62244663f7bc37578933c077e9a0cc2ac8d6bfa"
+      }
+    ],
+    "keepers/2/balanced/108/one": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ca617c384cad664b3b4d74e8671d6c64804335ed6325631fdbdf23265b6f9585",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  144,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  144,
+                  0,
+                  0
+                ],
+                [
+                  200,
+                  280,
+                  0,
+                  0
+                ],
+                [
+                  452,
+                  28,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  336,
+                  3
+                ],
+                [
+                  272,
+                  208,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                1,
+                25,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  336,
+                  3
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                25,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  300,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  48,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  336,
+                  3
+                ],
+                [
+                  272,
+                  208,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                26,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  312,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  60,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  336,
+                  3
+                ],
+                [
+                  272,
+                  208,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                27,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  324,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  72,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  336,
+                  3
+                ],
+                [
+                  272,
+                  208,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 6,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  336,
+                  3
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ca617c384cad664b3b4d74e8671d6c64804335ed6325631fdbdf23265b6f9585"
+      }
+    ],
+    "keepers/2/balanced/108/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7bcb472467e562a7e240f2077a147864e8db9eee732da699bcaf1976bf5df6c5"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7bcb472467e562a7e240f2077a147864e8db9eee732da699bcaf1976bf5df6c5"
+      }
+    ],
+    "keepers/2/balanced/108/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "b069b318a2788d4bbae289d704e65b951c48eeeeae27cc787add0cccd5f4218e",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  144,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  144,
+                  0,
+                  0
+                ],
+                [
+                  200,
+                  280,
+                  0,
+                  0
+                ],
+                [
+                  452,
+                  28,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  432,
+                  4
+                ],
+                [
+                  272,
+                  208,
+                  36,
+                  1
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                30,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  360,
+                  302.5,
+                  2
+                ],
+                [
+                  272,
+                  108,
+                  50.5,
+                  1
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  84,
+                  2
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                31,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  372,
+                  361,
+                  3
+                ],
+                [
+                  272,
+                  120,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                32,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  384,
+                  361,
+                  3
+                ],
+                [
+                  272,
+                  132,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                9,
+                4,
+                0,
+                1,
+                33,
+                3
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  396,
+                  361,
+                  3
+                ],
+                [
+                  272,
+                  144,
+                  96,
+                  2
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 6,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  22.5,
+                  0
+                ],
+                [
+                  380,
+                  100,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  432,
+                  4
+                ],
+                [
+                  272,
+                  208,
+                  36,
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "b069b318a2788d4bbae289d704e65b951c48eeeeae27cc787add0cccd5f4218e"
+      }
+    ],
+    "keepers/2/balanced/108/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "84ceb06e9bcfa0ea74c2827cdc69bbde7ca01ba90fa10d3307cb8eca8c9720f9"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "84ceb06e9bcfa0ea74c2827cdc69bbde7ca01ba90fa10d3307cb8eca8c9720f9"
+      }
+    ],
+    "keepers/2/balanced/108/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "fd2360894025f0625631096a705d8e7704872ec79d8ef5072a5268314876de9f"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "fd2360894025f0625631096a705d8e7704872ec79d8ef5072a5268314876de9f"
+      }
+    ],
+    "keepers/2/balanced/108/split": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "56948b27d3f3ce3ebc0aa049b527b61927978d0636ef8218978edee97ce3e478",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  144,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  144,
+                  0,
+                  0
+                ],
+                [
+                  200,
+                  280,
+                  0,
+                  0
+                ],
+                [
+                  452,
+                  28,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  444,
+                  8
+                ],
+                [
+                  272,
+                  208,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                13,
+                4,
+                0,
+                1,
+                29,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  348,
+                  4
+                ],
+                [
+                  380,
+                  100,
+                  96,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  48,
+                  2
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                13,
+                5,
+                2,
+                0,
+                2,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  348,
+                  4
+                ],
+                [
+                  380,
+                  100,
+                  96,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  24,
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  24,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  48,
+                  2
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                13,
+                5,
+                2,
+                0,
+                3,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  348,
+                  4
+                ],
+                [
+                  380,
+                  100,
+                  96,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  36,
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  36,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  48,
+                  2
+                ],
+                [
+                  20,
+                  460,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                13,
+                5,
+                2,
+                0,
+                4,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  348,
+                  4
+                ],
+                [
+                  380,
+                  100,
+                  96,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  48,
+                  48,
+                  2
+                ],
+                [
+                  20,
+                  48,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 6,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                13,
+                5,
+                2,
+                0,
+                4,
+                2
+              ]
+            ],
+            "extra": [
+              [
+                5,
+                8.5
+              ]
+            ],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  352,
+                  4
+                ],
+                [
+                  380,
+                  100,
+                  96,
+                  4
+                ]
+              ],
+              [
+                [
+                  20,
+                  48,
+                  48,
+                  2
+                ],
+                [
+                  20,
+                  48,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "56948b27d3f3ce3ebc0aa049b527b61927978d0636ef8218978edee97ce3e478"
+      }
+    ],
+    "keepers/2/balanced/204/body": [
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "0a8dd9a65c3d2a73d440a34f52f7043daf52abbb0ee4020e0b2ab225edcfb925"
+      },
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "0a8dd9a65c3d2a73d440a34f52f7043daf52abbb0ee4020e0b2ab225edcfb925"
+      }
+    ],
+    "keepers/2/balanced/204/one": [
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "41c31e58198253d5ae78badc2d5f450b412587a5cba6e6a75926601ca01f4d6a",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  144,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  144,
+                  0,
+                  0
+                ],
+                [
+                  200,
+                  280,
+                  240,
+                  3
+                ],
+                [
+                  356,
+                  124,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                17,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  204,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  48,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  240,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                18,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  216,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  60,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  240,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                19,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  228,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  72,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  240,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                20,
+                3
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  240,
+                  240,
+                  3
+                ],
+                [
+                  284,
+                  84,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "41c31e58198253d5ae78badc2d5f450b412587a5cba6e6a75926601ca01f4d6a"
+      }
+    ],
+    "keepers/2/balanced/204/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7c44121845d3f2bcdd2e9a41ec5e6e4ff6cf3809a60ca213322067f1f9e289ca",
+        "trace": [
+          {
+            "pass": 1,
+            "caps": [],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  144,
+                  144,
+                  4
+                ],
+                [
+                  20,
+                  144,
+                  0,
+                  0
+                ],
+                [
+                  200,
+                  280,
+                  252,
+                  3
+                ],
+                [
+                  356,
+                  124,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 2,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                17,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  204,
+                  0,
+                  0
+                ],
+                [
+                  284,
+                  48,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  252,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 3,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                18,
+                1
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  216,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  60,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  252,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 4,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                19,
+                2
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  228,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  72,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  252,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 5,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ],
+              [
+                7,
+                4,
+                0,
+                0,
+                20,
+                3
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  240,
+                  22.5,
+                  0
+                ],
+                [
+                  284,
+                  84,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  20,
+                  460,
+                  252,
+                  3
+                ],
+                [
+                  176,
+                  304,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "pass": 6,
+            "caps": [
+              [
+                4,
+                0,
+                0,
+                0,
+                6,
+                0
+              ]
+            ],
+            "extra": [],
+            "frames": [
+              [
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  20,
+                  72,
+                  72,
+                  2
+                ],
+                [
+                  128,
+                  352,
+                  252,
+                  3
+                ],
+                [
+                  284,
+                  196,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7c44121845d3f2bcdd2e9a41ec5e6e4ff6cf3809a60ca213322067f1f9e289ca"
+      }
+    ],
+    "keepers/2/balanced/204/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "59e6bc00fa1f9d3d54771dc1090b90ef7057884177721719ac5f07ff0855b7f6"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "59e6bc00fa1f9d3d54771dc1090b90ef7057884177721719ac5f07ff0855b7f6"
+      }
+    ],
+    "keepers/2/balanced/204/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "406482f9d3eb70abc6d9b48f5d380846fdf474719a18f4ed29231d1ba5b64600"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "406482f9d3eb70abc6d9b48f5d380846fdf474719a18f4ed29231d1ba5b64600"
+      }
+    ],
+    "keepers/2/balanced/204/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "d7e3702eab6eb090eeb4c832e10207da642eac5c8c0c7310cde822ce272c8d24"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "d7e3702eab6eb090eeb4c832e10207da642eac5c8c0c7310cde822ce272c8d24"
+      }
+    ],
+    "keepers/2/balanced/204/split": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "06cd0336e05fe18fa0e70239c50aaac33bf607c3308a105903c3fa74ffe0732e"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "06cd0336e05fe18fa0e70239c50aaac33bf607c3308a105903c3fa74ffe0732e"
+      }
+    ],
+    "keepers/2/balanced/figure/top": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ef99d6919a2c222e69237ccd5865ae4344ae0a1acc2d3dee4feb05ba2933c9c2"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "ba9918b970a5795799d4d42a4d8afee41d23de7aa871c937b46b7f915c628414"
+      }
+    ],
+    "keepers/2/balanced/figure/bottom": [
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "a8b6417ed3258cac09c7b094742c74d2e0bbe5a83d386afddd64f829257fc543"
+      },
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "4f53632a8ef54f36d950a9a2c25a8b94ee8f2b33c6517ac912d03795278ac8d6"
+      }
+    ],
+    "keepers/2/balanced/figure/inline": [
+      {
+        "passes": 3,
+        "converged": true,
+        "sha256": "a8b6417ed3258cac09c7b094742c74d2e0bbe5a83d386afddd64f829257fc543"
+      },
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "4f53632a8ef54f36d950a9a2c25a8b94ee8f2b33c6517ac912d03795278ac8d6"
+      }
+    ],
+    "keepers/3/open/60/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ae2524dc3d5bbd8fda74b246de9bc2361b58f6ebde683f137d225e740dc7bb1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6ae2524dc3d5bbd8fda74b246de9bc2361b58f6ebde683f137d225e740dc7bb1"
+      }
+    ],
+    "keepers/3/open/60/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "8bc35a2142ffe6e44b7bc2a1719458b00ab8cb431e39487edf9ec5d52a23cbba"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "8bc35a2142ffe6e44b7bc2a1719458b00ab8cb431e39487edf9ec5d52a23cbba"
+      }
+    ],
+    "keepers/3/open/60/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "53a4f6d7b60849d153bf96e2cb1afd0797987e4945633051ea47bbd4343a37f2"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "53a4f6d7b60849d153bf96e2cb1afd0797987e4945633051ea47bbd4343a37f2"
+      }
+    ],
+    "keepers/3/open/60/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d55b37c5e029572790d8aeff35d7d0dff2873039d9546c7ca5e4f13182097f80"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "d55b37c5e029572790d8aeff35d7d0dff2873039d9546c7ca5e4f13182097f80"
+      }
+    ],
+    "keepers/3/open/60/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "70e0eb07b4c9d5a6f22a150be22794185dd4e419f9fa75d3ff63f30c209ae8c3"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "70e0eb07b4c9d5a6f22a150be22794185dd4e419f9fa75d3ff63f30c209ae8c3"
+      }
+    ],
+    "keepers/3/open/60/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bdabeeb07183572ca3525d6b1607d97c3a7ad61cecb65532ad242f2b126b7cf1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bdabeeb07183572ca3525d6b1607d97c3a7ad61cecb65532ad242f2b126b7cf1"
+      }
+    ],
+    "keepers/3/open/60/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bdabeeb07183572ca3525d6b1607d97c3a7ad61cecb65532ad242f2b126b7cf1"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "bdabeeb07183572ca3525d6b1607d97c3a7ad61cecb65532ad242f2b126b7cf1"
+      }
+    ],
+    "keepers/3/open/108/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "988067b025ee7accd9656b6b56019d00c1157cb6650ed7a064524a1f99a95cd9"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "988067b025ee7accd9656b6b56019d00c1157cb6650ed7a064524a1f99a95cd9"
+      }
+    ],
+    "keepers/3/open/108/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0566823cbd356435f58510ba28a53306d82a0381daccb23df08e09e2ad2d63ec"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "0566823cbd356435f58510ba28a53306d82a0381daccb23df08e09e2ad2d63ec"
+      }
+    ],
+    "keepers/3/open/108/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "541ea807bdc000ff5d4199d195a6d7349c35b32ff37528c509548991a3400e6a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "541ea807bdc000ff5d4199d195a6d7349c35b32ff37528c509548991a3400e6a"
+      }
+    ],
+    "keepers/3/open/108/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9839dd43df245f38526a015f1df88d3a69ec2852251a6472fc6c29dacdb528a4"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9839dd43df245f38526a015f1df88d3a69ec2852251a6472fc6c29dacdb528a4"
+      }
+    ],
+    "keepers/3/open/108/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "2b5f6ccd1ad18c7e31542cdea7804395c952cd8773bf25cd08fa2a69c196763a"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "2b5f6ccd1ad18c7e31542cdea7804395c952cd8773bf25cd08fa2a69c196763a"
+      }
+    ],
+    "keepers/3/open/108/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0f22e5d6760955bec212d7fe7fd872ecf7a422fbba83dacc6c3f855d59efba9"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "e0f22e5d6760955bec212d7fe7fd872ecf7a422fbba83dacc6c3f855d59efba9"
+      }
+    ],
+    "keepers/3/open/108/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ff0451630fafffe815f709cbb519cec72286a97d6b85c02e93ad859a1e0e9500"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ff0451630fafffe815f709cbb519cec72286a97d6b85c02e93ad859a1e0e9500"
+      }
+    ],
+    "keepers/3/open/204/body": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9e0cd6a4c2a90df5ae3b3db037c25878a6e51208a3e3790af2f7800f8c6adc6c"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "9e0cd6a4c2a90df5ae3b3db037c25878a6e51208a3e3790af2f7800f8c6adc6c"
+      }
+    ],
+    "keepers/3/open/204/one": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "99f9f8ce679bf961bb264b0f32e69d1eb05624d22ab911d833d7db8bdb472355"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "99f9f8ce679bf961bb264b0f32e69d1eb05624d22ab911d833d7db8bdb472355"
+      }
+    ],
+    "keepers/3/open/204/long": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ac80b545e8812173728bd962605a7f403bb5724da7cb4f8e622d8806e5e7a9b3"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "ac80b545e8812173728bd962605a7f403bb5724da7cb4f8e622d8806e5e7a9b3"
+      }
+    ],
+    "keepers/3/open/204/run": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6eb22898ef038b28908388e1294aa8ffc32cb894a9f086d0045d7ca7c32339bc"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6eb22898ef038b28908388e1294aa8ffc32cb894a9f086d0045d7ca7c32339bc"
+      }
+    ],
+    "keepers/3/open/204/space": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3847f4f7db15c4da412b20dfdd7f3390deeeacddb51463eb17b9edd49c12c49d"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "3847f4f7db15c4da412b20dfdd7f3390deeeacddb51463eb17b9edd49c12c49d"
+      }
+    ],
+    "keepers/3/open/204/whole": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a1e17b7762400a55f308999073ba7c9d7e44fa79e9fb775c7deafa50ec049646"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a1e17b7762400a55f308999073ba7c9d7e44fa79e9fb775c7deafa50ec049646"
+      }
+    ],
+    "keepers/3/open/204/split": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a1e17b7762400a55f308999073ba7c9d7e44fa79e9fb775c7deafa50ec049646"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "a1e17b7762400a55f308999073ba7c9d7e44fa79e9fb775c7deafa50ec049646"
+      }
+    ],
+    "keepers/3/open/figure/top": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "de141da22e5170f589290db5d6241bf17cf8af82484d717874e76ac25e79089d"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "de141da22e5170f589290db5d6241bf17cf8af82484d717874e76ac25e79089d"
+      }
+    ],
+    "keepers/3/open/figure/bottom": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6332d724ad830f6459a4efccb70d04cae21e1a02957439efd72aa6c95ba98da3"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "6332d724ad830f6459a4efccb70d04cae21e1a02957439efd72aa6c95ba98da3"
+      }
+    ],
+    "keepers/3/open/figure/inline": [
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "de141da22e5170f589290db5d6241bf17cf8af82484d717874e76ac25e79089d"
+      },
+      {
+        "passes": 1,
+        "converged": true,
+        "sha256": "de141da22e5170f589290db5d6241bf17cf8af82484d717874e76ac25e79089d"
+      }
+    ],
+    "keepers/3/balanced/60/body": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "1be7f9287bbc642614d59c344967839c921e0da1609c1d7185bf4f76c0aa2185"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "1be7f9287bbc642614d59c344967839c921e0da1609c1d7185bf4f76c0aa2185"
+      }
+    ],
+    "keepers/3/balanced/60/one": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "1a9140cc36a546785929f336bfc3a8ff91516411684d13be59c3bd2a29612491"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "1a9140cc36a546785929f336bfc3a8ff91516411684d13be59c3bd2a29612491"
+      }
+    ],
+    "keepers/3/balanced/60/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "19794d056c68091ea6ea9b18d640e39c677d59f1c5d206178c336085aaf16d43"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "19794d056c68091ea6ea9b18d640e39c677d59f1c5d206178c336085aaf16d43"
+      }
+    ],
+    "keepers/3/balanced/60/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "9c555bcc0f7697111a18840753fbf229bef4aa170d76f9a3764df05eac85ef5e"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "9c555bcc0f7697111a18840753fbf229bef4aa170d76f9a3764df05eac85ef5e"
+      }
+    ],
+    "keepers/3/balanced/60/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "0fcb241b9b8aef4d6f89391ab7a1daf37f986fad413eb185aeb085f927f33e00"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "0fcb241b9b8aef4d6f89391ab7a1daf37f986fad413eb185aeb085f927f33e00"
+      }
+    ],
+    "keepers/3/balanced/60/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "2a56b732d2f821fd8f64a830aaee3c7ad038bc14de03466cfb0b98d189fc9184"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "2a56b732d2f821fd8f64a830aaee3c7ad038bc14de03466cfb0b98d189fc9184"
+      }
+    ],
+    "keepers/3/balanced/60/split": [
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "493b4f32213d5e2e79afb5cdac786235bcabd56506db6e2680db9e75ec9b22e1"
+      },
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "493b4f32213d5e2e79afb5cdac786235bcabd56506db6e2680db9e75ec9b22e1"
+      }
+    ],
+    "keepers/3/balanced/108/body": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "1e0fb9cdf4d5233ea9bd1d9045476a66cf24457bef40db1346ee18cee178fbd9"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "1e0fb9cdf4d5233ea9bd1d9045476a66cf24457bef40db1346ee18cee178fbd9"
+      }
+    ],
+    "keepers/3/balanced/108/one": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "227930d82db4102be5dd1d3412644931c2cc992fd7ad89cdca65860c490df09b"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "227930d82db4102be5dd1d3412644931c2cc992fd7ad89cdca65860c490df09b"
+      }
+    ],
+    "keepers/3/balanced/108/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "a3511e8088b63156a85ccee70148da572da299fac61e65736e568ea619116d3a"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "a3511e8088b63156a85ccee70148da572da299fac61e65736e568ea619116d3a"
+      }
+    ],
+    "keepers/3/balanced/108/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7a0f2d092897a2faa2c1ec6e4322903a4292793c1ad72edbb250a8811d9eef04"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "7a0f2d092897a2faa2c1ec6e4322903a4292793c1ad72edbb250a8811d9eef04"
+      }
+    ],
+    "keepers/3/balanced/108/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "07a76cc84b9835f42d5e27dac37608f4d2361cecc7734f39c755c67f3b780046"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "07a76cc84b9835f42d5e27dac37608f4d2361cecc7734f39c755c67f3b780046"
+      }
+    ],
+    "keepers/3/balanced/108/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "283997350d430c99d7222ff5326aafa559b799aa8863e640ce75e2e091a14d3f"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "283997350d430c99d7222ff5326aafa559b799aa8863e640ce75e2e091a14d3f"
+      }
+    ],
+    "keepers/3/balanced/108/split": [
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "803196f9c4752689a8546aad5741d782f68535c49a90ac1ed9d4fa4b1c07f979"
+      },
+      {
+        "passes": 5,
+        "converged": true,
+        "sha256": "803196f9c4752689a8546aad5741d782f68535c49a90ac1ed9d4fa4b1c07f979"
+      }
+    ],
+    "keepers/3/balanced/204/body": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "62e03c51519eb11e46246dacdb14cae5c13ca38be039cd1f154fab558edc604c"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "62e03c51519eb11e46246dacdb14cae5c13ca38be039cd1f154fab558edc604c"
+      }
+    ],
+    "keepers/3/balanced/204/one": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "cf5e185f14da0a12d4e80d13676e2c64e91c82c97bb8d1075fe03b726a17f195"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "cf5e185f14da0a12d4e80d13676e2c64e91c82c97bb8d1075fe03b726a17f195"
+      }
+    ],
+    "keepers/3/balanced/204/long": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "fd7a3f912618731aad2754fb9c3db179fc22ae08292352374b03c111d52d656a"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "fd7a3f912618731aad2754fb9c3db179fc22ae08292352374b03c111d52d656a"
+      }
+    ],
+    "keepers/3/balanced/204/run": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "b91ece33dd1885ae9fd5ed176084a5cd9ce137620641a9ad264170265bdec4a7"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "b91ece33dd1885ae9fd5ed176084a5cd9ce137620641a9ad264170265bdec4a7"
+      }
+    ],
+    "keepers/3/balanced/204/space": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "480a3989775d2800ba3f825d76840ead2376b142d00ade2fd2b14a47cb191b37"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "480a3989775d2800ba3f825d76840ead2376b142d00ade2fd2b14a47cb191b37"
+      }
+    ],
+    "keepers/3/balanced/204/whole": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "57021f26c1f04c86ca0dadaa349c0b95123ecc0c53f9e1c5b6f95203b8a27153"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "57021f26c1f04c86ca0dadaa349c0b95123ecc0c53f9e1c5b6f95203b8a27153"
+      }
+    ],
+    "keepers/3/balanced/204/split": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "95c8a53d96b9ac0ff9a22efb706be27500ffaea9399a41656cc16f1136077047"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "95c8a53d96b9ac0ff9a22efb706be27500ffaea9399a41656cc16f1136077047"
+      }
+    ],
+    "keepers/3/balanced/figure/top": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "bc22c7233732eb2766376f1d4b548a0c3fcb0c21c76247fc0accf582c4088ff9"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "bc22c7233732eb2766376f1d4b548a0c3fcb0c21c76247fc0accf582c4088ff9"
+      }
+    ],
+    "keepers/3/balanced/figure/bottom": [
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "3a814d665b9996c2dcaa52f861ad53162f72a79b67c492d3d258b03ab20bcf5f"
+      },
+      {
+        "passes": 6,
+        "converged": true,
+        "sha256": "3a814d665b9996c2dcaa52f861ad53162f72a79b67c492d3d258b03ab20bcf5f"
+      }
+    ],
+    "keepers/3/balanced/figure/inline": [
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "bc22c7233732eb2766376f1d4b548a0c3fcb0c21c76247fc0accf582c4088ff9"
+      },
+      {
+        "passes": 4,
+        "converged": true,
+        "sha256": "bc22c7233732eb2766376f1d4b548a0c3fcb0c21c76247fc0accf582c4088ff9"
+      }
+    ]
+  }
+}

@@ -12842,3 +12842,29 @@ Use `--space --invalid` when recording those inputs and `--space` in
 the checker. All 256 states retain a configuration diagnostic on both
 direct paths that the JS builder omits. Keep this as separate evidence
 for #2566. The valid inputs use `snapTopToGrid` and `paragraphSpacing`.
+
+### The passes behind a closing band (#2637)
+
+The existing JS benchmark hook also exposes the frame history.
+Use `$d` from the [keeper capture](#title-keeps-inset-children-and-pending-figures-2626)
+and the same compiled engine, fonts and addon. From `rust/`, run
+
+~~~sh
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/openers/passes.mjs \
+    "$d/$host" migration/results/heading-passes.json --check
+done
+~~~
+
+Both hosts record the same [714 passes](results/heading-passes.json)
+for the 144 original chapters and their 144 edited versions. No
+document needs more than six passes. The check compares the final
+document with the untapped run in every case. The receipts cover
+every cap, remaining frame, extra spacing and pass index. Detailed
+traces include a 108 px remainder where the first pass suggested a
+cut 25 lines down, but another cut moved the title to a different
+band. The available trials then test 25, 26 and 27 lines, an
+insufficient height. Another trial would wrongly accept a 28-line
+frame. The existing [timing control](BENCHMARKS.md#the-paragraph-or-box-kept-below-a-later-title-2626)
+does not enable the observation hook.
