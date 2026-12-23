@@ -3,6 +3,8 @@
 mod callouts;
 #[path = "word_review/figures.rs"]
 mod figures;
+#[path = "word_review/statements.rs"]
+mod statements;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use postext_compress::{ZipEntryInput, deflate_raw, inflate_raw, unzip, zip};
 use postext_engine::{

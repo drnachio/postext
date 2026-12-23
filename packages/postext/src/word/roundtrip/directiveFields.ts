@@ -31,9 +31,12 @@ export function directiveProperty(role: string | undefined): DirectiveField['rol
   }
 }
 
-function collect(md: string): DirectiveField[] {
+function collect(md: string) {
   const offset = extractFrontmatter(md).contentOffset;
   const fields: DirectiveField[] = [];
+  const callouts: [number, number][] = [];
+  const runInStarts = new Set<number>();
+  let depth = 0, start = 0;
   function add(owner: Pick<DirectiveField, 'kind' | 'id' | 'type'>, role: DirectiveField['role'], start: number, end: number) {
     if (start <= 0 || end < start || end > md.length) return;
     const prev = md[start - 1]!;
@@ -41,7 +44,13 @@ function collect(md: string): DirectiveField[] {
       ...(/^["'“「]$/.test(prev) ? { delimiter: prev } : {}) });
   }
   for (const b of parseMarkdownWithIssues(md.slice(offset)).blocks) {
+    if (b.type === 'containerEnd' && b.containerName === 'callout' && depth > 0) {
+      depth--;
+      if (depth === 0) callouts.push([start, offset + b.sourceEnd]);
+    }
     if (b.type === 'containerStart' && b.containerName === 'callout') {
+      if (!depth) start = offset + b.sourceEnd;
+      depth++;
       const attrs = b.containerAttrs;
       for (const name of ['title', 'label'] as const) {
         const range = b.containerAttrSources?.[name];
@@ -52,6 +61,9 @@ function collect(md: string): DirectiveField[] {
         add({ kind: 'callout', id: attrs.id, type: attrs.type }, name, start, end);
       }
     }
+    if (depth && (b.type === 'paragraph' || b.type === 'blockquote') && b.sourceMap.length) {
+      runInStarts.add(offset + b.sourceMap[0]!);
+    }
     if (!b.resourceId || !b.figure?.words) continue;
     for (const name of ['caption', 'note'] as const) {
       const word = b.figure.words[name];
@@ -60,17 +72,33 @@ function collect(md: string): DirectiveField[] {
       add({ kind: 'figure', id: b.resourceId }, name, start, start + word.text.length);
     }
   }
-  return fields.sort((a, b) => a.start - b.start);
+  return { fields: fields.sort((a, b) => a.start - b.start), callouts, runInStarts };
 }
 
 export function directiveFields() {
   let previous: string | undefined;
-  let fields: DirectiveField[] = [];
-  return (md: string, role: DirectiveField['role'], at: [number, number]): DirectiveField | undefined => {
-    if (md !== previous) {
+  let data: ReturnType<typeof collect> | undefined;
+  function index(md: string) {
+    if (md !== previous || !data) {
       previous = md;
-      fields = collect(md);
+      data = collect(md);
     }
+    return data;
+  }
+  function insideCallout(md: string, [start, end]: [number, number]) {
+    const { callouts, runInStarts } = index(md);
+    let lo = 0, hi = callouts.length;
+    while (lo < hi) {
+      const i = (lo + hi) >>> 1;
+      if (callouts[i]![1] <= start) lo = i + 1;
+      else hi = i;
+    }
+    const box = callouts[lo];
+    if (!box || start < box[0] || end > box[1]) return;
+    return runInStarts;
+  }
+  function atRange(md: string, role: DirectiveField['role'], at: [number, number]): DirectiveField | undefined {
+    const { fields } = index(md);
     let lo = 0, hi = fields.length;
     while (lo < hi) {
       const i = (lo + hi) >>> 1;
@@ -79,7 +107,8 @@ export function directiveFields() {
     }
     const f = fields[lo];
     return f && f.role === role && f.start <= at[0] && at[1] <= f.end ? f : undefined;
-  };
+  }
+  return { atRange, insideCallout };
 }
 
 export function sameDirective(before: DirectiveField, after: DirectiveField | undefined): boolean {

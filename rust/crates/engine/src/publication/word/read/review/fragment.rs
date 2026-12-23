@@ -1,13 +1,13 @@
 //! Validate each bounded run map before using it. Source restrictions
 //! travel with visible text so protected labels cannot become free text.
 use super::super::inline;
+use super::statement::{Edges, GENERATED};
 use super::{
     Base, CancellationToken, ChangeKind, Diagnostic, Edit, Plans, Record, Result, Value, WordVariant, array,
     diff::{self, Hunk},
     invalid, marks, number, string, utf16,
 };
 use std::ops::Range;
-const GENERATED: u32 = u32::MAX;
 const OBJECT: u16 = 0xfffc;
 
 // A box may start a new Word paragraph at a line alignment
@@ -35,6 +35,7 @@ pub(super) struct View<'a> {
     pub before: Vec<u16>,
     updated: Option<Vec<u16>>,
     location: Vec<u32>,
+    edges: Edges,
     range: Range<usize>,
     atoms: Vec<Atom<'a>>,
     pub code: bool,
@@ -47,7 +48,13 @@ fn valid(text: &[u16], range: Range<usize>) -> Result<Range<usize>> {
     Ok(range)
 }
 impl<'a> View<'a> {
-    fn new(raw: &'a Value, rec: &'a Record, original: &'a [u16], fixed: bool) -> Result<Self> {
+    fn new(
+        raw: &'a Value,
+        rec: &'a Record,
+        original: &'a [u16],
+        fixed: bool,
+        fields: &mut super::field::Fields,
+    ) -> Result<Self> {
         let before: Vec<u16> = string(&raw["text"])?.encode_utf16().collect();
         let updated = (!unchanged(string(&raw["text"])?, &rec.text, fixed)).then(|| rec.text.encode_utf16().collect());
         let pair = array(&raw["range"])?;
@@ -99,11 +106,16 @@ impl<'a> View<'a> {
         if location.len() != before.len() {
             return Err(invalid("incomplete visible text map"));
         }
+        let edges =
+            if fixed { Edges::recover(fields, raw, original, &range, &before, &location)? } else { Edges::default() };
         let mut atoms = vec![];
         if !raw["atoms"].is_null() {
             let entries = array(&raw["atoms"])?;
             for (i, a) in entries.iter().enumerate() {
                 let at = number(&a["at"])?;
+                if edges.spacer(a, at, &before, &location) {
+                    continue;
+                }
                 let spans = valid(original, number(&a["start"])?..number(&a["end"])?)?;
                 let limit = entries.get(i + 1).map(|v| number(&v["at"])).transpose()?.unwrap_or(before.len());
                 if !range.contains(&spans.start)
@@ -126,6 +138,7 @@ impl<'a> View<'a> {
                 });
             }
         }
+        edges.clear(&mut location);
         let mut view = Self {
             raw,
             original,
@@ -133,6 +146,7 @@ impl<'a> View<'a> {
             before,
             updated,
             location,
+            edges,
             range,
             atoms,
             code,
@@ -153,6 +167,7 @@ impl<'a> View<'a> {
         if self.updated.is_some() || other.updated.is_some() {
             self.updated.get_or_insert_with(|| self.before.clone()).extend_from_slice(other.after());
         }
+        self.edges.extend(before, other.edges, other.before.len());
         self.before.append(&mut other.before);
         self.location.append(&mut other.location);
         self.range = self.range.start.min(other.range.start)..self.range.end.max(other.range.end);
@@ -376,6 +391,9 @@ impl<'a> View<'a> {
             kind,
             issue: Some(super::Issue::Rejected(reason, old.clone())),
         };
+        if self.edges.protects(&from, self.before.len()) {
+            return Ok(reject("generated", self.insertion(h)));
+        }
         let mut at = if from.is_empty() {
             let pos = self.insertion(h);
             if h.a != 0 && self.source(h.a - 1).is_none() && self.source(h.a).is_none() && h.a < self.before.len() {
@@ -487,7 +505,7 @@ pub(super) fn plan(
     let mut parts = sorted.iter().copied().peekable();
     while let Some((f, rec)) = parts.next() {
         cancel.check()?;
-        let mut v = View::new(f, rec, &original, fixed)?;
+        let mut v = View::new(f, rec, &original, fixed, &mut fields)?;
         plans.recovered += usize::from(v.recovered);
         let field = fields.at(f, &original)?;
         let mut previous = f;
@@ -497,7 +515,7 @@ pub(super) fn plan(
             && (protected.contains(string(&f["id"])?) || fields.at(raw, &original)? == field)
         {
             cancel.check()?;
-            let next = View::new(raw, record, &original, true)?;
+            let next = View::new(raw, record, &original, true, &mut fields)?;
             plans.recovered += usize::from(next.recovered);
             v.extend(next);
             previous = raw;
@@ -635,6 +653,45 @@ mod tests {
         assert!(matches!(out.edits[0].issue, Some(super::super::Issue::Rejected("ambiguous-figure-map", _))));
         assert!(out.edits[1..].iter().all(|edit| edit.at.start >= 8 && edit.issue.is_none()));
         assert!(out.edits.len() > 1);
+    }
+
+    #[test]
+    fn a_detached_dash_cannot_replace_the_list_marker_below_it() {
+        let open = ":::callout{type=\"card\"}\n";
+        let at = open.encode_utf16().count();
+        let text = format!("{open}- First\n:::");
+        let mut a = part("a", 0, at, "Lemma 1 -");
+        a["range"] = json!([at, at + 1]);
+        a["m"] = json!((0..9).flat_map(|_| [at, 1]).collect::<Vec<_>>());
+        let r = seen("Lemma 1 +");
+        let out = review(&Base { id: "book.md", text: &text, fragments: vec![(&a, &r)] });
+        assert_eq!(out.edits.len(), 1);
+        assert!(matches!(out.edits[0].issue, Some(super::super::Issue::Rejected("generated", _))));
+    }
+
+    #[test]
+    fn a_single_authored_letter_can_also_appear_in_the_label() {
+        let open = ":::callout{type=\"card\"}\n";
+        let at = open.encode_utf16().count();
+        for ch in ['a', '1', 'L', '.', 'b'] {
+            let text = format!("{open}{ch}\n:::");
+            for mark in ["", "\t✓"] {
+                let shown = format!("Lemma\u{a0}1. {ch}{mark}");
+                let mut a = part("a", 0, at, &shown);
+                a["range"] = json!([at, at + 1]);
+                a["m"] = json!((0..shown.encode_utf16().count()).flat_map(|_| [at, 1]).collect::<Vec<_>>());
+                if !mark.is_empty() {
+                    a["atoms"] = json!([{"at":10,"kind":"tab","start":at,"end":at+1}]);
+                }
+                let r = seen(&format!("Lemma\u{a0}1. X{mark}"));
+                let out = review(&Base { id: "book.md", text: &text, fragments: vec![(&a, &r)] });
+                assert_eq!(out.edits.len(), 1);
+                let edit = &out.edits[0];
+                assert_eq!(edit.at, at..at + 1, "{shown:?}");
+                assert!(edit.issue.is_none());
+                assert_eq!(edit.text, "X");
+            }
+        }
     }
 
     #[test]

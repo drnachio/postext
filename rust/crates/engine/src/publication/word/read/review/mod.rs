@@ -11,6 +11,7 @@ mod heading;
 mod marks;
 mod merge;
 mod resources;
+mod statement;
 
 use super::{CancellationToken, Diagnostic, Document, Index, Record, Result, Value, WordDocument, invalid, map};
 use crate::{Offset, ResourceTarget};

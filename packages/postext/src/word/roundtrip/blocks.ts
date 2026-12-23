@@ -9,6 +9,7 @@ import { markdownOf } from './added.js';
 import { makeKey } from './markup.js';
 import { directiveFields, directiveProperty, type DirectiveField } from './directiveFields.js';
 import { headingFields, type HeadingField } from './headingField.js';
+import { protectStatement } from './statement.js';
 import { PARA_CHAR } from './walk.js';
 
 export interface BlockAtom {
@@ -29,6 +30,8 @@ export interface BlockView {
   directive?: DirectiveField;
   /** Text inside a code block already has a literal grammar. */
   listing?: true;
+  /** Visible limits of authored text beside a generated statement. */
+  statement?: [number, number];
   target: FragmentTarget;
   frags: MapFragment[];
   /** Exported text, source offset per code unit, format key per code unit. */
@@ -84,9 +87,10 @@ export function buildBlocks(
   newNotes?: ReadonlyMap<string, readonly ReadChar[]>,
   looks?: ReadonlyMap<string, readonly string[]>,
   source?: (f: MapFragment) => string | undefined,
+  fixed = false,
 ): BlockView[] {
   const fieldOf = headingFields();
-  const directiveAt = directiveFields();
+  const { atRange: directiveAt, insideCallout } = directiveFields();
   const groups = new Map<string, MapFragment[]>();
   for (const f of fragments) {
     let g = groups.get(f.block);
@@ -123,6 +127,9 @@ export function buildBlocks(
     runs.forEach((run, k) => {
       const key = runs.length > 1 ? `${id}#${k}` : id;
       const view = buildBlock(key, run, read, holders, newNotes, looks);
+      if (fixed && view.target.kind === 'markdown' && source) {
+        protectStatement(view, () => source(run[0]!), insideCallout);
+      }
       const property = directiveProperty(run[0]!.role);
       if (view.target.kind === 'markdown' && property) {
         const original = source?.(run[0]!);

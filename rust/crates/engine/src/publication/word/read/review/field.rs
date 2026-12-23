@@ -32,6 +32,8 @@ pub(super) struct Fields {
     line: Range<usize>,
     fields: Vec<Field>,
     directives: Option<Vec<Field>>,
+    callouts: Vec<Range<usize>>,
+    run_in_starts: Vec<usize>,
 }
 impl Fields {
     pub fn at(&mut self, f: &Value, original: &[u16]) -> Result<Option<Field>> {
@@ -66,13 +68,30 @@ impl Fields {
         self.find(original, start..end)
     }
 
-    fn directive(&mut self, original: &[u16], at: &Range<usize>) -> Result<Option<Field>> {
+    fn index(&mut self, original: &[u16]) -> Result<()> {
         if self.directives.is_none() {
             let source = crate::Source::new(utf16(original)?);
             let chapter = crate::Parser::new().read(0, &source, &Value::Null)?;
             let mut found = Vec::new();
+            let mut depth = 0usize;
+            let mut start = 0;
             for (index, block) in chapter.blocks().enumerate() {
+                if matches!(&block.kind,crate::BlockKind::End(n) if n.as_ref()=="callout") && depth > 0 {
+                    depth -= 1;
+                    if depth == 0
+                        && let Some(close) = chapter.range(index)
+                    {
+                        // A detached label can point to the closing fence.
+                        self.callouts.push(start..close.end.utf16);
+                    }
+                }
                 if matches!(&block.kind,crate::BlockKind::Begin(n) if n.as_ref()=="callout") {
+                    if depth == 0
+                        && let Some(open) = chapter.range(index)
+                    {
+                        start = open.end.utf16;
+                    }
+                    depth += 1;
                     for key in ["title", "label"] {
                         let Some(span) = chapter.container_attribute(&source, index, key)? else { continue };
                         let range = span.utf16();
@@ -94,6 +113,13 @@ impl Fields {
                         });
                     }
                     continue;
+                }
+                if depth > 0
+                    && matches!(block.kind, crate::BlockKind::Paragraph | crate::BlockKind::Quote)
+                    && block.text.units() > 0
+                    && let (Some(base), Some(first)) = (chapter.range(index), block.text.original(0))
+                {
+                    self.run_in_starts.push(base.start.utf16 + first);
                 }
                 let crate::BlockKind::Resource(key) = &block.kind else { continue };
                 let Some(words) = block.figure.as_ref().and_then(|f| f.authored.as_ref()) else { continue };
@@ -125,6 +151,21 @@ impl Fields {
             found.sort_unstable_by_key(Field::start);
             self.directives = Some(found);
         }
+        Ok(())
+    }
+
+    pub(super) fn inside_callout(&mut self, original: &[u16], at: &Range<usize>) -> Result<bool> {
+        self.index(original)?;
+        let i = self.callouts.partition_point(|r| r.end <= at.start);
+        Ok(self.callouts.get(i).is_some_and(|r| r.start <= at.start && at.end <= r.end))
+    }
+
+    pub(super) fn run_in_start(&self, at: usize) -> bool {
+        self.run_in_starts.binary_search(&at).is_ok()
+    }
+
+    fn directive(&mut self, original: &[u16], at: &Range<usize>) -> Result<Option<Field>> {
+        self.index(original)?;
         let fields = self.directives.as_deref().unwrap_or_default();
         Ok(at_range(fields, at).cloned())
     }

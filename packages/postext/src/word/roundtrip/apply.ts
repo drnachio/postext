@@ -106,7 +106,7 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
   }
   // A citation's own note emptied: its reference speaks for the citation.
   if (emptied(v) && isCitationNote(v)) return { edits: [], hunks: [] };
-  if (emptied(v) && !v.field && !v.directive && !v.listing) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
+  if (emptied(v) && !v.field && !v.directive && !v.listing && !v.statement) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
   const hunks = blockHunks(v, base);
   const edits = hunks.flatMap((h) => hunkEdits(v, base, h));
   if (!v.listing && v.directive?.kind !== 'callout') edits.push(...formatEdits(v, base, hunks));
@@ -322,7 +322,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     return got;
   };
   const blocks = buildBlocks(map.fragments, read.fragments, read.holders, read.newNotes, rebuilt?.looks,
-    (f) => f.target.kind === 'markdown' ? textsFor(f.target).base : undefined);
+    (f) => f.target.kind === 'markdown' ? textsFor(f.target).base : undefined, map.variant === 'formatted');
   // Passages left alone whatever the file holds for them: text the book
   // gained since the export, and text the writer hid, which an editor
   // that keeps no hidden text drops.
@@ -449,8 +449,8 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
       }
       // A paragraph merged into the next one in Word, the paragraphs
       // deleted between the two going with the join.
-      if (v.target.kind !== 'markdown' || v.field || v.directive || emptied(v) || v.endPara < 0) continue;
-      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && !b.directive && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
+      if (v.target.kind !== 'markdown' || v.field || v.directive || v.statement || emptied(v) || v.endPara < 0) continue;
+      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && !b.directive && !b.statement && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
       let n = k + 1;
       while (sameChapter(blocks[n]) && emptied(blocks[n]!) && !unmarked.has(blocks[n]!) && blocks[n]!.range[0] >= v.range[1]) n++;
       const next = blocks[n];

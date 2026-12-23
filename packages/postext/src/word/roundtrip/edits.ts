@@ -446,6 +446,10 @@ const isGenerated = (v: BlockView, i: number): boolean => i >= 0 && i < v.O.leng
 
 /** Whether a hunk changes generated text (or types inside it). */
 function touchesGenerated(v: BlockView, h: Hunk): boolean {
+  if (v.statement) {
+    const [start, end] = v.statement;
+    if (h.a0 < start || h.a1 > end || start === end) return true;
+  }
   if (h.a0 === h.a1) return isGenerated(v, h.a0 - 1) && isGenerated(v, h.a0);
   for (let i = h.a0; i < h.a1; i++) if (isGenerated(v, i)) return true;
   // A printed label ("Fig. 1.1", a note number) retyped: the engine writes

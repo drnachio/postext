@@ -107,7 +107,7 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
   }
   const hunks = ours === base ? [] : diffText(base, ours);
   const fieldOf = hunks.length ? headingFields() : undefined;
-  const directiveAt = hunks.length ? directiveFields() : undefined;
+  const directiveAt = hunks.length ? directiveFields().atRange : undefined;
   const directives = new Map<SourceEdit, DirectiveField>();
   const there = hunks.length ? alreadyThere(base, ours, hunks, edits) : new Set<SourceEdit>();
   for (const edit of edits) {
