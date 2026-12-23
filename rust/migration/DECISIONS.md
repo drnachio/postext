@@ -7093,3 +7093,38 @@ number of bands. Cut proposals, heading rollbacks, actual page
 breaks, side columns and float reservations need separate regression
 cases. An exact opening does not guarantee that the book as a whole
 has converged.
+
+## 261 — Retain heading semantics where the ink is placed (#2627, #2628)
+
+A line can be the source title, generated text or another authored field.
+The physical heading can also contain a picture that has no separate
+paragraph. Deriving semantics from a list of words loses the picture.
+Walking both ordinary and painted rows repeats the heading. The two
+exported PDFs in the [baseline](results/heading-publication-before.json)
+pass independent validation even with both annotations and the content
+figure missing on the opening page.
+
+Keep a single text owner for the authored heading. Use the already
+resolved heading band and the ordinals of its placed elements to attach
+navigation, alternatives and additional authored fields. Expose that
+ownership inside the existing paint stream, in local coordinates, with
+the same containing transformation as the ink. Apply the publication
+link policy after substitution and resolve local targets against the
+book. Press modes and decorative content retain their current rules.
+Tag the link around its actual content. A non-decorative illustration
+gets a distinct Figure with alternative text. Never claim an empty
+heading annotation through an invisible duplicate title.
+
+Fixed readers must expose the same actions and accessible pictures
+even when all ink is in an aria-hidden layer. Reflow starts with the
+source title, adds printed metadata and content illustrations once and
+omits furniture. Exchange targets need an explicit decision about
+editability, placement and loss for each item. Raster and page-only
+representations keep their existing capabilities. Bindings do not
+interpret heading templates.
+
+Gate each change with the actual produced files, logical structure,
+resolved destinations, geometric probes and accessibility validation.
+Retain all prior bytes as independent digests. Cross-target tests use
+the same face, artwork, epochs and source. No PDF, XML, ZIP or image
+reader is required by the production engine for these comparisons.

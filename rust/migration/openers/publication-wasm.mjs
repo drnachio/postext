@@ -1,0 +1,51 @@
+// Invoke the Rust example without a WASI, filesystem or JavaScript import.
+// Only the export itself is timed. Re-reading memory outside the timer
+// also covers growth of the linear memory during a call.
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const [, , modulePath, out, mode] = process.argv;
+const smoke = mode === '--smoke';
+assert(modulePath && out && (!mode || smoke));
+const bytes = readFileSync(modulePath);
+const module = new WebAssembly.Module(bytes);
+assert.deepEqual(WebAssembly.Module.imports(module), []);
+const { memory, title_load, title_export, title_bytes } = new WebAssembly.Instance(module).exports;
+const names = [
+  'ua1.pdf', 'ua2.pdf', 'basic.pdf', 'flow.epub', 'fixed.epub', 'fixed.html',
+  'flow.html', 'page.svg', 'page.png', 'book.idml', 'book.docx', 'facsimile.docx',
+];
+const results = [];
+mkdirSync(out);
+for (const [variant, span] of ['page', 'column'].entries()) {
+  const dir = join(out, span);
+  mkdirSync(dir);
+  assert.equal(title_load(variant), names.length);
+  for (const [index, file] of names.entries()) {
+    const samples = [];
+    let first;
+    for (let n = smoke ? 0 : -5; n < (smoke ? 1 : 101); n++) {
+      const start = performance.now();
+      const size = title_export(index);
+      const elapsed = performance.now() - start;
+      assert(size > 0);
+      if (n >= 0) samples.push(elapsed);
+      const artifact = new Uint8Array(memory.buffer, title_bytes(), size);
+      if (!first) {
+        first = Buffer.from(artifact);
+        writeFileSync(join(dir, file), first, { flag: 'wx' });
+      }
+      assert(first.equals(artifact), 'non-deterministic ' + span + ' ' + file);
+    }
+    samples.sort((a, b) => a - b);
+    results.push({ span, file, bytes: first.length, ...(smoke ? {} : {
+      p50: samples[50], p95: samples[95], p99: samples[99],
+    }) });
+  }
+}
+writeFileSync(join(out, 'report.json'), JSON.stringify({
+  engine: 'bare', node: process.version, unit: 'ms',
+  samples: smoke ? 0 : 101, warmups: smoke ? 0 : 5, results,
+  artifactBytes: bytes.length, linearMemoryAtEnd: memory.buffer.byteLength,
+}, null, 2) + '\n', { flag: 'wx' });

@@ -17429,3 +17429,31 @@ Peak RSS in bytes was 779,763,712 / 759,316,480 / 183,091,200 /
 bytes were 1,625.5 and 412,426 for a full build, then 785.5 and
 154,302 for an edit. The packaged WASM run overlapped a Rust
 build. Do not attribute its tail latency to the host alone.
+
+## Publishing a retained designed title (#2627, #2628)
+
+[Before changing title ownership](results/heading-publication-before.json)
+on an Apple M4 with 32 GiB, Node 24.22.1 and release Rust 1.99.
+[Reproduction and limitations](CONFORMANCE.md#check-the-contents-of-a-published-title-2627-2628).
+Five warmups then 101 exports per cell. Time covers publication from
+the retained composition through creation of bytes. Excludes artifact
+I/O, verification, WASM readback and native allocation instrumentation.
+The record has both spans, byte digests, the separate native allocation
+pass and all additional Rust formats. Page-wide p50 / p95 / p99 in ms
+
+| Output | 1.x WASM | 1.x addon | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| PDF/UA-1 and A-2u | 9.311 / 11.888 / 13.160 | 9.142 / 11.377 / 12.342 | 1.062 / 1.665 / 2.062 | 1.184 / 1.287 / 1.407 |
+| PDF/UA-2 and A-4 | 9.120 / 10.582 / 11.041 | 8.829 / 9.789 / 10.921 | 1.023 / 1.039 / 1.073 | 1.147 / 1.163 / 1.182 |
+| Reflow EPUB | .804 / .972 / 2.014 | .830 / .943 / 2.053 | .063 / .064 / .065 | .080 / .084 / .088 |
+| Fixed EPUB | .439 / .783 / 2.149 | .421 / 1.113 / 2.292 | 1.238 / 1.277 / 1.315 | 1.714 / 1.812 / 1.852 |
+| Fixed HTML | .050 / .063 / .073 | .050 / .064 / .076 | .174 / .179 / .181 | .371 / .383 / .387 |
+
+Maximum process RSS for the four jobs was 502,005,760 / 473,858,048 /
+16,564,224 / 185,794,560 bytes. JS timing includes the wrapper and
+the host-specific exporter. The retained Rust snapshots omit some
+published semantics in this baseline. In particular, fixed output is
+slower on this fixture even before adding accessible actions. Do not
+generalize throughput from these two pages. The test binary including
+fixture data is 14,948,320 bytes on arm64 and 16,756,543 bytes for the
+import-free module. Linear memory at the end is 10,813,440 bytes.

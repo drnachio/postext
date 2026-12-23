@@ -1,0 +1,267 @@
+{
+  "title": "At sea",
+  "author": "A. Green",
+  "language": "en",
+  "identifier": "urn:uuid:9917d057-cb1e-4736-8543-bdf8ad8afb7b",
+  "date": "2026-01-01T00:00:00Z",
+  "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+  "config": {
+    "locale": "en",
+    "page": {
+      "dpi": 72,
+      "width": {
+        "value": 420,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 490,
+        "unit": "pt"
+      },
+      "margins": {
+        "top": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 20,
+          "unit": "pt"
+        }
+      }
+    },
+    "layout": {
+      "layoutType": "double"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "bodyText": {
+      "fontFamily": "EB Garamond",
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 15,
+        "unit": "pt"
+      }
+    },
+    "headings": {
+      "fontFamily": "EB Garamond",
+      "levels": [
+        {
+          "level": 1,
+          "span": "page",
+          "advancedDesign": {
+            "enabled": true,
+            "minHeight": {
+              "value": 75,
+              "unit": "pt"
+            },
+            "slot": {
+              "elements": [
+                {
+                  "kind": "text",
+                  "id": "title",
+                  "content": "{titleText}",
+                  "link": "#signal",
+                  "fontFamily": "EB Garamond",
+                  "fontSize": {
+                    "value": 12,
+                    "unit": "pt"
+                  },
+                  "lineHeight": 1.25,
+                  "align": "left",
+                  "placement": {
+                    "anchor": {
+                      "to": "container",
+                      "edge": "top-left"
+                    },
+                    "offset": {
+                      "x": {
+                        "value": 0,
+                        "unit": "pt"
+                      },
+                      "y": {
+                        "value": 0,
+                        "unit": "pt"
+                      }
+                    },
+                    "size": {
+                      "width": {
+                        "value": 96,
+                        "unit": "pt"
+                      },
+                      "height": "auto"
+                    }
+                  }
+                },
+                {
+                  "kind": "text",
+                  "id": "lead",
+                  "content": "{attr.lead}",
+                  "link": "https://example.org/{attr.slug}",
+                  "fontFamily": "EB Garamond",
+                  "fontSize": {
+                    "value": 12,
+                    "unit": "pt"
+                  },
+                  "lineHeight": 1.25,
+                  "align": "left",
+                  "placement": {
+                    "anchor": {
+                      "to": "container",
+                      "edge": "top-left"
+                    },
+                    "offset": {
+                      "x": {
+                        "value": 0,
+                        "unit": "pt"
+                      },
+                      "y": {
+                        "value": 18,
+                        "unit": "pt"
+                      }
+                    },
+                    "size": {
+                      "width": {
+                        "value": 96,
+                        "unit": "pt"
+                      },
+                      "height": "auto"
+                    }
+                  }
+                },
+                {
+                  "kind": "text",
+                  "id": "mark",
+                  "content": "Navigation",
+                  "fontFamily": "EB Garamond",
+                  "fontSize": {
+                    "value": 12,
+                    "unit": "pt"
+                  },
+                  "lineHeight": 1.25,
+                  "align": "left",
+                  "placement": {
+                    "anchor": {
+                      "to": "container",
+                      "edge": "top-left"
+                    },
+                    "offset": {
+                      "x": {
+                        "value": 0,
+                        "unit": "pt"
+                      },
+                      "y": {
+                        "value": 36,
+                        "unit": "pt"
+                      }
+                    },
+                    "size": {
+                      "width": {
+                        "value": 96,
+                        "unit": "pt"
+                      },
+                      "height": "auto"
+                    }
+                  }
+                },
+                {
+                  "kind": "image",
+                  "id": "photo",
+                  "resourceId": "lamp",
+                  "fit": "contain",
+                  "placement": {
+                    "anchor": {
+                      "to": "container",
+                      "edge": "top-right"
+                    },
+                    "size": {
+                      "width": {
+                        "value": 50,
+                        "unit": "pt"
+                      },
+                      "height": {
+                        "value": 60,
+                        "unit": "pt"
+                      }
+                    },
+                    "offset": {
+                      "x": {
+                        "value": 0,
+                        "unit": "pt"
+                      },
+                      "y": {
+                        "value": 0,
+                        "unit": "pt"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "rule",
+                  "id": "line",
+                  "thickness": {
+                    "value": 1,
+                    "unit": "pt"
+                  },
+                  "color": {
+                    "hex": "#112233"
+                  },
+                  "placement": {
+                    "size": {
+                      "width": "fill",
+                      "height": "auto"
+                    },
+                    "offset": {
+                      "x": {
+                        "value": 0,
+                        "unit": "pt"
+                      },
+                      "y": {
+                        "value": 64,
+                        "unit": "pt"
+                      }
+                    },
+                    "anchor": {
+                      "to": "container",
+                      "edge": "top-left"
+                    }
+                  },
+                  "direction": "horizontal"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "resources": [
+    {
+      "id": "lamp",
+      "kind": "bitmap",
+      "typeId": "figure",
+      "createdAt": 0,
+      "updatedAt": 0,
+      "altText": "Brass lantern",
+      "bitmap": {
+        "fileId": "lamp.png",
+        "format": "png",
+        "width": 200,
+        "height": 240
+      }
+    }
+  ]
+}

@@ -11874,3 +11874,56 @@ that does move can leave some of the intervening spacing in the
 original column. The original host treats this spacing separately
 from the removed heading rectangles. Keep every observed coordinate,
 including fractional positions of child text.
+
+## Check the contents of a published title (#2627, #2628)
+
+[One source](openers/publication.json) carries a first-page heading
+with a forward target, a linked attribute, furniture, a rule and one
+content illustration. There is a return link on page two. Supply the same
+EB Garamond file for every requested weight and alias and the corpus
+lamp for both spans. Use Node 24, the built workspace packages, a matching
+native addon, Rust 1.99, the bare wasm32 target and Python with PyMuPDF
+1.27.2.3. From the repository root, for the captured baseline checkout,
+run the following with a fresh output directory and `POSTEXT_NATIVE_PATH`
+pointing to the addon. Omit `--smoke` on the four producers for timing.
+
+```sh
+set -eu
+d=$(mktemp -d)
+export POSTEXT_THREADS=1
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node rust/migration/openers/publication.mjs "$d/$host" --smoke
+done
+(
+  cd rust
+  cargo test --locked -p postext-engine --all-features --test heading_publication
+  cargo build --locked --release -p postext-engine --features pdf,raster --example title_publication
+  cargo build --locked --release -p postext-engine --features pdf,raster --example title_publication --target wasm32-unknown-unknown
+  target_dir=${CARGO_TARGET_DIR:-target}
+  env PATH="" "$target_dir/release/examples/title_publication" "$d/direct" --smoke
+  node migration/openers/publication-wasm.mjs "$target_dir/wasm32-unknown-unknown/release/examples/title_publication.wasm" "$d/bare" --smoke
+  python3 -B migration/openers/publication.py "$d" "$d/direct" --bare "$d/bare" --check migration/results/heading-publication-before.json
+)
+```
+
+The two original hosts agree on ten files and the two Rust targets on
+24 files byte for byte. No imports exist in the WebAssembly example. The
+test harness copies and saves bytes outside the measured interval. The
+native executable can use files for the captured results. The engine
+only receives in-memory inputs and returns bytes. Keep the original
+source and the original host digests pinned with `--before`. A timed run
+can write a **new** record with `--output`.
+
+The [independent inspection](openers/publication.py) follows structure
+children from the PDF catalog, checks physical word and picture boxes
+to four decimal places, typed destinations, outlines and extraction,
+skips hidden artwork when reading markup and examines both XML text
+and image assets in editable archives. The first page in the native
+baseline matches the physical words and picture, outline and page-two
+return link. Both link annotations, their structure and the Figure
+alternative are missing. Reflow loses *Cape Verde* and *Brass lantern*.
+Both fixed readers keep the lead and lose both actions and the accessible
+picture. All eight veraPDF passes (UA-1, 2u, UA-2, 4) and four EPUBCheck
+5.4.0 passes are green even in this state. These validators establish
+format conformance only within the tested profiles.
