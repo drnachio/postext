@@ -21292,3 +21292,51 @@ to 1,148.5 and bytes from 189,675.5 to 189,815.5.
 Editing stayed at 666 requests and 64,829 B. These are
 short editing controls. The measured regression and large
 variance warrant another check before a performance claim.
+
+### Word spacing with the closing gap preserved (#2666, #2655)
+
+Use the [mirror experiment](#word-paragraph-measures-on-mirrored-pages-after-2666)
+with the corrected language. `earlier` is the output for
+7113bfd08 with the comparison tools at 5106f7454. `D` and
+`R` come from afcb17b72, including 3a2780a3f. The original JS
+results are reused. The two Rust targets change exactly 52
+advance settings on spaces in four files per target. The
+geometric differences in the two title boxes are the 2 pt
+of extra inner room in the native title. Print origins match
+at four decimal places on all 66 pairs, including the
+mirrored proof ending. See [the corrected explanation](CONFORMANCE.md#visual-order-and-closing-gaps-after-2655)
+and [substitution controls](CONFORMANCE.md#substitution-in-multi-line-word-text-boxes-before-2668).
+
+```sh
+o=migration/openers
+p=migration/results/word/bidi
+python3 -B "$o/bidi_pages.py" "$D" --locale --office "$R" --check "$p-spaced.json"
+python3 -B "$o/bidi_spacing.py" "$earlier" "$D" --office "$R"
+```
+
+[M4 median input p50 / p95 / p99](results/word/bidi-spaced.json)
+in ms for five warm-ups and 101 writes. These runs precede
+the body warning in #2668. They were recorded under different
+loads to the earlier trials. The 1.x timings remain those of
+the original recording under contention.
+
+| Host | Ordinary | Embedded | RSS bytes |
+| --- | --- | --- | ---: |
+| 1.x WASM | 1.555792 / 4.542250 / 6.360292 | 40.105250 / 64.940291 / 105.334542 | 294273024 |
+| 1.x Node | .791167 / 2.319708 / 3.141959 | 22.446166 / 30.086958 / 37.890166 | 250249216 |
+| Rust | .234292 / .658000 / 1.032500 | 14.376500 / 19.151333 / 21.846083 | 17252352 |
+| Rust WASM | .309875 / .863959 / 1.315584 | 16.672875 / 22.069375 / 25.484125 | 144850944 |
+
+Native median requests and bytes remain 912 / 1,157,294
+and 1,497 / 2,598,467 respectively. The full harness is
+16,170,048 B for native and 18,025,406 B for bare WASM.
+
+In the 318 adjacent controls per target, the only new change
+from the mirrored layout at 7113bfd08 is the unembedded
+`runWide` facsimile in `--tabs` on the two Rust targets.
+It now tracks letters and keeps spaces separate. Render this
+case with the same office profile for JS, Rust before and Rust
+after. All three expose the same 49 non-space characters at
+the same positions in the same faces. The print ends the body
+at “In-” even though the last line remains in the Word file.
+This is another example of the risk in #2668.
