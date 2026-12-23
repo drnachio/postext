@@ -1,0 +1,1079 @@
+{
+  "inputs": "193a7da3bce5c9260a9c3c164c2e1c842e17633119566218fb8301372dc61d17",
+  "requests": "a1caf8863d1ac6bc1904afd66ec4194cbdadfcfdcf22cdad6791504a52a746ff",
+  "expected": {
+    "clean": 132,
+    "applied": 236,
+    "callout-syntax": 41,
+    "changed-since-export": 44,
+    "generated": 6
+  },
+  "wasm": {
+    "counts": {
+      "clean": 130,
+      "applied": 190,
+      "generated": 6
+    },
+    "failures": {
+      "host-title-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-book-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-manuscript-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-literal-facsimile-clean": [
+        "applied"
+      ],
+      "host-literal-facsimile-passage": [
+        "applied",
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-key1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-delimiter1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-type1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-container1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-clear1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-key1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-delimiter1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-type1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-container1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-book-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-manuscript-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-facsimile-clear0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "direct-literal-facsimile-clean": [
+        "applied"
+      ],
+      "direct-literal-facsimile-passage": [
+        "applied",
+        "applied",
+        "applied",
+        "applied"
+      ]
+    },
+    "hash": "2f9a0e12f4dc9b540f8277cf9fbd26002af0235008a0e1fa28baa9d1d566cb9d",
+    "reasons": {
+      "generated": 6
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 132,
+      "applied": 225,
+      "generated": 6
+    },
+    "failures": {
+      "host-title-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-title-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-title-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-quotes-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-duplicate-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-headings-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-link-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-nested-facsimile-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-pair-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-book-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-quote1": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-book-key1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-delimiter1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-type1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-book-container1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-brace1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-quote1": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-key1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-delimiter1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-type1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-manuscript-container1": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-quote0": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-key0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-delimiter0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-type0": [
+        "applied",
+        "applied"
+      ],
+      "host-label-facsimile-container0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-name-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-span-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-rtl-facsimile-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-book-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-manuscript-brace0": [
+        "applied",
+        "applied"
+      ],
+      "host-unknown-facsimile-brace0": [
+        "applied",
+        "applied"
+      ]
+    },
+    "hash": "903b5e741dee7d5e1c7c97396416467f9beb5bb2094061449d82c4eee69c858e",
+    "reasons": {}
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 157,
+        "ms": [
+          0.316083,
+          0.355458,
+          0.433708
+        ]
+      },
+      "manuscript": {
+        "inputs": 157,
+        "ms": [
+          0.284542,
+          0.303583,
+          0.364333
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.361292,
+          0.407208,
+          0.489417
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 157,
+        "ms": [
+          0.301208,
+          0.331459,
+          0.404458
+        ]
+      },
+      "manuscript": {
+        "inputs": 157,
+        "ms": [
+          0.269083,
+          0.296125,
+          0.359291
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.347625,
+          0.386292,
+          0.480958
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 157,
+        "ms": [
+          0.121625,
+          0.126084,
+          0.131375
+        ],
+        "allocations": 637,
+        "requestedBytes": 295300
+      },
+      "manuscript": {
+        "inputs": 157,
+        "ms": [
+          0.111541,
+          0.1165,
+          0.122167
+        ],
+        "allocations": 641,
+        "requestedBytes": 264394
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.139416,
+          0.145875,
+          0.150791
+        ],
+        "allocations": 645,
+        "requestedBytes": 371849
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 157,
+        "ms": [
+          0.21,
+          0.225208,
+          0.250916
+        ]
+      },
+      "manuscript": {
+        "inputs": 157,
+        "ms": [
+          0.187584,
+          0.199208,
+          0.212875
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.230042,
+          0.25225,
+          0.281709
+        ]
+      }
+    }
+  }
+}

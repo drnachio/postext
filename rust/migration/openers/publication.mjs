@@ -22,13 +22,15 @@ const resourceBytes=id=>id==='lamp.png'?{bytes:bytes(id),mediaType:'image/png'}:
 const uri='data:image/png;base64,'+png.toString('base64');
 const missing=new Set();
 await shaping.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
-for(const family of ['EB Garamond','Open Sans','serif','monospace'])
+const listings=process.argv.includes('--listings');
+for(const family of ['EB Garamond','Open Sans','serif','monospace',...(listings?['Courier New']:[])])
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,face);
 const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
-const fields=process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
+const fields=listings?JSON.parse(read('./listing-words.json')):
+  process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
   process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
 for(const span of fields?Object.keys(fields).sort():['page','column']){
   const dir=join(out,span);

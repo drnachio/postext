@@ -1,0 +1,62 @@
+{
+  "ticksmonobare": {
+    "markdown": "Before.\n\n```\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "ticksmonorust": {
+    "markdown": "Before.\n\n```rust\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "ticksnamedbare": {
+    "markdown": "Before.\n\n```\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"EB Garamond"}}
+  },
+  "ticksnamedrust": {
+    "markdown": "Before.\n\n```rust\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"EB Garamond"}}
+  },
+  "tickscourierbare": {
+    "markdown": "Before.\n\n```\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"Courier New"}}
+  },
+  "tickscourierrust": {
+    "markdown": "Before.\n\n```rust\nlet count = 8;\nneedle\nend\n```\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"Courier New"}}
+  },
+  "tildemonobare": {
+    "markdown": "Before.\n\n~~~\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "tildemonorust": {
+    "markdown": "Before.\n\n~~~rust\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "tildenamedbare": {
+    "markdown": "Before.\n\n~~~\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"EB Garamond"}}
+  },
+  "tildenamedrust": {
+    "markdown": "Before.\n\n~~~rust\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"EB Garamond"}}
+  },
+  "tildecourierbare": {
+    "markdown": "Before.\n\n~~~\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"Courier New"}}
+  },
+  "tildecourierrust": {
+    "markdown": "Before.\n\n~~~rust\nlet count = 8;\nneedle\nend\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"Courier New"}}
+  }
+}

@@ -1,0 +1,636 @@
+{
+  "cases": "a1152c1451b3b4b1ed8b44c85bda938df6d7e08cb077fdcc7dadabd76e6f5242",
+  "wasm": {
+    "files": "a7a1c8cef6b0d71c9a7b436bfd3ae2e78523351f7ea4f515986c5e028d94a0fb",
+    "projection": "c5688ced50d851db8b17ede150f943766191f39edb1a101e6d8d1f420369c493",
+    "matched": {
+      "flow": 44,
+      "words": 66,
+      "fields": 66,
+      "controls": 44,
+      "geometry": 44,
+      "lists": 44,
+      "resources": 44,
+      "fixed": 22
+    },
+    "failures": {}
+  },
+  "direct": {
+    "files": "c19526d26016f2ccbe366d8f724e7f9004a145b9fb1df956d8fe05c43cc8d2c0",
+    "projection": "9f453d02109d7022f4d2b2a484667fb42786d485824c0d909b1b2aec4a915057",
+    "matched": {
+      "flow": 2,
+      "words": 23,
+      "fields": 26,
+      "controls": 2,
+      "geometry": 2,
+      "lists": 44,
+      "resources": 44,
+      "fixed": 10
+    },
+    "failures": {
+      "box/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "box/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "title/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "title/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "title/facsimile.docx": [
+        "fields"
+      ],
+      "quotes/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "quotes/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "quotes/facsimile.docx": [
+        "fields"
+      ],
+      "duplicate/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "duplicate/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "duplicate/facsimile.docx": [
+        "fields"
+      ],
+      "headings/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "headings/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "headings/facsimile.docx": [
+        "fields"
+      ],
+      "list/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "list/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "order/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "order/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "link/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "link/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "link/facsimile.docx": [
+        "fields"
+      ],
+      "nested/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "nested/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "nested/facsimile.docx": [
+        "fields"
+      ],
+      "pair/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "pair/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "pair/facsimile.docx": [
+        "fields"
+      ],
+      "style/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "style/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "group/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "group/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "figure/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "figure/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "empty/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "empty/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "label/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "label/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "label/facsimile.docx": [
+        "words",
+        "fields"
+      ],
+      "long/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "long/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "name/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "name/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "name/facsimile.docx": [
+        "fields"
+      ],
+      "span/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "span/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "span/facsimile.docx": [
+        "fields"
+      ],
+      "rtl/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "rtl/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "rtl/facsimile.docx": [
+        "fields"
+      ],
+      "around/book.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "around/manuscript.docx": [
+        "words",
+        "controls",
+        "geometry"
+      ],
+      "unknown/book.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "unknown/manuscript.docx": [
+        "words",
+        "fields",
+        "controls",
+        "geometry"
+      ],
+      "unknown/facsimile.docx": [
+        "fields"
+      ]
+    }
+  },
+  "differences": {
+    "box/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "box/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "title/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "title/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "title/facsimile.docx": [
+      "fields"
+    ],
+    "quotes/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "quotes/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "quotes/facsimile.docx": [
+      "fields"
+    ],
+    "duplicate/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "duplicate/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "duplicate/facsimile.docx": [
+      "fields"
+    ],
+    "headings/book.docx": [
+      "words",
+      "fields",
+      "boxes",
+      "sections"
+    ],
+    "headings/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "headings/facsimile.docx": [
+      "fields"
+    ],
+    "list/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "list/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "order/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "order/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "link/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "link/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "link/facsimile.docx": [
+      "fields"
+    ],
+    "nested/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "nested/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "nested/facsimile.docx": [
+      "fields"
+    ],
+    "pair/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "pair/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "pair/facsimile.docx": [
+      "fields"
+    ],
+    "style/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "style/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "group/book.docx": [
+      "words",
+      "boxes",
+      "anchors"
+    ],
+    "group/manuscript.docx": [
+      "words",
+      "boxes",
+      "anchors"
+    ],
+    "figure/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "figure/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "empty/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "empty/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "label/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "label/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "label/facsimile.docx": [
+      "words",
+      "fields"
+    ],
+    "long/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "long/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "name/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "name/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "name/facsimile.docx": [
+      "fields"
+    ],
+    "span/book.docx": [
+      "words",
+      "fields",
+      "boxes",
+      "sections"
+    ],
+    "span/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "span/facsimile.docx": [
+      "fields"
+    ],
+    "rtl/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "rtl/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "rtl/facsimile.docx": [
+      "fields"
+    ],
+    "around/book.docx": [
+      "words",
+      "boxes"
+    ],
+    "around/manuscript.docx": [
+      "words",
+      "boxes"
+    ],
+    "unknown/book.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "unknown/manuscript.docx": [
+      "words",
+      "fields",
+      "boxes"
+    ],
+    "unknown/facsimile.docx": [
+      "fields"
+    ]
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.793334,
+        "p95": 1.091354,
+        "p99": 1.343458,
+        "bytes": 8038.5
+      },
+      "manuscript.docx": {
+        "p50": 0.860125,
+        "p95": 1.133375,
+        "p99": 1.306458,
+        "bytes": 8411.5
+      },
+      "facsimile.docx": {
+        "p50": 0.33973,
+        "p95": 0.392792,
+        "p99": 0.545375,
+        "bytes": 8247.0
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.725875,
+        "p95": 0.920896,
+        "p99": 1.182083,
+        "bytes": 8038.5
+      },
+      "manuscript.docx": {
+        "p50": 0.80927,
+        "p95": 1.031542,
+        "p99": 1.167229,
+        "bytes": 8411.5
+      },
+      "facsimile.docx": {
+        "p50": 0.297395,
+        "p95": 0.330417,
+        "p99": 0.441437,
+        "bytes": 8247.0
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.410667,
+        "p95": 0.430416,
+        "p99": 0.483897,
+        "bytes": 8705.5,
+        "allocations": 4889.5,
+        "allocatedBytes": 1523830.5
+      },
+      "manuscript.docx": {
+        "p50": 0.386292,
+        "p95": 0.395645,
+        "p99": 0.432937,
+        "bytes": 7989.0,
+        "allocations": 4794.0,
+        "allocatedBytes": 1485391.5
+      },
+      "facsimile.docx": {
+        "p50": 0.223063,
+        "p95": 0.23925,
+        "p99": 0.282583,
+        "bytes": 8093.0,
+        "allocations": 1013.5,
+        "allocatedBytes": 1186928.5
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.473646,
+        "p95": 0.546271,
+        "p99": 0.63025,
+        "bytes": 8705.5
+      },
+      "manuscript.docx": {
+        "p50": 0.435542,
+        "p95": 0.48325,
+        "p99": 0.5675,
+        "bytes": 7989.0
+      },
+      "facsimile.docx": {
+        "p50": 0.265291,
+        "p95": 0.295729,
+        "p99": 0.366625,
+        "bytes": 8093.0
+      }
+    }
+  }
+}

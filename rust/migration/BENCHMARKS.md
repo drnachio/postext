@@ -18750,3 +18750,99 @@ The review executable is 2,066,176 bytes and its bare module
 2,042,203 bytes. Process peak RSS in bytes for 1.x WASM, 1.x
 Node, Cargo and bare WASM respectively is 191,070,208, 180,535,296,
 5,865,472 and 145,276,928.
+
+### Word callouts before #2644, #2646 and #2647
+
+Use `1cb90adfb` and the [Word measurement environment](#word-figure-fields-before-2643).
+The [22 documents](openers/word-boxes.json) include one intentional
+literal with a monospace code face (#2648). Use a new absolute
+`D`. Build both examples as above. The direct binary runs with
+an empty search path and the bare module has no imports.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --callouts
+done
+env PATH="" "$n/title_publication" "$D/direct" --callouts
+node migration/openers/publication-wasm.mjs "$w/title_publication.wasm" "$D/bare" --callouts
+p=migration/results/word
+python3 -B migration/openers/word_boxes.py "$D" "$D/direct" "$D/bare" --check "$p/boxes-before.json"
+r="$D/returns"
+python3 -B migration/openers/box_returns.py "$D" "$D/direct" "$r"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/box_checks.py "$r" "$r/test" --check "$p/box-returns-before.json"
+```
+
+Repeat with fresh output paths and `--smoke` on each producer for
+an untimed check. The reports retain failed cases. Medians of
+per-input p50 / p95 / p99 in ms on the M4 with 32 GiB. Five warm-ups
+and 101 timed samples. These numbers include the cost of writing
+a literal fallback and of accepting edits the reader should refuse.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .793334 / 1.091354 / 1.343458 | .860125 / 1.133375 / 1.306458 | .339730 / .392792 / .545375 |
+| 1.x Node | .725875 / .920896 / 1.182083 | .809270 / 1.031542 / 1.167229 | .297395 / .330417 / .441437 |
+| Cargo | .410667 / .430416 / .483897 | .386292 / .395645 / .432937 | .223063 / .239250 / .282583 |
+| Bare WASM | .473646 / .546271 / .630250 | .435542 / .483250 / .567500 | .265291 / .295729 / .366625 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .316083 / .355458 / .433708 | .284542 / .303583 / .364333 | .361292 / .407208 / .489417 |
+| 1.x Node | .301208 / .331459 / .404458 | .269083 / .296125 / .359291 | .347625 / .386292 / .480958 |
+| Cargo | .121625 / .126084 / .131375 | .111541 / .116500 / .122167 | .139416 / .145875 / .150791 |
+| Bare WASM | .210000 / .225208 / .250916 | .187584 / .199208 / .212875 | .230042 / .252250 / .281709 |
+
+The native book takes 4,889.5 allocation requests for 1,523,830.5
+bytes at the median. Its return uses 637 requests for 295,300
+bytes. Export and review binary sizes in bytes are 15,236,192 /
+2,066,176 on native and 17,076,038 / 2,042,203 on bare WASM.
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 394,969,088 | 308,920,320 |
+| 1.x Node | 382,140,416 | 302,071,808 |
+| Cargo | 15,089,664 | 9,093,120 |
+| Bare WASM | 187,580,416 | 139,313,152 |
+
+### Literal Word listings before #2648
+
+Export the [12 sources](openers/listing-words.json) with each 1.x
+writer and the Node environment and absolute paths used for
+[callouts](#word-callouts-before-2644-2646-and-2647). Keep the
+same clock, fonts, PNG and title data. Courier New and monospace
+are metric aliases of the fixture face. The JS packages must
+agree byte for byte before making a revision. The older Rust
+writer is covered separately by the literal case in the callout
+set. The following measures import only.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --listings --smoke
+done
+r="$D/reviews"
+python3 -B migration/openers/listing_returns.py "$D" "$r"
+```
+
+Run the same four review commands and the `box_checks.py` command
+above for this `r`. Set `--check` to `"$p/listing-returns-before.json"`.
+The [288 reviews](results/word/listing-returns-before.json)
+contain 96 files per design. Medians of per-input p50 / p95 / p99
+in ms, five warm-ups and 101 measured runs on the same M4.
+Peak RSS for the four full processes, in table order, is
+180,961,280 / 174,653,440 / 5,193,728 / 122,339,328 bytes.
+The native page reader requests 311,333.5 bytes over 584.5
+allocations at the median.
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .260396 / .294230 / .351479 | .245105 / .289854 / .363208 | .310000 / .375979 / .431334 |
+| 1.x Node | .252750 / .322479 / .406896 | .232479 / .271146 / .364271 | .298375 / .362146 / .429500 |
+| Cargo | .102438 / .106542 / .110209 | .094875 / .099416 / .103125 | .122000 / .127333 / .130958 |
+| Bare WASM | .174666 / .192458 / .215583 | .158709 / .170249 / .187521 | .198230 / .208521 / .219667 |

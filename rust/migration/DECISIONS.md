@@ -7684,3 +7684,47 @@ letter untouched while changing its meaning.
   Include both a valid local revision and a stale target with
   unchanged letters. Preserve complete package hashes as inputs
   to both readers.
+
+## 278 — Preserve the structure of a Word callout (#2644, #2646, #2647)
+
+Use the existing manuscript projection to find the balanced callout
+and its extent. Enter the same control and single-cell table as a
+flowing 1.x export. Keep the alias attributes, nested controls,
+numbering and resources in document order. Use the actual available
+width at the current depth, honor print and plain designs separately
+and permit a long row to split. Do not treat a literal listing as
+a container. Leave the existing recovery path in place for genuinely
+unsupported material.
+
+A source title or tab label belongs to its property. Locate its
+UTF-16 interval through the surrounding grammar, including after a
+local edit. Check the container, key, type and quote on both sides.
+Use the same delimiter validation and quote conversion as [ADR
+277](#277--validate-the-enclosing-figure-before-merging-a-word-change-2645).
+An empty value can preserve the property. A body paragraph cannot
+be consumed by it. Mark an invalid proposal `callout-syntax` and
+a stale target `changed-since-export`. Preserve other changes. On
+old or malformed maps a property without a verified owner has no
+safe destination. Avoid guessing an offset from the displayed words.
+
+On a page, retain the position of each actually printed title and
+label independently of its source range. A generated style title,
+continuation mark or number is furniture. Use authored intervals
+for editing and preserve generated runs as such. Keep the flowing
+writer independent of pagination. Test OOXML controls, measured ink,
+source geometry and edits separately. A title printed without a
+bookmark cannot be recovered automatically from the old package.
+
+## 279 — Treat code listings as literal text on return (#2648)
+
+A monospace face is evidence of inline code only in markup-bearing
+prose. An explicit listing role already identifies a different
+grammar, on a page or in a flowing file. A style change inside it
+cannot create inline markup. Preserve punctuation and real line
+breaks in the edited source. Leave ordinary inline code detection
+and style recovery on other fragments intact. Reapply the same
+return to the updated chapter to catch a spurious second edit.
+
+Inspect the unchanged raw manuscript, fields, disposition and
+generated runs. Re-exporting the result and comparing appearance
+alone can hide newly inserted delimiters.

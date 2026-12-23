@@ -13467,3 +13467,51 @@ unquoted deletion, complete quoted deletion, balanced punctuation
 and a pair of brackets that closes early. The untouched catalog
 remains absent from the JS resource update. For recovery of earlier
 returns see the [SDK guidance](../crates/engine/README.md#review-a-word-return-against-an-existing-project).
+
+### Distinguish a callout from the same words in a listing (#2644, #2646, #2647, #2648)
+
+At `1cb90adfb` the [package check](openers/word_boxes.py)
+opens the actual story, controls, media and style definitions.
+It checks each source snapshot, bookmark, cell content, title
+range, alias, resource order, external destination, nested width,
+list structure and row keep decision. It records individual
+differences in the controls, including borders, fills, margins
+and style names, and in the surrounding sections and internal
+anchors. A page projection uses printed text and the mapped
+fields. A long page line can end just before a space so its
+visible-text comparison ignores spaces. This is separate from
+the per-run and editing tests.
+
+* [Export](results/word/boxes-before.json) passes all 44 flowing
+  and 22 fixed examples on both original hosts. Rust passes two
+  flowing, the literal listings, and ten fixed. Of the 43 text
+  differences, 42 are fallback markup and the remaining one is
+  a missing label. Forty files differ on independent attributes.
+  Both families retain the list levels, restarts, links and images
+  checked by the logical tests. Additional internal anchors on
+  Rust references are reported separately from external links.
+* [459 returns](results/word/box-returns-before.json) include
+  132 unchanged files, 236 compatible updates, 41 syntax
+  violations, 44 concurrent edits and six changes to generated
+  titles. They change only the contents of text runs. Every
+  other package member is checked, including the snapshot.
+  Unmapped native titles are counted by the file check. A
+  fallback printing a complete directive has no independent
+  property for the field trials. JS meets 326 expectations
+  and Rust meets 363. Both allow the 41 destructive changes
+  and the 44 stale targets. JS also damages the opening line
+  when clearing a title. In the generated cases JS reports the
+  rejection and Rust skips the generated fragment.
+* In the separate [288 listing trials](results/word/listing-returns-before.json),
+  all four readers receive the same input bytes. Rust passes
+  288 and JS passes 112. In a formatted file a monospace or
+  Courier face adds inline code marks to an intact listing.
+  In all three designs the JS reader escapes literal punctuation.
+  Applying the same return to an already updated source also
+  produces spurious conflicts. The tests vary both fence kinds,
+  face names, explicit and omitted language and an unrelated edit.
+
+See [ADR 278](DECISIONS.md#278--preserve-the-structure-of-a-word-callout-2644-2646-2647),
+[ADR 279](DECISIONS.md#279--treat-code-listings-as-literal-text-on-return-2648),
+the [callout measurements](BENCHMARKS.md#word-callouts-before-2644-2646-and-2647)
+and the [listing measurements](BENCHMARKS.md#literal-word-listings-before-2648).
