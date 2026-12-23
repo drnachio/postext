@@ -3223,6 +3223,14 @@ application can reflow the body without moving labels into its story.
 See the [editable heading checks](../../migration/CONFORMANCE.md#editable-indesign-heading-artwork-2628)
 for the scope of the comparison.
 
+The editable paragraph carries the available line span. A short
+last line leaves room for further typing. Authored side insets,
+first-line indents and local exclusions still affect placement. For
+vertical text the inline measure runs down the page. A kept single
+Arabic line uses the right inset, since a second row would supply
+the reference for a first-line offset. See the [paragraph and font
+checks](../../migration/CONFORMANCE.md#the-paragraph-frame-keeps-its-measure-2634).
+
 ### Preview an IDML conversion
 
 Choose a reading order and inspect a proposed conversion before loading

@@ -10,6 +10,33 @@ use crate::{
 };
 use serde_json::{Value, json};
 
+pub(super) enum Area {
+    Ink,
+    Design(Rect),
+    Paragraph(Rect),
+}
+
+impl Area {
+    fn bounds(&self, lines: &[PlacedLine], vertical: bool) -> Rect {
+        if let Self::Design(area) = self {
+            return *area;
+        }
+        let mut b = lines.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
+        // Keep only this group's depth (it might share a fragment with a
+        // marker or a drop cap). Measure indents against the full frame.
+        if let Self::Paragraph(area) = self {
+            if vertical {
+                b.y = area.y;
+                b.height = area.height;
+            } else {
+                b.x = area.x;
+                b.width = area.width;
+            }
+        }
+        b
+    }
+}
+
 fn alignment(align: Alignment, rtl: bool) -> &'static str {
     match align {
         Alignment::Center => "center",
@@ -105,7 +132,12 @@ impl Projection<'_> {
                 LineRole::Body | LineRole::Initial | LineRole::Hanging => b.map(|b| &b.text),
                 _ => f.resource_text(role),
             };
-            let mut t = self.text(group, source, name, f.transform, style.as_ref().map(|s| s.align))?;
+            let area = if role == LineRole::Body && f.object.is_none() && f.callout.is_none() {
+                Area::Paragraph(f.bounds)
+            } else {
+                Area::Ink
+            };
+            let mut t = self.framed_text(group, source, name, f.transform, style.as_ref().map(|s| s.align), area)?;
             if let Role::Heading(n) = f.role {
                 t.level = Some(n.into())
             }
@@ -116,10 +148,6 @@ impl Projection<'_> {
                     t.paragraph_style = b
                         .and_then(|b| b.attrs.get("style").or_else(|| b.attrs.get("class")))
                         .map(|name| name.to_string());
-                    if f.object.is_none() && f.callout.is_none() && t.rotate == 0. {
-                        t.bbox.x = f.bounds.x;
-                        t.bbox.width = f.bounds.width;
-                    }
                 }
             }
             out.push(Item::Text(t));
@@ -135,8 +163,7 @@ impl Projection<'_> {
         transform: Transform,
         align: Option<Alignment>,
     ) -> Result<Text> {
-        let local = lines.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
-        self.framed_text(lines, source, role, transform, align, local)
+        self.framed_text(lines, source, role, transform, align, Area::Ink)
     }
 
     pub(super) fn framed_text(
@@ -146,11 +173,12 @@ impl Projection<'_> {
         role: &str,
         transform: Transform,
         align: Option<Alignment>,
-        local: Rect,
+        area: Area,
     ) -> Result<Text> {
+        let vertical = lines.first().is_some_and(|l| l.line.writing.vertical());
+        let local = area.bounds(lines, vertical);
         let (mut bbox, mut rotate) = sheet_rect(local, transform);
         let mut delta = Point::new(bbox.x - local.x, bbox.y - local.y);
-        let vertical = lines.first().is_some_and(|l| l.line.writing.vertical());
         if vertical {
             // The writer uses the inline axis as x, then rotates the frame
             // about its own centre. Put the transformed sheet centre there.
@@ -167,7 +195,9 @@ impl Projection<'_> {
             let l = &p.line;
             let x = if vertical { p.bounds.y } else { p.bounds.x } + delta.x;
             let baseline = if vertical { -p.baseline() } else { p.baseline() } + delta.y;
-            let width = l.writing.measure(p.bounds);
+            // A short final line consumes only part of its available
+            // span. Retain the actual inset and any local exclusion.
+            let width = if matches!(area, Area::Paragraph(_)) { l.measure } else { l.writing.measure(p.bounds) };
             let mut runs = Vec::with_capacity(l.runs.len());
             for r in l.runs.iter() {
                 runs.push(self.run(l, r, source, x + l.alignment)?);

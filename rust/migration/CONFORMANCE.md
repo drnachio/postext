@@ -12763,3 +12763,54 @@ files. It requests Bold for the second heading and gives that swatch
 an RGB name. Both colors are RGB (41, 90, 163). The comparison
 requires these differences explicitly and retains each font table.
 The fixture is unsuitable for evaluating a real bold outline.
+
+### The paragraph frame keeps its measure (#2634)
+
+Use the same original book on both hosts. Rebuild the previous writer
+from commit `55a762448` in a separate directory and preserve its
+`direct` output as `$earlier`. The optional `--previous` check requires
+the archived file hashes and compares every expanded package member.
+The only permitted removals are one occurrence of each of the three
+erroneous `RightIndent` attributes in each file.
+
+~~~sh
+cargo test --locked -p postext-engine --all-features --test idml_write --test idml_heading
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" \
+  --plates --stories "$p-exchange-flow.json" --check "$p-exchange-measure.json"
+python3 -B migration/openers/idml-measure.py "$d" "$d/direct" "$d/bare" \
+  --before "$p-idml-measure-before.json" --previous "$earlier" \
+  --require --check "$p-idml-measure-direct.json"
+~~~
+
+The [measured styles](results/heading-idml-measure-direct.json) and
+[package comparison](results/heading-exchange-measure.json) retain the
+expected font metadata, swatch naming and link differences. There are
+no further indent differences. Native and bare Rust return identical
+bytes per layout. The direct tests also register the real EB Garamond
+Bold alongside Regular and require the matching font and style.
+
+All four paragraph alignments retain a 12 pt first-line indent in
+threaded and separate frames with fixed breaks or reflow. A paragraph
+with 41 pt of trailing space and one beside a 134 pt exclusion retain
+their actual measures. The vertical Japanese story measures from the
+top. Kept Arabic lines measure from the right, with a first-line offset
+relative to the following rows. As in the original writer, one kept
+RTL row has only a right inset. A reflowing RTL paragraph delegates
+line decisions to the InDesign composer. The checks cover archive
+contents and native reads. The [desktop application
+check](#optional-indesign-round-trip) remains independent.
+
+The same projection repairs two unrelated-looking author paragraphs
+above and below a poster. With the original [poster
+controls](#editable-poster-geometry-in-idml-2600), pass
+`--before rust/migration/results/idml-posters-placed.json --previous "$earlier"`
+to `idml/posters.py`. Here `$earlier` is the direct poster capture
+from `55a762448`. All 28 packages must lose exactly 119.338 pt
+and 124.255 pt of unintended right indent and nothing else in
+their expanded contents. The [new proofs](results/idml-posters-measure.json)
+also work with the exact current-file check, using
+`--before rust/migration/results/idml-posters-measure.json` alone.
+Both runs require 14,966 dark runs and 24 links. The 19 prior
+display-list inputs still produce 3,394 stories and 13,287
+paragraphs on 6,618 pages. Both 1.x readers verify all 33,997,384
+bytes of these packages.

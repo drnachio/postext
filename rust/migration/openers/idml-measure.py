@@ -2,10 +2,14 @@
 from argparse import ArgumentParser
 from pathlib import Path
 import json
+import sys
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 from exchange import check, digest, text
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'idml'))
+from indents import unchanged_parts
 
 
 def project(path):
@@ -58,6 +62,7 @@ def compare(original, native):
 
 
 def audit(args):
+    check(not args.previous or args.before and args.require, 'use --previous with --before and --require')
     groups = {}
     for who, folder in [('original', args.hosts / 'wasm'), ('addon', args.hosts / 'native'),
                         ('direct', args.direct), ('module', args.bare)]:
@@ -75,6 +80,9 @@ def audit(args):
         check(groups['original'] == old['original'], 'reference changed')
         check(old['differences']['page'] == old['differences']['column'] == allowed | indents, 'old indents')
         for k in ('page', 'column'):
+            if args.previous:
+                unchanged_parts(args.previous / k / 'book.idml', args.direct / k / 'book.idml',
+                                old['direct'][k]['sha256'], (value for _, value in indents.values()))
             for key, prev in old['direct'][k].items():
                 if key not in ('paragraphs', 'ranges', 'sha256'):
                     check(prev == groups['direct'][k][key], 'different native property', k, key)
@@ -93,7 +101,7 @@ if __name__ == '__main__':
     parser = ArgumentParser()
     for arg in ('hosts', 'direct', 'bare'):
         parser.add_argument(arg, type=Path)
-    for arg in ('output', 'check', 'before'):
+    for arg in ('output', 'check', 'before', 'previous'):
         parser.add_argument('--' + arg, type=Path)
     parser.add_argument('--require', action='store_true')
     audit(parser.parse_args())

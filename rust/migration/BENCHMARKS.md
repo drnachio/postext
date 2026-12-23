@@ -17860,3 +17860,62 @@ The combined publication probes used 15,073,568 bytes for native
 code and 16,901,545 for WASM. The module ended with 10,747,904 bytes
 of linear memory. This is the baseline for the [indent
 comparison](CONFORMANCE.md#line-measure-and-paragraph-indents-2634).
+
+### The cost of editable paragraph measures (#2634)
+
+The [first capture](results/heading-exchange-measure.json) overlapped
+compilation. The page-wide and column IDML p50 / p95 / p99 in ms were
+0.650667 / 1.271083 / 1.673416 and 0.548666 / 1.439583 / 2.507292
+in native Rust, 0.892291 / 1.495208 / 1.586250 and 0.495083 /
+0.874875 / 1.049625 in bare WASM. The original host results in the
+[previous table](#retained-indesign-heading-output-before-2634) are
+unchanged.
+
+[Paired measurements](results/heading-idml-measure-paired.json)
+on the same M4 without concurrent builds use two fresh processes per
+version and target. Each does five warmups and 101 samples per file.
+A is `55a762448`, B includes the measure fix. Values are medians
+of the two corresponding percentiles of export time in ms.
+
+| Target and span | A p50 / p95 / p99 | B p50 / p95 / p99 |
+| --- | --- | --- |
+| Rust page | 0.297208 / 0.466041 / 0.498542 | 0.304667 / 0.531500 / 0.579063 |
+| Rust column | 0.300521 / 0.452750 / 0.557875 | 0.305375 / 0.495708 / 0.595500 |
+| WASM page | 0.590000 / 1.258292 / 1.374854 | 0.590313 / 1.192271 / 1.342603 |
+| WASM column | 0.447375 / 0.826729 / 1.036333 | 0.443334 / 0.729209 / 0.887771 |
+
+The native tails increased. The change fixes editing fidelity. It
+does not establish a speedup. Request counts stay at 1,791 and 1,799.
+Requested bytes are 871,323 and 871,691, and file sizes are 10,760
+and 10,776 bytes. The native executable is still 15,073,568 bytes.
+The module is 16,900,970 bytes and ends at 10,747,904 bytes of
+linear memory.
+
+From `rust/`, build the release example with `pdf,raster` and separate
+target directories for both revisions. Set `A` and `B` to absolute
+paths to the native `title_publication` executables. Place each
+corresponding wasm32-unknown-unknown output at the same path with a
+`.wasm` suffix.
+
+~~~sh
+d=$(mktemp -d)
+mkdir "$d/rust" "$d/bare"
+for target in rust bare
+do
+  for run in A1 B1 B2 A2
+  do
+    case "$run" in A*) bin="$A" ;; B*) bin="$B" ;; esac
+    if [ "$target" = rust ]
+    then env PATH="" "$bin" "$d/$target/$run"
+    else node migration/openers/publication-wasm.mjs "$bin.wasm" "$d/$target/$run"
+    fi
+  done
+done
+p=migration/results/heading-idml-measure
+python3 -B migration/openers/paired-idml.py "$d" "$p-before.json" "$p-direct.json"
+~~~
+
+The checker requires identical output across repetitions and both
+targets. Only the two IDML archives may change among the 28 files.
+[All changed members](CONFORMANCE.md#the-paragraph-frame-keeps-its-measure-2634)
+are checked separately.

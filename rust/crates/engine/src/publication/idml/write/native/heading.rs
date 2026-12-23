@@ -57,7 +57,8 @@ impl Projection<'_> {
                     // The title, a property and a generated label can all
                     // start at display offset zero. Use the element's own
                     // link and shaped runs, never spans from another label.
-                    let mut t = self.framed_text(placed, None, role, Transform::IDENTITY, None, bounds)?;
+                    let mut t =
+                        self.framed_text(placed, None, role, Transform::IDENTITY, None, text::Area::Design(bounds))?;
                     if !band.opener
                         && let Role::Heading(level) = f.role
                     {

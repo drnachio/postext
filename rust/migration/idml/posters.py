@@ -8,6 +8,7 @@ from statistics import median
 import sys
 from zipfile import ZipFile
 
+from indents import unchanged_parts
 from alternatives import check, digest as sha, native
 
 here = Path(__file__).resolve().parent
@@ -56,6 +57,7 @@ def main(args):
         files = {k: root/k/"idml/book" if root == args.directory else root/(k+".idml") for k in inputs}
         verify_reader(args.reader, root, files, lamp)
     previous = json.loads(args.before.read_text())["cases"] if args.before else None
+    check(not args.previous or previous, "use --previous with --before")
     if previous:
         check(list(previous) == list(inputs), "previous coverage")
     counts, cases = Counter(), {}
@@ -73,7 +75,13 @@ def main(args):
         check(export["format"] == "idml" and export["reads"] == ["preset.json", "one.md", "lamp.png"], key)
         check(export["result"] == dict(bytes=result["archive"], issues=warnings, files=0), key, export["result"])
         proof = dict(request=digest(row), drawing=digest(observations), original=regular, rust=result)
-        if previous:
+        if args.previous:
+            old = previous[key]["proof"]
+            start, end = [d/key/"idml/book" for d in (args.previous, args.directory)]
+            unchanged_parts(start, end, old["rust"]["sha256"], ("119.338", "124.255"))
+            check(capture(start, False, w, lamp) == old["rust"], key, "old drawing")
+            check(dict(proof, rust=old["rust"]) == old, key, "source or geometry changed")
+        elif previous:
             check(proof == previous[key]["proof"], key, "archive, source or geometry changed")
         times = {}
         for host, directory in hosts.items():
@@ -107,5 +115,6 @@ if __name__ == "__main__":
         p.add_argument(name, type=Path)
     p.add_argument("--sessions", type=Path)
     p.add_argument("--before", type=Path)
+    p.add_argument("--previous", type=Path, help="verify the exact #2634 changes to --before archives")
     p.add_argument("--output", type=Path)
     main(p.parse_args())

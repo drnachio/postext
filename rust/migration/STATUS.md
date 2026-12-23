@@ -95,8 +95,23 @@ A middle edit with two columns takes 6.130 ms in Rust and
   API](../crates/engine/README.md#query-and-edit-a-designed-heading)
   exposes slot geometry and editable text. [Short columns](CONFORMANCE.md#short-column-recovery-below-designed-titles-2625)
   agree in 264 states. The [full archive projection](CONFORMANCE.md#placed-heading-bands-and-source-ownership-2617-2623)
-  still differs in 136 of 142 states. Check mid-page breaks, named
-  styles and accessible publication independently.
+  still differs in 136 of 142 states. [Mid-page bands](CONFORMANCE.md#two-sides-of-a-mid-page-cut-2626)
+  match in 384 states. The [separate keep tests](CONFORMANCE.md#title-keeps-inset-children-and-pending-figures-2626)
+  exercise subheadings, insets and nearby figures. Continue to verify
+  the guide, variable styles and chapters with the actual font set.
+- The [designed title publication](CONFORMANCE.md#resolved-destinations-and-reading-order-2627)
+  covers PDF, HTML and EPUB. [Word stories](CONFORMANCE.md#expanded-styled-and-neutral-word-stories-2628)
+  keep generated numbering separate from manuscript edits. The
+  [IDML test](CONFORMANCE.md#the-paragraph-frame-keeps-its-measure-2634)
+  compares paragraph properties and local overrides inside the frames.
+  Run all three checks when changing layout or source ownership.
+- When recovering earlier Word submissions, keep the original manuscript
+  and compare the changed fields before saving. Older readers could
+  [write across fields](CONFORMANCE.md#edit-independent-word-heading-fields-2630)
+  or [merge conflicting edits](CONFORMANCE.md#resolve-repeated-prints-as-one-source-field-2632).
+  An early Rust preview also lost text under some hidden bookmarks.
+  [The replay after the fix](CONFORMANCE.md#reader-replay-after-the-hidden-title-fix-2633)
+  covers 9,492 submissions. It does not repair previously saved edits.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

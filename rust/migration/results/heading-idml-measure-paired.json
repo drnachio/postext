@@ -1,0 +1,265 @@
+{
+  "warmups": 5,
+  "samples": 101,
+  "unit": "ms",
+  "runs": {
+    "rust": [
+      {
+        "label": "A1",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10805,
+            "crc32": 3063564488,
+            "p50": 0.302167,
+            "p95": 0.459583,
+            "p99": 0.495042,
+            "allocations": 1791,
+            "allocatedBytes": 871643
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10820,
+            "crc32": 536960293,
+            "p50": 0.30345900000000003,
+            "p95": 0.448125,
+            "p99": 0.593042,
+            "allocations": 1799,
+            "allocatedBytes": 871956
+          }
+        }
+      },
+      {
+        "label": "B1",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10760,
+            "crc32": 749309851,
+            "p50": 0.29308300000000004,
+            "p95": 0.520833,
+            "p99": 0.540625,
+            "allocations": 1791,
+            "allocatedBytes": 871323
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10776,
+            "crc32": 1097442079,
+            "p50": 0.316666,
+            "p95": 0.549667,
+            "p99": 0.6691670000000001,
+            "allocations": 1799,
+            "allocatedBytes": 871691
+          }
+        }
+      },
+      {
+        "label": "B2",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10760,
+            "crc32": 749309851,
+            "p50": 0.31625000000000003,
+            "p95": 0.5421659999999999,
+            "p99": 0.6174999999999999,
+            "allocations": 1791,
+            "allocatedBytes": 871323
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10776,
+            "crc32": 1097442079,
+            "p50": 0.294084,
+            "p95": 0.44175,
+            "p99": 0.521834,
+            "allocations": 1799,
+            "allocatedBytes": 871691
+          }
+        }
+      },
+      {
+        "label": "A2",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10805,
+            "crc32": 3063564488,
+            "p50": 0.29224999999999995,
+            "p95": 0.4725,
+            "p99": 0.5020410000000001,
+            "allocations": 1791,
+            "allocatedBytes": 871643
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10820,
+            "crc32": 536960293,
+            "p50": 0.297584,
+            "p95": 0.457375,
+            "p99": 0.522708,
+            "allocations": 1799,
+            "allocatedBytes": 871956
+          }
+        }
+      }
+    ],
+    "bare": [
+      {
+        "label": "A1",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10805,
+            "p50": 0.619707999999946,
+            "p95": 1.2070840000001226,
+            "p99": 1.2329160000001593
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10820,
+            "p50": 0.45562500000005457,
+            "p95": 0.8882079999998496,
+            "p99": 1.1338750000004438
+          }
+        }
+      },
+      {
+        "label": "B1",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10760,
+            "p50": 0.5896250000000691,
+            "p95": 1.2209580000001097,
+            "p99": 1.416541000000052
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10776,
+            "p50": 0.4558750000001055,
+            "p95": 0.6976250000002437,
+            "p99": 0.9466669999997066
+          }
+        }
+      },
+      {
+        "label": "B2",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10760,
+            "p50": 0.5910000000001219,
+            "p95": 1.163584000000128,
+            "p99": 1.2686659999999392
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10776,
+            "p50": 0.4307920000001104,
+            "p95": 0.7607920000000377,
+            "p99": 0.828874999999698
+          }
+        }
+      },
+      {
+        "label": "A2",
+        "samples": {
+          "page": {
+            "span": "page",
+            "file": "book.idml",
+            "bytes": 10805,
+            "p50": 0.5602920000001177,
+            "p95": 1.3094999999998436,
+            "p99": 1.516791000000012
+          },
+          "column": {
+            "span": "column",
+            "file": "book.idml",
+            "bytes": 10820,
+            "p50": 0.43912500000033106,
+            "p95": 0.7652499999999236,
+            "p99": 0.9387910000000375
+          }
+        }
+      }
+    ]
+  },
+  "hashes": {
+    "A": {
+      "page/ua1.pdf": "23ed435965845f0cee92b63e3392475824f737c8dc5e1f40a429be76dc6d6eb4",
+      "page/ua2.pdf": "9f19f2897410a991fb88593369df0256d30d28aadffb1a050e367f3767f71669",
+      "page/basic.pdf": "11bad3065ce787954c94038eea20f246f62f885967dfecf2108b3a03e4f5393a",
+      "page/flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+      "page/fixed.epub": "08dc26f43f5debdc8c05a6ec18635cd8fd7b1c6f1214e414553001340f326b89",
+      "page/fixed.html": "87bd5a9852ba09d4d8ec51e6e127eca0465ab23c5f20fe484578515175e038d4",
+      "page/flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+      "page/page.svg": "976d94762998d194c531c69100de1487980eaeafcc95b63bcf3d021296e5f975",
+      "page/page.png": "8fecb97cb7bddd281781612214c6c03f84b3825982575aba024c76b1b88242aa",
+      "page/book.idml": "bd1d910ccaadc1d8773feacf79d5839aa8ab4d155cd1006065988ddf161d1d33",
+      "page/book.docx": "cd753f4f9ad40cb42be5bc40ae3f1a558465f904ce4bf3e3c8290098b6f6b80d",
+      "page/facsimile.docx": "0bb049ca7bf1914a0dac6688108dbb47dceb161a590859f96bab2c38ae7df610",
+      "page/manuscript.docx": "c93cc4b67b131dfa090be772a48fd6c95b3cd7643c55bb0defe1f614df0290fa",
+      "page/embedded.docx": "e84e416aa0988cfc59f68329fc2fb07f6c35e5ff46e1dfd0a6489707ff03075e",
+      "column/ua1.pdf": "fb8ae5f363f7f4a37c21f16db88e9c191bf9ea1494dc2f95ec8737c826a628ae",
+      "column/ua2.pdf": "f55fd8e9c91d423b86f2c1c4f1cc98df0f5a9ffdd3d715f00f2ac41e86d94fba",
+      "column/basic.pdf": "6ec6e6209110dd03cccdeac57bc1c39ab344aa5252bb53e8a993245d49030de7",
+      "column/flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+      "column/fixed.epub": "306c89680cf0973600e1d377db6760c161b27eeafb773219b9799dc48c4f8ba4",
+      "column/fixed.html": "3ff12f4fedf2d684a128415c6c4ccefaebcb80f6c784a644a9244662ddd9bfdb",
+      "column/flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+      "column/page.svg": "13d58be74aaa85e14cdae4819bfe08a77933cf90b1accc49be3114937b12ac2f",
+      "column/page.png": "e7d7babddef736632cb85f94240be756a78b3dc13b8f81af26eb37cd181ee9fa",
+      "column/book.idml": "b78d0749b79bbf73d4e4200105a43c6c37f86b1b0531cd783cc9269d5a78251e",
+      "column/book.docx": "4b0c76c313a33f46cd268ac5fdfb57f3df68978909a831258b858320cf4a4d1e",
+      "column/facsimile.docx": "7ca34066e74a812c5fe5aa692fcec3adc10269023cb21d3c5c6d459a85470175",
+      "column/manuscript.docx": "97010c7bbc28fc6901d57946409c5bab7da39a84ecabc897eaea2b9792d134cc",
+      "column/embedded.docx": "2dffb9c03b613eb4139f57a85489dd30a9aa732a21e81fb60ebaeed7f02c1fdb"
+    },
+    "B": {
+      "page/ua1.pdf": "23ed435965845f0cee92b63e3392475824f737c8dc5e1f40a429be76dc6d6eb4",
+      "page/ua2.pdf": "9f19f2897410a991fb88593369df0256d30d28aadffb1a050e367f3767f71669",
+      "page/basic.pdf": "11bad3065ce787954c94038eea20f246f62f885967dfecf2108b3a03e4f5393a",
+      "page/flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+      "page/fixed.epub": "08dc26f43f5debdc8c05a6ec18635cd8fd7b1c6f1214e414553001340f326b89",
+      "page/fixed.html": "87bd5a9852ba09d4d8ec51e6e127eca0465ab23c5f20fe484578515175e038d4",
+      "page/flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+      "page/page.svg": "976d94762998d194c531c69100de1487980eaeafcc95b63bcf3d021296e5f975",
+      "page/page.png": "8fecb97cb7bddd281781612214c6c03f84b3825982575aba024c76b1b88242aa",
+      "page/book.idml": "197be0f6164e4fc5568d9551ab24cde17f434f5e818108c86829ea510cc201d7",
+      "page/book.docx": "cd753f4f9ad40cb42be5bc40ae3f1a558465f904ce4bf3e3c8290098b6f6b80d",
+      "page/facsimile.docx": "0bb049ca7bf1914a0dac6688108dbb47dceb161a590859f96bab2c38ae7df610",
+      "page/manuscript.docx": "c93cc4b67b131dfa090be772a48fd6c95b3cd7643c55bb0defe1f614df0290fa",
+      "page/embedded.docx": "e84e416aa0988cfc59f68329fc2fb07f6c35e5ff46e1dfd0a6489707ff03075e",
+      "column/ua1.pdf": "fb8ae5f363f7f4a37c21f16db88e9c191bf9ea1494dc2f95ec8737c826a628ae",
+      "column/ua2.pdf": "f55fd8e9c91d423b86f2c1c4f1cc98df0f5a9ffdd3d715f00f2ac41e86d94fba",
+      "column/basic.pdf": "6ec6e6209110dd03cccdeac57bc1c39ab344aa5252bb53e8a993245d49030de7",
+      "column/flow.epub": "2106cd6502a151bb911bd85bdf327eab2c611213bfa115b36fa32c6d3b3b67f5",
+      "column/fixed.epub": "306c89680cf0973600e1d377db6760c161b27eeafb773219b9799dc48c4f8ba4",
+      "column/fixed.html": "3ff12f4fedf2d684a128415c6c4ccefaebcb80f6c784a644a9244662ddd9bfdb",
+      "column/flow.html": "7851284a64607de807e75f52775668a270eab425828476a0ebcb03fa33a59ed1",
+      "column/page.svg": "13d58be74aaa85e14cdae4819bfe08a77933cf90b1accc49be3114937b12ac2f",
+      "column/page.png": "e7d7babddef736632cb85f94240be756a78b3dc13b8f81af26eb37cd181ee9fa",
+      "column/book.idml": "e0d710c42dfd8e79920167510f0068b98a180085627881dbc657fec1b41612f6",
+      "column/book.docx": "4b0c76c313a33f46cd268ac5fdfb57f3df68978909a831258b858320cf4a4d1e",
+      "column/facsimile.docx": "7ca34066e74a812c5fe5aa692fcec3adc10269023cb21d3c5c6d459a85470175",
+      "column/manuscript.docx": "97010c7bbc28fc6901d57946409c5bab7da39a84ecabc897eaea2b9792d134cc",
+      "column/embedded.docx": "2dffb9c03b613eb4139f57a85489dd30a9aa732a21e81fb60ebaeed7f02c1fdb"
+    }
+  }
+}

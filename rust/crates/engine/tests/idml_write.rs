@@ -285,3 +285,153 @@ fn math_and_table_content_survive_the_writer_and_reader() {
     assert_eq!(markup.matches("Summer").count(), 1);
     assert!(words(&d).contains("Inline"));
 }
+
+#[test]
+fn short_lines_keep_the_composed_measure_for_later_edits() {
+    let pt = |v| json!({"value":v,"unit":"pt"});
+    for align in ["left", "right", "center", "justify"] {
+        let v = view(
+            "Short.\n\nA different last line.",
+            "en",
+            json!({
+                "page":{"dpi":72}, "bodyText":{"textAlign":align, "firstLineIndent":pt(12)}
+            }),
+        );
+        let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+        for mode in [TextMode::Thread, TextMode::Frames] {
+            options.idml.text = mode;
+            for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+                options.idml.line_breaks = breaks;
+                let file = write(&v, &options);
+                let book = check(&file.bytes, 1);
+                assert!(words(&book).contains("A different last line."));
+                let data = xml(&file.bytes);
+                assert!(data.contains(r#"FirstLineIndent="12""#), "{mode:?} {breaks:?} {align}");
+                assert!(!data.contains(" RightIndent="), "{mode:?} {breaks:?} {align}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_end_inset_survives_a_short_final_line() {
+    let pt = |v| json!({"value":v,"unit":"pt"});
+    let v = view(
+        "Unindented.\n\n:::paragraphs{style=asymmetric}\nInset.\n:::",
+        "en",
+        json!({
+            "page":{"dpi":72}, "bodyText":{"textAlign":"left","firstLineIndent":pt(0)},
+            "paragraphStyles":[{"id":"asymmetric","indent":pt(23),"endIndent":pt(41)}]
+        }),
+    );
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+        options.idml.line_breaks = breaks;
+        let file = write(&v, &options);
+        let book = check(&file.bytes, 1);
+        assert!(words(&book).contains("Inset."));
+        let data = xml(&file.bytes);
+        assert!(data.contains(r#"RightIndent="41""#), "{breaks:?}");
+    }
+}
+
+#[test]
+fn the_inline_axis_controls_indents_in_shaped_text() {
+    let pt = |v| json!({"value":v,"unit":"pt"});
+    for (text, lang, font, mode, dir, expected) in [
+        ("中文日本語", "ja", "Noto", "vertical-rl", "ltr", r#"FirstLineIndent="12""#),
+        // The kept-line writer measures a single RTL line from its
+        // physical right edge. A subsequent row supplies a turnover.
+        ("سلام العالم", "ar", "Amiri", "horizontal-tb", "rtl", r#"RightIndent="12""#),
+    ] {
+        let v = view(
+            &format!("{text}\n\n{text}"),
+            lang,
+            json!({"page":{"dpi":72},
+            "bodyText":{"fontFamily":font,"firstLineIndent":pt(12)},
+            "direction":dir,"layout":{"writingMode":mode}}),
+        );
+        let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+        options.idml.line_breaks = LineBreaks::Keep;
+        for layout in [TextMode::Thread, TextMode::Frames] {
+            options.idml.text = layout;
+            let file = write(&v, &options);
+            let d = check(&file.bytes, 1);
+            assert_eq!(words(&d).matches(text).count(), 2);
+            let data = xml(&file.bytes);
+            assert!(data.contains(expected), "{layout:?} {lang}");
+            assert!(!data.contains(" LeftIndent="));
+            if dir == "ltr" {
+                assert!(!data.contains(" RightIndent="));
+            }
+        }
+    }
+
+    let v = view(
+        &"سلام العالم ".repeat(32),
+        "ar",
+        json!({
+            "page":{"dpi":72},"bodyText":{"fontFamily":"Amiri","firstLineIndent":pt(12)},
+            "direction":"rtl","layout":{"layoutType":"single"}
+        }),
+    );
+    assert!(v.page(0).unwrap().fragments[0].lines.len() > 1);
+    let p = v.export(Format::Idml).unwrap();
+    let data = xml(&p.bytes);
+    assert!(data.contains(r#"FirstLineIndent="12""#));
+    assert!(!data.contains(" RightIndent="));
+}
+
+#[test]
+fn the_excluded_span_remains_narrow_on_a_short_line() {
+    let pt = |v| json!({"value":v,"unit":"pt"});
+    let place = |x| json!({"anchor":{"to":"container","edge":"top-left"},"offset":{"x":pt(x),"y":pt(80)}});
+    let v = view(
+        "::::page{template=p}\n:::frame{slot=body}\nInset.\n\nPlain.\n:::\n::::",
+        "en",
+        json!({
+            "page":{"dpi":72,"width":pt(700),"height":pt(780)},
+            "layout":{"layoutType":"single","wrap":{"gap":pt(0)}},
+            "bodyText":{"textAlign":"left","firstLineIndent":pt(0),"fontSize":pt(14),"lineHeight":pt(22),"snapToGrid":false},
+            "pageTemplates":[{"id":"p","area":"trim","frames":[
+                {"name":"body","width":pt(500),"height":pt(550),"placement":place(72)},
+                {"name":"mask","width":pt(134),"height":pt(21),"placement":place(438),"exclude":"push","layer":2}
+            ]}]
+        }),
+    );
+    let body = v.page(0).unwrap().frame_content("body").unwrap();
+    assert_eq!(body[0].lines[0].line.measure, 366.);
+    assert_eq!(body[1].lines[0].line.measure, 500.);
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+        options.idml.line_breaks = breaks;
+        let file = write(&v, &options);
+        let book = check(&file.bytes, 1);
+        assert!(words(&book).contains("Inset."));
+        let data = xml(&file.bytes);
+        assert!(data.contains(r#"RightIndent="134""#), "{breaks:?}");
+    }
+}
+
+#[test]
+fn a_registered_bold_heading_uses_the_bold_outlines() {
+    let mut e = engine();
+    e.register_font(
+        FontDescriptor::new("EB Garamond").style(700, false),
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf").as_slice(),
+    )
+    .unwrap();
+    let d = Document::book(
+        "Short headings",
+        "en",
+        vec![Chapter::new("one.md", "First", "## A title\n\nText.")],
+        json!({"page":{"dpi":72},"headings":{"fontFamily":"EB Garamond","fontWeight":700}}),
+    )
+    .unwrap();
+    let v = e.compose(&d).unwrap();
+    let file = write(&v, &ExportOptions { embed_fonts: false, ..Default::default() });
+    let data = xml(&file.bytes);
+    assert!(data.contains(r#"FontStyle="Bold""#));
+    assert!(data.contains("EBGaramond-Bold"));
+    assert!(!data.contains(" RightIndent="));
+}
