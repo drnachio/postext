@@ -11471,3 +11471,32 @@ done
 cmp "$out/projects/isolated-wasm" "$out/projects/isolated-native"
 echo "299adc4f721ca8ef434a5a76cac86e3031abe3400bafab73b4f7cfe0db95e79d  $out/projects/isolated-wasm" | shasum -a 256 -c -
 ```
+
+### Physical trims and heading claims (#2620, #2617)
+
+The [preset cases](openers/trims.mjs) read the fourteen names from
+the compiled 1.x defaults and include `custom`. Exercise a single
+column, either factory dimension specified separately, two explicit
+point dimensions, and two columns at another resolution. Insert
+a word into running prose after an ordinary heading. Before the
+change, only 46 of 150 states agree on all column frames and 78
+on body text. All agree on the heading lines. Even with both
+dimensions specified, absolute body line positions can differ.
+For instance `trim/11x17/both` puts the first line at y
+61.33333333333337 in 1.x and 61.333333333333336 in Rust. The
+[placement loop](../../packages/postext/src/pipeline/blocks/placement.ts)
+subtracts remaining space from column height each time.
+
+The [limits group](openers/cases.mjs) compares column and page
+headings in single and double columns. Test a reservation with
+room below, a bottom margin that crosses the foot on snap,
+an exact fit, an oversized minimum, a fixed box reaching off
+the sheet, a non-reserving box, unsnapped spacing and a text line
+below the trim. Across 64 states the original heading lines all
+agree with the unmodified engine. Only eight heading heights and
+six body placements agree. The baseline has no visible native slot.
+
+Use [the baseline commands](BENCHMARKS.md#physical-trims-and-heading-claims-before-placement-2620-2617)
+to reproduce both groups. The original host pairs and direct target
+pairs agree separately. All four outputs remain subject to exact
+comparison including the final floating-point bit.

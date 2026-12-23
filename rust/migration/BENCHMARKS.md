@@ -17076,3 +17076,29 @@ weighed 10,510,320 bytes native and 11,252,235 as bare WASM. The
 original hosts fully rebuild the changed document. Treat these
 results as costs at the measured coverage, with the missing
 artwork and flow differences explicitly counted.
+
+### Physical trims and heading claims before placement (#2620, #2617)
+
+Run [the four paths](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in trims limits`. Neither group reads `ORIGINAL`.
+The M4, five warmups and 101 samples per input are unchanged.
+Both baseline probes are the release build at 4cc2eb03e used for
+the [standalone chapters](#standalone-heading-chapters-before-native-placement-2617).
+The table gives medians of per-case p50 / p95 / p99 in ms.
+The two original hosts rebuild the changed document. The last two
+columns measure its retained edit.
+
+| Group and operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Presets, original | .0604 / .0711 / .1231 | .0600 / .0683 / .0965 | .1017 / .1082 / .1166 | .1315 / .1403 / .1495 |
+| Presets, changed | .0599 / .0707 / .1015 | .0590 / .0704 / .1270 | .0186 / .0195 / .0229 | .0252 / .0272 / .0299 |
+| Claims, original | .1029 / .2254 / .5152 | .1031 / .2064 / .5095 | .0851 / .2682 / .3567 | .1077 / .1838 / .4225 |
+| Claims, changed | .1087 / .2602 / .5633 | .1145 / .2412 / .5591 | .0183 / .0441 / .0544 | .0241 / .0261 / .0382 |
+
+The [preset run](results/heading-trims-before.json) used peak RSS
+of 728,465,408 / 701,513,728 / 181,125,120 / 459,472,896 bytes.
+The Rust edit requested 59,512 bytes in 134 calls. The
+[claims run](results/heading-limits-before.json) used 711,671,808 /
+678,772,736 / 181,862,400 / 477,986,816 bytes. The Rust edit
+requested 36,981 bytes in 234 calls. Concurrent builds and the
+small workloads make these timings particularly sensitive to noise.

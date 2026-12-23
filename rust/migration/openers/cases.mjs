@@ -22,7 +22,7 @@ const summary='Notes from the lighthouse';
 const edition='In the first edition, several islands had no names. ';
 const guide='The northern passage';
 
-export function* designs(sample){
+export function* designs(sample,group="design"){
   function make(key,elements,options={}){
     const {span='column',level=1,named=false,double=false,minimum,attributes=true,
       before='',after=ordinary,heading=guide,enabled=true,change='title',forced=false,overrides={}}=options;
@@ -44,7 +44,23 @@ export function* designs(sample){
     const at=markdown.indexOf(change==='lead'?lead:change==='summary'?summary:change==='body'?ordinary:heading);
     const resources=elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
       createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
-    return sample({key:'slot/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
+    return sample({key:(group==='design'?'slot':group)+'/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
+  }
+  if(group==='limits'){
+    for(const span of ['page','column'])for(const double of [false,true]){
+      const tag=span+(double?'/two/':'/one/');
+      const foot={...title,placement:pos('fill','auto',0,-2,'container','bottom-left')};
+      for(const [name,minimum]of [['clear',420],['snap',459],['flush',460],['tall',550]]){
+        yield make(tag+name,[background('fill'),foot],{
+          span,double,minimum,overrides:{marginBottom:pt(15),snapToGrid:true}});
+      }
+      yield make(tag+'overhang',[background(pt(523)),foot],{span,double,named:true});
+      yield make(tag+'decoration',[{...background(pt(523)),reserve:false},title],{span,double});
+      yield make(tag+'unsnapped',[foot],{span,double,minimum:458,
+        overrides:{snapToGrid:false,marginBottom:pt(15)}});
+      yield make(tag+'low',[{...title,placement:pos('fill','auto',0,477)}],{span,double,minimum:40});
+    }
+    return;
   }
   for(const span of ['page','column'])for(const named of [false,true]){
     const tag=span+'/'+(named?'style':'level');

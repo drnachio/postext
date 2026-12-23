@@ -1,0 +1,3626 @@
+{
+  "reference": {
+    "inputs": "a412b47b2a1e7321a5ad493ed0dff701d44978cdea1f6ad34918a351df3202b2",
+    "control": "4a06ff87490992324a23c70a25fcb8390edd66b69f18e7f78eeb780c72bd99aa"
+  },
+  "native": "cac6a5d5394fc32454b3853f035f0c92f34f8a174a8bb7005a8b875b7298a21c",
+  "counts": {
+    "states": 150,
+    "exact": 0,
+    "ordinaryPages": 150,
+    "body": 521,
+    "heads": 150,
+    "slots": 0,
+    "columns": 180,
+    "pages": 150,
+    "equal_headingHeights": 150,
+    "equal_headingLines": 150,
+    "equal_headingSpans": 150,
+    "equal_reservations": 150,
+    "equal_artwork": 150,
+    "equal_bodyText": 78,
+    "equal_bodySources": 78,
+    "equal_bodyPlacement": 0,
+    "equal_columnFrames": 46,
+    "equal_pages": 150,
+    "equal_columns": 46,
+    "equal_heads": 72,
+    "equal_body": 0,
+    "equal_slots": 150,
+    "equal_warnings": 150
+  },
+  "differences": {
+    "trim/11x17/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 264.56692913385825,
+        "first": [
+          "columns.0.2.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "heads.0.frame.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/11x17/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 264.56692913385825,
+        "first": [
+          "columns.0.2.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "heads.0.frame.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/11x17/width/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 264.56692913385825,
+        "first": [
+          "columns.0.2.height",
+          "594.5196850393701",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/width/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 264.56692913385825,
+        "first": [
+          "columns.0.2.height",
+          "594.5196850393701",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "columns.0.2.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "heads.0.frame.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/11x17/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "columns.0.2.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 226.77165354330714,
+        "first": [
+          "heads.0.frame.width",
+          "362.4146981627297",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/11x17/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/11x17/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 413.38582677165357,
+        "first": [
+          "columns.0.2.width",
+          "260.990813648294",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 177.16535433070857,
+        "first": [
+          "heads.0.frame.width",
+          "260.990813648294",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives', 'source': [17, 42], 'frame': {'x': 41",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          8,
+          6
+        ]
+      }
+    },
+    "trim/11x17/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 413.38582677165357,
+        "first": [
+          "columns.0.2.width",
+          "260.990813648294",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 177.16535433070857,
+        "first": [
+          "heads.0.frame.width",
+          "260.990813648294",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour', 'source': [17, 38], 'frame': {'x': 41.666",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      }
+    },
+    "trim/12x19/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "columns.0.2.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "heads.0.frame.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the', 's",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/12x19/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "columns.0.2.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "heads.0.frame.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of', '",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/12x19/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.height",
+          "670.1102362204724",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.height",
+          "670.1102362204724",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "columns.0.2.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "heads.0.frame.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the', 's",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/12x19/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "columns.0.2.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 188.97637795275602,
+        "first": [
+          "heads.0.frame.width",
+          "400.2099737532808",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of', '",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/12x19/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/12x19/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 295.27559055118104,
+        "first": [
+          "columns.0.2.width",
+          "290.51837270341207",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 147.63779527559052,
+        "first": [
+          "heads.0.frame.width",
+          "290.51837270341207",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives', 'source': [17, 42], 'frame': {'x': 41",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      }
+    },
+    "trim/12x19/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 295.27559055118104,
+        "first": [
+          "columns.0.2.width",
+          "290.51837270341207",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 147.63779527559052,
+        "first": [
+          "heads.0.frame.width",
+          "290.51837270341207",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour', 'source': [17, 38], 'frame': {'x': 41.666",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          8,
+          6
+        ]
+      }
+    },
+    "trim/17x24/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/17x24/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/17x24/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/21x28/default/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "heads.0.frame.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/21x28/default/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "heads.0.frame.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 166.48242187500023,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/21x28/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.height",
+          "1010.267716535433",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.height",
+          "1010.267716535433",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/height/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "heads.0.frame.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/21x28/height/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "heads.0.frame.width",
+          "740.3674540682415",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 166.48242187500023,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/21x28/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/21x28/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 236.22047244094506,
+        "first": [
+          "columns.0.2.width",
+          "556.266404199475",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 118.11023622047242,
+        "first": [
+          "heads.0.frame.width",
+          "556.266404199475",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/21x28/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 236.22047244094506,
+        "first": [
+          "columns.0.2.width",
+          "556.266404199475",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 118.11023622047242,
+        "first": [
+          "heads.0.frame.width",
+          "556.266404199475",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/broadsheet/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 1349.2913385826776,
+        "first": [
+          "columns.0.2.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "heads.0.frame.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/broadsheet/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 1349.2913385826776,
+        "first": [
+          "columns.0.2.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "heads.0.frame.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/broadsheet/width/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 1349.2913385826776,
+        "first": [
+          "columns.0.2.height",
+          "2208.377952755906",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.984279490192421e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/width/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 1349.2913385826776,
+        "first": [
+          "columns.0.2.height",
+          "2208.377952755906",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 2.984279490192421e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.333333333333485",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "columns.0.2.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "heads.0.frame.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/broadsheet/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "columns.0.2.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 774.8031496062991,
+        "first": [
+          "heads.0.frame.width",
+          "1363.989501312336",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/broadsheet/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/broadsheet/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 2108.2677165354335,
+        "first": [
+          "columns.0.2.width",
+          "1043.471128608924",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 605.3149606299213,
+        "first": [
+          "heads.0.frame.width",
+          "1043.471128608924",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/broadsheet/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 2108.2677165354335,
+        "first": [
+          "columns.0.2.width",
+          "1043.471128608924",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 605.3149606299213,
+        "first": [
+          "heads.0.frame.width",
+          "1043.471128608924",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/berliner/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 869.2913385826776,
+        "first": [
+          "columns.0.2.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "heads.0.frame.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/berliner/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 869.2913385826776,
+        "first": [
+          "columns.0.2.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "heads.0.frame.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/berliner/width/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 869.2913385826776,
+        "first": [
+          "columns.0.2.height",
+          "1728.3779527559059",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/width/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 869.2913385826776,
+        "first": [
+          "columns.0.2.height",
+          "1728.3779527559059",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "columns.0.2.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "heads.0.frame.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/berliner/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "columns.0.2.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 548.031496062992,
+        "first": [
+          "heads.0.frame.width",
+          "1137.2178477690288",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/berliner/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/berliner/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1358.2677165354337,
+        "first": [
+          "columns.0.2.width",
+          "866.3057742782153",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 428.1496062992127,
+        "first": [
+          "heads.0.frame.width",
+          "866.3057742782153",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/berliner/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1358.2677165354337,
+        "first": [
+          "columns.0.2.width",
+          "866.3057742782153",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 428.1496062992127,
+        "first": [
+          "heads.0.frame.width",
+          "866.3057742782153",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/tabloid/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 718.1102362204726,
+        "first": [
+          "columns.0.2.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "heads.0.frame.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/tabloid/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 718.1102362204726,
+        "first": [
+          "columns.0.2.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "heads.0.frame.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/tabloid/width/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 718.1102362204726,
+        "first": [
+          "columns.0.2.height",
+          "1577.196850393701",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/width/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 718.1102362204726,
+        "first": [
+          "columns.0.2.height",
+          "1577.196850393701",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "columns.0.2.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "heads.0.frame.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/tabloid/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "columns.0.2.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 415.7480314960628,
+        "first": [
+          "heads.0.frame.width",
+          "1004.9343832020996",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/tabloid/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/tabloid/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1122.0472440944884,
+        "first": [
+          "columns.0.2.width",
+          "762.9593175853018",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 324.80314960629926,
+        "first": [
+          "heads.0.frame.width",
+          "762.9593175853018",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/tabloid/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1122.0472440944884,
+        "first": [
+          "columns.0.2.width",
+          "762.9593175853018",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 324.80314960629926,
+        "first": [
+          "heads.0.frame.width",
+          "762.9593175853018",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/compact/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 680.3149606299214,
+        "first": [
+          "columns.0.2.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "heads.0.frame.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/compact/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 680.3149606299214,
+        "first": [
+          "columns.0.2.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "heads.0.frame.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/compact/width/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 680.3149606299214,
+        "first": [
+          "columns.0.2.height",
+          "1539.4015748031497",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/width/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 680.3149606299214,
+        "first": [
+          "columns.0.2.height",
+          "1539.4015748031497",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 1.5631940186722204e-13,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333326",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "columns.0.2.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "heads.0.frame.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/compact/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "columns.0.2.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 479.9999999999999,
+        "first": [
+          "heads.0.frame.width",
+          "1069.1863517060367",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      }
+    },
+    "trim/compact/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/compact/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1062.9921259842524,
+        "first": [
+          "columns.0.2.width",
+          "813.1561679790026",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 375.0,
+        "first": [
+          "heads.0.frame.width",
+          "813.1561679790026",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/compact/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 1062.9921259842524,
+        "first": [
+          "columns.0.2.width",
+          "813.1561679790026",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 375.0,
+        "first": [
+          "heads.0.frame.width",
+          "813.1561679790026",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          3,
+          6
+        ]
+      }
+    },
+    "trim/70x90/32/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 283.46456692913387,
+        "first": [
+          "columns.0.2.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "heads.0.frame.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/70x90/32/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 283.46456692913387,
+        "first": [
+          "columns.0.2.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "heads.0.frame.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/70x90/32/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 283.46456692913387,
+        "first": [
+          "columns.0.2.height",
+          "575.6220472440945",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 283.46456692913387,
+        "first": [
+          "columns.0.2.height",
+          "575.6220472440945",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.263256414560601e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "columns.0.2.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "heads.0.frame.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/70x90/32/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "columns.0.2.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 238.11023622047253,
+        "first": [
+          "heads.0.frame.width",
+          "351.0761154855643",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/70x90/32/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x90/32/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 442.91338582677156,
+        "first": [
+          "columns.0.2.width",
+          "252.13254593175859",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 186.023622047244,
+        "first": [
+          "heads.0.frame.width",
+          "252.13254593175859",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour', 'source': [17, 33], 'frame': {'x': 41.66666666",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      }
+    },
+    "trim/70x90/32/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 442.91338582677156,
+        "first": [
+          "columns.0.2.width",
+          "252.13254593175859",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 186.023622047244,
+        "first": [
+          "heads.0.frame.width",
+          "252.13254593175859",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour', 'source': [17, 38], 'frame': {'x': 41.666",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      }
+    },
+    "trim/84x108/32/default/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "columns.0.2.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "heads.0.frame.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/84x108/32/default/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "columns.0.2.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "heads.0.frame.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of', '",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/84x108/32/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.height",
+          "707.9055118110236",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 151.18110236220468,
+        "first": [
+          "columns.0.2.height",
+          "707.9055118110236",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/height/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "columns.0.2.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "heads.0.frame.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps of the coas"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/84x108/32/height/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "columns.0.2.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 151.1811023622048,
+        "first": [
+          "heads.0.frame.width",
+          "438.005249343832",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of', '",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The maps of the"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      }
+    },
+    "trim/84x108/32/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/32/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 236.22047244094483,
+        "first": [
+          "columns.0.2.width",
+          "320.04593175853023",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 118.11023622047236,
+        "first": [
+          "heads.0.frame.width",
+          "320.04593175853023",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the', 'source': [17, 46], 'frame': {'x'",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      }
+    },
+    "trim/84x108/32/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 236.22047244094483,
+        "first": [
+          "columns.0.2.width",
+          "320.04593175853023",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 118.11023622047236,
+        "first": [
+          "heads.0.frame.width",
+          "320.04593175853023",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives', 'source': [17, 47], 'frame': {'x",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      }
+    },
+    "trim/60x90/16/default/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "columns.0.2.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "heads.0.frame.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 92.24674479166663,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/60x90/16/default/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "columns.0.2.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "heads.0.frame.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 81.18945312500011,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/60x90/16/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637784,
+        "first": [
+          "columns.0.2.height",
+          "764.5984251968505",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637784,
+        "first": [
+          "columns.0.2.height",
+          "764.5984251968505",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/height/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "columns.0.2.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "heads.0.frame.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 92.24674479166663,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/60x90/16/height/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "columns.0.2.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 94.48818897637801,
+        "first": [
+          "heads.0.frame.width",
+          "494.6981627296588",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 81.18945312500011,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/60x90/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x90/16/columns/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 147.6377952755904,
+        "first": [
+          "columns.0.2.width",
+          "364.3372703412074",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 73.8188976377952,
+        "first": [
+          "heads.0.frame.width",
+          "364.3372703412074",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 32,
+        "maxDelta": 146.50777180989587,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first",
+          "A little harbour receives the first edition."
+        ]
+      }
+    },
+    "trim/60x90/16/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 147.6377952755904,
+        "first": [
+          "columns.0.2.width",
+          "364.3372703412074",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 73.8188976377952,
+        "first": [
+          "heads.0.frame.width",
+          "364.3372703412074",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives', 'source': [17, 47], 'frame': {'x",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      }
+    },
+    "trim/70x108/16/default/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/default/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.height",
+          "934.6771653543308",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.height",
+          "934.6771653543308",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/height/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.2.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/height/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "columns.0.2.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "589.1863517060369",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/70x108/16/columns/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 118.11023622047264,
+        "first": [
+          "columns.0.2.width",
+          "438.1561679790027",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "438.1561679790027",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/70x108/16/columns/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 118.11023622047264,
+        "first": [
+          "columns.0.2.width",
+          "438.1561679790027",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 1.1368683772161603e-13,
+        "first": [
+          "heads.0.frame.width",
+          "438.1561679790027",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/84x108/16/default/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/84x108/16/default/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 149.97526041666686,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/84x108/16/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.height",
+          "934.6771653543308",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 75.59055118110246,
+        "first": [
+          "columns.0.2.height",
+          "934.6771653543308",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/height/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/84x108/16/height/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 149.97526041666686,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/84x108/16/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/84x108/16/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 118.11023622047264,
+        "first": [
+          "columns.0.2.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 103.34645669291342,
+        "first": [
+          "heads.0.frame.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/84x108/16/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 118.11023622047264,
+        "first": [
+          "columns.0.2.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 103.34645669291342,
+        "first": [
+          "heads.0.frame.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/60x84/8/default/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/60x84/8/default/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 149.97526041666686,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/60x84/8/width/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.height",
+          "1048.0629921259842",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/width/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 188.9763779527559,
+        "first": [
+          "columns.0.2.height",
+          "1048.0629921259842",
+          "859.0866141732283"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/height/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 133.79752604166686,
+        "first": [
+          "body.0.3.text",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf. The ty",
+          "A little harbour receives the first edition. The maps of the coast are on the final leaf."
+        ]
+      }
+    },
+    "trim/60x84/8/height/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "columns.0.2.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 132.28346456692918,
+        "first": [
+          "heads.0.frame.width",
+          "721.469816272966",
+          "589.1863517060368"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 149.97526041666686,
+        "first": [
+          "body.0.3.text",
+          "A very little harbour receives the first edition. The maps of the coast are on the final leaf. T",
+          "A very little harbour receives the first edition. The maps of the coast are on the final"
+        ]
+      }
+    },
+    "trim/60x84/8/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/60x84/8/columns/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 295.27559055118127,
+        "first": [
+          "columns.0.2.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 103.34645669291342,
+        "first": [
+          "heads.0.frame.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition. The maps', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A little harbour receives the first edition.', 'source': [17, 61]"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/60x84/8/columns/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 295.27559055118127,
+        "first": [
+          "columns.0.2.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 103.34645669291342,
+        "first": [
+          "heads.0.frame.width",
+          "541.502624671916",
+          "438.1561679790026"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first edition. The', 'source':",
+          "[[0, 0, 'paragraph', {'text': 'A very little harbour receives the first', 'source': [17, 57], 'f"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      }
+    },
+    "trim/custom/default/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/default/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/width/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/width/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/height/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/height/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/both/0": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/both/1": {
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 7.105427357601002e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "61.33333333333337",
+          "61.333333333333336"
+        ]
+      }
+    },
+    "trim/custom/columns/0": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    },
+    "trim/custom/columns/1": {
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 8.526512829121202e-14,
+        "first": [
+          "body.0.3.frame.y",
+          "95.83333333333326",
+          "95.83333333333334"
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.060417,
+            0.071084,
+            0.123084
+          ],
+          "changed": [
+            0.059916,
+            0.070708,
+            0.101458
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.060042,
+            0.068334,
+            0.096459
+          ],
+          "changed": [
+            0.058959,
+            0.070417,
+            0.127
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.101708,
+            0.108167,
+            0.116584
+          ],
+          "edit": [
+            0.018583,
+            0.019459,
+            0.022917
+          ]
+        },
+        "requests": {
+          "compose": [
+            912,
+            912,
+            912
+          ],
+          "edit": [
+            134,
+            134,
+            134
+          ]
+        },
+        "bytes": {
+          "compose": [
+            218585,
+            218585,
+            218585
+          ],
+          "edit": [
+            59512,
+            59512,
+            59512
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.131458,
+            0.140292,
+            0.149542
+          ],
+          "edit": [
+            0.025166,
+            0.027167,
+            0.029917
+          ]
+        }
+      }
+    }
+  }
+}

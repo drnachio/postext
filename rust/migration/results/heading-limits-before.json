@@ -1,0 +1,3389 @@
+{
+  "reference": {
+    "inputs": "491b0f49dc437c4b4ab961595b91778a78f5d86185bf49475a1e180390da227b",
+    "control": "a3334106d13c714e065bc0cba10fbd86646135d2854b3b0ce5f8b2e4b16dd5e5"
+  },
+  "native": "d12485890e26eb59475b41cc2de9bef84afaabb724650b3c0ae37b564181ae5a",
+  "counts": {
+    "states": 64,
+    "exact": 0,
+    "ordinaryPages": 106,
+    "body": 160,
+    "heads": 64,
+    "slots": 64,
+    "columns": 152,
+    "pages": 106,
+    "advanced": 64,
+    "opener": 32,
+    "box": 48,
+    "text": 64,
+    "equal_headingHeights": 8,
+    "equal_headingLines": 64,
+    "equal_headingSpans": 64,
+    "equal_reservations": 0,
+    "equal_artwork": 0,
+    "equal_bodyText": 64,
+    "equal_bodySources": 64,
+    "equal_bodyPlacement": 6,
+    "equal_columnFrames": 20,
+    "equal_pages": 22,
+    "equal_columns": 6,
+    "equal_heads": 4,
+    "equal_body": 6,
+    "equal_slots": 0,
+    "equal_warnings": 64,
+    "overlay": 32
+  },
+  "differences": {
+    "limits/page/one/clear/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 444], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 396.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/clear/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 444], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 384.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/snap/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/snap/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/flush/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/flush/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/tall/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/tall/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/overhang/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': True, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/overhang/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': True, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/decoration/0": {
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/decoration/1": {
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/unsnapped/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 458], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.60000000000002]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 436.4,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.599999999999994,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/unsnapped/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 458], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 82.19999999999999]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 414.8,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 58.19999999999999,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/low/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/one/low/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/clear/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 444], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 396.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/clear/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 444], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 384.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/snap/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/snap/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/flush/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/flush/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/tall/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/tall/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/overhang/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': True, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/overhang/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': True, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/decoration/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 72], [0, 1, {'x': 210.62",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          2,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 3,
+        "maxDelta": 3,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/decoration/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 96], [0, 1, {'x': 210.62",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          2,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 3,
+        "maxDelta": 3,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/unsnapped/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 458], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 436.4,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 21.599999999999994,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/unsnapped/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 458], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 414.8,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 43.199999999999996,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/low/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/page/two/low/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 460}, 460], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 0.0}, 0.0], [0, 1, {'x': 2"
+        ],
+        "lengths": [
+          4,
+          5
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/clear/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 444], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 396.0,
+        "first": [
+          "heads.0.frame.height",
+          "444",
+          "48.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/clear/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 444], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 384.0,
+        "first": [
+          "heads.0.frame.height",
+          "444",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/snap/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "48.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/snap/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/flush/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "48.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/flush/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/tall/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 72.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 412.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "48.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/tall/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/overhang/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "36.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': False, 'advanced': True, 'sour",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/overhang/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': False, 'advanced': True, 'sour",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/decoration/0": {
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/decoration/1": {
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/unsnapped/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 458], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.60000000000002]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 436.4,
+        "first": [
+          "heads.0.frame.height",
+          "458",
+          "21.599999999999998"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.599999999999994,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/unsnapped/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 458], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 82.19999999999999]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 414.8,
+        "first": [
+          "heads.0.frame.height",
+          "458",
+          "43.199999999999996"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 58.19999999999999,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/low/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 60.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 424.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "36.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 36.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/one/low/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 360, 'height': 460}, 460], [1, 0, {'x': 20, 'y': 20, 'width'",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 360.0, 'height': 460.0}, 84.0]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/clear/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 348.0,
+        "first": [
+          "columns.0.3",
+          "444",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 384.0,
+        "first": [
+          "heads.0.frame.height",
+          "444",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/clear/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 300.0,
+        "first": [
+          "columns.0.3",
+          "444",
+          "144.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 336.0,
+        "first": [
+          "heads.0.frame.height",
+          "444",
+          "108.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/snap/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/snap/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 316.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "144.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 352.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "108.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/flush/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/flush/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 316.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "144.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 352.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "108.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/tall/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/tall/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 316.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "144.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 352.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "108.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/overhang/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': False, 'advanced': True, 'sour",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/overhang/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 328.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "132.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 364.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "96.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'survey', 'owner': False, 'advanced': True, 'sour",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/decoration/0": {
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/decoration/1": {
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/unsnapped/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 363.8,
+        "first": [
+          "columns.0.3",
+          "458",
+          "94.19999999999999"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 414.8,
+        "first": [
+          "heads.0.frame.height",
+          "458",
+          "43.199999999999996"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/unsnapped/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 320.6,
+        "first": [
+          "columns.0.3",
+          "458",
+          "137.39999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 371.6,
+        "first": [
+          "heads.0.frame.height",
+          "458",
+          "86.39999999999999"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/low/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "96.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 400.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "60.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "limits/column/two/low/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 328.0,
+        "first": [
+          "columns.0.3",
+          "460",
+          "132.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 364.0,
+        "first": [
+          "heads.0.frame.height",
+          "460",
+          "96.0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.0.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.10289599999999999,
+            0.2253955,
+            0.5151870000000001
+          ],
+          "changed": [
+            0.10868749999999999,
+            0.26016649999999997,
+            0.563292
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.10310449999999999,
+            0.2063955,
+            0.5095415
+          ],
+          "changed": [
+            0.1145,
+            0.2411875,
+            0.5591465
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.0851045,
+            0.268229,
+            0.35668750000000005
+          ],
+          "edit": [
+            0.01825,
+            0.044125,
+            0.054354
+          ]
+        },
+        "requests": {
+          "compose": [
+            853.0,
+            853.0,
+            853.0
+          ],
+          "edit": [
+            234.0,
+            234.0,
+            234.0
+          ]
+        },
+        "bytes": {
+          "compose": [
+            196731.0,
+            196731.0,
+            196731.0
+          ],
+          "edit": [
+            36981.0,
+            36981.0,
+            36981.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.10772899999999999,
+            0.183813,
+            0.42249950000000003
+          ],
+          "edit": [
+            0.024146,
+            0.0260625,
+            0.038229
+          ]
+        }
+      }
+    }
+  }
+}
