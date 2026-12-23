@@ -319,3 +319,6 @@ fn the_parser_resolves_the_selected_container_property_in_both_source_encodings(
 
 #[path = "callouts/fields.rs"]
 mod fields;
+
+#[path = "callouts/proofs.rs"]
+mod proofs;

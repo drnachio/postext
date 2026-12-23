@@ -449,6 +449,12 @@ impl Ink {
         let mut glyphs = Vec::with_capacity(n);
         let capacity = if vertical { spec.pieces.iter().filter(|p| !p.cell_tail).count() } else { spec.pieces.len() };
         let mut runs = Vec::with_capacity(capacity);
+        let proof = spec.last && proof_end(ctx, last);
+        let gap = if proof && !style.rtl && levels.iter().all(|l| *l == 0) && spec.width - spec.natural > 0.01 {
+            spec.width - spec.natural
+        } else {
+            0.
+        };
         let mut pen = 0.0;
         let spaces = spec.pieces.iter().filter(|p| p.space).count();
         let word_width: f64 = spec.pieces.iter().filter(|p| !p.space).map(|p| p.width).sum();
@@ -498,8 +504,16 @@ impl Ink {
             if p.level & 1 == 1 {
                 pieces.reverse()
             }
+            let mark = proof && index + 1 == spec.pieces.len();
+            if mark && (index == 0 || !spec.pieces[index - 1].space) {
+                pen += gap;
+            }
             let piece_start = pen;
-            let piece_width = if p.space { space_width.unwrap_or(p.width) } else { p.width };
+            let piece_width = if p.space {
+                space_width.unwrap_or(p.width) + if index + 2 == spec.pieces.len() { gap } else { 0. }
+            } else {
+                p.width
+            };
             if pieces.is_empty() {
                 pen += piece_width;
                 continue;
@@ -623,7 +637,8 @@ impl Ink {
                         // Match the exact solver extent at the end of the run,
                         // including adjusted spaces and inserted glyphs.
                         if j + 1 == count && k + g_index + 1 == shaped.len() {
-                            width = piece_start + piece_width - pen
+                            width =
+                                if mark { piece_width - (pen - piece_start) } else { piece_start + piece_width - pen }
                         }
                         let x = f64::from(g.x_offset) * scale;
                         let y = -f64::from(g.y_offset) * scale;
@@ -717,7 +732,7 @@ impl Ink {
                         && if j == 0 { p.continuation } else { part.continues_space(logical) },
                     link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
-                    advance: pen - run_pen,
+                    advance: if mark && count == 1 { piece_width } else { pen - run_pen },
                     ink: None,
                 };
                 let metrics =
@@ -794,7 +809,7 @@ impl Ink {
             alignment,
             measure: spec.width,
             hanging_advance: 0.,
-            natural: spec.natural,
+            natural: spec.natural + gap,
             advance: pen,
             height,
             baseline,
@@ -810,6 +825,18 @@ impl Ink {
             overfull: pen > spec.width + 0.5,
         }))
     }
+}
+
+// The line breaker sees the ordinary space before a proof mark.
+// Stretch the gap only after the final break has been chosen. A
+// reordered line or the last word of a longer phrase stays as set.
+fn proof_end(ctx: &Context<'_>, last: &Piece) -> bool {
+    ctx.text.spans.last().is_some_and(|s| {
+        s.replacement.as_ref().is_some_and(Range::is_empty)
+            && (matches!(&s.role, Inline::Mark(name) if name.as_ref() == "proof-end")
+                || matches!(s.role, Inline::Math(_)))
+            && ctx.input.plain(last.units.clone()) == s.range
+    })
 }
 
 fn last_is_object(ctx: &Context<'_>, p: &Piece) -> bool {

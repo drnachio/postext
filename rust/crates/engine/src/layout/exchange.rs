@@ -104,6 +104,11 @@ impl Exchange {
             match &b.kind {
                 BlockKind::Begin(k) if matches!(k.as_ref(), "callout" | "composedPage") => boxes += 1,
                 BlockKind::End(k) if matches!(k.as_ref(), "callout" | "composedPage") => {
+                    if let Some((ordinal, _)) = outline.closing_statement(BlockId { chapter: chapter.number, index: i })
+                    {
+                        order.lists.insert(ordinal, cursor);
+                        cursor += 1;
+                    }
                     boxes = boxes.saturating_sub(1)
                 }
                 BlockKind::Begin(k) if k.as_ref() == "columns" && flow_columns && (boxes == 0 || columns > 0) => {

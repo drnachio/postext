@@ -254,14 +254,21 @@ impl Scope {
 
     pub fn append_statement(
         &self,
+        closing: Option<BlockId>,
         plan: &Plan<'_>,
         worker: &mut Composer,
         list: &mut Vec<Item>,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<()> {
-        let Some((ordinal, statement)) = plan.outline.detached_statement(self.id) else { return Ok(()) };
-        let id = BlockId { index: self.id.index + 1, ..self.id };
-        let text = Text::plain("", 0).decorated("", &Default::default(), Some(statement), "", None);
+        let (id, ordinal, lead, mark) = if let Some(id) = closing {
+            let Some((ordinal, mark)) = plan.outline.closing_statement(id) else { return Ok(()) };
+            (id, ordinal, None, Some(mark))
+        } else {
+            let Some((ordinal, statement)) = plan.outline.detached_statement(self.id) else { return Ok(()) };
+            let id = BlockId { index: self.id.index + 1, ..self.id };
+            (id, ordinal, Some(statement), plan.outline.numbering.end_marks.get(&self.id))
+        };
+        let text = Text::plain("", 0).decorated("", &Default::default(), lead, mark.map(|m| (m, 0)), None);
         let width = crate::Measures::uniform(&self.frame.inner);
         let paragraph = worker.text(&text, text.units(), &self.body, &width)?;
         measure::check(plan, id, &paragraph, &self.body, diagnostics)?;

@@ -277,7 +277,7 @@ impl Text {
 
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
-        self.decorated(prefix, changes, None, "", None)
+        self.decorated(prefix, changes, None, None, None)
     }
 
     pub(crate) fn decorated(
@@ -285,13 +285,13 @@ impl Text {
         prefix: &str,
         changes: &std::collections::BTreeMap<usize, String>,
         statement: Option<&crate::math::numbering::CountedStatement>,
-        end_mark: &str,
+        end_mark: Option<(&crate::math::numbering::EndMark, usize)>,
         substitutions: Option<&std::collections::BTreeMap<usize, Text>>,
     ) -> Self {
         if prefix.is_empty()
             && changes.is_empty()
             && statement.is_none()
-            && end_mark.is_empty()
+            && end_mark.is_none()
             && substitutions.is_none()
         {
             return self.clone();
@@ -313,7 +313,7 @@ impl Text {
                 push(&format!(" ({})", head.note), &Marks { italic: counted.body_italic, ..Default::default() });
             }
             push(&head.suffix, &head.marks);
-            if counted.detached.is_none() {
+            if counted.detached.is_none() || end_mark.is_some() {
                 push(" ", &Marks::default());
             }
         }
@@ -356,11 +356,19 @@ impl Text {
                 projection.extend((s.range.start + drop..s.range.end).map(|pos| self.original(pos).unwrap_or(at)));
             }
         }
-        if !end_mark.is_empty() {
-            let end = self.original(self.units()).unwrap_or_default();
-            let mark = format!("\u{a0}{end_mark}");
-            b.push(&mark, end, &Marks::default(), Inline::Text, &Attributes::new(), Some(end..end));
-            projection.resize(projection.len() + mark.encode_utf16().count(), end);
+        if let Some((mark, end)) = end_mark {
+            use crate::math::numbering::EndMark;
+            if !b.is_empty() {
+                b.push(" ", end, &Marks::default(), Inline::Text, &Attributes::new(), Some(end..end));
+            }
+            let (value, role, italic) = match mark {
+                EndMark::Math(tex) => ("\u{fffc}", Inline::Math((*tex).into()), false),
+                EndMark::Text { value, italic } => (value.as_ref(), Inline::Mark("proof-end".into()), *italic),
+            };
+            b.push(value, end, &Marks { italic, ..Default::default() }, role, &Attributes::new(), Some(end..end));
+            // Include the exclusive terminal boundary. Even the final
+            // generated character must never extend the manuscript.
+            projection.resize(b.position() + 1, end);
         }
         let mut text = b.finish();
         text.set_map(projection.into_iter());

@@ -289,7 +289,8 @@ pub struct Line {
     /// Extra advance allowed past the column for the final ideographic
     /// space. Included in [Self::advance], excluded from [Self::natural].
     pub hanging_advance: f64,
-    /// Measured advance before distributing extra word space.
+    /// Measured advance before distributing extra word space. A fixed
+    /// gap before a proof mark contributes to this measure.
     pub natural: f64,
     /// Final occupied inline extent.
     pub advance: f64,

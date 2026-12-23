@@ -125,7 +125,12 @@ fn edits_keep_statement_labels_and_freshen_forward_destinations() {
     let at = source.find("A proof").unwrap();
     let after = session.edit(Edit::new(&before, 0, at..at + 1, "One")).unwrap().snapshot;
     let actual = visible(&after);
-    assert!(actual.contains("Proof. One proof.\u{a0}□"), "{actual}");
+    assert!(actual.contains("Proof. One proof. \u{fffc}"), "{actual}");
+    let (_, last) = after.pages().flat_map(Page::lines).find(|(_, l)| l.text().starts_with("Proof.")).unwrap();
+    let sign = last.line.runs.last().unwrap();
+    assert_eq!(sign.equation.as_ref().unwrap().formula.tex(), r"\square");
+    assert_eq!(sign.start + sign.advance, last.line.measure);
+    assert!(last.line.glyphs.last().unwrap().source().is_empty());
     let at = source.find("$$x").unwrap();
     let next = session.edit(Edit::new(&after, 0, at..at, "$$y\\label{y}$$\n\n")).unwrap().snapshot;
     assert!(visible(&next).contains("See (2)."), "{}", visible(&next));

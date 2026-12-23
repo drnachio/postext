@@ -97,8 +97,12 @@ pub(super) fn cells(line: &Line) -> Vec<Cell> {
             let first = stops.partition_point(|s| s.utf16 <= a).saturating_sub(1);
             let end = stops.partition_point(|s| s.utf16 < b).min(stops.len() - 1);
             if end <= first || g.source_start == g.source_end {
-                // A synthetic hyphen or kashida extends its neighbour.
-                if let Some(prev) = out.last_mut() {
+                // An inserted hyphen or kashida extends its neighbour.
+                // Generated statement text has display units of its own.
+                // Its gap and mark must stay out of an authored selection.
+                if (b == a || (line.inserted_hyphen && b == stops.last().unwrap().utf16))
+                    && let Some(prev) = out.last_mut()
+                {
                     prev.right = prev.right.max(right);
                 }
                 continue;

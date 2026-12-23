@@ -26,8 +26,9 @@ pub struct EquationGlyph {
 
 /// An atomic equation in a composed line. The semantic tree and retained
 /// vector ink serve accessibility, export and on-screen drawing together.
-/// Its replacement glyph carries the complete source interval, including
-/// the dollar delimiters. It is not a glyph to draw from the text face.
+/// Its replacement glyph covers the authored formula including its
+/// delimiters, or an empty range for a generated proof mark. The
+/// equation draws its own paths independently of the text face.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Equation {
     /// Parsed TeX after equation references and edition macros are resolved.

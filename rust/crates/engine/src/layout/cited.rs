@@ -219,7 +219,7 @@ impl Outline {
                     }
                 }
                 if !replace.is_empty() {
-                    snippets.insert(r.id().into(), text.decorated("", &BTreeMap::new(), None, "", Some(&replace)));
+                    snippets.insert(r.id().into(), text.decorated("", &BTreeMap::new(), None, None, Some(&replace)));
                 }
             }
         }

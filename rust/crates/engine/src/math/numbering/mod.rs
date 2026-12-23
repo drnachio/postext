@@ -1,9 +1,11 @@
 //! Equation and theorem counters shared by layout and publication.
 //! Advance an existing instance for each chapter to preserve counter state.
 //! Resolve forward references after reading all participating chapters.
+mod proof;
 mod template;
 mod tex;
 use crate::{Block, BlockId, BlockKind, ParsedChapter, Styles, markup::Marks};
+pub(crate) use proof::EndMark;
 use serde_json::Value;
 use std::collections::BTreeMap;
 pub(crate) use template::{advance_heading, heading_style, render};
@@ -74,7 +76,9 @@ pub struct Numbering {
     equations: BTreeMap<BlockId, String>,
     statements: BTreeMap<BlockId, CountedStatement>,
     pub(crate) run_ins: BTreeMap<BlockId, BlockId>,
-    pub(crate) end_marks: BTreeMap<BlockId, String>,
+    pub(crate) end_marks: BTreeMap<BlockId, EndMark>,
+    pub(crate) closing_rows: BTreeMap<BlockId, (usize, EndMark)>,
+    generated: usize,
 }
 impl Numbering {
     /// Resolve numbering in reading order. Chapter indices start at zero.
@@ -124,19 +128,16 @@ impl Numbering {
                                 self.run_ins.insert(BlockId { chapter, index: index + 1 }, id);
                             } else {
                                 // Includes the closing delimiter of an empty callout.
-                                detached = Some(self.statements.len());
+                                detached = Some(self.statement_row());
                             }
                         }
                         self.statements.insert(id, CountedStatement { label, body_italic, detached });
                     }
-                    starts.push((id, style.and_then(|s| s["endMark"].as_str()).unwrap_or("")));
+                    starts.push((id, style));
                 }
                 BlockKind::End(name) if &**name == "callout" => {
-                    if let Some((start, mark)) = starts.pop()
-                        && !mark.is_empty()
-                        && index > start.index + 1
-                    {
-                        self.end_marks.insert(BlockId { chapter, index: index - 1 }, mark.to_owned());
+                    if let Some((start, Some(style))) = starts.pop() {
+                        self.close_statement(c, start, id, style, styles.body.math.enabled);
                     }
                 }
                 _ => (),

@@ -143,12 +143,20 @@ pub(crate) struct Outline {
 }
 impl Outline {
     /// Reserve a distinct generated identity after the citation paragraphs.
-    pub(super) fn detached_statement(&self, id: BlockId) -> Option<(usize, &numbering::CountedStatement)> {
-        let statement = self.numbering.counted(id)?;
-        let ordinal = statement.detached?;
+    fn statement_ordinal(&self, ordinal: usize) -> usize {
         #[cfg(feature = "csl")]
         let ordinal = self.citation_pages.as_ref().map_or(0, |pages| pages.seq) + ordinal;
-        Some((ordinal, statement))
+        ordinal
+    }
+
+    pub(super) fn detached_statement(&self, id: BlockId) -> Option<(usize, &numbering::CountedStatement)> {
+        let statement = self.numbering.counted(id)?;
+        Some((self.statement_ordinal(statement.detached?), statement))
+    }
+
+    pub(super) fn closing_statement(&self, id: BlockId) -> Option<(usize, &numbering::EndMark)> {
+        let (ordinal, mark) = self.numbering.closing_rows.get(&id)?;
+        Some((self.statement_ordinal(*ordinal), mark))
     }
 
     /// Targets are appended in source order. A logical writer can query
@@ -709,7 +717,7 @@ impl Outline {
             }
         }
         let statement = self.numbering.run_ins.get(&id).and_then(|key| self.numbering.counted(*key));
-        let end = self.numbering.end_marks.get(&id).map_or("", String::as_str);
+        let end = self.numbering.end_marks.get(&id).map(|mark| (mark, b.length.utf16));
         #[cfg(feature = "csl")]
         let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));
         #[cfg(not(feature = "csl"))]
