@@ -16,14 +16,15 @@ interface Change {
   href?: string;
 }
 
-function changeOf(oldKey: string, newKey: string): Change | undefined {
-  if (oldKey === newKey) return undefined;
-  const o = splitKey(oldKey);
-  const n = splitKey(newKey);
+function changeOf(v: BlockView, i: number, j: number): Change | undefined {
+  if (v.OK[i] === v.NK[j]) return undefined;
+  const o = splitKey(v.OK[i]!);
+  const n = splitKey(v.NK[j]!);
+  const keep = v.emphasis?.preserve(i, j, o.flags.includes('i'), !!o.href && o.href === n.href);
   let added = '';
   let removed = '';
-  for (const l of n.flags) if (!o.flags.includes(l)) added += l;
-  for (const l of o.flags) if (!n.flags.includes(l)) removed += l;
+  for (const l of n.flags) if (!(l === 'i' && keep) && !o.flags.includes(l)) added += l;
+  for (const l of o.flags) if (!(l === 'i' && keep) && !n.flags.includes(l)) removed += l;
   const href = o.href === n.href ? undefined : n.href ?? '';
   if (!added && !removed && href === undefined) return undefined;
   return { added, removed, href };
@@ -45,7 +46,7 @@ export function formatEdits(v: BlockView, base: string, hunks: readonly Hunk[]):
     prevI = i;
     // Spaces neither start nor end a group (Word users select "word ").
     if (/\s/.test(v.O[i]!)) continue;
-    const change = changeOf(v.OK[i]!, v.NK[j]!);
+    const change = changeOf(v, i, j);
     if (!change) {
       open = undefined;
       continue;

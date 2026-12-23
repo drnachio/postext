@@ -41,6 +41,10 @@ export interface MapFormat {
   end: number;
   /** b = bold, i = italic, c = small caps, p = sup, s = sub, k = code. */
   flags: string;
+  /** Fixed text only. Whether the source asked for italic when either
+   * the source or the face was italic. The i flag records a direct
+   * Word property. Earlier maps only carried that flag. */
+  sourceItalic?: boolean;
   href?: string;
 }
 

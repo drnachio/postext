@@ -9,13 +9,14 @@ import { attr, child, children, parseXml, textOf, type XmlElement } from '../xml
 import { readCustomProp, readExportMap, xmlPartText, PROP_EXPORT_ID } from '../anchors/exportMap.js';
 import { BOOKMARK_PREFIX, type ExportMap } from '../anchors/types.js';
 import { DocxReadError } from '../docxRead/parts.js';
-import { PARA_CHAR, walkPart, type ParaProps, type Token } from './walk.js';
+import { PARA_CHAR, walkPart, type ParaProps, type RunSlant, type Token } from './walk.js';
 import { readParaStyles, type ParaStyles } from './added.js';
 import { styleLooks } from './looks.js';
 import { noteOwners, restoreLost } from './lost.js';
 
 export interface ReadChar {
   ch: string;
+  slant?: RunSlant;
   flags: string;
   href?: string;
   tex?: string;

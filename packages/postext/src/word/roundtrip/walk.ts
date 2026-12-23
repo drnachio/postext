@@ -23,8 +23,11 @@ export const PARA_CHAR = ' ';
  *  files written before #1406). */
 export const isHolderChar = (ch: string | undefined): boolean => ch === '\u00a0' || ch === '\u2060';
 
+/** Evidence that survives a fixed document's round trip. */
+export type RunSlant = 'off' | 'face' | 'link';
+
 export type Token =
-  | { t: 'char'; ch: string; flags: string; href?: string; tex?: string; mathHash?: string; tracked?: boolean; hidden?: true; holder?: true; note?: string; para: number; look?: string }
+  | { t: 'char'; ch: string; flags: string; href?: string; tex?: string; mathHash?: string; tracked?: boolean; hidden?: true; holder?: true; note?: string; para: number; look?: string; slant?: RunSlant }
   | { t: 'para'; para: number; depth: number; box: number; props?: ParaProps; tbl?: number }
   | { t: 'bmStart'; wid: string; fid: string; para: number; depth: number; box: number; renamed?: true; tbl?: number }
   | { t: 'bmEnd'; wid: string; para: number }
@@ -66,6 +69,7 @@ function paraProps(p: XmlElement): ParaProps | undefined {
 
 interface RunCtx {
   hidden?: true;
+  slant?: RunSlant;
   /** Inside a contents list or an index (their content control). */
   listing?: boolean;
   href?: string;
@@ -193,6 +197,7 @@ function emit(s: WalkState, ch: string, flags: string, ctx: RunCtx, tex?: string
   if (tex !== undefined) tok.tex = tex;
   if (mathHash !== undefined) tok.mathHash = mathHash;
   if (ctx.tracked) tok.tracked = true;
+  if (ctx.slant) tok.slant = ctx.slant;
   if (ctx.hidden) tok.hidden = true;
   s.out.push(tok);
 }
@@ -200,6 +205,15 @@ function emit(s: WalkState, ch: string, flags: string, ctx: RunCtx, tex?: string
 function walkRun(s: WalkState, r: XmlElement, ctx: RunCtx): void {
   const rPr = child(r, 'rPr');
   const flags = runFlags(rPr);
+  if (rPr) {
+    const style = attr(child(rPr, 'rStyle'), 'val');
+    const italic = onOff(child(rPr, 'i'));
+    if (italic === false) ctx = { ...ctx, slant: 'off' };
+    else if (style && /^PostextFace(?:W|Weight)?(?:S|Slant)(?:Superscript|Subscript)?$/.test(style)) ctx = { ...ctx, slant: 'face' };
+    // An office save can rename the hyperlink style. The reader
+    // also checks the actual link target and surrounding slant.
+    else if (style && italic === true) ctx = { ...ctx, slant: 'link' };
+  }
   if (rPr && onOff(child(rPr, 'vanish')) === true) ctx = { ...ctx, hidden: true };
   // The formatted writer marks an atom's holder run w:noProof.
   const held = rPr !== undefined && onOff(child(rPr, 'noProof')) === true;

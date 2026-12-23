@@ -9,6 +9,7 @@ import { markdownOf } from './added.js';
 import { makeKey } from './markup.js';
 import { fixedTitle, directiveFields, directiveProperty, type DirectiveField } from './directiveFields.js';
 import { headingFields, type HeadingField } from './headingField.js';
+import { FixedEmphasis } from './fixedEmphasis.js';
 import { protectStatement } from './statement.js';
 import { PARA_CHAR } from './walk.js';
 
@@ -61,6 +62,7 @@ export interface BlockView {
    *  counted in (`looks.ts`): set when the map was written again from the
    *  book and every fragment of the block told its looks. */
   OL?: string[];
+  emphasis?: FixedEmphasis;
   NL?: string[];
   /** Positions in N where tracked-deleted text stood. */
   dels: number[];
@@ -128,7 +130,7 @@ export function buildBlocks(
     }
     runs.forEach((run, k) => {
       const key = runs.length > 1 ? `${id}#${k}` : id;
-      const view = buildBlock(key, run, read, holders, newNotes, looks);
+      const view = buildBlock(key, run, read, holders, newNotes, looks, fixed);
       if (fixed && view.target.kind === 'markdown' && source) {
         protectStatement(view, () => source(run[0]!), insideCallout);
       }
@@ -159,7 +161,7 @@ export function buildBlocks(
         let end = i + 1;
         while (end < run.length && fields[end] === field) end++;
         const part = !i && end === run.length ? view
-          : buildBlock(`${key}:${i}`, run.slice(i, end), read, holders, newNotes, looks);
+          : buildBlock(`${key}:${i}`, run.slice(i, end), read, holders, newNotes, looks, fixed);
         if (field) part.field = field;
         out.push(part);
         i = end;
@@ -176,7 +178,9 @@ function buildBlock(
   holders: boolean,
   newNotes?: ReadonlyMap<string, readonly ReadChar[]>,
   looks?: ReadonlyMap<string, readonly string[]>,
+  fixed = false,
 ): BlockView {
+  const emphasis = fixed && !looks ? new FixedEmphasis(frags.reduce((n, f) => n + f.text.length, 0)) : undefined;
   let O = '';
   const M: number[] = [];
   const OK: string[] = [];
@@ -204,7 +208,10 @@ function buildBlock(
     const flags = new Array<string>(f.text.length).fill('');
     const hrefs = new Array<string | undefined>(f.text.length).fill(undefined);
     for (const fm of f.formats ?? []) {
-      for (let i = Math.max(0, fm.start); i < Math.min(f.text.length, fm.end); i++) {
+      const start = Math.max(0, fm.start);
+      const end = Math.min(f.text.length, fm.end);
+      if (typeof fm.sourceItalic === 'boolean' && end > start) emphasis?.written(base + start, base + end);
+      for (let i = start; i < end; i++) {
         flags[i] += fm.flags;
         if (fm.href) hrefs[i] = fm.href;
       }
@@ -234,6 +241,7 @@ function buildBlock(
     while (c0 < c1 && got.chars[c0]!.ch === PARA_CHAR) c0++;
     while (c1 > c0 && got.chars[c1 - 1]!.ch === PARA_CHAR) c1--;
     for (const c of got.chars.slice(c0, c1)) {
+      if (c.slant) emphasis?.returned(N.length, c.slant);
       N += c.ch;
       NK.push(makeKey(c.flags, c.href));
       NT.push(c.tex);
@@ -252,6 +260,7 @@ function buildBlock(
   return {
     id, target: frags[0]!.target, frags, O, M, OK, atomOf, atoms, N, NK, NT, NH, ...(holders ? { NHeld } : {}), NTracked, NNote, dels, starts,
     ...(OL ? { OL, NL } : {}),
+    ...(emphasis ? { emphasis } : {}),
     ...(frags[0]!.target.kind === 'markdown' && frags.every(f => f.role === 'code' || f.role?.startsWith('code:'))
       ? { listing: true as const } : {}),
     missing: found === 0, startPara, endPara, range: [r0, r1],

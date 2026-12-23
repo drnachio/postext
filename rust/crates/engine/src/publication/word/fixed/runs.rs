@@ -86,7 +86,7 @@ impl<'a> Face<'a> {
     }
 }
 impl PageWriter<'_, '_> {
-    fn properties(&self, f: Face<'_>) -> Result<(String, String)> {
+    fn properties(&self, f: Face<'_>) -> Result<(String, String, Option<bool>)> {
         let r = f.run;
         let face = f.written();
         let family = self.view.fonts().get(face.font).map_or("Times New Roman", |font| &font.descriptor().family);
@@ -94,9 +94,15 @@ impl PageWriter<'_, '_> {
         let scale = f.adjustment.scale.unwrap_or(original);
         let literal =
             !r.space || f.caption || f.span.is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
+        let selected = self.writer.fonts.select(family, face.weight, face.italic);
         let bold = literal
+            && selected.bold
             && f.span.is_some_and(|s| s.marks.bold || matches!(s.role, Inline::Reference(_)) && r.weight >= 600);
-        let italic = literal && f.span.is_some_and(|s| s.marks.italic);
+        // The typography may express emphasis with a color, an overline,
+        // weight or a change back to roman. Log only direct Word flags.
+        let source = literal && f.span.is_some_and(|s| s.marks.italic);
+        let italic = source && selected.italic;
+        let source_italic = (source || (!r.space && selected.italic)).then_some(source);
         let tag = match f.span.map(|s| &s.role) {
             Some(Inline::Mark(name)) => name.as_ref(),
             Some(Inline::Footnote(_)) if r.script_size => "sup",
@@ -104,7 +110,6 @@ impl PageWriter<'_, '_> {
         };
         let mut flags = String::new();
         let mut props = String::new();
-        let selected = self.writer.fonts.select(family, face.weight, face.italic);
         let weight = if selected.bold && !bold { "W" } else { "" };
         let slant = if selected.italic && !italic { "S" } else { "" };
         let script = match tag {
@@ -170,7 +175,7 @@ impl PageWriter<'_, '_> {
             }
         }
         props.push_str(r#"<w14:ligatures w14:val="standardContextual"/>"#);
-        Ok((props, flags))
+        Ok((props, flags, source_italic))
     }
 
     pub(super) fn line(
@@ -216,7 +221,7 @@ impl PageWriter<'_, '_> {
                     self.view.fonts().get(r.font).and_then(|face| {
                         self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source
                     });
-                let (props, marks) = self.properties(Face {
+                let (props, marks, source_italic) = self.properties(Face {
                     run: r,
                     span,
                     preceding: None,
@@ -225,7 +230,7 @@ impl PageWriter<'_, '_> {
                     adjustment: fit.holder(r, self.dpi, face)?,
                 })?;
                 pending.push(self.writer, xml, props, href, "\u{a0}")?;
-                log.format(at, &marks, href);
+                log.run_format(at, &marks, href, source_italic);
                 index += 1;
                 // The holder does not change the last written word's face.
                 continue;
@@ -283,7 +288,7 @@ impl PageWriter<'_, '_> {
                     for (word, extra) in
                         [(&label[..cut], 0), (&label[cut..], twips(chip.right + chip.padding + chip.border, self.dpi))]
                     {
-                        let (props, _) = self.properties(Face {
+                        let (props, _, _) = self.properties(Face {
                             run: face,
                             span: None,
                             preceding: None,
@@ -345,9 +350,11 @@ impl PageWriter<'_, '_> {
                 small_caps,
             })?;
             let mut flags = String::new();
+            let mut slant = None;
             for part in parts {
-                let (props, marks) = self.properties(Face { adjustment: part.adjustment, ..f })?;
+                let (props, marks, source_italic) = self.properties(Face { adjustment: part.adjustment, ..f })?;
                 flags = marks;
+                slant = source_italic;
                 pending.push(self.writer, xml, props, link, &text[part.bytes.clone()])?;
             }
             log.text.push_str(&text);
@@ -363,7 +370,7 @@ impl PageWriter<'_, '_> {
                 }
                 index += 1;
             }
-            log.format(at, &flags, href);
+            log.run_format(at, &flags, href, slant);
             if !r.space {
                 previous = Some(r);
             }

@@ -12,7 +12,7 @@ import type { DisplayItem, DisplayLine } from '../../paint/displayList/types.js'
 import type { MapFormat, MapFragment } from '../anchors/types.js';
 import { escapeXml } from '../xml.js';
 import { baselineOffset, fontSizePx } from './metrics.js';
-import { emitRun, formatFlags, leadChip, linkTarget, runProps, wordText, type EmittedRun, type InlineDrawing } from './runs.js';
+import { emitRun, runFormat, leadChip, linkTarget, runProps, wordText, type EmittedRun, type InlineDrawing } from './runs.js';
 import { emittedRuns, paragraphTabs, tabRun } from './tabs.js';
 import type { Annotation } from './eastAsian.js';
 import { styleIdOf } from './styles.js';
@@ -310,11 +310,11 @@ export function emitGroups(ctx: WriterContext, item: TextItem, groups: Group[], 
   const xml: string[] = [];
   const out: TextOut = { xml: '', text: '', map: [], formats: [], lineStarts: [], drawings: [], annotations: [], rules: [], atoms: [] };
   let text = '';
-  const pushFormat = (start: number, end: number, flags: string, href: string | undefined): void => {
-    if (!flags && !href) return;
+  const pushFormat = (format: MapFormat): void => {
+    const { start, end, flags, href, sourceItalic } = format;
     const last = out.formats[out.formats.length - 1];
-    if (last && last.end === start && last.flags === flags && last.href === href) last.end = end;
-    else out.formats.push({ start, end, flags, ...(href ? { href } : {}) });
+    if (last && last.end === start && last.flags === flags && last.href === href && last.sourceItalic === sourceItalic) last.end = end;
+    else out.formats.push(format);
   };
   groups.forEach((g, gi) => {
     const tabs = paragraphTabs(ctx, item.lines.slice(g.from, g.to + 1), boxL, g.rtl ? 0 : twips(g.restL - boxL, ctx.dpi));
@@ -372,8 +372,10 @@ export function emitGroups(ctx: WriterContext, item: TextItem, groups: Group[], 
         if (emitted.annotations) lineMarks.annotations.push(...emitted.annotations);
         if (emitted.rules) lineMarks.rules.push(...emitted.rules);
         const at = text.length + lineText.length;
-        const flags = formatFlags(run);
-        if (flags || run.href) lineFormats.push({ start: at, end: at + emitted.text.length, flags, ...(run.href ? { href: run.href } : {}) });
+        const format = runFormat(ctx, run);
+        if (format.flags || run.href || format.sourceItalic !== undefined) {
+          lineFormats.push({ start: at, end: at + emitted.text.length, ...format, ...(run.href ? { href: run.href } : {}) });
+        }
         lineText += emitted.text;
         if (emitted.drawing) lineDrawings.push({ ...emitted.drawing, baseline: line.baseline });
       }
@@ -381,7 +383,7 @@ export function emitGroups(ctx: WriterContext, item: TextItem, groups: Group[], 
       if (link) lx.push('</w:hyperlink>');
       if (lineText.length === line.text.length) {
         xml.push(...lx);
-        for (const f of lineFormats) pushFormat(f.start, f.end, f.flags, f.href);
+        for (const f of lineFormats) pushFormat(f);
         out.drawings.push(...lineDrawings);
         out.annotations.push(...lineMarks.annotations);
         out.rules.push(...lineMarks.rules);

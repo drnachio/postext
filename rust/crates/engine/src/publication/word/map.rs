@@ -120,13 +120,17 @@ impl Fragment {
         }
     }
     pub fn format(&mut self, start: usize, flags: &str, href: Option<&str>) {
-        if start == self.units || (flags.is_empty() && href.is_none()) {
+        self.run_format(start, flags, href, None)
+    }
+    pub fn run_format(&mut self, start: usize, flags: &str, href: Option<&str>, source_italic: Option<bool>) {
+        if start == self.units || (flags.is_empty() && href.is_none() && source_italic.is_none()) {
             return;
         }
         if let Some(last) = self.formats.last_mut()
             && last["end"] == start
             && last["flags"] == flags
             && last["href"].as_str() == href
+            && last["sourceItalic"].as_bool() == source_italic
         {
             last["end"] = json!(self.units);
             return;
@@ -134,6 +138,9 @@ impl Fragment {
         let mut f = json!({"start":start,"end":self.units,"flags":flags});
         if let Some(h) = href {
             f["href"] = json!(h);
+        }
+        if let Some(italic) = source_italic {
+            f["sourceItalic"] = Value::Bool(italic);
         }
         self.formats.push(f);
     }

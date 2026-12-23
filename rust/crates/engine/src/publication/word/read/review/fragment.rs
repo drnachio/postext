@@ -552,6 +552,7 @@ pub(super) fn plan(
         plans.recovered += usize::from(v.recovered);
         let field = fields.at(f, &original)?;
         let mut previous = f;
+        let mut continuations = Vec::new();
         while fixed
             && let Some(&(raw, record)) = parts.peek()
             && follows(previous, raw)
@@ -560,6 +561,7 @@ pub(super) fn plan(
             cancel.check()?;
             let next = View::new(raw, record, &original, true, &mut fields)?;
             plans.recovered += usize::from(next.recovered);
+            continuations.push(marks::fixed::Part { before: v.before.len(), after: v.after().len(), raw, record });
             v.extend(next);
             previous = raw;
             parts.next();
@@ -632,8 +634,12 @@ pub(super) fn plan(
         }
         v.equations(&changes, &mut plans)?;
         v.comments(&changes, &mut plans);
-        if variant != WordVariant::Facsimile && !v.code && !callout {
-            marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
+        if !v.code && !callout {
+            if fixed && field.is_none() {
+                marks::fixed::plan(&v, &continuations, &changes, &edits, &mut plans)?;
+            } else if !fixed {
+                marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
+            }
         }
         let printed_attribute =
             !fixed && field.is_some() && f["role"].as_str().is_some_and(|role| role.starts_with("attr:heading:"));

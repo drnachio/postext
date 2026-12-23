@@ -1,6 +1,8 @@
 #![cfg(feature = "publication")]
 #[path = "word_review/callouts.rs"]
 mod callouts;
+#[path = "word_review/emphasis.rs"]
+mod emphasis;
 #[path = "word_review/figures.rs"]
 mod figures;
 #[path = "word_review/statements.rs"]

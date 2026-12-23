@@ -1,5 +1,6 @@
 //! Inline review changes. Only remove markup when its matching pair
 //! surrounds the entire selection. Leave ambiguous partial styles intact.
+pub(super) mod fixed;
 use super::super::Flags;
 use super::{
     ChangeKind, Diagnostic, Edit, Plans, Result, array,

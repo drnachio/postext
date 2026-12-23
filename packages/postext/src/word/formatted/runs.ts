@@ -559,14 +559,19 @@ function fitOf(ctx: WriterContext, run: DisplayRun, text: string, roomTw = 0, ca
 /** The `MapFormat` flags of a run (b, i, c, p, s). A code block's lines are
  *  code by their paragraph style, not by inline backticks: no `k`, which
  *  would read back as removed. */
-export function formatFlags(run: DisplayRun): string {
+export function runFormat(ctx: WriterContext, run: DisplayRun): { flags: string; sourceItalic?: boolean } {
+  const face = resolveFont(ctx, run.fontString);
   let f = '';
-  if (run.bold) f += 'b';
-  if (run.italic) f += 'i';
+  if (run.bold && face.bold) f += 'b';
+  if (run.italic && face.italic) f += 'i';
   if (run.smallCaps) f += 'c';
   if (run.script === 'sup') f += 'p';
   if (run.script === 'sub') f += 's';
-  return f;
+  // A logical italic can be a roman face inside slanted text, or
+  // be represented by weight, an overline or color. Only direct i
+  // can be taken off by returning an otherwise plain run.
+  return run.italic || (face.italic && !BLANK.test(run.text))
+    ? { flags: f, sourceItalic: !!run.italic } : { flags: f };
 }
 
 /** An external link target Word can open (not an in-book anchor). */
