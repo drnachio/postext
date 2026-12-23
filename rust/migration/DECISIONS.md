@@ -7057,3 +7057,39 @@ protocols keep their signatures. Check physical coordinates
 exactly on fractional trims and verify the moment of each debit
 in [the figure test](../crates/engine/tests/picture_growth.rs).
 No reference or tolerance changes.
+
+## 260 — Let a later title open a band without losing the previous foot (#2626)
+
+**Context.** A title set across the page can either request the next
+sheet or open on this one. The second case closes the preceding
+columns. The last occupied point of those columns, the top of the
+new band and its first ordinary text position can all differ. In the
+two-column example in [the controls](openers/cases.mjs), prose ends
+at 36 px. The level's top margin is 27 px. On a 12 px grid the new
+band starts at 72 px, leaving a 36 px gap between two distinct
+frames. Charging the margin to the first band extends its selection
+and float area into the gap. Charging it to the title makes the title
+itself taller.
+
+**Decision.** Keep the original text flow and each accepted cut in
+the engine. Resolve the last occupied point across the current band
+and align it to the page grid. Collapse pending space and top
+margin at that cut. Advance the new head to a grid line and check
+the measured heading, its trailing margin and the required body
+lines against the remaining depth. Only a successful opening may
+close the preceding band. A heading can still move away from an
+already accepted cut when its keep rules are evaluated. Preserve
+that empty band in this case. Keep the two physical bounds separate
+through VDT publication. Give the first column the heading and use
+the same body minimum and retry rule as at the page top. Resolve
+subsequent elements from the new origin. Retain the grid anchor in
+the page's writing coordinates, including for a single column.
+
+**Consequences.** A direct consumer finds the later design on the
+existing heading fragment, with an overlay and a column in the new
+band. The reading order has one heading. Painting has one set of
+labels. The old snapshot remains valid when an edit alters the
+number of bands. Cut proposals, heading rollbacks, actual page
+breaks, side columns and float reservations need separate regression
+cases. An exact opening does not guarantee that the book as a whole
+has converged.

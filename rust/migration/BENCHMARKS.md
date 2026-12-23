@@ -17357,3 +17357,25 @@ The module measures 1,368,456 bytes and 567,033 with raw DEFLATE
 (+39 and +10 bytes). The macOS arm64 Node addon measures 2,220,544
 bytes. The direct no-default-features measurement examples on this
 machine are 10,632,480 and 11,410,776 bytes including their harness.
+
+### Mid-page opening baseline (#2626)
+
+Run the [ordinary page driver](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in middle`. Add `--check rust/migration/results/heading-middle-before.json`
+to the checker to verify the initial direct state at 836274f2d.
+All hosts use the 192 [examples](openers/cases.mjs), five warmups
+and 101 timed iterations per operation on the M4. The table gives
+the median of the individual p50 / p95 / p99 samples in ms. The
+first two columns rebuild after inserting text in the title.
+The last two edit the retained chapter.
+
+| Operation | Packaged 1.x WASM | 1.x Node native | Direct Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .11652 / .13161 / .22496 | .11602 / .13121 / .25279 | .14021 / .14165 / .14708 | .18183 / .18598 / .19319 |
+| Changed | .12173 / .13821 / .26865 | .12344 / .13767 / .24121 | .05673 / .05731 / .06133 | .07517 / .07792 / .08179 |
+
+In column order, peak process RSS in bytes was 753,041,408 /
+1,174,241,280 / 184,107,008 / 461,471,744. Native request counts and
+bytes at p50 were 1,388.5 and 325,275 on full composition, then
+648 and 122,483 on the edit. The [result](results/heading-middle-before.json)
+preserves every observed difference, including subsequent flow.

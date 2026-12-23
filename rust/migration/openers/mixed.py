@@ -72,6 +72,8 @@ def run(args):
         check(len(cases) == 80 and all(k.startswith("breaks/") for k in cases), "consecutive title breaks")
     elif args.short:
         check(len(cases) == 100 and all(k.startswith("short/") for k in cases), "short columns")
+    elif args.middle:
+        check(len(cases) == 192 and all(k.startswith("middle/") for k in cases), "page-wide headings later on a sheet")
     elif args.titles:
         check(len(cases) == 88 and all(k.startswith("titles/") for k in cases), "authored heading text")
     elif args.labels:
@@ -139,6 +141,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "titles", "labels", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "titles", "labels", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())

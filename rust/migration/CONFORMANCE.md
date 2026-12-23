@@ -11808,3 +11808,25 @@ A separate replay matched the 3,446 illustration controls and all
 900 stills. The stills include 112 reported overflows. Keep the
 [separate publication issue](https://github.com/drnachio/postext/issues/2627)
 open even where all columns agree.
+
+### Opening a new band later on the page (#2626)
+
+The [initial run](results/heading-middle-before.json) at 836274f2d
+covers 192 chapters before and after extending a heading. Use
+`--middle` for levels and named styles, one to four columns, default
+and designed headings, one to three successive openings, two sides
+of the minimum-depth test, margins on and off the grid, balanced
+and unbalanced prose, overflow and real page breaks. The 1.x hosts
+agree on 534 pages, 2,054 columns, 6,472 body lines, 184 opening
+slots and 280 overlays. Direct Rust and bare WASM agree with one
+another. All 384 states retain the body text, source intervals
+and warnings. Only 76 match the whole projection. Two have a
+different page sequence.
+
+Compare the previous bottom and the next top separately. With
+`spanBreak: false` a cut can be accepted before keep-with-next
+moves the title to another page. The empty band left in that case
+has its own position in the reference VDT. When the initial fit
+test fails, the previous band remains open until the page foot.
+[Decision 260](DECISIONS.md#260--let-a-later-title-open-a-band-without-losing-the-previous-foot-2626)
+records the distinction.

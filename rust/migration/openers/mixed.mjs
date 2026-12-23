@@ -66,6 +66,7 @@ const input=process.argv.includes('--projects')?await (await import('./projects.
   process.argv.includes('--trims')?await (await import('./trims.mjs')).trims(sample):
   process.argv.includes('--breaks')?(await import('./cases.mjs')).designs(sample,'breaks'):
   process.argv.includes('--short')?(await import('./cases.mjs')).designs(sample,'short'):
+  process.argv.includes('--middle')?(await import('./cases.mjs')).designs(sample,'middle'):
   process.argv.includes('--titles')?(await import('./cases.mjs')).designs(sample,'titles'):
   process.argv.includes('--labels')?(await import('./cases.mjs')).designs(sample,'labels'):
   process.argv.includes('--limits')?(await import('./cases.mjs')).designs(sample,'limits'):

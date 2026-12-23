@@ -34,7 +34,7 @@ export function* designs(sample,group="design"){
       bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
         firstLineIndent:pt(0),hyphenation:{enabled:false},...options.body},
       layout:options.layout??{layoutType:double?'double':'single'},
-      headings:{fontFamily:'Open Sans',balancing:{enabled:false},
+      headings:{fontFamily:'Open Sans',balancing:{enabled:options.balance??false},
         levels:[{level,...(named?{}:settings)}]},
       ...(named?{headingStyles:[{id:'survey',name:'Survey',...settings}]}:{})
     };
@@ -84,6 +84,48 @@ export function* designs(sample,group="design"){
           {layoutType:columns===1?'single':'double'};
         yield make(tag+name,[title],{span:'page',after,minimum,layout,body,
           pageWidth:40+columns*180,overrides:{marginBottom:pt(0),snapToGrid}});
+      }
+    }
+    return;
+  }
+  if(group==='middle'){
+    // A heading that can start a second band, plus controls that
+    // require a new sheet. Include a second and a third occurrence.
+    for(const columns of [1,2,3,4])for(const named of [false,true]){
+      const layout=columns===1?{layoutType:'single'}:columns===2?{layoutType:'double'}:{layoutType:'multiple',columnCount:columns};
+      const columnsKey=columns+'/'+(named?'style':'level')+'/';
+      const first='# At sea {#first'+(named?' style="survey"':'')+'}';
+      const last='# In port {#last'+(named?' style="survey"':'')+'}';
+      const prose=n=>Array(n).fill(ordinary).join('\n\n');
+      for(const [name,before,after,overrides,minimum,enabled] of [
+        ['page',prose(2),ordinary,{spanBreak:true}],
+        ['one','Wind.',ordinary],
+        ['line',ordinary,ordinary],
+        ['level',prose(columns),ordinary],
+        ['uneven',prose(columns+1),ordinary],
+        ['open',first+'\n\n'+prose(columns),ordinary],
+        ['three',first+'\n\n'+prose(columns),ordinary+'\n\n'+last+'\n\n'+ordinary],
+        ['default',prose(columns),ordinary,{},undefined,false],
+        ['unsnapped',prose(columns),ordinary,{snapToGrid:false},65],
+        ['shallow',prose(columns),ordinary,{},405],
+        ['tall',prose(columns),ordinary,{},440],
+        ['forced',prose(2)+'\n\n:::pagebreak',ordinary],
+        ['grid',ordinary,prose(4),{marginBottom:pt(15)},65],
+        ['free',ordinary,prose(4),{marginBottom:pt(15),snapToGrid:false},65],
+        ['closing',prose(3),''],
+        ['adjacent',first,ordinary],
+        ['edge',prose(columns),ordinary,{},460-36*columns-60],
+        ['beyond',prose(columns),ordinary,{},460-36*columns-59],
+        ['spread',prose(13),ordinary],
+        ['spread-free',prose(13),prose(8),{snapToGrid:false,marginBottom:pt(15)},65],
+        ['balanced-even',prose(columns*2),ordinary],
+        ['balanced-odd',prose(columns*2+1),ordinary],
+        ['balanced-open',first+'\n\n'+prose(columns*3),ordinary],
+        ['balanced-uneven',prose(13),prose(5)]
+      ]){
+        yield make(columnsKey+name,[title],{span:'page',named,layout,minimum,enabled,balance:name.startsWith('balanced-'),
+          pageWidth:40+columns*180,before,after,
+          overrides:{spanBreak:false,marginBottom:pt(0),snapToGrid:true,...overrides}});
       }
     }
     return;
