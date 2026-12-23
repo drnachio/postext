@@ -15254,3 +15254,36 @@ a second hash at baseline, replacing only those 122
 indices with the first citing indices. It keeps both
 initial hashes. Repeating the control with the 1.x
 modules rebuilt at 12682f782 gives the same record.
+
+### Horizontal and vertical note settings before #2672
+
+The [96 documents](openers/note-modes.mjs) exercise two writing
+directions, column and spread placement, implicit numbering and
+all five explicit scopes. Each has a second state with either
+an extra paragraph or a digit inserted directly before the
+call. The marker cases compare one and ten calls at normal
+size and as superscripts, requesting 0, 1 or 2 upright digits.
+In 1.x a value of 1 resolves to 2. Compare the resolved placement
+and numbering as well as configuration warnings, independently
+of placement warnings.
+
+In the [baseline](results/typography/note-modes-before.json)
+both 1.x hosts agree. Both Rust targets agree. All 864 first
+callers match and all 336 pages are present. Only 64 of the
+192 complete states match between implementations.
+
+* All 48 horizontal spread requests miss `unknownConfigValue`
+  at `footnotes.placement` in Rust. Twelve reserve the notes
+  on a different page. Six also change the call text.
+* In 80 vertical states the body width differs. With one
+  superscript after `Shore` at 10 px, 1.x advances 5.83 px
+  for the digit. The native line uses 3.3334619140625 px.
+  Disabling upright digits makes both use the latter width.
+  Eight of the 80 also differ on the note beginning with 10.
+
+The [probe](openers/note_modes.py) counts configuration findings
+separately. The original Rust engine has no structured note
+settings warnings. The recorder asserts that it has no
+`unknownConfigValue` diagnostic before recording the empty list.
+Two direct tests first reproduced the horizontal placement
+error and the missing upright superscript.

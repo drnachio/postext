@@ -8346,3 +8346,32 @@ the first citation. Check original hosts against an
 independent transformation that changes **only** the
 affected indices. Keep the prior recordings. Do not equate
 an entry in the page's floats with an ordinary body block.
+
+## 305 — Resolve spread notes before measuring calls (#2672)
+
+Resolve note placement and numbering on the edition, before
+the first page. Keep the written settings intact in the
+document. A horizontal book requesting spread notes uses
+column placement with default per-page numbering. Report
+the original value and fallback once as a configuration
+notice. Explicit valid numbering wins. In vertical writing
+keep the facing-page reservation and its spread numbering.
+The interoperable vertical direction is `vertical-rl`.
+Keep the native `vertical-lr` extension on the same vertical
+path and test it separately.
+
+Use the resolved setting for reservations, later passes and
+publication. A misplaced reservation changes the remaining
+column height. A wrong numbering scope can also change the
+width of the call and its definition. Retain the source of
+the definition independently of the caller (#2671).
+
+A call has its own formatted number. In vertical text a short
+decimal call occupies one upright cell of its own type size,
+including when it follows sideways Latin letters. Use the
+existing digit classifier and the same cell plan for breaking,
+painting and navigation. Keep ordinary text, explicit orientation,
+non-numeric labels and disabled digit grouping distinct. Resolve
+the allowed digit counts (0, 2, 3 or 4) once, including numeric
+strings. The default is two. A value of one is an important
+control because it affects the first two-digit note.

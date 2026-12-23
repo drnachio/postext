@@ -1,0 +1,617 @@
+{
+  "inputs": "378afd8c57c2ee0dd8799df7caf7f13d5aec8eb8c16342eb07a5c00f11bd8483",
+  "reference": "9759c91794dcc8722891c0a9262c43bef6cb0e3cb8be6b806bd30f4789aba49e",
+  "direct": "75a7a39236b12e51088497f0e32d242fedabed92cc6e189142e842f53908f1dd",
+  "totals": {
+    "states": 192,
+    "pages": 336,
+    "boxes": 0,
+    "blocks": 816,
+    "lines": 816,
+    "markers": 0
+  },
+  "equal": {
+    "all": 64,
+    "pages": 192,
+    "frames": 192,
+    "headings": 192,
+    "order": 192,
+    "generated": 192,
+    "markers": 192,
+    "text": 186,
+    "sources": 192,
+    "positions": 112,
+    "warnings": 192,
+    "objects": 192,
+    "content": 192,
+    "placement": 192,
+    "citers": 192,
+    "areas": 180,
+    "anchors": 192,
+    "placementOfNotes": 180,
+    "noteLines": 172,
+    "resolved": 144,
+    "configWarnings": 144
+  },
+  "different": {
+    "modes/horizontal/spread/default-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/default-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/default-next/open": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/default-next/edit": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/chapter-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/chapter-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/chapter-next/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/chapter-next/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/document-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/document-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/document-next/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/document-next/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/page-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/page-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/page-next/open": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/page-next/edit": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/column-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/column-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/column-next/open": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/column-next/edit": [
+      "text",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/spread-end/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/spread-end/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/spread-next/open": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/spread-next/edit": [
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-0/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-0/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-0/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-0/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-0/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-0/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-0/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-0/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-1/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-1/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-1/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-1/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-1/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-1/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-1/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-1/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-2/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-1-2/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-2/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/inline-10-2/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-2/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-1-2/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-2/open": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/horizontal/spread/superscript-10-2/edit": [
+      "resolved",
+      "configWarnings"
+    ],
+    "modes/vertical/spread/default-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/default-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/default-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/default-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/chapter-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/chapter-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/chapter-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/chapter-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/document-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/document-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/document-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/document-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/page-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/page-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/page-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/page-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/column-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/column-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/column-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/column-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/spread-end/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/spread-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/spread-next/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/spread-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-1-1/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-1-1/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-10-1/open": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/spread/inline-10-1/edit": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/spread/superscript-1-1/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-1-1/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-10-1/open": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/spread/superscript-10-1/edit": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/spread/inline-1-2/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-1-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-10-2/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/inline-10-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-1-2/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-1-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-10-2/open": [
+      "positions"
+    ],
+    "modes/vertical/spread/superscript-10-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/default-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/default-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/default-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/default-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/chapter-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/chapter-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/chapter-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/chapter-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/document-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/document-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/document-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/document-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/page-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/page-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/page-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/page-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/column-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/column-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/column-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/column-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/spread-end/open": [
+      "positions"
+    ],
+    "modes/vertical/column/spread-end/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/spread-next/open": [
+      "positions"
+    ],
+    "modes/vertical/column/spread-next/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-1-1/open": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-1-1/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-10-1/open": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/column/inline-10-1/edit": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/column/superscript-1-1/open": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-1-1/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-10-1/open": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/column/superscript-10-1/edit": [
+      "positions",
+      "noteLines"
+    ],
+    "modes/vertical/column/inline-1-2/open": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-1-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-10-2/open": [
+      "positions"
+    ],
+    "modes/vertical/column/inline-10-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-1-2/open": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-1-2/edit": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-10-2/open": [
+      "positions"
+    ],
+    "modes/vertical/column/superscript-10-2/edit": [
+      "positions"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 336,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 336,
+    "directObjects": 0,
+    "samePayloads": 192,
+    "referenceNotes": 864,
+    "directNotes": 864,
+    "referenceConfig": 48,
+    "referenceSpread": 48,
+    "directConfig": 0,
+    "directSpread": 96
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.255562,
+          2.3022080000000003,
+          4.020917
+        ],
+        "changed": [
+          0.27318699999999996,
+          2.238479,
+          3.853354
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.29774999999999996,
+          2.2790625,
+          3.9730625
+        ],
+        "changed": [
+          0.2995835,
+          2.526938,
+          4.1345410000000005
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.14335399999999998,
+          0.9451665,
+          1.560875
+        ],
+        "edit": [
+          0.040187,
+          0.292479,
+          0.571917
+        ]
+      },
+      "requests": {
+        "compose": [
+          1287.5,
+          1287.5,
+          1287.5
+        ],
+        "edit": [
+          668.0,
+          668.0,
+          668.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          247793.0,
+          247793.0,
+          247793.0
+        ],
+        "edit": [
+          134388.0,
+          134388.0,
+          134388.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.14379199999999998,
+          0.2637705,
+          0.35554149999999995
+        ],
+        "edit": [
+          0.047188,
+          0.073958,
+          0.11289550000000001
+        ]
+      }
+    }
+  }
+}

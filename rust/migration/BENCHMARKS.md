@@ -21521,3 +21521,30 @@ both smoke and full inputs before changing the writer.
 python3 -B migration/openers/note_anchors.py "$d" \
   --check migration/results/typography/note-anchors-before.json
 ```
+
+### Writing direction and footnote placement before #2672
+
+Use the column procedure with `--note-modes` instead of
+`--columns`, 1.x from 2966103e5 and the native and bare Rust
+engine from 1f11d798e with the new example projection.
+On an M4 with 32 GiB, five warm-ups and 101 samples per
+input, median p50 / p95 / p99 in µs. Compilation and the
+TypeScript suite overlapped some of these runs. Compare
+within a host with interleaved repetitions for attribution.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 255.562 / 2302.208 / 4020.917 | 297.750 / 2279.063 / 3973.063 | 143.354 / 945.167 / 1560.875 | 143.792 / 263.771 / 355.541 |
+| Changed | 273.187 / 2238.479 / 3853.354 | 299.584 / 2526.938 / 4134.541 | 40.187 / 292.479 / 571.917 | 47.188 / 73.958 / 112.896 |
+
+Peak RSS was 688504832 / 613072896 / 181764096 / 478543872 B.
+The native and bare probes measure 10967856 / 11810999 B.
+At the median native composition requests 1287.5 allocations
+and 247793 B, a retained edit 668 and 134388 B. Both Rust
+targets verify edits against a fresh result. 1.x builds
+again. No painting or serialization is in this timing.
+
+```sh
+python3 -B migration/openers/note_modes.py "$d" "$native" "$bare" \
+  --check migration/results/typography/note-modes-before.json
+```

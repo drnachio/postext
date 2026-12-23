@@ -489,3 +489,13 @@ pub(super) fn note_positions(snapshot: &Snapshot) -> Value {
     result["areas"] = Value::Array(areas);
     result
 }
+
+pub(super) fn note_modes(snapshot: &Snapshot) -> Value {
+    let mut result = note_positions(snapshot);
+    let notes = &snapshot.styles().settings["footnotes"];
+    result["resolved"] = json!([notes["placement"], notes["numbering"]]);
+    // No structured note settings diagnostics in this initial engine.
+    assert!(snapshot.diagnostics().iter().all(|d| d.code != "unknownConfigValue"));
+    result["configWarnings"] = json!([]);
+    result
+}

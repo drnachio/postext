@@ -270,6 +270,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         return super::float_growth::measure(&engine, doc, edit, rec, project);
     }
     if let Some(edit) = row.get("inspectMixed") {
+        if row["inspectModes"] == true {
+            return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::note_modes);
+        }
         if row["inspectNotes"] == true {
             return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::note_positions);
         }
