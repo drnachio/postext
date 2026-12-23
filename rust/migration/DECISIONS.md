@@ -7604,3 +7604,55 @@ number. Recheck the Word map, lists and notes with and without
 features. A match on indices says nothing about the height of a
 column group or about a different expansion, such as a score.
 Those require separate evidence.
+
+## 276 — Keep each Word figure field with its author (#2643)
+
+The source of the picture, where it is printed and who supplied
+its caption are three separate facts. The exchange map can already
+express a chapter and a UTF-16 range, a resource and a field, or
+generated text. Retain the version 1 representation. Changing a
+catalog caption affects other editions of the same book.
+
+* In a logical manuscript preserve each explicit figure's own
+  caption, note and alternative. A plain resource directive reads
+  the catalog. For insertion after the first mention of a paragraph
+  resource, keep the words of the declaration that supplies the
+  inserted picture. The insertion itself has no editable letters.
+* The facsimile writes what is on the page. A chapter can use
+  the first figure's words for multiple occurrences. Carry that
+  owner's verified source range through every occurrence. Keep
+  a generated label outside the mapped range. An explicit empty
+  word clears a field. An omitted word inherits one.
+* Check the chapter address against the export snapshot. Preserve
+  inline markup, offsets on either side of astral characters,
+  attributes and the brackets of a word line. When the displayed
+  value has no reliable address, protect it. A search for the first
+  matching string could choose another word or a different figure.
+* The older facsimile can say `resource` even if its visible text
+  actually came from Markdown. Check the figure declarations in
+  the exported chapters before applying resource offsets for that
+  caption or note. With an ambiguous owner, leave both sources
+  intact, reject the proposed change as `ambiguous-figure-map`
+  and allow unrelated edits to proceed. The original resource
+  target lacks a chapter. Matching values and in-range offsets
+  still cannot disambiguate it. A new export is the recovery path.
+  Preserve genuine catalog fields on other resources and separately
+  proven values of the same resource. An optional `figureChapter`
+  on a facsimile fragment can identify the chapter displaying a
+  catalog value in a book with several chapters. Check it against
+  that chapter's declarations. Keep it outside `target` so that
+  the same catalog field still has a single identity.
+* Group proposals for the same source field and span before merging.
+  Apply the same reading once. For competing readings, report
+  `figure-copies` and leave the disputed interval intact. Equal
+  displayed text in two different authored ranges remains
+  independently editable. Preserve the existing checks for edits
+  since export.
+
+Exercise both writers and readers on old and fresh packages with
+real embedded media. Read the Word text, picture alternative,
+bold runs, bookmark ranges and targets independently of the
+importer. Compare both the current manuscript and the entire set
+of catalog words after every return. Retain the original harmful
+outcomes as evidence. Run the existing chapter, heading and
+resource controls too.

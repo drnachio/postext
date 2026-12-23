@@ -18522,3 +18522,111 @@ The controls for [explicit placement](#pictures-beside-spanning-titles-after-264
 still match on all 720 states. The short strip cases still include
 two 1.x convergence failures in 182 states. All 16 section
 controls match.
+
+### Word figure fields before #2643
+
+Use the [16 inputs](openers/figure-words.json) from `b6039ad6c`.
+The book and plain writers take a manuscript with images. The
+facsimile starts with composed pages. The [file check](openers/figure_fields.py)
+opens the Word stories, resolves the media by relationship, checks
+the embedded PNG bytes, counts styled runs and compares the
+entire caption and note maps with independently computed ranges.
+It checks exact package bytes within each host pair. It allows
+different packaging between the original and Rust writers. Use
+Node 24.22.1, the package builds and native addon from the same
+revision, one thread and the workspace toolchain.
+
+From `rust/`, with `POSTEXT_NATIVE_PATH` set to the absolute path
+of the addon and a fresh absolute `D`. The empty `PATH` is only for
+the compiled examples. Preserve the old directory to test newer
+readers on the same packages.
+
+```sh
+export POSTEXT_THREADS=1
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --figure-words
+done
+for arch in native wasm32-unknown-unknown
+do
+  set --
+  if test "$arch" != native
+  then set -- --target "$arch"
+  fi
+  cargo build --locked --release -p postext-engine --features pdf,raster \
+    --example title_publication --example title_review "$@"
+done
+b="${CARGO_TARGET_DIR:-target}"
+n="$b/release/examples"
+w="$b/wasm32-unknown-unknown/release/examples"
+env PATH="" "$n/title_publication" "$D/direct" --figure-words
+node migration/openers/publication-wasm.mjs "$w/title_publication.wasm" "$D/bare" --figure-words
+p=migration/results/word/figure
+python3 -B migration/openers/figure_fields.py "$D" "$D/direct" "$D/bare" --check "$p-fields-before.json"
+r="$D/before"
+python3 -B migration/openers/figure_returns.py "$D" "$D/direct" "$r"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/figure_checks.py "$r" "$r/test" --legacy --check "$p-returns-before.json"
+```
+
+Use `--smoke` on each producer for untimed replays. Use
+`--output` with a **new** file in place of `--check` to
+record a timed result. Only the Word run changes in a copy.
+The [revision check](openers/figure_checks.py) verifies the
+archive hash, both sources, dispositions of edits and conflicts
+for each independent reader. The decision for old maps is in
+[ADR 276](DECISIONS.md#276--keep-each-word-figure-field-with-its-author-2643).
+
+[Export](results/word/figure-fields-before.json) agrees on 20/48
+between families. Against the independent expectations the
+original hosts match 26/48 and the direct targets 10/48. Ten
+logical files on 1.x place the picture after intervening prose.
+Twelve facsimiles on each family put Markdown offsets in the
+catalog. The Rust logical writers read only the catalog.
+
+[Return](results/word/figure-returns-before.json) includes 236
+files from the original builders and 242 from the direct ones.
+The larger count on the latter reflects different visible words.
+Of 478 results per reader the two 1.x readers agree on 310 with
+the intended behavior, the two Rust builds on 290. Both JS
+readers change the catalog on 128 ambiguous returns. Rust
+refuses 128 whole files for an invalid range, including 20
+unchanged files, and modifies the catalog on 16 ambiguous
+returns that do fit. Both families accept one of two conflicting
+catalog edits on 20 returns. The matching change to both copies
+also raises a spurious overlap on 20 returns.
+
+Medians of per-input p50 / p95 / p99 in ms on the M4 with 32 GiB.
+Each case has five warm-ups and 101 samples. The JS writer also
+makes a reference file before timing. The reader opens the archive
+and applies the review to the current source. Data preparation,
+request reading and checking the output are outside timing.
+Retain the failed imports in the baseline.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .845812 / 1.151437 / 1.290812 | .973042 / 1.266792 / 1.451459 | .420875 / .586541 / .698000 |
+| 1.x Node | .754521 / .920020 / 1.159813 | .834188 / 1.007458 / 1.169188 | .357209 / .403292 / .487167 |
+| Cargo | .476125 / .491000 / .504854 | .438854 / .459000 / .475729 | .273917 / .290021 / .293646 |
+| Bare WASM | .539521 / .596438 / .627334 | .497187 / .519729 / .579251 | .324271 / .336771 / .342542 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .373333 / .392917 / .473709 | .350083 / .363917 / .440334 | .468875 / .494979 / .592479 |
+| 1.x Node | .355584 / .376000 / .454125 | .330833 / .342708 / .410125 | .452792 / .474271 / .565708 |
+| Cargo | .147291 / .154834 / .158583 | .139084 / .145625 / .150292 | .171542 / .179208 / .184229 |
+| Bare WASM | .257125 / .272500 / .307792 | .241000 / .256042 / .288125 | .301729 / .325354 / .363813 |
+
+For a native facsimile the medians are 1,289.5 requests for
+1,306,705.5 bytes on export and 823 for 507,979 on import.
+The native export and review binaries are 15,217,920 and
+1,505,872 bytes. The two bare modules are 17,047,699 and
+1,379,295 bytes. Peak RSS from `/usr/bin/time -l` in bytes
+for the entire export / return runs is 355,860,480 / 267,370,496
+for 1.x WASM, 321,437,696 / 261,308,416 for 1.x Node,
+13,959,168 / 5,718,016 for Cargo and 183,517,184 / 127,188,992
+for bare WASM inside Node.
