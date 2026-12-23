@@ -107,6 +107,17 @@ impl<'a> Fields<'a> {
         })
     }
 
+    /// A logical Word story has no folios. Its existing contract only
+    /// exposes numeric transformations of an all-decimal prefix.
+    #[cfg(feature = "publication")]
+    pub fn logical(mut self) -> Self {
+        self.ordinal = self.number.bytes().all(|c| c.is_ascii_digit()).then(|| self.number.parse().ok()).flatten();
+        if self.total.is_empty() {
+            self.total.push('0');
+        }
+        self
+    }
+
     pub fn palette(&self, color: &serde_json::Value) -> Option<std::sync::Arc<str>> {
         let id = color["paletteId"].as_str()?;
         self.part?.palette.get(id).cloned()

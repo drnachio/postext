@@ -1,6 +1,10 @@
 //! Source-level order of a designed heading before a sheet exists.
 //! Only declarative boxes are needed for a story. Glyphs, metrics and
 //! page-dependent paint operations belong to the physical pass.
+mod columns;
+mod text;
+pub(crate) use columns::Columns;
+
 pub(crate) use super::fields::HeadingSource;
 use super::{
     Fields, Head,
@@ -8,7 +12,7 @@ use super::{
 };
 use crate::{
     BlockId, BlockKind, Color, Error, ParagraphStyle, Rect, Result,
-    layout::{contents, design, furniture::artwork},
+    layout::{design, objects},
     math::numbering::heading_style,
     style::dim,
     vdt::{HeadingText, Image},
@@ -20,7 +24,9 @@ pub(crate) struct Projected {
     pub name: Option<String>,
     pub listed: bool,
     pub hidden: bool,
+    pub prefix: String,
     pub elements: Vec<Element>,
+    pub columns: Vec<Columns>,
 }
 
 pub(crate) struct Element {
@@ -106,15 +112,19 @@ impl HeadingSource<'_> {
         let named = heading_style(b, settings).map_or(&Value::Null, |(_, n)| n);
         let mut result = Projected {
             name: named["id"].as_str().map(String::from),
-            listed: contents::listed(b, named),
+            listed: self.outline.listed_heading(id),
             hidden: style.hidden,
+            prefix: String::new(),
             elements: Vec::new(),
+            columns: Vec::new(),
         };
+        let prefix = self.outline.prefixes.get(&id).map(String::as_str);
         if style.hidden {
+            result.prefix = prefix.unwrap_or_default().into();
             return Ok(Some(result));
         }
         let Some(head) = Head::resolve(settings, b, style).filter(Head::advanced) else { return Ok(None) };
-        let fields = Fields::from_source(*self, id, &head, "", 0, None)?;
+        let fields = Fields::from_source(*self, id, &head, "", 0, None)?.logical();
         let page = &self.styles.page;
         let dpi = page.dpi;
         let transform = page.page_to_flow(page.trim());
@@ -128,9 +138,16 @@ impl HeadingSource<'_> {
         };
         let defs = head.elements();
         let graph = page_items(defs);
+        if plain {
+            result.prefix = text::marker(graph.steps.iter().map(|&i| &defs[i]), prefix, &fields);
+        }
         let mut boxes = vec![None; defs.len()];
         let near = dpi * 2. / 25.4;
         let mut pictures = BTreeSet::new();
+        let alone = !graph.steps.iter().any(|&i| {
+            let item = &defs[i];
+            item["kind"] == "text" || item["kind"] == "image" && item["decorative"] != true
+        });
         let mut titled = false;
         for &i in &graph.steps {
             let e = &defs[i];
@@ -152,9 +169,7 @@ impl HeadingSource<'_> {
                         (count as f64 * face.size * 0.55).min(p.room)
                     });
                     boxes[i] = Some(p.rect(width, p.height.unwrap_or(lines as f64 * face.leading)));
-                    let title = template
-                        .split_once("{titleText}")
-                        .or_else(|| if level == 1 { template.split_once("{chapterTitle}") } else { None });
+                    let title = text::title_parts(template, level);
                     if let Some((before, after)) = title {
                         if titled {
                             continue;
@@ -162,9 +177,11 @@ impl HeadingSource<'_> {
                         titled = true;
                         let mut prefix = String::new();
                         let mut suffix = String::new();
-                        if !plain {
+                        if plain {
+                            prefix.clone_from(&result.prefix);
+                        } else {
                             let head = fields.label(before, false, rich).0.text;
-                            let tail = fields.label(&after.replace("{titleText}", ""), false, rich).0.text;
+                            let tail = fields.label(&after, false, rich).0.text;
                             if !head.trim().is_empty() {
                                 prefix = head.trim_start().into();
                             }
@@ -174,7 +191,7 @@ impl HeadingSource<'_> {
                         }
                         Content::Title { label, prefix, suffix }
                     } else {
-                        if label.text.is_empty() || (plain && !template.contains("{attr.")) {
+                        if !text::readable(&label.text) || (plain && !template.contains("{attr.")) {
                             continue;
                         }
                         if let HeadingText::Attribute { key, .. } = fields.origin(template, rich)
@@ -196,21 +213,41 @@ impl HeadingSource<'_> {
                 Some("image") => {
                     let template = e["resourceId"].as_str().unwrap_or_default();
                     let key = fields.label(template, false, false).0.text;
-                    let Some(mut pic) =
-                        artwork::image(e, &key, self.doc, self.styles, (p.width, p.height), |w, h| p.rect(w, h))
-                    else {
+                    let Some(resource) = self.doc.resource(&key) else { continue };
+                    let spec = resource.editorial(self.doc);
+                    // The declared box governs the order and attachment of
+                    // nearby elements. The inline picture keeps the whole
+                    // resource's aspect and accessible description.
+                    let (mut pic, _) = objects::image(
+                        &key,
+                        &spec,
+                        p.width.unwrap_or(p.room),
+                        f64::MAX,
+                        self.styles,
+                        None,
+                        objects::ImageSlot::Container,
+                    );
+                    if pic.file.is_none() && pic.svg.is_none() || pic.bounds.width <= 0. || pic.bounds.height <= 0. {
                         continue;
-                    };
-                    boxes[i] = Some(pic.bounds);
+                    }
+                    let aspect = pic.bounds.height / pic.bounds.width;
+                    let width = p.width.or_else(|| p.height.map(|h| h / aspect)).unwrap_or(pic.bounds.width);
+                    let height = p.height.unwrap_or(width * aspect);
+                    if width <= 0. || height <= 0. || !width.is_finite() || !height.is_finite() {
+                        continue;
+                    }
+                    let frame = p.rect(width, height);
+                    boxes[i] = Some(frame);
                     if (plain && !template.contains("{attr."))
-                        || (e["decorative"] == true
-                            && (e["placement"]["anchor"]["to"] == "bleed"
-                                || pic.bounds.width.max(pic.bounds.height) >= dpi * 150. / 25.4))
+                        || (!alone
+                            && e["decorative"] == true
+                            && (e["placement"]["anchor"]["to"] == "bleed" || width.max(height) >= dpi * 150. / 25.4))
                         || !pictures.insert(key)
                     {
                         continue;
                     }
-                    pic.decorative |= e["decorative"] == true;
+                    pic.bounds = p.rect(width, width * aspect);
+                    pic.crop = None;
                     Content::Image(Box::new(pic))
                 }
                 Some("rule") => {
@@ -229,6 +266,10 @@ impl HeadingSource<'_> {
             result.elements.push(Element { key, bounds: boxes[i].unwrap(), content });
         }
         order(&mut result.elements, self.styles.body.rtl, near);
+        text::title_first(&mut result.elements, near);
+        if !plain && !self.styles.body.rtl && !page.writing.vertical() {
+            result.columns = columns::arrange(&mut result.elements, area, dpi / 25.4);
+        }
         result.hidden = !plain && !result.elements.iter().any(Element::is_title);
         Ok(Some(result))
     }

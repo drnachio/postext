@@ -17756,3 +17756,28 @@ The direct probe was 1,378,368 bytes and the bare module 1,240,760
 bytes. The median of direct file medians was 647 allocation requests
 and 245,264.5 bytes. See the [outcome comparison](CONFORMANCE.md#return-hidden-text-without-printing-it-2633)
 for visibility and diagnostic differences.
+
+## Two-page Word stories and IDML control (#2628)
+
+[Reproduction](CONFORMANCE.md#expanded-styled-and-neutral-word-stories-2628)
+and [raw package measurements](results/heading-exchange-flow.json).
+For the page-wide design the following p50 / p95 / p99 values are in
+ms for 101 exports after five warmups. The four writers reuse the same
+source or retained layout as appropriate. Apple M4 with 32 GiB and
+Node 24.22.1 for the JS callers. The WASM example handles publication
+inside the module. Formatting an IDML file here still omits artwork.
+These figures precede that change. Build and corpus activity can affect
+the tails.
+
+| Format | JS with WASM | JS with Node addon | Native Rust | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Styled DOCX | 2.904 / 7.986 / 9.133 | 1.907 / 4.930 / 6.464 | 0.700 / 1.420 / 1.744 | 0.764 / 1.747 / 3.021 |
+| Neutral DOCX | 1.533 / 3.658 / 4.263 | 1.290 / 4.522 / 6.975 | 1.563 / 3.598 / 5.307 | 0.621 / 1.456 / 1.675 |
+| Fixed DOCX | 0.577 / 1.875 / 3.944 | 0.914 / 2.897 / 4.754 | 0.361 / 0.778 / 0.851 | 0.371 / 0.995 / 2.231 |
+| Fixed with fonts | 23.798 / 39.296 / 81.297 | 20.871 / 32.295 / 46.104 | 16.709 / 32.011 / 41.043 | 14.126 / 22.485 / 29.734 |
+| IDML control | 2.371 / 8.343 / 30.810 | 1.217 / 5.935 / 9.124 | 0.285 / 0.730 / 0.804 | 0.724 / 1.214 / 1.469 |
+
+The styled package took 5,245 allocation requests and 1,603,062 bytes
+in the native export process. The neutral export took 5,044 and
+1,506,070. The IDML control used 1,375 requests and 728,986 bytes.
+The neutral direct median exceeded both JS medians in this run.

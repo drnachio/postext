@@ -12612,3 +12612,64 @@ integration test checks duplicate identities, an intervening run,
 a missing bookmark with a separate body edit and the visible import.
 The [JS controls](../../packages/postext/src/word/roundtrip/headingMap.test.ts)
 also try stray hidden runs on both sides of the title.
+
+## Expanded styled and neutral Word stories (#2628)
+
+The [64 additional cases](results/heading-flow-details-direct.json)
+now match the original hosts in all twelve inspected groups. The
+first fifty packages also retain their recorded hashes. The native
+writer shares numbering, attribute selection and chapter fields with
+the layout engine. It orders independent text columns before emitting
+Word paragraphs, distinguishes hidden text from visible titles that are
+absent from the outline, and honours picture proportions and alternative
+text. A logical Word export remains editable after a recipient changes
+the typeface. That application controls the resulting line breaks.
+
+Repeat [the expanded procedure](#additional-logical-word-controls-2628)
+with the following check. Use a separate directory for the [two-page
+publication](#editable-heading-controls-2628), where `d` contains
+`wasm`, `native`, `direct` and `bare`. Repeat the [office rendering
+and saves](#check-free-space-and-return-a-saved-word-document-2631),
+including `book.docx` and `manuscript.docx` for each span. Run the
+four review commands in the editable heading procedure on each of
+`edits`, `plates` and `saved-edits` after preparing the directories.
+
+~~~sh
+p=migration/results/heading
+python3 -B migration/openers/flow.py "$details" "$details/direct" --details --require \
+  --before "$p-flow-details-before.json" --check "$p-flow-details-direct.json"
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --plates \
+  --before "$p-exchange-fitted.json" --check "$p-exchange-flow.json"
+python3 -B migration/openers/office.py --version "$("$soffice" --version)" --flow \
+  --writer reference "$d/wasm" "$d/ref-pdf" --writer separated "$d/direct" "$d/native-pdf" \
+  --before "$p-office-before.json" --check "$p-office-flow.json"
+python3 -B migration/openers/review.py "$d" "$d/direct" "$d/edits"
+python3 -B migration/openers/field-review.py "$d/plates" --plates --both --prepare "$d" "$d/direct"
+python3 -B migration/openers/office-review.py "$d/saved-edits" --flow --prepare "$d/saves"
+# Apply all three batches with the four readers before checking.
+python3 -B migration/openers/review-evidence.py "$d/edits" --exchange --require \
+  --check "$p-review-exchange-flow.json"
+python3 -B migration/openers/field-review.py "$d/plates" --plates --both --require \
+  --before "$p-field-review-fitted.json" --check "$p-field-review-flow.json"
+python3 -B migration/openers/office-review.py "$d/saved-edits" --flow --check "$p-office-review-flow.json"
+~~~
+
+* [Package inspection](results/heading-exchange-flow.json) checks both
+  spans. The four logical DOCX projections match across writers. The
+  four fixed files keep the more specific native source role. Direct
+  and bare Rust produce the same bytes in all ten files.
+* [Office inspection](results/heading-office-flow.json) checks all 16
+  outputs with LibreOffice 26.8.2.2. The neutral files omit the
+  generated label by design. [Saving and returning the
+  files](results/heading-office-review-flow.json) passed 80 times
+  per reader, covering both producers.
+* [Direct submissions](results/heading-review-exchange-flow.json)
+  produced 72 correct chapters per reader. Twelve reports distinguish
+  an attempted generated-text edit by the Rust diagnostic
+  `docxGeneratedReview` or the JS rejected edit with a synthetic
+  address. All [208 field checks](results/heading-field-review-flow.json)
+  agree including reports.
+* This recording is also the IDML baseline before projecting native
+  heading elements. In both positions the original produces four
+  stories. The Rust writer joins three labels to the body and omits the
+  plate and rule. Body frame metrics and links also differ.

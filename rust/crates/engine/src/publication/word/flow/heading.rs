@@ -1,6 +1,7 @@
 //! Write a source heading and its surrounding design in reading order.
 //! A story never measures a page and never consults a graphical backend.
 mod attributes;
+mod columns;
 mod style;
 
 use super::{Fragment, Result, Story, Writer, twips};
@@ -68,7 +69,11 @@ impl Writer<'_> {
         }
         if !look.before.is_empty() {
             let prefix = self.generated_field(s, look.before, look.generated)?;
-            self.body.push_str(&prefix);
+            if look.hidden {
+                self.body.push_str(&hide(&prefix));
+            } else {
+                self.body.push_str(&prefix);
+            }
         }
         let visible = if look.hidden { hide(&runs) } else { runs };
         self.review.wrap(&mut self.body, &visible, f, s.origin(h.range, &h.role, false))?;
@@ -80,16 +85,19 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn design_picture(&mut self, s: &mut Story<'_>, image: &crate::vdt::Image, props: &str) -> Result<()> {
+    fn design_picture(&mut self, s: &mut Story<'_>, image: &crate::vdt::Image, props: &str, below: f64) -> Result<()> {
         let doc = s.source.document;
         let Some(resource) = doc.resource(&image.id) else { return Ok(()) };
         let page = &self.styles.page;
         let area = page.content_area(0);
-        let width = if self.plain {
-            area.width.min(0.5 * area.height * image.bounds.width / image.bounds.height)
+        let max_h = if self.plain {
+            area.height * 0.5
+        } else if page.writing.vertical() {
+            area.height * 0.55
         } else {
-            area.width
+            (area.height * 0.55).max(area.height - below - page.dpi * 15. / 25.4)
         };
+        let width = area.width.min(image.bounds.width).min(max_h * image.bounds.width / image.bounds.height);
         let runs = self.picture_run(doc, resource, image, Some(width))?;
         if runs.is_empty() {
             return Ok(());
@@ -114,8 +122,10 @@ impl Writer<'_> {
         let source = &s.source.document.chapter(h.id.chapter).ok_or(Error::InvalidPosition)?.source;
         envelope.end = s.source.chapters[h.id.chapter].range(h.id.index + 1).map_or_else(|| source.len(), |r| r.start);
         let missing = !plan.elements.iter().any(|e| matches!(e.content, Content::Title { .. }));
-        let moved =
-            breaking && !missing && !matches!(plan.elements.first().map(|e| &e.content), Some(Content::Title { .. }));
+        let starts_table = plan.columns.first().is_some_and(|group| group.start == 0);
+        let moved = breaking
+            && !missing
+            && (starts_table || !matches!(plan.elements.first().map(|e| &e.content), Some(Content::Title { .. })));
         if missing && self.plain {
             self.heading_title(
                 s,
@@ -124,15 +134,26 @@ impl Writer<'_> {
                     style: &h.base,
                     props: if breaking { CONTINUE } else { "" },
                     hidden: plan.hidden,
-                    before: "",
+                    before: &plan.prefix,
                     after: "",
                     generated: "number",
                 },
             )?;
         }
+        let area = self.styles.page.content_area(0);
+        let gap = self.styles.page.dpi * 3. / 25.4;
+        let depth = |e: &crate::layout::heading_story::Element| {
+            if e.bounds.y < area.bottom() { e.bounds.height + gap } else { 0. }
+        };
+        let breaks = columns::boundaries(&plan.columns, area.width, self.styles.page.dpi, moved)?;
+        let mut below = plan.elements.iter().map(depth).sum::<f64>();
         for (i, e) in plan.elements.iter().enumerate() {
+            below -= depth(e);
             s.cancel.check()?;
-            let props = if moved && i == 0 { PAGE } else { "" };
+            if let Some(boundary) = breaks.get(&i) {
+                self.body.push_str(boundary);
+            }
+            let props = if moved && i == 0 && !starts_table { PAGE } else { "" };
             let role = format!("design:{}", e.key);
             match &e.content {
                 Content::Title { label, prefix, suffix } => {
@@ -150,7 +171,7 @@ impl Writer<'_> {
                             hidden: false,
                             before: prefix,
                             after: suffix,
-                            generated: &role,
+                            generated: if self.plain { "number" } else { &role },
                         },
                     )?;
                 }
@@ -170,7 +191,7 @@ impl Writer<'_> {
                         }
                     }
                 }
-                Content::Image(image) => self.design_picture(s, image, props)?,
+                Content::Image(image) => self.design_picture(s, image, props, below.max(0.))?,
                 Content::Rule { color, thickness } => {
                     let width = (thickness * 576. / self.styles.page.dpi).round().clamp(2., 96.) as i64;
                     write!(
@@ -185,6 +206,9 @@ impl Writer<'_> {
                 }
             }
         }
+        if let Some(boundary) = breaks.get(&plan.elements.len()) {
+            self.body.push_str(boundary);
+        }
         if missing && !self.plain {
             self.heading_title(
                 s,
@@ -193,7 +217,7 @@ impl Writer<'_> {
                     style: &h.base,
                     props: if plan.elements.is_empty() { "" } else { CONTINUE },
                     hidden: true,
-                    before: "",
+                    before: &plan.prefix,
                     after: "",
                     generated: "number",
                 },

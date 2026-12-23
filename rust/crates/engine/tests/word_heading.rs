@@ -236,7 +236,12 @@ fn logical(f: &Value, mode: Format) -> Result<(Document, Vec<u8>)> {
         result.bytes
     );
     let unchanged = WordDocument::open(&result.bytes[..])?.apply(&doc)?;
-    assert!(!unchanged.changed() && unchanged.changes.is_empty() && unchanged.diagnostics.is_empty());
+    assert!(
+        !unchanged.changed() && unchanged.changes.is_empty() && unchanged.diagnostics.is_empty(),
+        "{mode:?} edits {:?} diagnostics {:?}",
+        unchanged.changes,
+        unchanged.diagnostics
+    );
     Ok((doc, result.bytes))
 }
 
@@ -303,5 +308,94 @@ fn duplicate_logical_labels_keep_two_real_bookmarks_and_one_authority() -> Resul
         assert_eq!(result.changes.len(), 2);
         assert!(result.changes.iter().all(|edit| edit.reason == Some("heading-copies")));
     }
+    Ok(())
+}
+
+#[test]
+fn a_heading_prefix_is_generated_only_where_the_story_prints_it() -> Result<()> {
+    for (template, text, prefix) in [
+        ("", "{chapterNumber}", "1 "),
+        ("", "{numberDecimal}", ""),
+        ("{1}", "{numberRoman}", "1 · "),
+        ("{1}", "Navigation", ""),
+        ("Chapter {1}", "{number}", "Chapter 1 · "),
+    ] {
+        let mut f = input::fixture();
+        let level = &mut f["config"]["headings"]["levels"][0];
+        level["numberingTemplate"] = json!(template);
+        level["numberSeparator"] = json!(" · ");
+        level["advancedDesign"]["slot"]["elements"][2]["content"] = json!(text);
+        let (doc, bytes) = logical(&f, Format::DocxSemantic)?;
+        let (_, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        let at = usize::from(!prefix.is_empty());
+        if at != 0 {
+            assert_eq!(parts[0]["text"], prefix);
+            assert_eq!(parts[0]["target"]["kind"], "generated");
+            assert_eq!(parts[0]["role"], "number");
+        }
+        assert_eq!(parts[at]["text"], "First light");
+        let result = modify(&bytes, &[("First light", "Sunrise")]).apply(&doc)?;
+        let expected = f["markdown"].as_str().unwrap().replacen("First light", "Sunrise", 1);
+        assert_eq!(result.document.chapter(0).unwrap().source.text(), expected);
+    }
+    Ok(())
+}
+
+#[test]
+fn word_columns_preserve_the_reading_order_and_their_source() -> Result<()> {
+    let mut f = input::fixture();
+    let elements = &mut f["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"];
+    elements[0]["placement"]["offset"]["x"]["value"] = json!(120);
+    elements[0]["placement"]["offset"]["y"]["value"] = json!(1);
+    elements[2]["placement"]["offset"]["y"]["value"] = json!(0);
+    let (doc, bytes) = logical(&f, Format::Docx)?;
+    let (xml, map) = read(&bytes);
+    assert!(xml.contains(r#"<w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="5800"/></w:tblGrid>"#));
+    assert_eq!(xml.matches("<w:tc>").count(), 2);
+    let parts = map["fragments"].as_array().unwrap();
+    assert_eq!(parts[0]["text"], "Navigation");
+    assert_eq!(parts[1]["text"], "Cape Verde");
+    assert_eq!(parts[2]["text"], "First light");
+    let result = modify(&bytes, &[("First light", "Sunrise"), ("Cape Verde", "Sal")]).apply(&doc)?;
+    let expected = f["markdown"].as_str().unwrap().replacen("First light", "Sunrise", 1).replace("Cape Verde", "Sal");
+    assert_eq!(result.document.chapter(0).unwrap().source.text(), expected);
+    Ok(())
+}
+
+#[test]
+fn unlisted_and_hidden_titles_keep_their_distinct_outline_and_visibility() -> Result<()> {
+    for mode in [Format::Docx, Format::DocxSemantic] {
+        let mut f = input::fixture();
+        let level = &mut f["config"]["headings"]["levels"][0];
+        level["numberingTemplate"] = json!("{1}");
+        level["advancedDesign"]["enabled"] = json!(false);
+        for (attr, hidden) in [("hidden", true), ("toc", false)] {
+            let source = input::fixture()["markdown"]
+                .as_str()
+                .unwrap()
+                .replace("#light lead", &format!("#light {attr}=\"{hidden}\" lead"));
+            f["markdown"] = json!(source);
+            let (_, bytes) = logical(&f, mode)?;
+            let (xml, map) = read(&bytes);
+            assert!(xml.contains(r#"<w:outlineLvl w:val="9"/>"#));
+            assert_eq!(xml.matches("<w:vanish/>").count(), if hidden { 2 } else { 0 });
+            assert_eq!(map["fragments"][0]["text"], "1 ");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn logical_picture_retains_its_own_aspect_and_description() -> Result<()> {
+    let mut f = input::fixture();
+    let picture = &mut f["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"][3];
+    picture["fit"] = "cover".into();
+    picture["placement"]["size"]["height"]["value"] = 12.into();
+    picture["decorative"] = true.into();
+    let (_, bytes) = logical(&f, Format::Docx)?;
+    let (xml, _) = read(&bytes);
+    assert!(xml.contains(r#"<wp:extent cx="635000" cy="762000"/>"#));
+    assert!(xml.contains(r#"descr="Brass lantern""#));
     Ok(())
 }

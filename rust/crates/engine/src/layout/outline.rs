@@ -140,6 +140,13 @@ pub(crate) struct Outline {
     pub(super) needs_citations: bool,
 }
 impl Outline {
+    /// Targets are appended in source order. A logical writer can query
+    /// the same decision without walking the contents for each heading.
+    #[cfg(feature = "publication")]
+    pub(crate) fn listed_heading(&self, id: BlockId) -> bool {
+        self.contents.binary_search_by_key(&id, |target| target.id).is_ok()
+    }
+
     #[cfg(feature = "csl")]
     pub fn citations(
         &self,

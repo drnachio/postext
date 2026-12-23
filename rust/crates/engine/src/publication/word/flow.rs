@@ -269,7 +269,9 @@ impl Writer<'_> {
             BlockKind::Heading(n) => {
                 role = format!("heading:{n}");
                 style = format!("Heading{n}");
-                write!(p, r#"<w:outlineLvl w:val="{}"/>"#, n.saturating_sub(1))?;
+                let listed = s.source.outline.listed_heading(id);
+                let outline = if listed { n.saturating_sub(1).min(8) } else { 9 };
+                write!(p, r#"<w:outlineLvl w:val="{outline}"/>"#)?;
             }
             BlockKind::Paragraph if b.verse => {
                 style = "PostextVerse".into();
