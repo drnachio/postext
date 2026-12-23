@@ -46,3 +46,37 @@ export function* spaces(sample, invalid=false){
     }
   }
 }
+
+// Column and inset leading differ on purpose. The final row after
+// the box also observes any space left at the foot of the frame.
+export function* inside(sample){
+  const cases=[
+    ['plain',join(a,b)],
+    ['start',join(gap(2),a,b)],
+    ['tail',join(a,b,gap(2))],
+    ['between',join(a,gap(2),b)],
+    ['fraction',join(a,gap('١.٥'),b)],
+    ['twice',join(a,gap(2),gap('۰.۵'),b)],
+    ['answer',gap(3)],
+    ['continuation',join(Array(9).fill('North.').join('\\\n'),gap(1),a,b)]
+  ];
+  for(const columns of [1,2])for(const title of ['', 'Ships'])for(const leading of [12,16,19]){
+    for(const spacing of [0,5]){
+      for(const [name,children]of cases){
+        const note=':::callout{type="board" title="'+title+'"}\n'+children+'\n:::';
+        const markdown=join('Harbour.',note,'Tide.');
+        const key=['inside',columns,title?'title':'bare',leading,spacing,name].join('/');
+        const config={locale:'en',page:{dpi:72,width:pt(columns===2?440:240),height:pt(244),
+          margins:{top:pt(20),bottom:pt(20),left:pt(20),right:pt(20)}},
+          layout:{layoutType:columns===2?'double':'single'},
+          headings:{fontFamily:'Open Sans',balancing:{enabled:false}},
+          bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
+            firstLineIndent:pt(0),hyphenation:{enabled:false}},
+          calloutStyles:[{id:'board',title:'',keepTogether:false,body:{
+            fontSize:pt(10),lineHeight:pt(leading),paragraphSpacing:pt(spacing)
+          }}]};
+        yield sample({key,markdown,resources:[],config},markdown.indexOf('Harbour.'),'Late ');
+      }
+    }
+  }
+}

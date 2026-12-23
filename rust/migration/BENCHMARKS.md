@@ -17985,3 +17985,24 @@ corresponding byte counts increased by 780 and 1,545. Peak RSS was
 10,650,464 and 11,439,952 bytes. The earlier series ran under
 more load. The meaningful change here is zero to 384 complete
 agreements, with extra storage and no demonstrated speedup.
+
+### Inner leading and the extent of a callout (#2635)
+
+The [inset control](CONFORMANCE.md#explicit-space-inside-a-callout-2635)
+uses the same procedure as [body space](#placing-explicit-body-space-before-2635).
+The two original paths rebuild after each edit. The two engine builds
+apply the edit to an existing session. [Measurements](results/heading-inside-before.json)
+are per-document p50 / p95 / p99 in ms, summarized by their medians
+on the M4 with 32 GiB.
+
+| Host | Compose | Insert | Process peak RSS (bytes) |
+| --- | --- | --- | ---: |
+| 1.x WASM | .062959 / .085896 / .154209 | .062687 / .088521 / .184291 | 735854592 |
+| 1.x Node | .063125 / .103749 / .194292 | .062521 / .099125 / .179250 | 877723648 |
+| Direct | .064854 / .070042 / .080500 | .003875 / .004000 / .004167 | 181780480 |
+| Bare WASM | .081292 / .092458 / .121145 | .004791 / .005000 / .005792 | 478691328 |
+
+Median direct allocation traffic was 1,157 requests for 165,518
+bytes on a full build and 64 requests for 8,810 bytes per edit.
+Process peaks include the driver. This baseline retains the placement
+differences described in the conformance inventory.

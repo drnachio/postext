@@ -12924,3 +12924,23 @@ The broader 288-state keeper control at this revision improves from
 92 to 260 matches, including all 72 panel states. The other failures
 include later headings, explicit spaces and pending pictures. All 200
 short-frame, 64 limit and 384 preceding-band controls still agree.
+
+### Explicit space inside a callout (#2635)
+
+Use `--inside` instead of `--space` with the [body
+controls](#explicit-body-space-before-physical-placement-2635). The
+[additional matrix](openers/space.mjs) covers a box with and without
+a title, one or two columns, inner leading of 12, 16 or 19 pt,
+paragraph spacing of 0 or 5 pt and a fixed outer leading of 12 pt.
+Each of the eight arrangements has an insertion above the box. They
+include an empty answer area, a long paragraph that can continue,
+fractional Arabic-Indic and Persian counts, a trailing space and
+two adjacent directives. A final paragraph outside the box exposes
+changes in the extent of the frame.
+
+At de77d1142 [120 of 384 states](results/heading-inside-before.json)
+match across all four builds. Both historic hosts agree. Native and
+bare Rust agree with one another. All 1,872 rows agree in text and
+source. Only 120 states agree in placement and 168 agree on the
+occupied part of each column. Use `--before` with the linked result to
+pin inputs and both historic projections throughout the repair.
