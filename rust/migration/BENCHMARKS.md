@@ -20089,3 +20089,66 @@ Maximum RSS was 320,864 and 326,912 KiB on original hosts and
 initialization took 50.599 and 47.746 ms. The two Rust probes
 occupied 1,213,696 and 667,232 bytes. The JavaScript package
 tests were active during this run.
+
+### Proof mark geometry after #2657
+
+Repeat [the original measurement](#proof-mark-geometry-before-2657)
+on `834a2d6c6`, adding `--before "$p-before.json" --require`
+and checking `"$p-direct.json"`. Both
+[an interim capture](results/typography/closing-caret-interim.json)
+and [the final capture](results/typography/closing-caret-direct.json)
+agree on every control. The interim variation applied the plain
+interval clamp to every paragraph. The final implementation only
+clamps paragraphs with generated statement edges. Both single
+runs included concurrent work, with composition p95 up to
+587.105 µs in the latter. Maximum process RSS was 626,917,376 /
+585,449,472 bytes in the final single pass.
+
+For the comparison set `A` and `B` to the modular distributions
+from `2d1bec74c` and `834a2d6c6`, respectively, and `out` to a
+new empty directory. From `rust` run the following.
+
+```sh
+n=0
+for v in A B B A A B B A A B B A
+do
+  export POSTEXT_LETTER_DIST="$A"
+  if test "$v" = B
+  then
+    export POSTEXT_LETTER_DIST="$B"
+  fi
+  mkdir "$out/$v$n"
+  for h in wasm native
+  do
+    POSTEXT_ENGINE="$h" node migration/openers/closing-caret.mjs "$out/$v$n/$h" --modules
+  done
+  n=$((n+1))
+done
+python3 -B migration/openers/paired_caret.py "$out"
+```
+
+[Six interleaved runs per revision](results/typography/closing-caret-pairs.json),
+with each input and result checked against the corresponding
+revision. Median of the per-run median p50 / p95 / p99 in µs.
+Each input has 101 samples after five warm-ups. These are the
+public 1.x JavaScript operations with two kernel backends.
+
+| Operation | Previous WASM | Updated WASM | Previous Node | Updated Node |
+| --- | --- | --- | --- | --- |
+| Compose | 105.520 / 136.730 / 273.989 | 105.437 / 142.312 / 268.875 | 106.667 / 144.854 / 274.896 | 105.594 / 141.656 / 257.573 |
+| Hit | 1.813 / 2.438 / 4.323 | 1.771 / 2.490 / 4.500 | 1.813 / 2.521 / 4.729 | 1.760 / 2.458 / 4.532 |
+| Caret | .833 / 1.041 / 1.573 | .844 / 1.135 / 1.500 | .834 / 1.052 / 1.459 | .875 / 1.115 / 1.490 |
+| Selection | 2.198 / 2.844 / 5.135 | 1.750 / 2.156 / 3.875 | 2.198 / 2.760 / 5.114 | 1.760 / 2.198 / 3.469 |
+
+Selecting the final unit takes one fewer rectangle where the
+mark wraps. Median p95 falls 24% on WASM and 20% on Node. End
+caret p95 rises by about .094 and .063 µs respectively.
+
+For the [updated page controls](results/typography/closing-anchors.json)
+repeat [the proof mark procedure](#proof-marks-before-2655)
+with the new modular builds. Keep the original `rust.jsonl` and
+`bare.jsonl` files from that run and check `"$p-anchors.json"`.
+Run `python3 -B migration/openers/closing_edges.py "$old" "$d"`
+on the two directories of host results to verify the complete
+set of intentional source changes. The initial Rust timings in
+this second capture use the exact same measurements as before.

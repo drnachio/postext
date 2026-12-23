@@ -1,0 +1,71 @@
+{
+  "inputs": "0ec3e05d652c66b55617d1143ba57cc1a833d72e0b512baa1c7c4dc746c4fa9f",
+  "controls": "b16539a0654ee9dec373eac90fa34007e8fb013482597f3367843c605b6b3e50",
+  "totals": {
+    "documents": 32,
+    "isolated": 16,
+    "hits": 128,
+    "unsafeHits": 0,
+    "unsafeBreaks": 0,
+    "complete": 32,
+    "tailCorrect": 32,
+    "boundaryCorrect": 32,
+    "hitsCorrect": 32,
+    "caretCorrect": 32,
+    "selectionCorrect": 32
+  },
+  "different": {},
+  "print": "020783a6153e5362f0be4b0b9b2beead7e5e80bfcc1ff3f444ed0cfefc61a29f",
+  "written": "9975f2e0660dc4ba3db4be0820d43a4c6961de07f4a3bd0b547a0ed7f9e0d006",
+  "map": "818085ec72cbe802445d0d25d3e504c75b6db474431e9ad7a23db742ee95c3bf",
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.126104,
+          0.5871044999999999,
+          0.8656874999999999
+        ],
+        "hit": [
+          0.0024375,
+          0.0032294999999999997,
+          0.0059375
+        ],
+        "caret": [
+          0.001083,
+          0.001375,
+          0.0022500000000000003
+        ],
+        "selection": [
+          0.002312,
+          0.0032500000000000003,
+          0.0055625
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.1255625,
+          0.47831250000000003,
+          0.8398955
+        ],
+        "hit": [
+          0.002604,
+          0.003042,
+          0.0066045
+        ],
+        "caret": [
+          0.0009165,
+          0.0011875,
+          0.0025625
+        ],
+        "selection": [
+          0.001917,
+          0.0025205,
+          0.006479
+        ]
+      }
+    }
+  }
+}

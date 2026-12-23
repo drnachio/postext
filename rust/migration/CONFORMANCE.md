@@ -14257,3 +14257,32 @@ including the TeX annotation, unknown commands, unsupported
 elements, Nemeth and Braille ASCII. The geometry test uses
 the existing [paint comparison](math-geometry-diff.py), reports
 the largest matching path delta, and requires exact dimensions.
+
+### Statement source anchors after #2657
+
+On `834a2d6c6` [all 32 cases](results/typography/closing-caret-direct.json)
+pass through each original backend. No line split or hit bisects
+a surrogate pair. Every click on the mark resolves to the
+exclusive end of the source. Selecting the final unit gives the
+authored ink only. The line after `Inside🦉` covers 40..40 and
+the preceding line reaches 40. The generated marker, gap and
+lead remain excluded from a Word correction. The original
+display-list permission maps and all printed positions are
+unchanged.
+
+[Comparing all 126 page states](openers/closing_edges.py)
+finds exactly four changes. In the initial `wrap-142`,
+`center-new-line`, `right-new-line` and `square-new-line`
+the end of `Inside.` moves from 38 to 39, and the isolated
+mark's source becomes 39..39. Keep the older controls in
+[the original capture](results/typography/closing-before.json)
+and use [the corrected controls](results/typography/closing-anchors.json)
+for native comparisons.
+
+Repeat the #2650, #2651 and #2653 statement writer and reader
+checks with this built JavaScript package. All 105 Word writer
+controls per backend and the pre-change, protected and detached
+groups of 456 returns each still pass on all four readers.
+The focused geometry and Word suites pass 37 tests per backend.
+The full JavaScript package passes 12,333 per backend, with 12
+skipped. Type checking, lint and the distribution build pass.
