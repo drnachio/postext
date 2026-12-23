@@ -28,6 +28,7 @@ mod parts;
 mod passages;
 mod printed;
 mod reuse;
+mod scopes;
 mod sections;
 pub(crate) use flow::{Tail, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
@@ -114,6 +115,11 @@ enum Control {
     Number(Numbering),
     Skip(f64),
 }
+/// Consecutive items on sheets of one geometry.
+struct Run {
+    styles: Arc<Styles>,
+    items: Vec<Item>,
+}
 #[derive(Clone)]
 struct Item {
     id: BlockId,
@@ -168,7 +174,9 @@ impl Item {
 struct Plan<'a> {
     doc: &'a Document,
     chapters: &'a [Arc<ParsedChapter>],
+    // The styles in effect. A chapter, a section or a part has its own.
     styles: &'a Styles,
+    scopes: &'a scopes::Scopes,
     outline: &'a Outline,
     exercises: &'a crate::exercises::Exercises,
     labels: &'a Labels,
@@ -299,8 +307,15 @@ fn compose_reusing(
         stats.measured += measurements;
         work.measured[id.chapter][id.index] = Some(paragraph);
     }
-    let exercises = Arc::new(crate::exercises::resolve(&chapters, &session.styles, doc.locale(), job.cancel)?);
-    let mut outline = Outline::build(doc, &chapters, &session.styles);
+    let scopes = scopes::Scopes::new(doc, &chapters, &session.styles)?;
+    let exercises = Arc::new(crate::exercises::resolve(
+        &chapters,
+        &session.styles,
+        |c| scopes.chapter(c),
+        doc.locale(),
+        job.cancel,
+    )?);
+    let mut outline = Outline::build_with(doc, &chapters, &session.styles, |c| scopes.chapter(c));
     #[cfg(feature = "csl")]
     outline.prepare_citations(doc, &chapters, &session.styles, job.cancel)?;
     for ex in exercises.all() {
@@ -337,6 +352,7 @@ fn compose_reusing(
             doc,
             chapters: &chapters,
             styles: &session.styles,
+            scopes: &scopes,
             outline: &outline,
             exercises: &exercises,
             labels: &labels,
@@ -349,9 +365,9 @@ fn compose_reusing(
         work.sheets.clear();
         work.media.clear();
         work.callout_overflows.clear();
-        let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
-        job.send(Stage::Paginate, 0, Some(items.len()))?;
-        let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, &mut work, job)?;
+        let runs = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
+        job.send(Stage::Paginate, 0, Some(runs.iter().map(|r| r.items.len()).sum()))?;
+        let pages = flow::paginate(&plan, &mut session.composer, runs, &mut diagnostics, &mut stats, &mut work, job)?;
         let mut next = BTreeMap::new();
         if outline.dependent {
             for page in &pages {

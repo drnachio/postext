@@ -16046,20 +16046,19 @@ after. The 63 stories of `--closing --math` are unchanged too.
 `mixed.mjs --projects` composes the 71 ordinary chapters with a
 designed heading from the public books, and each one again after an
 insertion. Build the probe with `--features csl`, since 1.x formats
-the citations. Every field agrees to 1e-6 px in 84 of 142 states,
+the citations. Every field agrees to 1e-6 px in 96 of 142 states,
 up from 8, and 16 of them to the last digit. The addresses of printed
 exercises are compared as ADR 316 describes. By field:
 
 | Pages | Columns | Headings | Text lines | Design slots | Warnings |
 | --- | --- | --- | --- | --- | --- |
-| 116 | 100 | 102 | 92 | 124 | 138 |
+| 132 | 112 | 114 | 108 | 136 | 138 |
 
 The other states are open. [The issue](https://github.com/drnachio/postext/issues/2679)
-lists each cause, among them section and chapter styles, side floats
-and generated lists. Do not read this table as support
+lists each cause, among them side floats and generated lists. Do not read this table as support
 for those features.
 
-[174 reduced chapters](openers/chapter-rules.json) hold the rules
+[187 reduced chapters](openers/chapter-rules.json) hold the rules
 that do agree, set in the two faces of the command-line package.
 `openers/chapter-rules.mjs` writes the reference from 1.x and
 `crates/engine/tests/chapter_rules.rs` composes the same input. At
@@ -16096,6 +16095,11 @@ a list on each side. Three differences remain:
   box and goes on with text. Rust leaves them as they fell.
 - A designed heading inside a frame of a composed page is set as plain
   text.
+
+A section or a chapter in a style of its own changes margins, columns,
+text and colours (ADR 319). One case is open: a section that changes the
+margins without a page break takes them at the next break, and in 1.x at
+the next page.
 
 Exercises print their number, instruction, options, gaps, areas and
 grids, with the answers in a teacher's edition and the solutions after

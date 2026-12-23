@@ -55,6 +55,7 @@ pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
 
 pub fn options(v: &Value, file: &str) -> ExportOptions {
     let field = |k: &str| v[k].as_str().unwrap().to_string();
+    #[cfg_attr(not(feature = "pdf"), allow(unused_mut))]
     let mut o = ExportOptions {
         page: 0,
         dpi: 72.,
@@ -69,6 +70,7 @@ pub fn options(v: &Value, file: &str) -> ExportOptions {
         },
         ..Default::default()
     };
+    #[cfg(feature = "pdf")]
     if let Some(standards) = match file {
         "ua1.pdf" => Some(["pdfa-2u", "pdfua-1"]),
         "ua2.pdf" => Some(["pdfa-4", "pdfua-2"]),

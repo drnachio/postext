@@ -166,6 +166,25 @@ pub fn defaults() -> &'static Value {
     })
 }
 
+/// The style of a quotation in `main`, from the settings of the body.
+fn quotation(main: &ParagraphStyle, body: &Value, dpi: f64) -> ParagraphStyle {
+    let mut quote = main.clone();
+    let q = &body["blockquote"];
+    quote.text.italic = flag(&q["italic"], true);
+    quote.text.color = Color::read(&q["color"], main.text.color);
+    quote.text.bold_color = Color::read(&q["boldColor"], quote.text.color);
+    quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
+    quote.inset = dim(&q["indent"], dpi, main.text.size, 0.0).max(0.);
+    quote.end_inset = Some(0.);
+    quote.before = 0.;
+    quote.after = 0.;
+    if !q["firstLineIndent"].is_null() {
+        let first = dim(&q["firstLineIndent"], dpi, main.text.size, 0.);
+        if body["hangingIndent"] == true { quote.indent = first } else { quote.first_indent = first }
+    }
+    quote
+}
+
 /// Resolved configuration shared by the pages of a publication.
 #[derive(Debug, Clone)]
 pub struct Styles {
@@ -429,20 +448,7 @@ impl Styles {
         if config["bodyText"]["hyphenation"]["locale"].is_null() {
             main.dictionary = Arc::from(locale);
         }
-        let mut quote = main.clone();
-        let q = &body["blockquote"];
-        quote.text.italic = flag(&q["italic"], true);
-        quote.text.color = Color::read(&q["color"], main.text.color);
-        quote.text.bold_color = Color::read(&q["boldColor"], quote.text.color);
-        quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
-        quote.inset = dim(&q["indent"], page.dpi, main.text.size, 0.0).max(0.);
-        quote.end_inset = Some(0.);
-        quote.before = 0.;
-        quote.after = 0.;
-        if !q["firstLineIndent"].is_null() {
-            let first = dim(&q["firstLineIndent"], page.dpi, main.text.size, 0.);
-            if body["hangingIndent"] == true { quote.indent = first } else { quote.first_indent = first }
-        }
+        let quote = quotation(&main, body, page.dpi);
         let mut headings = Vec::with_capacity(6);
         let mut heading_grid = [HeadingGrid::default(); 6];
         for (i, grid) in heading_grid.iter_mut().enumerate() {

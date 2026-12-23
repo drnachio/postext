@@ -15,7 +15,7 @@ pub(super) fn hidden(styles: &Styles, b: &Block) -> bool {
             .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off"))
 }
 
-fn palette(mut s: &str) -> BTreeMap<Arc<str>, Arc<str>> {
+pub(super) fn palette(mut s: &str) -> BTreeMap<Arc<str>, Arc<str>> {
     let separator = |c: char| c.is_whitespace() || c == ',' || c == ';';
     let mut colors = BTreeMap::new();
     while !s.is_empty() {

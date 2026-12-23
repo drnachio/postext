@@ -199,6 +199,8 @@ struct Geometry<'a> {
     // run also has authored heading names to resolve at each boundary.
     chapters: &'a [Arc<crate::ParsedChapter>],
     styles: &'a crate::Styles,
+    // The page on which this run of sheets begins.
+    start: usize,
     max_pages: usize,
     levers: &'a stretch::Levers,
 }
@@ -911,7 +913,8 @@ fn placement_with(
     let config = run_config(plan);
     let columns = config.cols_per_page;
     let mut out = Pagination::default();
-    let mut flow = Flow::default();
+    let mut flow =
+        Flow { cursor: FlowCursor { page_index: plan.start as u32, ..FlowCursor::default() }, ..Flow::default() };
     let mut after_part = None;
     let mut i = 0;
     while i < items.len() {
@@ -1363,27 +1366,78 @@ fn append(
     }
 }
 
+/// A run of sheets of one geometry with its places settled.
+struct Settled {
+    styles: Arc<crate::Styles>,
+    items: Vec<Item>,
+    placed: Pagination,
+    pages: Range<usize>,
+    terminal: Option<crate::BlockId>,
+}
+
+/// Place every run before a page is built, since a running head can print
+/// the number of pages of the whole book.
 pub(super) fn paginate(
     plan: &Plan<'_>,
     worker: &mut Composer,
-    mut items: Vec<Item>,
+    runs: Vec<super::Run>,
     diagnostics: &mut Vec<Diagnostic>,
     stats: &mut Statistics,
     work: &mut super::Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
-    let style = &plan.styles.page;
+    work.sensitive.clear();
+    let several = runs.len() > 1 || !plan.scopes.uniform();
+    let mut settled = Vec::with_capacity(runs.len());
+    let mut start = 0;
+    for run in runs {
+        let styles = run.styles.clone();
+        let local = Plan { styles: &styles, ..*plan };
+        let mut run = place(&local, worker, run, start, diagnostics, stats, work, job)?;
+        if several {
+            work.unreserved = false;
+            run.terminal = None;
+        }
+        start = run.pages.end;
+        settled.push(run);
+    }
+    let mut pages = work.pages.take().unwrap_or_else(|| Pages::new(plan));
+    pages.ready.reserve(start.saturating_sub(pages.ready.len()));
+    work.restarts.clear();
+    let mut parts = super::parts::Marks::new(plan);
+    let mut terminal = None;
+    for run in settled {
+        terminal = run.terminal;
+        let local = Plan { styles: &run.styles, ..*plan };
+        publish(&local, worker, &run, start, (&mut pages, &mut parts), diagnostics, stats, work, job)?;
+    }
+    work.tail = terminal.map(|start| Tail::new(start, pages.heading));
+    Ok(pages.ready)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn place(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    run: super::Run,
+    start: usize,
+    diagnostics: &mut Vec<Diagnostic>,
+    stats: &mut Statistics,
+    work: &mut super::Working<'_>,
+    job: &mut Job<'_>,
+) -> Result<Settled> {
+    let super::Run { styles, mut items } = run;
     let geometry = Geometry {
         rows: RowOrigin::Paragraph,
         chapters: plan.chapters,
         styles: plan.styles,
+        start,
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
     };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut widths = floats::widths::Widths::default();
     let mut original = BTreeMap::new();
-    work.sensitive.clear();
     let fit = turns::Fitting {
         plan,
         worker,
@@ -1405,33 +1459,76 @@ pub(super) fn paginate(
     }
     sensitive.extend(original.keys().map(|&i| items[i].id));
     work.unreserved = floats.is_empty() && !moved;
-    work.sensitive = sensitive;
+    work.sensitive.append(&mut sensitive);
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
         .slices
         .last()
-        .map_or(1, |s| s.page + 1)
+        .map_or(start + usize::from(start == 0), |s| s.page + 1)
         .max(placed.fixed.last_key_value().map_or(0, |(&k, _)| k + 1))
         .max(placed.requested_pages);
-    let mut pages = work.pages.take().unwrap_or_else(|| Pages::new(plan));
+    placed.apply_boundaries();
+    Ok(Settled { styles, items, placed, pages: start..count, terminal })
+}
+
+/// The styles that draw the designs of a page, when its part or its
+/// section changes a colour of the palette.
+fn coloured(plan: &Plan<'_>, page: &mut Page) -> Result<Option<Arc<crate::Styles>>> {
+    let part = page.part.as_ref().map(|p| &p.palette).filter(|p| !p.is_empty());
+    let own = page.section.as_ref().is_some_and(|s| {
+        plan.styles.settings["headingStyles"][s.index]["palette"].as_object().is_some_and(|p| !p.is_empty())
+    });
+    if part.is_none() && !own {
+        return Ok(None);
+    }
+    let chapter = page
+        .fragments
+        .first()
+        .map(|f| f.block.chapter)
+        .or_else(|| page.section.as_ref().map(|s| s.block.chapter))
+        .or_else(|| page.part.as_ref().map(|p| p.block.chapter))
+        .unwrap_or(0);
+    let design = plan.scopes.local(plan.doc, chapter, page.section.as_deref(), part)?.design;
+    page.background = design.page.background;
+    Ok(Some(design))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn publish(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    run: &Settled,
+    count: usize,
+    (pages, parts): (&mut Pages, &mut super::parts::Marks),
+    diagnostics: &mut Vec<Diagnostic>,
+    stats: &mut Statistics,
+    work: &mut super::Working<'_>,
+    job: &mut Job<'_>,
+) -> Result<()> {
+    let Settled { items, placed, pages: span, .. } = run;
+    let style = &plan.styles.page;
+    let geometry = Geometry {
+        rows: RowOrigin::Paragraph,
+        chapters: plan.chapters,
+        styles: plan.styles,
+        start: span.start,
+        max_pages: plan.max_pages,
+        levers: &stretch::NONE,
+    };
     let first = pages.ready.len();
-    if first > count
+    if first > span.end
         || placed.slices.first().is_some_and(|s| s.page < first)
         || placed.numbers.first_key_value().is_some_and(|(&p, _)| p < first)
     {
         return Err(Error::Layout("invalidated template prefix".into()));
     }
-    pages.ready.reserve(count - first);
-    work.restarts.clear();
-    placed.apply_boundaries();
-    let labels = placed.printed_labels(&items, plan, job)?;
+    let labels = placed.printed_labels(items, plan, job)?;
     let mut changes = placed.numbers.iter().peekable();
     let mut padding = placed.blanks.iter().peekable();
-    let mut parts = super::parts::Marks::new(plan);
     let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
     let mut facing = None;
-    for index in first..count {
+    for index in first..span.end {
         job.cancel.check()?;
         if let Some((_, change)) = changes.next_if(|(at, _)| **at == index) {
             pages.change(change, plan.styles.numerals);
@@ -1462,7 +1559,7 @@ pub(super) fn paginate(
                     } else {
                         facing.take().ok_or(Error::InvalidPosition)?
                     };
-                    comic::page(&pages, plan.styles, id, board, facing.is_none())
+                    comic::page(pages, plan.styles, id, board, facing.is_none())
                 }
                 _ => return Err(Error::InvalidPosition),
             };
@@ -1471,10 +1568,12 @@ pub(super) fn paginate(
                 from += 1
             }
             if begin < from {
-                notes::on_sheet(&geometry, &mut page, &items, &placed.slices[begin..from], &placed.space)?;
+                notes::on_sheet(&geometry, &mut page, items, &placed.slices[begin..from], &placed.space)?;
             }
             parts.apply(plan, &mut page, None)?;
             super::sections::apply(plan, &mut page);
+            let paint = coloured(plan, &mut page)?;
+            let plan = &Plan { styles: paint.as_deref().unwrap_or(plan.styles), ..*plan };
             super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
             pages.deliver(plan, worker, page, Some(count), job)?;
             continue;
@@ -1495,7 +1594,7 @@ pub(super) fn paginate(
         }
         let content = style.content_area(index);
         let mut titles = Vec::new();
-        let mut bands = bands::Bands::new(&placed, index, content, style, frames);
+        let mut bands = bands::Bands::new(placed, index, content, style, frames);
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;
@@ -1610,17 +1709,18 @@ pub(super) fn paginate(
                 mark = placed.parts.get(&pad.pages.end).map(|(id, _)| (pad.pages.end, *id));
             }
             if pad.reason == BlankReason::Parity && index == pad.pages.start {
-                placed.inherit_on(&mut page, pad.pages.end, from, &items, plan, &mut pages.heading);
+                placed.inherit_on(&mut page, pad.pages.end, from, items, plan, &mut pages.heading);
             }
         }
         if opening.is_none() {
             parts.apply(plan, &mut page, mark)?;
         }
         super::sections::apply(plan, &mut page);
+        let paint = coloured(plan, &mut page)?;
+        let plan = &Plan { styles: paint.as_deref().unwrap_or(plan.styles), ..*plan };
         super::headings::publish(plan, &titles, &mut page, count, worker, work, diagnostics)?;
         super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
-    work.tail = terminal.map(|start| Tail::new(start, pages.heading));
-    Ok(pages.ready)
+    Ok(())
 }

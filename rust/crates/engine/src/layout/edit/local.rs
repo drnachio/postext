@@ -122,7 +122,7 @@ pub(super) fn prepare(
     let chapter = old.chapter(id.chapter).ok_or(Error::InvalidPosition)?;
     let Some(block) = chapter.block(id.index) else { return Ok(None) };
     let range = chapter.range(id.index).ok_or(Error::InvalidPosition)?;
-    let local = |b: &Block| independent(b, record.style.math.enabled, session.styles.page.writing.vertical());
+    let local = |b: &Block| independent(b, record.style.math.enabled, record.style.writing.vertical());
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
         || !local(block)

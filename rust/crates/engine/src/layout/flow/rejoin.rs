@@ -194,6 +194,7 @@ pub(super) fn boundary(old: &Snapshot, id: BlockId) -> Option<(usize, BlockId)> 
 pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Region>> {
     let Some((first, mut expected)) = boundary(old, id) else { return Ok(None) };
     let plan = Geometry {
+        start: 0,
         chapters: &[],
         rows: super::RowOrigin::Paragraph,
         styles: old.styles(),

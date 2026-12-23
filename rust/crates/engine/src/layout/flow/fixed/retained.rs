@@ -209,6 +209,7 @@ impl Isolated {
     ) -> Result<Option<Page>> {
         let mut stories = Vec::with_capacity(self.stories.len());
         let geometry = Geometry {
+            start: 0,
             chapters: &[],
             rows: super::super::RowOrigin::Frame,
             styles: old.styles(),

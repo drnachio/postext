@@ -115,16 +115,26 @@ impl Styles {
         page.balance = false;
         page.flow = true;
         page.validate()?;
-        let v = &part["bodyStyle"];
-        let mut body = self.body.overlay(v, page)?;
+        local.restyle(&part["bodyStyle"])?;
+        Ok(local)
+    }
+
+    /// Set the text of a part or a section. Everything `v` names stands
+    /// over the body, its quotations and its lists. Headings, captions,
+    /// notes and listings keep the type of the document.
+    fn restyle(&mut self, v: &Value) -> Result<()> {
+        let mut body = self.body.overlay(v, &self.page)?;
         let base = &self.settings["bodyText"];
-        let indent = super::dim(&base["firstLineIndent"], dpi, body.text.size, body.first_indent);
+        let indent = super::dim(&base["firstLineIndent"], self.page.dpi, body.text.size, body.first_indent);
         if base["hangingIndent"] == true {
             body.indent = indent;
         } else {
             body.first_indent = indent;
         }
-        local.body = Arc::new(body);
+        if v["textAlign"].is_string() {
+            body.local_breaks(base, &Value::Null, &self.locale);
+        }
+        self.quote = Arc::new(super::quotation(&body, base, self.page.dpi));
         let mut bullets = self.list(false).clone();
         let mut numbers = self.list(true).clone();
         apply(&mut bullets, &serde_json::json!({"color":v["bulletColor"]}), false);
@@ -135,7 +145,88 @@ impl Styles {
         );
         apply(&mut bullets, &v["unorderedLists"], false);
         apply(&mut numbers, &v["orderedLists"], true);
-        local.part_lists = Some(Arc::new([bullets, numbers]));
-        Ok(local)
+        self.body = Arc::new(body);
+        self.part_lists = Some(Arc::new([bullets, numbers]));
+        Ok(())
     }
+
+    /// The sheets and the text of a section, from the heading style that
+    /// opens it. Either is `None` when the style leaves it alone.
+    pub(crate) fn section(&self, index: usize) -> Result<Section> {
+        let style = &self.settings["headingStyles"][index];
+        let mut section = Section::default();
+        if style["margins"].is_object() || style["layout"].is_object() {
+            let mut full = serde_json::json!({
+                "page": self.settings["page"], "headings": self.settings["headings"],
+                "direction": self.settings["direction"], "layout": self.settings["layout"],
+            });
+            if let Some(margins) = style["margins"].as_object() {
+                for (side, value) in margins.iter().filter(|(_, v)| !v.is_null()) {
+                    full["page"]["margins"][side] = value.clone();
+                }
+            }
+            if let Some(own) = style["layout"].as_object() {
+                // A section starts from the factory columns. It takes the
+                // count, the writing mode and the rule of the document.
+                let mut layout = super::defaults()["layout"].clone();
+                let old = &self.settings["layout"];
+                for key in ["columnCount", "writingMode", "columnRule", "flowColumns"] {
+                    layout[key] = old[key].clone();
+                }
+                for (key, value) in own.iter().filter(|(_, v)| !v.is_null()) {
+                    if key == "columnRule" {
+                        for (field, value) in value.as_object().into_iter().flatten().filter(|(_, v)| !v.is_null()) {
+                            layout[key][field] = value.clone();
+                        }
+                    } else {
+                        layout[key] = value.clone();
+                    }
+                }
+                full["layout"] = layout;
+            }
+            let mut local = self.clone();
+            let page = crate::PageStyle::read(&full)?;
+            if page.writing != self.page.writing {
+                let turn = |p: &mut Arc<crate::ParagraphStyle>| Arc::make_mut(p).writing = page.writing;
+                [&mut local.body, &mut local.quote, &mut local.note, &mut local.code].into_iter().for_each(turn);
+                local.headings.iter_mut().for_each(turn);
+                local.named.values_mut().for_each(turn);
+                local.named_headings.values_mut().flatten().for_each(turn);
+            }
+            local.page = crate::PageStyle { numbering: self.page.numbering.clone(), ..page };
+            section.sheet = Some(local);
+        }
+        if style["bodyStyle"].is_object() {
+            let mut v = style["bodyStyle"].clone();
+            for (key, group, source) in [
+                ("fontFamily", "bodyText", "fontFamily"),
+                ("fontSize", "bodyText", "fontSize"),
+                ("lineHeight", "bodyText", "lineHeight"),
+                ("color", "bodyText", "color"),
+                ("textAlign", "bodyText", "textAlign"),
+                ("bulletColor", "unorderedLists", "color"),
+                ("numberColor", "orderedLists", "color"),
+            ] {
+                if v[key].is_null() {
+                    v[key] = self.settings[group][source].clone();
+                }
+            }
+            match v["textAlign"].as_str() {
+                Some("start") => v["textAlign"] = "left".into(),
+                Some("end") => v["textAlign"] = "right".into(),
+                _ => (),
+            }
+            let mut local = section.sheet.as_ref().unwrap_or(self).clone();
+            local.restyle(&v)?;
+            section.text = Some(local);
+        }
+        Ok(section)
+    }
+}
+
+/// The settings a heading style gives the pages and the text under it.
+#[derive(Default)]
+pub(crate) struct Section {
+    pub sheet: Option<Styles>,
+    pub text: Option<Styles>,
 }

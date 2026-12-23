@@ -301,7 +301,7 @@ pub(super) fn all(
     stats: &mut Statistics,
     work: &mut Working<'_>,
     job: &mut Job<'_>,
-) -> Result<Vec<Item>> {
+) -> Result<Vec<super::Run>> {
     let total = plan.outline.body_len(plan.chapters);
     // A template can collapse thousands of source blocks into a few
     // sheet controls. Bound the initial reservation in that case.
@@ -316,17 +316,29 @@ pub(super) fn all(
         total
     };
     let mut list = Vec::with_capacity(capacity);
-    let mut part_scope: Option<(crate::Styles, Arc<crate::PageStyle>)> = None;
+    let mut part_scope: Option<Arc<(crate::Styles, Arc<crate::PageStyle>)>> = None;
     let mut pages = super::flow::Pages::new(plan);
-    let page = &plan.styles.page;
-    let frames = page.frames(0, plan.styles.body.rtl);
-    let measure = frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min);
+    let mut section = None;
+    let mut palette = None::<super::scopes::Palette>;
+    let first = plan.scopes.chapter(0);
+    let mut local = plan.scopes.local(plan.doc, 0, None, None)?;
+    let mut sheets = Sheets { room: Room::new(first), first: first.clone(), current: first.clone(), cuts: vec![] };
+    let mut owner = first;
     let mut seen = BTreeSet::new();
     let mut seen_notes = BTreeSet::new();
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
     let boxes = inset::first_style(plan).is_some();
     for (chapter, c) in plan.chapters.iter().enumerate() {
+        let own = plan.scopes.chapter(chapter);
+        let styled = Plan { styles: own, ..*plan };
+        let plan = &styled;
+        if !Arc::ptr_eq(own, owner) {
+            owner = own;
+            section = None;
+            part_scope = None;
+            local = plan.scopes.local(plan.doc, chapter, None, palette.as_ref())?;
+        }
         if chapter > 0 && !c.is_empty() {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
@@ -368,12 +380,15 @@ pub(super) fn all(
             }
             count += 1;
             let scoped;
-            let (story, width) = if part_end.is_some() && active.is_none() {
-                let (styles, sheet) = part_scope.as_ref().unwrap();
+            let text = local.text.clone();
+            let part = part_scope.clone().filter(|_| part_end.is_some() && active.is_none());
+            let (story, width) = if let Some(inner) = &part {
+                let (styles, sheet) = &**inner;
                 scoped = Plan { styles, ..*plan };
                 (&scoped, sheet.writing.measure(sheet.content_area(0)))
             } else {
-                (plan, measure)
+                scoped = Plan { styles: &text, ..*plan };
+                (&scoped, sheets.room.measure)
             };
             let Some(step) = source.next(plan, story, worker, diagnostics)? else { break };
             if scopes.is_empty() {
@@ -443,6 +458,13 @@ pub(super) fn all(
             if matches!(&b.kind,BlockKind::Begin(s) if &**s=="part")
                 && let Some(&end) = plan.outline.parts.get(&id)
             {
+                let colours = super::parts::palette(b.attrs.get("palette").map_or("", String::as_str));
+                let colours = Some(colours).filter(|p| !p.is_empty());
+                if palette != colours {
+                    palette = colours;
+                    part_scope = None;
+                    local = plan.scopes.local(plan.doc, chapter, section.as_deref(), palette.as_ref())?;
+                }
                 if super::parts::hidden(plan.styles, b) {
                     hidden_through = Some(end);
                     continue;
@@ -450,12 +472,16 @@ pub(super) fn all(
                 // A fixed frame or box owns its own geometry. Only a
                 // paired outer fence in the main flow opens a sheet.
                 if active.is_none() && scopes.is_empty() {
+                    // A divider stands above every heading level.
+                    section = None;
+                    local = plan.scopes.local(plan.doc, chapter, None, palette.as_ref())?;
+                    sheets.enter(&local.sheet, true, &mut list, &mut notes);
                     if part_scope.is_none() {
-                        let styles = plan.styles.part_body()?;
+                        let styles = local.design.part_body()?;
                         let sheet = Arc::new(styles.page.clone());
-                        part_scope = Some((styles, sheet));
+                        part_scope = Some(Arc::new((styles, sheet)));
                     }
-                    let (_, sheet) = part_scope.as_ref().unwrap();
+                    let (_, sheet) = part_scope.as_deref().unwrap();
                     list.push(Item::control(id, Control::Part(sheet.clone()), plan.styles));
                     part_end = Some(end);
                     lists.active = None;
@@ -505,7 +531,30 @@ pub(super) fn all(
             }
             let frame = active.as_ref().and_then(|p| p.format(index));
             let root = plan;
-            let plan = story;
+            let opened;
+            let mut entered = None;
+            if let BlockKind::Heading(level) = b.kind
+                && authored
+            {
+                let before = section.clone();
+                plan.outline.transition(&mut section, id, level);
+                if before != section {
+                    local = plan.scopes.local(plan.doc, chapter, section.as_deref(), palette.as_ref())?;
+                    opened = local.text.clone();
+                    entered = Some(Plan { styles: &opened, ..*root });
+                }
+            }
+            let mut width = width;
+            if frame.is_none() && scopes.is_empty() && part_end.is_none() {
+                let turns = matches!(b.kind, BlockKind::Heading(_))
+                    && matches!(
+                        local.text.of_in(b, &local.text.body).break_before,
+                        PageBreak::Page | PageBreak::Odd | PageBreak::Even
+                    );
+                sheets.enter(&local.sheet, turns, &mut list, &mut notes);
+                width = sheets.room.measure;
+            }
+            let plan = entered.as_ref().filter(|_| part_end.is_none() && frame.is_none()).unwrap_or(story);
             let measure = frame.map_or(width, |f| f.measure);
             if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
             {
@@ -564,11 +613,7 @@ pub(super) fn all(
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
                     }
-                    let width = if scopes.is_empty() {
-                        measure
-                    } else {
-                        measure.min(page.writing.measure(page.content_area(0)))
-                    };
+                    let width = if scopes.is_empty() { measure } else { measure.min(sheets.room.wide) };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
                     scope.append_statement(None, plan, worker, &mut list, diagnostics)?;
                     names.push(Passage::frame(&names, plan.styles, &scope.body, Some(&scope.text))?);
@@ -628,7 +673,9 @@ pub(super) fn all(
                         list.push(Item::control(id, Control::Comic { fence, spread: script.is_spread() }, plan.styles));
                         continue;
                     }
-                    if let Some(item) = control(plan, id, b, name, enclosing.text.leading) {
+                    // Between boxes, a line is one of the grid of the pages.
+                    let line = if scopes.is_empty() && active.is_none() { &local.sheet.body } else { enclosing };
+                    if let Some(item) = control(plan, id, b, name, line.text.leading) {
                         list.push(item);
                         continue;
                     }
@@ -802,15 +849,14 @@ pub(super) fn all(
             let width = listing.as_ref().map_or_else(
                 || {
                     if style.span {
-                        page.writing.measure(page.content_area(0))
+                        sheets.room.wide
                     } else if frame.is_none()
                         && scopes.is_empty()
                         && part_end.is_none()
-                        && page.side.is_some()
-                        && page.side_text
+                        && sheets.room.side_text
                         && super::flow::turns::eligible(&semantic)
                     {
-                        page.writing.measure(frames[0])
+                        sheets.room.main
                     } else {
                         measure
                     }
@@ -975,12 +1021,93 @@ pub(super) fn all(
         }
         #[cfg(feature = "csl")]
         if let Some(index) = c.len().checked_sub(1) {
-            super::cited::append_list(plan, BlockId { chapter, index }, false, &mut list, worker, measure, job.cancel)?;
+            super::cited::append_list(
+                plan,
+                BlockId { chapter, index },
+                false,
+                &mut list,
+                worker,
+                sheets.room.measure,
+                job.cancel,
+            )?;
         }
         flush(&mut list, &mut notes);
     }
     routes.finish(&mut list)?;
     work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
-    Ok(list)
+    Ok(sheets.runs(list))
+}
+
+/// The measures of the sheets in effect.
+struct Room {
+    measure: f64,
+    main: f64,
+    wide: f64,
+    side_text: bool,
+}
+impl Room {
+    fn new(styles: &crate::Styles) -> Self {
+        let page = &styles.page;
+        let frames = page.frames(0, styles.body.rtl);
+        Self {
+            measure: frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min),
+            main: page.writing.measure(frames[0]),
+            wide: page.writing.measure(page.content_area(0)),
+            side_text: page.side.is_some() && page.side_text,
+        }
+    }
+}
+
+/// Where the geometry of the sheets changes. A section that asks for
+/// other sheets gets them where it opens a page. One that starts lower
+/// down waits for the next forced page.
+struct Sheets {
+    room: Room,
+    first: Arc<crate::Styles>,
+    current: Arc<crate::Styles>,
+    cuts: Vec<(usize, Arc<crate::Styles>)>,
+}
+impl Sheets {
+    fn enter(&mut self, wanted: &Arc<crate::Styles>, turns: bool, list: &mut Vec<Item>, notes: &mut Vec<Item>) {
+        if Arc::ptr_eq(wanted, &self.current) {
+            return;
+        }
+        // The controls that opened this page belong to it.
+        let from = self.cuts.last().map_or(0, |c| c.0);
+        let mut at = list.len();
+        let mut fresh = turns;
+        while at > from {
+            match &list[at - 1].content {
+                Content::Control(Control::Break { target, .. }) if *target != PageBreak::Column => fresh = true,
+                Content::Control(Control::EndPart) => fresh = true,
+                Content::Control(Control::Number(_)) => (),
+                _ => break,
+            }
+            at -= 1;
+        }
+        if !fresh && at > from {
+            return;
+        }
+        if wanted.settings["footnotes"]["placement"] != "chapterEnd" && !notes.is_empty() {
+            let count = notes.len();
+            list.splice(at..at, notes.drain(..));
+            at += count;
+        }
+        self.cuts.push((at, wanted.clone()));
+        self.current = wanted.clone();
+        self.room = Room::new(wanted);
+    }
+
+    fn runs(self, mut list: Vec<Item>) -> Vec<super::Run> {
+        let mut runs = Vec::with_capacity(self.cuts.len() + 1);
+        for (at, styles) in self.cuts.into_iter().rev() {
+            runs.push(super::Run { styles, items: list.split_off(at) });
+        }
+        if !list.is_empty() || runs.is_empty() {
+            runs.push(super::Run { styles: self.first, items: list });
+        }
+        runs.reverse();
+        runs
+    }
 }

@@ -19,7 +19,7 @@ use std::{
 
 /// Generated paragraphs of exercises count from here, clear of the ones a
 /// statement or a bibliography attaches to the same block.
-const FIRST: usize = 1 << 32;
+const FIRST: usize = 1 << 31;
 
 pub(super) enum Step<'a> {
     Body(usize, BodyBlock<'a>),

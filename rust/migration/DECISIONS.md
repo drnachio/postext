@@ -8678,3 +8678,26 @@ with the next kana. 1.x measures and paints that way. Cut a run
 that is not right to left at the same places (`paragraph/canvas.rs`)
 before it reaches the shaper. In a paragraph with tab stops, CJK
 text is measured one cell at a time and has no kerning between cells.
+
+## 319 — Start a run of pages where the sheet changes (#2679)
+
+A chapter can take a style of the book, and a styled heading can change
+the margins, columns, text and colours of its section. Resolve each
+combination once (`layout/scopes.rs`) as three styles: the sheets, the
+designs of the pages and the text. The section ends at a heading of the
+same level or higher, at a heading that ends sections and at a part.
+
+A new geometry starts a run of pages of its own. Each run is placed with
+one geometry, and the book is published after the last run is placed, so
+that running heads know the number of pages. A book in one style is one
+run and costs what it did.
+
+A palette recolours by link. Text takes the colour an entry had, designs
+and running heads take the entry they name.
+
+A `:::space` between boxes counts lines of the page grid, also in a
+section whose text has another line height.
+
+A section that changes the margins but starts in the middle of a page
+differs from 1.x. There, the next page takes the new margins. Here, the
+next page that a break starts takes them.

@@ -181,7 +181,18 @@ impl Outline {
         cancel.check()?;
         Ok(self.citations.get_or_init(|| Arc::new(edition)))
     }
+    #[cfg(feature = "publication")]
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
+        Self::build_with(doc, chapters, styles, |_| styles)
+    }
+
+    /// `local` gives the styles of a chapter set in its own.
+    pub(super) fn build_with<'a>(
+        doc: &Document,
+        chapters: &[Arc<ParsedChapter>],
+        styles: &'a Styles,
+        local: impl Fn(usize) -> &'a Styles,
+    ) -> Self {
         let mut out = Self {
             defaults: styles.settings["crossRefs"].clone(),
             caption_gap: styles.settings["captionStyle"]["labelNumberGap"].as_str().unwrap_or("\u{a0}").into(),
@@ -201,6 +212,8 @@ impl Outline {
             if scope != Some("chapter") && !article.is_null() && article != false {
                 out.through_document = true;
             }
+            let styles = local(c);
+            resources.styles = styles;
             out.numbering.advance(c, chapter, styles);
             let notes = &styles.settings["footnotes"];
             let continuous = matches!(notes["numbering"].as_str(), Some("document" | "book"));

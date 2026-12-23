@@ -12,17 +12,18 @@ use unicode_segmentation::UnicodeSegmentation;
 pub(super) type Overrides = BTreeMap<BlockId, BlockSettings>;
 pub(super) type Body<'a> = Vec<(BlockId, &'a Block)>;
 const BASE: usize = 1_600_000_000;
-pub(crate) fn resolve(
+pub(crate) fn resolve<'a>(
     chapters: &[Arc<ParsedChapter>],
-    styles: &Styles,
+    styles: &'a Styles,
+    local: impl Fn(usize) -> &'a Styles,
     locale: &str,
     cancel: &CancellationToken,
 ) -> Result<Exercises> {
     let mut result = Exercises::empty(styles, locale);
     let mut heads = [0usize; 2];
     let mut counters = BTreeMap::new();
-    for c in chapters {
-        result.append(c, styles, locale, cancel, &mut heads, &mut counters)?;
+    for (i, c) in chapters.iter().enumerate() {
+        result.append(c, local(i), locale, cancel, &mut heads, &mut counters)?;
     }
     Ok(result)
 }

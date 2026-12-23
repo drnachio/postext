@@ -81,6 +81,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         });
     }
     let plan = Geometry {
+        start: 0,
         chapters: &[],
         rows: super::RowOrigin::Paragraph,
         styles: old.styles(),

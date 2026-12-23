@@ -1,0 +1,197 @@
+//! The styles in effect along a book. A chapter can be set in a style of
+//! the book, and a styled heading can change the sheets and the text of
+//! its section. A change of sheet starts a run of pages of its own, so
+//! that the placement of a run reads one geometry.
+use crate::{BlockKind, Document, ParsedChapter, Result, Styles, project::merge_config};
+use serde_json::Value;
+use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
+
+// Settings with one value for the whole book. A chapter style cannot
+// change them.
+const BOOK: &[&str] = &[
+    "locale",
+    "direction",
+    "numerals",
+    "customFonts",
+    "symbolFont",
+    "resourceTypes",
+    "numbering",
+    "print",
+    "pdfGeneration",
+    "epubGeneration",
+    "braille",
+    "htmlViewer",
+    "canvasViewer",
+    "folio",
+    "production",
+    "cover",
+    "dieCuts",
+    "debug",
+    "checks",
+    "contrast",
+    "chapterStyles",
+    "composedViewerLeaf",
+    "markdown",
+    "conditions",
+    "variables",
+    "glossary",
+];
+const SHEET: &[&str] = &["sizePreset", "width", "height", "dpi", "cutLines", "binding"];
+
+/// Colours that replace entries of the palette, by the name of the entry.
+pub(super) type Palette = BTreeMap<Arc<str>, Arc<str>>;
+
+/// The styles of a section.
+#[derive(Clone)]
+pub(super) struct Local {
+    /// Its sheets.
+    pub sheet: Arc<Styles>,
+    /// The designs of its pages: the sheets in the colours of the section.
+    pub design: Arc<Styles>,
+    /// Its text.
+    pub text: Arc<Styles>,
+}
+
+struct Known {
+    chapter: Arc<Styles>,
+    section: Option<usize>,
+    palette: Palette,
+    local: Local,
+}
+
+/// Styles by chapter. The resolved ones outlive every pass of a layout.
+pub(super) struct Scopes {
+    chapters: Vec<Arc<Styles>>,
+    // The settings of the chapters set in a style. The others have the
+    // settings of the book.
+    configs: BTreeMap<usize, Arc<Value>>,
+    known: RefCell<Vec<Known>>,
+}
+
+// Give every colour linked to an entry its new value. The entries keep
+// theirs, for a sample printed in the text names a colour of the book.
+fn recolour(v: &mut Value, palette: &Palette) {
+    match v {
+        Value::Object(fields) => {
+            if let Some(hex) = fields.get("paletteId").and_then(Value::as_str).and_then(|id| palette.get(id)) {
+                fields.insert("hex".into(), hex.as_ref().into());
+            }
+            fields.iter_mut().filter(|(k, _)| *k != "colorPalette").for_each(|(_, v)| recolour(v, palette));
+        }
+        Value::Array(items) => items.iter_mut().for_each(|v| recolour(v, palette)),
+        _ => (),
+    }
+}
+
+/// The style a chapter names: in its front matter, on the part it opens
+/// with, or on the part it belongs to.
+fn chosen<'a>(chapter: &'a ParsedChapter, part: &mut Option<&'a str>) -> Option<&'a str> {
+    fn name(s: Option<&str>) -> Option<&str> {
+        s.map(str::trim).filter(|s| !s.is_empty())
+    }
+    let style = |b: &'a crate::Block| name(b.attrs.get("style").map(String::as_str));
+    let is_part = |b: &crate::Block| matches!(&b.kind, BlockKind::Begin(n) if n.as_ref() == "part");
+    let own = name(chapter.front.metadata["chapterStyle"].as_str());
+    let opening = chapter.block(0).filter(|b| is_part(b));
+    let result = own.or_else(|| opening.map_or(*part, style));
+    if let Some(last) = chapter.blocks().filter(|b| is_part(b)).last() {
+        *part = style(last);
+    }
+    result
+}
+
+impl Scopes {
+    pub fn new(doc: &Document, chapters: &[Arc<ParsedChapter>], book: &Arc<Styles>) -> Result<Self> {
+        let list = doc.config()["chapterStyles"].as_array().filter(|l| !l.is_empty());
+        let mut configs = BTreeMap::new();
+        let known_locals = RefCell::default();
+        let Some(list) = list else {
+            return Ok(Self { chapters: vec![book.clone(); chapters.len()], configs, known: known_locals });
+        };
+        let mut known = BTreeMap::<&str, (Arc<Styles>, Arc<Value>)>::new();
+        let mut part = None;
+        let mut result = Vec::with_capacity(chapters.len());
+        for (number, chapter) in chapters.iter().enumerate() {
+            let Some(style) = chosen(chapter, &mut part).and_then(|id| list.iter().find(|s| s["id"] == id)) else {
+                result.push(book.clone());
+                continue;
+            };
+            let id = style["id"].as_str().unwrap_or_default();
+            if let Some((styles, config)) = known.get(id) {
+                result.push(styles.clone());
+                configs.insert(number, config.clone());
+                continue;
+            }
+            let mut own = style["config"].clone();
+            if let Some(fields) = own.as_object_mut() {
+                BOOK.iter().for_each(|k| drop(fields.shift_remove(*k)));
+                if let Some(page) = fields.get_mut("page").and_then(Value::as_object_mut) {
+                    SHEET.iter().for_each(|k| drop(page.shift_remove(*k)));
+                }
+            }
+            let config = merge_config(doc.config(), &own);
+            let styles = Arc::new(Styles::resolve(&config, doc.default_text_language())?);
+            let config = Arc::new(config);
+            configs.insert(number, config.clone());
+            known.insert(id, (styles.clone(), config));
+            result.push(styles);
+        }
+        Ok(Self { chapters: result, configs, known: known_locals })
+    }
+
+    pub fn chapter(&self, index: usize) -> &Arc<Styles> {
+        &self.chapters[index]
+    }
+
+    /// Whether every chapter has the same settings.
+    pub fn uniform(&self) -> bool {
+        self.chapters.windows(2).all(|w| Arc::ptr_eq(&w[0], &w[1]))
+    }
+
+    /// The styles in effect in a section of a chapter, in the colours of
+    /// its part and its own.
+    pub fn local(
+        &self,
+        doc: &Document,
+        chapter: usize,
+        section: Option<&crate::HeadingSection>,
+        part: Option<&Palette>,
+    ) -> Result<Local> {
+        let own = self.chapter(chapter);
+        let index = section.map(|s| s.index);
+        let mut palette = part.cloned().unwrap_or_default();
+        if let Some(i) = index
+            && let Some(fields) = own.settings["headingStyles"][i]["palette"].as_object()
+        {
+            for (id, hex) in fields.iter().filter_map(|(k, v)| Some((k, v.as_str()?))) {
+                let hex = if hex.starts_with('#') { hex.into() } else { format!("#{hex}").into() };
+                palette.insert(id.as_str().into(), hex);
+            }
+        }
+        if index.is_none() && palette.is_empty() {
+            return Ok(Local { sheet: own.clone(), design: own.clone(), text: own.clone() });
+        }
+        let mut known = self.known.borrow_mut();
+        if let Some(k) =
+            known.iter().find(|k| k.section == index && Arc::ptr_eq(&k.chapter, own) && k.palette == palette)
+        {
+            return Ok(k.local.clone());
+        }
+        let sheet = |styles: &Arc<Styles>| -> Result<_> {
+            let found = index.map(|i| styles.section(i)).transpose()?.unwrap_or_default();
+            let sheet = found.sheet.map_or_else(|| styles.clone(), Arc::new);
+            let text = found.text.map_or_else(|| sheet.clone(), Arc::new);
+            Ok((sheet, text))
+        };
+        let (geometry, mut text) = sheet(own)?;
+        let mut design = geometry.clone();
+        if !palette.is_empty() {
+            let mut config = self.configs.get(&chapter).map_or_else(|| doc.config().clone(), |c| (**c).clone());
+            recolour(&mut config, &palette);
+            (design, text) = sheet(&Arc::new(Styles::resolve(&config, doc.default_text_language())?))?;
+        }
+        let local = Local { sheet: geometry, design, text };
+        known.push(Known { chapter: own.clone(), section: index, palette, local: local.clone() });
+        Ok(local)
+    }
+}

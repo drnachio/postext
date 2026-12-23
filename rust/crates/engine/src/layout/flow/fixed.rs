@@ -310,6 +310,7 @@ impl Prepared {
             }
         }
         let geometry = Geometry {
+            start: 0,
             chapters: plan.chapters,
             rows: super::RowOrigin::Frame,
             styles: plan.styles,
