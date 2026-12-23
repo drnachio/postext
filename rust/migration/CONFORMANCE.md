@@ -12998,3 +12998,29 @@ period included in the original link and three with different page
 anchors. Retain these checks across the spacing change. Use
 `--before` to keep both original recordings fixed and `--details`
 to see which elements differ.
+
+### The heading at the start of the next column (#2626, #2637)
+
+At f52190bcb [all 384 heading runs](results/heading-runs-direct.json)
+agree across the original hosts, optimized native Rust and bare
+WASM, up from 60 states. Check `--runs --require` with
+`--before results/heading-runs-before.json` and `--check
+results/heading-runs-direct.json` using the
+[paired controls](#children-and-heading-sequences-after-an-opener-2493-2626-2637).
+This includes 556 pages, 1,412 columns, 1,536 headings, 384 slots
+and 3,456 body lines with their original source ranges.
+
+The [tests](../crates/engine/tests/heading_bands.rs) isolate three
+effects. A three-line paragraph can meet the requested two lines
+after the heading and still fail the minimum of two lines on the
+other side of the break. A heading at the start of column two
+can sit 314.5 pt below the page content origin even though its
+column starts at 300 pt. A whole extra line above the first of
+four headings on the new page changes the remaining unpainted
+space charged on the previous page from 40.5 to 52.5 pt.
+
+The direct spacing adjustment here is limited to a continuous
+one-column group under an opening design with a free foot. The
+previous panel, preceding-band, short, limit and design runs all
+remain exact. The broader keeper series matches 268 of 288. The
+remaining controls contain explicit spaces or figures.

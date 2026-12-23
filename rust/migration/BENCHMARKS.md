@@ -18031,3 +18031,26 @@ The original constructs a fresh document for a revision and the
 native session edits the prior document. Neither cost is inside the
 writer interval. Different ZIP storage, fixed representations, style
 coverage and the known lost directives prevent a speedup claim.
+
+### Placing heading runs at a break (#2626, #2637)
+
+The [same controls](#heading-sequences-and-inset-continuations-2493-2626-2637)
+at f52190bcb use the original reference measurements. [Direct
+results](results/heading-runs-direct.json) give these medians of
+the per-document p50 / p95 / p99, in ms on the M4.
+
+| Host | Compose | Edit | Peak process RSS (bytes) |
+| --- | --- | --- | ---: |
+| Direct | .109063 / .258501 / .346604 | .066271 / .151562 / .212813 | 182288384 |
+| Bare WASM | .138979 / .328187 / .479875 | .085084 / .166063 / .278562 | 488587264 |
+
+Direct full-build median requests changed from 1,208 to 1,184.5,
+bytes from 217,435.5 to 217,704. The edit changed from 722 to
+722.5 requests and from 131,333 to 132,323 bytes. Its median rose
+from .063500 to .066271 ms. Tests were running concurrently. This
+is a correctness change. The optimized runners were 10,669,616 and
+11,459,335 bytes. The two isolated packaged WASM builds both gave
+SHA-256 `99fa9e8aea9405871757a46d46efdb71140bdce28c693af2eacc8d1a05cc028c`,
+1,368,420 raw and 567,013 compressed bytes. The native compute
+addon was 2,220,544 bytes. No existing packed stride or exported
+binding signature changed.
