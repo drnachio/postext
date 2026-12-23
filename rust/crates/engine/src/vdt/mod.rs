@@ -14,6 +14,7 @@ pub use composed::{
     ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, FramePanel, FrameSurface, FrameText,
     ProjectedFragment,
 };
+pub use findings::CalloutOverflow;
 pub(crate) use findings::Findings;
 mod heading;
 pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText};

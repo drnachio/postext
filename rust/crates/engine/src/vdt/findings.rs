@@ -4,6 +4,16 @@
 use crate::{BlockId, Diagnostic, Offset, ParsedChapter, SourceRange};
 use std::sync::{Arc, OnceLock};
 
+/// Placement details for a `calloutOverflow` diagnostic. The owning
+/// [Diagnostic] supplies the page and the full source of the box.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CalloutOverflow {
+    /// Zero-based flow column of the final fragment.
+    pub column: usize,
+    /// Depth beyond the available column in layout pixels, before snapping.
+    pub overflow_px: f64,
+}
+
 #[derive(Clone, Debug, Default)]
 struct Anchor {
     index: usize,
@@ -18,6 +28,7 @@ struct Index {
     // exclusive end through this point in the chapter, including overlaps.
     protected: Vec<(BlockId, usize)>,
     pages: Vec<usize>,
+    callouts: Vec<(usize, CalloutOverflow)>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -60,7 +71,7 @@ impl Findings {
         }
         pages.sort_unstable();
         pages.dedup();
-        Index { original, anchors, protected, pages }
+        Index { original, anchors, protected, pages, callouts: Vec::new() }
     }
 
     /// A newly appended sheet can add static page-only findings after
@@ -183,8 +194,11 @@ impl super::Page {
 impl super::VisualDocument {
     // Source and page corrections must precede the invalidation index.
     // Reuse the new document's unique allocation and borrow its chapters.
-    pub(crate) fn attach_findings(&mut self, original: Vec<Diagnostic>) {
-        let index = Findings::build(original, |i| self.chapter(i));
+    pub(crate) fn attach_findings(&mut self, original: Vec<Diagnostic>, callouts: Vec<(usize, CalloutOverflow)>) {
+        let mut index = Findings::build(original, |i| self.chapter(i));
+        debug_assert!(callouts.windows(2).all(|p| p[0].0 < p[1].0));
+        debug_assert!(callouts.iter().all(|&(i, _)| index.original[i].code == "calloutOverflow"));
+        index.callouts = callouts;
         *Arc::make_mut(&mut self.diagnostics.index) = index;
         self.diagnostics.reset(false, self.pages.extent());
     }
@@ -265,6 +279,15 @@ impl super::VisualDocument {
         let offset = index.checked_sub(self.diagnostics.index.original.len())?;
         let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
         page.placement_findings().nth(offset - start)
+    }
+
+    /// Extra geometry for a `calloutOverflow` returned by
+    /// [Self::diagnostic]. The index belongs to this revision. Returns
+    /// `None` for every other diagnostic or an out-of-range index.
+    pub fn diagnostic_callout(&self, index: usize) -> Option<CalloutOverflow> {
+        let entries = &self.diagnostics.index.callouts;
+        let i = entries.binary_search_by_key(&index, |e| e.0).ok()?;
+        Some(entries[i].1)
     }
 
     /// Line that produced this placement finding, if any. The address

@@ -393,6 +393,10 @@ pub(super) fn quality(snapshot: &Snapshot) -> Value {
             item["text"] = line.text().into();
             content.push(item);
         } else {
+            if let Some(extra) = snapshot.diagnostic_callout(i) {
+                item["columnIndex"] = extra.column.into();
+                item["overflowPx"] = extra.overflow_px.into();
+            }
             placement.push(item);
         }
     }

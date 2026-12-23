@@ -191,13 +191,17 @@ impl Flow {
                 self.page(PageBreak::Column, false, cols, out);
                 continue;
             } else {
-                // No legal cut even on an empty column. Force progress
-                // and let preflight report any overflow.
-                frame.fit(start, room).max(start + 1)
+                // An arbitrary cut here could leave a single text line
+                // on either side or detach a child from its own frame.
+                // Keep all the remaining rows and warn on the final pass.
+                frame.rows()
             };
             attempts = 0;
             let last = end == frame.rows();
             let natural = frame.depth(start..end);
+            if last && natural > room + FIT_EPS {
+                out.callout_excess.insert(index, natural - room);
+            }
             // Each fragment pays the bottom margin. Grid space may
             // consume the last fraction of a line, never the ink.
             let snapped = snap(y + natural + item.style.after);

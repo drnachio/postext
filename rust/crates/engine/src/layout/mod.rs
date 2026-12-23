@@ -340,6 +340,7 @@ fn compose_reusing(
         work.heading_shifted = false;
         work.sheets.clear();
         work.media.clear();
+        work.callout_overflows.clear();
         let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
         job.send(Stage::Paginate, 0, Some(items.len()))?;
         let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, &mut work, job)?;
@@ -413,6 +414,7 @@ fn compose_reusing(
     opening::findings(doc, &result, &chapters, &mut diagnostics);
     let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
     let media = std::mem::take(&mut work.media);
+    let callout_overflows = std::mem::take(&mut work.callout_overflows);
     let unreserved = work.unreserved && stats.passes == 1;
     let tail = work.tail.take().filter(|_| unreserved && stats.converged).map(|mut tail| {
         tail.running = running;
@@ -444,6 +446,6 @@ fn compose_reusing(
     if !media.is_empty() {
         snapshot.locate_media_reports(&mut diagnostics, &media, job.cancel)?;
     }
-    snapshot.attach_findings(diagnostics);
+    snapshot.attach_findings(diagnostics, callout_overflows);
     Ok(snapshot)
 }

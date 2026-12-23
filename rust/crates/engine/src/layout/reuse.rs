@@ -53,6 +53,7 @@ pub(super) struct Working<'a> {
     pub restarts: Vec<usize>,
     // Indices of legacy media reports and their catalog keys for this pass.
     pub media: Vec<(usize, Arc<str>)>,
+    pub callout_overflows: Vec<(usize, crate::vdt::CalloutOverflow)>,
     pub sheets: std::collections::BTreeMap<BlockId, super::SheetPlan>,
 }
 impl<'a> Working<'a> {
@@ -62,6 +63,7 @@ impl<'a> Working<'a> {
             pages: None,
             restarts: Vec::new(),
             media: Vec::new(),
+            callout_overflows: Vec::new(),
             sheets: Default::default(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             sensitive: BTreeSet::new(),

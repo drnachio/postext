@@ -2134,6 +2134,23 @@ These weights are independent of pointer size. Excess expansion returns
 `Error::Limit("inherited callout styles")`. This check is separate
 from the compressed and decoded input budgets.
 
+### Check a callout that exceeds its column
+
+When no legal cut fits on an empty column, the last frame can
+extend beyond the available space. This can leave text outside
+the printable area. Resolve `calloutOverflow` before publishing.
+The diagnostic covers the full callout source and identifies the
+page that contains the excess. For that diagnostic index,
+`book.diagnostic_callout(index)` gives a `vdt::CalloutOverflow`.
+Its `column` is zero-based. Its `overflow_px` is measured before
+the following text snaps to the grid. Other indices return `None`.
+After an edit read the index and its geometry on the new snapshot.
+
+This replaces the generic `frame-overflow` warning for a callout
+in running text. Check that code as well for composed pages and
+other objects. To check a converted Markdown resource or a caption
+that prints only its number, query `book.content_notices()`.
+
 ### Query an authored callout field
 
 A callout has a normal source address. `Fragment::bounds` covers

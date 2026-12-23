@@ -72,6 +72,9 @@ struct Pagination {
     // A directive consumes room without increasing the height of
     // either neighbouring fragment. Keep ordinary slices compact.
     gaps: BTreeMap<(usize, usize, usize), f64>,
+    // At most the final slice of a callout can have no legal cut.
+    // Key by item so float retries and band ordering can move slices.
+    callout_excess: BTreeMap<usize, f64>,
     blanks: Vec<Padding>,
     requested_pages: usize,
     fixed: BTreeMap<usize, (usize, usize)>,
@@ -590,6 +593,16 @@ impl Flow {
             // even though the body paginator supplied its sheet.
             let isolated = matches!(&items[index].content, Content::Display(d)
                 if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_) | crate::vdt::Object::Comic(_))));
+            if let Content::Inset(frame) = &items[index].content {
+                // Short boxes, including empty and single-child frames,
+                // travel through the ordinary column packer.
+                let free = group.available(loc[2], loc[3], wide, cfg.col_height);
+                let room = free - top - geo[0];
+                let natural = frame.depth(0..frame.rows());
+                if natural > room + FIT_EPS {
+                    out.callout_excess.insert(offset + index, natural - room);
+                }
+            }
             let depth = match &items[index].content {
                 Content::Designed(head) => {
                     // Pagination retains the full claim. Only the
@@ -1308,7 +1321,27 @@ pub(super) fn paginate(
                     diagnostics.push(finding);
                 }
             }
-            if (s.floating && s.y < -FIT_EPS) || s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
+            if let Content::Inset(inset) = &item.content {
+                if s.lines.end == inset.rows()
+                    && let Some(&overflow_px) = placed.callout_excess.get(&s.item)
+                {
+                    let chapter = &plan.chapters[item.id.chapter];
+                    let mut d = Diagnostic::warning(
+                        "calloutOverflow",
+                        format!("Callout extends {overflow_px} px beyond column {}", s.column),
+                    );
+                    d.page = Some(index);
+                    d.source = chapter.range(item.id.index).map(|mut range| {
+                        if let Some(last) = chapter.range(inset.end) {
+                            range.end = last.end;
+                        }
+                        range
+                    });
+                    let detail = crate::vdt::CalloutOverflow { column: s.column, overflow_px };
+                    work.callout_overflows.push((diagnostics.len(), detail));
+                    diagnostics.push(d);
+                }
+            } else if (s.floating && s.y < -FIT_EPS) || s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);
                 d.source = crate::vdt::placement_source(

@@ -92,3 +92,97 @@ fn outer_margins_collapse_and_the_inner_leading_controls_rows_and_gaps() {
     assert_eq!(table(&nested), (92., 45.));
     assert_eq!(top(&nested, "Beyond."), 152.);
 }
+
+fn overflow(view: &Snapshot, src: &str, page: usize, excess: f64) {
+    let findings = view.diagnostics();
+    // The test face lacks the owl. Verify that even an earlier
+    // unrelated warning leaves the sparse lookup at the right index.
+    let index = usize::from(src.starts_with('🦉'));
+    if index == 1 {
+        assert_eq!(findings[0].code, "missing-glyphs");
+        assert_eq!(view.diagnostic_callout(0), None);
+    }
+    assert_eq!(findings.len(), index + 1, "{src} {findings:?}");
+    let issue = &findings[index];
+    assert_eq!(issue.code, "calloutOverflow");
+    assert_eq!(issue.page, Some(page));
+    let source = issue.source.unwrap();
+    let start = src.find(":::callout").unwrap();
+    let end = src.rfind(":::").unwrap() + 3;
+    assert_eq!(source.bytes(), start..end);
+    assert_eq!(source.start.utf16, src[..start].encode_utf16().count());
+    assert_eq!(source.end.utf16, src[..end].encode_utf16().count());
+    assert_eq!(view.diagnostic(index).as_ref(), Some(issue));
+    assert_eq!(view.diagnostic_line(index), None);
+    let extra = view.diagnostic_callout(index).unwrap();
+    assert_eq!(extra.column, 0);
+    assert_eq!(extra.overflow_px, excess);
+    assert!(view.diagnostic_callout(index + 1).is_none());
+}
+
+#[test]
+fn no_legal_cut_reports_the_whole_source_and_keeps_both_minima() {
+    let e = engine();
+    let src = input("One.\n\nTwo.\n\nThree.");
+    let mut cfg = settings();
+    cfg["page"]["height"]["value"] = json!(93);
+    cfg["calloutStyles"][0]["keepTogether"] = json!(false);
+    let mut session = e.session(book(&src, cfg)).unwrap();
+    let initial = session.compose().unwrap();
+    overflow(&initial, &src, 1, 4.);
+    assert_eq!(initial.page(1).unwrap().fragments[0].bounds.height, 57.);
+    let at = src.find("Three.").unwrap();
+    let insert = "More.\n\n";
+    let next = session.edit(Edit::new(&initial, 0, at..at, insert)).unwrap().snapshot;
+    assert_eq!(next.diagnostic_count(), 0);
+    assert_eq!(next.diagnostic_callout(0), None);
+    for page in [1, 2] {
+        assert_eq!(next.page(page).unwrap().fragments[0].bounds.height, 45.);
+    }
+    let fresh = e.compose(next.document()).unwrap();
+    assert!(next.pages().eq(fresh.pages()));
+    assert_eq!(next.diagnostics(), fresh.diagnostics());
+    let last = session.edit(Edit::new(&next, 0, at..at + insert.len(), "")).unwrap().snapshot;
+    overflow(&last, &src, 1, 4.);
+    let edited = session.edit(Edit::new(&last, 0, 0..0, "🦉 ")).unwrap().snapshot;
+    overflow(&edited, &format!("🦉 {src}"), 1, 4.);
+    overflow(&initial, &src, 1, 4.);
+}
+
+#[test]
+fn only_the_unsplittable_remainder_overflows_even_when_keep_is_requested() {
+    let e = engine();
+    let text = (1..=18).map(|i| format!("Line {i}.")).collect::<Vec<_>>().join("\n\n");
+    let src = input(&text);
+    for keep in [false, true] {
+        let mut cfg = settings();
+        cfg["page"]["height"]["value"] = json!(127);
+        cfg["calloutStyles"][0]["keepTogether"] = json!(keep);
+        cfg["calloutStyles"][0]["splitMinLines"] = json!(5);
+        let view = e.compose(&book(&src, cfg)).unwrap();
+        overflow(&view, &src, 3, 30.);
+        let boxes: Vec<_> = view
+            .pages()
+            .flat_map(|p| p.fragments.iter())
+            .filter(|f| f.callout.is_some())
+            .map(|f| f.bounds.height)
+            .collect();
+        assert_eq!(boxes, [81., 81., 117.]);
+    }
+}
+
+#[test]
+fn a_box_with_a_single_line_uses_the_same_tolerance_as_a_split_box() {
+    let e = engine();
+    let src = input("One.");
+    for (height, warn) in [(73., false), (72.995, false), (72.98, true)] {
+        let mut cfg = settings();
+        cfg["page"]["height"]["value"] = json!(height);
+        let view = e.compose(&book(&src, cfg)).unwrap();
+        if warn {
+            overflow(&view, &src, 1, 73. - height);
+        } else {
+            assert!(view.diagnostics().is_empty());
+        }
+    }
+}
