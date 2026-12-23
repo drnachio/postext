@@ -18210,3 +18210,53 @@ addon and session module weigh 14,914,048, 17,589,104 and 18,438,220
 bytes. Styling and navigation coverage still differ and the original
 fixed HTML has a different representation. The fixed HTML results
 favor the original on both inputs.
+
+### Replaying the boundary measurements without a build (#2446, #2636)
+
+The new runs use the same M4, 32 GiB, serial probes and original
+inputs as [the first set](#recording-the-boundary-sources-2566-2636).
+Run the [four-host comparisons](CONFORMANCE.md#checking-directive-ownership-without-moving-a-line-2566-2636)
+in the order `--space --invalid`, `--space`, `--inside` and `--grids`.
+Use separate release targets at 89f5f7b1f and 64b280d87 and finish
+both builds before measuring. Check the original and updated receipts
+respectively and give `--output` a fresh path. Each cell gives the
+median of the individual edit percentiles, in ms. The two sets
+include the change in handling invalid top margins.
+
+| Input | Rust prior p50 / p95 / p99 | Rust current p50 / p95 / p99 | Bare WASM current p50 / p95 / p99 | Median requests / bytes, native |
+| --- | --- | --- | --- | --- |
+| [Body, prior](results/heading-space-prior-idle.json) and [current](results/heading-space-current-idle.json) | .003916 / .004000 / .004084 | .003875 / .003980 / .004083 | .004875 / .005083 / .005730 | 56 / 7,670 |
+| [Box, prior](results/heading-inside-prior-idle.json) and [current](results/heading-inside-current-idle.json) | .003875 / .003958 / .004000 | .003875 / .004000 / .004042 | .004708 / .004854 / .005166 | 64 / 8,826 |
+| [Grid, prior](results/heading-grids-prior-idle.json) and [current](results/heading-grids-current-idle.json) | .003917 / .004042 / .004125 | .003917 / .004042 / .004125 | .004750 / .004917 / .005083 | 60 / 8,344 |
+| [Invalid, prior](results/heading-space-unknown-prior-idle.json) and [current](results/heading-space-unknown-current-idle.json) | .003875 / .004000 / .004063 | .003959 / .004125 / .004250 | .004750 / .004959 / .005687 | 57 / 7,718 |
+
+The 1,504 valid states still match on each build. The 256 invalid
+states retain the discrepancies in their respective receipts. Each
+median edit requests 16 additional bytes. The box and grid p95 values
+are well below the concurrent runs. The order of the runs and noise
+at this scale preclude attributing the small changes to the index.
+
+For [the final page](results/composed/end-after-boundaries.json),
+repeat [the column procedure](#physical-column-debits-2621) with
+`flow_edits` at d349caafd and 85440a636. This interval also includes
+the opener, grid and paragraph changes. The test uses 101 changes
+per size and direction pair, alternating the removal and addition
+of one final page. The two columns of percentiles below are both
+for the later build. Page counts refer to the shorter book.
+
+| Initial pages | Plain p50 / p95 / p99 ms | Running matter p50 / p95 / p99 ms | Shared pages | Extra bytes at first composition |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | .018542 / .022084 / .022542 | .014334 / .021125 / .022167 | 99 | 1,616 |
+| 500 | .012791 / .013709 / .015041 | .015625 / .021250 / .022042 | 499 | 8,016 |
+| 1,000 | .015334 / .019000 / .022917 | .023167 / .027792 / .035333 | 999 | 16,016 |
+| 5,000 | .022875 / .029459 / .038625 | .031667 / .047000 / .054333 | 4,999 | 80,016 |
+
+At 5,000 pages the earlier p95 was .031042 ms for plain pages
+and .040917 ms with running matter. Each change parses and measures
+one paragraph and processes three, preserving the previous work
+counts. Both later medians are 212 allocation requests and 32,575
+bytes, up 32 bytes. Paragraph preview p95 is .032583 and .035042 ms.
+Initial composition took 214.014 and 238.526 ms in single runs.
+Peak process RSS was 91,078,656 and 418,201,600 bytes. These probes
+cover an edit at the end of a retained book. Whole-book counters,
+changes near the beginning and host rendering require separate tests.
