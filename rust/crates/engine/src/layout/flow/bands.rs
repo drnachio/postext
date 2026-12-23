@@ -163,6 +163,7 @@ impl<'a> Bands<'a> {
     }
 
     fn emit(&mut self, end: Option<f64>) {
+        let band = self.columns.last().map_or(0, |col| col.band + 1);
         let late = self.cap().is_some_and(|cut| cut.after_layout);
         let cap = self.cap().map(|cut| cut.depth);
         for (c, &frame) in self.frames.iter().enumerate() {
@@ -195,7 +196,7 @@ impl<'a> Bands<'a> {
             let flow_bounds = self.mode.physical(frame, 0., begin, measure, height);
             self.columns.push(Column {
                 index: self.columns.len(),
-                band: self.band - usize::from(self.opener.is_some()),
+                band,
                 spanning: false,
                 bounds,
                 flow_bounds,
@@ -227,7 +228,9 @@ impl<'a> Bands<'a> {
         fragments: &mut Vec<Fragment>,
     ) {
         if s.wide && !s.floating && matches!(item.content, super::Content::Designed(_)) {
-            if self.start > 0. || self.slots.iter().any(|ids| !ids.is_empty()) {
+            if let Some(break_at) = self.layout.boundaries.get(&(self.page, self.band)) {
+                self.emit(Some(break_at.bottom));
+            } else if self.start > 0. || self.slots.iter().any(|ids| !ids.is_empty()) {
                 self.emit(Some(s.y));
             }
             // The remaining frames start on the page grid. Body rows
@@ -265,7 +268,7 @@ impl<'a> Bands<'a> {
             append(geometry, item, s, piece, &mut ids, fragments);
             self.columns.push(Column {
                 index: self.columns.len(),
-                band: self.band,
+                band: self.columns.last().map_or(0, |c| c.band),
                 spanning: true,
                 bounds,
                 flow_bounds: bounds,
@@ -294,6 +297,14 @@ impl<'a> Bands<'a> {
         }
     }
     pub fn finish(mut self) -> Arc<[Column]> {
+        // A keep-with-next rollback may leave the last band empty.
+        if let Some(&cut) = self.layout.boundaries.get(&(self.page, self.band)) {
+            self.emit(Some(cut.bottom));
+            self.band += 1;
+            self.start = cut.top;
+            self.opener = None;
+            self.used.fill(Position { bottom: self.start, ..Position::default() });
+        }
         self.emit(None);
         self.columns.into()
     }

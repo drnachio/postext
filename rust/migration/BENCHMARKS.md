@@ -17379,3 +17379,32 @@ In column order, peak process RSS in bytes was 753,041,408 /
 bytes at p50 were 1,388.5 and 325,275 on full composition, then
 648 and 122,483 on the edit. The [result](results/heading-middle-before.json)
 preserves every observed difference, including subsequent flow.
+
+### Placing the next title under the preceding columns (#2626)
+
+Repeat [the baseline](#mid-page-opening-baseline-2626), retaining
+`--before`. Use `--require --check rust/migration/results/heading-middle-direct.json`
+on the checker. The [first run](results/heading-middle-direct.json)
+overlapped the workspace build. It shows a much higher p99 for both
+direct targets. To test repeatability, run the archived 836274f2d
+binaries and the changed binaries in sequence against the same
+host input. Validate each direct digest and every recorded difference
+against the corresponding report. The [paired run](results/heading-middle-paired.json)
+keeps the digests, RSS, allocations and latency for each binary.
+
+| Direct execution | Full p50 / p95 / p99 ms | Edit p50 / p95 / p99 ms | Peak RSS bytes |
+| --- | ---: | ---: | ---: |
+| Rust first run | .14540 / .23167 / .35310 | .05954 / .07633 / .11079 | 184,188,928 |
+| Bare WASM first run | .18850 / .29810 / .58398 | .07919 / .10150 / .15650 | 464,420,864 |
+| Rust paired before | .14190 / .14829 / .15290 | .05785 / .06119 / .06481 | 184,107,008 |
+| Rust paired after | .14317 / .14829 / .15575 | .05925 / .06250 / .06571 | 184,401,920 |
+| Bare WASM paired before | .18354 / .19254 / .19948 | .07683 / .08198 / .08748 | 472,694,784 |
+| Bare WASM paired after | .18481 / .19181 / .20277 | .07700 / .08148 / .08652 | 474,365,952 |
+
+The M4 repeat has the same 76 and 384 exact states as the
+original pair. Both runs of the new code use 1,390.5 native
+allocation requests and 325,843 bytes for full composition and
+651.5 requests and 122,871 bytes for a retained edit at the median.
+That is an increase of 568 and 388 bytes respectively. The high
+p99 values did not recur in the paired run. Host activity was
+uncontrolled in both runs. Keep the two measurements separate.

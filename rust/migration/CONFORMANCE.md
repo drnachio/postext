@@ -11830,3 +11830,23 @@ has its own position in the reference VDT. When the initial fit
 test fails, the previous band remains open until the page foot.
 [Decision 260](DECISIONS.md#260--let-a-later-title-open-a-band-without-losing-the-previous-foot-2626)
 records the distinction.
+
+### Two sides of a mid-page cut (#2626)
+
+The [direct replay](results/heading-middle-direct.json) matches
+both original builds on all 384 states, including all 464 heading
+slots and 2,054 column records. The accepted cut and new column
+origin are separate. A heading kept with a paragraph can leave
+an empty receiver after the cut. The [integration tests](../crates/engine/tests/heading_bands.rs)
+reconstruct that sequence, move the heading to page zero, undo
+the change and compare both revisions with a clean book. Three
+successive titles exercise public band numbers, reference destinations
+and cursor geometry from one to four columns.
+
+The 200 short, 64 limit and 84 basic design controls stay exact.
+The six other opener group counts are unchanged. Replaying all 49
+composed suites against 836274f2d changed no raw case. The nested
+112-state check still verifies its 68 slot reports, six inset
+addition orders and two extra diagnostics on both overflow states.
+The short paragraphs after each title in this group do not cover
+a run of lower-level headings or a callout kept with that title.

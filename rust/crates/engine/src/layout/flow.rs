@@ -7,6 +7,7 @@ mod fitting;
 pub(super) mod fixed;
 mod floats;
 mod growth;
+mod heading;
 mod notes;
 mod pages;
 mod panels;
@@ -60,6 +61,7 @@ struct Pagination {
     // Each closing row belongs to one column band. A spanning
     // item can leave several differently capped bands on one page.
     caps: BTreeMap<(usize, usize), Cut>,
+    boundaries: BTreeMap<(usize, usize), heading::Boundary>,
     // A heading refund returns the box height, keeping any collapsed
     // space in that column without stretching its last text fragment.
     heading_space: BTreeMap<(usize, usize, usize), f64>,
@@ -354,7 +356,9 @@ impl Flow {
         let section = self.cursor.page_index;
         let opening =
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
-        let wide = items[0].style.span && config.cols_per_page > 1 && opening.is_none();
+        let wide = items[0].style.span
+            && opening.is_none()
+            && (config.cols_per_page > 1 || out.boundaries.contains_key(&(section as usize, self.band)));
         self.pack(plan, items, config.baseline_grid);
         if continuation > 0 {
             self.ints[0] -= continuation as u32;
@@ -561,12 +565,17 @@ impl Flow {
             {
                 self.top += config.baseline_grid;
             }
+            let designed = matches!(items[0].content, Content::Designed(_));
+            if designed && !self.heading_follows {
+                self.top += self.cursor.pending_spacing;
+            }
             // The first column holds the heading. The remaining ones
             // have only a reservation. Only an empty column spends
             // one of the four moves allowed before an emergency cut.
             self.cursor = FlowCursor {
                 page_index: self.cursor.page_index,
-                blocks_in_col: u32::from(matches!(items[0].content, Content::Designed(_))),
+                blocks_in_col: u32::from(designed),
+                pending_spacing: if designed && self.heading_follows { self.cursor.pending_spacing } else { 0. },
                 ..FlowCursor::default()
             };
         }
@@ -689,7 +698,9 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         if item.style.break_before != PageBreak::Auto {
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
         }
-        let wide = item.style.span && columns > 1;
+        flow.heading_band(plan, &items[i..], config, space, &mut out);
+        let wide = item.style.span
+            && (columns > 1 || out.boundaries.contains_key(&(flow.cursor.page_index as usize, flow.band)));
         if wide
             && item.is_strip()
             && !out.caps.contains_key(&(flow.cursor.page_index as usize, flow.band))

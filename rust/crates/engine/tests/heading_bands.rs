@@ -394,3 +394,112 @@ fn the_title_column_does_not_spend_an_empty_column_retry() -> Result<()> {
     assert_eq!(first.columns[1].used, 5.);
     Ok(())
 }
+
+fn later_title(columns: usize, depth: f64) -> Value {
+    let mut cfg = config();
+    cfg["page"]["width"] = json!({"value":40+columns*180,"unit":"pt"});
+    cfg["layout"] = if columns == 1 {
+        json!({"layoutType":"single"})
+    } else if columns == 2 {
+        json!({"layoutType":"double"})
+    } else {
+        json!({"layoutType":"multiple","columnCount":columns})
+    };
+    cfg["headings"]["balancing"] = json!({"enabled":false});
+    cfg["bodyText"]["avoidWidows"] = json!(true);
+    cfg["bodyText"]["widowMinLines"] = json!(2);
+    let h = &mut cfg["headings"]["levels"][0];
+    h["spanBreak"] = json!(false);
+    h["marginTop"] = json!({"value":27,"unit":"pt"});
+    h["marginBottom"] = json!({"value":0,"unit":"pt"});
+    h["snapToGrid"] = json!(true);
+    h["advancedDesign"] = json!({"enabled":true,"minHeight":{"value":depth,"unit":"pt"},
+        "slot":{"elements":[{"id":"title","kind":"text","content":"{titleText}"}]}});
+    cfg
+}
+
+#[test]
+fn three_bands_keep_their_own_cut_gap_destination_and_editable_rows() -> Result<()> {
+    let e = engine()?;
+    let raw = "# Wind {#wind}\n\nSafe.\n\n# Rain {#rain}\n\nReef.\n\n# Snow {#snow}\n\nAnchor.";
+    for count in 1..=4 {
+        let cfg = later_title(count, 48.);
+        let mut session = e.session(Document::markdown(raw).with_config(cfg)?)?;
+        let v = session.compose()?;
+        assert_eq!(v.page_count(), 1);
+        let p = v.page(0).unwrap();
+        assert_eq!(p.columns.len(), count * 3);
+        for (i, key) in ["wind", "rain", "snow"].into_iter().enumerate() {
+            let at = v.reference_location(key).unwrap();
+            assert_eq!(at.page, 0);
+            let f = &p.fragments[at.fragment];
+            let h = p.heading_band(at.fragment).unwrap();
+            assert_eq!(h.opener, i == 0);
+            assert_eq!(f.column, i * count);
+            let col = &p.columns[f.column];
+            assert_eq!(h.bounds.y, col.flow_bounds.y);
+            assert_eq!(h.bounds.width, p.content.width);
+            assert_eq!(col.used, h.bounds.height + 12.);
+            for j in 0..count {
+                let col = &p.columns[f.column + j];
+                assert_eq!(col.band, i);
+                if i < 2 {
+                    assert_eq!(col.flow_bounds.bottom(), h.bounds.bottom() + 12.);
+                    assert_eq!(p.columns[(i + 1) * count].flow_bounds.y, col.flow_bounds.bottom() + 36.);
+                }
+            }
+            let at = raw.find(f.lines[0].text()).unwrap();
+            let position = Position::new(0, at + 1);
+            let c = v.caret(position, Affinity::Downstream).unwrap();
+            assert_eq!(v.caret_at(0, c.center()).unwrap().position(), position);
+        }
+        let at = raw.find("Safe.").unwrap();
+        let more = "The coast was out of sight. ".repeat(45);
+        let changed = session.edit(Edit::new(&v, 0, at..at, &more))?.snapshot;
+        assert!(changed.pages().eq(e.compose(changed.document())?.pages()));
+        let location = changed.reference_location("rain").unwrap();
+        assert_ne!(
+            changed.fragment(location).unwrap().bounds,
+            p.fragments[v.reference_location("rain").unwrap().fragment].bounds
+        );
+        let undo = session.edit(Edit::new(&changed, 0, at..at + more.len(), ""))?.snapshot;
+        assert!(v.pages().eq(undo.pages()));
+    }
+    Ok(())
+}
+
+#[test]
+fn the_last_empty_band_distinguishes_a_keep_from_a_failed_initial_fit() -> Result<()> {
+    let e = engine()?;
+    for count in 1..=4 {
+        for (depth, receivers) in [(368., true), (369., false)] {
+            let raw = "Wind.\n\n# Tide {#tide}\n\nA long day.";
+            let mut s = e.session(Document::markdown(raw).with_config(later_title(count, depth))?)?;
+            let v = s.compose()?;
+            assert_eq!(v.page_count(), 2);
+            let first = v.page(0).unwrap();
+            assert_eq!(first.columns.len(), if receivers { count * 2 } else { count });
+            for c in &first.columns[..count] {
+                assert_eq!(c.flow_bounds.height, if receivers { 12. } else { 440. });
+            }
+            for c in &first.columns[count..] {
+                assert_eq!(c.band, 1);
+                assert!(c.fragments.is_empty());
+                assert_eq!(c.used, 0.);
+                assert_eq!(c.flow_bounds.y, first.content.y + 48.);
+                assert_eq!(c.flow_bounds.bottom(), first.content.bottom());
+            }
+            let at = v.reference_location("tide").unwrap();
+            assert_eq!(at.page, 1);
+            assert!(v.page(1).unwrap().heading_band(at.fragment).unwrap().opener);
+            let start = raw.find('#').unwrap();
+            let changed = s.edit(Edit::new(&v, 0, 0..start, ""))?.snapshot;
+            assert_eq!(changed.page_count(), 1);
+            assert_eq!(changed.reference_location("tide").unwrap().page, 0);
+            assert!(changed.pages().eq(e.compose(changed.document())?.pages()));
+            let undo = s.edit(Edit::new(&changed, 0, 0..0, &raw[..start]))?.snapshot;
+            assert!(v.pages().eq(undo.pages()));
+        }
+    }
+    Ok(())
+}
