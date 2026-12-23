@@ -270,6 +270,18 @@ describe('sidenotes on the spread (傍注, placement: spread)', () => {
     expect(doc.pages[1]!.footnoteAreas ?? []).toEqual([]);
   });
 
+  it('preserves the citing index when another page receives the notes (#2671)', () => {
+    const doc = build(spreadBook(5, 2), cfg);
+    let deferred = 0;
+    for (const note of notes(doc)) {
+      const citer = textBlocks(doc).find((b) => b.lines.some((l) => l.segments?.some((s) => s.footnoteId === note.footnoteNote)));
+      expect(citer?.contentIndex).toBeDefined();
+      if (citer!.pageIndex !== note.pageIndex) deferred++;
+      expect(note.contentIndex).toBe(citer!.contentIndex);
+    }
+    expect(deferred).toBeGreaterThan(0);
+  });
+
   it('keeps a note on the even page when the odd one has no room left for it', () => {
     const long = kana(5);
     // A short line opens each page, so the odd pages have no room left for the last note.

@@ -306,6 +306,9 @@ export function createNotes(deps: NotesDeps) {
     const page = doc.pages[placed.pageIndex];
     const col = page?.columns[placed.columnIndex];
     if (!page || !col) return;
+    // A spread may reserve these notes only when another paragraph or
+    // page is placed. Preserve each caller across that deferral (#2671).
+    for (const id of cited) pendingCiter.set(id, placed);
     const anchor = placed.contentIndex ?? 0;
     if (waiting.length > 0) reserveNotes(page, col, spreadDeferred.splice(0), anchor);
     const ids = [...pendingNotes.splice(0), ...cited];
@@ -348,7 +351,8 @@ export function createNotes(deps: NotesDeps) {
     entry.ids.push(...ids);
     entry.slots.push({ top: bottom - h, height: h, ids });
     for (const id of ids) placedNotes.add(id);
-    for (const id of ids) noteAnchor.set(id, anchor);
+    // Several paragraphs in a box can share the same reservation.
+    for (const id of ids) noteAnchor.set(id, pendingCiter.get(id)?.contentIndex ?? anchor);
   };
   /** The top of the room reserved for notes in `col` under `y` (page
    *  coordinates), if any: what a page-span float hugging the closing text

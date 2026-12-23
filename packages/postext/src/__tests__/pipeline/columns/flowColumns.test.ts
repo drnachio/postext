@@ -179,6 +179,22 @@ describe('main-flow :::columns (#634)', () => {
     expect(note!.pageIndex).toBe(0);
   });
 
+  it.each(['After.', 'After[^c].', ''])('keeps individual citing indices when the group ends before "%s" (#2671)', (tail) => {
+    const config: PostextConfig = { ...page('single'), footnotes: { placement: 'column' } };
+    const md = [
+      'Before.', ':::columns{count=2}\nShore[^a].\n\nRoad[^b].\n\nAgain[^a].\n:::', tail,
+      '[^a]: At sea.', '[^b]: On land.', ...(tail.includes('[^c]') ? ['[^c]: At home.'] : []),
+    ].join('\n\n');
+    const doc = build(md, config);
+    const notes = doc.blocks.filter((b) => b.footnoteNote !== undefined);
+    expect(notes).toHaveLength(tail.includes('[^c]') ? 3 : 2);
+    for (const note of notes) {
+      const citer = doc.blocks.find((b) => b.lines.some((l) => l.segments?.some((s) => s.footnoteId === note.footnoteNote)));
+      expect(citer?.contentIndex).toBeDefined();
+      expect(note.contentIndex).toBe(citer!.contentIndex);
+    }
+  });
+
   it('gap and rule: sub-columns that far apart, a rule down each gutter', () => {
     const doc = build(`:::columns{count=3 gap=24pt rule}\n${items(6)}\n:::`, { ...page('single'), layout: { layoutType: 'single', columnRule: { color: { hex: '#ff0000', model: 'hex' }, lineWidth: pt(1) } } });
     const group = textBlocks(doc).map((t) => t.block);
