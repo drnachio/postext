@@ -127,7 +127,7 @@ impl Flow {
                 .iter()
                 .rev()
                 .take_while(|s| s.page == page as usize)
-                .map(|s| s.y + s.depth + out.gap(s) - space.top(page, s.column as u32))
+                .map(|s| s.y + s.depth + out.gap(s) - space.group(page, self.band).top(page, s.column as u32))
                 .fold(self.top, f64::max);
             self.top = 0.;
             self.cursor = FlowCursor {
@@ -150,8 +150,9 @@ impl Flow {
             if cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }
-            let top = space.offset(cursor.page_index, cursor.col_index, wide);
-            let height = space.available(cursor.page_index, cursor.col_index, wide, config.col_height);
+            let group = space.group(cursor.page_index, self.band);
+            let top = group.offset(cursor.page_index, cursor.col_index, wide);
+            let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
             let mut y = cursor.used_height;
             if occupied {
@@ -168,8 +169,8 @@ impl Flow {
                 && cursor.col_index == 0
                 && cursor.used_height <= 0.
                 && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
-                && space.can_balance(cursor.page_index)
-                && space.occupancy(cursor.page_index, cols).extra == 0.
+                && space.can_balance(cursor.page_index, self.band)
+                && group.occupancy(cursor.page_index, cols).extra == 0.
                 && let Some(mut cut) =
                     closing_cut(item, start, y, height - self.top, config, &mut earlier, deferred && start == 0)
             {
@@ -224,7 +225,7 @@ impl Flow {
             if !last {
                 self.page(PageBreak::Column, false, cols, out)
             } else if wide {
-                self.top += bottom;
+                self.top += top + bottom;
                 self.band += 1;
                 self.cursor = FlowCursor { page_index: cursor.page_index, ..FlowCursor::default() };
             }

@@ -134,6 +134,20 @@ impl PlacedLine {
         self
     }
 
+    // A caption's local origin and baseline each move once onto the
+    // sheet, then once with a closing stack. Preserve the two additions
+    // even when regrouping would change only the last bit.
+    pub(crate) fn on_resource(&self, delta: Point, foot: Option<f64>) -> Self {
+        let mut placed = self.relocated(self.bounds.translate(delta));
+        if matches!(self.role, LineRole::Caption | LineRole::ResourceNote) && !self.line.writing.vertical() {
+            let at = foot.unwrap_or(delta.y);
+            let shift = delta.y - at;
+            placed.bounds.y = at + self.bounds.y + shift;
+            placed.baseline_shift = (at + self.baseline() + shift) - (placed.bounds.y + self.line.baseline);
+        }
+        placed
+    }
+
     pub(crate) fn relocated(&self, bounds: Rect) -> Self {
         Self { bounds, ..self.clone() }
     }

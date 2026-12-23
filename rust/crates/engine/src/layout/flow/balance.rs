@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 // A trailing band already within one line of level closes on the grid
 // *after* placement. No second solve or cursor adjustment is needed.
 // Slices in this run are ordered by column. An unused column ends at 0.
-pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, space: &super::floats::Space) -> Option<f64> {
+pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, space: super::floats::Group<'_>) -> Option<f64> {
     let grid = cfg.baseline_grid;
     let page = initial.cursor.page_index;
     if grid <= 0. || space.available(page, 0, true, cfg.col_height) != cfg.col_height {
@@ -41,14 +41,22 @@ pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, space: &super::
     (tallest - smallest <= grid + 0.5 && cut > 0. && cut < cfg.col_height - 0.01).then_some(cut)
 }
 
+pub(super) enum Visit {
+    First,
+    Late,
+    AfterDrain,
+}
+
+const RETRIES: usize = 3;
+
 pub(super) fn cap(
     initial: &FlowRunOutput,
     config: FlowRunConfig,
     items: &[Item],
     solve: &mut impl FnMut(f64, &mut FlowRunOutput) -> u32,
-    space: &super::floats::Space,
+    space: super::floats::Group<'_>,
     first_offset: f64,
-    deferred: bool,
+    visit: Visit,
 ) -> Option<f64> {
     let page = initial.cursor.page_index;
     let reservations = space.occupancy(page, config.cols_per_page);
@@ -64,6 +72,12 @@ pub(super) fn cap(
     // below it, even in a column with room left under the last line.
     let max = ((config.col_height - reservations.foot + 0.01) / grid).floor() as usize;
     let mut lo = ((occupied / columns as f64 - 0.01) / grid).ceil().max(1.0) as usize;
+    // When the preceding cap would displace a waiting wide picture,
+    // the two proposals advance together on each retry. The title
+    // starts on a new sheet with the last proposal still in effect.
+    if matches!(visit, Visit::AfterDrain) {
+        lo = lo.saturating_add(RETRIES);
+    }
     lo = lo.max(((reservations.min_height - 0.01) / grid).ceil() as usize);
     // Even the last grid line can be short of the physical edge.
     // Probe it when the initial estimate consumes every full row.
@@ -75,6 +89,28 @@ pub(super) fn cap(
     let mut probe = FlowRunOutput::default();
     let fits_depth = |buf: &FlowRunOutput, cap: f64| {
         let slices = buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        if slices.last().is_some_and(|last| !space.keeps_slot(last[3], config.cols_per_page)) {
+            return false;
+        }
+        // The trailing-band coordinator counts only visible text
+        // columns after seating the pictures. A cut with a single
+        // remaining receiver cannot be delivered.
+        if reservations.min_height > 0.
+            && (0..config.cols_per_page).filter(|&c| cap - space.top(page, c) > 0.5).nth(1).is_none()
+        {
+            return false;
+        }
+        // A temporary cap is not an empty full-height column. Never
+        // force an emergency split of a paragraph too short to leave
+        // both its protected head and its protected tail.
+        if slices.windows(2).any(|s| {
+            let item = &items[s[0][0] as usize];
+            s[0][0] == s[1][0]
+                && item.splittable()
+                && item.lines() < item.style.orphans.saturating_add(item.style.widows)
+        }) {
+            return false;
+        }
         // A shorter closing band must not evict the opening text from
         // its column. Otherwise every following float moves with that
         // text and alternating reservations can undo each other.
@@ -118,7 +154,11 @@ pub(super) fn cap(
         let lo = lo.max((((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize);
         // A cap proposed in a different band needs one pass to
         // acquire its new origin before it can be tried there.
-        let retries = 3 - usize::from(deferred);
+        let retries = match visit {
+            Visit::First => RETRIES,
+            Visit::Late => RETRIES - 1,
+            Visit::AfterDrain => 0,
+        };
         for lines in lo..=max.min(lo.saturating_add(retries)) {
             let target = lines as f64 * grid;
             solve(target, &mut probe);
@@ -162,7 +202,7 @@ pub(super) fn cap(
         let mut lines = lo.max((((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize);
         // A trailing cut under an already occupied column head
         // has the same retry budget as any other proposed band.
-        let max = if reservations.opening { max.min(lines.saturating_add(3)) } else { max };
+        let max = if reservations.opening || space.has_slot() { max.min(lines.saturating_add(RETRIES)) } else { max };
         let mut fits = |trial: usize, buf: &mut FlowRunOutput| {
             let cap = trial as f64 * grid;
             solve(cap, buf);

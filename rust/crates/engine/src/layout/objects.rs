@@ -204,13 +204,27 @@ fn display_style(plan: &Plan<'_>) -> crate::ParagraphStyle {
     style
 }
 
+pub(super) enum Measure {
+    Column(f64),
+    Slot(f64),
+}
+
+impl Measure {
+    pub(super) fn slot(self, columns: usize, gutter: f64) -> f64 {
+        match self {
+            Self::Column(w) => w * columns as f64 + gutter * (columns - 1) as f64,
+            Self::Slot(w) => w,
+        }
+    }
+}
+
 pub(super) fn build(
     plan: &Plan<'_>,
     worker: &mut Composer,
     id: BlockId,
     key: &Arc<str>,
     spec: &Value,
-    width: f64,
+    measure: Measure,
     fixed: Option<&super::flow::fixed::Format>,
 ) -> Result<Vec<Item>> {
     let entry = crate::project::media_entry(spec, plan.doc);
@@ -234,18 +248,15 @@ pub(super) fn build(
         Some("here" | "paragraph") => None,
         Some("top") => Some(FloatPosition::Top),
         Some("bottom") => Some(FloatPosition::Bottom),
-        _ => Some(FloatPosition::Auto),
+        Some("auto") | None => Some(FloatPosition::Auto),
+        _ => Some(FloatPosition::Unrecognised),
     };
     let turn = if plate.is_some() { None } else { place.clockwise() };
     let across = vertical || turn.is_some();
     let area = page.content_area(0);
     let columns =
         if floating.is_some() && placement("span") != "side" && !style.span { place.columns().min(columns) } else { 1 };
-    let slot = if style.span {
-        page.writing.measure(area)
-    } else {
-        width * columns as f64 + page.gutter * (columns - 1) as f64
-    };
+    let slot = if style.span { page.writing.measure(area) } else { measure.slot(columns, page.gutter) };
     let align = placement("align").as_str();
     let align = if fixed.is_some() && page.mirrored_flow && !across {
         match align {

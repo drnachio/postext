@@ -436,7 +436,15 @@ pub(super) fn all(
                         // A named floating resource is scheduled once.
                         // Repeated inline placements are independent.
                         if seen.insert(key.clone()) || frame.is_some() || objects::inline(plan, key, v) {
-                            list.extend(objects::build(plan, worker, id, key, v, measure, frame)?);
+                            list.extend(objects::build(
+                                plan,
+                                worker,
+                                id,
+                                key,
+                                v,
+                                objects::Measure::Column(measure),
+                                frame,
+                            )?);
                         }
                     } else {
                         diagnostics.push(
@@ -661,7 +669,15 @@ pub(super) fn all(
                             && seen.insert(key.clone())
                         {
                             let entry = resource.with_figure_words(c.figure_words(resource.id()));
-                            list.extend(objects::build(plan, worker, id, key, &entry, measure, frame)?);
+                            list.extend(objects::build(
+                                plan,
+                                worker,
+                                id,
+                                key,
+                                &entry,
+                                objects::Measure::Column(measure),
+                                frame,
+                            )?);
                         }
                     }
                     Inline::Footnote(_) | Inline::Citation(_) => {

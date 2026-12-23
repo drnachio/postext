@@ -647,3 +647,162 @@ fn balancing_a_moved_run_debits_the_previous_band_once_per_extra_line() -> Resul
     }
     Ok(())
 }
+
+fn pictured_title(
+    columns: usize,
+    across: Option<usize>,
+    height: usize,
+    position: &str,
+    balance: bool,
+    source: &str,
+) -> Result<Document> {
+    use postext_engine::{Chapter, OpenOptions};
+    let mut cfg = later_title(columns, 24.);
+    cfg["page"]["height"] = json!({"value":500,"unit":"pt"});
+    cfg["headings"]["balancing"]["enabled"] = json!(balance);
+    let placement = match across {
+        Some(n) => json!({"position":position, "span":"column","columns":n}),
+        None => json!({"position":position, "span":"page"}),
+    };
+    let manifest = json!({"name":"Figures","version":1,"id":"art","configVersion":postext_engine::CONFIG_VERSION,
+    "locale":"en","markdown":"one.md","config":cfg,"resources":[
+        {"id":"lamp","kind":"bitmap","typeId":"figure","createdAt":0,"updatedAt":0,"caption":"Lamp.",
+         "altText":"Brass lantern","bitmap":{"fileId":"lamp.png","format":"png","width":200,"height":height},
+         "placement":placement}
+    ]});
+    OpenOptions::default().from_parts(manifest, vec![Chapter::new("one.md", "", source)], Default::default())
+}
+
+#[test]
+fn the_float_stays_in_the_band_that_accepted_it_before_the_title() -> Result<()> {
+    let source = "Port.\n\nShores.\n\n::resource{id=\"lamp\"}\n\n# Coast\n\nEnd.";
+    let engine = engine()?;
+    for (columns, across, position, owner) in
+        [(1, 1, "bottom", 0), (2, 1, "bottom", 0), (2, 1, "top", 1), (3, 2, "top", 1)]
+    {
+        let doc = pictured_title(columns, Some(across), 240, position, false, source)?;
+        let mut session = engine.session(doc)?;
+        let old = session.compose()?;
+        let start = source.find("Coast").unwrap();
+        let modified = session.edit(Edit::new(&old, 0, start..start, "New "))?.snapshot;
+        assert!(modified.pages().eq(engine.compose(modified.document())?.pages()));
+        for snapshot in [&old, &modified] {
+            let page = snapshot.page(0).unwrap();
+            let (index, f) = page.fragments.iter().enumerate().find(|(_, f)| f.floating).unwrap();
+            assert_eq!(f.column, owner);
+            assert!(page.columns[owner].fragments.contains(&index));
+            assert_eq!(page.columns.iter().filter(|c| c.fragments.contains(&index)).count(), 1);
+            let heading = page.fragments.iter().find(|f| f.role == Role::Heading(1)).unwrap();
+            assert_eq!(heading.column, columns);
+            let body = page.fragments.iter().rfind(|f| f.role == Role::Paragraph).unwrap();
+            assert_eq!(body.column, columns);
+            assert!(body.bounds.y >= heading.bounds.bottom());
+            if position == "top" {
+                assert!(heading.bounds.y >= f.bounds.bottom());
+                assert!(page.columns[columns].used >= heading.bounds.height + body.bounds.height);
+            } else {
+                assert!(f.bounds.y >= body.bounds.bottom());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn the_next_column_head_belongs_to_the_article_that_released_the_picture() -> Result<()> {
+    let source = "Port.\n\n# Coast\n\nArrivals.\n\n::resource{id=\"lamp\"}\n\n# Tides\n\nEnd.";
+    let engine = engine()?;
+    for columns in [2, 3] {
+        for balance in [true, false] {
+            let book = pictured_title(columns, Some(1), 80, "top", balance, source)?;
+            let view = engine.compose(&book)?;
+            let page = view.page(0).unwrap();
+            let art = page.fragments.iter().find(|f| f.floating).unwrap();
+            let mut headings = page.fragments.iter().filter(|f| f.role == Role::Heading(1));
+            let first = headings.next().unwrap();
+            let next = headings.next().unwrap();
+            let paragraph = page.fragments.iter().find(|f| f.role == Role::Paragraph && f.column == columns).unwrap();
+            assert_eq!(first.column, columns);
+            assert_eq!(art.column, columns + 1);
+            assert_eq!(next.column, columns * 2);
+            assert_eq!(paragraph.bounds.y, art.bounds.y);
+            assert!(art.bounds.y >= first.bounds.bottom());
+            assert!(page.columns[art.column].flow_bounds.y >= art.bounds.bottom());
+            assert!(next.bounds.y >= page.columns[art.column].flow_bounds.y);
+            assert_eq!(page.columns[1].flow_bounds.y, page.content.y);
+            assert_eq!(page.columns[1].flow_bounds.height, page.columns[0].flow_bounds.height);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_head_across_the_page_waits_for_the_closing_band_without_stealing_the_title() -> Result<()> {
+    let source = "::resource{id=\"lamp\"}\n\nThe port.\n\n# Coast\n\nEnd.";
+    let doc = pictured_title(2, None, 80, "top", false, source)?;
+    let engine = engine()?;
+    let placed = engine.compose(&doc)?;
+    let mut cfg = doc.config().clone();
+    cfg["layout"]["hugClosingFloats"] = json!(false);
+    let at_foot = engine.compose(&doc.with_config(cfg)?)?;
+    let a = placed.page(0).unwrap();
+    let b = at_foot.page(0).unwrap();
+    let lifted = a.fragments.iter().find(|f| f.floating).unwrap();
+    let original = b.fragments.iter().find(|f| f.floating).unwrap();
+    let shift = lifted.bounds.y - original.bounds.y;
+    assert!(shift < 0.);
+    assert_eq!(lifted.column, 2);
+    assert_eq!(lifted.column, original.column);
+    assert_eq!(lifted.bounds.height, original.bounds.height);
+    assert_eq!(a.columns, b.columns);
+    let before = original.lines.iter().find(|l| l.role == LineRole::Caption).unwrap();
+    let after = lifted.lines.iter().find(|l| l.role == LineRole::Caption).unwrap();
+    assert_eq!(after.baseline(), before.baseline() + shift);
+    assert_eq!(after.bounds.y, before.bounds.y + shift);
+    assert!(lifted.bounds.y > a.fragments.iter().find(|f| f.role == Role::Heading(1)).unwrap().bounds.bottom());
+    Ok(())
+}
+
+#[test]
+fn an_inline_page_figure_and_the_following_title_share_one_gap() -> Result<()> {
+    let engine = engine()?;
+    for n in [1, 2, 3] {
+        let doc = pictured_title(n, None, 80, "here", false, "Port.\n\n::resource{id=\"lamp\"}\n\n# Coast\n\nEnd.")?;
+        let mut cfg = doc.config().clone();
+        cfg["layout"]["inlineResourceGap"] = json!("above");
+        let above = engine.compose(&doc.with_config(cfg)?)?;
+        let both = engine.compose(&doc)?;
+        let a = above.page(0).unwrap();
+        let b = both.page(0).unwrap();
+        let y =
+            |page: &postext_engine::Page| page.fragments.iter().find(|f| f.role == Role::Heading(1)).unwrap().bounds.y;
+        assert_eq!(y(b) - y(a), 12.);
+        assert_eq!(a.columns.len(), b.columns.len());
+        assert_eq!(a.columns.len(), if n == 1 { 2 } else { n * 2 + 1 });
+    }
+    Ok(())
+}
+
+#[test]
+fn the_balanced_column_edges_measure_the_picture_and_its_caption() -> Result<()> {
+    let source = "Jetty.\n\n".repeat(18) + "::resource{id=\"lamp\"}\n\n# Coast\n\nEnd.";
+    let engine = engine()?;
+    for position in ["bottom", "top"] {
+        let doc = pictured_title(3, Some(1), 80, position, true, &source)?;
+        let snapshot = engine.compose(&doc)?;
+        let page = snapshot.page(0).unwrap();
+        let picture = page.fragments.iter().find(|f| f.floating).unwrap();
+        let column = &page.columns[picture.column];
+        assert_eq!(picture.column, 2);
+        let width = column.flow_bounds.right() - column.flow_bounds.x;
+        assert_ne!(width, column.flow_bounds.width);
+        assert_eq!(picture.bounds.width, width);
+        let image = page.images().next().unwrap();
+        assert_eq!(image.bounds.width, width);
+        assert_eq!(image.bounds.height, width * (80. / 200.));
+        let caption = picture.lines.iter().find(|l| l.role == LineRole::Caption).unwrap();
+        assert!(caption.bounds.y >= image.bounds.bottom());
+        assert!(snapshot.diagnostics().iter().all(|d| d.code != "float-convergence"));
+    }
+    Ok(())
+}

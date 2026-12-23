@@ -142,7 +142,9 @@ pub(super) fn fill(
     job.send(Stage::Paginate, 0, Some(items.len()))?;
     if changes.iter().any(|(_, _, local)| local.is_none()) {
         let mut warnings = Vec::new();
-        let mut trial = floats.place(plan, items, job, &mut warnings)?;
+        // A growth trial preserves the chosen measures. Discard it
+        // below if a picture would switch to a different receiver.
+        let mut trial = floats.place(plan, items, job, &mut warnings, |_, _| Ok(false))?;
         if warnings.is_empty() && same_breaks(flow, &trial) {
             // The accepted cuts precede the stretch pass. With unchanged
             // text assignments the extra ink cannot create a new cut.

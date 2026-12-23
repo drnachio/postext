@@ -69,6 +69,10 @@ pub(super) struct Bands<'a> {
     columns: Vec<Column>,
     slots: Vec<Vec<usize>>,
     used: Vec<Position>,
+    // Spanning items close groups in source order. Only pages with
+    // earlier floats need to revisit the fragment list of a closed group.
+    closed: Vec<usize>,
+    extra: std::collections::BTreeMap<usize, Vec<usize>>,
 }
 
 impl<'a> Bands<'a> {
@@ -86,6 +90,8 @@ impl<'a> Bands<'a> {
             columns: Vec::with_capacity(n),
             slots: vec![Vec::new(); n],
             used: vec![Position::default(); n],
+            closed: vec![],
+            extra: Default::default(),
         }
     }
 
@@ -96,16 +102,7 @@ impl<'a> Bands<'a> {
             }
             return self.content;
         }
-        let first = self.frames[s.column];
-        if s.floating
-            && let super::Content::Display(d) = &item.content
-            && d.columns > 1
-        {
-            // Text frames are in reading order, including for RTL.
-            first.union(self.frames[s.column + d.columns - 1])
-        } else {
-            first
-        }
+        super::floats::widths::frame(&self.frames, s, item)
     }
 
     fn cap(&self) -> Option<super::Cut> {
@@ -116,10 +113,11 @@ impl<'a> Bands<'a> {
     // solver's logical heights intact for remaining space and trials.
     pub fn fragment(&mut self, geometry: &Geometry<'_>, item: &Item, s: &Slice, frame: Rect) -> Fragment {
         if s.wide || s.floating {
-            return super::fragment(geometry, item, s, frame);
+            let foot = self.layout.space.lifted.get(&s.item).map(|&y| frame.y + y);
+            return super::placed_fragment(geometry, item, s, frame, foot);
         }
         let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
-        let top = self.start + self.layout.space.top(self.page as u32, s.column as u32);
+        let top = self.head(s.column);
         if let Some(heads) = self.opener
             && s.column == 0
             && matches!(item.role, super::Role::Heading(_))
@@ -183,6 +181,11 @@ impl<'a> Bands<'a> {
         super::fragment(geometry, item, &Slice { y, ..s.clone() }, frame)
     }
 
+    fn head(&self, column: usize) -> f64 {
+        let page = self.page as u32;
+        self.start + self.layout.space.group(page, self.band).top(page, column as u32)
+    }
+
     fn emit(&mut self, end: Option<f64>) {
         let band = self.columns.last().map_or(0, |col| col.band + 1);
         let late = self.cap().is_some_and(|cut| cut.after_layout);
@@ -190,11 +193,13 @@ impl<'a> Bands<'a> {
         for (c, &frame) in self.frames.iter().enumerate() {
             let depth = self.mode.depth(frame);
             let measure = self.mode.measure(frame);
-            let (top, free) = self.layout.space.area(self.page as u32, c as u32, depth);
+            let (physical, free) = self.layout.space.area(self.page as u32, c as u32, depth);
             let limit = end.unwrap_or(depth);
             let start = self.opener.map_or(self.start, |heads| heads[usize::from(c != 0)]);
-            let begin = start.max(top);
-            let visible = end.or(cap).unwrap_or(limit).min(top + free);
+            // The first receiver owns the title itself. Adjacent
+            // receivers start below it and their own head pictures.
+            let begin = if c == 0 && self.opener.is_some() { start } else { start.max(self.head(c)) };
+            let visible = end.or(cap).unwrap_or(limit).min(physical + free);
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
             let position = self.used[c];
@@ -248,10 +253,15 @@ impl<'a> Bands<'a> {
         mut piece: Fragment,
         fragments: &mut Vec<Fragment>,
     ) {
+        if s.wide && !s.floating && !self.layout.space.owners.is_empty() {
+            self.closed.push(self.columns.len());
+        }
         if s.wide && !s.floating && matches!(item.content, super::Content::Designed(_)) {
             if let Some(break_at) = self.layout.boundaries.get(&(self.page, self.band)) {
                 self.emit(Some(break_at.bottom));
-            } else if self.start > 0. || self.slots.iter().any(|ids| !ids.is_empty()) {
+            } else if self.slots.iter().any(|ids| !ids.is_empty())
+                || self.start > 0. && self.columns.last().is_none_or(|c| !c.spanning)
+            {
                 self.emit(Some(s.y));
             }
             // The remaining frames start on the page grid. Body rows
@@ -270,13 +280,7 @@ impl<'a> Bands<'a> {
             let top = self.used.iter().map(|pos| pos.bottom).fold(self.start, f64::max).min(s.y);
             self.emit(Some(top));
             self.opener = None;
-            let gap = if matches!(&item.content, super::Content::Display(d) if d.floating.is_none())
-                && geometry.styles.settings["layout"]["inlineResourceGap"] != "above"
-            {
-                geometry.styles.body.text.leading
-            } else {
-                0.
-            };
+            let gap = super::embed_gap(geometry, item);
             let full = (s.y - top) + s.depth + gap;
             let end = top + full;
             // Keep the consumed extent in flow axes. Transform the
@@ -303,7 +307,7 @@ impl<'a> Bands<'a> {
             if !s.floating {
                 let bottom = if item.is_strip() {
                     let pitch = geometry.styles.body.text.leading;
-                    let head = self.start.max(self.layout.space.top(s.page as u32, s.column as u32));
+                    let head = self.head(s.column);
                     let snapped = head + ((s.y - head + s.depth - 0.01) / pitch).ceil() * pitch;
                     snapped.min(self.mode.depth(self.frames[s.column]))
                 } else {
@@ -316,8 +320,27 @@ impl<'a> Bands<'a> {
                 pos.bottom = pos.bottom.max(bottom);
                 pos.snapped |= item.is_strip();
             }
-            piece.column = self.columns.len() + s.column;
-            append(geometry, item, s, piece, &mut self.slots[s.column], fragments);
+            let current = self.columns.len();
+            let base = if s.floating {
+                self.layout
+                    .space
+                    .owners
+                    .get(&s.item)
+                    .and_then(|&band| self.closed.get(band))
+                    .copied()
+                    .unwrap_or(current)
+            } else {
+                current
+            };
+            piece.column = base + s.column;
+            let ids = if base == current {
+                &mut self.slots[s.column]
+            } else {
+                // Add every member, including children, to the owner's
+                // original list once. Keep the page fragment order intact.
+                self.extra.entry(piece.column).or_insert_with(|| self.columns[piece.column].fragments.to_vec())
+            };
+            append(geometry, item, s, piece, ids, fragments);
         }
         let gap = self.layout.gap(s);
         if gap > 0. {
@@ -338,6 +361,9 @@ impl<'a> Bands<'a> {
             self.used.fill(Position { bottom: self.start, ..Position::default() });
         }
         self.emit(None);
+        for (index, ids) in self.extra {
+            self.columns[index].fragments = ids.into();
+        }
         self.columns.into()
     }
 }

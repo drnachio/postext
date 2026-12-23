@@ -45,9 +45,6 @@ impl Flow {
                 matches!(n.role, Role::Heading(_)) && !n.style.span && n.style.break_before == PageBreak::Auto
             })
             .count();
-        if count == 0 {
-            return None;
-        }
         let title = &items[0];
         let start = FlowCursor {
             used_height: title.height(),
@@ -67,10 +64,18 @@ impl Flow {
                     && next.style.break_before == PageBreak::Auto
                     && next.lines() < next.style.widows.saturating_add(next.style.orphans)
             }));
+        if probe == 0 {
+            return None;
+        }
         self.heading_follows = false;
         self.manual_end = false;
         self.following_space = 0.;
         self.pack(plan, &following[..following.len().min(count + 1)], cfg.baseline_grid);
+        // The spanning title lives in the preceding run. Pass its keep
+        // to the first body block just as pack does within a run.
+        if count == 0 {
+            self.ints[1] |= super::BLK_FLAG_KEEP_WITH_NEXT;
+        }
         for (i, &extra) in extras.iter().take(count).enumerate() {
             let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
             *before = before.max(items[i].style.after) + extra;
@@ -115,14 +120,22 @@ impl Flow {
         let Some(last) = last else { return };
         let grid = cfg.baseline_grid;
         let snap = |y: f64| ((y - 0.01) / grid).ceil() * grid;
-        let offset = space.offset(page, 0, true);
-        let bottom = snap(last.max(offset));
+        let group = space.group(page, self.band);
+        let offset = group.offset(page, 0, true);
+        let bottom = snap(last.max(self.top + offset));
         let top = snap(bottom + self.cursor.pending_spacing.max(item.style.before));
-        let limit = offset + space.available(page, 0, true, cfg.col_height);
+        let limit = offset + group.available(page, 0, true, cfg.col_height);
         let body = &plan.styles.body;
         let title = head.depth + item.style.after;
         let min_lines = body.widows.max(1);
-        if top + title + min_lines as f64 * grid > limit + FIT_EPS {
+        let waiting = self.balance
+            && out.slices.last().is_some_and(|s| space.pending_after(s.item))
+            && !self.level(out, cfg.cols_per_page, space, grid + 0.5);
+        if waiting || top + title + min_lines as f64 * grid > limit + FIT_EPS {
+            self.after_drain = waiting && self.would_shorten;
+            if waiting || limit < cfg.col_height {
+                out.closed_before_heading.insert(page as usize, bottom);
+            }
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return;
         }
@@ -143,18 +156,6 @@ impl Flow {
             prior = Some(at);
             self.deferred_cap = at + title + min_lines as f64 * grid > limit + FIT_EPS
                 || self.keep_headings(plan, items, cfg, limit - at, &[]).is_some();
-        }
-        if item.style.keep_next
-            && let Some(spacing) = self.keep_headings(plan, items, cfg, limit - top, &[])
-        {
-            if let Some(band) = out.boundaries.get_mut(&key) {
-                band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
-            }
-            if spacing > 0. {
-                out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
-            }
-            self.page(PageBreak::Page, false, cfg.cols_per_page, out);
-            return;
         }
         if item.style.keep_next
             && let Some(next) = items.get(1)
@@ -204,6 +205,20 @@ impl Flow {
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                 return;
             }
+        }
+        // First check the minimum against the snapped title. Only
+        // a title that entered its band can leave a reservation behind.
+        if item.style.keep_next
+            && let Some(spacing) = self.keep_headings(plan, items, cfg, limit - top, &[])
+        {
+            if let Some(band) = out.boundaries.get_mut(&key) {
+                band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
+            }
+            if spacing > 0. {
+                out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
+            }
+            self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+            return;
         }
         self.top = top - offset;
         self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };

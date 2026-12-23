@@ -63,6 +63,9 @@ struct Pagination {
     // item can leave several differently capped bands on one page.
     caps: BTreeMap<(usize, usize), Cut>,
     boundaries: BTreeMap<(usize, usize), heading::Boundary>,
+    // A heading that cannot open a band closes the preceding flow
+    // segment. A page-wide foot can follow its last occupied line.
+    closed_before_heading: BTreeMap<usize, f64>,
     // A heading refund returns the box height, keeping any collapsed
     // space in that column without stretching its last text fragment.
     heading_space: BTreeMap<(usize, usize, usize), f64>,
@@ -193,6 +196,8 @@ struct Flow {
     following_space: f64,
     heading_follows: bool,
     deferred_cap: bool,
+    after_drain: bool,
+    would_shorten: bool,
     earlier_panel: Option<panels::Offer>,
     closing: bool,
     ints: Vec<u32>,
@@ -211,13 +216,15 @@ impl Flow {
         Ok(())
     }
 
-    fn level(&self, out: &Pagination, columns: u32, space: &floats::Space) -> bool {
+    fn level(&self, out: &Pagination, columns: u32, space: &floats::Space, tolerance: f64) -> bool {
         let page = self.cursor.page_index;
-        let mut bottoms: Vec<_> = (0..columns).map(|c| self.top.max(space.top(page, c))).collect();
+        let group = space.group(page, self.band);
+        let mut bottoms: Vec<_> = (0..columns).map(|c| self.top + group.top(page, c)).collect();
         for slice in out.slices.iter().rev().take_while(|s| s.page == page as usize && !s.wide) {
             bottoms[slice.column] = bottoms[slice.column].max(slice.y + slice.depth);
         }
-        bottoms.iter().all(|v| (v - bottoms[0]).abs() <= 0.5)
+        let high = bottoms.iter().copied().fold(0., f64::max);
+        bottoms.iter().all(|v| high - v <= tolerance)
     }
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
         self.page_with_floats(how, force, ncol, out, false);
@@ -380,12 +387,21 @@ impl Flow {
         out: &mut Pagination,
     ) -> Result<usize> {
         let section = self.cursor.page_index;
+        let group = space.group(section, self.band);
         let opening =
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
         let wide = items[0].style.span
             && opening.is_none()
             && (config.cols_per_page > 1 || out.boundaries.contains_key(&(section as usize, self.band)));
+        let group = if !wide && self.heading_follows { group.ending(section, offset + items.len()) } else { group };
         let deferred = !wide && std::mem::take(&mut self.deferred_cap);
+        let visit = if !wide && std::mem::take(&mut self.after_drain) {
+            balance::Visit::AfterDrain
+        } else if deferred {
+            balance::Visit::Late
+        } else {
+            balance::Visit::First
+        };
         self.pack(plan, items, config.baseline_grid);
         if continuation > 0 {
             self.ints[0] -= continuation as u32;
@@ -407,7 +423,7 @@ impl Flow {
                     .iter()
                     .rev()
                     .take_while(|s| s.page == section as usize)
-                    .map(|s| s.y + s.depth + out.gap(s) - space.top(section, s.column as u32))
+                    .map(|s| s.y + s.depth + out.gap(s) - group.top(section, s.column as u32))
                     .fold(self.top, f64::max);
                 self.top = 0.;
                 begins = FlowCursor {
@@ -421,7 +437,7 @@ impl Flow {
             cfg.cols_per_page = 1;
         }
         // A spanning opener reserves only the top band of its own page.
-        let limits = space.limits(section, self.top, config, wide);
+        let limits = group.limits(section, self.top, config, wide);
         // At the head of another column under a design, a heading
         // takes the same top as the first visible one below the title.
         let heading_start = (!wide
@@ -432,7 +448,7 @@ impl Flow {
             && cfg.cols_per_page > 1
             && matches!(items[0].role, Role::Heading(_))
             && !items[0].style.hidden
-            && space.occupancy(section, cfg.cols_per_page).extra == 0.)
+            && group.occupancy(section, cfg.cols_per_page).extra == 0.)
             .then(|| {
                 let at = begins.used_height + begins.pending_spacing.max(self.dimensions[1]);
                 if self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0 && cfg.baseline_grid > 0. {
@@ -452,10 +468,10 @@ impl Flow {
             let mut probe = std::borrow::Cow::Borrowed(limits.as_ref());
             if !wide
                 && cap < cfg.col_height
-                && limits.iter().any(|f| f.page == section && space.top(f.page, f.column) > 0.)
+                && limits.iter().any(|f| f.page == section && group.top(f.page, f.column) > 0.)
             {
                 for f in probe.to_mut().iter_mut().filter(|f| f.page == section) {
-                    f.height = f.height.min((cap - space.top(f.page, f.column)).max(0.));
+                    f.height = f.height.min((cap - group.top(f.page, f.column)).max(0.));
                 }
             }
             let following = FlowRunConfig { col_height: cap, ..cfg };
@@ -478,6 +494,7 @@ impl Flow {
                 },
             )
         };
+        self.would_shorten = false;
         solve(cfg.col_height, &mut self.output, true);
         if self.output.blocks_consumed == 0 {
             return Err(Error::Layout("flow kernel could not advance".into()));
@@ -486,7 +503,7 @@ impl Flow {
             && opening.is_none()
             && cfg.cols_per_page > 1
             && self.balance
-            && space.can_balance(section)
+            && space.can_balance(section, self.band)
             && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
             && begins.col_index == 0
@@ -498,7 +515,7 @@ impl Flow {
                 self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|s| s[0] + s[3]).fold(0., f64::max)
                     + self.top;
             if self.closing
-                && let Some(cap) = balance::level(&self.output, cfg, space)
+                && let Some(cap) = balance::level(&self.output, cfg, group)
             {
                 out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true });
             } else if let Some(cap) = balance::cap(
@@ -506,12 +523,16 @@ impl Flow {
                 cfg,
                 items,
                 &mut |h, buf| solve(h, buf, false),
-                space,
+                group,
                 begins.used_height,
-                deferred,
+                visit,
             ) {
-                solve(cap, &mut self.output, true);
-                out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: false });
+                if space.pending_after(offset + items.len() - 1) {
+                    self.would_shorten = cap + self.top < natural - FIT_EPS;
+                } else {
+                    solve(cap, &mut self.output, true);
+                    out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: false });
+                }
             }
         }
         trials.check()?;
@@ -573,11 +594,11 @@ impl Flow {
                 Content::Designed(head) => {
                     // Pagination retains the full claim. Only the
                     // published fragment is tied to this frame's foot.
-                    let free = space.available(loc[2], loc[3], wide, cfg.col_height);
+                    let free = group.available(loc[2], loc[3], wide, cfg.col_height);
                     head.claimed_depth(geo[3], (free - top - geo[0]).max(0.))
                 }
                 Content::Inset(_) if items[index].style.snap => {
-                    let free = space.available(loc[2], loc[3], wide, cfg.col_height);
+                    let free = group.available(loc[2], loc[3], wide, cfg.col_height);
                     // The ink owns its full depth. Only trim grid padding.
                     geo[3].min((free - top - geo[0]).max(geo[2]))
                 }
@@ -596,7 +617,7 @@ impl Flow {
                     }
                 },
                 y: {
-                    let origin = top + geo[0] + space.offset(loc[2], loc[3], wide);
+                    let origin = top + geo[0] + group.offset(loc[2], loc[3], wide);
                     if isolated {
                         floats::isolated_foot(&items[index], cfg, plan.styles.page.content_area(p).y)
                             .map_or(origin, |foot| origin.max(foot))
@@ -619,14 +640,10 @@ impl Flow {
         }
         if wide {
             self.band += 1;
-            self.top += self.cursor.used_height;
+            self.top += self.cursor.used_height + group.offset(self.cursor.page_index, 0, true);
             // A spanning embed ends its own flow run. The ordinary
             // before-space collapse in pack() cannot see across runs.
-            if matches!(&items[0].content,Content::Display(d) if d.floating.is_none())
-                && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
-            {
-                self.top += config.baseline_grid;
-            }
+            self.top += embed_gap(plan, &items[0]);
             let designed = matches!(items[0].content, Content::Designed(_));
             if designed && !self.heading_follows {
                 self.top += self.cursor.pending_spacing;
@@ -671,6 +688,20 @@ fn run_config(plan: &Geometry<'_>) -> FlowRunConfig {
         baseline_grid: grid,
         body_line_height: grid,
         cols_per_page: columns,
+    }
+}
+
+fn page_embed(item: &Item) -> bool {
+    item.style.span && !item.is_strip() && matches!(&item.content, Content::Display(d) if d.floating.is_none())
+}
+
+fn embed_gap(plan: &Geometry<'_>, item: &Item) -> f64 {
+    if matches!(&item.content, Content::Display(d) if d.floating.is_none())
+        && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
+    {
+        plan.styles.body.text.leading
+    } else {
+        0.
     }
 }
 
@@ -770,8 +801,12 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                             .last()
                             .filter(|s| s.page == c.page_index as usize && s.column == c.col_index as usize)
                     {
-                        let free = space.available(c.page_index, c.col_index, false, config.col_height)
-                            - flow.top
+                        let free = space.group(c.page_index, flow.band).available(
+                            c.page_index,
+                            c.col_index,
+                            false,
+                            config.col_height,
+                        ) - flow.top
                             - c.used_height;
                         let charge = amount.min(free.max(0.));
                         if charge > 0. {
@@ -793,7 +828,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         if wide
             && item.is_strip()
             && !out.caps.contains_key(&(flow.cursor.page_index as usize, flow.band))
-            && !flow.level(&out, columns, space)
+            && !flow.level(&out, columns, space, 0.5)
         {
             // A full-width strip follows a level band or a successful
             // cut. A tall atomic block can defeat every trial cut.
@@ -843,7 +878,10 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                 Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
             )
         });
-        flow.balance = page.balance
+        // An inline page-width resource closes a level band even when
+        // ordinary trailing columns are left open.
+        let span_embed = items.get(end).is_some_and(page_embed);
+        flow.balance = (page.balance || span_embed)
             && !items.get(end).is_some_and(|next| {
                 panels::can_split(next, config)
                     || flow.manual_end
@@ -851,6 +889,22 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                     || end - i == 4096
             });
         i += flow.run(plan, &items[i..end], (i, 0), config, space, &mut out)?;
+        // In one column the page-span resource stays in the flow.
+        // Its invisible box still includes the bottom gap before a
+        // spanning title. Keep this debit outside the art rectangle.
+        if columns == 1
+            && i == end
+            && items.get(i).is_some_and(|h| h.style.span && matches!(h.content, Content::Designed(_)))
+            && page_embed(&items[i - 1])
+            && let Some(s) = out.slices.last().filter(|s| s.item == i - 1)
+        {
+            let room = space.available(s.page as u32, 0, false, config.col_height);
+            let gap = embed_gap(plan, &items[i - 1]).min((room - s.y - s.depth).max(0.));
+            if gap > 0. {
+                *out.gaps.entry((s.page, s.column, s.item)).or_default() += gap;
+                flow.cursor.used_height += gap;
+            }
+        }
     }
     flow.balance_heading_runs(plan, items, config, space, &mut out);
     panels::balance_tails(plan, items, &mut out, config);
@@ -890,6 +944,9 @@ impl RowOrigin {
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
+    placed_fragment(plan, item, slice, frame, None)
+}
+fn placed_fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect, foot: Option<f64>) -> Fragment {
     let writing = if matches!(item.content, Content::Text { .. } | Content::Designed(_))
         || matches!(item.role, Role::Figure | Role::Table)
     {
@@ -989,7 +1046,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 object = Some(Arc::new(crate::vdt::Object::Comic(board.on_sheet(flow, bounds.origin()))));
             } else {
                 let delta = bounds.origin();
-                lines.extend(d.lines.iter().map(|line| line.relocated(line.bounds.translate(delta))));
+                lines.extend(d.lines.iter().map(|line| line.on_resource(delta, foot)));
                 caption_background =
                     d.caption_background.as_deref().map(|&(r, color)| Arc::new((r.translate(delta), color)));
                 object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
@@ -1096,7 +1153,10 @@ pub(super) fn paginate(
         max_pages: plan.max_pages,
     };
     let floats = floats::Floats::collect(&mut items, plan);
-    let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
+    let mut widths = floats::widths::Widths::default();
+    let mut placed = floats.place(&geometry, &mut items, job, diagnostics, |items, proposals| {
+        widths.fit(plan, worker, items, proposals)
+    })?;
     if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {
         growth::fill(&geometry, &floats, &mut items, &mut placed, job)?;
     }
@@ -1106,7 +1166,9 @@ pub(super) fn paginate(
         && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
     {
         work.unreserved = false;
-        placed = floats.place(&geometry, &items, job, diagnostics)?;
+        placed = floats.place(&geometry, &mut items, job, diagnostics, |items, proposals| {
+            widths.fit(plan, worker, items, proposals)
+        })?;
     }
     let terminal = resume::eligible(plan, work, &items);
     let count = placed

@@ -41,6 +41,7 @@ use std::sync::Arc;
 #[derive(Clone, Copy, Eq, PartialEq, Debug)]
 enum FloatPosition {
     Auto,
+    Unrecognised,
     Top,
     Bottom,
 }
