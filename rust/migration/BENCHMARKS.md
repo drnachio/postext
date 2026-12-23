@@ -17259,3 +17259,25 @@ Peak RSS in bytes was 750,829,568 / 720,846,848 / 181,583,872 /
 462,241,792. Native p50 requests and bytes were 906 and 200,823.5
 initially and 269.5 and 41,462 on edit. The [source check](CONFORMANCE.md#consecutive-title-breaks-before-mapping-2623)
 compares both original results to the authored boundary independently.
+
+### Repeated separators with complete source coverage (#2623)
+
+Repeat the [adjacent break controls](#adjacent-title-separators-before-source-repair-2623)
+after the 1.x source change, with the direct probes still at d349caafd.
+The [new capture](results/heading-breaks-sources.json) and
+[untouched starting point](results/heading-breaks-before.json)
+use the same inputs and M4. The table gives the median of chapter
+p50 / p95 / p99 in ms, with 5 warmups and 101 samples. The original
+hosts rebuild after a change. The direct engines still omit the
+designed elements in this specific experiment.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .0878 / .1045 / .1476 | .0860 / .1019 / .1434 | .0851 / .0861 / .0899 | .1092 / .1115 / .1160 |
+| Changed | .1018 / .1189 / .1735 | .1018 / .1184 / .1630 | .0200 / .0205 / .0218 | .0270 / .0282 / .0301 |
+
+Peak RSS was 743,620,608 / 717,586,432 / 181,551,104 / 456,867,840
+bytes. Native allocation counts and volumes remain unchanged.
+The [companion run](results/heading-titles-sources.json) covers the
+88 original title chapters. [The independent comparison](CONFORMANCE.md#the-final-letter-after-a-collapsed-break-2623)
+identifies every corrected source and printing difference.

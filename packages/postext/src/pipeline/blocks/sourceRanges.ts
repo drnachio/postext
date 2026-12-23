@@ -99,7 +99,14 @@ export function stampSourceRanges(
   // from one the source carries.
   const plain = contentBlock.text;
   const plainLen = plain.length;
-  const plainHasUnprinted = plain.includes('\u00AD') || plain.includes('\u200B');
+  // Print flattens manual title breaks to spaces (#2623). The word
+  // breaker can merge adjacent ones, whereas a marked run can paint
+  // both. Skip a repeated separator only when the line did omit it.
+  const adjacent = rawBlock.type === 'heading' && !rawBlock.editing && rawBlock.text.includes('\u2028\u2028');
+  const repeatedBreak = (at: number): boolean =>
+    adjacent && plain[at] === ' ' && rawBlock.text[at - prefixLen] === '\u2028' &&
+    rawBlock.text[at - prefixLen - 1] === '\u2028';
+  const plainHasUnprinted = adjacent || plain.includes('\u00AD') || plain.includes('\u200B');
   let cumPlain = 0;
   const lines = measured.lines;
   const lastLineIdx = lines.length - 1;
@@ -140,7 +147,7 @@ export function stampSourceRanges(
           const c = units.charCodeAt(u);
           let p = plain.charCodeAt(i);
           if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
-          while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+          while (c !== p && (p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE || repeatedBreak(i))) {
             (unprinted ??= []).push(i - cumPlain);
             p = plain.charCodeAt(++i);
           }
@@ -238,7 +245,7 @@ export function stampSourceRanges(
         if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) {
           isFirst = false;
           let p = plain.charCodeAt(i);
-          while (p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) {
+          while (p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE || repeatedBreak(i)) {
             (unprinted ??= []).push(i - cumPlain);
             p = plain.charCodeAt(++i);
           }
@@ -256,7 +263,7 @@ export function stampSourceRanges(
           }
           let p = plain.charCodeAt(i);
           if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
-          while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+          while (c !== p && (p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE || repeatedBreak(i))) {
             (unprinted ??= []).push(i - cumPlain);
             p = plain.charCodeAt(++i);
           }
@@ -310,6 +317,9 @@ export function stampSourceRanges(
           }
         }
       }
+    }
+    if (adjacent && skipSeparator && firstUnitOf(lines[li + 1]!) !== ' ') {
+      while (repeatedBreak(i + skipSeparator)) skipSeparator++;
     }
     // A block of the editing layout (#1788) keeps every space typed: the
     // ones after a line, and the forced break after them, are not the

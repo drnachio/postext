@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { buildDocument } from '../../pipeline/index.js';
 import { createMeasurementCache } from '../../measure/index.js';
 import { pageDisplayList } from '../../paint/displayList/index.js';
+import { rangeRects } from '../../geometry/index.js';
 import { sourceAt } from '../../composed/sourceMap.js';
 import { flowToPage } from '../../vdt.js';
 import type { DisplayItem, DisplayLine, PostextConfig, VDTDocument, VDTLine } from '../../index.js';
@@ -193,3 +194,51 @@ for (const [unprinted, named] of [[SHY, 'a soft hyphen'], [ZWSP, 'a zero-width s
     }
   }
 }
+
+describe('the printed source of adjacent title breaks (#2623)', () => {
+  const br = '\\\\';
+  for (const gap of [br.repeat(2), br + '  ' + br + br]) {
+    for (const width of [400, 93, 53]) {
+      it('keeps the letters beyond ' + JSON.stringify(gap) + ' at width ' + width, () => {
+        const title = 'Abc' + gap + 'def ghi' + gap + 'jkl mno';
+        const markdown = '# ' + title + ' {#sea}\r\n\r\nPort.';
+        const doc = buildDocument({ markdown }, config(width), createMeasurementCache());
+        const heading = doc.blocks.find(b => b.type === 'heading')!;
+        const end = markdown.indexOf(' {');
+        expect(heading.sourceEnd).toBe(end);
+        expect(heading.lines.at(-1)!.sourceEnd).toBe(end);
+        const painted = displayLines(doc);
+        for (const ch of 'Abcdefghijklmno') {
+          const line = painted.find(l => l.text.includes(ch))!;
+          expect(line.map[line.text.indexOf(ch)], ch).toBe(markdown.indexOf(ch));
+        }
+        const offset = markdown.indexOf('mno') + 1;
+        const rects = rangeRects(doc, { start: offset, end: offset + 1 });
+        expect(rects).toHaveLength(1);
+        const rect = rects[0]!.rect;
+        const hit = sourceAt(doc, 0, rect.x + rect.width / 2, rect.y + rect.height / 2);
+        expect(hit[0]?.source).toMatchObject({ start: offset, end: offset + 1 });
+      });
+    }
+  }
+
+  for (const editing of [false, true]) {
+    it('keeps a final supplementary character with editing ' + String(editing), () => {
+      const markdown = '# A' + br.repeat(3) + 'B🌊 {#sea}';
+      const doc = buildDocument({ markdown, editing }, config(400), createMeasurementCache());
+      const b = doc.blocks.find(b => b.type === 'heading')!;
+      expect(b.sourceEnd).toBe(markdown.indexOf(' {'));
+      expect(b.lines.at(-1)!.sourceEnd).toBe(b.sourceEnd);
+      expect(b.lines.at(-1)!.text).toContain('B🌊');
+    });
+  }
+
+  it('keeps both spaces when inline emphasis paints both', () => {
+    const markdown = '# *Sea*' + br.repeat(2) + 'of August';
+    const doc = buildDocument({ markdown }, config(400), createMeasurementCache());
+    const b = doc.blocks.find(b => b.type === 'heading')!;
+    expect(b.lines[0]!.text).toBe('Sea  of August');
+    expect(b.lines[0]!.unprinted ?? []).toEqual([]);
+    expect(b.sourceEnd).toBe(markdown.length);
+  });
+});

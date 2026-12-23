@@ -327,7 +327,7 @@ export function asFurniture(slot: VDTDesignSlot | undefined): VDTDesignSlot | un
 /** The source of a heading block's title text: its per-character map when
  *  the block has one, else its whole range. */
 export function headingTitleSource(block: VDTBlock, titleText: string): SlotLayoutExtras['titleSource'] {
-  const map = block.sourceMap && block.sourceMap.length > 0 ? withLabelsPrinted(block, block.sourceMap) : undefined;
+  const map = block.sourceMap && block.sourceMap.length > 0 ? withLabelsPrinted(block, block.sourceMap, titleText.length) : undefined;
   if (map && map.length > 0) {
     // The spaces typed at the title's end in the editing layout are the
     // title's (#1856) and hang past its last line, which the title is read
@@ -347,10 +347,10 @@ export function headingTitleSource(block: VDTBlock, titleText: string): SlotLayo
  * text the map follows, which the line prints as a label of several
  * ("Fig. 1.1"): each character of the label maps where the reference is
  * written, so the title keeps its map and a caret stands before the label
- * or after it, as in the text. The map itself when the lines print no
- * label.
+ * or after it, as in the text. A separator omitted when printing a
+ * group of adjacent title breaks has no entry in this map (#2623).
  */
-function withLabelsPrinted(block: VDTBlock, map: readonly number[]): number[] {
+function withLabelsPrinted(block: VDTBlock, map: readonly number[], length: number): number[] {
   const prefix = block.plainPrefixLen ?? 0;
   /** The characters each label prints, by its index in the map. */
   const labels = new Map<number, number>();
@@ -370,6 +370,22 @@ function withLabelsPrinted(block: VDTBlock, map: readonly number[]): number[] {
       last = line.plainStart! + spans[i]!.start - prefix;
       labels.set(last, seg.text.length);
     });
+  }
+  const breaks = block.titleBreaks;
+  if (breaks && breaks.length > 1 && (map.length > length || labels.size)) {
+    // A group can lie inside a row or at a wrap. Each wrap contributes
+    // one separator. Retain every visible space in a marked run.
+    const extra = new Set(breaks.filter((b, i) => i > 0 && breaks[i - 1] === b - 1));
+    let end: number | undefined;
+    for (const line of block.lines) {
+      if (line.plainStart === undefined) continue;
+      const start = line.plainStart - prefix;
+      if (end !== undefined) {
+        for (let i = end + 1; i < start; i++) if (extra.has(i)) labels.set(i, 0);
+      }
+      for (const i of line.unprinted ?? []) if (extra.has(start + i)) labels.set(start + i, 0);
+      end = line.plainEnd === undefined ? undefined : line.plainEnd - prefix;
+    }
   }
   if (labels.size === 0) return map as number[];
   const out: number[] = [];

@@ -262,3 +262,22 @@ describe('the caret of a title a heading draws in its own design, inside the col
     expect(moveCaret(doc, markdown, { offset: markdown.indexOf('Body') + 2 }, 'up').offset).toBeLessThanOrEqual(end);
   });
 });
+
+it('keeps the spaces between words when adjacent breaks precede a title wrap (#2623)', () => {
+  const title = 'Autumn rain' + '\\\\'.repeat(2) + 'and the chart of the hidden harbour';
+  const markdown = '# ' + title + ' {#sea}\n\nLog book.';
+  const cfg = config([{ ...TITLE, overflow: 'wrap' }]);
+  const doc = buildDocument({ markdown }, {
+    ...cfg, page: { ...cfg.page, width: pt(208) },
+  }, createMeasurementCache());
+  const owner = doc.blocks.find(b => b.type === 'heading')!;
+  expect(owner.lines.length).toBeGreaterThan(1);
+  expect(owner.sourceEnd).toBe(markdown.indexOf(' {'));
+  const painted = titleBlock(doc).title;
+  expect(painted.lines.map(l => l.text).join(' ')).toBe('Autumn rain and the chart of the hidden harbour');
+  const end = markdown.indexOf(' {');
+  expect(painted.sourceEnd).toBe(end);
+  const last = rangeRects(doc, { start: end - 1, end });
+  expect(last).toHaveLength(1);
+  expect(last[0]!.rect.width).toBeCloseTo(7);
+});

@@ -4,9 +4,30 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {project} from './projection.mjs';
-import {p,missing,hash} from './faces.mjs';
+import {p,missing,hash,openings} from './faces.mjs';
 import {capture,p as recorded} from '../comics/capture.mjs';
 assert.equal(recorded,p,'use --modules with the compiled original 1.x sources');
+
+// Author text and source offsets are independent controls. Include
+// every code unit of non-BMP letters, and keep the CRLF/editor tests
+// in the package separate from the complete-host comparison.
+function verifyTitle(doc,text,key) {
+  const end=text.indexOf(' {');
+  assert(end>0&&text.startsWith('# ')&&key.startsWith('breaks/'),key);
+  const [{block,slot}]=[...openings(doc)];
+  const label=slot.blocks[0];
+  assert.equal(block.sourceEnd,end,key);
+  assert.equal(block.lines.at(-1).sourceEnd,end,key);
+  // A field mirrors the letters, excluding closing style markers.
+  assert.equal(label.sourceEnd,text.slice(0,end).replace(/\*+$/,'').length,key);
+  const title=label.lines.map(l=>l.text).join(' ');
+  const actual=[],expected=[];
+  assert.equal(label.sourceMap.length,title.length,key);
+  for(let i=0;i<title.length;i++) if(!/\s/.test(title[i])) actual.push([title[i],label.sourceMap[i]]);
+  for(let i=2;i<end;i++) if(!/[\s\\*]/.test(text[i])) expected.push([text[i],i]);
+  assert.deepEqual(actual,expected,key);
+  assert.equal(title.replace(/\s+/g,' '),text.slice(2,end).replace(/\*/g,'').replace(/[\\\s]+/g,' '),key);
+}
 
 export function sample(row,at,insert){
   const {key,config,resources,markdown}=row;
@@ -56,6 +77,7 @@ capture('mixed',input,(_,row,time)=>{
   const check=(name,text)=>{
     const build=()=>p.buildDocument({markdown:text,resources},config);
     const doc=build();
+    if(process.argv.includes('--verify-breaks'))verifyTitle(doc,text,key);
     const expected=project(doc);
     if(!doc.converged)console.warn('unsettled',name,key);
     assert.deepEqual(project(time(name,build)),expected,key);

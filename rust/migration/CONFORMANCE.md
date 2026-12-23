@@ -11667,3 +11667,43 @@ to the final letter. Emphasis next to the separator can keep both
 spaces visible and the source complete. Check those cases alongside
 the ordinary single break. Keep the captured spelling and geometry
 when restoring the missing offsets.
+
+### The final letter after a collapsed break (#2623)
+
+The 1.x source walker counts a repeated title separator as unprinted
+only when the line omitted it. Consecutive separators between lines
+advance to the next visible letter. An italic or bold run can print
+both spaces, in which case both keep their own positions. The title
+field follows the visible characters independently of the heading's
+complete interval and closing Markdown markers. The editing layout
+retains its own handling of authored breaks.
+
+The two original hosts now reach the authored ends in all 160
+[break states](results/heading-breaks-sources.json). Alongside 112
+restored intervals, 32 mirrored titles regain missing spaces. For
+example “thehidden harbour” reads “the hidden harbour” after wrapping.
+Four of those titles occupy three rows instead of two. Their label
+height grows from 30 to 45 px. The reservation, body, ordinary printed
+lines, columns, page sequence, ink and warnings remain unchanged.
+The separate [176 title states](results/heading-titles-sources.json)
+change eight final boundaries and no paint. Preserve both original
+files. The native controls in this comparison use the pre-opener
+binary unchanged, so their results retain both original digests.
+
+Reproduce the two groups with [the same host procedure](BENCHMARKS.md#adjacent-title-separators-before-source-repair-2623)
+using the 1.x package from 518d24719 for `old` and this source
+repair for `new`. Add `--verify-breaks` to the `--breaks` capture of
+the repaired hosts. It checks every non-space UTF-16 unit against
+the author text, including both halves of a supplementary character.
+[Compare the four directories](openers/breaks.py) with the command
+below. The four committed reference hashes are mandatory.
+
+```sh
+python3 -B rust/migration/openers/breaks.py \
+  "$old/breaks" "$new/breaks" "$old/titles" "$new/titles"
+```
+
+[Source and selection tests](../../packages/postext/src/__tests__/geometry/unprintedSource.test.ts)
+check CRLF, wrapping, emphasis, selection geometry and the per-character
+display list. [Band selection](../../packages/postext/src/__tests__/geometry/caretDesignTitle.test.ts)
+checks the last letter after the ordinary line has wrapped.
