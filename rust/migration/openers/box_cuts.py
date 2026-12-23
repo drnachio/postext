@@ -19,7 +19,10 @@ def coverage(key, host, direct, totals):
 
 
 if __name__ == '__main__':
-    if '--nested' in sys.argv:
+    if '--columns' in sys.argv:
+        sys.argv.remove('--columns')
+        main('columns', 128, channels, coverage, __doc__)
+    elif '--nested' in sys.argv:
         sys.argv.remove('--nested')
         main('nested', 128, channels, coverage, __doc__)
     else:

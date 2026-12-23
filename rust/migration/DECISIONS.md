@@ -8276,3 +8276,43 @@ Keep embedding under caller control. Supply the actual faces
 where embedding is permitted, then check the target print.
 Fixed-layout PDF is also available for reviewing placement.
 A proof of the text alone cannot replace that check.
+
+## 302 — Measure a column group at its own width (#2622)
+
+A body `:::columns` fence changes the measure **before**
+shaping, line breaking and pagination. The reference wraps
+a top-level group in a frameless callout and leaves groups
+inside boxes in their enclosing style. The native exchange
+index already reserves the two synthetic boundaries. The
+old native measurement path discards both fences, so even
+perfectly matched indices can point at the wrong geometry.
+
+Represent the group as a measured flow item in the existing
+inset and band machinery. Keep the parsed chapter unchanged.
+Keep the original children, styles, block IDs, line sources
+and note references. The visible container for a top-level
+group has no ink of its own except optional gutter rules.
+Within an authored box the enclosing box owns the group.
+Respect `layout.flowColumns=false` outside the box and keep
+the historical nested layout. Fixed template frames continue
+through their separate constraint solver.
+
+For flowing text, use a galley of measured children with
+legal line and block cuts. The following column drops the
+leading margin. Respect the heading keep and paragraph
+minimums while finding the lowest height that accepts the
+whole range. On a continued page take the largest legal
+prefix for the room offered and balance that fragment.
+For explicit child starts, preserve the declared streams
+in their original slots even when one runs out ahead of
+the others. Store continuation positions for the affected
+group. A single consumed-line count cannot by itself locate
+each parallel stream. Keep the common paragraph path free
+of per-line allocations for unused streams.
+
+Build the VDT once from the chosen cuts. Use its positioned
+children for editing, notes, painting and publication. Keep
+the forward source order and the physical reading positions
+separately available. Preserve warnings on the original
+source and compare retained edits with fresh composition,
+including an edit that shifts explicit child starts.

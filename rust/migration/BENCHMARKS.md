@@ -21340,3 +21340,29 @@ after. All three expose the same 49 non-space characters at
 the same positions in the same faces. The print ends the body
 at “In-” even though the last line remains in the Word file.
 This is another example of the risk in #2668.
+
+### Flowing columns before #2622
+
+Run [the callout cut procedure](#minimum-callout-cuts-before-2660)
+with `--columns` on `mixed.mjs` and `--columns` on `box_cuts.py`.
+Use `--check "$p/columns-before.json"` for the separate smoke
+and timing runs. Use the optimized `comic_dialogue` from
+3a2780a3f and the 1.x composition sources with the protected
+statement offsets from 834a2d6c6. Five warm-ups, 101 samples
+per input, median input p50 / p95 / p99 in µs. A release
+build ran concurrently on the M4 with 32 GiB.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 170.563 / 1442.042 / 2761.396 | 141.188 / 1140.625 / 2296.167 | 122.292 / 504.354 / 800.000 | 146.605 / 608.980 / 1058.562 |
+| Changed | 161.875 / 1425.354 / 2682.542 | 151.604 / 1115.292 / 2219.833 | 35.604 / 166.021 / 280.771 | 48.042 / 230.521 / 465.730 |
+
+[All medians and field differences](results/typography/columns-before.json).
+1.x builds again for the edit. Rust times the retained edit
+and independently verifies the fresh result. Peak RSS was
+775,159,808 / 766,820,352 / 185,139,200 / 468,402,176 B.
+The native and bare probes measure 10,898,528 / 11,745,306 B.
+Native composition requests 892 allocations and 194,201 B
+at the median. An edit requests 468 and 82,238 B. This
+baseline omits almost all of the work of balancing the
+inner columns on Rust.

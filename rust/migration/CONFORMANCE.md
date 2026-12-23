@@ -15130,3 +15130,30 @@ mkdir "$T/pdf"
 "$soffice" "-env:UserInstallation=$profile" --headless --convert-to pdf --outdir "$T/pdf" "$T/in/"*.docx
 python3 -B "$o/body_substitution.py" "$R" "$T" --check migration/results/word/body-substitution.json
 ```
+
+### Flowing columns before #2622
+
+[64 documents](openers/columns.mjs) each run under current
+rules and the historical opt-out. Insert a paragraph at
+the start of the group and recompose. The two 1.x hosts
+agree over all 256 states. Optimized native and bare Rust
+also agree with one another, including retained versus
+fresh layout. [The cross-engine comparison](results/typography/columns-before.json)
+matches only 108 complete states, **all** in the historical
+opt-out. The reference places 196 frames, 3,137 blocks of
+ordinary text, headings, quotes and list entries, 3,852
+lines and 16 markers on 384 pages. Rust places 68 frames on
+438 pages. Page labels agree in 227 states, line positions
+in 114, source intervals in 230 and frame geometry in 116.
+
+For `plain`, six one-line paragraphs fit three to each side
+of a 13 px gap at x = 20 and 206.5. “After.” should begin at
+y = 72. Rust placed that paragraph at y = 111. In `manual`
+the explicit starts 5 and 9 put four paragraphs in each of
+three 111⅓ px slots. The original issue also affects real
+specimen and drill books. Controls include cuts inside a
+paragraph, streams of unequal length, a rule, body or page
+span, lists, titles, a nested box, a picture, notes and
+unknown flow. The projection checks body positions and the
+effect of a note on flow. Check the note's own geometry and
+the style and paint of each rule separately in native tests.

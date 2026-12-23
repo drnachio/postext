@@ -1,0 +1,977 @@
+{
+  "inputs": "edb6545a109b7ea1106cebed6ea87880ab75b81d5586d91c1d7102f18a881c4d",
+  "reference": "b3782970815fc101421aed2b65c25c717d71613c70990397aaf10a97dc98cc88",
+  "direct": "933877b30df098533e1e843b7f90b6aadfced9f186f1707f7e989389da16ec26",
+  "totals": {
+    "states": 256,
+    "pages": 384,
+    "boxes": 196,
+    "blocks": 3137,
+    "lines": 3852,
+    "markers": 16
+  },
+  "equal": {
+    "all": 108,
+    "pages": 227,
+    "frames": 116,
+    "headings": 128,
+    "order": 209,
+    "generated": 256,
+    "markers": 256,
+    "text": 230,
+    "sources": 230,
+    "positions": 114,
+    "warnings": 252,
+    "objects": 254,
+    "content": 250,
+    "placement": 252
+  },
+  "different": {
+    "columns/flow/plain/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/plain/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/three/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/three/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/uneven/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/uneven/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/single/open": [
+      "frames",
+      "headings"
+    ],
+    "columns/flow/single/edit": [
+      "frames",
+      "headings"
+    ],
+    "columns/flow/few/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/few/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/one/open": [
+      "frames",
+      "headings"
+    ],
+    "columns/flow/one/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/default/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/default/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/narrow/open": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions",
+      "content"
+    ],
+    "columns/flow/narrow/edit": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "content"
+    ],
+    "columns/flow/zero/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/zero/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/unknown/open": [
+      "frames",
+      "headings",
+      "positions",
+      "content"
+    ],
+    "columns/flow/unknown/edit": [
+      "frames",
+      "headings",
+      "positions",
+      "content"
+    ],
+    "columns/legacy/unknown/open": [
+      "content"
+    ],
+    "columns/legacy/unknown/edit": [
+      "content"
+    ],
+    "columns/flow/rule/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/rule/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/em/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/em/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/bad-count/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/bad-count/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/limit/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/limit/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/long/open": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/long/edit": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/line/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/line/edit": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/top/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/top/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/bottom/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/bottom/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/start/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/start/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/space/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/space/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/spaced/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/spaced/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/no-gap/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/no-gap/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/indent/open": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/indent/edit": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/adjacent/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/adjacent/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/heading/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/heading/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/heading-kept/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/heading-kept/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/list/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/list/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/quote/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/quote/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/space-lines/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/space-lines/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/image/open": [
+      "frames",
+      "headings",
+      "positions",
+      "objects"
+    ],
+    "columns/flow/image/edit": [
+      "frames",
+      "headings",
+      "positions",
+      "objects"
+    ],
+    "columns/flow/note/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/note/edit": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/legacy/note/open": [
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/legacy/note/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/nested-box/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/nested-box/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/manual/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/manual/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/specimen/open": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/specimen/edit": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/odd/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/odd/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/reverse/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/reverse/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/some/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/some/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/past/open": [
+      "frames",
+      "headings"
+    ],
+    "columns/flow/past/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/explicit/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/explicit/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/no-breaks/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/no-breaks/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/snake-breaks/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/snake-breaks/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/streams/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/streams/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/verses/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/verses/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split-line/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-line/edit": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-rules/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split-rules/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split-spaced/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split-spaced/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/split-streams/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-streams/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-mixed/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-mixed/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-first/open": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/split-first/edit": [
+      "frames",
+      "headings",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/inside/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/inside/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/inside-rule/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/inside-rule/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/legacy/inside-rule/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/legacy/inside-rule/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/inside-gap/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/inside-gap/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside-gap/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside-gap/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/inside-split/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/inside-split/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/legacy/inside-split/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "columns/legacy/inside-split/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "columns/flow/inside-streams/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/flow/inside-streams/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "columns/legacy/inside-streams/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "columns/legacy/inside-streams/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "columns/flow/inside-title/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/inside-title/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside-title/open": [
+      "frames",
+      "positions"
+    ],
+    "columns/legacy/inside-title/edit": [
+      "frames",
+      "positions"
+    ],
+    "columns/flow/double/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/double/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/page/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-gap/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-gap/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-stream/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-stream/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/double-long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/double-long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/legacy/double-long/open": [
+      "pages",
+      "order",
+      "positions"
+    ],
+    "columns/legacy/double-long/edit": [
+      "pages",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-long/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/legacy/page-long/open": [
+      "pages",
+      "order",
+      "positions"
+    ],
+    "columns/legacy/page-long/edit": [
+      "pages",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-start/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-start/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "columns/flow/page-single/open": [
+      "frames",
+      "headings",
+      "positions"
+    ],
+    "columns/flow/page-single/edit": [
+      "frames",
+      "headings",
+      "positions"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 196,
+    "referencePages": 384,
+    "referenceObjects": 4,
+    "directBoxes": 68,
+    "directPages": 438,
+    "directObjects": 4,
+    "samePayloads": 246,
+    "reference/columnsTooNarrow": 2,
+    "reference/columnsFlowUnknown": 4,
+    "reference/emptyCaption": 4,
+    "direct/emptyCaption": 4,
+    "reference/calloutOverflow": 4
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1705625,
+          1.442042,
+          2.761396
+        ],
+        "changed": [
+          0.161875,
+          1.425354,
+          2.6825415
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.14118799999999998,
+          1.140625,
+          2.2961665
+        ],
+        "changed": [
+          0.15160400000000002,
+          1.115292,
+          2.219833
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.122292,
+          0.504354,
+          0.8
+        ],
+        "edit": [
+          0.035604,
+          0.166021,
+          0.28077050000000003
+        ]
+      },
+      "requests": {
+        "compose": [
+          892.0,
+          892.0,
+          892.0
+        ],
+        "edit": [
+          468.0,
+          468.0,
+          468.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          194201.0,
+          194201.0,
+          194201.0
+        ],
+        "edit": [
+          82238.0,
+          82238.0,
+          82238.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1466045,
+          0.6089795,
+          1.058562
+        ],
+        "edit": [
+          0.0480415,
+          0.23052050000000002,
+          0.4657295
+        ]
+      }
+    }
+  }
+}
