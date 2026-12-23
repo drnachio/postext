@@ -267,7 +267,8 @@ export interface VDTBlock {
   /** Length of any prepended numbering prefix in the block's plain text (0 if none) */
   plainPrefixLen?: number;
   /** Generated UTF-16 units at the edges of `sourceMap`. Hit testing
-   *  may use their anchors. A text correction cannot own them. */
+   *  may use their anchors. A closing mark and its gap point to the
+   *  exclusive end of the source. A text correction cannot own them. */
   statementEdges?: { lead: number; tail: number };
   /** List item nesting depth (1-based), only set for `listItem` blocks */
   listDepth?: number;

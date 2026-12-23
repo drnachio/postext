@@ -288,11 +288,12 @@ const RUN_IN_HOSTS = new Set<ContentBlock['type']>(['paragraph', 'blockquote']);
 const TEXT_HOSTS = new Set<ContentBlock['type']>(['paragraph', 'listItem', 'blockquote']);
 
 /** `block` with `spans` set before its text (the run-in label) or after it
- *  (the end mark). The new characters map to the block's first (last)
- *  source character. */
+ *  (the end mark). The closing gap and mark share the exclusive end
+ *  of the source. Using the last unit as a boundary can split a
+ *  surrogate pair when the mark wraps (#2657). */
 function withSpans(block: ContentBlock, spans: InlineSpan[], at: 'start' | 'end'): ContentBlock {
   const text = spans.map((s) => s.text).join('');
-  const origin = at === 'start' ? block.sourceMap[0] ?? block.sourceStart : block.sourceMap[block.sourceMap.length - 1] ?? block.sourceEnd;
+  const origin = at === 'start' ? block.sourceMap[0] ?? block.sourceStart : block.sourceEnd;
   const map = new Array<number>(text.length).fill(origin);
   const edges = block.statementEdges ?? { lead: 0, tail: 0 };
   return at === 'start'

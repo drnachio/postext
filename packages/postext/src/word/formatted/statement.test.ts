@@ -18,7 +18,7 @@ async function print(body: string, mark = '') {
 }
 
 describe('statement source ownership in a Word facsimile (#2650)', () => {
-  it('keeps the original caret anchors and omits the generated addresses and tab from the review', async () => {
+  it('keeps generated anchors at complete source boundaries and omits the generated addresses and tab from the review', async () => {
     const body = 'Inside 🦉';
     const { doc, fragments, markdown, review } = await print(body, '✓');
     const fragment = fragments.find(f => f.text.includes('Lemma'))!;
@@ -26,7 +26,9 @@ describe('statement source ownership in a Word facsimile (#2650)', () => {
     const end = start + body.length;
     const block = doc.pages.flatMap(p => p.columns.flatMap(c => c.blocks)).find(b => b.statementEdges)!;
     expect(block.sourceMap![0]).toBe(start);
-    expect(block.sourceMap!.at(-1)).toBe(end - 1);
+    // The last authored unit stays in place. Both generated offsets
+    // are after the complete surrogate pair (#2657).
+    expect(block.sourceMap!.slice(-4)).toEqual([end - 2, end - 1, end, end]);
     expect(block.statementEdges).toEqual({ lead: 'Lemma\u00a01 (The coast). '.length, tail: 2 });
     expect(fragment.text).toContain(body);
     expect(fragment.range).toEqual([start, end]);

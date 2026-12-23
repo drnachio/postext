@@ -214,8 +214,14 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
   const plainEnd = prefixLen + (block.sourceMap?.length ?? 0);
   // An end among the letters of a chip stands between two plain offsets
   // (#1811): the whole characters first, then the letters of that chip.
-  const from = range.start <= block.sourceStart ? prefixLen : plainOf(block, range.start);
-  const to = range.end >= block.sourceEnd ? plainEnd : plainOf(block, range.end);
+  let from = range.start <= block.sourceStart ? prefixLen : plainOf(block, range.start);
+  let to = range.end >= block.sourceEnd ? plainEnd : plainOf(block, range.end);
+  // The generated edges share the body's insertion points, including
+  // on a line of their own. A split block retains the whole map (#2657).
+  if (block.statementEdges) {
+    from = Math.max(from, prefixLen + block.statementEdges.lead);
+    to = Math.min(to, plainEnd - block.statementEdges.tail);
+  }
   const plainFrom = Math.ceil(from);
   const plainTo = Math.floor(to);
   const letters: [number, number][] = [];
