@@ -53,18 +53,7 @@ fn style(styles: &Styles, part: &Part, v: &Value) -> Result<ParagraphStyle> {
     let mut result = if v.is_null() {
         (*styles.headings[0]).clone()
     } else {
-        // A design slot has its own face, size and color defaults.
-        // Body overrides (including tracking) must stay in the frame.
-        let mut base = (*styles.body).clone();
-        let text = &mut base.text;
-        text.family = "EB Garamond".into();
-        text.size = styles.page.dpi * 8. / 72.;
-        text.color = Color::BLACK;
-        text.weight = 400;
-        text.italic = false;
-        text.tracking = 0.;
-        text.word_spacing = 0.;
-        let mut p = base.overlay(v, &styles.page)?;
+        let mut p = design::face(styles, v)?;
         p.text.color = color(&v["color"], part, p.text.color);
         p
     };
@@ -113,7 +102,7 @@ impl Opening<'_> {
                 continue;
             };
             result.literal(before);
-            let format = match field {
+            match field {
                 "leader}" if self.row.is_some() => {
                     // Vertical and turned text use the ordinary label
                     // path and discard the fill marker.
@@ -130,19 +119,13 @@ impl Opening<'_> {
                     title_field(&mut result);
                     continue;
                 }
-                "numberDecimal}" => "decimal",
-                "numberRoman}" => "upper-roman",
-                "numberRomanLower}" => "lower-roman",
-                "numberAlpha}" => "upper-alpha",
-                "numberAlphaLower}" => "lower-alpha",
-                "numberHan}" => {
-                    if styles.locale.starts_with("ja") {
-                        "japanese-informal"
-                    } else {
-                        "simp-chinese-informal"
-                    }
-                }
                 _ => {
+                    if let Some(format) = design::number_style(field.trim_end_matches('}'), &styles.locale) {
+                        if let Some(n) = number {
+                            result.literal(&styles.numerals.format(n, format));
+                        }
+                        continue;
+                    }
                     let token = &piece[before.len()..];
                     result.literal(&running_text(
                         token,
@@ -155,9 +138,6 @@ impl Opening<'_> {
                     ));
                     continue;
                 }
-            };
-            if let Some(n) = number {
-                result.literal(&styles.numerals.format(n, format));
             }
         }
         result
@@ -273,6 +253,7 @@ impl Opening<'_> {
             bounds,
             styles.page.flow_to_page(self.page.trim),
             styles.page.mirrored_flow,
+            design::TextBox { tracking: style.text.tracking, ..Default::default() },
         ));
         Ok(Some(PartElement {
             id,

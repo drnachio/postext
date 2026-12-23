@@ -14,6 +14,8 @@ pub use composed::{
     ProjectedFragment,
 };
 pub(crate) use findings::Findings;
+mod heading;
+pub use heading::{HeadingBand, HeadingContent, HeadingElement};
 mod model;
 mod video;
 pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};
@@ -303,6 +305,8 @@ impl VisualDocument {
                         .is_ok_and(|s| matches!(s.as_ref(), " " | "\t" | "\n"))
                 };
                 if separator(end)
+                    || (matches!(fragment.role, Role::Heading(_))
+                        && chapter.source.slice(end..end.saturating_add(2)).is_ok_and(|s| s == "\\\\"))
                     || (chapter.source.slice(end..end.saturating_add(3)).is_ok_and(|s| s == "\u{200b}")
                         && separator(end + 3))
                 {
@@ -345,7 +349,7 @@ impl VisualDocument {
             return None;
         }
         match line.role {
-            LineRole::Body => self.source_units(fragment.block, local),
+            LineRole::Body => self.body_source_units(fragment, local),
             role @ (LineRole::Caption | LineRole::ResourceNote) => {
                 let (id, word) = self.figure_line(fragment, role)?;
                 if !word.verbatim || local.end > word.source.len() {
@@ -387,7 +391,7 @@ impl VisualDocument {
         }
         match line.role {
             LineRole::Body | LineRole::Initial | LineRole::Hanging => {
-                self.source_units(fragment.block, line.line.source.clone())
+                self.body_source_units(fragment, line.line.source.clone())
             }
             role @ (LineRole::Caption | LineRole::ResourceNote) => {
                 let Some((id, word)) = self.figure_line(fragment, role) else { return self.source(fragment.block) };
@@ -404,8 +408,11 @@ impl VisualDocument {
     }
     /// Address a block from an original UTF-8 byte position.
     pub fn block_at(&self, at: Position) -> Option<BlockId> {
-        self.document.offset(at).ok()?;
-        Some(BlockId { chapter: at.chapter, index: self.chapter(at.chapter)?.block_at(at.byte)? })
+        let offset = self.document.offset(at).ok()?;
+        self.chapter(at.chapter)?
+            .block_at(at.byte)
+            .map(|index| BlockId { chapter: at.chapter, index })
+            .or_else(|| self.heading_at(at, offset.utf16))
     }
     /// All physical placements of a block, including continuations.
     pub fn locations(&self, id: BlockId) -> &[Location] {

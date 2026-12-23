@@ -46,6 +46,8 @@ pub(super) struct Working<'a> {
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub sensitive: BTreeSet<BlockId>,
     pub unreserved: bool,
+    pub heading_positions: std::collections::BTreeMap<BlockId, super::headings::Location>,
+    pub heading_shifted: bool,
     pub tail: Option<super::Tail>,
     pub pages: Option<super::flow::Pages>,
     pub restarts: Vec<usize>,
@@ -64,6 +66,8 @@ impl<'a> Working<'a> {
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             sensitive: BTreeSet::new(),
             unreserved: false,
+            heading_positions: Default::default(),
+            heading_shifted: false,
             tail: None,
         }
     }

@@ -283,11 +283,53 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
+    fn painted_panel(&mut self, rect: Rect, panel: &'a crate::vdt::RunningBox) -> Result<()> {
+        if panel.fill.a != 0 {
+            (self.send)(Command::Path(panel.paths.fill(rect), Brush::Fill(panel.fill, Winding::NonZero)))?;
+        }
+        if panel.stroke.a != 0 && panel.border > 0. {
+            (self.send)(Command::Path(
+                panel.paths.stroke(rect, panel.border),
+                Brush::Stroke(panel.stroke, panel.border),
+            ))?;
+        }
+        Ok(())
+    }
+
+    fn heading(
+        &mut self,
+        band: &'a crate::vdt::HeadingBand,
+        f: &'a Fragment,
+        location: Location,
+        mapping: Transform,
+    ) -> Result<()> {
+        use crate::vdt::HeadingContent;
+        for element in band.elements.iter() {
+            match &element.content {
+                HeadingContent::Text { lines, panel, .. } => {
+                    if let Some(panel) = panel {
+                        self.painted_panel(element.bounds, panel)?;
+                    }
+                    for line in lines.clone() {
+                        self.text(&f.lines[line], Some(LineId { location, line }), mapping)?;
+                    }
+                }
+                HeadingContent::Image(img) => self.image(img, mapping)?,
+                HeadingContent::Rule(color) => self.fill(element.bounds, *color)?,
+                HeadingContent::Box(panel) => self.painted_panel(element.bounds, panel)?,
+            }
+        }
+        Ok(())
+    }
     fn fragment(&mut self, f: &'a Fragment, location: Location) -> Result<()> {
         self.paint_fragment(f, Some(location), Transform::IDENTITY)
     }
     fn paint_fragment(&mut self, f: &'a Fragment, location: Option<Location>, by: Transform) -> Result<()> {
-        let bounds = f.paint_bounds();
+        let heading = location.and_then(|at| self.view.page(at.page)?.heading_band(at.fragment));
+        let mut bounds = f.paint_bounds();
+        if let Some(band) = heading {
+            bounds = bounds.union(band.paint_bounds())
+        }
         let bounds = if location.is_some() { bounds } else { by.bounds(bounds) };
         // Comic effects and cut-outs can extend beyond the frame.
         // Query their own bounds inside the dedicated drawing pass.
@@ -325,7 +367,9 @@ impl<'a> Stream<'a, '_> {
         if let Some(&(area, color)) = f.caption_background.as_deref() {
             self.fill(area, color)?;
         }
-        if let Some(design) = f.contents_design() {
+        if let Some((band, at)) = heading.zip(location) {
+            self.heading(band, f, at, mapping)?;
+        } else if let Some(design) = f.contents_design() {
             use crate::vdt::PartContent;
             // Each glyph in the overlay belongs to the single reserved row.
             let row = location.map(|location| LineId { location, line: 0 });
@@ -369,15 +413,7 @@ impl<'a> Stream<'a, '_> {
         match item {
             Decoration::Fill(rect, color) => {
                 if let Some(panel) = design.and_then(|e| e.panel.as_deref()) {
-                    if panel.fill.a != 0 {
-                        (self.send)(Command::Path(panel.paths.fill(*rect), Brush::Fill(panel.fill, Winding::NonZero)))?;
-                    }
-                    if panel.stroke.a != 0 && panel.border > 0. {
-                        (self.send)(Command::Path(
-                            panel.paths.stroke(*rect, panel.border),
-                            Brush::Stroke(panel.stroke, panel.border),
-                        ))?;
-                    }
+                    self.painted_panel(*rect, panel)?;
                 } else {
                     self.fill(*rect, *color)?;
                 }

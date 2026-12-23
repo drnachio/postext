@@ -4702,3 +4702,62 @@ declared dimensions in this example. For rendering, supply
 `coast.png` in the file map or through the configured resource
 provider. The [in-memory publication test](tests/picture_growth.rs)
 checks the protected subject in actual pixels.
+
+## Query and edit a designed heading
+
+One authored heading owns one semantic fragment, including when
+several text elements, a panel and a rule are painted across the
+page. `Page::heading_band(fragment_index)` looks up that design in
+the current page. Multiple headings on a single page can each have a
+band. `HeadingBand::bounds` covers its design frame. An element can
+extend beyond that rectangle, for example to a bleed edge. Use
+`HeadingBand::paint_bounds()` for conservative invalidation.
+
+```rust
+use postext_engine::{Location, Snapshot, vdt::HeadingContent};
+
+fn read_titles(snapshot: &Snapshot) {
+    for page in snapshot.pages() {
+        for (index, fragment) in page.fragments.iter().enumerate() {
+            let Some(design) = page.heading_band(index) else { continue };
+            let at = Location { page: page.index, fragment: index };
+            for (i, element) in design.elements.iter().enumerate() {
+                let source = snapshot.heading_element_source(at, i);
+                if let HeadingContent::Text { lines, .. } = &element.content {
+                    for row in &fragment.lines[lines.clone()] {
+                        println!("{} {:?} {:?}", row.text(), row.bounds, source);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+The line range indexes the fragment's **visible** rows. Call
+`Snapshot::paint` once per visible region. The painter already visits
+the label's panel, positioned glyphs, images and rules in design
+order. `HeadingBand::ordinary` retains the undisplayed lines used to
+measure the underlying heading. Drawing those too would duplicate
+the title. For reading order or navigation, use the fragment's block,
+role and reference target. A generated chapter number can appear on
+the page without a corresponding word in the Markdown.
+
+`Snapshot::source` gives the ordinary heading interval, which can
+end before the attribute list. `heading_element_source` resolves a
+title, a placed attribute or a front matter field in its current
+chapter. `line_source` gives the interval of one editable row. A
+selection may start in one of those attributes, including after a
+multibyte character. Use byte positions in `Position`. Convert through
+the snapshot for UTF-16 clients. Preserve the old snapshot to read
+the pre-edit geometry. Resolve the new page and fragment indices
+after editing, including when a label wraps and moves the next
+paragraph to a new page.
+
+The direct API is a 0.1 preview. The in-memory band and its line
+indices belong to a snapshot. The serialized exchange formats keep
+their existing contracts. An unsupported element can leave a
+diagnostic on its owning heading. Inspect diagnostics before sending
+pages to production. Named section style inheritance, graphical
+fidelity and each publication backend have independent checks in
+[the migration record](../../migration/CONFORMANCE.md).

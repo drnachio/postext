@@ -283,6 +283,9 @@ impl Snapshot {
                 // Raised letters and hung opening punctuation can sit
                 // outside the column. Their advances remain editable.
                 if !f.bounds.contains(local)
+                    && !p.heading_band(location.fragment).is_some_and(|band| {
+                        band.bounds.contains(local) || f.lines.iter().any(|l| l.advance_bounds().contains(local))
+                    })
                     && !f.opening.as_deref().is_some_and(|o| {
                         o.initial.is_some()
                             && f.lines
@@ -371,6 +374,29 @@ impl Snapshot {
                 bounds: f.transform.bounds(bounds).translate(projected.offset),
                 source,
             };
+            if let Some(band) = p.heading_band(location.fragment) {
+                // Later graphics can cover earlier text. Resolve from the
+                // front, then fall through to the regular glyph query.
+                for (i, e) in band.elements.iter().enumerate().rev() {
+                    if !e.bounds.contains(local) {
+                        continue;
+                    }
+                    use crate::vdt::HeadingContent;
+                    match &e.content {
+                        HeadingContent::Image(_) => return Some(hit(Target::Image, e.bounds)),
+                        HeadingContent::Text { lines, .. } => {
+                            if f.lines[lines.clone()].iter().any(|l| l.advance_bounds().contains(local)) {
+                                break;
+                            }
+                            if let Some(source) = self.heading_element_source(location, i) {
+                                return Some(Hit { source, ..hit(Target::Fragment, e.bounds) });
+                            }
+                        }
+                        HeadingContent::Box(panel) if panel.fill.a == 0 => continue,
+                        _ => return Some(hit(Target::Fragment, e.bounds)),
+                    }
+                }
+            }
             if let Some(object) = f.object.as_deref() {
                 match object {
                     Object::Table(table) => {

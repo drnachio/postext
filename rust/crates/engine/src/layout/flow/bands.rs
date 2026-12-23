@@ -63,6 +63,9 @@ pub(super) struct Bands<'a> {
     page: usize,
     band: usize,
     start: f64,
+    // The title belongs to column zero even though all columns start
+    // their body below it. Keep the public frame of that column intact.
+    opener: bool,
     columns: Vec<Column>,
     slots: Vec<Vec<usize>>,
     used: Vec<Position>,
@@ -79,6 +82,7 @@ impl<'a> Bands<'a> {
             mode,
             band: 0,
             start: 0.,
+            opener: false,
             columns: Vec::with_capacity(n),
             slots: vec![Vec::new(); n],
             used: vec![Position::default(); n],
@@ -87,6 +91,9 @@ impl<'a> Bands<'a> {
 
     pub fn rect(&self, s: &Slice, item: &Item) -> Rect {
         if s.wide {
+            if matches!(item.content, super::Content::Designed(_)) {
+                return self.frames[0];
+            }
             return self.content;
         }
         let first = self.frames[s.column];
@@ -163,7 +170,8 @@ impl<'a> Bands<'a> {
             let measure = self.mode.measure(frame);
             let (top, free) = self.layout.space.area(self.page as u32, c as u32, depth);
             let limit = end.unwrap_or(depth);
-            let begin = self.start.max(top);
+            let start = if self.opener && c == 0 { 0. } else { self.start };
+            let begin = start.max(top);
             let visible = end.or(cap).unwrap_or(limit).min(top + free);
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
@@ -172,8 +180,10 @@ impl<'a> Bands<'a> {
             let spent = (position.bottom - begin).max(0.) + left;
             let full = depth - begin;
             let occupied = occupied(full, spent);
-            let mut height = if !self.mode.vertical() && (end.is_some() || cap.is_some() || self.start > 0.) {
-                ((frame.y + visible) - (frame.y + self.start)) - (begin - self.start)
+            let mut height = if self.opener && end.is_none() && cap.is_none() {
+                visible - begin
+            } else if !self.mode.vertical() && (end.is_some() || cap.is_some() || start > 0.) {
+                ((frame.y + visible) - (frame.y + start)) - (begin - start)
             } else {
                 visible - begin
             }
@@ -181,16 +191,16 @@ impl<'a> Bands<'a> {
             if late && end.is_none() {
                 height = height.max(occupied);
             }
-            let bounds = self.mode.physical(frame, 0., self.start, measure, (limit - self.start).max(0.));
+            let bounds = self.mode.physical(frame, 0., start, measure, (limit - start).max(0.));
             let flow_bounds = self.mode.physical(frame, 0., begin, measure, height);
             self.columns.push(Column {
                 index: self.columns.len(),
-                band: self.band,
+                band: self.band - usize::from(self.opener),
                 spanning: false,
                 bounds,
                 flow_bounds,
                 used: {
-                    if end.is_none() && self.start == 0. && !position.snapped && position.remaining.is_some() {
+                    if end.is_none() && start == 0. && !position.snapped && position.remaining.is_some() {
                         position.used(if cap.is_none() { free } else { height }) + left
                     } else if late && end.is_none() {
                         height - ((full - spent) - (full - height)).max(0.)
@@ -216,9 +226,20 @@ impl<'a> Bands<'a> {
         mut piece: Fragment,
         fragments: &mut Vec<Fragment>,
     ) {
-        if s.wide && !s.floating {
+        if s.wide && !s.floating && matches!(item.content, super::Content::Designed(_)) {
+            if self.start > 0. || self.slots.iter().any(|ids| !ids.is_empty()) {
+                self.emit(Some(s.y));
+            }
+            self.opener = true;
+            piece.column = self.columns.len();
+            append(geometry, item, s, piece, &mut self.slots[0], fragments);
+            self.band += 1;
+            self.start = s.y + s.depth;
+            self.used.fill(Position { bottom: self.start, ..Position::default() });
+        } else if s.wide && !s.floating {
             let top = self.used.iter().map(|pos| pos.bottom).fold(self.start, f64::max).min(s.y);
             self.emit(Some(top));
+            self.opener = false;
             let gap = if matches!(&item.content, super::Content::Display(d) if d.floating.is_none())
                 && geometry.styles.settings["layout"]["inlineResourceGap"] != "above"
             {

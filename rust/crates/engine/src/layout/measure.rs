@@ -632,12 +632,27 @@ pub(super) fn all(
             }
             let marker = marker.map(|m| m.place(&paragraph));
             check(plan, id, &paragraph, &style, diagnostics)?;
+            let content = if matches!(b.kind, BlockKind::Heading(_))
+                && frame.is_none()
+                && scopes.is_empty()
+                && part_end.is_none()
+                && let Some(head) = super::headings::Head::resolve(&plan.styles.settings, b, &style)
+            {
+                let prepared =
+                    head.prepare(plan, id, width, paragraph, work.heading_positions.get(&id).copied(), worker)?;
+                if prepared.start_page && style.break_before == PageBreak::Auto {
+                    Arc::make_mut(&mut style).break_before = PageBreak::Page;
+                }
+                Content::Designed(Arc::new(prepared))
+            } else {
+                Content::Text { paragraph, kind, marker, generated: None }
+            };
             list.push(Item {
                 id,
                 role: semantic,
                 style,
                 anchor: b.attrs.get("id").map(|s| s.as_str().into()),
-                content: Content::Text { paragraph, kind, marker, generated: None },
+                content,
             });
             if let Some(scope) = listing {
                 scope.close(&mut list, Some(index));

@@ -10,7 +10,56 @@ use postext_measure::rich::tokenize::is_breaking_space_u16;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Measure {
+    Word,
+    Literal,
+    Design,
+}
+/// A wrapped design moves whole words before it divides a word.
+/// Group directional and font fragments back into authored words.
+/// Keeping the first run of spaces matters on an indented label.
+/// A word that cannot fit on an empty row needs the paragraph
+/// breaker's dictionaries and grapheme-level emergency handling.
+fn whole_words(pieces: &[Piece], width: f64, rows: &mut Vec<std::ops::Range<usize>>) {
+    let (mut begin, mut current, mut used) = (0, 0, 0.);
+    while current < pieces.len() {
+        let start = pieces[current].units.start;
+        let space = pieces[current].space;
+        let mut advance = 0.;
+        while current < pieces.len() && pieces[current].space == space {
+            advance += pieces[current].width;
+            current += 1;
+        }
+        if !space && advance > width {
+            rows.clear();
+            return;
+        }
+        if used + advance > width && start > begin {
+            rows.push(begin..start);
+            begin = if space { pieces[current - 1].units.end } else { start };
+            used = if space { 0. } else { advance };
+        } else {
+            used += advance;
+        }
+    }
+    if let Some(last) = pieces.last() {
+        rows.push(begin..last.units.end);
+    }
+}
+
 impl Composer {
+    /// Label runs split at word separators and direction changes.
+    /// Sum the font advances before scaling each run to pixels.
+    pub(crate) fn design_mark(
+        &mut self,
+        text: &Text,
+        style: &ParagraphStyle,
+        width: f64,
+        rows: Option<&mut Vec<std::ops::Range<usize>>>,
+    ) -> Result<Option<Arc<Line>>> {
+        self.measured_mark(text, style, width, Measure::Design, rows)
+    }
     pub(crate) fn mark(&mut self, raw: &str, style: &ParagraphStyle, width: f64) -> Result<Option<Arc<Line>>> {
         self.shaped_mark(raw, style, width, false)
     }
@@ -24,22 +73,39 @@ impl Composer {
         width: f64,
         literal: bool,
     ) -> Result<Option<Arc<Line>>> {
+        self.measured_mark(
+            &Text::plain(raw, 0),
+            style,
+            width,
+            if literal { Measure::Literal } else { Measure::Word },
+            None,
+        )
+    }
+    fn measured_mark(
+        &mut self,
+        text: &Text,
+        style: &ParagraphStyle,
+        width: f64,
+        measure: Measure,
+        rows: Option<&mut Vec<std::ops::Range<usize>>>,
+    ) -> Result<Option<Arc<Line>>> {
+        let raw = text.value.as_ref();
+        let literal = measure == Measure::Literal;
         if raw.is_empty() {
             return Ok(None);
         }
         // Vertical composition has its own rotation, compression and
         // combined-number policy. Hard breaks still delimit paragraphs.
         if style.writing.vertical() || raw.contains(['\n', '\u{2028}', '\u{2029}']) || style.small_caps {
-            return Ok(self.plain(raw, style, width)?.lines.first().cloned());
+            return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
         }
-        let text = Text::plain(raw, 0);
         let mut stacks = faces::Stacks::default();
         let faces = Faces::new(&mut self.worker, style, &mut stacks)?;
-        self.input.prepare(&mut self.languages, &text, raw, 0, style, literal)?;
+        self.input.prepare(&mut self.languages, text, raw, 0, style, literal)?;
         if self.input.units.is_empty() {
             return Ok(None);
         }
-        let ctx = Context { label: None, faces: &faces, input: &self.input, style, text: &text, length: text.units() };
+        let ctx = Context { label: None, faces: &faces, input: &self.input, style, text, length: text.units() };
         let levels = self.direction.prepare(&ctx).map(|p| p.whole(self.input.units.len()));
         let mut pieces: Vec<Piece> = Vec::new();
         let projected;
@@ -51,21 +117,27 @@ impl Composer {
         };
         let mut at = 0;
         let mut script = 0;
+        let mut spans = self.input.spans.iter().peekable();
+        let mut slot = 0;
         for g in display.graphemes(true) {
             let end = at + g.encode_utf16().count();
-            let space = !literal && is_breaking_space_u16(self.input.units[at]);
+            let space = measure != Measure::Literal && is_breaking_space_u16(self.input.units[at]);
             let level = levels.map_or(0, |v| v[at]);
             if space {
                 script = 0;
             }
+            while let Some(span) = spans.next_if(|s| s.start as usize <= at) {
+                slot = usize::from(span.font_slot);
+            }
             if let Some(last) = pieces.last_mut()
+                && last.slot == slot
                 && last.level == level
                 && !space
                 && !last.space
             {
                 last.units.end = end;
             } else {
-                let mut piece = Piece::new(at..end, 0, level, space, 0.);
+                let mut piece = Piece::new(at..end, slot, level, space, 0.);
                 piece.context_script = script;
                 pieces.push(piece);
             }
@@ -77,8 +149,21 @@ impl Composer {
         }
         let mut natural = 0.;
         for p in &mut pieces {
-            p.width = self.ink.measure(&mut self.worker, &ctx, p)?;
+            p.width = if measure == Measure::Design {
+                self.ink.design_advance(&mut self.worker, &ctx, p)?
+            } else {
+                self.ink.measure(&mut self.worker, &ctx, p)?
+            };
             natural += p.width;
+        }
+        if natural > width
+            && let Some(rows) = rows
+            && !super::cjk::design_cells(raw, style.writing.vertical())
+            && ctx.input.hidden.is_empty()
+            && !ctx.input.breaks.iter().any(|b| b.bare)
+            && ctx.input.units.len() == text.units()
+        {
+            whole_words(&pieces, width, rows);
         }
         let spec = LineSpec {
             pieces: &pieces,

@@ -52,6 +52,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || !plan.outline.parts.is_empty()
         || !plan.outline.sections.is_empty()
         || furniture::depends_on_total(styles)
+        || items.iter().any(|i| matches!(&i.content,Content::Designed(d)if d.depends_on_total))
     {
         return None;
     }

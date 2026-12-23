@@ -119,6 +119,7 @@ impl Pages {
             blank_reason: None,
             part: None,
             part_band: None,
+            heading_bands: Arc::default(),
             section: None,
             composed: None,
             bounds: style.sheet(),

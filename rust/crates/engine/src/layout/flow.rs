@@ -178,6 +178,7 @@ struct Flow {
     band: usize,
     balance: bool,
     manual_end: bool,
+    heading_follows: bool,
     closing: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
@@ -255,7 +256,7 @@ impl Flow {
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
-            let next_heading = next.is_some_and(|n| matches!(n.role, Role::Heading(_)));
+            let next_heading = next.map_or(self.heading_follows, |n| matches!(n.role, Role::Heading(_)));
             let heading_run = next_heading && matches!(item.role, Role::Heading(_));
             let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
             for (on, bit) in [
@@ -506,6 +507,16 @@ impl Flow {
             // even though the body paginator supplied its sheet.
             let isolated = matches!(&items[index].content, Content::Display(d)
                 if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_) | crate::vdt::Object::Comic(_))));
+            let depth = match &items[index].content {
+                Content::Designed(head) => {
+                    // Pagination retains the full claim. Only the
+                    // published fragment is tied to this frame's foot.
+                    let free = space.available(loc[2], loc[3], wide, cfg.col_height);
+                    head.claimed_depth(geo[3], (free - top - geo[0]).max(0.))
+                }
+                _ if isolated => items[index].height(),
+                _ => geo[3],
+            };
             out.slices.push(Slice {
                 item: offset + index,
                 page: p,
@@ -527,9 +538,9 @@ impl Flow {
                     }
                 },
                 before: geo[1],
-                grid_end: loc[6] & SLICE_FLAG_SNAPPED != 0,
+                grid_end: loc[6] & SLICE_FLAG_SNAPPED != 0 && depth == geo[3],
                 floating: isolated,
-                depth: if isolated { items[index].height() } else { geo[3] },
+                depth,
                 wide,
             });
             last_page = p;
@@ -704,6 +715,10 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         // Generated chapter boundaries still close a balanced band.
         // A manual separator ends this native run but is still the next
         // authored block for a heading's minimum-space test.
+        // A span or a forced separator can end a kernel run between
+        // adjacent headings. The first heading still belongs to the
+        // heading run when computing its grid debit.
+        flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
         flow.manual_end =
             matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
         flow.closing = items.get(end).is_none_or(|next| {
@@ -758,7 +773,9 @@ impl RowOrigin {
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
-    let writing = if matches!(item.content, Content::Text { .. }) || matches!(item.role, Role::Figure | Role::Table) {
+    let writing = if matches!(item.content, Content::Text { .. } | Content::Designed(_))
+        || matches!(item.role, Role::Figure | Role::Table)
+    {
         item.style.writing
     } else {
         plan.styles.page.writing
@@ -863,6 +880,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         }
         Content::Inset(frame) => {
             callout = Some(Arc::new(frame.placed(writing, bounds, slice.lines.clone())));
+        }
+        Content::Designed(design) => {
+            let p = &design.paragraph;
+            opening = plan.rows.place_text(&mut lines, p, &item.style, 0..p.lines.len(), bounds, LineRole::Body);
         }
         Content::HeadingAnchor => (),
         Content::Control(_) => unreachable!("no geometry for a control"),
@@ -1053,6 +1074,7 @@ pub(super) fn paginate(
             divider = Some(page);
         }
         let content = style.content_area(index);
+        let mut titles = Vec::new();
         let mut bands = bands::Bands::new(&placed, index, content, style.writing, frames);
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
@@ -1102,6 +1124,9 @@ pub(super) fn paginate(
                 d.source = plan.chapters[item.id.chapter].range(item.id.index);
                 diagnostics.push(d)
             }
+            if let Content::Designed(prepared) = &item.content {
+                titles.push(super::headings::Entry { index: fragments.len(), style: &item.style, prepared });
+            }
             bands.push(&geometry, item, s, piece, &mut fragments);
         }
         let columns = bands.finish();
@@ -1136,6 +1161,7 @@ pub(super) fn paginate(
             parts.apply(plan, &mut page, mark)?;
         }
         super::sections::apply(plan, &mut page);
+        super::headings::publish(plan, &titles, &mut page, count, worker, work, diagnostics)?;
         super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }

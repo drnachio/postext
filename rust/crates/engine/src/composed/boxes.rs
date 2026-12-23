@@ -39,14 +39,14 @@ pub struct FrameRect<'a> {
 }
 
 #[derive(Clone, Copy, Default)]
-enum Pin {
+pub(crate) enum Pin {
     #[default]
     Start,
     Middle,
     End,
 }
 impl Pin {
-    fn room(self, coordinate: f64, lo: f64, hi: f64) -> f64 {
+    pub(crate) fn room(self, coordinate: f64, lo: f64, hi: f64) -> f64 {
         match self {
             Self::Start => hi - coordinate,
             Self::Middle => 2. * (coordinate - lo).min(hi - coordinate),
@@ -54,7 +54,7 @@ impl Pin {
         }
         .max(0.)
     }
-    fn shift(self, size: f64) -> f64 {
+    pub(crate) fn shift(self, size: f64) -> f64 {
         match self {
             Self::Start => 0.,
             Self::Middle => 0.5 * size,
@@ -62,7 +62,7 @@ impl Pin {
         }
     }
 }
-fn pins(edge: &str, r: Rect, element: bool) -> (Point, Pin, Pin) {
+pub(crate) fn pins(edge: &str, r: Rect, element: bool) -> (Point, Pin, Pin) {
     use Pin::{End, Middle, Start};
     let (x, y, px, py) = match edge {
         "top" => (r.center().x, r.y, Middle, Start),

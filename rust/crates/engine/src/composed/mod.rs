@@ -18,6 +18,7 @@ mod grid;
 pub(crate) use grid::{GridAnchor, GridMember, GridOrder};
 mod order;
 pub use boxes::{Areas, FrameBuffer, FrameRect};
+pub(crate) use boxes::{Pin, pins};
 pub(crate) use order::Instance;
 pub use order::Step;
 mod merge;

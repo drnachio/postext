@@ -12,81 +12,95 @@ use std::sync::Arc;
 
 use objects::crop;
 
+/// Position a resource in a design box without reading or decoding its payload.
+pub(in crate::layout) fn image(
+    v: &serde_json::Value,
+    id: &str,
+    doc: &crate::Document,
+    styles: &Styles,
+    size: (Option<f64>, Option<f64>),
+    bounds: impl FnOnce(f64, f64) -> Rect,
+) -> Option<Image> {
+    let spec = doc.resource(id)?.editorial(doc);
+    let bitmap = spec["bitmap"].is_object();
+    let data = if spec["kind"] == "video" {
+        &spec["video"]["poster"]
+    } else if bitmap {
+        &spec["bitmap"]
+    } else {
+        &spec["svg"]
+    };
+    let dpi = styles.page.dpi;
+    let mut img = objects::image(id, &spec, 1., 1., styles, None, objects::ImageSlot::Container).0;
+    if img.file.is_none() && img.svg.is_none() {
+        return None;
+    }
+    if let Some(local) = objects::crop_rect(&v["crop"]) {
+        img.crop = Some(crop(img.crop, local));
+    }
+    let scale = if bitmap {
+        dpi / crate::project::resolution::layout_resolution(data, &styles.settings["layout"]["bitmapResolution"], dpi)
+    } else {
+        1.
+    };
+    let w = objects::value(&data["width"], 1.) * scale * img.crop.map_or(1., |r| r.width);
+    let h = objects::value(&data["height"], 1.) * scale * img.crop.map_or(1., |r| r.height);
+    let (width, height) = match size {
+        (Some(x), Some(y)) => (x, y),
+        (Some(x), None) => (x, x * h / w),
+        (None, Some(y)) => (y * w / h, y),
+        (None, None) => (w, h),
+    };
+    let b = bounds(width, height);
+    if !b.is_valid() || width <= 0. || height <= 0. {
+        return None;
+    }
+    if v["fit"] == "cover" && size.0.is_some() && size.1.is_some() {
+        // Use the same focus, protected-area fallback and fractional
+        // clipping as panel artwork, including the resource's own crop.
+        let focus = &v["focus"];
+        let cut = crate::comics::Artwork {
+            width: objects::value(&data["width"], 1.) * scale,
+            height: objects::value(&data["height"], 1.) * scale,
+            safe_area: objects::crop_rect(&spec["safeArea"]),
+            crop: img.crop,
+            focus: focus
+                .is_object()
+                .then(|| crate::Point::new(focus["x"].as_f64().unwrap_or(0.5), focus["y"].as_f64().unwrap_or(0.5))),
+            ..Default::default()
+        }
+        .place(b)
+        .ok()?;
+        img.crop = (cut.source.width < 1. - 1e-6 || cut.source.height < 1. - 1e-6).then_some(cut.source);
+        img.bounds = b.intersection(cut.bounds)?;
+    } else {
+        let fit = (width / w).min(height / h);
+        let (dw, dh) = (w * fit, h * fit);
+        img.bounds = Rect::new(b.x + (width - dw) * 0.5, b.y + (height - dh) * 0.5, dw, dh);
+    }
+    img.decorative |= v["decorative"] == true;
+    if img.decorative {
+        img.alt = Arc::default();
+    }
+    img.bounds.is_valid().then_some(img)
+}
+
+pub(in crate::layout) fn panel(v: &serde_json::Value, styles: &Styles, bounds: Rect, em: f64) -> RunningBox {
+    let px = |k: &str| dim(&v[k], styles.page.dpi, em, 0.).max(0.);
+    let fill = Color::read(&v["backgroundColor"], Color::CLEAR);
+    let stroke = Color::read(&v["borderColor"], Color::CLEAR);
+    let border = px("borderWidth").min(bounds.width.min(bounds.height));
+    let radius = px("borderRadius").min(bounds.width.min(bounds.height) * 0.5);
+    let paths = FramePaths::new(bounds, radius, border, fill, stroke);
+    RunningBox { fill, stroke, border, radius, paths }
+}
+
 impl Slot<'_> {
     fn image(&self, id: &str, plan: &Design<'_>, size: Size) -> Option<Image> {
-        let v = self.definition;
-        let spec = plan.doc.resource(id)?.editorial(plan.doc);
-        let bitmap = spec["bitmap"].is_object();
-        let data = if spec["kind"] == "video" {
-            &spec["video"]["poster"]
-        } else if bitmap {
-            &spec["bitmap"]
-        } else {
-            &spec["svg"]
-        };
-        let dpi = plan.styles.page.dpi;
-        let mut img = objects::image(id, &spec, 1., 1., plan.styles, None, objects::ImageSlot::Container).0;
-        if img.file.is_none() && img.svg.is_none() {
-            return None;
-        }
-        if let Some(local) = objects::crop_rect(&v["crop"]) {
-            img.crop = Some(crop(img.crop, local));
-        }
-        let scale = if bitmap {
-            dpi / crate::project::resolution::layout_resolution(
-                data,
-                &plan.styles.settings["layout"]["bitmapResolution"],
-                dpi,
-            )
-        } else {
-            1.
-        };
-        let w = objects::value(&data["width"], 1.) * scale * img.crop.map_or(1., |r| r.width);
-        let h = objects::value(&data["height"], 1.) * scale * img.crop.map_or(1., |r| r.height);
-        let (width, height) = match (size.width, size.height) {
-            (Some(x), Some(y)) => (x, y),
-            (Some(x), None) => (x, x * h / w),
-            (None, Some(y)) => (y * w / h, y),
-            (None, None) => (w, h),
-        };
-        let b = self.bounds(width, height);
-        if !b.is_valid() || width <= 0. || height <= 0. {
-            return None;
-        }
-        if v["fit"] == "cover" {
-            let fill = (width / w).max(height / h);
-            let visible_x = width / (w * fill);
-            let visible_y = height / (h * fill);
-            let align = |axis: &str, extent: f64| {
-                let center = v["focus"][axis].as_f64().unwrap_or(0.5);
-                (center - extent * 0.5).clamp(0., (1. - extent).max(0.))
-            };
-            if visible_x < 1. - 1e-6 || visible_y < 1. - 1e-6 {
-                img.crop =
-                    Some(crop(img.crop, Rect::new(align("x", visible_x), align("y", visible_y), visible_x, visible_y)));
-            }
-            img.bounds = b;
-        } else {
-            let fit = (width / w).min(height / h);
-            let (dw, dh) = (w * fit, h * fit);
-            img.bounds = Rect::new(b.x + (width - dw) * 0.5, b.y + (height - dh) * 0.5, dw, dh);
-        }
-        img.decorative |= v["decorative"] == true;
-        if img.decorative {
-            img.alt = Arc::default();
-        }
-        img.bounds.is_valid().then_some(img)
+        image(self.definition, id, plan.doc, plan.styles, (size.width, size.height), |w, h| self.bounds(w, h))
     }
-
     fn panel(&self, styles: &Styles, bounds: Rect) -> RunningBox {
-        let v = &self.definition["style"];
-        let px = |k: &str| dim(&v[k], styles.page.dpi, styles.body.text.size, 0.).max(0.);
-        let fill = Color::read(&v["backgroundColor"], Color::CLEAR);
-        let stroke = Color::read(&v["borderColor"], Color::CLEAR);
-        let border = px("borderWidth").min(bounds.width.min(bounds.height));
-        let radius = px("borderRadius").min(bounds.width.min(bounds.height) * 0.5);
-        let paths = FramePaths::new(bounds, radius, border, fill, stroke);
-        RunningBox { fill, stroke, border, radius, paths }
+        panel(&self.definition["style"], styles, bounds, styles.body.text.size)
     }
 
     pub(super) fn artwork(

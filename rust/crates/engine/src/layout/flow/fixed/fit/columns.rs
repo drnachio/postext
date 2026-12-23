@@ -38,7 +38,7 @@ impl<'a> Story<'a> {
                 Content::Control(Control::Skip(gap)) if *gap < 0. => return None,
                 Content::Control(_) => (),
                 // A zero-depth anchor invalidates the positive line floor.
-                Content::HeadingAnchor => return None,
+                Content::HeadingAnchor | Content::Designed(_) => return None,
                 // An inset can contain its own pulls and decorations.
                 Content::Inset(_) => return None,
             }

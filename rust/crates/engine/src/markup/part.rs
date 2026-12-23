@@ -22,6 +22,85 @@ fn join(before: Option<char>, after: Option<char>) -> &'static str {
     }
 }
 
+/// Keep the positions of title breaks for the page designer. In the
+/// ordinary heading they occupy one UTF-16 unit, including at the seam
+/// between a Latin word and a Japanese word. Parts use a different
+/// convention at that seam.
+pub(crate) fn continuous(text: &std::sync::Arc<str>) -> std::sync::Arc<str> {
+    if !text.contains('\u{2028}') {
+        return text.clone();
+    }
+    let mut value = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    let mut prior = None;
+    while let Some(c) = chars.next() {
+        let c = if c == '\u{2028}' {
+            if join(prior, chars.peek().copied()) == "\u{3000}" { '\u{3000}' } else { ' ' }
+        } else {
+            c
+        };
+        value.push(c);
+        prior = Some(c);
+    }
+    value.into()
+}
+
+/// Adjacent explicit breaks collapse into a single printable space.
+/// The 1.x designer reinserts breaks only when the printed title has
+/// the same length as the parsed title. Preserve the *original* map
+/// on either side of a collapsed separator, including its final letter.
+pub(crate) fn printable(text: &Text) -> Cow<'_, Text> {
+    if !text.value.contains("\u{2028}\u{2028}")
+        || text.spans.iter().any(|s| s.marks != Default::default() || !matches!(s.role, super::Inline::Text))
+    {
+        return Cow::Borrowed(text);
+    }
+    let mut displayed = String::with_capacity(text.value.len());
+    let mut positions = Vec::with_capacity(text.units());
+    let mut spans = Vec::with_capacity(text.spans.len());
+    let mut previous_break = false;
+    for (span, part) in text.runs() {
+        let start = positions.len();
+        let mut unit = span.range.start;
+        for c in part.chars() {
+            let end = unit + c.len_utf16();
+            let hard = c == '\u{2028}';
+            if !(hard && previous_break) {
+                displayed.push(c);
+                positions.extend((unit..end).map(|p| text.original(p).unwrap_or(p)));
+            }
+            previous_break = hard;
+            unit = end;
+        }
+        if positions.len() != start {
+            let mut s = span.clone();
+            s.range = start..positions.len();
+            spans.push(s);
+        }
+    }
+    let mut out = text.clone();
+    out.value = continuous(&displayed.into());
+    out.spans = spans.into();
+    out.units = positions.len();
+    out.set_map(positions.into_iter());
+    out.carry_boundaries(text);
+    Cow::Owned(out)
+}
+
+/// Drop only delimiters at the outside of a title. Return the original
+/// start so an opening pair never becomes a selectable title character.
+pub(super) fn trimmed(mut raw: &str, mut at: usize) -> (&str, usize) {
+    while let Some(rest) = raw.strip_prefix("\\\\") {
+        let next = rest.trim_start_matches([' ', '\t']);
+        at += raw.len() - next.len();
+        raw = next;
+    }
+    while let Some(rest) = raw.strip_suffix("\\\\") {
+        raw = rest.trim_end_matches([' ', '\t']);
+    }
+    (raw, at)
+}
+
 /// Text runs with their local offset and, at a break, the two neighbours.
 pub(crate) fn pieces(mut raw: &str, mut unit: usize, mut push: impl FnMut(&str, usize, Option<&str>)) {
     while let Some((head, tail)) = raw.split_once("\\\\") {

@@ -30,6 +30,7 @@ fn east(c: char) -> bool {
 
 pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>) {
     let title = matches!(item.kind, BlockKind::Heading(_));
+    let (raw, offset) = if title { super::part::trimmed(raw, offset) } else { (raw, offset) };
     read_lines(item, raw, offset, opts, title, None)
 }
 
@@ -45,6 +46,11 @@ pub(super) fn read_lines(
     snippet: bool,
     mut isolates: Option<&mut Vec<super::Isolate>>,
 ) {
+    let context = match item.kind {
+        BlockKind::Heading(_) => Context::Heading,
+        _ if snippet => Context::Snippet,
+        _ => Context::Body,
+    };
     let quote = matches!(item.kind, BlockKind::Quote);
     let list = matches!(item.kind, BlockKind::ListItem(..));
     let mut builder = Builder::new(raw.len());
@@ -92,7 +98,7 @@ pub(super) fn read_lines(
             item.attrs.insert("breaks".to_owned(), value);
             t = words.trim_end();
         }
-        append_line(&mut builder, &mut annotations, t, begin, opts, snippet, isolates.as_deref_mut());
+        append_line(&mut builder, &mut annotations, t, begin, opts, context, isolates.as_deref_mut());
         previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
@@ -100,8 +106,25 @@ pub(super) fn read_lines(
     item.annotations = annotations.into();
 }
 
+/// Keep all authored spaces in a design label. Only its marking
+/// syntax is active. Neither a URL nor arbitrary attribute content
+/// can turn this into another document block.
+pub(super) fn design(raw: &str) -> super::Text {
+    let mut out = Builder::new(raw.len());
+    append_line(&mut out, &mut vec![], raw, 0, &Options::new(&serde_json::Value::Null), Context::Design, None);
+    out.finish()
+}
+
 pub(super) fn append(out: &mut Builder, annotations: &mut Vec<Annotation>, raw: &str, at: usize, opts: &Options<'_>) {
-    append_line(out, annotations, raw, at, opts, true, None);
+    append_line(out, annotations, raw, at, opts, Context::Snippet, None);
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Context {
+    Design,
+    Body,
+    Heading,
+    Snippet,
 }
 
 fn append_line(
@@ -110,11 +133,11 @@ fn append_line(
     raw: &str,
     at: usize,
     opts: &Options<'_>,
-    snippet: bool,
+    context: Context,
     isolates: Option<&mut Vec<super::Isolate>>,
 ) {
     let mut reader =
-        Reader { out, annotations, isolates, opts, snippet, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
+        Reader { out, annotations, isolates, opts, context, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
     reader.scan(raw, at, &Format::default(), 0);
 }
 
@@ -124,7 +147,7 @@ struct Reader<'a, 'b> {
     isolates: Option<&'a mut Vec<super::Isolate>>,
     opts: &'a Options<'b>,
     // Titles and resource fields permit a break immediately before a word.
-    snippet: bool,
+    context: Context,
     fuel: usize,
 }
 
@@ -269,6 +292,15 @@ impl Reader<'_, '_> {
             let mut size = None;
             if self.fuel > 0 {
                 match c {
+                    '\\' if self.context == Context::Design => {
+                        if let Some(next) = tail[1..].chars().next()
+                            && "*_^~+`@".contains(next)
+                        {
+                            self.emit(&tail[1..2], at + 1, f);
+                            size = Some(2);
+                        }
+                    }
+                    _ if self.context == Context::Design && !"*_~^".contains(c) => (),
                     ' ' => {
                         let after = tail.trim_start_matches(' ');
                         size = Some(tail.len() - after.len());
@@ -279,6 +311,7 @@ impl Reader<'_, '_> {
                             && !after.starts_with('\t')
                             && !after.starts_with(":tab")
                             && !after.starts_with("\\\\ ")
+                            && !(self.context == Context::Heading && after.starts_with("\\\\"))
                         {
                             self.emit(" ", at, f);
                         }
@@ -500,8 +533,8 @@ impl Reader<'_, '_> {
 
     fn backslash(&mut self, t: &str, at: usize, f: &Format, leading: bool) -> Option<usize> {
         if let Some(rest) = t.strip_prefix("\\\\")
-            && (self.snippet || rest.starts_with([' ', '\t']))
-            && self.opts.config["bodyText"]["hardLineBreaks"] != false
+            && (self.context != Context::Body || rest.starts_with([' ', '\t']))
+            && (self.context == Context::Heading || self.opts.config["bodyText"]["hardLineBreaks"] != false)
         {
             self.emit("\u{2028}", at, f);
             return Some(t.len() - rest.trim_start_matches([' ', '\t']).len());

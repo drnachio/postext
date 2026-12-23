@@ -87,3 +87,27 @@ fn a_literal_prefix_beats_an_alias_and_duplicate_ids_preserve_the_first_destinat
     assert!(lines(&view).ends_with("exact and first."));
     assert!(view.diagnostics().iter().any(|d| d.code == "duplicate-anchor"));
 }
+
+#[test]
+fn explicit_heading_and_inline_ids_take_precedence_over_generated_slugs() {
+    let source = "# Coast\n\n:ref{id=coast style=title}.\n\n## North {#coast}\n\n# South\n\nA [local name]{#south}.";
+    let engine = engine();
+    let mut session = engine.session(book(source, "en", json!({}))).unwrap();
+    let view = session.compose().unwrap();
+    let coast = view.reference_target("coast").unwrap();
+    assert_eq!(coast.kind, ReferenceKind::Heading(2));
+    assert_eq!(&*coast.title, "North");
+    assert_eq!(view.anchor("north"), view.anchor("coast"));
+    assert_eq!(&*view.reference_target("south").unwrap().title, "local name");
+    assert!(!view.diagnostics().iter().any(|d| d.code == "duplicate-anchor"));
+    assert!(lines(&view).contains("\nNorth.\n"));
+
+    let marker = " {#coast}";
+    let a = source.find(marker).unwrap();
+    let changed = session.edit(Edit::new(&view, 0, a..a + marker.len(), "")).unwrap().snapshot;
+    assert_eq!(&*changed.reference_target("coast").unwrap().title, "Coast");
+    assert_ne!(changed.anchor("north"), changed.anchor("coast"));
+    let fresh = engine.compose(changed.document()).unwrap();
+    assert!(fresh.pages().eq(changed.pages()));
+    assert_eq!(fresh.anchor("coast"), changed.anchor("coast"));
+}

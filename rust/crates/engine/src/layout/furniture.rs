@@ -1,6 +1,6 @@
 //! Page masters, running text, rules and folios. Literal content and
 //! repeating titles share shaped lines, even in a long publication.
-mod artwork;
+pub(super) mod artwork;
 mod geometry;
 mod section;
 mod typeset;

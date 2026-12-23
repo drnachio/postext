@@ -114,6 +114,8 @@ pub(crate) struct Outline {
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
+    // Read the ordinal before applying any numbering template.
+    pub(super) heading_values: BTreeMap<BlockId, u32>,
     pub(super) sections: BTreeMap<BlockId, Arc<crate::HeadingSection>>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
     pub(super) contents: Vec<super::contents::Target>,
@@ -163,6 +165,7 @@ impl Outline {
         let scope = doc.config()["numbering"]["scope"].as_str();
         out.through_document = scope == Some("document");
         let mut refs = Vec::new();
+        let mut aliases = Vec::new();
         let mut counters = [0u32; 6];
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
@@ -244,6 +247,12 @@ impl Outline {
                         } else {
                             &Value::Null
                         };
+                        if counted
+                            && (named["advancedDesign"]["enabled"] == true
+                                || level_style["advancedDesign"]["enabled"] == true)
+                        {
+                            out.heading_values.insert(id, counters[k]);
+                        }
                         let prop = |key: &str| named[key].as_str().or_else(|| level_style[key].as_str());
                         let mut number: Arc<str> = "".into();
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
@@ -251,7 +260,7 @@ impl Outline {
                             number = n.trim().into();
                             out.prefixes.insert(id, n + prop("numberSeparator").unwrap_or(" "));
                         }
-                        let title = b.text.value.clone();
+                        let title = crate::markup::part::continuous(&crate::markup::part::printable(&b.text).value);
                         if k == 0 {
                             if counted && number.is_empty() && named["numberingTemplate"] != "" {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();
@@ -281,10 +290,7 @@ impl Outline {
                         if let Some(key) = explicit {
                             out.targets.entry(key.as_str().into()).or_insert_with(|| dest.clone());
                         }
-                        let key = heading_anchor(&title);
-                        if !key.is_empty() {
-                            out.targets.entry(key.into()).or_insert(dest);
-                        }
+                        aliases.push(dest);
                     }
                     BlockKind::Resource(key) => {
                         // Only the first declaration can supersede an earlier
@@ -382,6 +388,15 @@ impl Outline {
                     label: t.label.as_str().into(),
                 },
             );
+        }
+        // Title slugs are navigation conveniences. Only destinations
+        // explicitly assigned by the author compete for a name. An
+        // earlier convenience alias must not shadow a later destination.
+        for dest in aliases {
+            let key = heading_anchor(&dest.title);
+            if !key.is_empty() {
+                out.targets.entry(key.into()).or_insert(dest);
+            }
         }
         // Forward references can name numbered statements or inline tables.
         // Wait for their kinds to be known before scheduling a feedback pass.
@@ -655,7 +670,13 @@ impl Outline {
         let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));
         #[cfg(not(feature = "csl"))]
         let replacements = None;
-        let text = b.text.decorated(prefix, &changes, statement, end, replacements);
+        let mut text = b.text.decorated(prefix, &changes, statement, end, replacements);
+        if matches!(b.kind, BlockKind::Heading(_)) && text.value.contains('\u{2028}') {
+            if let std::borrow::Cow::Owned(compact) = crate::markup::part::printable(&text) {
+                text = compact;
+            }
+            text.value = crate::markup::part::continuous(&text.value);
+        }
         if self.literal_math && text.spans.iter().any(|s| matches!(s.role, Inline::Math(_))) {
             text.literal_math()
         } else {

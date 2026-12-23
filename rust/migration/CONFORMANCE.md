@@ -11726,3 +11726,50 @@ protection on, all three lines belong to the next page. In the
 unsnapped case the visible frame can start at the next grid line
 even when the first body baseline is measured from the unrounded
 foot. Check both rectangles and the actual line placements.
+
+### Placed heading bands and source ownership (#2617, #2623)
+
+The [native tests](../crates/engine/tests/heading_bands.rs) read
+the same physical heading through the VDT, the display list and
+the position APIs. They cover ordinary lines hidden by the design,
+authored line breaks and faces, sources in UTF-8 and UTF-16, a
+printed attribute beyond the title range, a front matter title,
+one default span with no enabled artwork, a protected crop, forward
+references, cyclic and dangling anchors, conflict diagnostics,
+named styles, alternating pages and a folio total changed by a
+later edit. The inserted paragraph and its removal each agree with
+clean composition. A bleed panel remains visible in a region
+outside the body. The text is painted once.
+
+The [short-column intermediate](results/heading-short-placed.json)
+matches every heading, slot, ordinary heading measurement, body
+string, source interval and warning in 200 states. The direct
+engines agree. The reference puts body lines in different positions
+in 26 states, has different column frames in 48 and a different
+page sequence in 16. The union is 50 states (#2625).
+
+Repeat the [mixed replay](BENCHMARKS.md#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+in smoke mode with `design labels titles breaks limits mixed recover projects`.
+For `titles` and `breaks` use the `-sources.json` controls after
+#2623. Before changing the short-column rule, both direct builds
+agree with one another across all these groups. Counts below
+require equality of the complete recorded projection with 1.x.
+
+| Group | Exact states | Remaining evidence |
+| --- | ---: | --- |
+| design | 84 / 84 | All measured variants agree |
+| labels | 152 / 164 | Twelve content-in-configuration reports use a different warning channel |
+| titles | 152 / 176 | Ordinary text fallback and missing glyphs, plus fractional coordinate differences |
+| breaks | 144 / 160 | Sixteen missing-glyph reports in the emoji cases |
+| limits | 60 / 64 | Short columns |
+| mixed | 28 / 38 | The guide reserves 1,495 px, subsequent line fitting still diverges |
+| recover | 48 / 112 | Recovered body and opener projections still differ |
+| projects | 6 / 142 | 358 reference slots, 74 states agree on all slots, 106 on reservations |
+
+Keep the underlying chapter controls. Two correct headings on the
+same page cannot establish parity for the text that follows them.
+The archive test uses the same restricted resource inputs as its
+baseline. Missing resources, named styles, split column streams,
+page-relative positions and alternate fonts still need investigation.
+The projection does not test publication tags, raster output,
+accessible text export or arbitrary independent custom fields.

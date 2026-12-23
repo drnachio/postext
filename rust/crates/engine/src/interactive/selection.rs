@@ -123,8 +123,13 @@ impl Span {
             && Position::new(r.chapter, r.start.utf8) < self.end
     }
     fn push(&self, view: &Snapshot, row: Row<'_>, item: &Cell, out: &mut Vec<Highlight>) {
-        let Some(source) = view.source_units(row.owner, row.base + item.source.start..row.base + item.source.end)
-        else {
+        let range = row.base + item.source.start..row.base + item.source.end;
+        let source = if row.owner == row.f.block {
+            view.body_source_units(row.f, range)
+        } else {
+            view.source_units(row.owner, range)
+        };
+        let Some(source) = source else {
             return;
         };
         out.push(Highlight {
@@ -173,7 +178,9 @@ impl Span {
                 return Ok(());
             }
         }
-        if !self.overlaps(r) || source_id.is_some_and(|id| id != f.block) {
+        let design = matches!(f.role, crate::vdt::Role::Heading(_))
+            && view.page(loc.page).is_some_and(|p| p.heading_band(loc.fragment).is_some());
+        if (!self.overlaps(r) && !design) || source_id.is_some_and(|id| id != f.block) {
             return Ok(());
         }
         if f.object.is_some() {

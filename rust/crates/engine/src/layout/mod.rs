@@ -10,6 +10,7 @@ mod folios;
 pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;
+mod headings;
 mod inset;
 mod measure;
 mod objects;
@@ -72,6 +73,7 @@ struct ListMarker {
 enum Content {
     // One flow reservation with no ink. The source and outline own the title.
     HeadingAnchor,
+    Designed(Arc<headings::Prepared>),
     Text {
         paragraph: Paragraph,
         kind: LineRole,
@@ -116,13 +118,14 @@ impl Item {
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),
-            Content::HeadingAnchor | Content::Display(_) | Content::Inset(_) => 1,
+            Content::HeadingAnchor | Content::Designed(_) | Content::Display(_) | Content::Inset(_) => 1,
             Content::Control(_) => 0,
         }
     }
     fn height(&self) -> f64 {
         match &self.content {
             Content::HeadingAnchor => 0.,
+            Content::Designed(v) => v.depth,
             Content::Display(d) => d.depth,
             Content::Text { paragraph, .. } if matches!(self.role, Role::Formula) && paragraph.lines.len() == 1 => {
                 paragraph.depth
@@ -325,6 +328,7 @@ fn compose_reusing(
             max_pages: session.options.max_pages,
             max_continuations: session.continuations.limit(),
         };
+        work.heading_shifted = false;
         work.sheets.clear();
         work.media.clear();
         let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
@@ -353,7 +357,7 @@ fn compose_reusing(
                     && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
             }
         }
-        let done = labels == next && !renumbered && !shifted;
+        let done = labels == next && !renumbered && !shifted && !work.heading_shifted;
         result = pages;
         if done {
             stats.converged = true;

@@ -6,7 +6,23 @@ use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
 mod division;
+mod rich;
 pub(super) use division::Division;
+
+/// Numeric variants refer to the current ordinal, independently of
+/// any prefix and separator printed by the configured title style.
+pub(super) fn number_style(field: &str, locale: &str) -> Option<&'static str> {
+    Some(match field {
+        "numberDecimal" => "decimal",
+        "numberRoman" => "upper-roman",
+        "numberRomanLower" => "lower-roman",
+        "numberAlpha" => "upper-alpha",
+        "numberAlphaLower" => "lower-alpha",
+        "numberHan" if locale.starts_with("ja") => "japanese-informal",
+        "numberHan" => "simp-chinese-informal",
+        _ => return None,
+    })
+}
 
 const GENERATED: u32 = u32::MAX;
 
@@ -17,11 +33,37 @@ pub(super) struct Label {
     // Temporary, local UTF-16 projection while the label is being laid
     // out. The VDT retains only the final glyph and line intervals.
     offsets: Vec<u32>,
+    faces: Vec<rich::Face>,
 }
 impl Label {
     pub fn literal(&mut self, s: &str) {
         self.text.push_str(s);
         self.offsets.resize(self.offsets.len() + s.encode_utf16().count(), GENERATED);
+    }
+    /// Only a literal part of a design template or an attribute
+    /// interprets the two characters backslash and n as a new row.
+    /// The rest of the template can contain mirrored document text.
+    pub fn escaped(&mut self, raw: &str, mut source: Option<usize>) {
+        for piece in raw.split_inclusive("\\n") {
+            let text = piece.strip_suffix("\\n").unwrap_or(piece);
+            if let Some(at) = source {
+                self.authored(text, at);
+                source = Some(at + text.encode_utf16().count() + 2);
+            } else {
+                self.literal(text);
+            }
+            if piece.len() > text.len() {
+                self.literal("\n");
+            }
+        }
+    }
+    pub fn mapped(&mut self, text: &crate::markup::Text, rich: bool) {
+        let begin = self.offsets.len();
+        self.text.extend(text.value.chars().map(|c| if c == '\u{2028}' { '\n' } else { c }));
+        self.offsets.extend((0..text.units()).map(|i| text.original(i).map_or(GENERATED, |n| n as u32)));
+        if rich {
+            self.emphasis(text, begin);
+        }
     }
     pub fn title(&mut self, raw: &str, unit: usize) {
         crate::markup::part::pieces(raw, unit, |text, start, gap| {
@@ -31,7 +73,7 @@ impl Label {
             }
         });
     }
-    fn authored(&mut self, s: &str, start: usize) {
+    pub fn authored(&mut self, s: &str, start: usize) {
         self.text.push_str(s);
         self.offsets.extend(s.encode_utf16().enumerate().map(|(i, _)| (i + start) as u32));
     }
@@ -40,6 +82,10 @@ impl Label {
         let s = &self.text;
         let a = s[..head].encode_utf16().count();
         let b = self.offsets.len() - s[tail..].encode_utf16().count();
+        if !self.faces.is_empty() {
+            self.faces.resize(self.offsets.len(), rich::Face::default());
+            self.faces.splice(a..b, [rich::Face::default()]);
+        }
         self.offsets.splice(a..b, [GENERATED]);
         self.text.replace_range(head..tail, "…");
     }
@@ -70,6 +116,21 @@ impl Label {
     }
 }
 
+pub(super) fn face(styles: &crate::Styles, v: &serde_json::Value) -> Result<ParagraphStyle> {
+    // A design slot has its own face, size and color defaults.
+    // Body overrides (including tracking) must stay in the frame.
+    let mut base = (*styles.body).clone();
+    let text = &mut base.text;
+    text.family = "EB Garamond".into();
+    text.size = styles.page.dpi * 8. / 72.;
+    text.color = crate::Color::BLACK;
+    text.weight = 400;
+    text.italic = false;
+    text.tracking = 0.;
+    text.word_spacing = 0.;
+    base.overlay(v, &styles.page)
+}
+
 /// Normalize paragraph settings that are shared by independent design
 /// elements. A label has its own leading, inset and line origins.
 pub(super) fn configure(style: &mut ParagraphStyle, height: Option<f64>, writing: crate::WritingMode, hyphenate: bool) {
@@ -97,6 +158,23 @@ pub(super) fn leading(v: &serde_json::Value, style: &ParagraphStyle) -> Option<f
     }
 }
 
+/// Typography of an independent label. Insets stay in the local
+/// writing frame even when its ink is projected onto a turned sheet.
+#[derive(Default, Clone, Copy)]
+pub(super) struct TextBox {
+    pub padding: crate::style::Insets,
+    pub tracking: f64,
+    pub align: Option<&'static str>,
+}
+
+impl TextBox {
+    pub fn width(self, line: &Line) -> f64 {
+        // The last advance includes its tracking, which does not
+        // contribute to the ink width of a shrink-wrapped label.
+        line.natural - if line.text.is_empty() { 0. } else { self.tracking }
+    }
+}
+
 /// Place resolved lines inside a design box. Relative glyphs remain in
 /// writing-mode coordinates. Project the rectangles, never the outlines.
 pub(super) fn position(
@@ -106,34 +184,45 @@ pub(super) fn position(
     bounds: crate::Rect,
     projection: crate::Transform,
     mirror: bool,
+    area: TextBox,
 ) -> impl Iterator<Item = crate::PlacedLine> + use<> {
-    use crate::{PlacedLine, Rect, vdt::LineRole};
+    use crate::{Alignment, PlacedLine, Rect, vdt::LineRole};
+    let pad = area.padding;
+    let width = (bounds.width - pad.left - pad.right).max(0.);
+    let height = (bounds.height - pad.top - pad.bottom).max(0.);
     let h = rows.len() as f64 * leading;
-    let align = match v["align"].as_str() {
-        Some("center") => 0.5,
-        None if !v.is_null() => 0.5,
-        Some("right" | "end") => 1.,
-        _ => 0.,
-    };
+    let align = area.align.or_else(|| v["align"].as_str());
     let top = bounds.y
+        + pad.top
         + match v["verticalAlign"].as_str() {
-            None | Some("middle" | "center") => (bounds.height - h) / 2.,
-            Some("bottom") => bounds.height - h,
+            None | Some("middle" | "center") => (height - h) / 2.,
+            Some("bottom") => height - h,
             _ => 0.,
         };
+    let align = match align {
+        Some("start" | "justify") => Alignment::Start,
+        Some("end") => Alignment::End,
+        Some("left") => Alignment::Left,
+        Some("right") => Alignment::Right,
+        None if v.is_null() => Alignment::Left,
+        _ => Alignment::Center,
+    };
     rows.into_iter().enumerate().map(move |(i, row)| {
         let mut line = row.line;
         let l = Arc::make_mut(&mut line);
-        l.alignment = (bounds.width - l.natural) * align;
-        l.measure = bounds.width;
+        let right = l.rtl != mirror;
+        let space = (width - area.width(l)).max(0.);
+        l.alignment = pad.left + align.offset(right, space);
+        l.measure = width;
         l.baseline = leading * if l.writing.vertical() { 0.5 } else { 0.8 };
         l.height = leading;
-        let rect = Rect::new(bounds.x, top + i as f64 * leading, l.natural, leading);
+        let depth = i as f64 * leading;
+        let rect = Rect::new(bounds.x, top + depth, l.natural, leading);
         if mirror {
             l.alignment = -l.alignment;
         }
         let role = if row.editable { LineRole::Body } else { LineRole::Generated };
-        PlacedLine::new(projection.bounds(rect), line, role)
+        PlacedLine::new(projection.bounds(rect), line, role).at_row(top, depth)
     })
 }
 
@@ -143,17 +232,54 @@ pub(super) struct Row {
 }
 
 fn mark(worker: &mut Composer, style: &ParagraphStyle, text: &str, width: f64) -> Result<Arc<Line>> {
-    // Vertical labels go through the ordinary vertical paragraph
-    // shaper. Give the unbroken measure room for the entire candidate.
-    let width =
-        if style.writing.vertical() { width.max((text.len() + 1) as f64 * style.text.size * 3.) } else { width };
-    if let Some(line) = worker.mark(text, style, width)? {
-        return Ok(line);
-    }
-    let height = style.text.leading;
-    Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
+    Label::default().row(worker, style, text, 0, width)
 }
-
+impl Label {
+    fn row(
+        &self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        text: &str,
+        at: usize,
+        width: f64,
+    ) -> Result<Arc<Line>> {
+        self.measured(worker, style, text, at, width, None)
+    }
+    fn fit(
+        &mut self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        width: f64,
+        overflow: &str,
+    ) -> Result<(Arc<Line>, bool)> {
+        let line = self.row(worker, style, &self.text, 0, width)?;
+        let cut = line.natural > width;
+        if cut && overflow.starts_with("ellipsis") {
+            shorten(self, overflow, width, style, worker)?;
+            return Ok((self.row(worker, style, &self.text, 0, width)?, true));
+        }
+        Ok((line, cut && overflow == "clip"))
+    }
+    fn measured(
+        &self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        text: &str,
+        at: usize,
+        width: f64,
+        rows: Option<&mut Vec<std::ops::Range<usize>>>,
+    ) -> Result<Arc<Line>> {
+        // Vertical labels go through the ordinary vertical paragraph
+        // shaper. Give the unbroken measure room for the entire candidate.
+        let width =
+            if style.writing.vertical() { width.max((text.len() + 1) as f64 * style.text.size * 3.) } else { width };
+        if let Some(line) = worker.design_mark(&self.styled(text, at), style, width, rows)? {
+            return Ok(line);
+        }
+        let height = style.text.leading;
+        Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
+    }
+}
 fn breaking(c: char) -> bool {
     u16::try_from(c as u32).is_ok_and(postext_measure::rich::tokenize::is_breaking_space_u16)
 }
@@ -266,25 +392,64 @@ pub(super) fn lines(
         result.push(Row { line: arc, editable });
     };
     if overflow != "wrap" {
-        let mut line = mark(worker, style, &label.text, width)?;
-        if line.natural > width && overflow.starts_with("ellipsis") {
-            shorten(&mut label, overflow, width, style, worker)?;
-            shortened = true;
-            line = mark(worker, style, &label.text, width)?;
+        if label.text.contains('\n') {
+            let mut start = 0;
+            for raw in label.text.split('\n') {
+                let end = start + raw.encode_utf16().count();
+                let mut part = Label {
+                    text: raw.to_owned(),
+                    offsets: label.offsets[start..end].to_vec(),
+                    faces: label.faces.get(start..end.min(label.faces.len())).unwrap_or_default().to_vec(),
+                    ..Default::default()
+                };
+                let (line, cut) = part.fit(worker, style, width, overflow)?;
+                add(line, 0, &part);
+                shortened |= cut;
+                start = end + 1;
+            }
+        } else {
+            let (line, cut) = label.fit(worker, style, width, overflow)?;
+            add(line, 0, &label);
+            shortened = cut;
         }
-        add(line, 0, &label);
     } else {
         let mut at = 0;
+        let mut rows = vec![];
         for paragraph in label.text.split('\n') {
-            let full = mark(worker, style, paragraph.trim_end(), width)?;
+            rows.clear();
+            if style.cjk["plainDesignText"] != true
+                && crate::paragraph::cjk::design_cells(paragraph, style.writing.vertical())
+            {
+                let shaped = label.styled(paragraph, at);
+                let paragraph = worker.text(&shaped, shaped.units(), style, &crate::Measures::uniform(&width))?;
+                for part in paragraph.lines.iter() {
+                    // Cell glyphs are already positioned in the entire
+                    // paragraph, including its punctuation compression.
+                    add(part.clone(), at, &label);
+                }
+                at += shaped.units() + 1;
+                continue;
+            }
+            let full = label.measured(worker, style, paragraph.trim_end(), at, width, Some(&mut rows))?;
             if full.natural <= width || paragraph.trim().is_empty() {
                 add(full, at, &label);
+            } else if !rows.is_empty() {
+                let mut rest = paragraph;
+                let mut prior = 0;
+                for r in &rows {
+                    let begin = crate::source::byte_of(rest, r.start - prior).ok_or(crate::Error::InvalidPosition)?;
+                    let end = crate::source::byte_of(rest, r.end - prior).ok_or(crate::Error::InvalidPosition)?;
+                    let line = label.row(worker, style, rest[begin..end].trim_end(), at + r.start, width)?;
+                    add(line, at + r.start, &label);
+                    rest = &rest[end..];
+                    prior = r.end;
+                }
             } else {
-                // Reuse ordinary greedy shaping and hyphenation. A
-                // design line drops the consumed separator at its end.
-                for part in worker.plain(paragraph, style, width)?.lines.iter() {
+                let shaped = label.styled(paragraph, at);
+                for part in worker.text(&shaped, shaped.units(), style, &crate::Measures::uniform(&width))?.lines.iter()
+                {
                     let text = part.text.trim_end();
-                    let line = mark(worker, style, text, width)?;
+                    let line = label.row(worker, style, text, at + part.plain.start, width)?;
                     add(line, at + part.plain.start, &label);
                 }
             }

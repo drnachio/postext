@@ -1,0 +1,263 @@
+//! A heading retains its logical identity when the painted title uses
+//! a page-wide slot or an in-column design. Pagination consumes one
+//! indivisible reservation. Only the final sheet owns visible elements.
+mod art;
+mod fields;
+mod geometry;
+
+use self::{
+    art::Layout,
+    fields::Fields,
+    geometry::{Frames, Order},
+};
+use super::{Plan, Working};
+use crate::{
+    Block, BlockId, BlockKind, Composer, Diagnostic, Error, Page, Paragraph, ParagraphStyle, Point, Rect, Result,
+    math::numbering::heading_style,
+    style::{PageBreak, dim},
+    vdt::{HeadingBand, HeadingContent},
+};
+use serde_json::Value;
+use std::sync::Arc;
+
+pub(super) struct Head<'a> {
+    named: &'a Value,
+    level: &'a Value,
+    style: &'a ParagraphStyle,
+    slot: &'a Value,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Location {
+    page: usize,
+    origin: Point,
+}
+
+pub(super) struct Prepared {
+    pub paragraph: Paragraph,
+    pub depth: f64,
+    pub start_page: bool,
+    pub depends_on_total: bool,
+    probe: Option<Location>,
+}
+
+impl Prepared {
+    /// A large design consumes the rest of the column. Its drawing
+    /// surface ends there even when a minimum or a background reaches
+    /// beyond it. Keep a genuinely overset ordinary title measurable.
+    pub(super) fn claimed_depth(&self, snapped: f64, available: f64) -> f64 {
+        if self.depth <= self.paragraph.depth || snapped <= available + postext_layout::paginate::FIT_EPS {
+            return snapped;
+        }
+        if self.depth <= available + postext_layout::paginate::FIT_EPS {
+            self.depth.max(available)
+        } else {
+            self.paragraph.depth.max(available)
+        }
+    }
+}
+
+const DEEP: f64 = 1_000_000.;
+
+impl<'a> Head<'a> {
+    pub fn resolve(settings: &'a Value, b: &Block, style: &'a ParagraphStyle) -> Option<Self> {
+        let BlockKind::Heading(n) = b.kind else { return None };
+        let level = settings["headings"]["levels"]
+            .as_array()
+            .and_then(|levels| levels.iter().find(|r| r["level"] == n))
+            .unwrap_or(&Value::Null);
+        let named = heading_style(b, settings).map_or(&Value::Null, |(_, named)| named);
+        let def = if named["advancedDesign"].is_object() { named } else { level };
+        let slot = if def["advancedDesign"]["enabled"] == true { &def["advancedDesign"] } else { &Value::Null };
+        (style.span || !slot.is_null()).then_some(Self { level, named, style, slot })
+    }
+    fn property(&self, key: &str) -> &Value {
+        self.named.get(key).unwrap_or(&self.level[key])
+    }
+    fn advanced(&self) -> bool {
+        self.slot["slot"]["elements"].as_array().is_some_and(|v| !v.is_empty())
+    }
+    fn elements(&self) -> &[Value] {
+        if self.advanced() {
+            self.slot["slot"]["elements"].as_array().unwrap()
+        } else if self.style.span {
+            &[Value::Null]
+        } else {
+            &[]
+        }
+    }
+    fn order(&self, page: usize) -> Order<'_> {
+        Order::new(self.elements(), |e| {
+            e["enabled"] != false
+                && !(page == 0 && e["hideOnFirstPage"] == true)
+                && match e["parity"].as_str() {
+                    Some("even") => !page.is_multiple_of(2),
+                    Some("odd") => page.is_multiple_of(2),
+                    _ => true,
+                }
+        })
+    }
+
+    pub fn prepare(
+        &self,
+        plan: &Plan<'_>,
+        id: BlockId,
+        width: f64,
+        paragraph: Paragraph,
+        previous: Option<Location>,
+        worker: &mut Composer,
+    ) -> Result<Prepared> {
+        let style = self.style;
+        let page = &plan.styles.page;
+        let axes = page.page_to_flow(page.trim());
+        let origin = axes.bounds(page.content_area(0)).origin();
+        let loc = previous.unwrap_or(Location { page: 0, origin });
+        let shift = |r: Rect| {
+            let mut r = axes.bounds(r);
+            r.x -= loc.origin.x;
+            r.y -= loc.origin.y;
+            r
+        };
+        let frames = Frames {
+            band: Rect::new(0., 0., width, DEEP),
+            page: shift(page.trim()),
+            bleed: shift(page.bleed()),
+            dpi: page.dpi,
+        };
+        let fields = Fields::new(plan, id, self, "1", 1, None)?;
+        let order = self.order(loc.page);
+        let mut layout = Layout { head: self, fields: &fields, plan, frames, projection: None };
+        let marks = layout.draw(&order, worker)?;
+        let other = if marks.iter().flatten().any(|r| r.bounds.bottom() > DEEP / 4.) {
+            layout.frames.band.height = 2. * DEEP;
+            Some(layout.draw(&order, worker)?)
+        } else {
+            None
+        };
+        let mut depth = paragraph.depth.max(dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.));
+        let mut floor = 0_f64;
+        for (i, m) in marks.iter().enumerate() {
+            let Some(m) = m else { continue };
+            if self.elements()[i]["reserve"] == false {
+                continue;
+            }
+            let r = m.bounds;
+            if let Some(other) = &other {
+                let Some(next) = &other[i] else { continue };
+                let delta = next.bounds.y - r.y;
+                if (next.bounds.height - r.height).abs() > 0.5 {
+                    continue;
+                }
+                if delta.abs() > 0.5 {
+                    if delta > 0. && matches!(m.element.content, HeadingContent::Text { .. }) {
+                        floor = floor.max(DEEP - r.y / (delta / DEEP));
+                    }
+                    continue;
+                }
+            }
+            depth = depth.max(r.bottom());
+        }
+        let adjustment = if style.snap { style.after } else { 0. };
+        depth = depth.max(floor - adjustment);
+        let defs = self.elements();
+        let depends_on_total = defs.iter().any(super::furniture::needs_total);
+        let dependent = defs.iter().any(|e| {
+            e["parity"].is_string()
+                || e["hideOnFirstPage"] == true
+                || geometry::references(e).iter().any(|r| matches!(r["to"].as_str(), Some("page" | "bleed" | "outer")))
+        });
+        let start_page =
+            self.style.span && (self.property("spanBreak") != false || style.break_before != PageBreak::Auto);
+        Ok(Prepared { paragraph, depth, start_page, depends_on_total, probe: dependent.then_some(loc) })
+    }
+}
+
+/// One reference to an actual fragment, collected while processing the
+/// solver slices so that generated labels have no independent ownership.
+pub(super) struct Entry<'a> {
+    pub index: usize,
+    pub style: &'a ParagraphStyle,
+    pub prepared: &'a Prepared,
+}
+
+pub(super) fn publish(
+    plan: &Plan<'_>,
+    entries: &[Entry<'_>],
+    page: &mut Page,
+    total: usize,
+    worker: &mut Composer,
+    work: &mut Working<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<()> {
+    if entries.is_empty() {
+        return Ok(());
+    }
+    let sheet = &plan.styles.page;
+    let axes = sheet.page_to_flow(page.trim);
+    let projection = sheet.flow_to_page(page.trim);
+    let content = axes.bounds(page.content);
+    let mut bands = vec![];
+    for &Entry { index, style, prepared } in entries {
+        let f = &mut Arc::make_mut(&mut page.fragments)[index];
+        let id = f.block;
+        let c = &plan.chapters[id.chapter];
+        let b = c.block(id.index).ok_or(Error::InvalidPosition)?;
+        let Some(head) = Head::resolve(&plan.styles.settings, b, style) else { continue };
+        if head.elements().is_empty() {
+            continue;
+        }
+        let mut band = axes.bounds(f.bounds);
+        if head.style.span {
+            band.x = content.x;
+            band.width = content.width;
+        }
+        if let Some(initial) = prepared.probe {
+            let location = Location { page: page.index, origin: band.origin() };
+            if initial != location {
+                work.heading_positions.insert(id, location);
+                work.heading_shifted = true;
+            }
+        }
+        let fields = Fields::new(plan, id, &head, &page.label, total, page.part.as_deref())?;
+        let frames = Frames { band, page: axes.bounds(page.trim), bleed: axes.bounds(page.bleed), dpi: sheet.dpi };
+        let layout = Layout { head: &head, fields: &fields, plan, frames, projection: Some(projection) };
+        let order = head.order(page.index);
+        let marks = layout.draw(&order, worker)?;
+        let mut warn = |i: usize, code: &'static str| {
+            let value = &head.elements()[i];
+            let mut d = Diagnostic::warning(code, format!("heading element {}", value["id"]));
+            d.source = c.range(id.index);
+            d.page = Some(page.index);
+            diagnostics.push(d);
+        };
+        for &(i, code) in &order.issues {
+            warn(i, code)
+        }
+        for &i in &order.steps {
+            if marks[i].is_none() {
+                warn(i, "heading-element")
+            }
+        }
+        let mut lines = Vec::new();
+        let mut elements = Vec::new();
+        for mut mark in marks.into_iter().flatten() {
+            if let HeadingContent::Text { lines: range, .. } = &mut mark.element.content {
+                *range = lines.len()..lines.len() + mark.lines.len();
+                lines.extend(mark.lines);
+            }
+            elements.push(mark.element);
+        }
+        let ordinary = std::mem::replace(&mut f.lines, lines.into());
+        bands.push(HeadingBand {
+            fragment: index,
+            opener: head.style.span && band.y == content.y,
+            advanced: head.advanced(),
+            style: head.named["id"].as_str().map(Arc::from),
+            bounds: projection.bounds(band),
+            ordinary,
+            elements: elements.into(),
+        });
+    }
+    page.heading_bands = bands.into();
+    Ok(())
+}

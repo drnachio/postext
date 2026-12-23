@@ -1,0 +1,351 @@
+//! Page-wide and inline designs share a semantic heading and its source.
+use postext_engine::{
+    Affinity, Command, Document, Edit, Engine, Location, Position, Result, Selection, Target,
+    vdt::{HeadingContent, LineRole, Role},
+};
+use serde_json::{Value, json};
+
+const FACE: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+fn engine() -> Result<Engine> {
+    let mut e = Engine::new();
+    for family in ["EB Garamond", "Open Sans"] {
+        e.register_font(family, FACE)?;
+    }
+    Ok(e)
+}
+fn config() -> Value {
+    json!({
+        "page":{"dpi":72,"width":{"value":320,"unit":"pt"},"height":{"value":480,"unit":"pt"},
+                 "margins":{"top":20,"left":20,"bottom":20,"right":20}},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "layout":{"layoutType":"double"},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},
+            "lineHeight":{"value":12,"unit":"pt"},"hyphenation":{"enabled":false}},
+        "headings":{"fontFamily":"EB Garamond","levels":[{"level":1,"span":"page",
+            "breakBefore":{"enabled":false},"advancedDesign":{"enabled":true,
+                "minHeight":{"value":72,"unit":"pt"},"slot":{"elements":[
+                {"id":"paper","kind":"box","style":{"backgroundColor":{"hex":"#feeebc"}},
+                    "placement":{"anchor":{"to":"page","edge":"top-left"},
+                        "size":{"width":"fill","height":{"to":"#lead","edge":"bottom"}}}},
+                {"id":"chapter","kind":"text","content":"Chapter {chapterNumber}","align":"left",
+                    "placement":{"size":{"width":"fill"}}},
+                {"id":"title","kind":"text","content":"{titleText}","fontSize":{"value":14,"unit":"pt"},
+                    "align":"left","placement":{"anchor":{"to":"#chapter","edge":"below"},"size":{"width":"fill"}}},
+                {"id":"lead","kind":"text","content":"{attr.lead}","align":"right",
+                    "placement":{"anchor":{"to":"#title","edge":"below"},
+                        "size":{"width":"fill"},"offset":{"y":{"value":4,"unit":"pt"}}}}
+        ]}}}]}
+    })
+}
+const RAW: &str = "# The **open** sea {#sea lead=\"Café 🌊 atlas\"}\n\nNotes on a winter voyage.";
+#[test]
+fn one_heading_owns_the_reservation_and_the_painted_text() -> Result<()> {
+    let e = engine()?;
+    let v = e.compose(&Document::markdown(RAW).with_config(config())?)?;
+    assert_eq!(v.page_count(), 1);
+    let p = v.page(0).unwrap();
+    assert_eq!(p.columns.len(), 2);
+    let band = p.heading_band(0).unwrap();
+    assert!(band.opener && band.advanced);
+    assert_eq!(band.bounds.width, p.content.width);
+    assert!(band.bounds.height >= 72.);
+    let f = &p.fragments[0];
+    assert_eq!(f.role, Role::Heading(1));
+    assert_eq!(f.bounds.width, p.columns[0].bounds.width);
+    assert_eq!(p.columns[0].flow_bounds.y, band.bounds.y);
+    assert_eq!(p.columns[1].flow_bounds.y, band.bounds.bottom());
+    assert_eq!(p.fragments[1].bounds.y, band.bounds.bottom());
+    assert_eq!(p.fragments.iter().filter(|f| matches!(f.role, Role::Heading(_))).count(), 1);
+    assert_eq!(band.elements[0].id.as_ref(), "paper");
+    assert_eq!(band.elements[0].bounds.bottom(), band.elements[3].bounds.bottom());
+    assert_eq!(f.lines[0].role, LineRole::Generated);
+    assert_eq!(f.lines[1].text(), "The open sea");
+    assert_eq!(f.lines[2].text(), "Café 🌊 atlas");
+    assert_eq!(band.ordinary.len(), 1);
+    let mut ink = String::new();
+    v.paint(0, None, |cmd| {
+        if let Command::Glyphs(g) = cmd {
+            ink.push_str(g.text)
+        }
+        Ok(())
+    })?;
+    assert_eq!(ink.matches("The open sea").count(), 1);
+    assert_eq!(ink.matches("Café 🌊 atlas").count(), 1);
+    let corner = postext_engine::Rect::new(1., 1., 2., 2.);
+    assert!(p.visible(corner).any(|piece| piece.block == f.block));
+    assert!(v.display_region(0,corner)?.commands.iter().any(|c|matches!(c,Command::Path(_,postext_engine::Brush::Fill(color,_)) if *color==postext_engine::Color::rgb(254,238,188))));
+    Ok(())
+}
+
+#[test]
+fn a_printed_attribute_has_utf8_and_utf16_geometry_beyond_the_title() -> Result<()> {
+    let e = engine()?;
+    let v = e.compose(&Document::markdown(RAW).with_config(config())?)?;
+    let p = v.page(0).unwrap();
+    let at = Location { page: 0, fragment: 0 };
+    let lead = v.heading_element_source(at, 3).unwrap();
+    assert_eq!(&RAW[lead.bytes()], "Café 🌊 atlas");
+    assert_eq!(lead.end.utf16 - lead.start.utf16, "Café 🌊 atlas".encode_utf16().count());
+    assert!(v.heading_element_source(at, 0).is_none());
+    assert_eq!(&RAW[v.heading_element_source(at, 2).unwrap().bytes()], "The **open** sea");
+    let f = &p.fragments[0];
+    assert!(lead.start.utf8 > v.source(f.block).unwrap().end.utf8);
+    assert_eq!(v.line_source(f, &f.lines[2]), Some(lead));
+    let bytes = RAW.find("atlas").unwrap();
+    let pos = Position::new(0, bytes);
+    assert_eq!(v.block_at(pos), Some(f.block));
+    let cur = v.caret(pos, Affinity::Downstream).unwrap();
+    assert_eq!(cur.position(), pos);
+    assert_eq!(cur.line.line, 2);
+    assert!(cur.center().x > p.columns[0].bounds.right());
+    assert_eq!(v.caret_at(0, cur.center()).unwrap().position(), pos);
+    let hit = v.hit_test(0, cur.center()).unwrap();
+    assert_eq!(hit.source, lead);
+    assert!(matches!(hit.target,Target::Text(c) if c.position()==pos));
+    let ranges = [Selection::new(pos, Position::new(0, bytes + 5))];
+    let highlights = v.highlights(&ranges)?;
+    assert!(!highlights.is_empty());
+    assert!(highlights.iter().all(|h| h.line == Some(2) && h.block == f.block && h.source.start.utf8 >= bytes));
+    assert_eq!(v.visible_highlights(&ranges, 0..1)?, highlights);
+    Ok(())
+}
+
+#[test]
+fn editing_only_the_lead_grows_the_band_and_undo_restores_the_original() -> Result<()> {
+    let e = engine()?;
+    let mut v = config();
+    v["headings"]["levels"][0]["advancedDesign"]["minHeight"] = json!(0);
+    let mut session = e.session(Document::markdown(RAW).with_config(v)?)?;
+    let original = session.compose()?;
+    let before = original.page(0).unwrap().heading_band(0).unwrap();
+    let n = RAW.find("atlas").unwrap();
+    let extra = "This archipelago was unknown to the early cartographers. ".repeat(6);
+    let edit = session.edit(Edit::new(&original, 0, n..n, &extra))?;
+    let after = edit.snapshot.page(0).unwrap().heading_band(0).unwrap();
+    assert!(after.bounds.height > before.bounds.height);
+    let HeadingContent::Text { lines, .. } = &after.elements[3].content else { panic!() };
+    assert!(lines.len() > 1);
+    let fresh = e.compose(edit.snapshot.document())?;
+    assert!(fresh.pages().eq(edit.snapshot.pages()));
+    assert_eq!(fresh.diagnostics(), edit.snapshot.diagnostics());
+    let undo = session.edit(Edit::new(&edit.snapshot, 0, n..n + extra.len(), ""))?;
+    assert!(original.pages().eq(undo.snapshot.pages()));
+    Ok(())
+}
+
+#[test]
+fn the_foot_absorbs_a_tall_design_or_just_its_snap() -> Result<()> {
+    let e = engine()?;
+    for span in ["column", "page"] {
+        for extra in [-1., 0., 80.] {
+            let mut cfg = config();
+            let title = &mut cfg["headings"]["levels"][0];
+            title["span"] = json!(span);
+            title["snapToGrid"] = json!(true);
+            title["marginBottom"] = json!({"value":20,"unit":"pt"});
+            title["advancedDesign"]["minHeight"] = json!({"value":440. + extra,"unit":"pt"});
+            let v = e.compose(&Document::markdown(RAW).with_config(cfg)?)?;
+            let first = v.page(0).unwrap();
+            let band = first.heading_band(0).unwrap();
+            assert_eq!(band.bounds.bottom(), first.content.bottom(), "{span} {extra}");
+            assert_eq!(band.bounds.height, first.fragments[0].bounds.height);
+            assert!(!v.diagnostics().iter().any(|d| d.code == "frame-overflow"));
+            if span == "page" {
+                assert_eq!(first.fragments.len(), 1);
+                assert_eq!(first.columns[1].flow_bounds.height, 0.);
+                assert_eq!(v.page_count(), 2);
+            } else {
+                assert_eq!(v.page_count(), 1);
+                assert_eq!(first.fragments[1].column, 1);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn explicit_rows_and_inline_faces_preserve_their_own_source() -> Result<()> {
+    use postext_engine::FontDescriptor;
+    let mut e = engine()?;
+    let italic = e.register_font(
+        FontDescriptor::new("EB Garamond").style(400, true),
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400i.ttf").as_slice(),
+    )?;
+    let bold = e.register_font(
+        FontDescriptor::new("EB Garamond").style(700, false),
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf").as_slice(),
+    )?;
+    let raw = "# The *cold* \\\\ **sea** {#sea lead=\"One\\n**Étude** and *tides*\"}\n\nLog book.";
+    let mut cfg = config();
+    let elements = &mut cfg["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"];
+    for n in [2, 3] {
+        elements[n]["inlineMarks"] = json!(true);
+    }
+    let mut session = e.session(Document::markdown(raw).with_config(cfg)?)?;
+    let v = session.compose()?;
+    let page = v.page(0).unwrap();
+    let band = page.heading_band(0).unwrap();
+    assert_eq!(band.ordinary.len(), 1);
+    assert_eq!(band.ordinary[0].text(), "The cold sea");
+    let f = &page.fragments[0];
+    let rows = &f.lines[1..];
+    assert_eq!(rows.iter().map(|l| l.text()).collect::<Vec<_>>(), ["The cold", "sea", "One", "Étude and tides"]);
+    assert!(rows[0].line.runs.iter().any(|r| r.font == italic));
+    assert!(rows[1].line.runs.iter().all(|r| r.font == bold));
+    assert_eq!(rows[3].line.runs.first().unwrap().font, bold);
+    assert_eq!(rows[3].line.runs.last().unwrap().font, italic);
+    for (row, word) in rows.iter().zip(["cold", "sea", "One", "tides"]) {
+        let start = raw.find(word).unwrap();
+        let pos = Position::new(0, start);
+        let source = v.line_source(f, row).unwrap();
+        assert!(source.bytes().contains(&start));
+        let cur = v.caret(pos, Affinity::Downstream).unwrap();
+        assert_eq!(cur.position(), pos);
+        assert_eq!(v.caret_at(0, cur.center()).unwrap().position(), pos);
+        let range = Selection::new(pos, Position::new(0, start + word.len()));
+        let pieces = v.highlights(&[range])?;
+        assert!(!pieces.is_empty());
+        assert!(pieces.iter().all(|r| r.line == Some(cur.line.line)));
+    }
+    let at = raw.find("\\n**").unwrap();
+    let changed = session.edit(Edit::new(&v, 0, at..at + 2, " "))?;
+    assert_eq!(changed.snapshot.page(0).unwrap().fragments[0].lines.len(), 4);
+    let fresh = e.compose(changed.snapshot.document())?;
+    assert!(changed.snapshot.pages().eq(fresh.pages()));
+    let undo = session.edit(Edit::new(&changed.snapshot, 0, at..at + 1, "\\n"))?;
+    assert!(v.pages().eq(undo.snapshot.pages()));
+    Ok(())
+}
+
+#[test]
+fn disabling_the_slot_leaves_only_the_span_default() -> Result<()> {
+    let e = engine()?;
+    for (span, wide) in [("page", true), ("column", false)] {
+        let mut cfg = config();
+        let title = &mut cfg["headings"]["levels"][0];
+        title["span"] = json!(span);
+        title["advancedDesign"]["enabled"] = json!(false);
+        let v = e.compose(&Document::markdown(RAW).with_config(cfg)?)?;
+        let p = v.page(0).unwrap();
+        assert_eq!(p.fragments[0].lines.len(), 1);
+        assert_eq!(p.fragments[0].lines[0].text(), "The open sea");
+        assert_eq!(p.heading_band(0).is_some(), wide);
+        if let Some(band) = p.heading_band(0) {
+            assert!(band.opener && !band.advanced);
+            assert_eq!(band.elements.len(), 1);
+            assert_eq!(&*band.elements[0].id, "defaultHeadingOpener");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn anchor_failures_are_local_and_the_last_enabled_name_wins() -> Result<()> {
+    let mut cfg = config();
+    cfg["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"] = json!([
+        {"id":"a","kind":"text","content":"discard"},
+        {"id":"b","kind":"text","content":"first","placement":{"anchor":{"to":"#a","edge":"below"}}},
+        {"id":"a","kind":"text","content":"second","placement":{"anchor":{"to":"#b","edge":"below"}}},
+        {"id":"c","kind":"text","content":"third","placement":{"anchor":{"to":"#absent","edge":"below"}}},
+        {"id":"a","kind":"text","content":"hidden","enabled":false},
+        // A slot containing unkeyed elements reaches design validation
+        // intact. A keyed edition patch first merges the duplicate ids.
+        {"kind":"text","enabled":false}
+    ]);
+    let v = engine()?.compose(&Document::markdown(RAW).with_config(cfg)?)?;
+    let p = v.page(0).unwrap();
+    let band = p.heading_band(0).unwrap();
+    assert_eq!(
+        band.elements.len(),
+        3,
+        "{:?} {:?}",
+        band.elements.iter().map(|e| &e.id).collect::<Vec<_>>(),
+        v.diagnostics()
+    );
+    assert_eq!(p.fragments[0].lines.iter().map(|l| l.text()).collect::<Vec<_>>(), ["first", "second", "third"]);
+    for code in ["duplicateElement", "cyclicAnchor", "danglingAnchor"] {
+        let issues: Vec<_> = v.diagnostics().iter().filter(|d| d.code == code).collect();
+        assert_eq!(issues.len(), 1, "{code}");
+        assert_eq!(issues[0].page, Some(0));
+        assert!(issues[0].source.is_some());
+    }
+    Ok(())
+}
+
+#[test]
+fn a_new_page_refreshes_previous_totals_and_an_even_named_design() -> Result<()> {
+    let e = engine()?;
+    let mut cfg = config();
+    cfg["headingStyles"] = json!([{"id":"chapter","name":"Chapter","level":1,"span":"page",
+    "advancedDesign":{"enabled":true,"slot":{"elements":[
+        {"id":"odd","kind":"text","parity":"odd","content":"{title}"},
+        {"id":"even","kind":"text","parity":"even","content":"{titleText}"},
+        {"id":"hairline","kind":"rule","color":{"hex":"#112233"},"thickness":{"value":2,"unit":"pt"},
+            "placement":{"anchor":{"to":"#pages","edge":"below"},"size":{"width":"fill"}}},
+        {"id":"pages","kind":"text","content":"{pageNumber} / {pageCount}",
+            "placement":{"anchor":{"to":"slot","edge":"top-right"}}}
+    ]}}}]);
+    let raw = "---\ntitle: Estuário\n---\n\n# First {style=\"chapter\"}\n\nLog.";
+    let mut s = e.session(Document::markdown(raw).with_config(cfg)?)?;
+    let v = s.compose()?;
+    let p = v.page(0).unwrap();
+    let at = Location { page: 0, fragment: 0 };
+    let band = p.heading_band(0).unwrap();
+    assert_eq!(band.style.as_deref(), Some("chapter"));
+    assert_eq!(&raw[v.heading_element_source(at, 0).unwrap().bytes()], "Estuário");
+    assert_eq!(p.fragments[0].lines[0].text(), "Estuário");
+    assert_eq!(p.fragments[0].lines[1].text(), "1 / 1");
+    assert_eq!(band.elements[1].bounds.y, band.elements[2].bounds.bottom());
+    assert_eq!(band.elements[1].bounds.height, 2.);
+    assert!(matches!(band.elements[1].content,HeadingContent::Rule(c) if c==postext_engine::Color::rgb(17,34,51)));
+    let more = "\n\n:::pagebreak\n\n# Second {style=\"chapter\"}\n\nWater.";
+    let after = s.edit(Edit::new(&v, 0, raw.len()..raw.len(), more))?.snapshot;
+    assert_eq!(after.page_count(), 2);
+    assert_eq!(after.page(0).unwrap().fragments[0].lines[1].text(), "1 / 2");
+    let other = after.page(1).unwrap();
+    assert_eq!(&*other.heading_band(0).unwrap().elements[0].id, "even");
+    assert_eq!(other.fragments[0].lines[0].text(), "Second");
+    assert_eq!(other.fragments[0].lines[1].text(), "2 / 2");
+    let fresh = e.compose(after.document())?;
+    assert!(after.pages().eq(fresh.pages()));
+    let undo = s.edit(Edit::new(&after, 0, raw.len()..raw.len() + more.len(), ""))?.snapshot;
+    assert!(v.pages().eq(undo.pages()));
+    Ok(())
+}
+
+#[test]
+fn a_protected_image_uses_the_same_crop_for_the_vdt_and_the_painter() -> Result<()> {
+    use postext_engine::{Chapter, OpenOptions};
+    let mut cfg = config();
+    cfg["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"] = json!([
+        {"id":"photo","kind":"image","resourceId":"{attr.photo}","fit":"cover","focus":{"x":0.0,"y":0.5},
+            "placement":{"size":{"width":{"value":60,"unit":"pt"},"height":{"value":60,"unit":"pt"}}}},
+        {"id":"label","kind":"text","content":"{titleText}",
+            "placement":{"anchor":{"to":"#photo","edge":"below"}}}
+    ]);
+    let manifest = json!({"name":"Figures","version":1,"id":"art","configVersion":postext_engine::CONFIG_VERSION,
+    "locale":"en","markdown":"one.md","config":cfg,"resources":[
+        {"id":"wide","kind":"bitmap","typeId":"figure","createdAt":0,"updatedAt":0,
+            "altText":"Port and estuary","bitmap":{"fileId":"art.png","format":"png","width":3000,"height":1000},
+            "safeArea":{"x":0.60,"y":0,"width":0.2,"height":1}}
+    ]});
+    let doc = OpenOptions::default().from_parts(
+        manifest,
+        vec![Chapter::new("one.md", "", "# Shores {photo=\"wide\"}")],
+        Default::default(),
+    )?;
+    let v = engine()?.compose(&doc)?;
+    let p = v.page(0).unwrap();
+    let band = p.heading_band(0).unwrap();
+    let HeadingContent::Image(img) = &band.elements[0].content else { panic!() };
+    assert_eq!(&*img.alt, "Port and estuary");
+    assert_eq!(img.bounds, band.elements[0].bounds);
+    assert_eq!(img.bounds.bottom(), band.elements[1].bounds.y);
+    let cut = img.crop.unwrap();
+    assert!(cut.x <= 0.6 && cut.right() >= 0.8 - 1e-10, "{cut:?}");
+    let list = v.display_region(0, img.bounds)?;
+    let drawn: Vec<_> =
+        list.commands.iter().filter_map(|c| if let Command::Image(i) = c { Some(*i) } else { None }).collect();
+    assert_eq!(drawn, [img.as_ref()]);
+    Ok(())
+}

@@ -306,6 +306,12 @@ impl Ink {
         {
             return Ok(ctx.input.advances[i].1);
         }
+        self.advance_for(worker, ctx, piece, false)
+    }
+    pub(super) fn design_advance(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
+        self.advance_for(worker, ctx, piece, true)
+    }
+    fn advance_for(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece, whole: bool) -> Result<f64> {
         let raw = &ctx.input.units[piece.units.clone()];
         let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
         if piece.hyphen {
@@ -314,9 +320,16 @@ impl Ink {
         let mut total = 0.0;
         for part in parts(worker, ctx.faces, piece.slot, &text) {
             let run = self.shape(worker, ctx, piece, &part, &text[part.text.clone()])?;
-            let scale = ctx.scale(worker, part.font, piece.slot);
-            for g in run.iter() {
-                total += advance(g, piece.direction(ctx.style.writing.vertical())) * scale;
+            let direction = piece.direction(ctx.style.writing.vertical());
+            if whole {
+                let units = run.iter().map(|g| advance(g, direction)).sum::<f64>();
+                let upem = worker.fonts.get(part.font).expect("a validated font").metrics().units_per_em;
+                total += units * ctx.faces.specs[piece.slot].px / f64::from(upem);
+            } else {
+                let scale = ctx.scale(worker, part.font, piece.slot);
+                for g in run.iter() {
+                    total += advance(g, direction) * scale;
+                }
             }
         }
         if ctx.style.text.tracking != 0.0 && piece.context_script != super::script::ARABIC && !joining_script_in(raw) {

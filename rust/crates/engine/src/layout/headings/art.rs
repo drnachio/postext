@@ -1,0 +1,164 @@
+//! Measure and position each primitive with the same code in both passes.
+//! Projection to a physical page happens only after the reserved area is known.
+use super::{
+    Head, Plan,
+    fields::Fields,
+    geometry::{Frames, Order, Placement},
+};
+use crate::{
+    Color, Composer, PlacedLine, Rect, Result, Transform,
+    layout::{design, furniture::artwork},
+    style::dim,
+    vdt::{HeadingContent, HeadingElement},
+};
+use serde_json::Value;
+use std::sync::Arc;
+
+pub(super) struct Layout<'a> {
+    pub head: &'a Head<'a>,
+    pub fields: &'a Fields<'a>,
+    pub plan: &'a Plan<'a>,
+    pub frames: Frames,
+    pub projection: Option<Transform>,
+}
+pub(super) struct Placed {
+    pub bounds: Rect,
+    pub element: HeadingElement,
+    pub lines: Vec<PlacedLine>,
+}
+
+fn ink(v: &Value) -> Option<Arc<str>> {
+    v.as_str().or_else(|| v["hex"].as_str()).map(Arc::from)
+}
+
+impl Layout<'_> {
+    pub fn draw(&self, order: &Order<'_>, worker: &mut Composer) -> Result<Vec<Option<Placed>>> {
+        let defs = self.head.elements();
+        let mut boxes = vec![None; defs.len()];
+        let mut result: Vec<Option<Placed>> = (0..defs.len()).map(|_| None).collect();
+        for &i in &order.steps {
+            let e = &defs[i];
+            let p = self.frames.placement(e, |to| order.relative(to, &boxes));
+            if let Some(item) = self.element(e, p, worker)? {
+                boxes[i] = Some(item.bounds);
+                result[i] = Some(item);
+            }
+        }
+        Ok(result)
+    }
+
+    fn panel(&self, v: &Value, bounds: Rect, em: f64) -> (Arc<crate::vdt::RunningBox>, Option<Arc<str>>) {
+        let mut spec = std::borrow::Cow::Borrowed(v);
+        for field in ["backgroundColor", "borderColor"] {
+            if let Some(hex) = self.fields.palette(&spec[field]) {
+                spec.to_mut()[field] = Value::from(hex.as_ref());
+            }
+        }
+        let panel = artwork::panel(&spec, self.plan.styles, bounds, em);
+        (Arc::new(panel), ink(&spec["backgroundColor"]))
+    }
+
+    fn element(&self, e: &Value, p: Placement, worker: &mut Composer) -> Result<Option<Placed>> {
+        let styles = self.plan.styles;
+        let default = e.is_null();
+        let kind = if default { "text" } else { e["kind"].as_str().unwrap_or_default() };
+        let id = if default { "defaultHeadingOpener" } else { e["id"].as_str().unwrap_or_default() };
+        let mut lines = vec![];
+        let mut source = None;
+        let mut metadata = None;
+        let mut color = self.fields.palette(&e["color"]).or_else(|| ink(&e["color"]));
+        let map = self.projection.unwrap_or(Transform::IDENTITY);
+        let (bounds, content) = match kind {
+            "box" => {
+                let bounds = p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth));
+                let (panel, fill) = self.panel(&e["style"], map.bounds(bounds), styles.body.text.size);
+                color = fill;
+                (bounds, HeadingContent::Box(panel))
+            }
+            "rule" => {
+                let stroke = dim(&e["thickness"], self.frames.dpi, styles.body.text.size, self.frames.dpi / 144.);
+                let bounds = if e["direction"] == "vertical" {
+                    p.rect(p.width.unwrap_or(stroke), p.height.unwrap_or(p.depth))
+                } else {
+                    p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(stroke))
+                };
+                (bounds, HeadingContent::Rule(color.as_deref().and_then(Color::from_hex).unwrap_or(Color::BLACK)))
+            }
+            "image" => {
+                let key = e["resourceId"].as_str().unwrap_or_default();
+                let (name, _) = self.fields.label(key, false, false);
+                let Some(mut image) =
+                    artwork::image(e, &name.text, self.plan.doc, styles, (p.width, p.height), |w, h| p.rect(w, h))
+                else {
+                    return Ok(None);
+                };
+                let bounds = image.bounds;
+                image.bounds = map.bounds(bounds);
+                (bounds, HeadingContent::Image(Arc::new(image)))
+            }
+            "text" => {
+                let text = if default { "{titleText}" } else { e["content"].as_str().unwrap_or_default() };
+                let (label, range) = self.fields.label(text, default, default || e["inlineMarks"] == true);
+                source = range;
+                metadata = match text.trim() {
+                    "{title}" => Some("title"),
+                    "{subtitle}" => Some("subtitle"),
+                    "{author}" => Some("author"),
+                    "{publishDate}" => Some("publishDate"),
+                    _ => None,
+                };
+                let mut style = if default { self.head.style.clone() } else { design::face(styles, e)? };
+                if default {
+                    color = ink(self.head.property("color")).or_else(|| ink(&styles.settings["headings"]["color"]));
+                }
+                if let Some(c) = color.as_deref().and_then(Color::from_hex) {
+                    style.text.color = c
+                }
+                let leading =
+                    if default { Some(style.text.leading / style.text.size) } else { design::leading(e, &style) };
+                design::configure(&mut style, leading, styles.page.writing, default || e["hyphenate"] == true);
+                let width = if default { Some(p.room) } else { p.width };
+                let box_style = &e["box"];
+                let pad = |side: &str| dim(&box_style["padding"][side], self.frames.dpi, style.text.size, 0.).max(0.);
+                let padding = crate::style::Insets {
+                    top: pad("top"),
+                    bottom: pad("bottom"),
+                    left: pad("left"),
+                    right: pad("right"),
+                };
+                let area = design::TextBox { padding, tracking: style.text.tracking, align: p.align };
+                let wrap = (width.unwrap_or(p.room) - padding.left - padding.right).max(0.01);
+                let (rows, truncated) =
+                    design::lines(label, worker, &style, wrap, e["overflow"].as_str().unwrap_or("wrap"))?;
+                let w = width.unwrap_or_else(|| {
+                    rows.iter().map(|r| area.width(&r.line)).fold(0., f64::max) + padding.left + padding.right
+                });
+                let depth = rows.len() as f64 * style.text.leading + padding.top + padding.bottom;
+                let h = if default && self.projection.is_some() { p.depth } else { p.height.unwrap_or(depth) };
+                let bounds = p.rect(w, h);
+                if let Some(projection) = self.projection {
+                    lines.extend(design::position(
+                        rows,
+                        e,
+                        style.text.leading,
+                        bounds,
+                        projection,
+                        styles.page.mirrored_flow,
+                        area,
+                    ));
+                }
+                let panel = (self.projection.is_some() && box_style.is_object())
+                    .then(|| self.panel(box_style, map.bounds(bounds), style.text.size).0);
+                (bounds, HeadingContent::Text { lines: 0..lines.len(), truncated, panel })
+            }
+            _ => return Ok(None),
+        };
+        if !bounds.is_valid() {
+            return Ok(None);
+        }
+        let href = e["link"].as_str().filter(|s| !s.is_empty()).map(Arc::from);
+        let element =
+            HeadingElement { id: id.into(), source, metadata, href, ink: color, bounds: map.bounds(bounds), content };
+        Ok(Some(Placed { bounds, element, lines }))
+    }
+}

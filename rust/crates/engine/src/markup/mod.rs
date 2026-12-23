@@ -4,6 +4,7 @@ mod callouts;
 mod cited;
 mod comic;
 mod conditions;
+pub(crate) use conditions::Scope as EditionScope;
 mod decode;
 mod extended;
 mod figure;
@@ -28,6 +29,11 @@ use postext_parse::{ChapterArena, ChapterParser, arena::*};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
+
+/// Read the inline marks of a design template, preserving whitespace.
+pub(crate) fn design_text(value: &str) -> Text {
+    inline::design(value)
+}
 
 pub(crate) fn inline_affix(value: &str) -> Text {
     let mut out = text::Builder::new(value.len());

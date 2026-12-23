@@ -923,6 +923,8 @@ pub struct Page {
     pub part: Option<Arc<Part>>,
     /// One heading and its physical elements on the divider sheet only.
     pub part_band: Option<Arc<PartBand>>,
+    /// Visible heading designs, ordered by owning fragment index.
+    pub heading_bands: Arc<[super::HeadingBand]>,
     /// Placed template, if this is a fixed page or part of a spread.
     pub composed: Option<Arc<super::ComposedPage>>,
     /// Full physical sheet. Its origin is the origin of page coordinates.
@@ -996,21 +998,33 @@ impl Page {
 
     /// Query only fragments intersecting a rectangular viewport.
     pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {
-        self.fragments.iter().filter(move |f| f.paint_bounds().intersects(region))
+        self.fragments.iter().enumerate().filter_map(move |(i, f)| {
+            (f.paint_bounds().intersects(region)
+                || self.heading_band(i).is_some_and(|band| band.paint_bounds().intersects(region)))
+            .then_some(f)
+        })
     }
     /// Image placements with their mapping to the sheet. Includes cell
-    /// images and page decorations, in fragment then decoration order.
+    /// images, heading artwork and page decorations, in fragment then decoration order.
     pub fn image_placements(&self) -> impl Iterator<Item = (Transform, &Image)> {
         self.fragments
             .iter()
-            .flat_map(|f| {
+            .enumerate()
+            .flat_map(|(i, f)| {
                 let (own, table) = match f.object.as_deref() {
                     Some(Object::Image(img)) => (Some(img), None),
                     Some(Object::Table(t)) => (None, Some(t)),
                     _ => (None, None),
                 };
                 let cells = table.into_iter().flat_map(|t| t.cells.iter()).filter_map(|c| c.image.as_deref());
-                own.into_iter().chain(cells).map(move |img| (f.transform, img))
+                let art =
+                    self.heading_band(i).into_iter().flat_map(|band| band.elements.iter()).filter_map(|e| {
+                        match &e.content {
+                            super::HeadingContent::Image(img) => Some(img.as_ref()),
+                            _ => None,
+                        }
+                    });
+                own.into_iter().chain(cells).chain(art).map(move |img| (f.transform, img))
             })
             .chain(self.decorations.iter().filter_map(|d| match d {
                 Decoration::Image(img) => Some((Transform::IDENTITY, img)),

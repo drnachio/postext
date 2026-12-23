@@ -17300,3 +17300,26 @@ the changed text. Both direct engines retain a session.
 Peak RSS in bytes was 743,391,232 / 727,302,144 / 181,878,784 /
 460,832,768. Direct native p50 requests and bytes were 865 and
 198,227 on full composition, then 230.5 and 40,969 on edit.
+
+### Placing the title and preserving its editable rows (#2617)
+
+[Repeat the short-column replay](#short-columns-under-a-page-wide-title-before-placement-2625)
+with `--check rust/migration/results/heading-short-placed.json` on
+the checker. This is the intermediate point before changing how
+protected lines enter a shortened column. The original measurements
+come from the identical captured inputs above. The
+[direct measurements](results/heading-short-placed.json) include
+slot measurement, placement and the published band with its
+visible lines and the ordinary heading.
+
+| Operation | Rust p50 / p95 / p99 ms | Bare WASM p50 / p95 / p99 ms | Rust p50 allocation requests / bytes |
+| --- | ---: | ---: | ---: |
+| Full | .1066 / .1083 / .1132 | .1378 / .1414 / .1451 | 1,109 / 234,330 |
+| Retained title edit | .0515 / .0520 / .0550 | .0678 / .0696 / .0726 | 537.5 / 107,507 |
+
+Peak RSS was 182,091,776 and 467,861,504 bytes respectively.
+The title edit costs another 307 requests and 66,538 allocated
+bytes at the median relative to omitting the design. These are
+small chapters with one changed heading. Production figures still
+need long chapters, chapter interdependencies and visible page
+delivery. The original runtime performs a full rebuild for the edit.

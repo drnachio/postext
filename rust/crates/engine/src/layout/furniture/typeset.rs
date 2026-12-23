@@ -84,8 +84,16 @@ impl Slot<'_> {
         let width = size.width.unwrap_or_else(|| natural.min(size.room));
         let height = size.height.unwrap_or(rows.len() as f64 * style.text.leading);
         let rect = Rect::new(0., 0., width, height);
-        let lines: Arc<[PlacedLine]> =
-            design::position(rows, v, style.text.leading, rect, Transform::IDENTITY, false).collect();
+        let lines: Arc<[PlacedLine]> = design::position(
+            rows,
+            v,
+            style.text.leading,
+            rect,
+            Transform::IDENTITY,
+            false,
+            design::TextBox { tracking: style.text.tracking, ..Default::default() },
+        )
+        .collect();
         let mut issues = Vec::new();
         for l in lines.iter() {
             let found = crate::quality::running::inspect(&l.line, &style.text, &self.source, worker.fonts(), authored);
