@@ -70,6 +70,8 @@ pub fn line_role(role: LineRole) -> &'static str {
         LineRole::ResourceNote => "resourceNote",
         LineRole::Marker => "marker",
         LineRole::Cell(..) => "cell",
+        LineRole::CalloutTitle => "calloutTitle",
+        LineRole::CalloutLabel => "calloutLabel",
         LineRole::Generated => "generated",
         LineRole::Annotation => "annotation",
         _ => "other",
@@ -152,6 +154,38 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
         "column":f.column,"firstLine":f.first_line,"last":f.last,"floating":f.floating,"transform":f.transform.0,
         "language":f.language.as_ref(),"anchor":f.anchor.as_deref(),"object":f.object.as_deref().map(object),
         "lines":f.lines.iter().map(|l|line(view,Some(f),l,glyphs)).collect::<Vec<_>>()});
+    if let Some(frame) = f.callout.as_ref() {
+        let start = f.lines.len();
+        let field = |role| view.callout_source(f, role).map(source);
+        let direct = |role| frame.origin(role).is_some_and(|o| o.direct);
+        let box_fill = |(r, c)| json!({"bounds":rect(r),"color":color(c)});
+        let label = frame.label.as_ref().map(|tab| {
+            json!({
+                "line":start+frame.header.len(),"placed":line(view,Some(f),&tab.line,glyphs),
+                "bounds":rect(tab.bounds),"background":color(tab.background),
+                "source":field(LineRole::CalloutLabel),"direct":direct(LineRole::CalloutLabel),
+                "rule":tab.rule.map(box_fill)
+            })
+        });
+        item["callout"] = json!({
+            "style":frame.style.as_ref(),"backing":rect(frame.backing),"body":rect(frame.body),
+            "background":color(frame.background),
+            "border":frame.border.map(|(c,w)|(color(c),w)),
+            "stripe":frame.stripe.map(|(r,c)|(rect(r),color(c))),
+            "title":frame.title.value.as_ref(),
+            "header":frame.header.iter().map(|l|{
+                // Keep the original display-only header projection for
+                // protocol 1. The line request resolves the typed owner.
+                let mut header=line(view,None,l,glyphs);
+                header["role"]=json!("generated");
+                header
+            }).collect::<Vec<_>>(),
+            "children":[frame.children.start,frame.children.end],
+            "titleField":{"firstLine":start,"lineCount":frame.header.len(),
+                          "source":field(LineRole::CalloutTitle),"direct":direct(LineRole::CalloutTitle)},
+            "label":label
+        });
+    }
     if f.opening.is_some() {
         item["opening"] = opening::placed(view, f);
     }
@@ -182,13 +216,6 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
         Role::Heading(n) | Role::ListItem(n) => item["level"] = json!(n),
         Role::Note(key) => item["note"] = json!(key.as_ref()),
         _ => (),
-    }
-    if let Some(frame) = &f.callout {
-        item["callout"] = json!({"style":frame.style.as_ref(),"body":rect(frame.body),
-            "children":[frame.children.start,frame.children.end],"title":frame.title.value.as_ref(),
-            "header":frame.header.iter().map(|l|line(view,None,l,glyphs)).collect::<Vec<_>>(),
-            "background":color(frame.background),"border":frame.border.map(|(c,w)|(color(c),w)),
-            "stripe":frame.stripe.map(|(r,c)|(rect(r),color(c)))});
     }
     item
 }
@@ -284,7 +311,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "tabs" | "readings"=>{
             let id=line_id(v)?;
             let f=view.fragment(id.location).ok_or(Error::InvalidPosition)?;
-            let row=f.lines.get(id.line).ok_or(Error::InvalidPosition)?;
+            let row=f.positioned_line(id.line).ok_or(Error::InvalidPosition)?;
             let project=if op=="tabs" {tabs::project} else {readings::project};
             Ok(project(&row.line,Some((view,f,row)),1.))
         }

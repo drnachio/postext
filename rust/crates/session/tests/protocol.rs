@@ -1179,3 +1179,42 @@ fn the_plate_projection_is_small_and_matches_the_fragment_in_this_revision() {
     json(&mut h, json!({"op":"edit","chapter":0,"start":0,"end":1,"unit":"utf8","revision":0}), b"d");
     err(call(&mut h, design, &[]), "stale-revision");
 }
+
+#[test]
+fn title_and_tab_addresses_are_the_same_in_each_protocol_query() {
+    let mut h = Host::default();
+    let cases: Value = serde_json::from_str(include_str!("../../../migration/openers/word-tabs.json")).unwrap();
+    let sample = &cases["both"];
+    let source = sample["markdown"].as_str().unwrap();
+    let at = source.find("Plan A").unwrap();
+    let unit = source[..at].encode_utf16().count();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":sample["config"]}), source.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+    let frame = json(&mut h, json!({"op":"fragment","page":0,"fragment":1}), &[]);
+    assert_eq!(frame["lines"], json!([]));
+    assert_eq!(frame["callout"]["title"], "The coast");
+    assert_eq!(frame["callout"]["header"][0]["role"], "generated");
+    assert_eq!(frame["callout"]["label"]["placed"]["role"], "calloutLabel");
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["calloutFields"], true);
+    assert_eq!(frame["callout"]["label"]["line"], 1);
+    assert_eq!(frame["callout"]["label"]["source"]["start"]["utf8"], at);
+    assert_eq!(frame["callout"]["label"]["placed"]["source"]["start"]["utf16"], unit);
+    for line in 0..2 {
+        let l = json(&mut h, json!({"op":"line","page":0,"fragment":1,"line":line}), &[]);
+        if line == 0 {
+            assert_eq!(l["role"], "calloutTitle");
+            assert_eq!(l["source"], frame["callout"]["titleField"]["source"]);
+        } else {
+            assert_eq!(l, frame["callout"]["label"]["placed"]);
+        }
+        for op in ["tabs", "readings"] {
+            assert_eq!(json(&mut h, json!({"op":op,"page":0,"fragment":1,"line":line}), &[]), json!([]));
+        }
+        let x = l["origin"][0].as_f64().unwrap() + l["advance"].as_f64().unwrap() / 2.;
+        let y = l["baseline"].as_f64().unwrap() - 1.;
+        let hit = json(&mut h, json!({"op":"hit","page":0,"x":x,"y":y}), &[]);
+        assert_eq!(hit["target"]["caret"]["line"], line);
+        assert_eq!(hit["source"], l["source"]);
+    }
+}

@@ -1022,3 +1022,58 @@ or `session.line(page, fragment, line, glyphs=True)` in Python.
 Re-query after commitment, including when a link edit left the
 letters untouched. A change to a standalone field can now produce
 a prediction where an earlier library returned null.
+
+### Read a callout title or label
+
+When `capabilities().calloutFields` is true, the `callout` on a
+fragment includes `backing`, `titleField` and a nullable `label`.
+A raised label can sit outside the backing. Apply the fragment's
+transform once to all these local rectangles. The indexed children
+occupy the half-open `children` interval on this page. Each child
+still has its own body lines.
+
+In TypeScript, read the fields of an existing composition without
+transferring the rest of the page.
+
+```ts
+if (session.capabilities().calloutFields) {
+  const box = session.fragment(page, fragment).callout;
+  const title = box?.titleField;
+  if (title) {
+    for (let i = 0; i < title.lineCount; ++i) {
+      const row = session.line(page, fragment, title.firstLine + i, true);
+      console.log(row.text, row.source);
+    }
+  }
+  if (box?.label) {
+    const row = session.line(page, fragment, box.label.line, true);
+    console.log(row.text, row.source, box.label.bounds);
+  }
+}
+```
+
+Python uses the same page, fragment and line addresses.
+
+```python
+if session.capabilities().get("calloutFields"):
+    box = session.fragment(page, fragment).get("callout")
+    if box and box["label"]:
+        row = session.line(page, fragment, box["label"]["line"], glyphs=True)
+        print(row["text"], row["source"], box["label"]["bounds"])
+```
+
+The `line`, `carets`, `readings` and `tabs` requests share an
+index space with `hit` and `select`. Body lines keep their indices.
+The title lines follow them, then the label if present. The
+protocol 1 `lines` array still describes the body. The earlier
+`header` array is display-only and retains its generated role.
+Use `line` for `calloutTitle` and `calloutLabel`. The label's
+`placed` member is the same projection at the requested detail.
+
+A field's `source` points to the original attribute and contains
+both UTF-8 byte and UTF-16 code unit offsets. A numbered heading
+may refer to an authored note even when `direct` is false. Use
+the row's source and caret results for editing. A repeated title
+or generated number does not grant another editable range. Resolve
+the indices again after a revision. The [native example](../engine/README.md#query-an-authored-callout-field)
+uses the same addresses without serializing them.

@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {calloutCases} from './openers/session-fields.mjs';
 import {designCases} from './sections/session-cases.mjs';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
@@ -223,6 +224,7 @@ for (const mode of ['default','nearest','css']) {
 }
 const checkKeys=keyCases(cases,data,fixture);
 const checkDesigns=designCases(cases,data);
+const checkCallouts=calloutCases(cases,data,font,header);
 const checkFrames=frameCases(cases,data,fixture);
 const checkPredictions=previewCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
@@ -231,6 +233,7 @@ const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[
 const reference=replay(addon,suite);
 checkCounters(reference);
 checkDesigns(reference);
+checkCallouts(reference);
 checkFrames(reference);
 checkPredictions(reference);
 checkKeys(reference);

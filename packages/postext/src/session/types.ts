@@ -58,6 +58,8 @@ export interface Capabilities {
   bundleMedia?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
+  /** Callout geometry, title and label lines and authored field addresses. */
+  calloutFields?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
   paragraphOpenings?: boolean;
   /** Targeted tab queries, glyph detail and unplaced field previews. */
@@ -494,7 +496,42 @@ export interface ContentsEntry {
   /** Decorative leader text, excluded from copy and source selection. */
   leader: string | null;
 }
+/** Geometry of one piece of a callout, in the fragment's local coordinates.
+ *  Apply the fragment transform once. Label and title indices refer to
+ *  the session line query. Use Line.source for a directly addressable line. */
+export interface CalloutFrame {
+  style: string;
+  /** Present when capabilities().calloutFields is true. */
+  backing?: Rect;
+  body: Rect;
+  background: Color;
+  border: readonly [Color,number] | null;
+  stripe: readonly [Rect,Color] | null;
+  /** Half-open interval of child fragment indices on this page. */
+  children: readonly [start: number, end: number];
+  title: string;
+  /** Original display-only header. Query lines by titleField for authored sources. */
+  header: Line[];
+  titleField?: {
+    firstLine: number;
+    lineCount: number;
+    /** Original note, even in a numbered title. Generated headings have no direct line map. */
+    source: SourceRange | null;
+    direct: boolean;
+  };
+  label?: {
+    line: number;
+    placed: Line;
+    bounds: Rect;
+    background: Color;
+    source: SourceRange | null;
+    direct: boolean;
+    rule: { bounds: Rect; color: Color } | null;
+  } | null;
+}
+
 export interface Fragment {
+  callout?: CalloutFrame;
   contents?: ContentsEntry;
   opening?: ParagraphOpening;
   block: Block;
@@ -521,16 +558,6 @@ export interface Fragment {
   transform: readonly [number,number,number,number,number,number];
   lines: Line[];
   object: Image | Table | {kind:'vector';bounds:Rect;alt:string} | null;
-  callout?: {
-    style: string;
-    body: Rect;
-    children: readonly [number,number];
-    title: string;
-    header: Line[];
-    background: Color;
-    border: readonly [Color,number] | null;
-    stripe: readonly [Rect,Color] | null;
-  };
 }
 /** Stable only within a particular snapshot. */
 export interface FrameAddress {

@@ -773,3 +773,37 @@ def test_lookup_named_fragment_and_label(library):
         assert s.target("#sec:port", placement=True) == {
             **logical, "location": [1, 0], "pageLabel": s.page(1)["label"]
         }
+
+
+def test_callout_title_and_label_survive_a_revision_as_separate_lines(library):
+    case = json.loads((ROOT / "rust/migration/openers/word-tabs.json").read_text(encoding="utf-8"))["both"]
+    source = case["markdown"]
+    start = len(source[:source.index("Plan A")].encode())
+    with library.session() as s:
+        assert s.capabilities()["calloutFields"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config=case["config"])
+        assert s.compose()["pages"] == 1
+        frame = s.fragment(0, 1)
+        assert not frame["lines"]
+        box = frame["callout"]
+        assert box["title"] == "The coast" and box["header"][0]["role"] == "generated"
+        assert box["titleField"]["direct"]
+        title = s.line(0, 1, box["titleField"]["firstLine"])
+        assert title["role"] == "calloutTitle" and title["source"] == box["titleField"]["source"]
+        idx = box["label"]["line"]
+        assert idx == 1 and s.tabs(0, 1, idx) == [] and s.readings(0, 1, idx) == []
+        label = s.line(0, 1, idx)
+        assert label == box["label"]["placed"]
+        assert s.caret(0, start)["line"] == idx
+        hit = s.hit(0, label["origin"][0] + label["advance"] / 2, label["baseline"] - 1)
+        assert hit["target"]["caret"]["line"] == idx
+        assert hit["source"]["start"]["utf8"] == start
+        ranges = [{"anchor": {"chapter": 0, "utf8": start}, "focus": {"chapter": 0, "utf8": start + 6}}]
+        cells = s.select(ranges, from_page=0, to_page=1)
+        assert cells and all(c["fragment"] == 1 and c["line"] == idx for c in cells)
+        s.edit(0, start, start + 6, "Carte 🦉")
+        assert s.source(0) == source.replace("Plan A", "Carte 🦉").encode()
+        assert s.line(0, 1, 0) == title
+        assert s.line(0, 1, idx)["text"] == "Carte 🦉"
+        assert label["text"] == "Plan A"
