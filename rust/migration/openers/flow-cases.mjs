@@ -2,6 +2,7 @@
 // configuration directly. The Rust probe consumes the actual project and source
 // before composition and receives no boxes, widths, maps or Word output.
 import { readFileSync } from 'node:fs';
+import { details } from './flow-details.mjs';
 
 const read = file => readFileSync(new URL(file, import.meta.url));
 const base = JSON.parse(read('./publication.json'));
@@ -11,7 +12,7 @@ const pt = value => ({ value, unit: 'pt' });
 
 export const resources = id => id === 'lamp.png' ? new Uint8Array(image) : undefined;
 
-export function cases() {
+export function cases(extended = false) {
   const cases = [];
   function add(id, customize = () => {}) {
     const f = structuredClone(base);
@@ -24,6 +25,10 @@ export function cases() {
       id, files, title: f.title, author: f.author, date: f.date, resources: f.resources,
       config: f.config, chapters: [{ id: 'body.md', title: '', markdown: f.markdown }],
     });
+  }
+  if (extended) {
+    details(add, pt);
+    return cases;
   }
   add('base');
   add('column', ({ level }) => { level.span = 'column'; });

@@ -213,3 +213,95 @@ fn the_free_measure_of_a_label_stops_before_a_neighbor() -> Result<()> {
     }
     Ok(())
 }
+
+fn logical(f: &Value, mode: Format) -> Result<(Document, Vec<u8>)> {
+    use postext_engine::{Chapter, OpenOptions};
+    let manifest = json!({
+        "name": f["title"], "version": 1, "id": "stories", "locale": f["language"],
+        "configVersion": postext_engine::CONFIG_VERSION, "markdown": "body.md",
+        "config": f["config"], "resources": f["resources"]
+    });
+    let image = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
+    let doc = OpenOptions::default().from_parts(
+        manifest,
+        vec![Chapter::new("body.md", "", f["markdown"].as_str().unwrap())],
+        [("lamp.png".into(), std::sync::Arc::from(&image[..]))].into_iter().collect(),
+    )?;
+    // No engine, registered face, page or snapshot.
+    let story = doc.manuscript()?;
+    let result = story.export_with(mode, &input::options(f, "book.docx"), &CancellationToken::new(), |_| {})?;
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    assert_eq!(
+        story.export_with(mode, &input::options(f, "book.docx"), &CancellationToken::new(), |_| {})?.bytes,
+        result.bytes
+    );
+    let unchanged = WordDocument::open(&result.bytes[..])?.apply(&doc)?;
+    assert!(!unchanged.changed() && unchanged.changes.is_empty() && unchanged.diagnostics.is_empty());
+    Ok((doc, result.bytes))
+}
+
+#[test]
+fn logical_heading_keeps_the_source_and_selects_artwork_by_design() -> Result<()> {
+    for mode in [Format::Docx, Format::DocxSemantic] {
+        let f = input::fixture();
+        let (doc, bytes) = logical(&f, mode)?;
+        let (xml, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        assert_eq!(parts[0]["text"], "First light");
+        assert_eq!(parts[1]["role"], "attr:heading:lead");
+        assert_eq!(parts[1]["range"], json!([68, 78]));
+        assert_eq!(xml.contains("Brass lantern"), mode == Format::Docx);
+        assert_eq!(xml.contains("Navigation"), mode == Format::Docx);
+        assert_eq!(xml.contains("<w:pBdr>"), mode == Format::Docx);
+        assert!(!xml.contains("<wp:anchor "));
+        let result = modify(&bytes, &[("First light", "Dawn"), ("Cape Verde", "🌊 Cabo Verde")]).apply(&doc)?;
+        let expected =
+            f["markdown"].as_str().unwrap().replacen("First light", "Dawn", 1).replace("Cape Verde", "🌊 Cabo Verde");
+        assert_eq!(result.document.chapter(0).unwrap().source.text(), expected);
+    }
+    Ok(())
+}
+
+#[test]
+fn manual_breaks_keep_independent_attribute_lines_editable() -> Result<()> {
+    let mut f = input::fixture();
+    f["markdown"] = json!(f["markdown"].as_str().unwrap().replace("Cape Verde", "Cape\\n\\nVerde"));
+    for mode in [Format::Docx, Format::DocxSemantic] {
+        let (doc, bytes) = logical(&f, mode)?;
+        let (_, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        if mode == Format::Docx {
+            assert_eq!(parts[1]["range"], json!([68, 72]));
+            assert_eq!(parts[2]["range"], json!([76, 81]));
+        } else {
+            assert_eq!(parts[1]["text"], "Cape\nVerde");
+            assert_eq!(parts[1]["atoms"][0]["kind"], "break");
+        }
+        let result = modify(&bytes, &[("Cape", "New"), ("Verde", "Island")]).apply(&doc)?;
+        let expected = f["markdown"].as_str().unwrap().replace("Cape\\n\\nVerde", "New\\n\\nIsland");
+        assert_eq!(result.document.chapter(0).unwrap().source.text(), expected);
+        assert!(result.changes.iter().all(|edit| edit.status == ChangeStatus::Applied));
+    }
+    Ok(())
+}
+
+#[test]
+fn duplicate_logical_labels_keep_two_real_bookmarks_and_one_authority() -> Result<()> {
+    let mut f = input::fixture();
+    f["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"][2]["content"] = "{attr.lead}".into();
+    for mode in [Format::Docx, Format::DocxSemantic] {
+        let (doc, bytes) = logical(&f, mode)?;
+        let (_, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        assert_ne!(parts[1]["block"], parts[2]["block"]);
+        for v in &parts[1..3] {
+            assert_eq!(v["role"], "attr:heading:lead");
+            assert_eq!(v["m"], json!([68, 10]));
+        }
+        let result = modify(&bytes, &[("Cape Verde", "East"), ("Cape Verde", "West")]).apply(&doc)?;
+        assert!(!result.changed());
+        assert_eq!(result.changes.len(), 2);
+        assert!(result.changes.iter().all(|edit| edit.reason == Some("heading-copies")));
+    }
+    Ok(())
+}

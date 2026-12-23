@@ -47,13 +47,14 @@ def main():
     for k in ('before', 'output', 'check'):
         parser.add_argument('--' + k, type=Path)
     parser.add_argument('--require', action='store_true')
+    parser.add_argument('--details', action='store_true')
     args = parser.parse_args()
     hosts = [args.hosts / name for name in ('wasm', 'native')]
     for file in ('requests', 'reports.json'):
         check((hosts[0]/file).read_bytes() == (hosts[1]/file).read_bytes(), file)
     reference, actual = read(hosts[0]), read(args.direct)
     cases = [json.loads(row)['id'] for row in (hosts[0]/'requests').read_text().splitlines()]
-    check(len(cases) == len(reference) == 50 and set(cases) == reference.keys() == actual.keys(), 'missing case')
+    check(len(cases) == len(reference) == (64 if args.details else 50) and set(cases) == reference.keys() == actual.keys(), 'missing case')
     hashes = {}
     differences = {}
     for case in sorted(cases):

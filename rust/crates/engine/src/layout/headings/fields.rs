@@ -12,6 +12,16 @@ use crate::{
 use std::collections::BTreeMap;
 use std::ops::Range;
 
+/// Inputs available before composition. Logical and placed headings
+/// must share their source intervals, numbering and substitution rules.
+#[derive(Clone, Copy)]
+pub(crate) struct HeadingSource<'a> {
+    pub doc: &'a crate::Document,
+    pub chapters: &'a [std::sync::Arc<crate::ParsedChapter>],
+    pub outline: &'a crate::layout::Outline,
+    pub styles: &'a crate::Styles,
+}
+
 pub(super) struct Fields<'a> {
     block: &'a Block,
     sources: BTreeMap<String, Range<usize>>,
@@ -32,6 +42,23 @@ pub(super) struct Fields<'a> {
 impl<'a> Fields<'a> {
     pub fn new(
         plan: &'a Plan<'_>,
+        id: BlockId,
+        head: &Head<'_>,
+        label: &'a str,
+        total: usize,
+        part: Option<&'a Part>,
+    ) -> Result<Self> {
+        Self::from_source(
+            HeadingSource { doc: plan.doc, chapters: plan.chapters, outline: plan.outline, styles: plan.styles },
+            id,
+            head,
+            label,
+            total,
+            part,
+        )
+    }
+    pub fn from_source(
+        plan: HeadingSource<'a>,
         id: BlockId,
         head: &Head<'_>,
         label: &'a str,

@@ -1,0 +1,238 @@
+//! Write a source heading and its surrounding design in reading order.
+//! A story never measures a page and never consults a graphical backend.
+mod attributes;
+mod style;
+
+use super::{Fragment, Result, Story, Writer, twips};
+use crate::{
+    Block, BlockId, BlockKind, Error, ParagraphStyle, SourceRange,
+    layout::heading_story::{Content, HeadingSource, Projected},
+    publication::word::Xml,
+    style::PageBreak,
+};
+use std::fmt::Write;
+
+const PAGE: &str = r#"<w:pageBreakBefore/>"#;
+const CONTINUE: &str = r#"<w:pageBreakBefore w:val="0"/>"#;
+const HIDDEN: &str = r#"<w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>"#;
+
+// Add the run property to the writer's own XML. Text runs are already
+// escaped. Preserve formatting, bookmark ownership and inline hyperlinks.
+fn hide(runs: &str) -> String {
+    let mut pieces = runs.split("<w:r>");
+    let mut xml = pieces.next().unwrap_or_default().to_owned();
+    for piece in pieces {
+        xml.push_str("<w:r><w:rPr><w:vanish/>");
+        if let Some(tail) = piece.strip_prefix("<w:rPr>") {
+            xml.push_str(tail);
+        } else {
+            xml.push_str("</w:rPr>");
+            xml.push_str(piece);
+        }
+    }
+    xml
+}
+
+struct Heading<'a> {
+    id: BlockId,
+    block: &'a Block,
+    range: SourceRange,
+    anchors: &'a [String],
+    outline: u8,
+    role: String,
+    base: String,
+    slot: String,
+}
+struct Look<'a> {
+    style: &'a str,
+    props: &'a str,
+    hidden: bool,
+    before: &'a str,
+    after: &'a str,
+    generated: &'a str,
+}
+
+impl Writer<'_> {
+    fn heading_title(&mut self, s: &mut Story<'_>, h: &Heading<'_>, look: Look<'_>) -> Result<()> {
+        let (runs, f) = self.runs(s, h.id, h.range, &h.block.text, false)?;
+        write!(
+            self.body,
+            r#"<w:p><w:pPr><w:pStyle w:val="{}"/>{}{}<w:outlineLvl w:val="{}"/></w:pPr>"#,
+            look.style,
+            look.props,
+            if look.hidden { HIDDEN } else { "" },
+            h.outline
+        )?;
+        for name in h.anchors {
+            self.review.anchor(name, &mut self.body)?;
+        }
+        if !look.before.is_empty() {
+            let prefix = self.generated_field(s, look.before, look.generated)?;
+            self.body.push_str(&prefix);
+        }
+        let visible = if look.hidden { hide(&runs) } else { runs };
+        self.review.wrap(&mut self.body, &visible, f, s.origin(h.range, &h.role, false))?;
+        if !look.after.is_empty() {
+            let suffix = self.generated_field(s, look.after, look.generated)?;
+            self.body.push_str(&suffix);
+        }
+        self.body.push_str("</w:p>");
+        Ok(())
+    }
+
+    fn design_picture(&mut self, s: &mut Story<'_>, image: &crate::vdt::Image, props: &str) -> Result<()> {
+        let doc = s.source.document;
+        let Some(resource) = doc.resource(&image.id) else { return Ok(()) };
+        let page = &self.styles.page;
+        let area = page.content_area(0);
+        let width = if self.plain {
+            area.width.min(0.5 * area.height * image.bounds.width / image.bounds.height)
+        } else {
+            area.width
+        };
+        let runs = self.picture_run(doc, resource, image, Some(width))?;
+        if runs.is_empty() {
+            return Ok(());
+        }
+        self.controls += 1;
+        write!(
+            self.body,
+            concat!(
+                r#"<w:sdt><w:sdtPr><w:tag w:val="ptx:design:{}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr>"#,
+                r#"<w:sdtContent><w:p><w:pPr><w:pStyle w:val="PostextFigure"/><w:keepNext/>{}</w:pPr>{}</w:p></w:sdtContent></w:sdt>"#
+            ),
+            Xml(&image.id),
+            self.controls,
+            props,
+            runs
+        )?;
+        Ok(())
+    }
+
+    fn story_elements(&mut self, s: &mut Story<'_>, h: &Heading<'_>, plan: Projected, breaking: bool) -> Result<()> {
+        let mut envelope = h.range;
+        let source = &s.source.document.chapter(h.id.chapter).ok_or(Error::InvalidPosition)?.source;
+        envelope.end = s.source.chapters[h.id.chapter].range(h.id.index + 1).map_or_else(|| source.len(), |r| r.start);
+        let missing = !plan.elements.iter().any(|e| matches!(e.content, Content::Title { .. }));
+        let moved =
+            breaking && !missing && !matches!(plan.elements.first().map(|e| &e.content), Some(Content::Title { .. }));
+        if missing && self.plain {
+            self.heading_title(
+                s,
+                h,
+                Look {
+                    style: &h.base,
+                    props: if breaking { CONTINUE } else { "" },
+                    hidden: plan.hidden,
+                    before: "",
+                    after: "",
+                    generated: "number",
+                },
+            )?;
+        }
+        for (i, e) in plan.elements.iter().enumerate() {
+            s.cancel.check()?;
+            let props = if moved && i == 0 { PAGE } else { "" };
+            let role = format!("design:{}", e.key);
+            match &e.content {
+                Content::Title { label, prefix, suffix } => {
+                    let style = if self.plain {
+                        h.base.clone()
+                    } else {
+                        self.design_style(&h.slot, "title", label, Some((&h.base, h.outline)))?
+                    };
+                    self.heading_title(
+                        s,
+                        h,
+                        Look {
+                            style: &style,
+                            props: if moved { CONTINUE } else { "" },
+                            hidden: false,
+                            before: prefix,
+                            after: suffix,
+                            generated: &role,
+                        },
+                    )?;
+                }
+                Content::Label(label) => {
+                    let style = self.design_style(&h.slot, &e.key, label, None)?;
+                    if let Some((key, range)) = &label.field
+                        && let Some(src) = envelope.units(s.source.document, range.clone())
+                    {
+                        // Every print owns the same typed field. The reader
+                        // reconciles any competing edits before application.
+                        self.design_field(s, src, key, &style, props)?;
+                    } else {
+                        for (j, text) in label.text.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+                            let runs = self.generated_field(s, text, &role)?;
+                            let first = if j == 0 { props } else { "" };
+                            write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{first}</w:pPr>{runs}</w:p>"#)?;
+                        }
+                    }
+                }
+                Content::Image(image) => self.design_picture(s, image, props)?,
+                Content::Rule { color, thickness } => {
+                    let width = (thickness * 576. / self.styles.page.dpi).round().clamp(2., 96.) as i64;
+                    write!(
+                        self.body,
+                        concat!(
+                            r#"<w:p><w:pPr>{}<w:pBdr><w:top w:val="single" w:sz="{}" w:space="0" w:color="{:02X}{:02X}{:02X}"/></w:pBdr>"#,
+                            r#"<w:spacing w:before="0" w:after="0" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/>"#,
+                            r#"<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
+                        ),
+                        props, width, color.r, color.g, color.b
+                    )?;
+                }
+            }
+        }
+        if missing && !self.plain {
+            self.heading_title(
+                s,
+                h,
+                Look {
+                    style: &h.base,
+                    props: if plan.elements.is_empty() { "" } else { CONTINUE },
+                    hidden: true,
+                    before: "",
+                    after: "",
+                    generated: "number",
+                },
+            )?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn designed_heading(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        block: &Block,
+        range: SourceRange,
+        anchors: &[String],
+        style: &ParagraphStyle,
+    ) -> Result<bool> {
+        let BlockKind::Heading(level) = block.kind else { return Ok(false) };
+        let source = HeadingSource {
+            doc: s.source.document,
+            chapters: &s.source.chapters,
+            outline: &s.source.outline,
+            styles: &self.styles,
+        };
+        let Some(plan) = source.story(id, style, self.plain)? else { return Ok(false) };
+        s.last_list = None;
+        s.no_indent = true;
+        let base = self.heading_base(level, plan.name.as_deref())?;
+        let role =
+            if let Some(name) = &plan.name { format!("heading:{level}:{name}") } else { format!("heading:{level}") };
+        let slot = plan.name.clone().unwrap_or_else(|| format!("L{level}"));
+        let outline = if plan.listed && !plan.hidden { level.saturating_sub(1).min(8) } else { 9 };
+        let heading = Heading { id, block, range, anchors, outline, role, base, slot };
+        self.story_elements(
+            s,
+            &heading,
+            plan,
+            matches!(style.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even),
+        )?;
+        Ok(true)
+    }
+}

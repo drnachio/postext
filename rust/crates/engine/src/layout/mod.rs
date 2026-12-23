@@ -11,6 +11,8 @@ pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;
 mod headings;
+#[cfg(feature="publication")]
+pub(crate) use headings::story as heading_story;
 mod inset;
 mod measure;
 mod objects;

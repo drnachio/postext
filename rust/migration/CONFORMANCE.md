@@ -12440,3 +12440,50 @@ python3 -B migration/openers/copies.py "$d/edits" --before "$p-before.json" \
 The 156 single-field returns, 72 returns after an external save and
 28 early overlapping-map controls still satisfy their respective gates.
 The last group retains the ten previously recorded diagnostic differences.
+
+### Native Word heading stories (#2628)
+
+[Native output](results/heading-flow-direct.json) matches the [initial
+fifty controls](#word-heading-stories-without-layout-2628) on all
+inspected properties. Repeat that procedure with the updated reader
+and writer, keeping both original producer directories intact. The
+comparator checks the hashes of the previous writer's inputs and both
+JS hosts' original output, then compares expanded Word fields, stories,
+structure, selected style properties, links, drawings, visibility and
+outline. Rust exports each file twice. The direct integration test
+also constructs an in-memory project and exports from the manuscript
+without an engine or font registration.
+
+~~~sh
+p=migration/results/heading-flow
+python3 -B migration/openers/flow.py "$d" "$d/direct" --require \
+  --before "$p-before.json" --check "$p-direct.json"
+cargo test --locked --all-features -p postext-engine --test word_heading
+~~~
+
+Both source labels in `duplicate` are now editable. Run the
+[repeated print commands](#competing-word-heading-copies-2632) with
+both `"$d/wasm" "$d/direct"` following `--prepare` in a new directory.
+Use `--both --require --before "$p-before.json" --check "$p-direct.json"`
+with `p=migration/results/heading-copies` on the last line. All
+[84 returns](results/heading-copies-direct.json) per reader match,
+including the disagreements between two printed copies. The existing
+facsimile policy for overlapping or generated labels remains separate.
+
+### Additional logical Word controls (#2628)
+
+The first projection matched 37 of [64 further
+cases](results/heading-flow-details-before.json). The additional
+controls exercise generated numbers, title aliases, repeated fields,
+paragraph columns, permission to list a heading, image proportions,
+alternative text and decorative punctuation. For this snapshot repeat
+the fifty-case procedure in a separate directory, passing `--details`
+to `flow.mjs` after the path and using the comparison below.
+
+~~~sh
+python3 -B migration/openers/flow.py "$d" "$d/direct" --details \
+  --check migration/results/heading-flow-details-before.json
+~~~
+
+This gate inspects the actual DOCX packages and records any divergence.
+It does not compare the line breaking of a third-party word processor.

@@ -2608,6 +2608,18 @@ fn review(data: &[u8]) -> postext_engine::Result<Vec<u8>> {
 }
 ```
 
+The logical writers read headings from the manuscript. A designed
+title remains an outline paragraph with a destination and a source map.
+The styled design also writes its labels, rules and inline pictures.
+The neutral version keeps authored properties and selected images.
+A literal label is generated text. A direct attribute expression can
+be edited in Word. A hard break in an attribute has separate line
+ranges in the styled design and a mapped break in the neutral one.
+The source is available even for a hidden title. Title ordering uses
+declared boxes and estimated extents and requires no text measurement.
+See the [flow tests](../../migration/CONFORMANCE.md#native-word-heading-stories-2628)
+for the scope of comparison and known differences.
+
 `ExportOptions::embed_fonts` defaults to true for the formatted and
 facsimile writers. Set it to false to use family references only. The
 neutral design never embeds fonts. Registration alone grants no permission

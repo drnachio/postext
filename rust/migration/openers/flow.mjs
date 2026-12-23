@@ -13,7 +13,7 @@ const out = process.argv[2];
 mkdirSync(out);
 const save = (path, data) => writeFileSync(join(out, path), data, {flag: 'wx'});
 const requests = [], receipt = [];
-for (const test of cases()) {
+for (const test of cases(process.argv.includes('--details'))) {
   const { config, files, id, ...source } = test;
   const { chapters } = source;
   for (const variant of ['formatted', 'semantic']) {

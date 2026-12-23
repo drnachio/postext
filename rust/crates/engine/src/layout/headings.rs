@@ -4,6 +4,8 @@
 mod art;
 mod fields;
 mod geometry;
+#[cfg(feature = "publication")]
+pub(crate) mod story;
 
 use self::{
     art::Layout,

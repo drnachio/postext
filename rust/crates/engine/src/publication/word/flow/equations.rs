@@ -67,13 +67,16 @@ impl Writer<'_> {
     }
 
     pub(super) fn generated_text(&mut self, s: &mut Story<'_>, text: &str) -> Result<String> {
+        self.generated_field(s, text, "number")
+    }
+    pub(super) fn generated_field(&mut self, s: &mut Story<'_>, text: &str, role: &str) -> Result<String> {
         let mut log = Fragment::default();
         log.text = text.into();
         for _ in text.encode_utf16() {
             log.unit(None)
         }
         let range = SourceRange { chapter: s.chapter, start: Offset::default(), end: Offset::default() };
-        let origin = s.origin(range, "number", false);
+        let origin = s.origin(range, role, false);
         let (mut xml, close) = self.review.delimit(log, origin, Some(serde_json::json!({"kind":"generated"})))?;
         text_run(&mut xml, text, "")?;
         xml.push_str(&close);

@@ -213,7 +213,13 @@ impl Writer<'_> {
         self.review.resource(doc, res)?;
         self.picture_run(doc, res, &slot.image, Some((width * fraction).max(1.)))
     }
-    fn picture_run(&mut self, doc: &Document, res: &Resource, image: &Image, max: Option<f64>) -> Result<String> {
+    pub(super) fn picture_run(
+        &mut self,
+        doc: &Document,
+        res: &Resource,
+        image: &Image,
+        max: Option<f64>,
+    ) -> Result<String> {
         let dpi = self.styles.page.dpi;
         let Some(pic) = self.picture(doc, None, image, dpi, None)? else { return Ok(String::new()) };
         self.picture_ids.insert(res.id().into());

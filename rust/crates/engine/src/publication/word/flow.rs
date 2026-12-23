@@ -2,6 +2,7 @@
 //! and a separate footnote part. No page composition is required.
 mod equations;
 mod figures;
+mod heading;
 mod tables;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
@@ -173,12 +174,8 @@ impl Writer<'_> {
                     self.figure(&mut s, id, resource, true)?;
                     continue;
                 }
-                let span = match &b.kind {
-                    BlockKind::Heading(n) => {
-                        self.styles.headings.get(n.saturating_sub(1) as usize).is_some_and(|h| h.span)
-                    }
-                    _ => false,
-                };
+                let heading = matches!(b.kind, BlockKind::Heading(_)).then(|| self.styles.of(b));
+                let span = heading.as_ref().is_some_and(|h| h.span);
                 self.band(&mut s, span)?;
                 if let BlockKind::Directive(name) = &b.kind
                     && matches!(name.as_ref(), "pagebreak" | "columnbreak")
@@ -192,7 +189,14 @@ impl Writer<'_> {
                     )?;
                     continue;
                 }
-                self.paragraph(&mut s, id, b, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
+                let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
+                let mut designed = false;
+                if let Some(style) = heading {
+                    designed = self.designed_heading(&mut s, id, b, r, targets, &style)?;
+                }
+                if !designed {
+                    self.paragraph(&mut s, id, b, r, targets)?;
+                }
                 for span in b.text.spans.iter() {
                     if let crate::Inline::Reference(key) = &span.role
                         && let Some((key, resource)) = source.outline.cited_float(source.document, key)

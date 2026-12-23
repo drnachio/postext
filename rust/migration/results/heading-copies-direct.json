@@ -1,0 +1,2967 @@
+{
+  "source": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3",
+  "inputs": {
+    "original-formatted-idle": {
+      "package": "31544c0d93642dfbef3a087d2f882c1dfb16acbc4cc0804aa6184b9065209abc",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-first": {
+      "package": "c0d048c9573a344db253385047368e02bebaf14ccaaf94ec7ba9d9ecc1b6ef1b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-last": {
+      "package": "1f9a8576ae384e3dc7a6f7286151fa045164497a570d73b0d8970757884d62a6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-both": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-phrase": {
+      "package": "c0064ee2a481c364eb7082f53dcb43b61eb7074327a9a553350fff36e3a463c2",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-delete": {
+      "package": "d376cbf2bba675b67f22c32f7bcbca9a8322f64ff6f67cb1ac2e738fffb8bfc3",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-empty": {
+      "package": "45d80365bb97c1ec719f4aa6f665a2867e1886f50476f13973149a007770d35a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-prefix": {
+      "package": "14b9edba9a324ec6bd2cf417e1c5681948cdb93c7f5485884ea6cbe0438eefc1",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-reverse": {
+      "package": "3818faabe532d4326d124b680afec468a224ec29be6528b0e4efc89ba2a597a6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-equal": {
+      "package": "839b2776a89eaa71989061365548297a2f260ee4cc5e8b168852bfde43a071c7",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-opposite": {
+      "package": "8047bc0539aafcdd7b25ff0f7a1a624214113937696468a148a75cbd6fe95fea",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-different": {
+      "package": "07f5a229dcde8ffe7697bbdcb406170d914d76bc6e9ae37f94f68df5dfc5386c",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-erase": {
+      "package": "76ddd55dabf7281e216ed3a1239203cbfbd960aac2e3388aa6591d672744acfa",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-words": {
+      "package": "9cf3cd01bf086e61c17778b898b2134f6684617a48470e5a9dec9a4b847cc85f",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-body": {
+      "package": "9136611420d9106bdf88e876e22c309c48347ddd6bd4da2ebfb6aff5acbcc32b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-astral": {
+      "package": "6b158e2021795bfca52bbb5e5d818ba06fcfeaafebdd6e52103de32ff4a2efb4",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-unicode": {
+      "package": "9c7bb196c92ca7788c319aff9f07f346ab1f5106de3a6292db47b138a873f87a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-unsafe": {
+      "package": "b5592d63443d2020e4e524c49778eeb8eafb08c865aece85979a06823ef4eb9e",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-local": {
+      "package": "5e98e055c7fa20cbced60d08676bf0413566c185ece365969406ca3002e71f9c",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "original-formatted-rename": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "original-formatted-unrelated": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    },
+    "original-semantic-idle": {
+      "package": "1411e9412029a0d7a836d131ae616cc90b5c75ead5d6a67149299eba64f57c87",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-first": {
+      "package": "4b1dbb89761c0cb3b52bc620de0c6a4348e7cff9463b59b8897618beb45fc6df",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-last": {
+      "package": "353aefad739171563dfbfce5a204000055152927815ee85d17ed801214abd3a0",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-both": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-phrase": {
+      "package": "40a8fdc1968d6c8c648d741a01a50fddea315d9fec2b98327f403a363025695a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-delete": {
+      "package": "c112b81e18eb535dfa48667ea8c496e750ee9885c56bb125db40e7da04a2b132",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-empty": {
+      "package": "e386bf605aa2d0c5d2003ed236821ae55b79e39961addf53448889aebf0e47c8",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-prefix": {
+      "package": "178147e7921518d91736ede7a66a8b8154ba36f74175d58718f820e51e8f1ece",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-reverse": {
+      "package": "7c50d8fac41f9b7fd9ef2373a843bf75154360ceadd9eb4c9453144ce0bcdcc5",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-equal": {
+      "package": "f70fcb1b8f0120167291c79e5a81f93fb289b7d162ba9883629cff6beb94ffba",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-opposite": {
+      "package": "eb6c79f3c8267845061dca7f595ff41a836f0b14ba1932604b5e4f4f02dae247",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-different": {
+      "package": "8d6f07a26e9cab489110878c8976f4d33dc012b3a64ca9aaaca038201a4a3c73",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-erase": {
+      "package": "183e55c8b7b3051c9bb3e445405cc7932405c57049463ca039b4877e84b59c27",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-words": {
+      "package": "56ede6e28cee52fdb6d67fcfd6606356bc8b319588eff80db7eaa7e9d63f3203",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-body": {
+      "package": "eb2747528337c8d83a7f3a57acd5d758b54680b5a7d998f89066da67d8856ce6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-astral": {
+      "package": "962df99e9dce9820935609216dd15d71ff52b5b6d28285883aa6258acd664d1f",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-unicode": {
+      "package": "1d15617eca8013a64249028e1922fdd707857c5d3257ce78a64faa7fde96da0a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-unsafe": {
+      "package": "f81e62c57f7f7ffb7949b459822a66a4c0cd49ddf7c3c21b492c989c53f8452a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-local": {
+      "package": "4f8d19291cb8c2f5b49c68efa6691e6c1baa73c6e23661a116a2737dc59d272e",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "original-semantic-rename": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "original-semantic-unrelated": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    },
+    "direct-formatted-idle": {
+      "package": "dd43d0b702a85ba7e3127186e9c65b18ecfded116462dc9816963a001061f3ee",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-first": {
+      "package": "fc93902b3485e75e762a80b092ab5eef9f7a515a69952b0f3f9e8ba5f380e34c",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-last": {
+      "package": "06f93bf761bdef6c3ba68516bcf634ee1aa69e8dcbd74d0d01e3c04f5fb49712",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-both": {
+      "package": "851bc72ec78dc80340784d08736827ec2ec10c5b832ae0310dd073ea8d43b8e6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-phrase": {
+      "package": "42da8e41b98e51c748cd0a2e1d8aea5029769b39b9ed46b6fd76fee7dca9e095",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-delete": {
+      "package": "b17e1b54e1278fa8857d905bb8e7ae1047af5b371e082bfb04aca7597c18c97b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-empty": {
+      "package": "118af9d2a2bc336c030a69c23f36225d07ce8fe4c03e5cdf89485d400f905337",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-prefix": {
+      "package": "d9f58ba77e5cfa9e86d641259985727c1250b46eae18b5ec64f2dd07451e44c1",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-reverse": {
+      "package": "f08aace55ab4c33f01a7937e38ea150b91feb5a2a10fea8489ea0526bbf30d13",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-equal": {
+      "package": "6ea56e30a39f3e72319655d2d717caef7db948494942ac5fb8982f3b3d8d22a8",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-opposite": {
+      "package": "1fe7556ba3e904cc10f560e297d3ed72763eeec86ec884f4a2ccc4a44744a7a5",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-different": {
+      "package": "e07bf63d0685ff2ede4c7c391fcd45dcf3a3cd11e4b947b780a9ddff5bbde174",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-erase": {
+      "package": "12cfcc3325895467c327481df97d9103c8abb7eac47985432e1286fe3f79ec65",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-words": {
+      "package": "4f948a5fc551a593f0ecf1cff845d2de74870a1a0a07a0fba07e9ce85e5d8052",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-body": {
+      "package": "f60d009f86286bf13f90bfb951fc953882ce738fc933613ba6cc80430c97672f",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-astral": {
+      "package": "95913ee2603d1be605267b42cec1c642ebb2e4664f8984721d44efbec59bcbdd",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-unicode": {
+      "package": "1fc186e22c122a027ef7de223ee3d8d56bee0495e6bd461e003a64472d8fc224",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-unsafe": {
+      "package": "b5c070c2e2c4fefd87166e7396fc4901b74e22bb1c1046ce7598b7f624becd34",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-formatted-local": {
+      "package": "fa6643b4463fe2d8ec50e6e4896bbf53eb5b2acf24a134619601534578135e28",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "direct-formatted-rename": {
+      "package": "851bc72ec78dc80340784d08736827ec2ec10c5b832ae0310dd073ea8d43b8e6",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "direct-formatted-unrelated": {
+      "package": "851bc72ec78dc80340784d08736827ec2ec10c5b832ae0310dd073ea8d43b8e6",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    },
+    "direct-semantic-idle": {
+      "package": "e9cd806bfd23e9333fb5f9c030d15307e6c16eeb0a2bcfe8d22cbe62f81ce760",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-first": {
+      "package": "01207dab405fe77a0d807e41b02b81eefda5bde719c806dcfd03e7fc00160de3",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-last": {
+      "package": "c60e8a477f4b2ca6d8511224b4a5a8f0e6af13e3ea3ccf80d7063fdfeee69e75",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-both": {
+      "package": "ab5e18535b9632391b4bf0ba3e91e0a498bb147b0e6e65d1e47f3f152da1ea43",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-phrase": {
+      "package": "5b069b27d9af66fe5ff04914bd7fbe566198a7b3b20eda13d780e9b7373c7ba2",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-delete": {
+      "package": "75d0c73a97483dabe27008d0cef4cd8e75354cbfcb041b77e2b684a50f7f81af",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-empty": {
+      "package": "93947f2bd75a19a1246c0fb00bdd5a1b56fcfc025d8ca1e3095f83f836657748",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-prefix": {
+      "package": "b9ba901725e92c23070fdabd6823769f890c3fdac97641f6c8745767d43d9519",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-reverse": {
+      "package": "b5e0842dba73d9f14506ca6803e3d51baa634356fd66ea27490089fc338ce483",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-equal": {
+      "package": "ff4709c26520fe27aaa5e0129534efe03dae064152c78a8921f686b7e3fe1310",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-opposite": {
+      "package": "7b62736ffb2f4ec1b81283542ca80de78b59a74e3cf07c73d5b0ef4e16d18d9b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-different": {
+      "package": "5d08a6910fee3976de730834a972a94263def572c306016bdd7001f2566833ec",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-erase": {
+      "package": "b4d624f412576760b7e72e70f1612ce4bdb436368d3b90a67940695b01c58f18",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-words": {
+      "package": "032d4a19ceabdb906afa97bebf89225bd1a8d22aba9c31f667f9037c2253bfd2",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-body": {
+      "package": "42f865c5fc18909cc4c9f3e4d8340ef7e27162cdef3170ade47a4fc4057adeb1",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-astral": {
+      "package": "932cc9e46662795bd9530353974d65b19a908349f95bd805636667f39e330c3e",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-unicode": {
+      "package": "68b0b6aaf8a7989ac2cf86a0f7df9b8ce8e85db94094c1ece3756a4258cf0a0d",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-unsafe": {
+      "package": "52e090f910f91dfdcc428fa4372c08b31c0bd311d4a0113503f47c3ede30c48a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "direct-semantic-local": {
+      "package": "35e81bff41dcdb78e33d4014763315f4bcaae1cc2afde9e206cd52b210e30546",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "direct-semantic-rename": {
+      "package": "ab5e18535b9632391b4bf0ba3e91e0a498bb147b0e6e65d1e47f3f152da1ea43",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "direct-semantic-unrelated": {
+      "package": "ab5e18535b9632391b4bf0ba3e91e0a498bb147b0e6e65d1e47f3f152da1ea43",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    }
+  },
+  "results": {
+    "original-formatted-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "original-formatted-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-formatted-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-formatted-both": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-formatted-phrase": "b978ab450b64ced1922da0d7c86ed9bac9ee14eefefcd0c6a39c09fe01248478",
+    "original-formatted-delete": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-formatted-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-formatted-prefix": "b189b09d4c02b49842d33ad429e0280fb23dcc4039bb01d513681cb52ca5c877",
+    "original-formatted-reverse": "0bebcbd62f2e21789b9083d001a8a7e93f7756450b816f878e619cad9e95d57c",
+    "original-formatted-equal": "7a42645b7e3d1696164cff514e75c2e50a67296869590d3feb7521ce342d310a",
+    "original-formatted-opposite": "ef8d25092ea15bfe2dd3f0557eac32b3c8f19aaf647d42317a1917bfb42bcb10",
+    "original-formatted-different": "3585f081486e9d1674428c476be554d3b8827021746fe32e3b7d6d66eaf1a763",
+    "original-formatted-erase": "bb4cf3efe5d9e0b065629a8f7384381f252e40e6191b24d99de01d49a2136dcd",
+    "original-formatted-words": "beaa0c9d3c9eca3141f4100f674937f50e7b6f7cf48042c59e8ad42687aabc34",
+    "original-formatted-body": "5a5c5606345d73e4e2bb5c5ba9c36d0f7f183acb6eb2933392cd1f9496f913d3",
+    "original-formatted-astral": "0eb17c7716f0f288bfe258a9d5ca367e55a77d95c1306d018912363117d9c4e6",
+    "original-formatted-unicode": "44c2eaebfbc5afa3dc986a41557f73e0500f307a5a2228fdd49b5806fc7fb86b",
+    "original-formatted-unsafe": "2ed153b10c7116684adc571052918b00d6aef15ffda1758b646d73f0c7d1436b",
+    "original-formatted-local": "f18fc143325801f42c58071e8ef140269b90ece1fc1a79355bdc175e2f7973de",
+    "original-formatted-rename": "e6bb80b881fb0c3aeffb845367174f1ecc88d49b3ef97e7b2d64265370e6fc94",
+    "original-formatted-unrelated": "8701a3274212723444ecbdab448633a8d28d3b809a51e70a1f69ee6063a3e55f",
+    "original-semantic-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "original-semantic-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-semantic-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-semantic-both": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-semantic-phrase": "b978ab450b64ced1922da0d7c86ed9bac9ee14eefefcd0c6a39c09fe01248478",
+    "original-semantic-delete": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-semantic-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-semantic-prefix": "b189b09d4c02b49842d33ad429e0280fb23dcc4039bb01d513681cb52ca5c877",
+    "original-semantic-reverse": "0bebcbd62f2e21789b9083d001a8a7e93f7756450b816f878e619cad9e95d57c",
+    "original-semantic-equal": "7a42645b7e3d1696164cff514e75c2e50a67296869590d3feb7521ce342d310a",
+    "original-semantic-opposite": "ef8d25092ea15bfe2dd3f0557eac32b3c8f19aaf647d42317a1917bfb42bcb10",
+    "original-semantic-different": "3585f081486e9d1674428c476be554d3b8827021746fe32e3b7d6d66eaf1a763",
+    "original-semantic-erase": "bb4cf3efe5d9e0b065629a8f7384381f252e40e6191b24d99de01d49a2136dcd",
+    "original-semantic-words": "beaa0c9d3c9eca3141f4100f674937f50e7b6f7cf48042c59e8ad42687aabc34",
+    "original-semantic-body": "5a5c5606345d73e4e2bb5c5ba9c36d0f7f183acb6eb2933392cd1f9496f913d3",
+    "original-semantic-astral": "0eb17c7716f0f288bfe258a9d5ca367e55a77d95c1306d018912363117d9c4e6",
+    "original-semantic-unicode": "44c2eaebfbc5afa3dc986a41557f73e0500f307a5a2228fdd49b5806fc7fb86b",
+    "original-semantic-unsafe": "2ed153b10c7116684adc571052918b00d6aef15ffda1758b646d73f0c7d1436b",
+    "original-semantic-local": "f18fc143325801f42c58071e8ef140269b90ece1fc1a79355bdc175e2f7973de",
+    "original-semantic-rename": "e6bb80b881fb0c3aeffb845367174f1ecc88d49b3ef97e7b2d64265370e6fc94",
+    "original-semantic-unrelated": "8701a3274212723444ecbdab448633a8d28d3b809a51e70a1f69ee6063a3e55f",
+    "direct-formatted-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "direct-formatted-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-formatted-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-formatted-both": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-formatted-phrase": "b978ab450b64ced1922da0d7c86ed9bac9ee14eefefcd0c6a39c09fe01248478",
+    "direct-formatted-delete": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "direct-formatted-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "direct-formatted-prefix": "b189b09d4c02b49842d33ad429e0280fb23dcc4039bb01d513681cb52ca5c877",
+    "direct-formatted-reverse": "0bebcbd62f2e21789b9083d001a8a7e93f7756450b816f878e619cad9e95d57c",
+    "direct-formatted-equal": "7a42645b7e3d1696164cff514e75c2e50a67296869590d3feb7521ce342d310a",
+    "direct-formatted-opposite": "ef8d25092ea15bfe2dd3f0557eac32b3c8f19aaf647d42317a1917bfb42bcb10",
+    "direct-formatted-different": "3585f081486e9d1674428c476be554d3b8827021746fe32e3b7d6d66eaf1a763",
+    "direct-formatted-erase": "bb4cf3efe5d9e0b065629a8f7384381f252e40e6191b24d99de01d49a2136dcd",
+    "direct-formatted-words": "beaa0c9d3c9eca3141f4100f674937f50e7b6f7cf48042c59e8ad42687aabc34",
+    "direct-formatted-body": "5a5c5606345d73e4e2bb5c5ba9c36d0f7f183acb6eb2933392cd1f9496f913d3",
+    "direct-formatted-astral": "0eb17c7716f0f288bfe258a9d5ca367e55a77d95c1306d018912363117d9c4e6",
+    "direct-formatted-unicode": "44c2eaebfbc5afa3dc986a41557f73e0500f307a5a2228fdd49b5806fc7fb86b",
+    "direct-formatted-unsafe": "2ed153b10c7116684adc571052918b00d6aef15ffda1758b646d73f0c7d1436b",
+    "direct-formatted-local": "f18fc143325801f42c58071e8ef140269b90ece1fc1a79355bdc175e2f7973de",
+    "direct-formatted-rename": "e6bb80b881fb0c3aeffb845367174f1ecc88d49b3ef97e7b2d64265370e6fc94",
+    "direct-formatted-unrelated": "8701a3274212723444ecbdab448633a8d28d3b809a51e70a1f69ee6063a3e55f",
+    "direct-semantic-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "direct-semantic-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-semantic-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-semantic-both": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "direct-semantic-phrase": "b978ab450b64ced1922da0d7c86ed9bac9ee14eefefcd0c6a39c09fe01248478",
+    "direct-semantic-delete": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "direct-semantic-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "direct-semantic-prefix": "b189b09d4c02b49842d33ad429e0280fb23dcc4039bb01d513681cb52ca5c877",
+    "direct-semantic-reverse": "0bebcbd62f2e21789b9083d001a8a7e93f7756450b816f878e619cad9e95d57c",
+    "direct-semantic-equal": "7a42645b7e3d1696164cff514e75c2e50a67296869590d3feb7521ce342d310a",
+    "direct-semantic-opposite": "ef8d25092ea15bfe2dd3f0557eac32b3c8f19aaf647d42317a1917bfb42bcb10",
+    "direct-semantic-different": "3585f081486e9d1674428c476be554d3b8827021746fe32e3b7d6d66eaf1a763",
+    "direct-semantic-erase": "bb4cf3efe5d9e0b065629a8f7384381f252e40e6191b24d99de01d49a2136dcd",
+    "direct-semantic-words": "beaa0c9d3c9eca3141f4100f674937f50e7b6f7cf48042c59e8ad42687aabc34",
+    "direct-semantic-body": "5a5c5606345d73e4e2bb5c5ba9c36d0f7f183acb6eb2933392cd1f9496f913d3",
+    "direct-semantic-astral": "0eb17c7716f0f288bfe258a9d5ca367e55a77d95c1306d018912363117d9c4e6",
+    "direct-semantic-unicode": "44c2eaebfbc5afa3dc986a41557f73e0500f307a5a2228fdd49b5806fc7fb86b",
+    "direct-semantic-unsafe": "2ed153b10c7116684adc571052918b00d6aef15ffda1758b646d73f0c7d1436b",
+    "direct-semantic-local": "f18fc143325801f42c58071e8ef140269b90ece1fc1a79355bdc175e2f7973de",
+    "direct-semantic-rename": "e6bb80b881fb0c3aeffb845367174f1ecc88d49b3ef97e7b2d64265370e6fc94",
+    "direct-semantic-unrelated": "8701a3274212723444ecbdab448633a8d28d3b809a51e70a1f69ee6063a3e55f"
+  },
+  "errors": {},
+  "differences": [],
+  "unit": "ms",
+  "samples": 101,
+  "warmups": 5,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "timings": {
+    "wasm": {
+      "original-formatted-idle": {
+        "ms": [
+          0.4814999999999827,
+          1.3504159999999956,
+          1.5242920000000026
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.4357079999999769,
+          1.3026249999999777,
+          3.3803330000000074
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.5099160000000325,
+          1.216083000000026,
+          1.3902500000000373
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.41537500000004,
+          1.068667000000005,
+          2.270417000000009
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.4094580000000292,
+          1.1631659999999897,
+          1.475958999999989
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.8829589999999143,
+          3.4560829999999214,
+          5.679124999999999
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.9168750000000045,
+          1.466542000000004,
+          4.111917000000062
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.38762499999995725,
+          1.3557500000000573,
+          1.6797500000000127
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.4482499999999163,
+          1.1560419999999567,
+          1.3387500000000045
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.3740420000000313,
+          0.9617500000000518,
+          1.0646249999999782
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.37987499999997,
+          0.9920000000000755,
+          1.1977499999999281
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.3727089999999862,
+          0.9511249999998199,
+          1.1006250000000364
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.4017910000000029,
+          1.0587499999999181,
+          1.2430830000000697
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.5209999999999582,
+          1.1453329999999369,
+          1.2725419999999303
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.5040420000000267,
+          1.28774999999996,
+          1.9277079999999387
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.4070409999999356,
+          1.9948329999999714,
+          4.199583000000075
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.3923330000000078,
+          1.1447079999998095,
+          1.4175410000000284
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.4076670000001741,
+          1.0226670000001832,
+          1.1844579999999496
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.52475000000004,
+          1.0572500000000673,
+          1.23762499999998
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.4831249999999727,
+          1.1703339999999116,
+          1.4007920000001377
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.45804199999997763,
+          1.0690000000001874,
+          1.2092910000001211
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.2963330000000042,
+          0.8573340000000371,
+          1.0287920000000668
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.3005829999999605,
+          0.844541000000163,
+          0.91274999999996
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.29750000000012733,
+          0.8408340000000862,
+          0.868125000000191
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.30262500000003456,
+          0.9089590000000953,
+          1.0260839999998552
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.3685840000000553,
+          0.9632919999999103,
+          2.954625000000078
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.5179579999999078,
+          0.9350420000000668,
+          2.005625000000009
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.3194580000001679,
+          0.8548749999999927,
+          1.0367919999998776
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.2881250000000364,
+          0.7289169999999103,
+          0.8910420000001977
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.3009580000002643,
+          0.7982499999998254,
+          0.8842500000000655
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.292667000000165,
+          0.4056250000003274,
+          0.7187079999998787
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.3017080000004171,
+          0.7723329999998896,
+          0.8890000000001237
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.3042089999999007,
+          0.8736659999999574,
+          1.0692089999997734
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.29258400000026086,
+          0.7344159999997828,
+          0.9377920000001723
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.2990420000000995,
+          1.0445830000003298,
+          5.49225000000024
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.5536670000001322,
+          1.6318750000000364,
+          6.195917000000009
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.4074999999997999,
+          0.9932920000001104,
+          2.1571250000001783
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.36483300000008967,
+          1.1616670000003069,
+          1.4431250000002365
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.34070900000006077,
+          0.862833000000137,
+          1.0421249999999418
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.3105419999997139,
+          0.9117919999998776,
+          1.6372910000000047
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.29433300000027884,
+          0.38895800000000236,
+          0.636417000000165
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.3087090000003627,
+          0.8908340000002681,
+          0.9884170000000267
+        ]
+      },
+      "direct-formatted-idle": {
+        "ms": [
+          0.38324999999986176,
+          1.16274999999996,
+          1.5138750000000982
+        ]
+      },
+      "direct-formatted-first": {
+        "ms": [
+          0.4774999999999636,
+          1.1980829999997695,
+          1.3100829999998496
+        ]
+      },
+      "direct-formatted-last": {
+        "ms": [
+          0.43304100000023027,
+          1.1863750000002256,
+          1.3065409999999247
+        ]
+      },
+      "direct-formatted-both": {
+        "ms": [
+          0.38495800000009694,
+          1.0224170000001322,
+          1.2033339999998134
+        ]
+      },
+      "direct-formatted-phrase": {
+        "ms": [
+          0.42137499999989814,
+          1.1427499999999782,
+          1.8206660000000738
+        ]
+      },
+      "direct-formatted-delete": {
+        "ms": [
+          0.3771670000000995,
+          0.9271659999999429,
+          1.1086660000000848
+        ]
+      },
+      "direct-formatted-empty": {
+        "ms": [
+          0.3824170000002596,
+          0.947458000000097,
+          1.0789999999997235
+        ]
+      },
+      "direct-formatted-prefix": {
+        "ms": [
+          0.3917919999998958,
+          1.0132079999998496,
+          1.2540000000003602
+        ]
+      },
+      "direct-formatted-reverse": {
+        "ms": [
+          0.3865000000000691,
+          0.8975000000000364,
+          1.046291999999994
+        ]
+      },
+      "direct-formatted-equal": {
+        "ms": [
+          0.3795410000002448,
+          0.9358330000000024,
+          1.1345000000001164
+        ]
+      },
+      "direct-formatted-opposite": {
+        "ms": [
+          0.38049999999975626,
+          0.9258750000003602,
+          1.0490829999998823
+        ]
+      },
+      "direct-formatted-different": {
+        "ms": [
+          0.38641599999982645,
+          0.955417000000125,
+          1.142833000000337
+        ]
+      },
+      "direct-formatted-erase": {
+        "ms": [
+          0.3813749999999345,
+          0.9921250000002146,
+          1.0148339999996097
+        ]
+      },
+      "direct-formatted-words": {
+        "ms": [
+          0.4074590000000171,
+          0.9965000000001965,
+          1.0825410000002194
+        ]
+      },
+      "direct-formatted-body": {
+        "ms": [
+          0.39362500000015643,
+          0.903041999999914,
+          0.9633330000001479
+        ]
+      },
+      "direct-formatted-astral": {
+        "ms": [
+          0.3855829999997695,
+          0.896125000000211,
+          1.1037499999997635
+        ]
+      },
+      "direct-formatted-unicode": {
+        "ms": [
+          0.38183399999979883,
+          0.8688329999999951,
+          1.1369589999999334
+        ]
+      },
+      "direct-formatted-unsafe": {
+        "ms": [
+          0.3844579999999951,
+          0.8626250000002074,
+          0.9422079999999369
+        ]
+      },
+      "direct-formatted-local": {
+        "ms": [
+          0.38783299999977316,
+          0.9467079999999441,
+          1.0426669999997102
+        ]
+      },
+      "direct-formatted-rename": {
+        "ms": [
+          0.3832919999999831,
+          0.49016600000004473,
+          0.5699169999998048
+        ]
+      },
+      "direct-formatted-unrelated": {
+        "ms": [
+          0.3850000000002183,
+          1.0698749999996835,
+          1.2231670000001031
+        ]
+      },
+      "direct-semantic-idle": {
+        "ms": [
+          0.2872079999997368,
+          0.6947079999999914,
+          0.8268749999997453
+        ]
+      },
+      "direct-semantic-first": {
+        "ms": [
+          0.2890830000001188,
+          0.7362910000001648,
+          0.8223750000001928
+        ]
+      },
+      "direct-semantic-last": {
+        "ms": [
+          0.2894169999999576,
+          0.38554199999998673,
+          0.724833999999646
+        ]
+      },
+      "direct-semantic-both": {
+        "ms": [
+          0.29179100000010294,
+          0.7638750000000982,
+          0.8761670000003505
+        ]
+      },
+      "direct-semantic-phrase": {
+        "ms": [
+          0.2978750000002037,
+          0.37804200000027777,
+          0.7412500000000364
+        ]
+      },
+      "direct-semantic-delete": {
+        "ms": [
+          0.2858329999999114,
+          0.5894160000002557,
+          1.0208749999997053
+        ]
+      },
+      "direct-semantic-empty": {
+        "ms": [
+          0.29070899999987887,
+          0.7668329999996786,
+          0.7924590000002354
+        ]
+      },
+      "direct-semantic-prefix": {
+        "ms": [
+          0.28445800000008603,
+          0.3504159999993135,
+          0.7498750000004293
+        ]
+      },
+      "direct-semantic-reverse": {
+        "ms": [
+          0.28395799999998417,
+          0.32845800000086456,
+          0.47095899999931135
+        ]
+      },
+      "direct-semantic-equal": {
+        "ms": [
+          0.29620800000066083,
+          0.8321249999999054,
+          0.8883750000004511
+        ]
+      },
+      "direct-semantic-opposite": {
+        "ms": [
+          0.2895840000001044,
+          0.6894170000005033,
+          0.7897499999999127
+        ]
+      },
+      "direct-semantic-different": {
+        "ms": [
+          0.2923749999999927,
+          0.4355840000007447,
+          0.6840000000001965
+        ]
+      },
+      "direct-semantic-erase": {
+        "ms": [
+          0.285041000000092,
+          0.694166000000223,
+          0.7298330000003261
+        ]
+      },
+      "direct-semantic-words": {
+        "ms": [
+          0.28470800000013696,
+          0.45845900000040274,
+          0.7026249999998981
+        ]
+      },
+      "direct-semantic-body": {
+        "ms": [
+          0.2927499999996144,
+          0.6182089999992968,
+          0.7814580000003843
+        ]
+      },
+      "direct-semantic-astral": {
+        "ms": [
+          0.2861669999992955,
+          0.42966599999999744,
+          0.8209580000002461
+        ]
+      },
+      "direct-semantic-unicode": {
+        "ms": [
+          0.2897499999999127,
+          0.41704200000003766,
+          0.7132910000000265
+        ]
+      },
+      "direct-semantic-unsafe": {
+        "ms": [
+          0.2881660000002739,
+          0.6854169999996884,
+          0.8023329999996349
+        ]
+      },
+      "direct-semantic-local": {
+        "ms": [
+          0.3032499999999345,
+          0.816541999999572,
+          0.9486660000002303
+        ]
+      },
+      "direct-semantic-rename": {
+        "ms": [
+          0.2912500000002183,
+          0.5425829999994676,
+          0.8042089999999007
+        ]
+      },
+      "direct-semantic-unrelated": {
+        "ms": [
+          0.29070799999954033,
+          0.7422500000002401,
+          0.8300829999998314
+        ]
+      }
+    },
+    "native": {
+      "original-formatted-idle": {
+        "ms": [
+          0.45804099999998016,
+          1.535250000000019,
+          2.953249999999997
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.3769580000000019,
+          0.7114170000000115,
+          0.9592910000000074
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.37495899999998983,
+          1.0400410000000306,
+          1.0589579999999614
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.3547919999999749,
+          0.4281660000000329,
+          0.46375000000000455
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.3933340000000385,
+          1.0423749999999927,
+          1.2917079999999714
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.34695900000002666,
+          0.43308300000001054,
+          0.5172500000000468
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.3445000000000391,
+          0.41466700000000856,
+          0.47287500000004457
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.3451669999999467,
+          0.4535830000000942,
+          0.6518750000000182
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.3438340000000153,
+          0.5916670000000295,
+          0.9874169999999367
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.36429199999997763,
+          0.9361669999999549,
+          1.1572079999999687
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.33895800000004783,
+          0.8318749999999682,
+          0.94562499999995
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.34845800000005056,
+          0.4269170000000031,
+          0.44395799999995234
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.3456250000000409,
+          0.6362080000000105,
+          1.0071249999999736
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.3602499999999509,
+          1.0627920000000586,
+          1.17025000000001
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.3529590000000553,
+          0.9381250000000136,
+          1.0914999999999964
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.3597500000000764,
+          0.8842089999999416,
+          1.6719170000000076
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.36895800000002055,
+          0.9707499999999527,
+          1.030791000000022
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.3527080000000069,
+          0.8864160000000538,
+          0.9514580000000024
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.36666600000012295,
+          0.8972079999998641,
+          1.0186250000001564
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.37983299999996234,
+          1.019708000000037,
+          1.1988340000000335
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.35750000000007276,
+          0.9293330000000424,
+          1.0133749999999964
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.27920799999992596,
+          0.6359580000000733,
+          0.7925829999999223
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.2779160000000047,
+          0.36845900000002985,
+          0.4502079999999751
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.27712499999984175,
+          0.2935829999998987,
+          0.3777499999998781
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.27995899999996254,
+          0.6225000000001728,
+          0.7914999999998145
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.2911659999999756,
+          0.7971659999998337,
+          0.9391249999998763
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.2735419999999067,
+          0.6969590000001062,
+          0.7954170000000431
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.2762079999999969,
+          0.7187079999998787,
+          0.8532920000000104
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.2778329999998732,
+          0.7529999999999291,
+          0.9577079999999114
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.27587500000004184,
+          0.59050000000002,
+          0.7703750000000582
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.27633399999990615,
+          0.28920799999991686,
+          0.37962499999980537
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.2748750000000655,
+          0.6870830000000296,
+          0.7912089999999807
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.2828750000001037,
+          0.6907089999999698,
+          0.7702919999999267
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.2776249999999436,
+          0.5703750000000127,
+          0.7393750000001091
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.2842080000000351,
+          0.7642080000000533,
+          1.0169579999999314
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.2825829999999314,
+          0.3548329999998714,
+          0.47916699999996126
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.28212500000017826,
+          0.6877500000000509,
+          0.9448330000000169
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.2789580000001024,
+          0.6400000000001,
+          0.7782500000000709
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.2753339999999298,
+          0.4002499999999145,
+          0.7986250000001291
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.2860000000000582,
+          0.65037499999994,
+          0.7649999999998727
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.28462500000000546,
+          0.6927080000000387,
+          0.7590829999999187
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.2802090000000135,
+          0.716083000000026,
+          0.7925410000000284
+        ]
+      },
+      "direct-formatted-idle": {
+        "ms": [
+          0.35712499999999636,
+          0.5097920000000613,
+          0.8071250000000418
+        ]
+      },
+      "direct-formatted-first": {
+        "ms": [
+          0.3638750000000073,
+          0.5230840000001535,
+          0.8599999999999
+        ]
+      },
+      "direct-formatted-last": {
+        "ms": [
+          0.3645000000001346,
+          0.8201669999998558,
+          1.0360419999999522
+        ]
+      },
+      "direct-formatted-both": {
+        "ms": [
+          0.35658299999977316,
+          0.9872499999996762,
+          1.1353750000002947
+        ]
+      },
+      "direct-formatted-phrase": {
+        "ms": [
+          0.3738330000001042,
+          0.49754200000006676,
+          1.2161670000000413
+        ]
+      },
+      "direct-formatted-delete": {
+        "ms": [
+          0.35370800000009694,
+          0.8303750000000036,
+          0.9733750000000327
+        ]
+      },
+      "direct-formatted-empty": {
+        "ms": [
+          0.35912499999994907,
+          0.9890829999999369,
+          1.0199170000000777
+        ]
+      },
+      "direct-formatted-prefix": {
+        "ms": [
+          0.379917000000205,
+          0.9796249999999418,
+          1.047790999999961
+        ]
+      },
+      "direct-formatted-reverse": {
+        "ms": [
+          0.36466599999994287,
+          0.9982079999999769,
+          1.1061670000003687
+        ]
+      },
+      "direct-formatted-equal": {
+        "ms": [
+          0.36049999999977445,
+          0.8789590000001226,
+          1.1000829999998132
+        ]
+      },
+      "direct-formatted-opposite": {
+        "ms": [
+          0.3575829999999769,
+          0.8137500000002547,
+          0.9854159999999865
+        ]
+      },
+      "direct-formatted-different": {
+        "ms": [
+          0.38633400000026086,
+          1.0105000000003201,
+          1.322208000000046
+        ]
+      },
+      "direct-formatted-erase": {
+        "ms": [
+          0.3612079999998059,
+          1.01299999999992,
+          1.1538329999998496
+        ]
+      },
+      "direct-formatted-words": {
+        "ms": [
+          0.35733399999980975,
+          0.8220409999998992,
+          1.0483329999997295
+        ]
+      },
+      "direct-formatted-body": {
+        "ms": [
+          0.3651669999999285,
+          0.9989580000001297,
+          1.0975829999997586
+        ]
+      },
+      "direct-formatted-astral": {
+        "ms": [
+          0.3718330000001515,
+          0.7701250000000073,
+          0.8987499999998363
+        ]
+      },
+      "direct-formatted-unicode": {
+        "ms": [
+          0.36587500000041473,
+          0.5094160000003285,
+          0.8141669999999976
+        ]
+      },
+      "direct-formatted-unsafe": {
+        "ms": [
+          0.35591599999997925,
+          0.48433299999987867,
+          0.5761670000001686
+        ]
+      },
+      "direct-formatted-local": {
+        "ms": [
+          0.376166000000012,
+          0.9613749999998618,
+          1.109042000000045
+        ]
+      },
+      "direct-formatted-rename": {
+        "ms": [
+          0.36679099999992104,
+          0.9403339999998934,
+          1.038332999999966
+        ]
+      },
+      "direct-formatted-unrelated": {
+        "ms": [
+          0.35887499999989814,
+          0.8287500000001273,
+          0.9702910000000884
+        ]
+      },
+      "direct-semantic-idle": {
+        "ms": [
+          0.2808749999999236,
+          0.6927500000001601,
+          0.7513340000000426
+        ]
+      },
+      "direct-semantic-first": {
+        "ms": [
+          0.2775409999999283,
+          0.346208000000388,
+          0.3973329999998896
+        ]
+      },
+      "direct-semantic-last": {
+        "ms": [
+          0.2721670000000813,
+          0.3081670000001395,
+          0.4110000000000582
+        ]
+      },
+      "direct-semantic-both": {
+        "ms": [
+          0.2793329999999514,
+          0.7088329999996859,
+          1.0212910000000193
+        ]
+      },
+      "direct-semantic-phrase": {
+        "ms": [
+          0.29312499999969077,
+          0.6996249999997417,
+          0.9441249999999854
+        ]
+      },
+      "direct-semantic-delete": {
+        "ms": [
+          0.27254199999970297,
+          0.7790829999999005,
+          0.9110000000000582
+        ]
+      },
+      "direct-semantic-empty": {
+        "ms": [
+          0.27562499999976353,
+          0.6893339999996897,
+          0.9020410000002812
+        ]
+      },
+      "direct-semantic-prefix": {
+        "ms": [
+          0.26987499999995634,
+          0.32862500000010186,
+          0.39449999999987995
+        ]
+      },
+      "direct-semantic-reverse": {
+        "ms": [
+          0.27170899999964604,
+          0.6364579999999478,
+          0.7247079999997368
+        ]
+      },
+      "direct-semantic-equal": {
+        "ms": [
+          0.273457999999664,
+          0.6108329999997295,
+          0.6240419999999176
+        ]
+      },
+      "direct-semantic-opposite": {
+        "ms": [
+          0.2748750000000655,
+          0.6541670000001432,
+          0.7829580000002352
+        ]
+      },
+      "direct-semantic-different": {
+        "ms": [
+          0.2788749999999709,
+          0.6999999999998181,
+          0.7636250000000473
+        ]
+      },
+      "direct-semantic-erase": {
+        "ms": [
+          0.2755000000001928,
+          0.6096670000001723,
+          0.7059999999996762
+        ]
+      },
+      "direct-semantic-words": {
+        "ms": [
+          0.2751250000001164,
+          0.5016249999998763,
+          0.7731250000001637
+        ]
+      },
+      "direct-semantic-body": {
+        "ms": [
+          0.29437499999994543,
+          0.7290419999999358,
+          1.3794589999997697
+        ]
+      },
+      "direct-semantic-astral": {
+        "ms": [
+          0.2808749999999236,
+          0.7340410000001611,
+          0.829291000000012
+        ]
+      },
+      "direct-semantic-unicode": {
+        "ms": [
+          0.2848340000000462,
+          0.7862909999998919,
+          0.8607080000001588
+        ]
+      },
+      "direct-semantic-unsafe": {
+        "ms": [
+          0.2744999999999891,
+          0.7146669999997357,
+          0.8661250000000109
+        ]
+      },
+      "direct-semantic-local": {
+        "ms": [
+          0.2816250000000764,
+          0.38008399999989706,
+          0.5741250000000946
+        ]
+      },
+      "direct-semantic-rename": {
+        "ms": [
+          0.2756250000002183,
+          0.6007079999999405,
+          0.7810410000001866
+        ]
+      },
+      "direct-semantic-unrelated": {
+        "ms": [
+          0.272707999999966,
+          0.6672079999998459,
+          0.9728749999999309
+        ]
+      }
+    },
+    "direct": {
+      "original-formatted-idle": {
+        "ms": [
+          0.135375,
+          0.308083,
+          0.351917
+        ],
+        "allocations": 696,
+        "requestedBytes": 320205
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.139875,
+          0.294125,
+          0.33575
+        ],
+        "allocations": 734,
+        "requestedBytes": 324662
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.142416,
+          0.34175,
+          0.396625
+        ],
+        "allocations": 734,
+        "requestedBytes": 324676
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.14008400000000001,
+          0.14091599999999999,
+          0.141459
+        ],
+        "allocations": 755,
+        "requestedBytes": 325882
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.142459,
+          0.14387499999999998,
+          0.148083
+        ],
+        "allocations": 801,
+        "requestedBytes": 331997
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.139292,
+          0.139958,
+          0.140375
+        ],
+        "allocations": 714,
+        "requestedBytes": 322359
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.13883299999999998,
+          0.139708,
+          0.14195899999999997
+        ],
+        "allocations": 713,
+        "requestedBytes": 322817
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.1405,
+          0.332667,
+          0.354875
+        ],
+        "allocations": 730,
+        "requestedBytes": 323639
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.139708,
+          0.327917,
+          0.485875
+        ],
+        "allocations": 730,
+        "requestedBytes": 323639
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.13954200000000003,
+          0.14766700000000002,
+          0.408709
+        ],
+        "allocations": 736,
+        "requestedBytes": 324574
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.140709,
+          0.33275,
+          0.39554199999999995
+        ],
+        "allocations": 730,
+        "requestedBytes": 323681
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.14075000000000001,
+          0.29741700000000004,
+          0.333625
+        ],
+        "allocations": 769,
+        "requestedBytes": 329381
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.13941699999999999,
+          0.278666,
+          0.291166
+        ],
+        "allocations": 735,
+        "requestedBytes": 324989
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.13937500000000003,
+          0.140208,
+          0.140459
+        ],
+        "allocations": 750,
+        "requestedBytes": 325426
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.14024999999999999,
+          0.14183300000000001,
+          0.152917
+        ],
+        "allocations": 764,
+        "requestedBytes": 326459
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.13941699999999999,
+          0.14024999999999999,
+          0.14100000000000001
+        ],
+        "allocations": 740,
+        "requestedBytes": 324904
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.13908299999999998,
+          0.292,
+          0.340584
+        ],
+        "allocations": 734,
+        "requestedBytes": 323975
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.14125,
+          0.312792,
+          0.33375
+        ],
+        "allocations": 752,
+        "requestedBytes": 325408
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.145167,
+          0.400459,
+          0.570333
+        ],
+        "allocations": 795,
+        "requestedBytes": 332612
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.14200000000000002,
+          0.167416,
+          0.194083
+        ],
+        "allocations": 769,
+        "requestedBytes": 328013
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.140292,
+          0.142042,
+          0.15745900000000002
+        ],
+        "allocations": 765,
+        "requestedBytes": 327728
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.10875,
+          0.11,
+          0.122667
+        ],
+        "allocations": 649,
+        "requestedBytes": 226925
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.111042,
+          0.145167,
+          0.252667
+        ],
+        "allocations": 687,
+        "requestedBytes": 231484
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.11025,
+          0.110958,
+          0.111416
+        ],
+        "allocations": 687,
+        "requestedBytes": 231484
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.110833,
+          0.12975,
+          0.277417
+        ],
+        "allocations": 708,
+        "requestedBytes": 232728
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.112792,
+          0.113458,
+          0.11649999999999999
+        ],
+        "allocations": 754,
+        "requestedBytes": 238781
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.1095,
+          0.11,
+          0.110458
+        ],
+        "allocations": 667,
+        "requestedBytes": 229241
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.11,
+          0.233042,
+          0.282834
+        ],
+        "allocations": 666,
+        "requestedBytes": 229641
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.112792,
+          0.274417,
+          0.3715
+        ],
+        "allocations": 683,
+        "requestedBytes": 230467
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.110625,
+          0.16875,
+          0.26054099999999997
+        ],
+        "allocations": 683,
+        "requestedBytes": 230467
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.110708,
+          0.111542,
+          0.111958
+        ],
+        "allocations": 689,
+        "requestedBytes": 231426
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.110542,
+          0.117083,
+          0.193125
+        ],
+        "allocations": 683,
+        "requestedBytes": 230479
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.111875,
+          0.11654099999999999,
+          0.164291
+        ],
+        "allocations": 722,
+        "requestedBytes": 236149
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.111041,
+          0.126417,
+          0.162
+        ],
+        "allocations": 688,
+        "requestedBytes": 231839
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.111291,
+          0.248709,
+          0.296208
+        ],
+        "allocations": 703,
+        "requestedBytes": 232224
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.112166,
+          0.237958,
+          0.24987499999999999
+        ],
+        "allocations": 717,
+        "requestedBytes": 233297
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.111042,
+          0.114417,
+          0.17325000000000002
+        ],
+        "allocations": 693,
+        "requestedBytes": 231638
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.11758300000000001,
+          0.235708,
+          0.263583
+        ],
+        "allocations": 687,
+        "requestedBytes": 230683
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.110917,
+          0.111792,
+          0.112875
+        ],
+        "allocations": 705,
+        "requestedBytes": 232192
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.112959,
+          0.233667,
+          0.27079200000000003
+        ],
+        "allocations": 748,
+        "requestedBytes": 239326
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.11225,
+          0.121875,
+          0.181833
+        ],
+        "allocations": 722,
+        "requestedBytes": 234859
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.112334,
+          0.266084,
+          0.304917
+        ],
+        "allocations": 718,
+        "requestedBytes": 234574
+      },
+      "direct-formatted-idle": {
+        "ms": [
+          0.135041,
+          0.341333,
+          0.42195900000000003
+        ],
+        "allocations": 687,
+        "requestedBytes": 322462
+      },
+      "direct-formatted-first": {
+        "ms": [
+          0.140583,
+          0.333417,
+          0.386625
+        ],
+        "allocations": 725,
+        "requestedBytes": 327099
+      },
+      "direct-formatted-last": {
+        "ms": [
+          0.139042,
+          0.141542,
+          0.162667
+        ],
+        "allocations": 725,
+        "requestedBytes": 327113
+      },
+      "direct-formatted-both": {
+        "ms": [
+          0.139042,
+          0.140125,
+          0.14283300000000002
+        ],
+        "allocations": 746,
+        "requestedBytes": 328305
+      },
+      "direct-formatted-phrase": {
+        "ms": [
+          0.142333,
+          0.161166,
+          0.305875
+        ],
+        "allocations": 792,
+        "requestedBytes": 334420
+      },
+      "direct-formatted-delete": {
+        "ms": [
+          0.139458,
+          0.16245800000000002,
+          0.329042
+        ],
+        "allocations": 705,
+        "requestedBytes": 324768
+      },
+      "direct-formatted-empty": {
+        "ms": [
+          0.139875,
+          0.294208,
+          0.34
+        ],
+        "allocations": 704,
+        "requestedBytes": 325232
+      },
+      "direct-formatted-prefix": {
+        "ms": [
+          0.140666,
+          0.318167,
+          0.399375
+        ],
+        "allocations": 721,
+        "requestedBytes": 326090
+      },
+      "direct-formatted-reverse": {
+        "ms": [
+          0.139291,
+          0.167042,
+          0.23533300000000001
+        ],
+        "allocations": 721,
+        "requestedBytes": 326090
+      },
+      "direct-formatted-equal": {
+        "ms": [
+          0.139875,
+          0.309417,
+          0.372125
+        ],
+        "allocations": 727,
+        "requestedBytes": 327025
+      },
+      "direct-formatted-opposite": {
+        "ms": [
+          0.276791,
+          0.353667,
+          0.40816600000000003
+        ],
+        "allocations": 721,
+        "requestedBytes": 326118
+      },
+      "direct-formatted-different": {
+        "ms": [
+          0.140875,
+          0.313375,
+          0.40850000000000003
+        ],
+        "allocations": 760,
+        "requestedBytes": 331818
+      },
+      "direct-formatted-erase": {
+        "ms": [
+          0.13958399999999999,
+          0.304792,
+          0.346292
+        ],
+        "allocations": 726,
+        "requestedBytes": 327390
+      },
+      "direct-formatted-words": {
+        "ms": [
+          0.13975,
+          0.375917,
+          0.472917
+        ],
+        "allocations": 741,
+        "requestedBytes": 327855
+      },
+      "direct-formatted-body": {
+        "ms": [
+          0.144208,
+          0.364,
+          0.42612500000000003
+        ],
+        "allocations": 755,
+        "requestedBytes": 328896
+      },
+      "direct-formatted-astral": {
+        "ms": [
+          0.225375,
+          0.32925,
+          0.371583
+        ],
+        "allocations": 731,
+        "requestedBytes": 327327
+      },
+      "direct-formatted-unicode": {
+        "ms": [
+          0.13958399999999999,
+          0.31525,
+          0.36537499999999995
+        ],
+        "allocations": 725,
+        "requestedBytes": 326412
+      },
+      "direct-formatted-unsafe": {
+        "ms": [
+          0.140041,
+          0.285584,
+          0.345791
+        ],
+        "allocations": 743,
+        "requestedBytes": 327831
+      },
+      "direct-formatted-local": {
+        "ms": [
+          0.142541,
+          0.31275,
+          0.379958
+        ],
+        "allocations": 786,
+        "requestedBytes": 335035
+      },
+      "direct-formatted-rename": {
+        "ms": [
+          0.140792,
+          0.321,
+          0.364958
+        ],
+        "allocations": 760,
+        "requestedBytes": 330436
+      },
+      "direct-formatted-unrelated": {
+        "ms": [
+          0.141292,
+          0.349625,
+          0.360834
+        ],
+        "allocations": 756,
+        "requestedBytes": 330151
+      },
+      "direct-semantic-idle": {
+        "ms": [
+          0.10725,
+          0.108041,
+          0.108375
+        ],
+        "allocations": 652,
+        "requestedBytes": 223459
+      },
+      "direct-semantic-first": {
+        "ms": [
+          0.10866600000000001,
+          0.109209,
+          0.109458
+        ],
+        "allocations": 690,
+        "requestedBytes": 228074
+      },
+      "direct-semantic-last": {
+        "ms": [
+          0.109208,
+          0.25925,
+          0.305875
+        ],
+        "allocations": 690,
+        "requestedBytes": 228074
+      },
+      "direct-semantic-both": {
+        "ms": [
+          0.109458,
+          0.257958,
+          0.28391700000000003
+        ],
+        "allocations": 711,
+        "requestedBytes": 229324
+      },
+      "direct-semantic-phrase": {
+        "ms": [
+          0.111959,
+          0.26337499999999997,
+          0.316625
+        ],
+        "allocations": 757,
+        "requestedBytes": 235365
+      },
+      "direct-semantic-delete": {
+        "ms": [
+          0.109666,
+          0.245291,
+          0.336125
+        ],
+        "allocations": 670,
+        "requestedBytes": 225831
+      },
+      "direct-semantic-empty": {
+        "ms": [
+          0.108916,
+          0.11,
+          0.15670800000000001
+        ],
+        "allocations": 669,
+        "requestedBytes": 226237
+      },
+      "direct-semantic-prefix": {
+        "ms": [
+          0.108458,
+          0.109292,
+          0.10975
+        ],
+        "allocations": 686,
+        "requestedBytes": 227057
+      },
+      "direct-semantic-reverse": {
+        "ms": [
+          0.108417,
+          0.109792,
+          0.129333
+        ],
+        "allocations": 686,
+        "requestedBytes": 227057
+      },
+      "direct-semantic-equal": {
+        "ms": [
+          0.109167,
+          0.11691700000000001,
+          0.17675
+        ],
+        "allocations": 692,
+        "requestedBytes": 228016
+      },
+      "direct-semantic-opposite": {
+        "ms": [
+          0.109208,
+          0.228542,
+          0.262916
+        ],
+        "allocations": 686,
+        "requestedBytes": 227069
+      },
+      "direct-semantic-different": {
+        "ms": [
+          0.110667,
+          0.235334,
+          0.256917
+        ],
+        "allocations": 725,
+        "requestedBytes": 232745
+      },
+      "direct-semantic-erase": {
+        "ms": [
+          0.110792,
+          0.23149999999999998,
+          0.263417
+        ],
+        "allocations": 691,
+        "requestedBytes": 228429
+      },
+      "direct-semantic-words": {
+        "ms": [
+          0.110333,
+          0.245208,
+          0.264125
+        ],
+        "allocations": 706,
+        "requestedBytes": 228814
+      },
+      "direct-semantic-body": {
+        "ms": [
+          0.18245899999999998,
+          0.28600000000000003,
+          0.32941600000000004
+        ],
+        "allocations": 720,
+        "requestedBytes": 229887
+      },
+      "direct-semantic-astral": {
+        "ms": [
+          0.109916,
+          0.11045899999999999,
+          0.112417
+        ],
+        "allocations": 696,
+        "requestedBytes": 228228
+      },
+      "direct-semantic-unicode": {
+        "ms": [
+          0.110083,
+          0.229041,
+          0.2455
+        ],
+        "allocations": 690,
+        "requestedBytes": 227267
+      },
+      "direct-semantic-unsafe": {
+        "ms": [
+          0.11029199999999999,
+          0.260791,
+          0.28445899999999996
+        ],
+        "allocations": 708,
+        "requestedBytes": 228788
+      },
+      "direct-semantic-local": {
+        "ms": [
+          0.11175,
+          0.11654199999999999,
+          0.1685
+        ],
+        "allocations": 751,
+        "requestedBytes": 235916
+      },
+      "direct-semantic-rename": {
+        "ms": [
+          0.111,
+          0.23225,
+          0.252083
+        ],
+        "allocations": 725,
+        "requestedBytes": 231455
+      },
+      "direct-semantic-unrelated": {
+        "ms": [
+          0.11029199999999999,
+          0.222,
+          0.25275
+        ],
+        "allocations": 721,
+        "requestedBytes": 231170
+      }
+    },
+    "bare": {
+      "original-formatted-idle": {
+        "ms": [
+          0.3934579999999954,
+          0.9472909999999928,
+          1.0366670000000013
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.2514579999999995,
+          0.3619170000000054,
+          0.6398340000000076
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.2573329999999885,
+          0.6031660000000159,
+          0.734250000000003
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.25412500000001614,
+          0.6567499999999882,
+          0.7277920000000222
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.34304199999999696,
+          0.6610000000000014,
+          0.7239999999999895
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.2534580000000233,
+          0.6454579999999908,
+          0.6602500000000191
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.24879199999998036,
+          0.5832500000000209,
+          0.6202499999999986
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.24995799999999235,
+          0.3965840000000185,
+          0.5882080000000087
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.251041999999984,
+          0.5834159999999997,
+          0.6109169999999722
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.24783299999995734,
+          0.5466670000000136,
+          0.6556249999999864
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.24591700000001993,
+          0.24875000000002956,
+          0.25270899999998164
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.2503330000000119,
+          0.3361659999999915,
+          0.6028330000000324
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.24587500000001228,
+          0.3520000000000323,
+          0.6010420000000067
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.25358300000004874,
+          0.5850829999999974,
+          0.6367089999999962
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.25537499999995816,
+          0.6155420000000049,
+          0.7098750000000109
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.24754199999995308,
+          0.38999999999998636,
+          0.5857079999999542
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.24708299999997507,
+          0.5857089999999516,
+          0.7119579999999814
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.247208999999998,
+          0.5455840000000762,
+          0.585666999999944
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.2502919999999449,
+          0.5627499999999372,
+          0.5990829999999505
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.25004200000000765,
+          0.5835840000000871,
+          0.6067090000000235
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.248958000000016,
+          0.4651659999999538,
+          0.6304580000000897
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.183667000000014,
+          0.419208000000026,
+          0.48508300000003146
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.19020900000009533,
+          0.1927499999999327,
+          0.19799999999997908
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.19454099999995833,
+          0.45974999999998545,
+          0.5182910000000902
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.19200000000000728,
+          0.21004099999993286,
+          0.461208000000056
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.19558300000005602,
+          0.4842919999999822,
+          0.5136249999999336
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.18991699999992306,
+          0.1960829999999305,
+          0.2329579999999396
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.18904199999997218,
+          0.19120799999996052,
+          0.19404199999996763
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.19175000000007003,
+          0.4550840000000562,
+          0.48537499999997635
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.19108300000004874,
+          0.4220829999999296,
+          0.45524999999997817
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.19233399999995981,
+          0.460042000000044,
+          0.5007910000000493
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.1901660000000902,
+          0.32329200000003766,
+          0.46458400000005895
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.19137499999987995,
+          0.1937910000001466,
+          0.19487500000013824
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.19412499999998545,
+          0.46891600000003564,
+          0.5119999999999436
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.1937080000000151,
+          0.4652920000000904,
+          0.522083000000066
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.1932080000001406,
+          0.46662500000002183,
+          0.4956250000000182
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.19066700000007586,
+          0.1950409999999465,
+          0.19745899999998073
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.18975000000000364,
+          0.1909579999999096,
+          0.19487499999991087
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.1903749999999036,
+          0.19270800000003874,
+          0.25225000000000364
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.19545900000002803,
+          0.43291599999997743,
+          0.5143749999999727
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.19170800000006238,
+          0.19429100000002109,
+          0.19487499999991087
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.19241699999997763,
+          0.44016599999986283,
+          0.46662500000002183
+        ]
+      },
+      "direct-formatted-idle": {
+        "ms": [
+          0.2328339999999116,
+          0.37266699999986486,
+          0.649375000000191
+        ]
+      },
+      "direct-formatted-first": {
+        "ms": [
+          0.2449579999999969,
+          0.2827910000000884,
+          0.63149999999996
+        ]
+      },
+      "direct-formatted-last": {
+        "ms": [
+          0.24570799999992232,
+          0.3032909999999447,
+          0.6579169999999976
+        ]
+      },
+      "direct-formatted-both": {
+        "ms": [
+          0.24783400000001166,
+          0.5834160000001702,
+          0.6467910000001211
+        ]
+      },
+      "direct-formatted-phrase": {
+        "ms": [
+          0.2523750000000291,
+          0.6109160000000884,
+          0.7086249999999836
+        ]
+      },
+      "direct-formatted-delete": {
+        "ms": [
+          0.2449579999999969,
+          0.28662499999995816,
+          0.5327080000001843
+        ]
+      },
+      "direct-formatted-empty": {
+        "ms": [
+          0.24641599999995378,
+          0.5807079999999587,
+          0.6660409999999501
+        ]
+      },
+      "direct-formatted-prefix": {
+        "ms": [
+          0.2617910000001302,
+          0.6097080000001824,
+          0.6830830000001242
+        ]
+      },
+      "direct-formatted-reverse": {
+        "ms": [
+          0.24654199999986304,
+          0.28533299999980954,
+          0.4923750000000382
+        ]
+      },
+      "direct-formatted-equal": {
+        "ms": [
+          0.24887499999999818,
+          0.6106249999997999,
+          1.193042000000105
+        ]
+      },
+      "direct-formatted-opposite": {
+        "ms": [
+          0.2477080000001024,
+          0.6066249999998945,
+          0.6811669999999594
+        ]
+      },
+      "direct-formatted-different": {
+        "ms": [
+          0.24512499999991633,
+          0.5860829999999169,
+          0.6308749999998327
+        ]
+      },
+      "direct-formatted-erase": {
+        "ms": [
+          0.26033300000017334,
+          0.5801249999999527,
+          0.628208000000086
+        ]
+      },
+      "direct-formatted-words": {
+        "ms": [
+          0.30179099999986647,
+          0.621791999999914,
+          0.7079999999998563
+        ]
+      },
+      "direct-formatted-body": {
+        "ms": [
+          0.24679199999991397,
+          0.261209000000008,
+          0.3175420000000031
+        ]
+      },
+      "direct-formatted-astral": {
+        "ms": [
+          0.24575000000004366,
+          0.2635419999999158,
+          0.32416699999998855
+        ]
+      },
+      "direct-formatted-unicode": {
+        "ms": [
+          0.2517080000000078,
+          0.5867920000000595,
+          0.6579589999998916
+        ]
+      },
+      "direct-formatted-unsafe": {
+        "ms": [
+          0.24470800000017334,
+          0.5419170000000122,
+          0.5844170000000304
+        ]
+      },
+      "direct-formatted-local": {
+        "ms": [
+          0.2504999999998745,
+          0.5885840000000826,
+          0.6534580000000005
+        ]
+      },
+      "direct-formatted-rename": {
+        "ms": [
+          0.24624999999991815,
+          0.2625829999999496,
+          0.5339590000000953
+        ]
+      },
+      "direct-formatted-unrelated": {
+        "ms": [
+          0.2519999999999527,
+          0.5971250000000055,
+          0.6986669999998867
+        ]
+      },
+      "direct-semantic-idle": {
+        "ms": [
+          0.18066700000008495,
+          0.45441699999992125,
+          0.5142499999999472
+        ]
+      },
+      "direct-semantic-first": {
+        "ms": [
+          0.18820800000003146,
+          0.43720799999982773,
+          0.4640830000000733
+        ]
+      },
+      "direct-semantic-last": {
+        "ms": [
+          0.18679199999996854,
+          0.19200000000000728,
+          0.19529099999999744
+        ]
+      },
+      "direct-semantic-both": {
+        "ms": [
+          0.18800000000010186,
+          0.21075000000018917,
+          0.2831659999999374
+        ]
+      },
+      "direct-semantic-phrase": {
+        "ms": [
+          0.18995799999993324,
+          0.1928330000000642,
+          0.22295900000017355
+        ]
+      },
+      "direct-semantic-delete": {
+        "ms": [
+          0.18558400000028996,
+          0.19866599999977552,
+          0.4931249999999636
+        ]
+      },
+      "direct-semantic-empty": {
+        "ms": [
+          0.18499999999994543,
+          0.18829199999981938,
+          0.342040999999881
+        ]
+      },
+      "direct-semantic-prefix": {
+        "ms": [
+          0.18524999999999636,
+          0.1867499999998472,
+          0.20083300000032978
+        ]
+      },
+      "direct-semantic-reverse": {
+        "ms": [
+          0.18791600000031394,
+          0.39924999999993815,
+          0.46029100000032486
+        ]
+      },
+      "direct-semantic-equal": {
+        "ms": [
+          0.1910410000000411,
+          0.43991600000026665,
+          0.4777499999995598
+        ]
+      },
+      "direct-semantic-opposite": {
+        "ms": [
+          0.18924999999990177,
+          0.3589999999999236,
+          0.4418329999998605
+        ]
+      },
+      "direct-semantic-different": {
+        "ms": [
+          0.18895900000006804,
+          0.42670799999996234,
+          0.48424999999997453
+        ]
+      },
+      "direct-semantic-erase": {
+        "ms": [
+          0.18708300000025702,
+          0.2484159999999065,
+          0.43520799999987503
+        ]
+      },
+      "direct-semantic-words": {
+        "ms": [
+          0.1885419999998703,
+          0.43154199999980847,
+          0.49949999999989814
+        ]
+      },
+      "direct-semantic-body": {
+        "ms": [
+          0.18895800000018426,
+          0.22654099999999744,
+          0.42925000000013824
+        ]
+      },
+      "direct-semantic-astral": {
+        "ms": [
+          0.188083000000006,
+          0.19116699999995035,
+          0.19216700000015408
+        ]
+      },
+      "direct-semantic-unicode": {
+        "ms": [
+          0.18654100000003382,
+          0.18879100000003746,
+          0.19366700000000492
+        ]
+      },
+      "direct-semantic-unsafe": {
+        "ms": [
+          0.18941700000004857,
+          0.45345899999983885,
+          0.5422910000002048
+        ]
+      },
+      "direct-semantic-local": {
+        "ms": [
+          0.19391700000005585,
+          0.4903340000000753,
+          0.5504169999999249
+        ]
+      },
+      "direct-semantic-rename": {
+        "ms": [
+          0.18816699999979392,
+          0.44633299999986775,
+          0.475832999999966
+        ]
+      },
+      "direct-semantic-unrelated": {
+        "ms": [
+          0.18916699999999764,
+          0.2304589999998825,
+          0.28437499999972715
+        ]
+      }
+    }
+  }
+}

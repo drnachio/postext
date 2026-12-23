@@ -81,6 +81,18 @@ fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
 }
 
 pub(super) fn style(s: &mut String, id: &str, name: &str, character: bool, p: &str, r: &str) -> Result<()> {
+    based_style(s, id, name, character, p, r, "Normal")
+}
+
+pub(super) fn based_style(
+    s: &mut String,
+    id: &str,
+    name: &str,
+    character: bool,
+    p: &str,
+    r: &str,
+    base: &str,
+) -> Result<()> {
     let kind = if character { "character" } else { "paragraph" };
     let opt = if id == "Normal" {
         r#" w:default="1""#
@@ -91,12 +103,16 @@ pub(super) fn style(s: &mut String, id: &str, name: &str, character: bool, p: &s
     };
     write!(s, r#"<w:style w:type="{kind}"{opt} w:styleId="{}"><w:name w:val="{}"/>"#, Xml(id), Xml(name))?;
     if !character && id != "Normal" {
-        s.push_str(r#"<w:basedOn w:val="Normal"/>"#);
+        write!(s, r#"<w:basedOn w:val="{}"/>"#, Xml(base))?;
     }
     if character && id.starts_with("PostextChip") && id != "PostextChip" {
         s.push_str(r#"<w:basedOn w:val="PostextChip"/>"#);
     }
-    if id.starts_with("Heading") || id == "Caption" {
+    if id.starts_with("Heading")
+        || id == "Caption"
+        || id.starts_with("PostextDesign")
+        || id.starts_with("PostextHeading")
+    {
         s.push_str(r#"<w:next w:val="Normal"/>"#);
     }
     s.push_str("<w:qFormat/>");
@@ -400,7 +416,7 @@ impl Writer<'_> {
                 },
             )?;
         }
-        for style in self.table_styles.values() {
+        for style in self.design_styles.values().chain(self.table_styles.values()) {
             s.push_str(style);
         }
         for id in &self.extra {
