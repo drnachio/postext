@@ -96,6 +96,7 @@ def main():
     parser.add_argument('hosts', type=Path)
     parser.add_argument('direct', type=Path)
     parser.add_argument('dest', type=Path)
+    parser.add_argument('--saved', type=Path, help='review the editable files after an office save')
     args = parser.parse_args()
     args.dest.mkdir()
     wanted = {}
@@ -103,8 +104,17 @@ def main():
         for writer, root in [('host', args.hosts / 'wasm'), ('direct', args.direct)]:
             for case, row in CASES.items():
                 for file in FILES:
+                    if args.saved and file == 'facsimile.docx':
+                        continue
                     path = root / case / file
-                    archive, fields = path.read_bytes(), inspect(path)['fields']
+                    fields = inspect(path)['fields']
+                    target = args.saved / f'{writer}-{case}-{file}' if args.saved else path
+                    archive = target.read_bytes()
+                    if args.saved:
+                        with ZipFile(path) as original, ZipFile(target) as saved:
+                            def payload(z):
+                                return ''.join(ET.fromstring(z.read('customXml/item1.xml')).text.split())
+                            check(payload(original) == payload(saved), target, 'changed review map')
                     for key, live, changes, expected, status in trials(case, file, fields):
                         name = '-'.join([writer, case, file[:-5], key])
                         content = patched(archive, changes) if changes else archive

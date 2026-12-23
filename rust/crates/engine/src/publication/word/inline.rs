@@ -134,10 +134,17 @@ impl Writer<'_> {
         let mut f = Fragment::default();
         let mut xml = String::new();
         let base = range.start.utf16;
-        let body = !s.in_resource
-            && s.source.chapters[id.chapter]
-                .block(id.index)
-                .is_some_and(|b| matches!(b.kind, crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
+        let kind = s.source.chapters[id.chapter].block(id.index).map(|b| &b.kind);
+        let local = s
+            .callout_style()
+            .filter(|_| {
+                !note
+                    && !s.in_resource
+                    && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::ListItem(..)))
+            })
+            .cloned();
+        let body = local.is_some()
+            || !s.in_resource && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
         for (i, (span, raw)) in text.runs().enumerate() {
             if i % 256 == 0 {
                 s.cancel.check()?;
@@ -214,7 +221,12 @@ impl Writer<'_> {
                             xml.push_str(&eq);
                             let start = f.units;
                             f.atom("math", "\u{fffc}", source, self.review.math_hash(&eq)?);
-                            let (_, flags) = properties(span, "", self.plain || !body, &self.styles.body.text);
+                            let (_, flags) = properties(
+                                span,
+                                "",
+                                self.plain || !body,
+                                &local.as_ref().unwrap_or(&self.styles.body).text,
+                            );
                             f.format(start, &flags, None);
                         }
                         Err(e) => {
@@ -274,7 +286,8 @@ impl Writer<'_> {
                 self.warnings
                     .push(Diagnostic::warning("docxLink", "unavailable or unsupported link kept as text").at(range));
             }
-            let (props, flags) = properties(span, style, self.plain || !body, &self.styles.body.text);
+            let (props, flags) =
+                properties(span, style, self.plain || !body, &local.as_ref().unwrap_or(&self.styles.body).text);
             let start = f.units;
             let from = f.text.len();
             if let Some(kind) = atom {

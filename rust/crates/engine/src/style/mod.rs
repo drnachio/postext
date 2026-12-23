@@ -1,5 +1,6 @@
 //! Resolve dimensions, type and page geometry once per publication.
 mod callouts;
+pub(crate) use callouts::CalloutLabel;
 mod caption;
 mod grid;
 mod inline_code;
@@ -8,6 +9,7 @@ pub use inline_code::InlineCodeStyle;
 pub use tabs::TabLength as TextLength;
 pub(crate) mod listing;
 mod lists;
+pub(crate) use lists::ListSettings;
 mod marks;
 mod math;
 pub use math::MathStyle;

@@ -83,7 +83,9 @@ struct Writer<'a> {
     note_links: Vec<String>,
     anchors: BTreeMap<String, String>,
     bookmarks: BTreeSet<String>,
-    list_starts: Vec<(bool, usize)>,
+    // Each run points to a marker definition and keeps its own restart.
+    list_starts: Vec<(usize, usize)>,
+    callouts: flow::callout::Catalog,
     extra: BTreeSet<String>,
     review: map::Log,
     warnings: Vec<Diagnostic>,
@@ -175,6 +177,7 @@ impl<'a> Writer<'a> {
             anchors: BTreeMap::new(),
             bookmarks: BTreeSet::new(),
             list_starts: vec![],
+            callouts: Default::default(),
             extra: BTreeSet::new(),
             review: map::Log::new(options.word.include_source),
             warnings: vec![],

@@ -1,5 +1,6 @@
 //! Native flowing stories, with independently numbered sections, bookmarks
 //! and a separate footnote part. No page composition is required.
+pub(super) mod callout;
 mod equations;
 mod figures;
 mod heading;
@@ -38,6 +39,7 @@ pub(super) struct Story<'a> {
     chapter: usize,
     counter: usize,
     last_list: Option<bool>,
+    boxes: Vec<callout::Open>,
     pub(super) in_resource: bool,
     no_indent: bool,
     heading: Option<&'a crate::layout::furniture::RunningChapter>,
@@ -45,6 +47,10 @@ pub(super) struct Story<'a> {
     continued: bool,
 }
 impl Story<'_> {
+    pub(super) fn callout_style(&self) -> Option<&Arc<crate::ParagraphStyle>> {
+        self.boxes.last().map(|o| &o.design.paragraph)
+    }
+
     fn origin<'a>(&mut self, range: SourceRange, role: &'a str, note: bool) -> Origin<'a> {
         let chapter = self.chapter;
         let block = format!("c{chapter}b{}", self.counter);
@@ -81,7 +87,9 @@ impl Writer<'_> {
         self.body.push_str("<w:body>");
         let mut chapter_names = vec![];
         let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
+        let mut boxes = std::collections::BTreeMap::new();
         for (c, chapter) in source.document.chapters().enumerate() {
+            let mut stack = Vec::new();
             job.cancel.check()?;
             let name = self.reserve(&format!("chapter_{}", chapter.file));
             self.anchors.insert(chapter.file.to_string(), name.clone());
@@ -98,6 +106,21 @@ impl Writer<'_> {
                 };
                 if b.footnote.is_some() {
                     continue;
+                }
+                // Only well-paired fences can become a table. Retain the
+                // editable source fallback for an unmatched opening line.
+                match &b.kind {
+                    BlockKind::Begin(n) if n.as_ref() == "callout" => stack.push(index),
+                    BlockKind::End(n) if n.as_ref() == "callout" => {
+                        // The parser closes interrupted scopes with a
+                        // zero-length recovery node. It owns no fence.
+                        if let Some(start) = stack.pop()
+                            && b.length.utf8 != 0
+                        {
+                            boxes.insert(BlockId { chapter: c, index: start }, index);
+                        }
+                    }
+                    _ => {}
                 }
                 // Reserve bookmarks for the figures this story will actually
                 // place, including those after the first referring paragraph.
@@ -150,6 +173,7 @@ impl Writer<'_> {
                 chapter: c,
                 counter: 0,
                 last_list: None,
+                boxes: Vec::new(),
                 no_indent: false,
                 in_resource: false,
                 heading: source
@@ -184,6 +208,17 @@ impl Writer<'_> {
                     continue;
                 }
                 let r = chapter.range(index).unwrap();
+                if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
+                    continue;
+                }
+                if let Some(&end) = boxes.get(&id) {
+                    self.open_callout(&mut s, id, b, end, anchors.get(&id).map_or(&[], Vec::as_slice))?;
+                    continue;
+                }
+                if s.boxes.last().is_some_and(|open| open.end == index) {
+                    self.close_callout(&mut s)?;
+                    continue;
+                }
                 if b.is_markdown_table() {
                     self.band(&mut s, false)?;
                     self.literal_table(&mut s, id, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
@@ -301,7 +336,13 @@ impl Writer<'_> {
                 role = "verse".into();
             }
             BlockKind::Paragraph => {
-                if s.no_indent && self.plain {
+                if let Some(open) = s.boxes.last() {
+                    style = open.design.body.clone();
+                    role = format!("para:{style}");
+                }
+                let flush = s.boxes.last().is_some_and(|open| open.body_start == self.body.len())
+                    && self.styles.settings["bodyText"]["indentFirstInBox"] != true;
+                if flush || s.no_indent && self.plain {
                     p.push_str(r#"<w:ind w:firstLine="0"/>"#);
                 }
             }
@@ -313,10 +354,12 @@ impl Writer<'_> {
                 let ordered = matches!(kind, ListKind::Ordered);
                 let name = if ordered { "ordered" } else { "unordered" };
                 role = format!("list:{name}:{level}");
-                style = "ListParagraph".into();
+                let region = s.boxes.last();
+                style = region.map_or("ListParagraph", |o| o.design.list.as_str()).into();
                 let first = s.last_list != Some(ordered);
                 if first {
-                    self.list_starts.push((ordered, start.unwrap_or(1) as usize));
+                    let series = self.callouts.series(region, ordered, self.plain);
+                    self.list_starts.push((series, start.unwrap_or(1) as usize));
                 }
                 s.last_list = Some(ordered);
                 let level = level.saturating_sub(1).min(8);
@@ -328,13 +371,15 @@ impl Writer<'_> {
                 let tail = !s.source.chapters[id.chapter].block(id.index + 1).is_some_and(
                     |next| matches!(&next.kind,BlockKind::ListItem(k,..) if matches!(k,ListKind::Ordered)==ordered),
                 );
-                let config = &self.styles.settings[if ordered { "orderedLists" } else { "unorderedLists" }];
-                let em = self.styles.body.text.size;
+                let local = region.filter(|o| o.design.known()).map(|o| &o.design.lists);
+                let settings = crate::style::ListSettings::new(&self.styles, ordered, local);
+                let em = region.map_or(self.styles.body.text.size, |o| o.design.paragraph.text.size);
                 let dpi = self.styles.page.dpi;
                 let gap = |key: &str, default: f64| {
-                    twips(crate::style::pixels(&config[key], dpi, em).unwrap_or(em * default), dpi)
+                    twips(crate::style::pixels(settings.dimension(key), dpi, em).unwrap_or(em * default), dpi)
                 };
-                let before = if self.plain { 0 } else { gap("marginTop", 1.5) };
+                let top = region.is_some_and(|o| o.body_start == self.body.len());
+                let before = if self.plain || top { 0 } else { gap("marginTop", 1.5) };
                 let after = match (self.plain, tail) {
                     (true, true) => 120,
                     (true, false) => 60,
@@ -343,6 +388,9 @@ impl Writer<'_> {
                 };
                 let begin = if first { format!(r#" w:before="{before}""#) } else { String::new() };
                 write!(p, r#"<w:spacing{begin} w:after="{after}"/><w:contextualSpacing w:val="0"/>"#)?;
+                if let Some(open) = region {
+                    write!(p, r#"<w:jc w:val="{}"/>"#, open.design.align)?;
+                }
             }
             BlockKind::Math(tex) => {
                 s.no_indent = true;
@@ -382,6 +430,10 @@ impl Writer<'_> {
     // A section describes the content *before* its end marker. Start
     // the chapter at its first real width and coalesce adjacent pieces.
     fn band(&mut self, story: &mut Story<'_>, span: bool) -> Result<bool> {
+        // A cell cannot contain a Word section break.
+        if !story.boxes.is_empty() {
+            return Ok(false);
+        }
         let wide = !self.plain && self.styles.page.columns > 1 && span;
         let change = story.wide.is_some_and(|prev| prev != wide);
         if change {

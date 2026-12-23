@@ -212,13 +212,13 @@ impl Writer<'_> {
     pub(in crate::publication::word) fn figure_gap(&self) -> i64 {
         if self.plain { 253 } else { twips(self.styles.body.text.leading, self.styles.page.dpi).max(120) }
     }
-    fn inline_picture(&mut self, doc: &Document, figure: Figure<'_>, above: bool) -> Result<()> {
+    fn inline_picture(&mut self, doc: &Document, figure: Figure<'_>, above: bool, max: Option<f64>) -> Result<()> {
         let res = figure.resource;
         let mut slot = Slot::new(doc, res, &self.styles, self.plain);
         if let Some(alt) = figure.words.and_then(|words| words.alt.as_ref()) {
             slot.image.alt = alt.text.clone();
         }
-        let run = self.picture_run(doc, res, &slot.image, None)?;
+        let run = self.picture_run(doc, res, &slot.image, max)?;
         if run.is_empty() {
             return Ok(());
         }
@@ -289,6 +289,7 @@ impl Writer<'_> {
         s.in_resource = true;
         self.review.resource(s.source.document, res)?;
         self.figures += 1;
+        self.controls += 1;
         let doc = s.source.document;
         let chapter = &s.source.chapters[id.chapter];
         // An explicit fence keeps its own reading. A paragraph picture
@@ -321,7 +322,7 @@ impl Writer<'_> {
             self.body,
             r#"<w:sdt><w:sdtPr><w:tag w:val="ptx:figure:{}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent>"#,
             Xml(res.id()),
-            self.figures
+            self.controls
         )?;
         let start = self.body.len();
         if above {
@@ -330,7 +331,12 @@ impl Writer<'_> {
         if res.metadata()["table"]["model"]["rows"].is_array() {
             self.flow_table(s, id, res, above)?;
         } else {
-            self.inline_picture(doc, figure, above)?;
+            self.inline_picture(
+                doc,
+                figure,
+                above,
+                s.boxes.last().map(|o| o.inner as f64 * self.styles.page.dpi / 1440.),
+            )?;
         }
         if !above {
             self.caption_paragraph(s, id, figure, "caption", settings, above)?;
@@ -349,9 +355,14 @@ impl Writer<'_> {
     }
 
     fn gap_paragraph(&mut self, gap: i64) -> Result<()> {
+        self.spacer(gap, false)
+    }
+
+    pub(super) fn spacer(&mut self, gap: i64, keep: bool) -> Result<()> {
+        let next = if keep { "<w:keepNext/>" } else { "" };
         write!(
             self.body,
-            r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
+            r#"<w:p><w:pPr>{next}<w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
         )?;
         Ok(())
     }

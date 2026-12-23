@@ -1,6 +1,7 @@
 //! Resolve list levels by their declared number. The bundled snapshot is
 //! already fully expanded for the default face, weight and counter.
 use super::{array, defaults};
+use crate::{ParagraphStyle, Result, Styles};
 use serde_json::Value;
 
 pub(super) fn resolve(full: &mut Value, source: &Value) {
@@ -51,5 +52,50 @@ pub(super) fn resolve(full: &mut Value, source: &Value) {
             }
         }
         full[name]["levels"] = levels;
+    }
+}
+
+// Keep overrides borrowed. A frame's list settings can apply to thousands
+// of items, including levels with distinct faces and colours.
+pub(crate) struct ListSettings<'a> {
+    pub base: &'a Value,
+    common: &'a Value,
+    local: &'a Value,
+    pub ordered: bool,
+}
+impl<'a> ListSettings<'a> {
+    pub fn new(styles: &'a Styles, ordered: bool, local: Option<&'a Value>) -> Self {
+        let base = styles.list(ordered);
+        let common = if local.is_some() { styles.list(false) } else { base };
+        Self { base, common, local: local.unwrap_or(&Value::Null), ordered }
+    }
+
+    pub fn level(&self, depth: usize) -> &'a Value {
+        self.base["levels"].get(depth.min(4)).unwrap_or(self.base)
+    }
+
+    pub fn dimension(&self, name: &str) -> &Value {
+        let parent = match name {
+            "indent" | "gap" | "itemSpacing" => self.common,
+            _ => self.base,
+        };
+        self.local.get(name).filter(|v| !v.is_null()).unwrap_or(&parent[name])
+    }
+
+    pub fn bullet(&self, level: &'a Value) -> &'a str {
+        let authored = &self.local["bulletChar"];
+        let value =
+            if !authored.is_null() && authored != &self.base["bulletChar"] { authored } else { &level["bulletChar"] };
+        value.as_str().unwrap_or("•")
+    }
+
+    pub fn face(&self, level: &Value, body: &ParagraphStyle, styles: &Styles) -> Result<ParagraphStyle> {
+        let bullet = if self.ordered { &Value::Null } else { self.local };
+        let mut face = body.list_face(level, bullet, &styles.page, &styles.body)?;
+        let color = &self.local["color"];
+        if !color.is_null() && (self.ordered || color["hex"] != self.base["color"]["hex"]) {
+            face.text.color = crate::Color::read(color, face.text.color);
+        }
+        Ok(face)
     }
 }

@@ -6,7 +6,11 @@ use postext_compress::{ZipEntryInput, zip};
 use postext_engine::{Document, ResourceField, ResourceTarget};
 use std::sync::Arc;
 
-fn review(mut pkg: Package, doc: &Document, changes: &[(&str, &str)]) -> postext_engine::publication::word::Revision {
+pub(super) fn review(
+    mut pkg: Package,
+    doc: &Document,
+    changes: &[(&str, &str)],
+) -> postext_engine::publication::word::Revision {
     let mut body = pkg.story().to_string();
     for (from, to) in changes {
         let next = body.replacen(from, to, 1);

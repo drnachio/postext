@@ -97,7 +97,8 @@ impl Writer<'_> {
         } else {
             (area.height * 0.55).max(area.height - below - page.dpi * 15. / 25.4)
         };
-        let width = area.width.min(image.bounds.width).min(max_h * image.bounds.width / image.bounds.height);
+        let available = s.boxes.last().map_or(area.width, |o| o.inner as f64 * page.dpi / 1440.);
+        let width = available.min(image.bounds.width).min(max_h * image.bounds.width / image.bounds.height);
         let runs = self.picture_run(doc, resource, image, Some(width))?;
         if runs.is_empty() {
             return Ok(());

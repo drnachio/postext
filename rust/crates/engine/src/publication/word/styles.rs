@@ -137,6 +137,27 @@ pub(super) fn defaults(locale: &str) -> String {
     )
 }
 impl Writer<'_> {
+    pub(super) fn formatted_face(&self, text: &TextStyle, uppercase: bool, small_caps: bool) -> Result<String> {
+        let dpi = self.styles.page.dpi;
+        let font = self.fonts.select(&text.family, text.weight, text.italic);
+        let mut r = fonts(font.name);
+        let (bold, italic) = (u8::from(font.bold), u8::from(font.italic));
+        write!(r, r#"<w:b w:val="{bold}"/><w:bCs w:val="{bold}"/><w:i w:val="{italic}"/><w:iCs w:val="{italic}"/>"#)?;
+        if uppercase {
+            r.push_str("<w:caps/>");
+        }
+        if small_caps {
+            r.push_str("<w:smallCaps/>");
+        }
+        let c = text.color;
+        write!(r, r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)?;
+        if text.tracking != 0. {
+            write!(r, r#"<w:spacing w:val="{}"/>"#, twips(text.tracking, dpi))?;
+        }
+        r.push_str(&size((text.size * 144. / dpi).round() as i64));
+        Ok(r)
+    }
+
     pub(super) fn style_sheet(&self) -> Result<String> {
         // A metadata fallback is not a request for a proofing dictionary.
         let language = if self.explicit_language { self.meta.language.as_str() } else { "" };
@@ -416,6 +437,7 @@ impl Writer<'_> {
                 },
             )?;
         }
+        s.push_str(&self.callouts.definitions);
         for style in self.design_styles.values().chain(self.table_styles.values()) {
             s.push_str(style);
         }

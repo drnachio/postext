@@ -216,3 +216,76 @@ mod tests {
         assert_eq!(child, json!({"id":"side"}));
     }
 }
+
+impl super::Styles {
+    /// Complete a selected declaration against this edition. The book
+    /// and the flowing Word writer use different recovery policies for
+    /// unknown styles, but share the same inheritance for a known one.
+    pub(crate) fn callout_configuration(&self, choice: Option<&Value>) -> (Value, Value) {
+        let base = &super::defaults()["calloutStyles"][0];
+        let mut resolved = choice.map_or_else(|| base.clone(), |v| crate::merge_config(base, v));
+        // The factory example is already resolved for its own edition.
+        // Reuse its decoration. Text and lists inherit from this publication.
+        if !resolved["titleStyle"].is_object() {
+            resolved["titleStyle"] = base["titleStyle"].clone();
+        }
+        for (field, parent) in [("fontFamily", "headings"), ("fontSize", "bodyText")] {
+            if choice.is_none_or(|v| v["titleStyle"][field].is_null()) {
+                resolved["titleStyle"][field] = self.settings[parent][field].clone();
+            }
+        }
+        resolved["body"] = choice.map_or(Value::Null, |v| v["body"].clone());
+        (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
+    }
+}
+
+/// A label is opt-in. Unlike the title it has its own face, background
+/// and physical attachment to the top or bottom of a box.
+pub(crate) struct CalloutLabel {
+    pub paragraph: crate::ParagraphStyle,
+    pub top: bool,
+    pub at_end: bool,
+    pub background: crate::Color,
+    pub height: f64,
+    pub padding: f64,
+    pub inset: f64,
+}
+
+impl super::Styles {
+    pub(crate) fn callout_label(&self, v: &Value) -> Result<Option<CalloutLabel>> {
+        if !v.is_object() {
+            return Ok(None);
+        }
+        let mut paragraph = self.body.overlay(v, &self.page)?;
+        let text = &mut paragraph.text;
+        if v["fontFamily"].is_null()
+            && let Some(family) = self.settings["headings"]["fontFamily"].as_str()
+        {
+            text.family = family.into();
+        }
+        if v["fontWeight"].is_null() {
+            text.weight = 700;
+        }
+        text.color = crate::Color::read(&v["color"], crate::Color::WHITE);
+        text.italic = false;
+        text.tracking = 0.;
+        let em = text.size;
+        let px = |key: &str, fallback| super::dim(&v[key], self.page.dpi, em, fallback).max(0.);
+        let position = v["position"].as_str().unwrap_or("top-right");
+        let at_end = match position.split_once('-').map(|(_, side)| side) {
+            Some("right") => !paragraph.rtl,
+            Some("left") => paragraph.rtl,
+            Some("end") => true,
+            _ => false,
+        };
+        Ok(Some(CalloutLabel {
+            paragraph,
+            top: position.starts_with("top"),
+            at_end,
+            background: crate::Color::read(&v["background"], crate::Color::rgb(0x29, 0x5a, 0xa3)),
+            height: px("height", 1.4 * em),
+            padding: px("paddingX", 0.6 * em),
+            inset: px("inset", 0.),
+        }))
+    }
+}

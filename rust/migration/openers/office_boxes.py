@@ -1,0 +1,99 @@
+"""Check editable callouts in an independent Word consumer on an isolated copy."""
+from argparse import ArgumentParser
+import json
+from pathlib import Path
+from runpy import run_path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+from exchange import check, digest, nodes, values
+from word_boxes import CASES, FILES, HERE, visible
+
+package = run_path(str(HERE.parent / 'word-package.py'))['inspect']
+
+
+def story(source, parts):
+    check(not package(source)['problems'], 'invalid package', source)
+    with ZipFile(source) as book:
+        check(book.testzip() is None, source)
+        doc = ET.fromstring(book.read('word/document.xml'))
+        ids = [v for props in nodes(doc, 'sdtPr') for v in values(props, 'id')]
+        check(len(ids) == len(set(ids)) and None not in ids, source, 'duplicate control')
+        for cell in nodes(doc, 'tc'):
+            check(not nodes(cell, 'sectPr'), source, 'section in cell')
+        for n in book.namelist():
+            if n.startswith('word/') and n.endswith('.xml'):
+                print(json.dumps([source.name, n, book.read(n).decode()]), file=parts)
+
+
+def expected(case, file):
+    # Numbering comes from the Word consumer, outside the runs.
+    if case in ('around', 'order', 'list'):
+        text = visible(case, 'facsimile.docx')
+        if file == 'manuscript.docx':
+            text = text.replace('–', '•', 2)
+    else:
+        text = visible(case, file)
+    return ''.join(text.split())
+
+
+def verify(pdf, case, file):
+    import fitz
+    pages = []
+    with fitz.open(pdf) as doc:
+        for index, page in enumerate(doc):
+            words = ''.join(page.get_text().split())
+            if file == 'manuscript.docx':
+                footer = str(index + 1)
+                check(words.startswith(footer), pdf, 'missing footer', index)
+                words = words[len(footer):]
+            pages.append(words)
+    check(''.join(pages) == expected(case, file), pdf, 'different visible text')
+    return [dict(units=len(text.encode('utf-16-le')) // 2, sha256=digest(text.encode())) for text in pages]
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--prepare', type=Path, nargs=2, metavar=('HOST', 'DIRECT'))
+    parser.add_argument('--version')
+    for key in ('output', 'check'):
+        parser.add_argument('--' + key, type=Path)
+    args = parser.parse_args()
+    pairs = [(case, file) for case in CASES for file in FILES if file != 'facsimile.docx']
+    writers = ('host', 'direct')
+    if args.prepare:
+        for sub in ('in', 'pdf', 'docx'):
+            (args.folder / sub).mkdir(parents=True)
+        with (args.folder / 'parts').open('x') as out:
+            for writer, root in zip(writers, args.prepare, strict=True):
+                for case, file in pairs:
+                    path = args.folder / 'in' / f'{writer}-{case}-{file}'
+                    path.write_bytes((root / case / file).read_bytes())
+                    story(path, out)
+        print(len(pairs) * 2, 'packages ready for external conversion')
+        return
+    import fitz
+    report = dict(office=args.version, pymupdf=fitz.VersionBind, pairs=len(pairs), inputs={}, pages={})
+    different = {}
+    for case, file in pairs:
+        key = case + '-' + Path(file).stem
+        pages = {}
+        for writer in writers:
+            slug = f'{writer}-{key}'
+            source = args.folder / 'in' / (slug + '.docx')
+            report['inputs'][slug] = digest(source.read_bytes())
+            pages[writer] = verify(args.folder / 'pdf' / (slug + '.pdf'), case, file)
+        report['pages'][key] = pages
+        if pages['host'] != pages['direct']:
+            different[key] = {w: [p['units'] for p in ps] for w, ps in pages.items()}
+    if args.check:
+        check(json.loads(args.check.read_text()) == report, 'external rendering changed')
+    if args.output:
+        with args.output.open('x') as out:
+            print(json.dumps(report, indent=2), file=out)
+    print(len(pairs), 'matching pairs of texts, different page divisions', different)
+
+
+if __name__ == '__main__':
+    main()

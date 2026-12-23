@@ -42,7 +42,8 @@ impl Writer<'_> {
         } else {
             page.frames(0, false).first().map_or(full, |r| r.width)
         };
-        let width_tw = twips(width, dpi).max(cols as i64 * 20);
+        let width_tw = twips(width, dpi);
+        let width_tw = s.boxes.last().map_or(width_tw, |o| width_tw.min(o.inner)).max(cols as i64 * 20);
         let width = width_tw as f64 * dpi / 1440.;
         let fractions = widths::fractions(model, rows, cols, headers, width, &style);
         let pct: Vec<_> = fractions.iter().map(|x| (5000. * x).round().max(1.) as usize).collect();

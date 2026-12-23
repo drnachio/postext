@@ -61,19 +61,7 @@ impl Writer<'_> {
         if let Some((_, level)) = base {
             write!(p, r#"<w:outlineLvl w:val="{level}"/>"#)?;
         }
-        let font = self.fonts.select(&text.family, text.weight, text.italic);
-        let mut r = styles::fonts(font.name);
-        let (bold, italic) = (u8::from(font.bold), u8::from(font.italic));
-        write!(r, r#"<w:b w:val="{bold}"/><w:bCs w:val="{bold}"/><w:i w:val="{italic}"/><w:iCs w:val="{italic}"/>"#)?;
-        if label.uppercase {
-            r.push_str("<w:caps/>");
-        }
-        let c = text.color;
-        write!(r, r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)?;
-        if text.tracking != 0. {
-            write!(r, r#"<w:spacing w:val="{}"/>"#, twips(text.tracking, dpi))?;
-        }
-        r.push_str(&styles::size((text.size * 144. / dpi).round() as i64));
+        let r = self.formatted_face(text, label.uppercase, false)?;
         self.register_design(&id, base.map_or("Normal", |b| b.0), &p, &r)
     }
 }

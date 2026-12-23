@@ -5,8 +5,7 @@ use crate::{
     Alignment, Block, BlockId, Color, Composer, Diagnostic, Error, Line, ParagraphStyle, PlacedLine, Rect, Result,
     WritingMode,
     markup::Text,
-    merge_config,
-    style::{defaults, dim},
+    style::dim,
     vdt::{Callout, LineRole, Role},
 };
 use serde_json::Value;
@@ -76,23 +75,10 @@ pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
         .find(|s| s["id"].as_str().is_some_and(|id| !id.starts_with("__postext-")))
 }
 fn configuration(plan: &Plan<'_>, style: Option<&str>) -> (Value, Value) {
-    let base = &defaults()["calloutStyles"][0];
     let choice = style
         .and_then(|id| plan.styles.settings["calloutStyles"].as_array()?.iter().find(|s| s["id"] == id))
         .or_else(|| first_style(plan));
-    let mut resolved = choice.map_or_else(|| base.clone(), |v| merge_config(base, v));
-    // The factory example is already resolved for its own edition.
-    // Reuse its decoration. Text and lists inherit from this publication.
-    if !resolved["titleStyle"].is_object() {
-        resolved["titleStyle"] = base["titleStyle"].clone();
-    }
-    for (field, parent) in [("fontFamily", "headings"), ("fontSize", "bodyText")] {
-        if choice.is_none_or(|v| v["titleStyle"][field].is_null()) {
-            resolved["titleStyle"][field] = plan.styles.settings[parent][field].clone();
-        }
-    }
-    resolved["body"] = choice.map_or(Value::Null, |v| v["body"].clone());
-    (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
+    plan.styles.callout_configuration(choice)
 }
 
 impl Scope {

@@ -2,6 +2,7 @@
 //! measurements only for the current run at each depth, except when the
 //! edition explicitly requests a common width for the entire level.
 use super::{BlockId, BlockKind, Composer, Job, ParagraphStyle, Plan, Result};
+use crate::style::ListSettings as Settings;
 use crate::{DigitSystem, Line, Styles, language::tag, markup::ListKind, parse_number_format, style::dim};
 use serde_json::Value;
 use std::collections::VecDeque;
@@ -104,51 +105,6 @@ pub(in crate::layout) struct Options<'a> {
     pub local: Option<&'a Value>,
 }
 
-// Keep overrides borrowed. A frame's list settings can apply to thousands
-// of items, including levels with distinct faces and colours.
-struct Settings<'a> {
-    base: &'a Value,
-    common: &'a Value,
-    local: &'a Value,
-    ordered: bool,
-}
-impl<'a> Settings<'a> {
-    fn new(plan: &'a Plan<'_>, ordered: bool, local: Option<&'a Value>) -> Self {
-        let base = plan.styles.list(ordered);
-        let common = if local.is_some() { plan.styles.list(false) } else { base };
-        Self { base, common, local: local.unwrap_or(&Value::Null), ordered }
-    }
-
-    fn level(&self, depth: usize) -> &'a Value {
-        self.base["levels"].get(depth.min(4)).unwrap_or(self.base)
-    }
-
-    fn dimension(&self, name: &str) -> &Value {
-        let parent = match name {
-            "indent" | "gap" | "itemSpacing" => self.common,
-            _ => self.base,
-        };
-        self.local.get(name).filter(|v| !v.is_null()).unwrap_or(&parent[name])
-    }
-
-    fn bullet(&self, level: &'a Value) -> &'a str {
-        let authored = &self.local["bulletChar"];
-        let value =
-            if !authored.is_null() && authored != &self.base["bulletChar"] { authored } else { &level["bulletChar"] };
-        value.as_str().unwrap_or("•")
-    }
-
-    fn face(&self, level: &Value, body: &ParagraphStyle, plan: &Plan<'_>) -> Result<ParagraphStyle> {
-        let bullet = if self.ordered { &Value::Null } else { self.local };
-        let mut face = body.list_face(level, bullet, &plan.styles.page, &plan.styles.body)?;
-        let color = &self.local["color"];
-        if !color.is_null() && (self.ordered || color["hex"] != self.base["color"]["hex"]) {
-            face.text.color = crate::Color::read(color, face.text.color);
-        }
-        Ok(face)
-    }
-}
-
 #[derive(Default)]
 pub(in crate::layout) struct Lists {
     numbers: [Track; 9],
@@ -199,7 +155,7 @@ impl Lists {
                 width
             } else {
                 let body = if settings.ordered { &plan.styles.body } else { style };
-                let face = settings.face(parent, body, plan)?;
+                let face = settings.face(parent, body, plan.styles)?;
                 let sample;
                 let text = if settings.ordered {
                     sample = format!(
@@ -241,7 +197,7 @@ impl Lists {
         };
         let ordered = kind == ListKind::Ordered;
         let depth = usize::from(level.saturating_sub(1)).min(8);
-        let settings = Settings::new(plan, ordered, options.local);
+        let settings = Settings::new(plan.styles, ordered, options.local);
         let base = settings.base;
         let level_style = settings.level(depth);
         let previous = self.active;
@@ -256,7 +212,7 @@ impl Lists {
         self.active = Some((ordered, depth));
         self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
         let page = &plan.styles.page;
-        let marker = settings.face(level_style, style, plan)?;
+        let marker = settings.face(level_style, style, plan.styles)?;
         if kind == ListKind::Task(true) {
             let (strike, color) = plan.styles.completed_task();
             style.strike = strike;
@@ -273,7 +229,7 @@ impl Lists {
             && previous_number.is_none()
             && options.label.is_none()
             && style.text.size != plan.styles.body.text.size)
-            .then(|| settings.face(level_style, &plan.styles.body, plan))
+            .then(|| settings.face(level_style, &plan.styles.body, plan.styles))
             .transpose()?;
         let mut measure = Measurement {
             worker,

@@ -24,26 +24,41 @@ impl Writer<'_> {
         let mut s = String::new();
         let dpi = self.styles.page.dpi;
         let plain = self.plain;
-        let em = if plain { 11. * dpi / 72. } else { self.styles.body.text.size };
         let tw = |px| twips(px, dpi);
-        for ordered in [false, true] {
-            let id = usize::from(ordered);
+        for id in 0..2 + self.callouts.variants.len() {
+            let variant = id.checked_sub(2).map(|k| &self.callouts.variants[k]);
+            let ordered = variant.map_or(id == 1, |(ordered, _)| *ordered);
+            let local = variant.map(|(_, design)| design.as_ref());
+            let em = if plain {
+                11. * dpi / 72.
+            } else {
+                local.map_or(self.styles.body.text.size, |d| d.paragraph.text.size)
+            };
+            let settings = crate::style::ListSettings::new(&self.styles, ordered, local.map(|d| &d.lists));
             write!(s, r#"<w:abstractNum w:abstractNumId="{id}"><w:multiLevelType w:val="hybridMultilevel"/>"#)?;
-            let config = &self.styles.settings[if ordered { "orderedLists" } else { "unorderedLists" }];
-            let mut left = if plain { tw(em) } else { tw(pixels(&config["indent"], dpi, em).unwrap_or_default()) };
-            let gap = if plain { tw(em * 0.5) } else { tw(pixels(&config["gap"], dpi, em).unwrap_or(em * 0.5)) };
+            let config = settings.base;
+            let mut left =
+                if plain { tw(em) } else { tw(pixels(settings.dimension("indent"), dpi, em).unwrap_or_default()) };
+            let gap =
+                if plain { tw(em * 0.5) } else { tw(pixels(settings.dimension("gap"), dpi, em).unwrap_or(em * 0.5)) };
             let right = ordered && !plain && config["numberAlign"] != "start";
             let jc = if right { "right" } else { "left" };
             for level in 0..9 {
-                let chosen = config["levels"]
-                    .as_array()
-                    .and_then(|a| a.iter().find(|l| l["level"] == level + 1))
-                    .unwrap_or(&Value::Null);
+                let chosen = if local.is_some() {
+                    settings.level(level)
+                } else {
+                    config["levels"]
+                        .as_array()
+                        .and_then(|a| a.iter().find(|l| l["level"] == level + 1))
+                        .unwrap_or(&Value::Null)
+                };
+                let marker_style = local.map(|d| settings.face(chosen, &d.paragraph, &self.styles)).transpose()?;
+                let text = marker_style.as_ref().map(|p| &p.text);
                 let pick = |key: &str| chosen.get(key).unwrap_or(&config[key]);
                 let font = chosen
                     .get("fontSize")
                     .unwrap_or(&config[if ordered { "numberFontSize" } else { "bulletFontSize" }]);
-                let px = if plain { em } else { pixels(font, dpi, em).unwrap_or(em) };
+                let px = if plain { em } else { text.map_or_else(|| pixels(font, dpi, em).unwrap_or(em), |t| t.size) };
                 let (fmt, label, marker) = if ordered {
                     let (fmt, width) =
                         number_format(if plain { "arabic" } else { pick("numberFormat").as_str().unwrap_or_default() });
@@ -55,7 +70,11 @@ impl Writer<'_> {
                     let label = if plain {
                         if !chosen.is_null() && level % 2 == 1 { "–" } else { "•" }
                     } else {
-                        pick("bulletChar").as_str().unwrap_or("•")
+                        if local.is_some() {
+                            settings.bullet(chosen)
+                        } else {
+                            pick("bulletChar").as_str().unwrap_or("•")
+                        }
                     };
                     (
                         if label.is_empty() { "none" } else { "bullet" },
@@ -69,11 +88,15 @@ impl Writer<'_> {
                 left += marker + gap;
                 let hanging = if right { gap } else { marker + gap };
                 let mut run = String::new();
-                let face = self.fonts.select(
-                    pick("fontFamily").as_str().unwrap_or(&self.styles.body.text.family),
-                    pick("fontWeight").as_u64().unwrap_or(400).min(1000) as u16,
-                    pick("italic") == true,
-                );
+                let face = if let Some(t) = text {
+                    self.fonts.select(&t.family, t.weight, t.italic)
+                } else {
+                    self.fonts.select(
+                        pick("fontFamily").as_str().unwrap_or(&self.styles.body.text.family),
+                        pick("fontWeight").as_u64().unwrap_or(400).min(1000) as u16,
+                        pick("italic") == true,
+                    )
+                };
                 if !plain {
                     run.push_str(&fonts(face.name));
                 }
@@ -88,7 +111,12 @@ impl Writer<'_> {
                     run.push_str(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#);
                 }
                 if !plain {
-                    write!(run, r#"<w:color w:val="{}"/>"#, hex(pick("color")))?;
+                    if let Some(t) = text {
+                        let c = t.color;
+                        write!(run, r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)?;
+                    } else {
+                        write!(run, r#"<w:color w:val="{}"/>"#, hex(pick("color")))?;
+                    }
                 }
                 run.push_str(&size((px * 144. / dpi).round() as i64));
                 let suff = if gap == 0 || fmt == "none" { r#"<w:suff w:val="nothing"/>"# } else { "" };
@@ -100,8 +128,9 @@ impl Writer<'_> {
             }
             s.push_str("</w:abstractNum>");
         }
-        for (i, (ordered, start)) in self.list_starts.iter().copied().enumerate() {
-            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, usize::from(ordered))?;
+        for (i, (id, start)) in self.list_starts.iter().copied().enumerate() {
+            let ordered = id == 1 || id >= 2 && self.callouts.variants[id - 2].0;
+            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, id)?;
             if ordered {
                 for level in 0..9 {
                     let n = if level == 0 { start } else { 1 };

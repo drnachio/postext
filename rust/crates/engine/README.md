@@ -2616,6 +2616,22 @@ source review convention. Complex resources and unsupported constructs
 can remain as source with a diagnostic. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
 for the scope of the comparison.
 
+A paired `:::callout` becomes an editable `ptx:box:` content
+control with one table cell. The formatted design uses the box
+style, optional title and tab label, sides and fill. The manuscript
+uses a start rule and bold labels. The grid for a child takes the
+width left after its parent's insets. A list restarts when entering
+or leaving a box. An unrecognized selector emits `unknownBoxStyle`
+and the contents remain editable. An opening line without an
+authored closing fence stays readable as source.
+
+Word can paginate a long cell. The formatted projection estimates
+height using text, paragraphs, nested rows and drawn images to
+decide when to request `cantSplit`. The neutral projection always
+allows splitting. Word and other consumers choose line and page
+breaks. See [flowing callouts](../../migration/CONFORMANCE.md#editable-word-callouts-2644)
+and [returning a label or title](../../migration/CONFORMANCE.md#return-a-callout-property-to-its-owner-2646).
+
 ### Convert an individual equation for Word
 
 Enable `publication`. The fragment uses the standard Office Math and

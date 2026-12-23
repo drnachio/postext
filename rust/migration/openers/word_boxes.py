@@ -225,6 +225,15 @@ def main():
                 raise ValueError((key, missed, data[key]))
     diff = {k: [f for f, v in row.items() if v != direct[k][f]] for k, row in host.items()}
     record['differences'] = {k: v for k, v in diff.items() if v}
+    if args.require:
+        for key, changed in record['differences'].items():
+            if key.endswith('/facsimile.docx'):
+                continue
+            # The native figure citation also carries a local destination.
+            # The open heading section difference belongs to #2649.
+            allowed = {'anchors'} if key.startswith('group/') else (
+                {'sections'} if key == 'headings/book.docx' else set())
+            check(set(changed) <= allowed, key, changed)
     print('differences', dict(Counter(f for fields in diff.values() for f in fields)))
     if args.before:
         old = json.loads(args.before.read_text())
