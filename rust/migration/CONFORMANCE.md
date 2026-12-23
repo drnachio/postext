@@ -14030,3 +14030,25 @@ include the following.
   The rendering and semantic checks are independent.
 - Rust retains 126 IDML stories against 86. Word order alone
   does not establish how a later edit will reflow in InDesign.
+
+### Standalone run-ins before #2653
+
+[31 inputs](openers/statement-pages.mjs) exercise prose, quotes,
+explicit titles, lists, task states, nested frames, tables, display
+math, code, headings, empty groups, spacing, continuation and
+transitions between detached and attached placement. Compare both
+sides of an edit, with an earlier paragraph inserted in one case.
+The [control](openers/statement_pages.py) checks callout positions,
+ordinary text rows, indices, markers, empty generated intervals,
+line boxes, baselines, source offsets and warning codes. A table
+or formula contributes to the containing frame's size. Its internal
+cells or math drawing are outside this projection.
+
+The [original result](results/word/statement-pages-before.json)
+matches across both 1.x hosts. Both Rust targets agree with each
+other. Across implementations, page counts, markers and warning
+codes match in all 62 states, frames in 12, complete results in
+10. The reference includes 54 detached paragraphs with 57 lines,
+among 296 blocks and 299 lines on 66 pages. Treating a detached
+lead as a title drops the suffix, changes the geometry and removes
+the paragraph from the interchange stream.

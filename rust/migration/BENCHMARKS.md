@@ -19724,3 +19724,36 @@ frozen originals. The 28 passes and seven negative font controls
 per PDF writer and profile remain unchanged. The earlier spanning
 title check also passes with `--require`. The 105 Word cases per
 build retain the `statement-writers-placed` result.
+
+### Detached statements before #2653
+
+Use `8c13413c1`. In the [mixed opener procedure](openers/mixed.mjs),
+run one group with `opt=--statements`. Keep `--modules` and the
+private font directories separate. Use the same `comic_dialogue`
+binaries, `--named` and `--bench-book`. Replace the final comparison
+with this check from the repository root.
+
+```sh
+python3 -B rust/migration/openers/statement_pages.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check rust/migration/results/word/statement-pages-before.json
+```
+
+Repeat with `--smoke` on the original hosts and native binary,
+omitting `--bench-book` on bare WASM. The check ignores timing
+and verifies both states of every case. The [31 inputs](openers/statement-pages.mjs)
+use the book measurement environment. The
+[report](results/word/statement-pages-before.json) gives medians of
+per-input p50 / p95 / p99 in ms. The host columns time a full
+composition with the changed source. Rust retains the session
+and applies one edit. The Rust baseline renders detached leads as titles.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Full | .097542 / .123584 / .200916 | .096167 / .120083 / .312250 | .068250 / .069458 / .073167 | .086458 / .090917 / .093667 |
+| Changed | .095125 / .117875 / .354333 | .092166 / .120792 / .238875 | .028458 / .028750 / .029541 | .036917 / .039459 / .041000 |
+
+Direct composition requests 192,282 bytes in 1,223 allocations
+at the median. An edit requests 80,080 bytes in 756. Peak RSS
+in column order was 736,608,256 / 685,703,168 / 182,517,760 /
+460,783,616 bytes including loaded resources. The two example
+executables are 10,762,720 and 11,589,340 bytes.

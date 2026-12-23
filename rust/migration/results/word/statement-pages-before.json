@@ -1,0 +1,578 @@
+{
+  "inputs": "2a415ddc86c8ed415757e7dce9bbf556442d473e4e114ae22014d7eb8f9fe661",
+  "reference": "67f4c2fea2544fb1ee4f9901fdd330e8213c32cc1aeeffdfc0fdfb40bdaf71aa",
+  "direct": "e054fe3c99511a6ffd98ae61ab11514cd937bcf1f3e4eb99cb7e0d7b0a779e70",
+  "totals": {
+    "states": 62,
+    "pages": 66,
+    "boxes": 70,
+    "blocks": 296,
+    "lines": 299,
+    "markers": 101,
+    "detached": 54,
+    "detachedLines": 57
+  },
+  "equal": {
+    "all": 10,
+    "pages": 62,
+    "frames": 12,
+    "headings": 10,
+    "order": 10,
+    "generated": 10,
+    "markers": 62,
+    "text": 10,
+    "sources": 10,
+    "positions": 10,
+    "warnings": 62
+  },
+  "different": {
+    "statements/plain/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/plain/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/ordered/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/ordered/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/list-body/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/list-body/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/prefix/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/prefix/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/keep/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/keep/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/no-title/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/no-title/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/label/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/label/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/marker/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/marker/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/suffix/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/suffix/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/without-stop/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/without-stop/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/roman/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/roman/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/italic/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/italic/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/italic-body/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/italic-body/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/end/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/end/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/wrap/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/wrap/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/before/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/nested/open": [
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/nested/edit": [
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/counted/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/counted/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/table/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/table/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/code/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/code/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/heading/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/heading/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/empty/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/formula/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/formula/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/task/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/task/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/split/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/split/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/join-list/open": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "statements/split-prose/edit": [
+      "frames",
+      "headings",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions"
+    ]
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.097542,
+          0.123584,
+          0.200916
+        ],
+        "changed": [
+          0.095125,
+          0.117875,
+          0.354333
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.096167,
+          0.120083,
+          0.31225
+        ],
+        "changed": [
+          0.092166,
+          0.120792,
+          0.238875
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.06825,
+          0.069458,
+          0.073167
+        ],
+        "edit": [
+          0.028458,
+          0.02875,
+          0.029541
+        ]
+      },
+      "requests": {
+        "compose": [
+          1223,
+          1223,
+          1223
+        ],
+        "edit": [
+          756,
+          756,
+          756
+        ]
+      },
+      "bytes": {
+        "compose": [
+          192282,
+          192282,
+          192282
+        ],
+        "edit": [
+          80080,
+          80080,
+          80080
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.086458,
+          0.090917,
+          0.093667
+        ],
+        "edit": [
+          0.036917,
+          0.039459,
+          0.041
+        ]
+      }
+    }
+  }
+}

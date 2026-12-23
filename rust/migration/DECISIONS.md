@@ -7881,3 +7881,25 @@ An absent character in the supplied font is an independent failure.
 Report font diagnostics and validation failures as such. A Unicode
 value recovered through an extraction map does not prove that the
 font contains the corresponding glyph.
+
+## 285 — Detach an owed run-in at the first child boundary (#2653)
+
+Resolve attachment during numbering. A paragraph or quote may host
+a run-in. For any other first child, including the closing delimiter
+of an empty group, put the same lead on a generated body paragraph
+inside the frame. It owns the counter, optional note and suffix.
+Its position in the expanded stream precedes the child. Explicit
+title placement retains the separate title style.
+
+Keep the child as the source anchor. Every line of the detached
+paragraph has an empty interval at that boundary, even when the
+heading wraps. The first list marker, its task state and the
+first editable character belong to the following item. A consumer
+can query the paragraph and export it in reading order. An import
+can identify a change to it and refuse that edit. Never manufacture
+a character range by extending the empty interval into the child.
+
+Keep paragraph generation in the shared plan. Numbering, text
+style, frame geometry, navigation and publication must agree on
+the same position. Verify a switch in either direction during an
+edit and check the whole retained result against a fresh run.
