@@ -21451,3 +21451,49 @@ python3 -B "$o/body_warnings.py" "$D" --related "$regular" "$bold" "$proofs" "$t
 Use output directories for `--word-fit` with the regular face
 alias and with `--true-bold`, then `--proofs` and `--tabs`.
 `tabsBefore` is the pre-change smoke recording of the last set.
+
+### Principal page columns after #2669
+
+Use [the principal controls](#principal-page-columns-before-2669)
+with unchanged JS recordings and isolated 566055796 builds.
+[Median p50 / p95 / p99](results/typography/principal-capacity.json)
+in µs on the same M4 during the build and smoke checks.
+
+| Operation | Native | Bare WASM |
+| --- | --- | --- |
+| Compose | 149.271 / 483.667 / 745.729 | 171.250 / 337.438 / 653.667 |
+| Changed | 62.729 / 139.750 / 220.563 | 75.292 / 140.167 / 237.979 |
+
+Peak process RSS was 182321152 / 457179136 B. Both native
+drivers are 10898528 B. Bare WASM shrank from 11745306 to
+11745189 B. The [interleaved check](results/typography/principal-cost.json)
+uses the two revisions alone, in the order `ABBA` three
+times, 101 samples after five warm-ups in every pass.
+Alternate target order starting with native. A reuses
+the before binary. B is 566055796. Put each driver output
+in `$runs/<letter><pass>-<target>.jsonl` where pass counts
+from zero and target is `direct` or `bare`. The checker
+verifies the 60 original and 60 edited states against the
+matching revision on every pass.
+
+| Target | Operation | A median p50 / p95 / p99 (µs) | B median p50 / p95 / p99 (µs) |
+| --- | --- | --- | --- |
+| Native | Compose | 121.875 / 205.510 / 333.073 | 122.479 / 218.355 / 377.698 |
+| Native | Edit | 45.719 / 74.646 / 118.469 | 45.584 / 74.886 / 122.500 |
+| Bare WASM | Compose | 171.365 / 339.781 / 559.854 | 172.948 / 288.281 / 584.375 |
+| Bare WASM | Edit | 76.271 / 136.417 / 243.333 | 76.677 / 105.427 / 190.573 |
+
+Native p95 is 6.2% higher for composition and 0.3% higher
+for edits. Median calls / requested bytes go from 1154 /
+258122 to 1153.5 / 257450 on compose and from 641.5 /
+126991.5 to 641 / 126319.5 on edit. These short paragraphs
+do different layout work under the opt-out. Recheck a
+longer publication before extrapolating either series.
+
+```sh
+p=migration/results/typography/principal
+python3 -B migration/openers/mixed.py --principal --capacity "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --before "$p-before.json" --check "$p-capacity.json"
+python3 -B migration/openers/paired_mixed.py "$runs" "$p-before.json" "$p-capacity.json"
+cargo test --locked --no-default-features -p postext-engine --test principal_columns --test edits
+```

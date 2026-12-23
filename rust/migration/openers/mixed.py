@@ -117,6 +117,10 @@ def run(args):
         if args.principal:
             other = k.replace("/0/", "/1/")
             check(a == hosts[0][other]["control"], (k, "1.x opt-out changed a document without fences"))
+            if args.capacity:
+                check(b == direct[other]["control"], (k, "native opt-out changed a document without fences"))
+                if k.split("/")[1] in ("single", "double", "three"):
+                    check(a == b, (k, "ordinary page columns changed"))
         before[k], after[k] = digest(a), digest(b)
         for i, (x, y) in enumerate(zip(a, b)):
             details = evidence(x, y, counts)
@@ -157,6 +161,9 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "grids", "inside", "space", "titles", "labels", "principal", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "grids", "inside", "space", "titles", "labels", "principal", "capacity", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
-    run(parser.parse_args())
+    args = parser.parse_args()
+    if args.capacity and not args.principal:
+        parser.error('--capacity requires --principal')
+    run(args)

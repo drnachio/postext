@@ -15209,3 +15209,19 @@ There is no general guarantee of visibility with substituted
 fonts. Embed the actual measured faces where licensed and
 inspect the last lines on the destination system. The check
 does not simulate Microsoft Word.
+
+### Principal page columns after #2669
+
+[Repeat the opt-out comparison](BENCHMARKS.md#principal-page-columns-after-2669).
+Both Rust builds preserve all 60 pairs of original and
+modified layouts when toggling `layout.flowColumns` without
+a fence. In the 44-paragraph example the single, double
+and triple layouts use five, three and two sheets. Native
+agrees with both 1.x hosts on all 120 page sequences, all
+2440 rows of text and their sources, 102 body placements
+and 72 complete states, up from 54. All 48 residuals use
+a side frame (#2670). The [separate fence set](#flowing-columns-before-2622)
+gains four matches, to 112 of 256, before any changes to
+the group layout itself. The native tests also check that
+a note anchored in the second column stays there and the
+45 existing retained-edit tests pass.

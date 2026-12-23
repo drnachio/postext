@@ -9,19 +9,29 @@ from mixed import check, digest, read, timed
 
 def measure(folder, files):
     controls = [json.loads(p.read_text()) for p in files]
-    for prop in ('inputs', 'reference'):
-        check(controls[0][prop] == controls[1][prop], prop)
-    result = dict(order='ABBA' * 3, samples=101, warmups=5, inputs=controls[0]['inputs'])
+    # The ordinary page probe hashes each document first. Keep both
+    # published hash schemes so the historical baselines stay usable.
+    nested = 'native' in controls[0]
+    if nested:
+        check(controls[0]['reference'] == controls[1]['reference'], 'ordinary page reference')
+        inputs = controls[0]['reference']['inputs']
+    else:
+        for prop in ('inputs', 'reference'):
+            check(controls[0][prop] == controls[1][prop], prop)
+        inputs = controls[0]['inputs']
+    result = dict(order='ABBA' * 3, samples=101, warmups=5, inputs=inputs)
     for target in ('direct', 'bare'):
         summary = result[target] = {}
         for label, expected in zip('AB', controls, strict=True):
             runs = []
+            target_hash = expected['native' if nested else 'direct']
             for n, key in enumerate(result['order']):
                 if key != label:
                     continue
                 path = folder / f'{label}{n}-{target}.jsonl'
                 measurements = read(path)
-                check(digest({k: r['control'] for k, r in measurements.items()}) == expected['direct'], path)
+                payloads = {k: digest(r['control']) if nested else r['control'] for k, r in measurements.items()}
+                check(digest(payloads) == target_hash, path)
                 runs.append(timed(measurements))
             data = {}
             for field, ops in runs[0].items():
@@ -30,7 +40,7 @@ def measure(folder, files):
                     samples = zip(*(r[field][name] for r in runs), strict=True)
                     data[field][name] = [round(median(s), 7) for s in samples]
             print(target, label, data)
-            summary[label] = dict(control=expected['direct'], runs=runs, medians=data)
+            summary[label] = dict(control=target_hash, runs=runs, medians=data)
     return result
 
 
