@@ -66,6 +66,9 @@ struct Pagination {
     // A heading refund returns the box height, keeping any collapsed
     // space in that column without stretching its last text fragment.
     heading_space: BTreeMap<(usize, usize, usize), f64>,
+    // A directive consumes room without increasing the height of
+    // either neighbouring fragment. Keep ordinary slices compact.
+    gaps: BTreeMap<(usize, usize, usize), f64>,
     blanks: Vec<Padding>,
     requested_pages: usize,
     fixed: BTreeMap<usize, (usize, usize)>,
@@ -81,6 +84,9 @@ struct Padding {
 }
 
 impl Pagination {
+    fn gap(&self, s: &Slice) -> f64 {
+        self.gaps.get(&(s.page, s.column, s.item)).copied().unwrap_or(0.)
+    }
     fn last_cut(&self, page: usize) -> Option<f64> {
         self.caps.range((page, 0)..=(page, usize::MAX)).next_back().map(|(_, cut)| cut.depth)
     }
@@ -170,6 +176,9 @@ pub(super) enum RowOrigin {
 
 struct Geometry<'a> {
     rows: RowOrigin,
+    // The local restart paths only accept plain paragraphs. A full
+    // run also has authored heading names to resolve at each boundary.
+    chapters: &'a [Arc<crate::ParsedChapter>],
     styles: &'a crate::Styles,
     max_pages: usize,
 }
@@ -181,6 +190,7 @@ struct Flow {
     band: usize,
     balance: bool,
     manual_end: bool,
+    following_space: f64,
     heading_follows: bool,
     deferred_cap: bool,
     earlier_panel: Option<panels::Offer>,
@@ -263,6 +273,12 @@ impl Flow {
             let next = items.get(i + 1);
             let next_heading = next.map_or(self.heading_follows, |n| matches!(n.role, Role::Heading(_)));
             let heading_run = next_heading && matches!(item.role, Role::Heading(_));
+            let head = if let Role::Heading(n) = item.role {
+                let b = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index));
+                Some(plan.styles.heading_grid(n, b))
+            } else {
+                None
+            };
             let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
             for (on, bit) in [
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
@@ -285,7 +301,14 @@ impl Flow {
                     BLK_FLAG_KEEP_WITH_NEXT,
                 ),
                 (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
-                (next.is_some() || self.manual_end, BLK_FLAG_HAS_NEXT),
+                (head.is_some_and(|g| g.regain) && !style.snap && !next_heading, BLK_FLAG_REGAIN_GRID),
+                (
+                    head.is_some()
+                        && body["snapTopToGrid"] == true
+                        && next.is_some_and(|n| matches!(n.role, Role::Paragraph | Role::Quote)),
+                    BLK_FLAG_NEXT_SNAPS_TOP,
+                ),
+                (next.is_some() || self.manual_end || self.following_space > 0., BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
@@ -295,7 +318,7 @@ impl Flow {
                         _ if matches!(item.role, Role::Formula) => {
                             plan.styles.settings["math"]["snapTopToGrid"] == true
                         }
-                        _ => body["snapTopToGrid"] == true,
+                        _ => head.map_or_else(|| body["snapTopToGrid"] == true, |g| g.top),
                     },
                     BLK_FLAG_SNAP_TOP_TO_GRID,
                 ),
@@ -384,7 +407,7 @@ impl Flow {
                     .iter()
                     .rev()
                     .take_while(|s| s.page == section as usize)
-                    .map(|s| s.y + s.depth - space.top(section, s.column as u32))
+                    .map(|s| s.y + s.depth + out.gap(s) - space.top(section, s.column as u32))
                     .fold(self.top, f64::max);
                 self.top = 0.;
                 begins = FlowCursor {
@@ -447,7 +470,7 @@ impl Flow {
                     limits: FlowLimits { frames: &probe, openings: &self.openings },
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
-                FlowEdges { heading_start, ..FlowEdges::default() },
+                FlowEdges { heading_start, following_space: self.following_space },
                 |event| {
                     if record && event.spacing > 0. {
                         rewinds.push(event);
@@ -740,7 +763,22 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                     out.numbers.insert(page + usize::from(occupied), *change);
                 }
                 Control::Skip(amount) => {
-                    flow.cursor.used_height = (flow.cursor.used_height + amount).min(config.col_height);
+                    let c = &mut flow.cursor;
+                    if c.blocks_in_col > 0
+                        && let Some(s) = out
+                            .slices
+                            .last()
+                            .filter(|s| s.page == c.page_index as usize && s.column == c.col_index as usize)
+                    {
+                        let free = space.available(c.page_index, c.col_index, false, config.col_height)
+                            - flow.top
+                            - c.used_height;
+                        let charge = amount.min(free.max(0.));
+                        if charge > 0. {
+                            *out.gaps.entry((s.page, s.column, s.item)).or_default() += charge;
+                            c.used_height += charge;
+                        }
+                    }
                 }
             }
             i += 1;
@@ -797,6 +835,8 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
         flow.manual_end =
             matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
+        flow.following_space =
+            if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
         flow.closing = items.get(end).is_none_or(|next| {
             matches!(
                 next.content,
@@ -1049,7 +1089,12 @@ pub(super) fn paginate(
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
     let style = &plan.styles.page;
-    let geometry = Geometry { rows: RowOrigin::Paragraph, styles: plan.styles, max_pages: plan.max_pages };
+    let geometry = Geometry {
+        rows: RowOrigin::Paragraph,
+        chapters: plan.chapters,
+        styles: plan.styles,
+        max_pages: plan.max_pages,
+    };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
     if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {

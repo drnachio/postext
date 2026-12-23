@@ -91,7 +91,7 @@ pub(super) fn check(
 pub(super) mod lists;
 use lists::Lists;
 
-fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> {
+fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) -> Option<Item> {
     let attr = |key: &str| b.attrs.get(key).map(String::as_str);
     let command = match name {
         "pagebreak" => {
@@ -100,14 +100,7 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> 
         }
         "columnbreak" => Control::Break { target: PageBreak::Column, force: false, manual: true },
         "numbering" => Control::Number(super::Numbering::read(attr("startAt"), attr("format"), &plan.styles.locale)),
-        "space" => Control::Skip(
-            attr("lines")
-                .and_then(|s| s.parse::<f64>().ok())
-                .filter(|n| n.is_finite())
-                .unwrap_or(1.0)
-                .clamp(0.0, 10000.0)
-                * plan.styles.body.text.leading,
-        ),
+        "space" => Control::Skip(crate::markup::space::lines(attr("lines")) * leading),
         _ => return None,
     };
     Some(Item::control(id, command, plan.styles))
@@ -413,7 +406,7 @@ pub(super) fn all(
                         list.push(Item::control(id, Control::Comic { fence, spread: script.is_spread() }, plan.styles));
                         continue;
                     }
-                    if let Some(item) = control(plan, id, b, name) {
+                    if let Some(item) = control(plan, id, b, name, enclosing.text.leading) {
                         list.push(item);
                         continue;
                     }

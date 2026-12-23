@@ -542,7 +542,14 @@ impl ParagraphStyle {
         Ok(p)
     }
 
-    pub(super) fn heading(&self, n: u64, full: &Value, page: &PageStyle, config: &Value, locale: &str) -> Result<Self> {
+    pub(super) fn heading(
+        &self,
+        n: u64,
+        full: &Value,
+        page: &PageStyle,
+        config: &Value,
+        locale: &str,
+    ) -> Result<(Self, super::HeadingGrid)> {
         let base = &full["headings"];
         let level =
             |v: &Value| array(&v["levels"]).iter().find(|item| item["level"] == n).cloned().unwrap_or(Value::Null);
@@ -579,7 +586,7 @@ impl ParagraphStyle {
         p.text.italic_color = p.text.color;
         p.text.bold_color = p.text.color;
         p.text.bold_weight = p.text.weight.max(700);
-        Ok(p)
+        Ok((p, super::HeadingGrid::default().overlay(&resolved)))
     }
 }
 

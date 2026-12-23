@@ -16,6 +16,7 @@ pub(crate) mod part;
 mod quotes;
 mod rewrite;
 pub(crate) use rewrite::glossary::BookGlossary;
+pub(crate) mod space;
 mod text;
 
 use crate::sequence::Sequence;

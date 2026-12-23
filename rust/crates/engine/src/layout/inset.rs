@@ -57,6 +57,7 @@ pub(super) struct Frame {
     left: f64,
     top: f64,
     bottom: f64,
+    trailing: f64,
     first: Header,
     next: Header,
     title: Arc<Text>,
@@ -227,6 +228,7 @@ impl Scope {
                 left,
                 top,
                 bottom: px(&cfg["padding"]["bottom"]),
+                trailing: 0.,
                 first,
                 next,
                 title: Arc::new(Text::plain(title, 0)),
@@ -258,9 +260,10 @@ impl Scope {
             frame.end = index;
         }
         let mut pending = 0_f64;
+        let mut gap = 0_f64;
         for mut child in list.split_off(self.start) {
             if let Content::Control(Control::Skip(amount)) = child.content {
-                pending += amount;
+                gap += amount;
                 continue;
             }
             if child.lines() == 0 {
@@ -273,13 +276,19 @@ impl Scope {
             if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
                 frame.indivisible.push(start);
             }
+            // Authored space adds to the collapsed margins. At the
+            // head it needs a visible title to separate from the text.
             let before = if start == 0 {
+                if frame.first.lines.is_empty() {
+                    gap = 0.;
+                }
                 0.
             } else if child.style.before < 0. || pending < 0. {
                 (pending + child.style.before).max(-frame.prefix[start])
             } else {
                 pending.max(child.style.before)
             };
+            let before = before + std::mem::take(&mut gap);
             pending = child.style.after;
             let mut bottom = frame.prefix[start] + before;
             for i in 0..child.lines() {
@@ -292,6 +301,8 @@ impl Scope {
             }
             frame.children.push(Child { item: child, rows: start..frame.rows(), before });
         }
+        // A trailing directive also sizes an otherwise empty answer box.
+        frame.trailing = gap;
         list.push(Item {
             id: self.id,
             role: Role::Callout,
@@ -309,11 +320,15 @@ impl Frame {
         if start == 0 { &self.first } else { &self.next }
     }
     fn skipped(&self, start: usize) -> f64 {
+        if start == 0 {
+            return 0.;
+        }
         let i = self.children.partition_point(|c| c.rows.end <= start);
         self.children.get(i).filter(|c| c.rows.start == start).map_or(0., |c| c.before)
     }
     fn body_depth(&self, rows: Range<usize>) -> f64 {
-        (self.prefix[rows.end] - self.prefix[rows.start] - self.skipped(rows.start)).max(0.)
+        let tail = if rows.end == self.rows() { self.trailing } else { 0. };
+        (self.prefix[rows.end] - self.prefix[rows.start] - self.skipped(rows.start) + tail).max(0.)
     }
     pub fn depth(&self, rows: Range<usize>) -> f64 {
         self.top + self.header(rows.start).height + self.body_depth(rows) + self.bottom

@@ -188,13 +188,36 @@ pub struct Styles {
     pub named_headings: BTreeMap<String, Vec<Arc<ParagraphStyle>>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
+    heading_grid: [HeadingGrid; 6],
     part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
 
+// Start and following-edge rules remain independent of full-height
+// snapping. Resolve them with the same precedence as the heading font.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct HeadingGrid {
+    pub top: bool,
+    pub regain: bool,
+}
+impl HeadingGrid {
+    fn overlay(self, settings: &Value) -> Self {
+        Self {
+            top: settings["snapTopToGrid"].as_bool().unwrap_or(self.top),
+            regain: settings["regainGrid"].as_bool().unwrap_or(self.regain),
+        }
+    }
+}
+
 impl Styles {
+    pub(crate) fn heading_grid(&self, n: u8, b: Option<&Block>) -> HeadingGrid {
+        let base = self.heading_grid.get(n.wrapping_sub(1) as usize).copied().unwrap_or_default();
+        b.and_then(|b| crate::math::numbering::heading_style(b, &self.settings))
+            .map_or(base, |(_, named)| base.overlay(named))
+    }
+
     // Shared by native measurement and reflowable reading formats. Applies
     // to the body only. The checkbox retains its own level's color.
     pub(crate) fn completed_task(&self) -> (bool, Option<Color>) {
@@ -383,8 +406,11 @@ impl Styles {
             if body["hangingIndent"] == true { quote.indent = first } else { quote.first_indent = first }
         }
         let mut headings = Vec::with_capacity(6);
-        for n in 1..=6 {
-            headings.push(Arc::new(main.heading(n, &full, &page, config, locale)?));
+        let mut heading_grid = [HeadingGrid::default(); 6];
+        for (i, grid) in heading_grid.iter_mut().enumerate() {
+            let (style, rules) = main.heading(i as u64 + 1, &full, &page, config, locale)?;
+            *grid = rules;
+            headings.push(Arc::new(style));
         }
         let mut named_headings = BTreeMap::new();
         for v in array(&full["headingStyles"]) {
@@ -442,6 +468,7 @@ impl Styles {
             grid,
             body: Arc::new(main),
             headings,
+            heading_grid,
             named_headings,
             quote: Arc::new(quote),
             note: Arc::new(note),

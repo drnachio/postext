@@ -80,7 +80,8 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
             },
         });
     }
-    let plan = Geometry { rows: super::RowOrigin::Paragraph, styles: old.styles(), max_pages: usize::MAX };
+    let plan =
+        Geometry { chapters: &[], rows: super::RowOrigin::Paragraph, styles: old.styles(), max_pages: usize::MAX };
     let placement = placement(&plan, &items, job)?;
     if placement.slices.len() != items.len() {
         return Ok(None);

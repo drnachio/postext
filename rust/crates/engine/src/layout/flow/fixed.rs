@@ -308,7 +308,12 @@ impl Prepared {
                 self.pictures.push(s);
             }
         }
-        let geometry = Geometry { rows: super::RowOrigin::Frame, styles: plan.styles, max_pages: plan.max_pages };
+        let geometry = Geometry {
+            chapters: plan.chapters,
+            rows: super::RowOrigin::Frame,
+            styles: plan.styles,
+            max_pages: plan.max_pages,
+        };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
         if let Some(originals) = trials.originals.take() {
             originals.restore(&mut stories);

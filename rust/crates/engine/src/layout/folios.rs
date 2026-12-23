@@ -15,12 +15,7 @@ fn positive(raw: &str) -> Option<i64> {
     let s = raw.trim();
     let mut n = 0i64;
     for c in s.strip_prefix('+').unwrap_or(s).chars() {
-        let d = match c {
-            '0'..='9' => c as u32 - '0' as u32,
-            '٠'..='٩' => c as u32 - '٠' as u32,
-            '۰'..='۹' => c as u32 - '۰' as u32,
-            _ => return None,
-        };
+        let d = crate::markup::space::digit(c)?;
         n = n.checked_mul(10)?.checked_add(i64::from(d))?;
     }
     (n > 0).then_some(n)

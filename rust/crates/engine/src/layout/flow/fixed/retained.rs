@@ -208,7 +208,8 @@ impl Isolated {
         job: &Job<'_>,
     ) -> Result<Option<Page>> {
         let mut stories = Vec::with_capacity(self.stories.len());
-        let geometry = Geometry { rows: super::super::RowOrigin::Frame, styles: old.styles(), max_pages: 1 };
+        let geometry =
+            Geometry { chapters: &[], rows: super::super::RowOrigin::Frame, styles: old.styles(), max_pages: 1 };
         let mut found = false;
         for members in &self.stories {
             job.cancel.check()?;

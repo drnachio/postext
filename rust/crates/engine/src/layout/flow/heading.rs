@@ -13,6 +13,17 @@ pub(super) struct Boundary {
     pub reservation: Option<f64>,
 }
 
+pub(super) fn space_after(items: &[Item]) -> f64 {
+    items
+        .iter()
+        .map_while(|item| match &item.content {
+            Content::Control(Control::Skip(amount)) => Some(*amount),
+            Content::Control(Control::Break { manual: true, .. } | Control::Number(_)) => Some(0.),
+            _ => None,
+        })
+        .sum()
+}
+
 impl Flow {
     /// A page-wide title and the following column headings belong to
     /// separate solver runs. Probe the latter with the former already
@@ -58,6 +69,7 @@ impl Flow {
             }));
         self.heading_follows = false;
         self.manual_end = false;
+        self.following_space = 0.;
         self.pack(plan, &following[..following.len().min(count + 1)], cfg.baseline_grid);
         for (i, &extra) in extras.iter().take(count).enumerate() {
             let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
@@ -95,7 +107,7 @@ impl Flow {
                 // A fresh band after a spanning figure has no text to close.
                 return;
             }
-            last = Some(last.unwrap_or(0.).max(s.y + s.depth));
+            last = Some(last.unwrap_or(0.).max(s.y + s.depth + out.gap(s)));
             if s.wide && !s.floating {
                 break;
             }
@@ -154,7 +166,7 @@ impl Flow {
                 title
             };
             let min_lines = min_lines.max(next.initial().map_or(1, |cap| cap.sink));
-            let gap = if let Content::Control(Control::Skip(amount)) = &next.content { *amount } else { 0. };
+            let gap = space_after(&items[1..]);
             if let Content::Inset(frame) = &next.content
                 && !next.style.span
                 && next.style.break_before == PageBreak::Auto

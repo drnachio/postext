@@ -319,6 +319,14 @@ impl<'a> Bands<'a> {
             piece.column = self.columns.len() + s.column;
             append(geometry, item, s, piece, &mut self.slots[s.column], fragments);
         }
+        let gap = self.layout.gap(s);
+        if gap > 0. {
+            let pos = &mut self.used[s.column];
+            pos.bottom += gap;
+            if let Some(free) = &mut pos.remaining {
+                *free = (*free - gap).max(0.);
+            }
+        }
     }
     pub fn finish(mut self) -> Arc<[Column]> {
         // A keep-with-next rollback may leave the last band empty.

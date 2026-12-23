@@ -127,7 +127,7 @@ impl Flow {
                 .iter()
                 .rev()
                 .take_while(|s| s.page == page as usize)
-                .map(|s| s.y + s.depth - space.top(page, s.column as u32))
+                .map(|s| s.y + s.depth + out.gap(s) - space.top(page, s.column as u32))
                 .fold(self.top, f64::max);
             self.top = 0.;
             self.cursor = FlowCursor {
