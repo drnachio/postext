@@ -7306,3 +7306,32 @@ The separate overlapping facsimile guard of decision 262 remains in
 effect. Reuse the 1.x map. Old importers still need the reader fix
 when more than one copy is changed. Publishing every copy as a generated
 label would take away the existing edit path.
+
+## 268 — Separate Word visibility from source ownership (#2633)
+
+An editor can keep a heading in its original bookmark while hiding
+its text in the printed document. This happens in a styled title page,
+a hidden structural heading or a neutral manuscript. Suppressing that
+text in a three-way merge turns an untouched chapter into a deletion.
+Conversely, an invisible run outside any mapped bookmark is insufficient
+evidence of an addition to the adjacent source paragraph.
+
+* Visible conversion excludes vanished runs. Inspection can describe
+  their presence. A revision reads their characters and formatting at
+  the active source address, preserving UTF-16 offsets, tracked text
+  and annotations. This is separate from changing hidden paragraph
+  properties in the source.
+* A surviving bookmark containing a deliberately cleared value carries
+  a deletion. When the bookmark of an explicitly hidden heading is
+  missing, preserve its original text. The direct reader also reports
+  missing bookmarks. A file without an export map needs its existing
+  conversion or reconstruction path.
+* Some editors start the next bookmark immediately before closing the
+  previous one at the same text position. Accept this order only for
+  distinct ids with the previous end as the next sibling element.
+  Keep refusing duplicate identities, actual overlaps, incomplete
+  bookmarks or truncated fields. This is a read-side compatibility
+  rule. Writers still close a fragment before opening the next one.
+* Check each writer against the complete revision operation and an
+  independent office save. A byte-stable output with a correct XML
+  projection can still be unsafe to reimport.

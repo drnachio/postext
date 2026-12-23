@@ -8,7 +8,7 @@ struct Replay {
     source: Option<Document>,
     buffer: Vec<u8>,
     input: Arc<[u8]>,
-    result: Option<Revision>,
+    result: Option<postext_engine::Result<Revision>>,
 }
 
 thread_local! {
@@ -43,7 +43,7 @@ pub extern "C" fn review_load() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn review_run() {
-    REPLAY.with_borrow_mut(|r| r.result = Some(apply(&r.input, r.source.as_ref().unwrap()).unwrap()))
+    REPLAY.with_borrow_mut(|r| r.result = Some(apply(&r.input, r.source.as_ref().unwrap())))
 }
 
 #[unsafe(no_mangle)]

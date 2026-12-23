@@ -22,7 +22,13 @@ fn apply(bytes: &Arc<[u8]>, source: &Document) -> postext_engine::Result<Revisio
 }
 
 #[cfg(feature = "publication")]
-fn observed(r: &Revision) -> Value {
+fn observed(result: &postext_engine::Result<Revision>) -> Value {
+    // Preserve an individual refusal as evidence without losing the
+    // remaining controls. Comparators still fail on unexpected refusals.
+    let r = match result {
+        Ok(revision) => revision,
+        Err(e) => return json!({"error":e.to_string()}),
+    };
     let diagnostics = r.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>();
     json!({"markdown":r.document.chapter(0).unwrap().source.text(), "edits":shared::edits(r),
         "diagnostics":diagnostics,"changed":r.changed()})
@@ -49,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let source = shared::project(req["chapters"].as_array().ok_or("missing chapters")?)?;
         let bytes: Arc<[u8]> = fs::read(root.join(format!("{id}.docx")))?.into();
-        let data = observed(&apply(&bytes, &source)?);
+        let data = observed(&apply(&bytes, &source));
         let mut row = json!({"id":id,"result":data});
         if !smoke {
             let mut times = Vec::with_capacity(101);
@@ -58,7 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             for n in -4..101 {
                 let (r, b) = allocations::totals();
                 let t = Instant::now();
-                let revision = apply(&bytes, &source)?;
+                let revision = apply(&bytes, &source);
                 let ms = t.elapsed().as_secs_f64() * 1000.;
                 let (end_r, end_b) = allocations::totals();
                 if n >= 0 {

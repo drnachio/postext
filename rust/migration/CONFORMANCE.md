@@ -12487,3 +12487,64 @@ python3 -B migration/openers/flow.py "$d" "$d/direct" --details \
 
 This gate inspects the actual DOCX packages and records any divergence.
 It does not compare the line breaking of a third-party word processor.
+
+## Keep mapped hidden text during Word review (#2633)
+
+The [numbered heading](openers/preview/hidden.docx) comes from the
+`hidden-number-formatted` control. Its generated number and title
+have separate bookmarks and both runs have `w:vanish`. The source
+still contains the title. This [initial
+recording](results/heading-hidden-before.json) uses the readers from
+2972defd0 with the probes from this change. A refusal is now a row
+the comparator must evaluate. A bad package can no longer end the
+measurement before the other inputs run.
+
+Use the [fifty story controls](#word-heading-stories-without-layout-2628)
+under `$d/main` and the [additional controls](#additional-logical-word-controls-2628)
+under `$d/details`. Use the same producer directories for both runs,
+including the expanded native writer that first passed the additional
+controls. The reader and the writer can be built independently. From
+`rust/`, set `office` to the LibreOffice executable. Use a fresh
+absolute directory `d` without spaces, and the same environment as
+the story controls.
+
+~~~sh
+for who in original direct
+do
+  from=wasm
+  if [ "$who" = direct ]; then from=direct; fi
+  a="$d/main/$from"
+  b="$d/details/$from"
+  mkdir -p "$d/saves/$who"
+  "$office" "-env:UserInstallation=file://$d/profile-$who" --headless \
+    --norestore --convert-to docx --outdir "$d/saves/$who" \
+    "$a/hidden-formatted.docx" "$a/hidden-semantic.docx" \
+    "$a/without-title-formatted.docx" "$a/cover-formatted.docx" \
+    "$b/hidden-number-formatted.docx" "$b/hidden-number-semantic.docx"
+done
+cargo build --locked --release -p postext-engine --example title_review
+cargo build --locked --release -p postext-engine --example title_review --target wasm32-unknown-unknown
+python3 -B migration/openers/hidden.py "$d/edits" --prepare \
+  "$d/main/wasm" "$d/main/direct" "$d/details/wasm" "$d/details/direct" --saved "$d/saves"
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$d/edits" "$h" > "$d/edits/$h.jsonl"
+done
+env PATH="" "$t/release/examples/title_review" "$d/edits" > "$d/edits/direct.jsonl"
+node migration/openers/review.mjs "$d/edits" bare "$t/wasm32-unknown-unknown/release/examples/title_review.wasm" > "$d/edits/bare.jsonl"
+p=migration/results/heading-hidden
+python3 -B migration/openers/hidden.py "$d/edits" --saved "$d/saves" --check "$p-before.json"
+~~~
+
+Out of 228 untouched packages per reader, the Rust preview lost
+the title in 12. Both JS modes preserved all 228. Of 58 deliberate
+variations the Rust readers failed 46 and the JS readers failed four.
+The latter dropped an explicitly hidden title with its bookmark gone
+or added invisible text from outside its bookmark. Of 60 returns
+through LibreOffice 26.8.2.2, the Rust readers produced 32 wrong
+chapters and refused 20 more. LibreOffice kept the text. In a numbered
+heading it could start the next bookmark at the same text position
+just before ending the previous one. All 60 office returns passed in
+JS. The [test](openers/hidden.py) checks complete Markdown, edit
+details, changes, errors, diagnostics and the two pairs of hosts. The
+saved packages can acquire fresh dates and identifiers on a later save.

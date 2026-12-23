@@ -17687,3 +17687,27 @@ Native median requests went from 726.5 to 722, median bytes from 279,014
 to 279,765.5. The native and bare probes were 1,377,520 and 1,237,711
 bytes. The Rust probes in this run also include the evolving story
 writer in the build tree. No writer executes in the timed loop.
+
+## Word visibility and revisions before #2633
+
+[Reader baseline](results/heading-hidden-before.json) for the [346
+reviews per host](CONFORMANCE.md#keep-mapped-hidden-text-during-word-review-2633)
+on Apple M4 with 32 GiB. Inputs and current chapters are available
+before timing. This includes parsing the package and applying its
+review. Each entry is the median across files of a within-file
+percentile in milliseconds, after five calls and 101 measured calls
+per file. Both JS backends use the same JS reader. Other build and
+corpus jobs were active. The rejection paths do less work and remain
+in the recording.
+
+| Reader | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| JS with WASM | 0.702354 | 1.206250 | 1.462875 |
+| JS with Node addon | 0.726021 | 1.586104 | 2.456730 |
+| Native Rust | 0.193833 | 0.443146 | 0.739146 |
+| Bare WASM | 0.441396 | 1.145667 | 2.228313 |
+
+The Rust executable was 1,377,712 bytes and its WASM counterpart was
+1,238,405 bytes. The median of direct per-file medians was 639
+allocation requests and 243,638 requested bytes. Preserve the incorrect
+results when comparing a later implementation.
