@@ -123,6 +123,10 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('markupNotices', { revision: 0 });
       session.markupNotices(2);
       expect(send).toHaveBeenLastCalledWith('markupNotices', { revision: 2 });
+      session.contentNotices();
+      expect(send).toHaveBeenLastCalledWith('contentNotices', { revision: 0 });
+      session.contentNotices(2);
+      expect(send).toHaveBeenLastCalledWith('contentNotices', { revision: 2 });
       session.mediaNotices();
       expect(send).toHaveBeenLastCalledWith('mediaNotices', { revision: 0 });
       session.mediaNotices(2);

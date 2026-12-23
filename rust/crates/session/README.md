@@ -212,6 +212,7 @@ source geometry, including visual reordering.
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
+| `contentNotices` | With the matching capability, read [conversions and empty captions](#content-notices) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
@@ -332,6 +333,25 @@ the current revision after composition. Each result contains `kind`
 `source` (chapter and trimmed line offsets in both encodings) and `page`
 (zero-based or null). A stale revision fails. A repair can remove a
 notice without changing any media.
+
+### Content notices
+
+When `capabilities().contentNotices` is true, the revision-checked
+`contentNotices` request returns conversions of a Markdown table
+or picture and empty numbered captions. Each item contains `page`,
+`source` in both encodings and `resourceId`. A `gfmConverted` item
+has `construct` set to `table` or `image`. An `emptyCaption` item
+has `label` with the normalized printed words. It is also present
+in `mediaNotices`. Request either inventory for that check.
+
+When `capabilities().calloutOverflow` is true, an unsplittable
+callout in running text can produce a `calloutOverflow` finding.
+Its `source` covers the whole box. Its `page`, `columnIndex` and
+`overflowPx` locate the last fragment and its excess in layout
+pixels. This is part of `diagnostic`, `diagnostics` and the
+`content` requested with preflight. The content inventory above
+remains a separate query. An earlier build may report only
+`frame-overflow` or move part of the box onto another page.
 
 ### Media notices
 

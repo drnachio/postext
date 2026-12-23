@@ -21,6 +21,29 @@ pub(super) fn markup(view: &Snapshot) -> Value {
     )
 }
 
+pub(super) fn content(view: &Snapshot) -> Value {
+    use postext_engine::quality::ContentChange;
+    Value::Array(
+        view.content_notices()
+            .into_iter()
+            .map(|n| {
+                let mut item = json!({"resourceId":n.resource,"source":source(n.source),"page":n.page});
+                match n.change {
+                    ContentChange::PipeTable | ContentChange::Image => {
+                        item["kind"] = "gfmConverted".into();
+                        item["construct"] = if n.change == ContentChange::PipeTable { "table" } else { "image" }.into();
+                    }
+                    ContentChange::EmptyCaption { label } => {
+                        item["kind"] = "emptyCaption".into();
+                        item["label"] = label.into();
+                    }
+                }
+                item
+            })
+            .collect(),
+    )
+}
+
 pub(super) fn media(view: &Snapshot) -> Value {
     use postext_engine::quality::MediaChange;
 
@@ -55,9 +78,24 @@ pub(crate) fn diagnostics(items: &[Diagnostic]) -> Value {
     Value::Array(items.iter().map(diagnostic).collect())
 }
 
+fn placed(view: &Snapshot, index: usize, item: &Diagnostic) -> Value {
+    let mut value = diagnostic(item);
+    if item.code == "calloutOverflow"
+        && let Some(extra) = view.diagnostic_callout(index)
+    {
+        value["columnIndex"] = extra.column.into();
+        value["overflowPx"] = extra.overflow_px.into();
+    }
+    value
+}
+
+pub(super) fn composition(view: &Snapshot) -> Value {
+    Value::Array(view.diagnostics().iter().enumerate().map(|(i, d)| placed(view, i, d)).collect())
+}
+
 pub(super) fn indexed(view: &Snapshot, index: usize) -> Value {
     let Some(item) = view.diagnostic(index) else { return Value::Null };
-    let mut value = diagnostic(&item);
+    let mut value = placed(view, index, &item);
     value["line"] = view
         .diagnostic_line(index)
         .map_or(Value::Null, |id| json!({"page":id.location.page,"fragment":id.location.fragment,"line":id.line}));
@@ -91,7 +129,7 @@ pub(super) fn preflight(view: &Snapshot, content: bool) -> Result<Value> {
         "diagnostics":diagnostics(&r.diagnostics)
     });
     if content {
-        report["content"] = diagnostics(view.diagnostics());
+        report["content"] = composition(view);
     }
     Ok(report)
 }

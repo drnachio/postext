@@ -1038,6 +1038,8 @@ fn pronunciations_have_separate_source_and_glyph_coordinates() {
     }
 }
 
+#[path = "protocol/content.rs"]
+mod content;
 #[path = "protocol/divisions.rs"]
 mod divisions;
 #[path = "protocol/predictions.rs"]

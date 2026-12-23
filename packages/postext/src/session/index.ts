@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, MediaNotice, MarkupNotice, Video,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, MediaNotice, MarkupNotice, Video,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -262,6 +262,10 @@ export class NativeSession {
   /** Inspect literal fences and embeds in source order. Check capabilities().markupNotices. */
   markupNotices(revision = this.revision) {
     return this.request<MarkupNotice[]>('markupNotices', { revision });
+  }
+  /** Markdown conversions and empty captions in this revision. Check capabilities().contentNotices. */
+  contentNotices(revision = this.revision) {
+    return this.request<ContentNotice[]>('contentNotices', { revision });
   }
   /** Review the retained revision without reading the media files. Check capabilities().mediaNotices. */
   mediaNotices(revision = this.revision) {

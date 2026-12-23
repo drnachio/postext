@@ -443,7 +443,7 @@ for(const [group,items] of Object.entries(reference)){
         (i === 11 && v?.failure === 'invalid-position'))) continue;
     if (group === 'bundle-media' && i === 4 && v?.failure === 'resource') continue;
     if (group === 'literal-directives' && i === 6 && v?.failure === 'stale-revision') continue;
-    if (group === 'first-mention' && i === 8 && v?.failure === 'stale-revision') continue;
+    if ((group === 'first-mention' || group === 'callout-overflow') && i === 8 && v?.failure === 'stale-revision') continue;
     if (group === 'section-design' && (i === 8 || i === 9) && v?.failure === 'stale-revision') continue;
     if (group.startsWith('keys-')&&i===8&&v?.failure==='stale-revision') continue;
     if (v?.failure && !(group.startsWith('reading-edit-')&&i===10&&v.failure==='stale-revision' || group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {

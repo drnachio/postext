@@ -286,7 +286,8 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
     let glyphs = flag(v, "glyphs", false)?;
     match op {
         "summary"=>Ok(summary(view)),
-        "diagnostics"=>Ok(diagnostics(view.diagnostics())),
+        "diagnostics"=>Ok(findings::composition(view)),
+        "contentNotices"=>Ok(findings::content(view)),
         "mediaNotices"=>Ok(findings::media(view)),
         "markupNotices"=>Ok(findings::markup(view)),
         "review"=>review(view),

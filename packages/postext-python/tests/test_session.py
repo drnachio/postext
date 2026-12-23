@@ -128,6 +128,33 @@ def test_directive_locations_are_revision_scoped(library):
         assert s.markup_notices()[0]["source"]["start"] == {"utf8": 12, "utf16": 9}
 
 
+def test_content_and_callout_reports_in_an_edited_revision(library):
+    case = json.loads((ROOT / "rust/migration/openers/callout-warning.json").read_text(encoding="utf-8"))
+    with library.session() as s:
+        assert s.capabilities()["contentNotices"]
+        assert s.capabilities()["calloutOverflow"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(case["markdown"], config=case["config"], locale="en")
+        s.compose()
+        initial, = s.content_notices()
+        assert initial["resourceId"] == "gfm-table-f8ff80642b"
+        assert initial["kind"] == "gfmConverted" and initial["construct"] == "table"
+        assert initial["source"]["start"]["utf16"] == case["markdown"].index("| East")
+        overflow, = s.diagnostics()
+        assert overflow["code"] == "calloutOverflow"
+        assert (overflow["page"], overflow["columnIndex"], overflow["overflowPx"]) == (1, 0, 4)
+        assert s.diagnostic(0) == dict(overflow, line=None)
+        assert s.preflight(include_content=True)["content"] == [overflow]
+        at = case["markdown"].index("Three.")
+        s.edit(0, at, at, case["insert"], unit="utf16")
+        with pytest.raises(SessionError) as error:
+            s.content_notices(revision=0)
+        assert error.value.code == "stale-revision"
+        new, = s.content_notices()
+        assert new["source"]["start"]["utf16"] == initial["source"]["start"]["utf16"] + len(case["insert"])
+        assert not s.diagnostics()
+
+
 def test_media_first_use_survives_an_edit_and_rejects_stale_queries(library):
     with library.session() as s:
         assert s.capabilities()["mediaNotices"]

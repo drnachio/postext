@@ -1,0 +1,96 @@
+{
+  "markdown": "Marée.\n\n:::callout{type=\"card\"}\nOne.\n\nTwo.\n\nThree.\n:::\n\nAfter.\n\n| East | West |\n| --- | --- |\n| Bay | Bar |",
+  "insert": "More.\n\n",
+  "config": {
+    "page": {
+      "dpi": 72,
+      "width": {
+        "value": 400,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 93,
+        "unit": "pt"
+      },
+      "margins": {
+        "left": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "top": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 20,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 20,
+          "unit": "pt"
+        }
+      }
+    },
+    "bodyText": {
+      "fontFamily": "EB Garamond",
+      "fontSize": {
+        "value": 10,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 12,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left",
+      "hyphenation": {
+        "enabled": false
+      }
+    },
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "calloutStyles": [
+      {
+        "id": "card",
+        "placement": "here",
+        "keepTogether": false,
+        "marginTop": {
+          "value": 6,
+          "unit": "pt"
+        },
+        "marginBottom": {
+          "value": 6,
+          "unit": "pt"
+        },
+        "padding": {
+          "top": {
+            "value": 12,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 9,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 9,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 9,
+            "unit": "pt"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -50,6 +50,10 @@ export interface Capabilities {
   contentInConfig?: boolean;
   /** First mentions, printed caption labels and the origin of moved resources. */
   mediaNotices?: boolean;
+  /** Read Markdown conversions and empty captions on demand. */
+  contentNotices?: boolean;
+  /** Callout overflow diagnostics include the column and excess in layout pixels. */
+  calloutOverflow?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
   markupNotices?: boolean;
   /** Inspect one video without loading any playback bytes. */
@@ -855,6 +859,16 @@ export interface MarkupNotice {
   page: number | null;
 }
 
+/** A converted Markdown object or an empty caption. Empty captions also appear in mediaNotices. */
+export type ContentNotice = {
+  resourceId: string;
+  source: SourceRange;
+  page: number;
+} & (
+  | { kind: 'gfmConverted'; construct: 'table' | 'image' }
+  | { kind: 'emptyCaption'; label: string }
+);
+
 /** The page is the zero-based sheet of first use, the printed label or
  * the column left behind. A final unplaced mention has no page. */
 export type MediaNotice = {
@@ -875,6 +889,10 @@ export interface Diagnostic {
   message: string;
   source: SourceRange | null;
   page: number | null;
+  /** Zero-based column of the last fragment for calloutOverflow. */
+  columnIndex?: number;
+  /** Unsnapped excess in layout pixels for calloutOverflow. */
+  overflowPx?: number;
 }
 export interface IndexedDiagnostic extends Diagnostic {
   /** A placed line in the queried revision. Document findings have no line. */

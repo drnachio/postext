@@ -80,6 +80,13 @@ When `session.capabilities().markupNotices` is true, call
 apparent embeds that print as prose. Use `source.start` and `source.end`
 for the original trimmed line. The method checks the current revision.
 
+With `session.capabilities().contentNotices`, call
+`session.contentNotices()` for Markdown object conversions
+and empty captions. The latter also appear in `mediaNotices()`.
+With `session.capabilities().calloutOverflow` the diagnostic
+`calloutOverflow` includes the last fragment's `columnIndex`
+and `overflowPx`. Fix overflowing text before publication.
+
 When `session.capabilities().mediaNotices` is true, call
 `session.mediaNotices()` after composition or an edit. Each item
 has a resource id and an exact source in both encodings. An inline

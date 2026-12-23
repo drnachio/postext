@@ -97,6 +97,13 @@ With `session.capabilities().get("markupNotices")`, call
 or malformed embed includes the original name and line range in
 UTF-8 and UTF-16, with its zero-based page when available.
 
+With `session.capabilities().get("contentNotices")`, call
+`session.content_notices()` for conversions of Markdown objects
+and empty captions. The latter also appear in `media_notices()`.
+With `session.capabilities().get("calloutOverflow")` the diagnostic
+`calloutOverflow` includes `columnIndex` and `overflowPx` for
+the last fragment. Fix overflowing text before publication.
+
 With `session.capabilities().get("mediaNotices")`, call
 `session.media_notices()` for first uses, caption checks and
 inline moves in the current revision. A move gives the zero-based

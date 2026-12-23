@@ -319,6 +319,14 @@ class Session:
         """
         return self.request("markupNotices", revision=self.revision if revision is None else revision)
 
+    def content_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Read Markdown conversions and empty captions on a retained revision.
+
+        Check capabilities().get("contentNotices") before use. The media
+        inventory also includes empty captions.
+        """
+        return self.request("contentNotices", revision=self.revision if revision is None else revision)
+
     def media_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Review retained media without loading their files.
 
@@ -328,7 +336,11 @@ class Session:
         return self.request("mediaNotices", revision=self.revision if revision is None else revision)
 
     def diagnostics(self) -> list[Record]:
-        """Return source-addressed editorial findings."""
+        """Return source-addressed editorial findings.
+
+        With capabilities().get("calloutOverflow"), a calloutOverflow
+        includes columnIndex and overflowPx on its last fragment.
+        """
         return self.request("diagnostics")
 
     def diagnostic(self, index: int, *, revision: Optional[int] = None) -> Optional[Record]:

@@ -85,6 +85,18 @@ export function designCases(cases, data) {
   });
   data.reviewText = 'Luz :ref{id=clip}.';
   data.reviewEdit = 'Café 🦉';
+  const limit = JSON.parse(readFileSync(new URL('../openers/callout-warning.json', import.meta.url)));
+  data.overlongBox = limit.markdown;
+  data.splitBox = limit.insert;
+  const atBox = limit.markdown.indexOf('Three.');
+  const notices = { op: 'contentNotices', revision: 0 };
+  cases['callout-overflow'] = [
+    [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
+    [{ op: 'open', config: limit.config, locale: 'en' }, 'overlongBox'], [{ op: 'compose' }], [notices],
+    [{ op: 'diagnostic', revision: 0, index: 0 }], [{ op: 'preflight', includeContent: true }],
+    [{ op: 'edit', chapter: 0, start: atBox, end: atBox, unit: 'utf16', revision: 0 }, 'splitBox'],
+    [notices], [{ ...notices, revision: 1 }], [{ op: 'diagnostics' }],
+  ];
   const inspectMedia = { op: 'mediaNotices', revision: 0 };
   cases['first-mention'] = [
     [{ op: 'capabilities' }], [{ op: 'font', family: 'EB Garamond' }, 'face'],
@@ -131,6 +143,18 @@ export function designCases(cases, data) {
     [video], [{ ...video, revision: 1 }], [{ ...video, revision: 1, fragment: 999 }],
   ];
   return output => {
+    const box = output['callout-overflow'];
+    assert.equal(box[0].calloutOverflow && box[0].contentNotices, true);
+    assert.equal(box[4][0].kind, 'gfmConverted');
+    assert.equal(box[4][0].resourceId, 'gfm-table-f8ff80642b');
+    const { line: boxLine, ...placement } = box[5];
+    assert.equal(boxLine, null);
+    assert.equal(placement.code, 'calloutOverflow');
+    assert.deepEqual([placement.page, placement.columnIndex, placement.overflowPx], [1, 0, 4]);
+    assert.deepEqual(box[6].content, [placement]);
+    assert.equal(box[8].failure, 'stale-revision');
+    assert.equal(box[9][0].source.start.utf16, box[4][0].source.start.utf16 + limit.insert.length);
+    assert.deepEqual(box[10], []);
     const artwork = output['video-art'];
     assert.equal(artwork[0].videoArtwork, true);
     assert.equal(artwork[6], null);
