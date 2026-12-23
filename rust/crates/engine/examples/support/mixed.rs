@@ -277,3 +277,54 @@ pub(super) fn closing(snapshot: &Snapshot) -> Value {
     result["tips"] = Value::Array(tips);
     result
 }
+
+// Resolve the marker on this layout, never at positions imported from
+// the other backend. Only source offsets are supplied by the fixture.
+pub(super) fn statement_caret(
+    row: &Value,
+    engine: &postext_engine::Engine,
+    doc: &postext_engine::Document,
+    rec: &mut impl super::dialogue::Timer,
+) -> postext_engine::Result<Value> {
+    use postext_engine::{Affinity, Point, Position, Selection, Target};
+    let position = |name: &str| {
+        let n = row[name].as_u64().unwrap() as usize;
+        Position::new(0, doc.chapter(0).unwrap().source.at_utf16(n).unwrap().utf8)
+    };
+    let (a, b) = (position("start"), position("end"));
+    rec.sample("compose", || Ok(engine.compose(doc)?.page_count()))?;
+    let snapshot = engine.compose(doc)?;
+    let page = snapshot.pages().next().unwrap();
+    let axes = snapshot.styles().page.page_to_flow(page.trim);
+    let (f, last) = page.lines().find(|(_, l)| l.role == LineRole::Body && l.text().ends_with('x')).unwrap();
+    let lines = f.lines.iter().filter(|l| l.role == LineRole::Body).collect::<Vec<_>>();
+    let print = lines
+        .iter()
+        .map(|l| {
+            let r = l.exchange_bounds(axes);
+            json!([l.text(), rect(r), r.y + l.exchange_baseline(snapshot.fonts())])
+        })
+        .collect::<Vec<_>>();
+    let g = last.line.glyphs.last().unwrap();
+    let points = [0.1, 0.4, 0.6, 0.9].map(|r| {
+        f.transform.apply(Point::new(last.origin().x + g.pen + r * g.advance, last.advance_bounds().center().y))
+    });
+    let hit = rec.sample("hit", || Ok(snapshot.caret_at(0, points[0])))?;
+    let offsets = points.map(|p| snapshot.caret_at(0, p).map(|c| c.offset.utf16));
+    let targets = points.map(|p| {
+        snapshot.hit_test(0, p).and_then(|h| match h.target {
+            Target::Text(c) => Some(c.offset.utf16),
+            _ => None,
+        })
+    });
+    assert_eq!(hit.map(|c| c.offset.utf16), offsets[0]);
+    let caret = rec.sample("caret", || Ok(snapshot.caret(b, Affinity::Upstream)))?;
+    let selection = Selection::new(a, b);
+    let boxes = rec.sample("selection", || snapshot.highlights(&[selection]))?;
+    let range = |l: &postext_engine::vdt::PlacedLine| snapshot.exchange_line_source(f, l).unwrap();
+    let before = if last.text() == "x" && lines.len() > 1 { lines[lines.len() - 2] } else { last };
+    let boundary = [range(before).end.utf16, range(last).start.utf16, range(last).end.utf16];
+    let rects = boxes.iter().map(|h| rect(h.bounds)).collect::<Vec<_>>();
+    Ok(json!({"print":print,"boundary":boundary,"offsets":offsets,"targets":targets,
+        "caret":caret.map(|c|[c.start.x,c.start.y]),"rects":rects}))
+}

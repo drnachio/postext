@@ -254,6 +254,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         Default::default(),
     )?;
     let engine = Engine::with_fonts(faces.fonts().clone());
+    if row["inspectStatementCaret"] == true {
+        return super::mixed::statement_caret(row, &engine, &doc, rec);
+    }
     if let Some(edit) = row.get("inspectGrowth") {
         let project = if edit["order"] == true {
             super::float_growth::ordered
