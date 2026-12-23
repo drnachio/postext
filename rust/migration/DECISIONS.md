@@ -7656,3 +7656,31 @@ importer. Compare both the current manuscript and the entire set
 of catalog words after every return. Retain the original harmful
 outcomes as evidence. Run the existing chapter, heading and
 resource controls too.
+
+## 277 — Validate the enclosing figure before merging a Word change (#2645)
+
+The original 1.x readers and the native reader after #2643 can
+apply a syntactically destructive edit even with a correct source
+address. A local property rename can also leave every visible
+letter untouched while changing its meaning.
+
+* Identify the owning figure through the existing chapter parser.
+  Retain its resource id, the word kind, its boundaries and the
+  kind of delimiter. Resolve the original **and** the current
+  field when the current chapter has changed. A prefix edit is
+  compatible. A different resource, property or delimiter is a
+  `changed-since-export` conflict.
+* Use the same quotation convention as a Word heading when typing
+  a straight quote inside a value with that delimiter. Disallow
+  physical newlines, a broken attribute or an unbalanced word
+  line. Allow a balanced pair of brackets inside the line.
+  Check the complete value, including any markup next to the edit.
+* Protect the affected field with `figure-syntax` when a proposed
+  value would end it early or consume neighboring source.
+  Continue merging independent fields and paragraphs. Use the same
+  rules for body flow and page facsimiles. Catalog strings do not
+  have Markdown figure delimiters.
+* Reopen the returned manuscript and inspect the parsed fields.
+  Include both a valid local revision and a stale target with
+  unchanged letters. Preserve complete package hashes as inputs
+  to both readers.
