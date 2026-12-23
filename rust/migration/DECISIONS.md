@@ -7763,3 +7763,35 @@ Word producer and reader. Include the separate neutral and
 facsimile controls, and replay edits against the original text.
 A page writer owns its own fixed pagination. A missing designed
 title inside a positioned box needs a separate layout check.
+
+## 281 — Separate a painted statement from a Word correction (#2650)
+
+A run-in number and its parenthetical note are generated from
+settings and a declaration. A proof mark can share the last
+source position with the paragraph, even the second UTF-16
+unit of a scalar. These are useful proximity hints for a
+compositor. They confer no right to change the adjacent text.
+
+Preserve the visible text and the logical navigation anchors.
+Carry the lengths of generated edges through placement and omit
+their addresses and atoms from the editable projection. Use the
+existing generated marker in the exchange. A detached label
+needs no paragraph source. Protect both outside edges, including
+an insertion before a counter or after a proof mark. An insertion
+against the authored text can still belong to that text.
+
+Read old maps against the exported snapshot before applying the
+diff against the current chapter. In a callout, a repeated first
+address can retain its final occurrence only when the leading
+body unit agrees with the source. Keep the corresponding first
+occurrence at the trailing edge. A synthetic tab at that edge
+owns no character. Check this pattern before validating its
+legacy atom, then validate all surviving ranges and complete
+Unicode scalars as usual. Preserve real atoms. Keep ambiguous
+addresses protected and never search for an alternative string
+elsewhere in the chapter.
+
+Report protected changes independently of a successful
+correction. Keep literal lookalikes, lists, emphasis, wrapping
+and concurrent edits in the regression suite. Freeze the old
+archives independently from the post-change writer trials.

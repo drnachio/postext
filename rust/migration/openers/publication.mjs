@@ -30,6 +30,7 @@ const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
 const fields=listings?JSON.parse(read('./listing-words.json')):
+  process.argv.includes('--tabs')?JSON.parse(read('./word-tabs.json')):
   process.argv.includes('--sections')?JSON.parse(read('./word-sections.json')):
   process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
   process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;

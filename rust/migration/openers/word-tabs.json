@@ -1,0 +1,177 @@
+{
+  "title": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "both": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "first": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" label=\"Plan A\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "tab": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "missing": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"title":"Information"}]}
+  },
+  "empty": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"title":"Information"}]}
+  },
+  "same": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"First coast\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "quotes": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title='The coast'}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "repeat": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nStop 1.\n\nStop 2.\n\nStop 3.\n\nStop 4.\n\nStop 5.\n\nStop 6.\n\nStop 7.\n\nStop 8.\n\nStop 9.\n\nStop 10.\n\nStop 11.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"keepTogether":false,"repeatTitle":true,"continuedSuffix":"(continued)"}],"page":{"dpi":72,"width":{"value":400,"unit":"pt"},"height":{"value":170,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "split": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nStop 1.\n\nStop 2.\n\nStop 3.\n\nStop 4.\n\nStop 5.\n\nStop 6.\n\nStop 7.\n\nStop 8.\n\nStop 9.\n\nStop 10.\n\nStop 11.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"keepTogether":false,"repeatTitle":false}],"page":{"dpi":72,"width":{"value":400,"unit":"pt"},"height":{"value":170,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "top": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-right","offset":{"value":6,"unit":"pt"},"inset":{"value":5,"unit":"pt"}}}]}
+  },
+  "bottom": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"bottom-right","offset":{"value":6,"unit":"pt"},"inset":{"value":8,"unit":"pt"}}}]}
+  },
+  "joined": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"bottom-end","offset":{"value":6,"unit":"pt"},"joined":true}}]}
+  },
+  "color": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"},"background":{"hex":"#5d1579","model":"hex"},"rule":{"enabled":true,"width":{"value":1,"unit":"pt"},"color":{"hex":"#adb908","model":"hex"}}}}]}
+  },
+  "upper": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"},"textTransform":"uppercase"},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "sharp": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"Straße coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"},"textTransform":"uppercase"},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "narrow": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"Three long walks around the coast and the bay\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}],"page":{"dpi":72,"width":{"value":158,"unit":"pt"},"height":{"value":480,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "statement": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"title","label":"Theorem"}}]}
+  },
+  "run": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "cards": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"Outer\" label=\"Guide\"}\nBefore.\n\n:::callout{type=\"card\" title=\"The coast\" label=\"Plan A\"}\nInside.\n:::\n\nFurther.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "emoji": {
+    "markdown": "🦉.\n\n:::callout{type=\"card\" title=\"Marée 🦉 coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}}}]}
+  },
+  "runPlain": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runBold": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\n**Inside** and here.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runQuote": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\n> Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runEmoji": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\n🦉 Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runList": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\n- Inside.\n- Next.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runWide": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"A considerably longer coast\"}\nInside. Much more text follows. This is the last line.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}],"page":{"dpi":72,"width":{"value":158,"unit":"pt"},"height":{"value":480,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "runMatch": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\nLemma 1 and Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runSimple": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"solo\"}\nI\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"placement":"runIn","label":"Lemma"}}]}
+  },
+  "runProof": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" id=\"inside\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":{"label":"Proof","counter":false},"endMark":"✓"}]}
+  },
+  "mark": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":null,"endMark":"✓"}]}
+  },
+  "markEmoji": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\nInside 🦉\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":null,"endMark":"✓"}]}
+  },
+  "markBold": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\nA **short** proof.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":null,"endMark":"✓"}]}
+  },
+  "markList": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\n- Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":null,"endMark":"✓"}]}
+  },
+  "literal": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" }\nLemma 1. Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"gap":{"value":3,"unit":"pt"}},"label":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":10,"unit":"pt"},"paddingX":{"value":5,"unit":"pt"},"height":{"value":16,"unit":"pt"},"position":"top-left","offset":{"value":6,"unit":"pt"}},"numbering":null}]}
+  }
+}

@@ -17,6 +17,7 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
         return vec![("page".into(), base.clone()), ("column".into(), base)];
     }
     let input = match suite {
+        3 => include_str!("../../../migration/openers/word-tabs.json"),
         2 => include_str!("../../../migration/openers/word-sections.json"),
         1 => include_str!("../../../migration/openers/word-boxes.json"),
         _ => include_str!("../../../migration/openers/figure-words.json"),
@@ -83,7 +84,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
-    let suite = if env::args_os().any(|a| a == "--sections") {
+    let suite = if env::args_os().any(|a| a == "--tabs") {
+        3
+    } else if env::args_os().any(|a| a == "--sections") {
         2
     } else {
         u32::from(env::args_os().any(|a| a == "--callouts"))

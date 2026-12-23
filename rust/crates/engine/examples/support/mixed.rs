@@ -114,3 +114,28 @@ pub(super) fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Valu
         .collect::<Vec<_>>();
     json!({"pages":pages,"columns":columns,"heads":heads,"body":body,"slots":slots,"warnings":warnings})
 }
+
+// The same projection as callout-pages.mjs. Use only the placed
+// portion, so any repeated header or displaced tab remains visible.
+pub(super) fn callouts(snapshot: &Snapshot) -> Value {
+    let mut pages = Vec::new();
+    let mut boxes = Vec::new();
+    for p in snapshot.pages() {
+        pages.push(p.label.as_ref());
+        for f in p.fragments.iter() {
+            let Some(frame) = &f.callout else { continue };
+            let mut title = Vec::new();
+            if let Some(first) = frame.header.first() {
+                let source = snapshot.line_source(f, first).map(|s| [s.start.utf16, s.end.utf16]);
+                let lines: Vec<_> = frame
+                    .header
+                    .iter()
+                    .map(|l| json!([l.line.text.as_ref(), l.origin().x, l.baseline(), l.line.natural]))
+                    .collect();
+                title.push(json!({"source":source,"lines":lines}));
+            }
+            boxes.push(json!({"page":p.index,"frame":rect(f.bounds),"title":title,"labels":[],"rules":[]}));
+        }
+    }
+    json!({"pages":pages,"boxes":boxes})
+}

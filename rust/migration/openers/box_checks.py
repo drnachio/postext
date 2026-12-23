@@ -32,7 +32,7 @@ def correct(expected, row):
     return bool(blocked) and all(e['status'] == status and e.get('reason') == label for e in blocked)
 
 
-def inspect(folder, prefix, output, before, previous, require):
+def inspect(folder, prefix, output, before, previous, require, *, verify=correct, summarize=None):
     wanted = json.loads((folder / 'wanted.json').read_text())
     for key, info in wanted.items():
         check(info['archive'] == digest((folder / (key + '.docx')).read_bytes()), key, 'archive changed')
@@ -55,11 +55,19 @@ def inspect(folder, prefix, output, before, previous, require):
             row = data[key]
             edits = row.get('edits', [])
             reasons.update(e['reason'] for e in edits if e.get('reason'))
-            if correct(info, row):
+            if verify(info, row):
                 counts[info['status']] += 1
             else:
                 failures[key] = row.get('error', [e.get('reason', e['status']) for e in edits])
-        record[h] = dict(counts=dict(counts), failures=failures, hash=fingerprint(data), reasons=dict(reasons))
+        # A historical reader can split a UTF-16 pair. Preserve that
+        # exact output for diagnosis without encoding invalid UTF-8.
+        try:
+            checksum = fingerprint(data)
+        except UnicodeEncodeError:
+            checksum = digest(json.dumps(data, sort_keys=True, ensure_ascii=True).encode())
+        record[h] = dict(counts=dict(counts), failures=failures, hash=checksum, reasons=dict(reasons))
+        if summarize:
+            record[h]['source'] = summarize(wanted, data)
         print(h, dict(counts), 'failures', len(failures), dict(reasons))
         if require and failures:
             key = next(iter(failures))
@@ -78,12 +86,16 @@ def inspect(folder, prefix, output, before, previous, require):
             print(json.dumps(record, indent=2), file=out)
 
 
-if __name__ == '__main__':
-    parser = ArgumentParser(description=__doc__)
+def main(description=__doc__, **options):
+    parser = ArgumentParser(description=description)
     parser.add_argument('inputs', type=Path)
     parser.add_argument('prefix', type=Path)
     for arg in ('output', 'before', 'check'):
         parser.add_argument('--' + arg, type=Path)
     parser.add_argument('--require', action='store_true')
     args = parser.parse_args()
-    inspect(args.inputs, args.prefix, args.output, args.before, args.check, args.require)
+    inspect(args.inputs, args.prefix, args.output, args.before, args.check, args.require, **options)
+
+
+if __name__ == '__main__':
+    main()

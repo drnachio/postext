@@ -1,0 +1,119 @@
+"""Verify Word label text, title ownership and statement maps from both writers."""
+from argparse import ArgumentParser
+import base64
+from collections import Counter
+import json
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+import zlib
+
+from exchange import check, digest, name, values
+from figure_fields import fingerprint, timing, units
+from figure_returns import FILES
+from run_returns import CASES as STATEMENTS
+from word_sections import compare
+
+CASES = json.loads(Path(__file__).with_name('word-tabs.json').read_text())
+
+
+def projection(path):
+    case = path.parent.name
+    with ZipFile(path) as book:
+        doc = ET.fromstring(book.read('word/document.xml'))
+        data = ET.fromstring(book.read('customXml/item1.xml'))
+        source = json.loads(zlib.decompress(base64.b64decode(data.text), -15))
+    check(source['snapshot']['chapters'][0]['markdown'] == CASES[case]['markdown'], path)
+    names = Counter(values(doc, 'bookmarkStart', 'name'))
+    titles, stories, repeats = [], [], []
+    for field in source['fragments']:
+        check(names['_ptx_' + field['id']] == 1, path, field['id'])
+        old, length, seen = field['m'], units(field['text']), set()
+        check(sum(old[1::2]) == length and len(old) % 2 == 0, path, field)
+        at, end = field['range']
+        for pos, count in zip(old[::2], old[1::2]):
+            check(count > 0 and (pos == -1 or at <= pos <= pos + count <= end), path, field)
+            if pos == -1:
+                continue
+            for i in range(pos, pos + count):
+                if i in seen:
+                    repeats.append(i)
+                seen.add(i)
+        role = field.get('role', '')
+        row = [role, field['text'], field['target'], field['range'], old, field.get('atoms')]
+        if role == 'callout' or role.startswith(('attr:callout:', 'style:callout:')):
+            titles.append(row)
+        elif role != 'label':
+            stories.append(row)
+    visible = ''.join(e.text or '' if name(e) == 't' else ' ' if name(e) in ('p', 'tab', 'br') else ''
+                      for e in doc.iter())
+    return dict(words=' '.join(visible.split()), titles=titles, stories=stories, overlaps=len(repeats))
+
+
+def read(folder):
+    files, rows = {}, {}
+    for case in CASES:
+        for file in FILES:
+            path = folder / case / file
+            key = f'{case}/{file}'
+            files[key] = digest(path.read_bytes())
+            rows[key] = projection(path)
+    fixed = {k: v for k, v in rows.items() if k.endswith(FILES[2])}
+    repeated = {k: v['overlaps'] for k, v in fixed.items() if v['overlaps']}
+    related = {k: v for k, v in fixed.items() if k.split('/')[0] in STATEMENTS}
+    logical = {k: v for k, v in rows.items() if k not in fixed}
+    titles = {k: v for k, v in fixed.items() if k not in related}
+    return rows, dict(files=fingerprint(files), logical=fingerprint(logical),
+                      statements=fingerprint(related), callouts=fingerprint(titles),
+                      visible=fingerprint({k: v['words'] for k, v in fixed.items()}),
+                      fields=sum(len(v['titles']) for v in fixed.values()), repeated=repeated)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    for key in ('hosts', 'direct', 'bare'):
+        parser.add_argument(key, type=Path)
+    for key in ('output', 'before', 'check'):
+        parser.add_argument('--' + key, type=Path)
+    parser.add_argument('--require-statements', action='store_true')
+    parser.add_argument('--require-titles', action='store_true')
+    args = parser.parse_args()
+    roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
+    result = dict(inputs=fingerprint(CASES))
+    host, result['wasm'] = read(roots['wasm'])
+    direct, result['direct'] = read(roots['direct'])
+    for h, earlier in [('native', 'wasm'), ('bare', 'direct')]:
+        check(read(roots[h])[1] == result[earlier], h, 'pair mismatch')
+    delta = result['comparison'] = compare(host, direct)
+    print(delta['matches'], delta['different'])
+    for h in ('wasm', 'direct'):
+        print(h, 'facsimile fields', result[h]['fields'], 'overlapping maps', len(result[h]['repeated']))
+        if args.require_statements:
+            check(not result[h]['repeated'], h, result[h]['repeated'])
+    if args.before:
+        old = json.loads(args.before.read_text())
+        check(result['inputs'] == old['inputs'], 'cases changed')
+        for h in ('wasm', 'direct'):
+            fields = ('logical', 'statements') if args.require_titles else ('logical', 'callouts', 'visible')
+            for field in fields:
+                check(old[h][field] == result[h][field], h, field)
+        if args.require_titles:
+            check(result['wasm'] == old['wasm'], 'reference changed')
+    for key, fields in delta['files'].items():
+        if key.split('/')[0] in STATEMENTS and key.endswith(FILES[2]):
+            continue
+        if not key.endswith(FILES[2]) or args.require_titles:
+            for field in fields:
+                check(False, key, field, host[key][field], direct[key][field])
+    if args.check:
+        old = json.loads(args.check.read_text())
+        for key in result:
+            check(result[key] == old[key], key)
+    if args.output:
+        result['medians'] = {h: timing(d, CASES) for h, d in roots.items()}
+        with args.output.open('x') as out:
+            print(json.dumps(result, indent=2), file=out)
+
+
+if __name__ == '__main__':
+    main()

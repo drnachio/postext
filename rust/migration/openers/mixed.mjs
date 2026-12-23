@@ -64,7 +64,8 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const input=process.argv.includes('--projects')?await (await import('./projects.mjs')).projects(sample):
+const tabs=process.argv.includes('--callout-pages')?await import('./callout-pages.mjs'):undefined;
+const input=tabs?tabs.callouts(sample):process.argv.includes('--projects')?await (await import('./projects.mjs')).projects(sample):
   process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
   process.argv.includes('--trims')?await (await import('./trims.mjs')).trims(sample):
   process.argv.includes('--breaks')?(await import('./cases.mjs')).designs(sample,'breaks'):
@@ -89,9 +90,10 @@ capture('mixed',input,(_,row,time)=>{
     const build=()=>p.buildDocument({markdown:text,resources},config);
     const doc=build();
     if(process.argv.includes('--verify-breaks'))verifyTitle(doc,text,key);
-    const expected=project(doc);
+    const extract=tabs?tabs.placed:project;
+    const expected=extract(doc);
     if(!doc.converged)console.warn('unsettled',name,key);
-    assert.deepEqual(project(time(name,build)),expected,key);
+    assert.deepEqual(extract(time(name,build)),expected,key);
     assert.deepEqual([...missing],[],key);
     return expected;
   };
