@@ -30,6 +30,8 @@ def evidence(a, b, counts, cited=False):
     if cited:
         for field in ("anchors", "warnings"):
             counts["matched_" + field] += int(a[field] == b[field])
+        if "order" in a:
+            counts["matched_order"] += int(a["order"] == b["order"])
         counts["matched_ids"] += int([f["id"] for f in a["figures"]] == [f["id"] for f in b["figures"]])
     else:
         check(a["figures"], "missing picture")
@@ -95,6 +97,8 @@ def explain_legends(host, rust, translated):
 
 def run(args):
     check(not args.require_anchors or args.cited, "--require-anchors needs --cited")
+    check(not args.order or args.cited, "--order needs --cited")
+    check(not args.require_order or args.order, "--require-order needs --order")
     def source(host, suffix):
         return read(args.folder / host / ("growth-" + suffix + ".jsonl"))
     cases = source("wasm", "inputs")
@@ -106,6 +110,7 @@ def run(args):
         names = ("implicit early next late repeat alias list heading chain box nested group "
                  "columns formula pair two note note-body default")
         check(cases.keys() == {"cite/" + key for key in names.split()}, "cited picture matrix")
+        check(all(bool(row["inspectGrowth"].get("order")) == args.order for row in cases.values()), "order mode")
     elif args.bands:
         expected = {f"keepers/{n}/{mode}/{where}/{p}/{span}"
                     for n in (1, 2, 3) for mode in ("open", "balanced")
@@ -145,6 +150,14 @@ def run(args):
                 if state == "edit":
                     for field in ("anchors", "warnings"):
                         check(left[field] == [[label, start + 7, end + 7] for label, start, end in a[0][field]], key)
+                if args.order:
+                    order = left["order"]
+                    check([v[0] for v in order] == [v[0] for v in anchors] + ["after"], key)
+                    check(all(isinstance(i, int) for _, i in order), key)
+                    check(all(i[1] < j[1] for i, j in zip(order, order[1:])), key)
+                    check(a[0]["order"] == order, key)
+                    if args.require_order:
+                        check(order == right["order"], (key, state, "order"))
                 if args.require_anchors:
                     check(anchors == right["anchors"], (key, state, "anchors"))
                     check(left["warnings"] == right["warnings"], (key, state, "warnings"))
@@ -193,6 +206,8 @@ if __name__ == "__main__":
     matrix.add_argument("--paragraph", action="store_true")
     matrix.add_argument("--cited", action="store_true")
     parser.add_argument("--require-anchors", action="store_true")
+    parser.add_argument("--order", action="store_true")
+    parser.add_argument("--require-order", action="store_true")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--check", type=Path)
     parser.add_argument("--output", type=Path)

@@ -6,7 +6,9 @@ import {citations} from './paragraph-pictures.mjs';
 import {designs} from '../openers/cases.mjs';
 
 const paragraph=process.argv.includes('--paragraph');
+const order=process.argv.includes('--order');
 const cited=process.argv.includes('--cited');
+assert(!order||cited,'--order needs --cited');
 const bands=process.argv.includes('--bands');
 const openers=bands||cited||paragraph||process.argv.includes('--openers');
 const faces=await import(openers?'../openers/faces.mjs':'../comics/faces.mjs');
@@ -143,7 +145,13 @@ function* openerPictures(){
   }
   for(const row of designs(make,'keepers')){
     if(!row.key.endsWith('/figure/top'))continue;
-    if(cited){yield* citations(row);return;}
+    if(cited){
+      for(const sample of citations(row)){
+        if(order)sample.inspectGrowth.order=true;
+        yield sample;
+      }
+      return;
+    }
     if(bands){yield* successive(row,make);continue;}
     const [lamp]=row.resources;
     for(const position of paragraph?['paragraph']:['top','bottom','auto','here','inline']){
@@ -180,6 +188,12 @@ function project(doc){
   if(cited){
     result.anchors=doc.blocks.filter(b=>b.resourceBlock).map(b=>[b.resourceBlock.resource.id,b.sourceStart,b.sourceEnd]);
     result.warnings=(doc.contentWarnings??[]).map(w=>[w.kind,w.sourceStart??null,w.sourceEnd??null]);
+    if(order){
+      const last=doc.blocks.find(b=>b.lines.some(line=>line.text==='After the picture.'));
+      assert(Number.isInteger(last?.contentIndex));
+      result.order=doc.blocks.filter(b=>b.resourceBlock).map(b=>[b.resourceBlock.resource.id,b.contentIndex]);
+      result.order.push(['after',last.contentIndex]);
+    }
   }
   return result;
 }

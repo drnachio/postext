@@ -63,6 +63,24 @@ pub(super) fn cited(snapshot: &Snapshot) -> Value {
     value
 }
 
+/// Compare the ordinal exposed by the consumer API with the authored
+/// owner left untouched. Include the following text to catch a double
+/// advance on a declaration that no longer places anything.
+pub(super) fn ordered(snapshot: &Snapshot) -> Value {
+    let mut value = cited(snapshot);
+    let mut order = vec![];
+    for item in snapshot.reading_order() {
+        let f = item.first;
+        if let Some(Object::Image(pic)) = f.object.as_deref() {
+            order.push(json!([pic.id.as_ref(), snapshot.interchange_index(f)]));
+        } else if f.lines.iter().any(|line| line.text() == "After the picture.") {
+            order.push(json!(["after", snapshot.interchange_index(f)]));
+        }
+    }
+    value["order"] = Value::Array(order);
+    value
+}
+
 struct Probe {
     engine: Engine,
     book: Document,
