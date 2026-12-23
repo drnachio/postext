@@ -18260,3 +18260,38 @@ Initial composition took 214.014 and 238.526 ms in single runs.
 Peak process RSS was 91,078,656 and 418,201,600 bytes. These probes
 cover an edit at the end of a retained book. Whole-book counters,
 changes near the beginning and host rendering require separate tests.
+
+### Reading outline costs after efaf80996 (#2636, #2639)
+
+Repeat the [reflowable and fixed measurements](#direct-reading-exports-and-heading-levels-2636-2639)
+with [the new checks](CONFORMANCE.md#reading-ranks-after-the-change-2639)
+and no concurrent builds. Preserve the earlier files. Run `--output`
+on fresh paths and then separately use `--smoke --check` against the
+new receipts. The M4 with 32 GiB ran one driver at a time. Cells
+give medians of the per-state p50 / p95 / p99, in ms. The two
+original hosts expose only the EPUB and fixed HTML paths here.
+
+| Group and build | Reflowable EPUB | Reflowable HTML | Fixed HTML | Peak RSS (bytes) |
+| --- | --- | --- | --- | ---: |
+| [Spacing](results/heading-directives-outline.json), original WASM | .476708 / 1.162271 / 1.862958 | — | .020062 / .025020 / .033521 | 401850368 |
+| Spacing, original Node | .457271 / .927292 / 1.940500 | — | .019437 / .024313 / .031688 | 389742592 |
+| Spacing, Cargo | .055729 / .058625 / .062125 | .002500 / .002604 / .002646 | .047791 / .049646 / .053250 | 18694144 |
+| Spacing, addon | .058750 / .061375 / .064771 | .005500 / .006708 / .007105 | .053646 / .060271 / .062896 | 367443968 |
+| Spacing, session WASM | .073750 / .077479 / .080041 | .007188 / .007792 / .009417 | .100187 / .108396 / .113083 | 439500800 |
+| [Outline](results/heading-outline-direct.json), original WASM | .598167 / .718333 / 1.583000 | — | .083979 / .091875 / .101875 | 402145280 |
+| Outline, original Node | .560042 / .664917 / 1.607041 | — | .085271 / .092020 / .100916 | 382287872 |
+| Outline, Cargo | .080270 / .082604 / .086729 | .010500 / .010708 / .011333 | .117750 / .121854 / .124833 | 15204352 |
+| Outline, addon | .082916 / .086625 / .089792 | .014458 / .015208 / .016855 | .132208 / .138583 / .142104 | 324681728 |
+| Outline, session WASM | .103374 / .107084 / .114125 | .020209 / .021187 / .022791 | .237937 / .249292 / .256021 | 407289856 |
+
+Compared with the earlier native writer the outline adds .007290 ms
+at p50 for EPUB and .002791 ms for reading HTML. The title CSS
+accounts for additional work on these books. The respective medians
+are 408.5 requests / 512,810 bytes and 129 / 27,624.5 bytes. Fixed
+HTML uses 349.5 / 392,930 and remains slower than the original
+Node and WASM writers. The spacing probe includes books with no
+title rules to emit. Its medians are 296.5 / 488,634, 47.5 / 7,773.5
+and 148 / 146,094. The direct reader executable, addon, shared
+library and session WASM module occupy 14,947,920, 17,606,464,
+17,184,432 and 18,458,868 bytes respectively. Timings include
+different representations and cover the retained export call only.

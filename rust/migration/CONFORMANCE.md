@@ -13225,3 +13225,43 @@ Its only file operations read the prepared fixtures. It checks every
 byte of the three formats. A separate fresh composition of the edit
 must match both the pages and diagnostics and all output files. This
 covers 228 publications across the two probes.
+
+### Reading ranks after the change (#2639)
+
+At efaf80996 the [outline run](results/heading-outline-direct.json)
+matches all 240 ranks, their source-level classes and all 240 sets
+of visual properties. The 114 clamped headings keep their authored
+typography. All 36 XHTML navigation trees match the original. Each
+also agrees with its own NCX. The 480 blocks, 254 external anchors,
+page marker positions, destinations and fixed HTML checks remain
+intact. Generated IDs may differ across writers. Within each native
+control the pre-change set of IDs and the link targets stay fixed.
+
+Repeat [the original driver](#comparing-authored-and-exported-heading-levels-2639)
+with the later build of the reader and session libraries. Replace
+the check in the loop with these commands.
+
+```sh
+case "$group" in
+  outline) run=direct ;;
+  directives) run=outline ;;
+esac
+p="rust/migration/results/heading-$group"
+python3 -B "rust/migration/openers/$group.py" "$d" --rust "$d/cargo.json" --smoke \
+  --before "$p-before.json" --require --check "$p-$run.json"
+```
+
+The [earlier break cases](results/heading-directives-outline.json)
+now have 40 matching rank sequences. The two punctuation and two
+list-marker differences remain. Direct Rust with an empty executable
+search path, the addon and session WASM agree on all 228 publications.
+All 76 native EPUBs and the 36 original outline EPUBs passed EPUBCheck
+5.4.0 with no warnings or errors.
+
+The [reader tests](../crates/engine/tests/reader.rs) also cover a
+chapter with only deep headings, named exclusions, an explicit depth
+of six, light title text on a dark print page, CSS escaping and
+quoted face names. The stylesheet uses the base family of an OpenType
+feature name. That check does not establish support for arbitrary
+variable-font instances or the behavior of any particular reading
+system. A book without headings needs no generated title styles.
