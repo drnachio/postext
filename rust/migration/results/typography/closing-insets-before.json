@@ -1,0 +1,829 @@
+{
+  "inputs": "d09795bf0bfffac0f84480c97696040ed79c8d38794b8447e8666aac0223f260",
+  "reference": "a52f2ae411b927c0ef1acb65eaab482071a983af586a0e23511f75b5221ebbc6",
+  "direct": "1dedd1409822d024ed41ee2d67248deaeb2b330b8766a77faf5637998cd2cee9",
+  "totals": {
+    "states": 256,
+    "pages": 295,
+    "boxes": 376,
+    "blocks": 3296,
+    "lines": 3296,
+    "markers": 0
+  },
+  "equal": {
+    "all": 167,
+    "pages": 250,
+    "frames": 170,
+    "headings": 221,
+    "order": 170,
+    "generated": 256,
+    "markers": 256,
+    "text": 254,
+    "sources": 254,
+    "positions": 170,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 244,
+    "anchors": 256,
+    "placementOfNotes": 244,
+    "noteLines": 244,
+    "columns": 167,
+    "used": 170
+  },
+  "different": {
+    "tailbands/balanced/1/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/pair/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/pair/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/pair/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/pair/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/pair/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/pair/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/odd/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/odd/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/odd/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/odd/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/odd/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/odd/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/four/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/four/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/four/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/four/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/four/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/four/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/six/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/six/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/six/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/six/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/six/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/six/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/eight/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/eight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/eight/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/eight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/eight/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/eight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/many/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/many/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/many/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/many/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/many/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/many/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/cut/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/cut/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/cut/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/cut/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/cut/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/cut/edit": [
+      "columns"
+    ],
+    "tailbands/balanced/1/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/parallel/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/parallel/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/parallel/edit": [
+      "frames",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/three/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/three/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/three/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/three/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/three/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/three/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/top/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/top/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/top/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/top/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/top/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/top/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/bottom/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/bottom/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/bottom/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/bottom/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/bottom/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/bottom/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/box/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/box/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/box/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/box/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/box/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/box/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/0/small/open": [
+      "columns"
+    ],
+    "tailbands/balanced/1/small/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/small/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/small/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/small/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/small/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/small/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/0/long/open": [
+      "columns"
+    ],
+    "tailbands/balanced/1/long/open": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/1/long/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/long/open": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/3/long/edit": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/long/open": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/7/long/edit": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 376,
+    "referencePages": 295,
+    "referenceObjects": 0,
+    "directBoxes": 351,
+    "directPages": 289,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "balancedEqual": 39,
+    "balancedStates": 128,
+    "referenceColumns": 590,
+    "referenceNotes": 96,
+    "directColumns": 578,
+    "directNotes": 96,
+    "openEqual": 128,
+    "openStates": 128
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.220646,
+          1.243396,
+          5.0211045
+        ],
+        "changed": [
+          0.252125,
+          1.532104,
+          5.3609165
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.207916,
+          1.134854,
+          3.9021255
+        ],
+        "changed": [
+          0.2442085,
+          1.2498545,
+          3.7536875
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.116167,
+          0.317583,
+          0.511667
+        ],
+        "edit": [
+          0.0346875,
+          0.0765415,
+          0.0966665
+        ]
+      },
+      "requests": {
+        "compose": [
+          997.5,
+          997.5,
+          997.5
+        ],
+        "edit": [
+          507.5,
+          507.5,
+          507.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          194276.0,
+          194276.0,
+          194276.0
+        ],
+        "edit": [
+          79723.0,
+          79723.0,
+          79723.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.125021,
+          0.4489375,
+          0.56975
+        ],
+        "edit": [
+          0.0392915,
+          0.0917085,
+          0.150562
+        ]
+      }
+    }
+  }
+}

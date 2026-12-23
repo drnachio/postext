@@ -429,6 +429,21 @@ pub(super) fn quality(snapshot: &Snapshot) -> Value {
     result
 }
 
+// A trailing cut changes both the available frame and the spent depth.
+// Keep the two contracts independent of the visible text positions.
+pub(super) fn closing_insets(snapshot: &Snapshot) -> Value {
+    let mut result = note_positions(snapshot);
+    let mut columns = Vec::new();
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for c in page.columns.iter() {
+            columns.push(json!([page.index, c.index, rect(axes.bounds(c.flow_bounds)), c.used]));
+        }
+    }
+    result["columns"] = Value::Array(columns);
+    result
+}
+
 // Preserve the original column probe. For the independent note probe
 // classify each projected paragraph just once by its native role, then
 // inspect note floats and their occupied areas as well as the body.

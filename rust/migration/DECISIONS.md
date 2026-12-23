@@ -8436,3 +8436,31 @@ structure together. Reading outside the trim, counting ZIP
 entries or passing a PDF validator alone cannot establish
 that the printed note is complete. Compare both hosts within
 each generation before making claims across implementations.
+
+## 308 — Fit the last inset with its preceding text (#2622, #2637)
+
+A group that can split is handled separately from a run of
+ordinary paragraphs. Solving each part independently loses
+the last opportunity to move a paragraph to the next column,
+carry the group intact, or split it across the chosen cut.
+The first note in the two-column publication in #2674 then
+lands in a different column, changing page count.
+
+Offer the ordinary solver the last inset as a provisional
+continuation of its band. For a proposed depth, use the same
+body solver for the prefix, then use the measured inset's
+existing row cursors for the space left in that column and
+the later ones. Keep margins at occupied heads, drop them at
+fresh heads, and charge the grid after a fragment. Test
+whether actual rows arrive at the trial depth before
+committing it. Reuse existing retry limits and the original
+uncapped placement when a candidate fails.
+
+Limit trials to the closing sheet. Never copy a book, rebuild
+the inset's content or flatten a parallel group to fit a trial.
+Preserve existing reservations, manual breaks and keep rules.
+Attach pending notes to the actual children after the final
+cuts are known. Compare the available and occupied depth of
+each column, the caller, the line order within each stream,
+and the printed note targets separately. Include controls with
+balancing disabled.

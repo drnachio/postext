@@ -15587,3 +15587,28 @@ balances the final group after the first paragraph. Rust
 starts it under that paragraph and uses the free column for
 the note. Track this independently with #2622. Preserve these
 files when rechecking the closing band.
+
+### A final inset following ordinary text before #2622
+
+The [closing-band cases](openers/closing-insets.mjs) use a
+two-column page, zero, one, three or seven preceding paragraphs
+and a final authored box or column group. Edit the start of the
+group and test the original again with balancing disabled.
+Keep explicit margins, a parallel stream, three inner columns,
+notes and continuation pages. The [comparison](openers/closing_insets.py)
+checks the last band and the visible rows independently.
+
+All 128 unbalanced states agree in the
+[initial comparison](results/typography/closing-insets-before.json).
+With balancing enabled, 42 of 128 agree on the visible frames
+and rows, and only 39 of 128 also have the same column bounds.
+In `tailbands/balanced/1/pair` one short paragraph precedes
+two lines in a local group. 1.x caps the principal columns at
+13 px and uses both. Rust spends 26 px in column zero and
+leaves both limits at 151 px. Three further differences affect
+only the available bounds. Six of the long-note cases gain
+one page each through 1.x. Across the two modes Rust places
+351 frames on 289 pages and 1.x places 376 on 295. Visible
+text and source order differ twice within parallel groups.
+All 96 note pieces keep their text, first caller and source
+ranges. Note position differs in 12 states.

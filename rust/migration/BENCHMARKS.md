@@ -21960,3 +21960,31 @@ python3 -B migration/openers/tall_notes.py "$d" "$old_native" "$old_bare" --chec
 python3 -B migration/openers/tall_notes.py "$d" "$native" "$bare" --before "$p/tall-notes-split-reference.json" --check "$p/tall-notes-placed.json" --verify --require
 python3 -B migration/openers/tall_publications.py "$books" placed --validators --verify --check "$p/tall-publications-placed.json"
 ```
+
+### A last inset after regular text before #2622
+
+Repeat [the column procedure](#flowing-columns-before-2622)
+with `--closing-insets` using the new example projection
+and the engine from 80f717b21. Build the two 1.x paths
+with the continuation fix for #2674. The [initial capture](results/typography/closing-insets-before.json)
+includes 128 documents, five warm-ups and 101 samples.
+Medians of per-document p50 / p95 / p99 in microseconds on
+the 32 GiB M4 overlap builds and the long-note comparison.
+The first two clients rebuild a changed document. Only
+the last two edit an existing session.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 220.646 / 1243.396 / 5021.104 | 207.916 / 1134.854 / 3902.126 | 116.167 / 317.583 / 511.667 | 125.021 / 448.938 / 569.750 |
+| Changed | 252.125 / 1532.104 / 5360.917 | 244.208 / 1249.855 / 3753.688 | 34.688 / 76.541 / 96.666 | 39.291 / 91.709 / 150.562 |
+
+Native median requests and bytes were 997.5 and 194276
+for composition, 507.5 and 79723 for edits. Maximum RSS in
+column order was 649084928 / 707461120 / 185270272 / 472530944 B.
+Peak footprint was 731657632 / 726381672 / 180732432 / 428870584 B.
+The geometry probes were 10,985,680 B and 11,838,119 B.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --check "$p/closing-insets-before.json"
+```
