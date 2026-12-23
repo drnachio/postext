@@ -1,0 +1,685 @@
+{
+  "reference": {
+    "inputs": "ae792e739cb0855abddee45d3e8a14ced35485d5c6d186c9ad108fc6c2a263a9",
+    "hosts": "c269b162f7652cb6bfdc3dab915dca7324c1721af7a2b2c595f8ba0b5952897f"
+  },
+  "native": "15c654014d905137ee28bfb42d4e6c9c54dbc881b9552185aadfd948c969d459",
+  "counts": {
+    "states": 38,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 0,
+    "matched": 2,
+    "figures": 40,
+    "sheets": 38,
+    "columns": 42,
+    "strips": 0,
+    "textBlocks": 146,
+    "legends": 40,
+    "matched_converged": 38,
+    "matched_body": 34,
+    "matched_pages": 34,
+    "matched_strips": 38,
+    "matched_figures": 34,
+    "matched_figure_page": 38,
+    "matched_figure_column": 38,
+    "matched_figure_frame": 34,
+    "matched_figure_picture": 34,
+    "matched_figure_source": 38,
+    "matched_figure_lines": 34,
+    "matched_anchors": 38,
+    "matched_warnings": 38,
+    "matched_order": 2,
+    "matched_ids": 38,
+    "unequalFields": 90
+  },
+  "differences": {
+    "cite/implicit/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    "cite/implicit/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    "cite/next/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/next/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/late/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/late/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/repeat/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/repeat/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/alias/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/alias/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/list/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "3"
+        ]
+      ]
+    },
+    "cite/list/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "3"
+        ]
+      ]
+    },
+    "cite/heading/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "3"
+        ]
+      ]
+    },
+    "cite/heading/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "3"
+        ]
+      ]
+    },
+    "cite/chain/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "4",
+          "3"
+        ],
+        [
+          "order.1.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/chain/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "4",
+          "3"
+        ],
+        [
+          "order.1.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/box/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "5",
+          "4"
+        ],
+        [
+          "order.1.1",
+          "6",
+          "5"
+        ]
+      ]
+    },
+    "cite/box/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "5",
+          "4"
+        ],
+        [
+          "order.1.1",
+          "6",
+          "5"
+        ]
+      ]
+    },
+    "cite/nested/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "9",
+          "8"
+        ],
+        [
+          "order.1.1",
+          "10",
+          "9"
+        ]
+      ]
+    },
+    "cite/nested/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "9",
+          "8"
+        ],
+        [
+          "order.1.1",
+          "10",
+          "9"
+        ]
+      ]
+    },
+    "cite/group/original": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "5",
+          "4"
+        ],
+        [
+          "order.1.1",
+          "6",
+          "5"
+        ]
+      ]
+    },
+    "cite/group/edit": {
+      "mismatches": 2,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "5",
+          "4"
+        ],
+        [
+          "order.1.1",
+          "6",
+          "5"
+        ]
+      ]
+    },
+    "cite/columns/original": {
+      "mismatches": 9,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/columns/edit": {
+      "mismatches": 9,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/formula/original": {
+      "mismatches": 9,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "171.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "181.1"
+        ]
+      ]
+    },
+    "cite/formula/edit": {
+      "mismatches": 9,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "171.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "181.1"
+        ]
+      ]
+    },
+    "cite/pair/original": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "3",
+          "1"
+        ],
+        [
+          "order.2.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/pair/edit": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "3",
+          "1"
+        ],
+        [
+          "order.2.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/two/original": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "2"
+        ],
+        [
+          "order.2.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/two/edit": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ],
+        [
+          "order.1.1",
+          "4",
+          "2"
+        ],
+        [
+          "order.2.1",
+          "5",
+          "4"
+        ]
+      ]
+    },
+    "cite/note/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "3"
+        ]
+      ]
+    },
+    "cite/note/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "3"
+        ]
+      ]
+    },
+    "cite/note-body/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    "cite/note-body/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "3",
+          "2"
+        ]
+      ]
+    },
+    "cite/default/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "cite/default/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "order.0.1",
+          "2",
+          "1"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.196583,
+          0.317459,
+          0.551375
+        ],
+        "changed": [
+          0.150292,
+          0.213167,
+          0.366917
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.19325,
+          0.295333,
+          0.511458
+        ],
+        "changed": [
+          0.159667,
+          0.222083,
+          0.378042
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.113084,
+          0.137416,
+          0.15825
+        ],
+        "edit": [
+          0.004,
+          0.004125,
+          0.004334
+        ]
+      },
+      "requests": {
+        "compose": [
+          988,
+          988,
+          988
+        ],
+        "edit": [
+          60,
+          60,
+          60
+        ]
+      },
+      "bytes": {
+        "compose": [
+          209653,
+          209653,
+          209653
+        ],
+        "edit": [
+          8555,
+          8555,
+          8555
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.162833,
+          0.278417,
+          0.36775
+        ],
+        "edit": [
+          0.006333,
+          0.007333,
+          0.012375
+        ]
+      }
+    }
+  }
+}

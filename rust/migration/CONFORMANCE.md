@@ -13349,3 +13349,56 @@ still agrees on 16/16 states, including all 128 pictures. The
 retains 2/38 complete matches. This isolates #2641 from the column
 change. The checker verifies the original input and layout hashes,
 and a separate untimed run repeats each result.
+
+### Source placement and exchange order for a cited picture (#2641, #2642)
+
+A paragraph picture has a citing run, an insertion point and
+possibly a separate Markdown fence supplying its text. The
+[order planner](../crates/engine/src/layout/outline/pictures.rs)
+visits citations in logical order and steps out of the outermost
+callout, paragraph group or columns. It follows the last heading
+to its opening text, a list to its final item or a display to the
+continuation of its paragraph. An earlier explicit placement wins.
+The [exchange index](../crates/engine/src/layout/exchange.rs)
+records changes in ordinals without replacing authored blocks. It
+counts a page-wide wrapper, excludes separated definitions and
+counts each inserted picture once, including when a later authored
+placement is omitted. See [decisions 274](DECISIONS.md#274--give-a-cited-paragraph-picture-one-insertion-site-2641)
+and [275](DECISIONS.md#275--keep-exchange-order-in-a-sparse-chapter-index-2641-2642).
+
+Use [the first-mention cases](#the-first-reference-to-a-paragraph-picture-2640-2641).
+Capture with `--cited` and again with `--cited --order`. Check each
+against its own published `--before`. Use `--require-anchors` on
+both, plus `--require-order` for the latter after the index change.
+The index comparison reads `contentIndex` on the original hosts
+and `Snapshot::interchange_index` in native reading order. Include
+the text after the pictures in each case.
+
+| Revision | Matching anchors | Matching warnings | Matching index sequences | Full projection with indices |
+| --- | ---: | ---: | ---: | ---: |
+| [Before](results/composed/float-growth-order-before.json) | 4 | 36 | 4 | 2 |
+| [Placement only](results/composed/float-growth-order-anchored.json) | 38 | 38 | 2 | 2 |
+| [With exchange order](results/composed/float-growth-order-indexed.json) | 38 | 38 | 38 | 34 |
+
+In [the comparison without indices](results/composed/float-growth-cited-anchored.json)
+the placement change alone improves full matches from 2 to 34/38.
+[The index change](results/composed/float-growth-cited-indexed.json)
+preserves every field of that projection. Both 1.x hosts agree
+with one another, as do the direct native and bare Rust builds.
+All 40 pictures have the expected identifiers and column numbers.
+The two revisions with internal columns have the right anchors
+but Rust puts the second child 12 px lower (#2622). In the
+display-equation case 1.x in this probe uses a placeholder, while
+the Rust composer sets the equation and its continuation begins
+12 px higher. Keep these four cases and all 28 numerical
+differences in the report.
+
+[Integration tests](../crates/engine/tests/paragraph_pictures.rs)
+check the logical group, both offset encodings, reference
+destinations, reading order, point hits, selections, caption edits,
+project reopening, list placement and both editable Word designs.
+[Media review](../crates/engine/tests/media_notices.rs) checks
+the space left in the original column against the insertion point
+in the current revision. The Word tests in this control use
+catalog words. The separate investigation of Markdown caption
+ownership in Word returns is [#2643](https://github.com/drnachio/postext/issues/2643).

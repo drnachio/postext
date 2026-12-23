@@ -18477,3 +18477,48 @@ Cargo requests 210,541 bytes in 989 allocations for composition
 and 8,555 bytes in 60 for the edit. The two example binaries are
 10,725,728 and 11,529,477 bytes. A separate `--smoke --check`
 against the receipt reproduces all 346 field differences.
+
+### First mention and exchange indices after #2641 and #2642
+
+Reuse [the original order inputs](#expanded-block-indices-before-2641-and-2642)
+and the 1.x captures. Repeat the two direct runs with `276e369e5`
+and `24d22ca6a`. Add `--require-anchors` on both and
+`--require-order` for the second. Keep separate receipts. Run
+`--smoke --check` against each one. The [source checks](CONFORMANCE.md#source-placement-and-exchange-order-for-a-cited-picture-2641-2642)
+cover the following paragraph, hits, selections and the two
+offset encodings outside timing.
+
+Medians of 19 per-document p50 / p95 / p99, 101 samples per
+input, in ms on the same M4 with 32 GiB. See the [placement](results/composed/float-growth-order-anchored.json)
+and [index](results/composed/float-growth-order-indexed.json) reports.
+The second column of times covers a retained edit on the direct
+targets. The original builders compose the changed source again.
+
+| Target and revision | Compose | Changed |
+| --- | --- | --- |
+| 1.x WASM | .196583 / .317459 / .551375 | .150292 / .213167 / .366917 |
+| 1.x Node | .193250 / .295333 / .511458 | .159667 / .222083 / .378042 |
+| Cargo before | .110667 / .123333 / .130875 | .004000 / .004125 / .004291 |
+| Cargo placement | .113084 / .137416 / .158250 | .004000 / .004125 / .004334 |
+| Cargo with indices | .123958 / .148375 / .220333 | .004000 / .004875 / .005167 |
+| Bare WASM before | .170833 / .241125 / .285792 | .005709 / .006416 / .007791 |
+| Bare WASM placement | .162833 / .278417 / .367750 | .006333 / .007333 / .012375 |
+| Bare WASM with indices | .180541 / .320583 / .415708 | .006041 / .006666 / .013833 |
+
+For composition, median native allocation requests and requested
+bytes move from 989 and 210,541 to 988 and 209,653, then 990 and
+210,085. The edit stays at 60 requests, with 8,555 bytes in both
+earlier runs and 8,547 after indexing. Example sizes in bytes
+are 10,727,552 native and 11,542,733 bare for placement, then
+10,728,160 and 11,549,855 with the sparse index. These are short
+books. The higher tails, especially in the final bare run, preclude
+a speedup claim. Without collecting indices, the [placement](results/composed/float-growth-cited-anchored.json)
+and [index](results/composed/float-growth-cited-indexed.json)
+runs have identical output digests and difference records. Their
+native composition p95s are .196459 and .158167 ms respectively.
+Keep both measurements.
+
+The controls for [explicit placement](#pictures-beside-spanning-titles-after-2640)
+still match on all 720 states. The short strip cases still include
+two 1.x convergence failures in 182 states. All 16 section
+controls match.

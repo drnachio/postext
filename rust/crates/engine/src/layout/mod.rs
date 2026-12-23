@@ -171,8 +171,8 @@ struct Plan<'a> {
 
 fn index(
     doc: &Document,
-    outline:&Outline,
-    flow_columns:bool,
+    outline: &Outline,
+    flow_columns: bool,
     chapters: Vec<Arc<ParsedChapter>>,
     pages: &[Arc<Page>],
     work: Working<'_>,
@@ -208,7 +208,7 @@ fn index(
                     let sensitive = work.sensitive.contains(&BlockId { chapter, index });
                     (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
                 }));
-            let exchange=Exchange::build(doc,&parsed,outline,flow_columns);
+            let exchange = Exchange::build(doc, &parsed, outline, flow_columns);
             let frames = links.remove(&chapter).map(Arc::new);
             (Arc::new(ChapterIndex { parsed, entries, exchange, frames, seeded }), Offset::ZERO)
         },

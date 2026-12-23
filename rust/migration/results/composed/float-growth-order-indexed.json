@@ -1,0 +1,223 @@
+{
+  "reference": {
+    "inputs": "ae792e739cb0855abddee45d3e8a14ced35485d5c6d186c9ad108fc6c2a263a9",
+    "hosts": "c269b162f7652cb6bfdc3dab915dca7324c1721af7a2b2c595f8ba0b5952897f"
+  },
+  "native": "23eeae25d2304dc4b4b0e786c7e83cd2847423be1e12382398d23046b8eab9ef",
+  "counts": {
+    "states": 38,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 0,
+    "matched": 34,
+    "figures": 40,
+    "sheets": 38,
+    "columns": 42,
+    "strips": 0,
+    "textBlocks": 146,
+    "legends": 40,
+    "matched_converged": 38,
+    "matched_body": 34,
+    "matched_pages": 34,
+    "matched_strips": 38,
+    "matched_figures": 34,
+    "matched_figure_page": 38,
+    "matched_figure_column": 38,
+    "matched_figure_frame": 34,
+    "matched_figure_picture": 34,
+    "matched_figure_source": 38,
+    "matched_figure_lines": 34,
+    "matched_anchors": 38,
+    "matched_warnings": 38,
+    "matched_order": 38,
+    "matched_ids": 38,
+    "unequalFields": 28
+  },
+  "differences": {
+    "cite/columns/original": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/columns/edit": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/formula/original": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "171.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "181.1"
+        ]
+      ]
+    },
+    "cite/formula/edit": {
+      "mismatches": 7,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "92.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "171.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "181.1"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.196583,
+          0.317459,
+          0.551375
+        ],
+        "changed": [
+          0.150292,
+          0.213167,
+          0.366917
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.19325,
+          0.295333,
+          0.511458
+        ],
+        "changed": [
+          0.159667,
+          0.222083,
+          0.378042
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.123958,
+          0.148375,
+          0.220333
+        ],
+        "edit": [
+          0.004,
+          0.004875,
+          0.005167
+        ]
+      },
+      "requests": {
+        "compose": [
+          990,
+          990,
+          990
+        ],
+        "edit": [
+          60,
+          60,
+          60
+        ]
+      },
+      "bytes": {
+        "compose": [
+          210085,
+          210085,
+          210085
+        ],
+        "edit": [
+          8547,
+          8547,
+          8547
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.180541,
+          0.320583,
+          0.415708
+        ],
+        "edit": [
+          0.006041,
+          0.006666,
+          0.013833
+        ]
+      }
+    }
+  }
+}
