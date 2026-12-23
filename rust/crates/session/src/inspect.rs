@@ -239,6 +239,15 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
     item
 }
 
+fn column(c: &postext_engine::vdt::Column) -> Value {
+    let mut slot = json!({"index":c.index,"band":c.band,"spanning":c.spanning,
+        "bounds":rect(c.bounds),"flow":rect(c.flow_bounds),"used":c.used,"fragments":c.fragments.as_ref()});
+    if c.reserved_for_floats {
+        slot["reservedForFloats"] = true.into();
+    }
+    slot
+}
+
 fn page(view: &Snapshot, n: usize, glyphs: bool, designs: bool) -> Result<Value> {
     let p = view.page(n).ok_or(Error::InvalidPosition)?;
     let mut result = json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
@@ -247,8 +256,7 @@ fn page(view: &Snapshot, n: usize, glyphs: bool, designs: bool) -> Result<Value>
         "bounds":rect(p.bounds),"trim":rect(p.trim),"bleed":rect(p.bleed),
         "cropMarks":p.crop_marks().map(|m|json!([point(m.from),point(m.to)])).collect::<Vec<_>>(),
         "content":rect(p.content),"background":color(p.background),
-        "columns":p.columns.iter().map(|c|json!({"index":c.index,"band":c.band,"spanning":c.spanning,
-            "bounds":rect(c.bounds),"flow":rect(c.flow_bounds),"used":c.used,"fragments":c.fragments.as_ref()})).collect::<Vec<_>>(),
+        "columns":p.columns.iter().map(column).collect::<Vec<_>>(),
         "fragments":p.fragments.iter().map(|f|fragment(view,f,glyphs)).collect::<Vec<_>>(),
         "notes":p.note_areas.iter().map(|a|json!({"bounds":rect(a.bounds),"column":a.column,
             "fragments":[a.fragments.start,a.fragments.end]})).collect::<Vec<_>>(),

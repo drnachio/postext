@@ -1056,6 +1056,23 @@ Re-query after commitment, including when a link edit left the
 letters untouched. A change to a standalone field can now produce
 a prediction where an earlier library returned null.
 
+### Reserved side slots
+
+With `capabilities().sideColumns`, a page in `oneAndHalf`
+layout retains both columns in reading order. A column with
+`reservedForFloats: true` occupies physical space and cannot
+accept body text. The field is absent from ordinary columns,
+including side columns configured for text. Use `bounds`
+for the full area, `flow` for the text rectangle after
+reservations and `used` for the depth already consumed.
+
+A `sideColumnPercentClamped` diagnostic includes
+`sideColumn: { path, value, used }` with the configuration
+path and both percentages as strings. Check the same field
+on one `diagnostic`, in `diagnostics` or in a preflight
+response with `includeContent` enabled. Use a matching
+revision for the indexed query.
+
 ### Inspect a group of columns
 
 When `capabilities().columnGroups` is true, look for `callout.groups`

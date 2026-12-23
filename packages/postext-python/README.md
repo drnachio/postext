@@ -97,6 +97,13 @@ With `session.capabilities().get("markupNotices")`, call
 or malformed embed includes the original name and line range in
 UTF-8 and UTF-16, with its zero-based page when available.
 
+If `session.capabilities().get("sideColumns")` is true, the
+`columns` on a one-and-a-half page include the reserved side slot.
+Use `column.get("reservedForFloats", False)` to exclude it from
+body flow. For `sideColumnPercentClamped`, a diagnostic's
+`sideColumn` object gives the path, original value and reported
+share as strings. Query the diagnostic again after an edit.
+
 With `session.capabilities().get("columnGroups")`, read
 `session.column_notices(revision=expected_revision)` after composing
 to locate unknown flow values and narrow columns. A fragment's

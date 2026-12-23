@@ -66,6 +66,8 @@ export interface Capabilities {
   calloutFields?: boolean;
   /** Group geometry and revision-scoped columnNotices are available. */
   columnGroups?: boolean;
+  /** Reserved side slots and typed side-column configuration diagnostics. */
+  sideColumns?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
   paragraphOpenings?: boolean;
   /** Targeted tab queries, glyph detail and unplaced field previews. */
@@ -819,7 +821,11 @@ export interface Page {
   cropMarks: Array<readonly [Point, Point]>;
   content: Rect;
   background: Color;
-  columns: Array<{ index:number; band:number; spanning:boolean; bounds:Rect; flow:Rect; used:number; fragments:number[] }>;
+  columns: Array<{
+    index:number; band:number; spanning:boolean; bounds:Rect; flow:Rect; used:number; fragments:number[];
+    /** Present and true when this column accepts side floats only. */
+    reservedForFloats?: true;
+  }>;
   fragments: Fragment[];
   notes: Array<{ bounds:Rect; column:number; fragments:readonly [number,number] }>;
   decorations: Array<Image | {kind:'fill';bounds:Rect;color:Color} | {kind:'text';line:Line}>;
@@ -921,6 +927,8 @@ export interface Diagnostic {
   columnIndex?: number;
   /** Unsnapped excess in layout pixels for calloutOverflow. */
   overflowPx?: number;
+  /** Source and reported percentages when code is sideColumnPercentClamped. */
+  sideColumn?: { path: string; value: string; used: string };
 }
 export interface IndexedDiagnostic extends Diagnostic {
   /** A placed line in the queried revision. Document findings have no line. */

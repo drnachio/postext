@@ -106,6 +106,10 @@ fn placed(view: &Snapshot, index: usize, item: &Diagnostic) -> Value {
     {
         value["columnIndex"] = extra.column.into();
         value["overflowPx"] = extra.overflow_px.into();
+    } else if item.code == "sideColumnPercentClamped"
+        && let Some(issue) = view.diagnostic_side_column(index)
+    {
+        value["sideColumn"] = json!({"path":&issue.path,"value":&issue.value,"used":&issue.used});
     }
     value
 }

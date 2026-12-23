@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {calloutCases} from './session-fields.mjs';
 import {columnCases} from './session-columns.mjs';
+import {sideCases} from './session-side.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
@@ -13,8 +14,9 @@ const [wasm,addon,...args]=process.argv.slice(2);
 const legacy=args.includes('--before');
 const fixture=f=>readFileSync(new URL('../../../packages/postext-cli/fonts/'+f,import.meta.url));
 const cases={},data={face:fixture('EBGaramond-400.ttf'),title:fixture('OpenSans-700.ttf')};
-const columns=args.includes('--columns'), keyName=columns?'columns':'callout';
-const verify=(columns?columnCases:calloutCases)(cases,data,[{op:'font',family:'EB Garamond'},'face'],[{op:'font',family:'Open Sans',weight:700},'title']);
+const columns=args.includes('--columns'),side=args.includes('--side');
+const keyName=side?'side':columns?'columns':'callout';
+const verify=(side?sideCases:columns?columnCases:calloutCases)(cases,data,[{op:'font',family:'EB Garamond'},'face'],[{op:'font',family:'Open Sans',weight:700},'title']);
 const record={};
 const samples=args.includes('--smoke')?1:1001;
 for(const [host,lib] of [
@@ -31,9 +33,16 @@ for(const [host,lib] of [
     for(let i=0;i<4;i++) results.push(run(i));
     assert.equal(results[3].pages,1);
     const out=record[host]={};
-    for(const [key,i] of Object.entries({fragment:4,caret:6,select:10,page:11,...legacy?{}:columns?{child:5,notices:7}:{line:5}})){
+    for(const [key,i] of Object.entries({fragment:4,caret:6,select:10,page:11,...side?{diagnostic:5,diagnostics:7}:legacy?{}:columns?{child:5,notices:7}:{line:5}})){
       const sample=run(i);
-      if(legacy&&columns){
+      if(legacy&&side){
+        if(i===4) assert.equal(sample.lines[0].text,'Marée.');
+        if(i===5) assert.equal(sample,null);
+        if(i===6) assert.notEqual(sample,null);
+        if(i===7) assert.deepEqual(sample,[]);
+        if(i===10) assert(sample.length>0);
+        if(i===11) assert.equal(sample.columns.length,1);
+      }else if(legacy&&columns){
         if(i===4) assert.equal(sample.lines[0].text,'A.');
         if(i===6) assert.notEqual(sample,null);
         if(i===10) assert(sample.length>0);

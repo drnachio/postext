@@ -128,6 +128,33 @@ def test_directive_locations_are_revision_scoped(library):
         assert s.markup_notices()[0]["source"]["start"] == {"utf8": 12, "utf16": 9}
 
 
+def test_reserved_side_slot_and_warning_survive_an_edit(library):
+    def pt(value):
+        return {"value": value, "unit": "pt"}
+
+    with library.session() as s:
+        assert s.capabilities()["sideColumns"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Marée.\n\nCape.", config={
+            "page": {"width": pt(540), "height": pt(162), "dpi": 72,
+                     "margins": {k: pt(20) for k in ("top", "bottom", "left", "right")}},
+            "layout": {"layoutType": "oneAndHalf", "sideColumnRole": "floats",
+                       "sideColumnSide": "left", "sideColumnPercent": "wide", "gutterWidth": pt(12)},
+        })
+        s.compose()
+        for revision in range(2):
+            if revision:
+                s.edit(0, 0, 0, "New context.\n\n")
+            main, side = s.page(0)["columns"]
+            assert main["flow"] == [197, 20, 323, 122] and "reservedForFloats" not in main
+            assert side["flow"] == [20, 20, 165, 122]
+            assert side["reservedForFloats"] and side["used"] == 0 and not side["fragments"]
+            i = next(i for i, d in enumerate(s.diagnostics()) if d["code"] == "sideColumnPercentClamped")
+            assert s.diagnostic(i, revision=revision)["sideColumn"] == {
+                "path": "layout.sideColumnPercent", "value": "wide", "used": "33",
+            }
+
+
 def test_column_groups_are_scoped_to_the_current_revision(library):
     attrs = "count=6 flow=zigzag"
     chapter = f"Marée.\n\n:::columns{{{attrs} rule}}\nA.\n\nB.\n\nC.\n\nD.\n\nE.\n\nF.\n:::\n\nAfter."
