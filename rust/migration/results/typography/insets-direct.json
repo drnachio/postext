@@ -1,0 +1,162 @@
+{
+  "inputs": "4889141395e4cdc4e36da32fe2bdf37ca7edb94eb9e094424d0970ba5214f580",
+  "reference": "3c5e06934e747ce66feeb2e2860fc22402ee6efa598afeadec07485e850adf83",
+  "direct": "a3a05e21af09b8f62f7e010b9fce31a427b4bedc793492806a84f68c7e494819",
+  "totals": {
+    "states": 192,
+    "pages": 211,
+    "boxes": 198,
+    "blocks": 792,
+    "lines": 792,
+    "markers": 0,
+    "detached": 24,
+    "detachedLines": 24
+  },
+  "equal": {
+    "all": 182,
+    "pages": 192,
+    "frames": 190,
+    "headings": 190,
+    "order": 190,
+    "generated": 192,
+    "markers": 192,
+    "text": 192,
+    "sources": 192,
+    "positions": 190,
+    "warnings": 190,
+    "objects": 184
+  },
+  "different": {
+    "insets/table/current/outer/open": [
+      "objects"
+    ],
+    "insets/table/current/outer/edit": [
+      "objects"
+    ],
+    "insets/table/around/outer/open": [
+      "objects"
+    ],
+    "insets/table/around/outer/edit": [
+      "objects"
+    ],
+    "insets/table/above/outer/open": [
+      "objects"
+    ],
+    "insets/table/above/outer/edit": [
+      "objects"
+    ],
+    "insets/table/disabled/outer/open": [
+      "objects"
+    ],
+    "insets/table/disabled/outer/edit": [
+      "objects"
+    ],
+    "insets/image/current/split/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings"
+    ],
+    "insets/image/around/split/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings"
+    ]
+  },
+  "coverage": {
+    "referenceObjects": 208,
+    "referenceFrames": 198,
+    "referencePages": 211,
+    "directObjects": 208,
+    "directFrames": 200,
+    "directPages": 211,
+    "sameIndex": 208,
+    "samePage": 208,
+    "sameBounds": 200
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.08785399999999999,
+          0.110479,
+          0.206125
+        ],
+        "changed": [
+          0.08935399999999999,
+          0.11452100000000001,
+          0.1941665
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.0870835,
+          0.109646,
+          0.1871045
+        ],
+        "changed": [
+          0.094125,
+          0.120917,
+          0.2155415
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.06802050000000001,
+          0.0687295,
+          0.0724165
+        ],
+        "edit": [
+          0.0374165,
+          0.037646,
+          0.0382915
+        ]
+      },
+      "requests": {
+        "compose": [
+          1299.0,
+          1299.0,
+          1299.0
+        ],
+        "edit": [
+          938.5,
+          938.5,
+          938.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          178930.0,
+          178930.0,
+          178930.0
+        ],
+        "edit": [
+          100332.0,
+          100332.0,
+          100332.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.08110400000000001,
+          0.08510400000000001,
+          0.090563
+        ],
+        "edit": [
+          0.0473125,
+          0.051084,
+          0.0552295
+        ]
+      }
+    }
+  }
+}

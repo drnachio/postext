@@ -14353,10 +14353,10 @@ height of 39 px in 1.x. Its native fragment currently includes
 The original page projection counts regular warnings only.
 [Rechecking both channels](results/typography/insets-findings-before.json)
 finds 104 GFM conversions, 104 caption warnings and two overflow
-warnings in 1.x. None of those findings appear in direct Rust.
-Keep source ranges, generated resource identifiers, labels,
-pages, columns and distances. Even when the geometries match,
-the full warning comparison is separate under #2660.
+warnings in 1.x. Correction to the initial interpretation in
+`dce82004a`. The Rust probe queried `diagnostics()` alone.
+`content_notices()` already exposes 208 of the 210 records.
+The full warning comparison is separate under #2660.
 
 ### Placed proof signs and native carets after #2655
 
@@ -14382,8 +14382,9 @@ raw differences.
 - The historical comparison of `warnings` alone misses one
   `raggedLine`. [Checking both streams](results/typography/closing-findings.json)
   confirms a ratio of 6.815037593984963 in the original host and
-  the same warning kind in Rust. It also exposes two missing
-  `gfmConverted` findings in Rust under #2660.
+  the same warning kind in Rust. The two `gfmConverted` findings
+  omitted by this probe are available via `content_notices()`.
+  See the structured comparison under #2660.
 
 All 128 clicks through each of `caret_at` and `hit_test`
 reach the authored end. [30 of 32 complete projections](results/typography/proof-caret-direct.json)
@@ -14401,3 +14402,30 @@ The [emphasis](results/typography/emphasis-direct.json) and
 [tab](results/word/callout-pages-placed.json) controls retain
 their hashes. The extra generated paragraph and its gap are
 read-only. Publication output is checked separately.
+
+### Inline object gaps in the enclosing style (#2659)
+
+At `760f54241` the [original projection](results/typography/insets-direct.json)
+matches on 182/192 states, up from 61. All 208 object indices and
+pages match. 200 of 208 resource fragment bounds match, up from
+135. The eight remaining differences are the four configurations
+and two revisions of the same running table. `Table::bounds` is
+the 39 px physical border. `Fragment::bounds` includes the grid
+reservation of 48 px. The following text is at y=116 or 128 in
+both. Keep those different measures explicit.
+
+Two states with an image have an extra continuation and a different
+warning. In a 135 px column with one line on each side of the
+bitmap the reference retains a single 142.5 px box. The earlier
+direct layout leaves one line in a continuation. Adding a second
+line before the bitmap gives a legal cut and the two versions
+agree. See #2660 for placement and structured evidence.
+
+The [proof sample](results/typography/closing-insets.json)
+now agrees on 118/126 states, up from 116. Both GFM table states
+have the requested line of space before the separate proof mark.
+All 126 positions of the surrounding text now agree. The seven
+sub-pixel pen differences and the single-channel warning projection
+remain visible. The 80 field states, 62 standalone states, 132
+emphasis states and 32 caret controls reproduce their earlier
+results. The paired compiled variants agree throughout.

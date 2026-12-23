@@ -20306,3 +20306,32 @@ in µs, same machine and executable. Process peaks were
 | Click | .271 | .292 | .334 | 2 | 520 |
 | End caret | .396 | .417 | .438 | 3 | 1,648 |
 | Selection | .417 | .417 | .458 | 3 | 1,744 |
+
+### Inline object gaps in the enclosing style (#2659)
+
+Repeat [the original measurement](#inline-object-gaps-before-2659)
+at `760f54241`. Use `--before "$p-before.json" --check "$p-direct.json"`
+for timed and smoke runs. The [single pass](results/typography/insets-direct.json)
+occupied 181,665,792 / 445,366,272 bytes peak process RSS for
+native / bare WASM. Binaries occupied 10,858,864 and 11,698,604
+bytes. Also reproduce [the proof probe](#placed-proof-signs-and-native-carets-after-2655)
+with `--before "$p-direct.json" --check "$p-insets.json"` using
+that probe's `p`.
+
+For the [paired comparison](results/typography/insets-direct-pairs.json),
+follow [the interleaved procedure](#standalone-run-ins-after-2653)
+with `A` at `3ad725d6b` and `B` at `760f54241`. Pass the insets
+`"$p-before.json" "$p-direct.json"` to `paired_mixed.py`. Six
+runs per revision, each with 96 inputs, five warm-ups and 101
+samples. Medians of the per-run median p50 / p95 / p99 in µs
+on an M4 with 32 GiB. Publication builds shared the machine.
+
+| Operation | Previous Cargo | Updated Cargo | Previous bare WASM | Updated bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 69.313 / 73.708 / 78.188 | 68.906 / 70.406 / 74.771 | 84.834 / 88.604 / 94.261 | 85.146 / 90.302 / 96.271 |
+| Edit | 38.136 / 40.396 / 41.979 | 38.303 / 38.906 / 40.553 | 48.511 / 52.562 / 56.250 | 48.698 / 53.167 / 56.698 |
+
+Native allocation counts and volumes stayed at the earlier
+medians for both operations. Bare WASM p95 rose by about 1.9%
+and 1.2% respectively. The smaller native p95 in this paired
+run does not imply a general speedup.
