@@ -7564,3 +7564,43 @@ retained output, output from a re-opened project, and the cost of
 branches with and without paragraph resources. A match on locations
 alone is insufficient evidence for the layout of a formula or a
 multicolumn box.
+
+## 275 — Keep exchange order in a sparse chapter index (#2641, #2642)
+
+A paragraph, two inserted pictures and a generated list can share
+one authored block. In an editable manuscript they must keep the
+source addresses that existed before layout. A consumer of the
+1.x expanded block stream expects distinct indices. The paragraph
+after a footnote definition illustrates the inverse problem. Its
+authored index counts the definition, while the body stream has
+already removed that definition. Adding two for each synthetic
+wrapper cannot represent both changes.
+
+Compute ordinals from the same ordered walk used by measurement
+and logical Word export. Store a new base only when the ordinal
+stops following the source index by the previous difference. For
+example, after omitting a declaration, a new base can restore the
+original numbering. No signed offset or entry per later paragraph
+is needed. Resolve a source block from the nearest preceding base.
+Give inserted objects, generated bibliography entries, the inner
+content of wrappers and note calls their own lookups. Preserve
+first-reference order for objects sharing a block. Count both
+boundaries of a main-flow column wrapper independently of its
+internal breaks.
+
+Keep this index with each immutable chapter. Reuse it for edits
+that preserve the authored structure, references and wrapping.
+A plain chapter has no extra allocation. Rebuilding the index on
+a structural change must leave earlier snapshots usable. Keep
+the compatibility calculation independent of CSL availability,
+with the list provider compiled only when citation support is
+enabled. Native hit testing, reading order, edits and references
+continue to use `BlockId` and the placed fragment.
+
+Test the actual content indices of the 1.x VDT on both original
+hosts. Include the following text in each comparison so an
+accidental double increment cannot hide behind a correct picture
+number. Recheck the Word map, lists and notes with and without
+features. A match on indices says nothing about the height of a
+column group or about a different expansion, such as a score.
+Those require separate evidence.
