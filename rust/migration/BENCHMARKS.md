@@ -20152,3 +20152,28 @@ Run `python3 -B migration/openers/closing_edges.py "$old" "$d"`
 on the two directories of host results to verify the complete
 set of intentional source changes. The initial Rust timings in
 this second capture use the exact same measurements as before.
+
+### TeX proof signs with native outlines (#2658)
+
+Repeat [the original run](#tex-proof-signs-before-2658) at
+`9bf5b123d` with fresh Rust outputs and the same original hosts.
+For each check use `--require --before` with its existing
+`before` result and `--check` with its `direct` result.
+
+[Native release](results/typography/proof-squares-direct.json),
+same M4 and cycles, median per-formula µs.
+
+| Operation | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Cargo layout | .708 | 1.354 | 1.625 |
+| Cargo paths | 10.333 | 20.271 | 22.396 |
+| Cargo total | 11.146 | 21.958 | 23.979 |
+
+The probes occupy 1,213,920 and 667,536 bytes. The geometry
+process peaks at 2,949,120 bytes. Layout requests a median
+11 allocations and 1,757 bytes. Much of the gain comes from
+avoiding the six or eleven extra glyphs of the command name.
+The original native run shared CPU time with a test suite.
+The total p95 change from 48.646 to 21.958 µs describes this
+sample and says little about arbitrary mathematical input.
+The hot original cache still wins on an exact repeat.

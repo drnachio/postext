@@ -1,0 +1,82 @@
+{
+  "inputs": "2014474e21cf574363865bf0f1e015e482643f3d5b708ef031aec5be4d4726c1",
+  "reference": "80655cf0dc3a258a0393a18a05804b9c5fb6e134ff734a1fe8d30a31489c039a",
+  "direct": "eaecd71aa9fc5a125f411871f1e13b11d48e921193edf45e695ea1c88b8886d6",
+  "totals": {
+    "cases": 30,
+    "originalPaths": 81,
+    "directPaths": 81
+  },
+  "equal": {
+    "labels": 30,
+    "mathml": 30,
+    "unknownMacros": 30,
+    "unsupported": 30,
+    "braille": 30,
+    "ascii": 30,
+    "widthPx": 30,
+    "heightPx": 30,
+    "ascentPx": 30,
+    "depthPx": 30,
+    "viewBox": 30,
+    "scale": 30,
+    "error": 30,
+    "paint": 30,
+    "all": 30
+  },
+  "largestPaintError": 0.0,
+  "different": [],
+  "medians": {
+    "wasm": {
+      "coldMs": [
+        0.1099375,
+        0.26275,
+        0.4387085
+      ],
+      "hotMs": [
+        0.0005205,
+        0.001354,
+        0.002521
+      ]
+    },
+    "native": {
+      "coldMs": [
+        0.105188,
+        0.157417,
+        0.3230415
+      ],
+      "hotMs": [
+        0.0005,
+        0.0009795,
+        0.0017705
+      ]
+    },
+    "direct": {
+      "coldMs": [
+        0.0111455,
+        0.021958,
+        0.023979
+      ],
+      "layoutMs": [
+        0.000708,
+        0.0013540000000000002,
+        0.001625
+      ],
+      "pathsMs": [
+        0.010333499999999999,
+        0.0202705,
+        0.0223955
+      ],
+      "requests": [
+        11.0,
+        11.0,
+        11.0
+      ],
+      "bytes": [
+        1757.0,
+        1757.0,
+        1757.0
+      ]
+    }
+  }
+}

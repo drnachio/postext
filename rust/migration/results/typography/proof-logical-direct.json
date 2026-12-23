@@ -1,0 +1,17 @@
+{
+  "inputs": "41f849feffc68d883d61eb75ad5a89357cd9bf84c1819484224510345fdb1763",
+  "reference": "5c7807c00abd725cc70c5cab0bc8b0f0df4f48bc7396a084fb9e195753f218b4",
+  "direct": "5c7807c00abd725cc70c5cab0bc8b0f0df4f48bc7396a084fb9e195753f218b4",
+  "cases": 70,
+  "complete": 70,
+  "fields": {
+    "mathml": 70,
+    "unsupported": 70,
+    "unknownMacros": 70,
+    "labels": 70,
+    "error": 70,
+    "braille": 70,
+    "ascii": 70
+  },
+  "different": {}
+}

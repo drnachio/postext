@@ -14286,3 +14286,26 @@ groups of 456 returns each still pass on all four readers.
 The focused geometry and Word suites pass 37 tests per backend.
 The full JavaScript package passes 12,333 per backend, with 12
 skipped. Type checking, lint and the distribution build pass.
+
+### TeX proof signs with native outlines (#2658)
+
+[All 30 geometry cases](results/typography/proof-squares-direct.json)
+agree across direct Rust and both original hosts. All 81 outlines
+match with zero measured coordinate difference. Every dimension,
+scale, view box and tag agrees. The [70 logical cases](results/typography/proof-logical-direct.json)
+agree on MathML, labels, diagnostics, Nemeth and Braille ASCII.
+Use [the release commands](BENCHMARKS.md#tex-proof-signs-with-native-outlines-2658)
+and `cargo test --locked -p postext-engine --test proof_signs`.
+The feature-free build tests the paths independently of Braille.
+
+Replaying all 1,040 book pairs at three sizes against the hosts
+with label isolation gives 1,040 matches at each size, including
+17,910 objects per pass. The 429 structural cases agree across
+2,355 objects. The archived small and print hosts without label
+isolation still differ on the same two duplicate labels at
+indices 256 and 257. Keep the two host generations separate.
+Comparing the pre-change and updated native `math_probe` replies
+on every book pair changes only `mathMs` and `brailleMs`.
+All 1,040 book MathML results and 1,000 Nemeth results still
+match. 968 use directly supported Nemeth. The strict comparison
+still fails on 72 pairs under #2463.
