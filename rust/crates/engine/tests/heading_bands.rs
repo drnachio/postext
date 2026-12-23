@@ -579,3 +579,71 @@ fn only_the_matching_continuation_can_reuse_a_cut_proposed_before_balancing() ->
     }
     Ok(())
 }
+
+fn port_titles(before: usize, mixed: bool, repetitions: usize) -> String {
+    let mut parts = vec![rows(3); before];
+    parts.push("# Wind {#wind}".into());
+    for i in 0..repetitions {
+        parts.push(format!("## The ship sailed early on Tuesday {{#ship{i}}}"));
+        let prefix = if mixed { "###" } else { "##" };
+        parts.push(format!("{prefix} East {{#east{i}}}"));
+    }
+    parts.push(rows(3));
+    parts.join("\n\n")
+}
+
+#[test]
+fn the_three_line_body_has_no_legal_split_below_the_headings() -> Result<()> {
+    let e = engine()?;
+    let raw = port_titles(6, true, 1);
+    let cfg = inset_title(3, 82., false, false);
+    let mut session = e.session(Document::markdown(raw.as_str()).with_config(cfg)?)?;
+    let v = session.compose()?;
+    assert_eq!(v.page_count(), 2);
+    for name in ["wind", "ship0", "east0"] {
+        assert_eq!(v.reference_location(name).unwrap().page, 1);
+    }
+    let previous = &v.page(0).unwrap().columns[3..];
+    assert_eq!(previous[0].used, 40.5);
+    assert!(previous.iter().all(|c| c.fragments.is_empty()));
+    let p = v.page(1).unwrap();
+    assert_eq!(p.fragments.last().unwrap().lines.len(), 3);
+    assert_eq!(p.columns[0].used, 216.);
+    Ok(())
+}
+
+#[test]
+fn a_heading_in_the_next_column_shares_the_origin_below_the_design() -> Result<()> {
+    let e = engine()?;
+    let raw = port_titles(0, false, 2);
+    let cfg = inset_title(2, 292., false, false);
+    let mut session = e.session(Document::markdown(raw.as_str()).with_config(cfg)?)?;
+    let v = session.compose()?;
+    let p = v.page(0).unwrap();
+    let first = &p.fragments[v.reference_location("ship0").unwrap().fragment];
+    let last = &p.fragments[v.reference_location("east1").unwrap().fragment];
+    assert_eq!((first.column, last.column), (0, 1));
+    assert_eq!(first.bounds.y - p.content.y, 314.5);
+    assert_eq!(last.bounds.y, first.bounds.y);
+    assert_eq!(p.columns[1].used, 84.);
+    Ok(())
+}
+
+#[test]
+fn balancing_a_moved_run_debits_the_previous_band_once_per_extra_line() -> Result<()> {
+    let e = engine()?;
+    let raw = port_titles(2, true, 2);
+    for (enabled, cap, first, gap) in [(false, 4, 266.5, 40.5), (true, 0, 266.5, 40.5), (true, 4, 278.5, 52.5)] {
+        let mut cfg = inset_title(1, 244., enabled, false);
+        cfg["headings"]["balancing"]["maxLinesPerHeading"] = json!(cap);
+        let mut session = e.session(Document::markdown(raw.as_str()).with_config(cfg)?)?;
+        let v = session.compose()?;
+        let at = v.reference_location("ship0").unwrap();
+        assert_eq!(at.page, 1);
+        let p = v.page(at.page).unwrap();
+        assert_eq!(p.fragments[at.fragment].bounds.y - p.content.y, first);
+        assert_eq!(v.page(0).unwrap().columns[1].used, gap);
+        assert_eq!(v.page(2).unwrap().columns[0].used, 36.);
+    }
+    Ok(())
+}

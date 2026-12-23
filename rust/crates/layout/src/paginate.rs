@@ -367,6 +367,34 @@ pub fn paginate_observed(
     initial: FlowCursor,
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
+    rewind: impl FnMut(HeadingRewind),
+) -> u32 {
+    paginate_in_band(blocks, pages, initial, out, trial, FlowEdges::default(), rewind)
+}
+
+/// Context that lives just outside the current contiguous block run.
+/// Keeping it separate leaves all packed block and slice strides intact.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowEdges {
+    /// Position of the first visible heading below a spanning opener,
+    /// relative to the grid origin. Align heading starts in the other
+    /// columns of this sheet when the first heading was placed here.
+    pub heading_start: Option<f64>,
+    /// Additional space in layout units between the last heading and
+    /// the first text in the next run. This may be a fraction of a line.
+    pub following_space: f64,
+}
+
+/// Paginate as in [paginate_observed] with a preceding opener or
+/// following explicit space. Neither changes the coordinates of a
+/// fresh sheet. Callers must still place the explicit space in flow.
+pub fn paginate_in_band(
+    blocks: FlowBlocks<'_>,
+    pages: FlowPages,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    trial: FlowTrial<'_>,
+    edges: FlowEdges,
     mut rewind: impl FnMut(HeadingRewind),
 ) -> u32 {
     let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
@@ -456,6 +484,14 @@ pub fn paginate_observed(
                     let target = snap_up(cursor.used_height + spacing_before, cfg.baseline_grid);
                     spacing_before = target - cursor.used_height;
                 }
+            } else if is_heading
+                && i > 0
+                && cursor.page_index == initial.page_index
+                && cursor.col_index > 0
+                && out.slices_u32.get(3) == Some(&0)
+                && let Some(at) = edges.heading_start.filter(|x| x.is_finite())
+            {
+                spacing_before = at;
             }
 
             let first_opening = if part_idx == 0 { opening } else { None };
@@ -505,8 +541,9 @@ pub fn paginate_observed(
                         natural_bottom
                     };
                     let remain_after = height - snapped_bottom;
-                    let min_space_after =
-                        (min_next_lines as f64) * cfg.body_line_height + (space_after_lines as f64) * cfg.baseline_grid;
+                    let min_space_after = (min_next_lines as f64) * cfg.body_line_height
+                        + (space_after_lines as f64) * cfg.baseline_grid
+                        + if i + 1 == block_count { edges.following_space.max(0.) } else { 0. };
 
                     if remain_after < min_space_after - FIT_EPS {
                         if cursor.trailing_headings > 0 {
@@ -834,6 +871,55 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+
+    #[test]
+    fn only_a_heading_on_the_same_opener_sheet_inherits_the_visible_top() {
+        let cfg = FlowRunConfig { col_height: 120., baseline_grid: 12., body_line_height: 12., cols_per_page: 2 };
+        let pages = FlowPages::uniform(cfg);
+        let h = BLK_FLAG_IS_HEADING;
+        let ints = [1, h, 1, 1, 0, 0, 1, h | BLK_FLAG_SNAP_TO_GRID, 1, 1, 0, 0, 1, h, 1, 1, 0, 0];
+        let dimensions = [84., 22.5, 0., 0., 0., 0., 84., 22.5, 0., 0., 0., 0., 84., 22.5, 0., 0., 0., 0.];
+        let initial = FlowCursor { used_height: -8., blocks_in_col: 1, trailing_headings: 1, ..FlowCursor::default() };
+        let mut out = FlowRunOutput::default();
+        paginate_in_band(
+            FlowBlocks { count: 3, ints: &ints, dimensions: &dimensions },
+            pages,
+            initial,
+            &mut out,
+            FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+            FlowEdges { heading_start: Some(14.5), ..FlowEdges::default() },
+            |_| unreachable!(),
+        );
+        assert_eq!(out.slices_f64, [14.5, 22.5, 84., 84., 14.5, 14.5, 84., 93.5, 0., 0., 84., 84.]);
+        assert_eq!((out.cursor.page_index, out.cursor.col_index), (1, 0));
+    }
+
+    #[test]
+    fn following_space_can_take_less_than_a_whole_grid_line() {
+        let pages = FlowPages::uniform(FlowRunConfig {
+            col_height: 100.,
+            baseline_grid: 10.,
+            body_line_height: 10.,
+            cols_per_page: 2,
+        });
+        let h = BLK_FLAG_IS_HEADING | BLK_FLAG_KEEP_WITH_NEXT | BLK_FLAG_HAS_NEXT;
+        let initial = FlowCursor { blocks_in_col: 1, used_height: 65., ..FlowCursor::default() };
+        for (following_space, col) in [(0., 0), (5., 0), (5.5, 1)] {
+            let mut out = FlowRunOutput::default();
+            paginate_in_band(
+                FlowBlocks { count: 1, ints: &[1, h, 1, 1, 2, 0], dimensions: &[10., 0., 0., 0., 0., 0.] },
+                pages,
+                initial,
+                &mut out,
+                FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+                FlowEdges { following_space, ..FlowEdges::default() },
+                |_| unreachable!(),
+            );
+            assert_eq!(out.cursor.col_index, col);
+            assert_eq!(out.cursor.used_height, if col == 0 { 75. } else { 10. });
+        }
+    }
+
     #[test]
     fn observing_a_heading_refund_never_changes_the_packed_slices() {
         let pages = FlowPages::uniform(FlowRunConfig {

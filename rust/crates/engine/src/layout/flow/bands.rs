@@ -120,6 +120,27 @@ impl<'a> Bands<'a> {
         }
         let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
         let top = self.start + self.layout.space.top(self.page as u32, s.column as u32);
+        if let Some(heads) = self.opener
+            && s.column == 0
+            && matches!(item.role, super::Role::Heading(_))
+            && !self.used[0].snapped
+            && top == self.start
+        {
+            // The first column holds the design. Reconstruct the
+            // remaining space by debiting the design and each leading
+            // gap separately, as on a sheet with a single column.
+            let origin = heads[0];
+            let full = self.mode.depth(frame) - origin;
+            let position = &mut self.used[0];
+            if position.remaining.is_none() {
+                position.remaining = Some(full - (position.bottom - origin));
+                position.previous_depth = full;
+            }
+            let mut placed =
+                position.place(cap.map_or(full, |h| h - origin), origin, geometry.styles.body.text.leading, s);
+            placed.y += origin;
+            return super::fragment(geometry, item, &placed, frame);
+        }
         if self.start == 0. {
             let position = &mut self.used[s.column];
             let depth = self.mode.depth(frame);
@@ -289,6 +310,9 @@ impl<'a> Bands<'a> {
                     s.y + s.depth
                 };
                 let pos = &mut self.used[s.column];
+                if self.opener.is_some() && !matches!(item.role, super::Role::Heading(_)) {
+                    pos.remaining = None;
+                }
                 pos.bottom = pos.bottom.max(bottom);
                 pos.snapped |= item.is_strip();
             }

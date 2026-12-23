@@ -399,6 +399,25 @@ impl Flow {
         }
         // A spanning opener reserves only the top band of its own page.
         let limits = space.limits(section, self.top, config, wide);
+        // At the head of another column under a design, a heading
+        // takes the same top as the first visible one below the title.
+        let heading_start = (!wide
+            && begins.blocks_in_col == 1
+            && begins.trailing_headings == 1
+            && self.top > 0.
+            && begins.col_index == 0
+            && cfg.cols_per_page > 1
+            && matches!(items[0].role, Role::Heading(_))
+            && !items[0].style.hidden
+            && space.occupancy(section, cfg.cols_per_page).extra == 0.)
+            .then(|| {
+                let at = begins.used_height + begins.pending_spacing.max(self.dimensions[1]);
+                if self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0 && cfg.baseline_grid > 0. {
+                    ((at - 0.01) / cfg.baseline_grid).ceil() * cfg.baseline_grid
+                } else {
+                    at
+                }
+            });
         let mut trials = fitting::Trials::default();
         let mut rewinds = Vec::new();
         let mut solve = |cap: f64, buf: &mut FlowRunOutput, record: bool| {
@@ -419,7 +438,7 @@ impl Flow {
             let following = FlowRunConfig { col_height: cap, ..cfg };
             let first =
                 opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
-            paginate_observed(
+            paginate_in_band(
                 FlowBlocks { count: items.len(), ints: &self.ints, dimensions: &self.dimensions },
                 FlowPages { first, following },
                 begins,
@@ -428,6 +447,7 @@ impl Flow {
                     limits: FlowLimits { frames: &probe, openings: &self.openings },
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
+                FlowEdges { heading_start, ..FlowEdges::default() },
                 |event| {
                     if record && event.spacing > 0. {
                         rewinds.push(event);
@@ -792,6 +812,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             });
         i += flow.run(plan, &items[i..end], (i, 0), config, space, &mut out)?;
     }
+    flow.balance_heading_runs(plan, items, config, space, &mut out);
     panels::balance_tails(plan, items, &mut out, config);
     Ok(out)
 }
