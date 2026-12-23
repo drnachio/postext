@@ -15826,3 +15826,36 @@ ninth calling `Road`, 1.x leaves 104 px of body in the
 first column. Both Rust builds leave 91 px. Both deliver
 the 19.5 px note area in the next column. The difference
 also occurs in single-column text with no local group.
+
+### Expose both physical slots on a side layout (#2670)
+
+[Page capacity](results/typography/principal-slots.json)
+now agrees for 120/120 states, up from 72. This includes
+454 columns on 244 pages with either value of `flowColumns`.
+[Share boundaries](results/typography/side-shares-slots.json)
+now agree in 128/128 states on geometry, roles, typed issues
+and messages, including the 14 formerly rejected documents.
+An indexed query returns the same issue as a direct lookup
+on the resolved style. Native inputs remain unmodified.
+Use `side_shares.py --require` with the original input and
+reference hashes and check `-slots.json`.
+
+In the [longer side stories](results/typography/side-columns-slots.json)
+whole-state agreement rises from 7 to 164 of 256. The 64
+short stories and all note positions and first callers
+agree. Cargo and bare WASM always agree. Both now include
+the reserved side frame in the VDT with no ordinary text
+in it. The main slot comes first even if the side frame
+comes first physically. All 252 states with equal page
+counts also agree on column positions. There are 584 pages
+in Rust and 577 on the original hosts.
+
+Of the remaining 92 differences, 32 have the earlier body
+cut from #2676, 28 involve moving a paragraph at a new
+width, 28 involve a split across unequal widths and four
+are vertical continuations with identical line boxes but
+a different order of additions for the exchange baseline.
+One such baseline is 30.3 in Rust and 30.299999999999997
+in 1.x. A reader of the preview API constructing a page
+style or VDT column directly needs the new fields described
+in the [engine guide](../crates/engine/README.md#page-slots-and-text-columns).

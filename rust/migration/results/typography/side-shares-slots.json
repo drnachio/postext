@@ -1,0 +1,18 @@
+{
+  "coverage": {
+    "acceptedInputs": 64,
+    "columns": 128,
+    "completeStates": 128,
+    "frames": 128,
+    "inputs": 64,
+    "issues": 128,
+    "messages": 128,
+    "referenceWarnings": 40,
+    "states": 128,
+    "warnedInputs": 36
+  },
+  "different": {},
+  "direct": "eb16094e5be9c79cd2439dbb40b88496bed9c007beb2963cead6137be2b698bb",
+  "inputs": "b91d3a9bb0ec3bbf3837a2d42b5c05501dc87de8298e637883dc4cd9858aa8e8",
+  "reference": "353e48f2f69fbd6370043935bbcd5b3cdf0f202d043befcd3609dc6b97d43091"
+}

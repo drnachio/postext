@@ -22226,3 +22226,96 @@ in column order. Peak footprint was 763132880 / 744683248 /
 p=migration/results/typography
 python3 -B migration/openers/direct_notes.py "$d" "$native" "$bare" --check "$p/direct-notes-before.json"
 ```
+
+### Shared column cost across groups (#2622, #2637)
+
+Compare d3f11e1ca and 08d725a27 with the
+[same ABBA protocol](#interleaving-the-first-closing-band-change-2622).
+For [one inset](results/typography/closing-insets-shared-cost.json)
+and [prose](results/typography/closing-prose-shared-cost.json)
+check `-fitted.json` against `-together.json`. For
+[sequences](results/typography/closing-sequences-shared-cost.json)
+use `-before.json` against `-together.json`. All 9,216 runs
+match their respective control digests. Other builds and
+tests overlapped these measurements. Values in microseconds
+are medians over six passes per revision.
+
+| Set | Build and operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- | --- |
+| Insets | Native compose | 100.781 / 110.041 / 123.312 | 100.479 / 106.271 / 117.178 |
+| Insets | Native edit | 30.542 / 31.990 / 34.469 | 30.604 / 32.500 / 34.823 |
+| Insets | Bare compose | 122.760 / 138.135 / 162.823 | 121.198 / 133.125 / 152.083 |
+| Insets | Bare edit | 39.146 / 44.438 / 50.573 | 38.146 / 42.500 / 48.552 |
+| Prose | Native compose | 141.354 / 203.781 / 259.094 | 141.261 / 153.761 / 169.938 |
+| Prose | Native edit | 38.854 / 60.250 / 69.208 | 38.292 / 41.032 / 44.073 |
+| Prose | Bare compose | 183.604 / 293.927 / 389.437 | 180.136 / 245.562 / 318.010 |
+| Prose | Bare edit | 50.219 / 72.073 / 102.386 | 50.333 / 60.479 / 79.469 |
+| Sequences | Native compose | 125.760 / 217.750 / 259.969 | 125.791 / 221.614 / 277.125 |
+| Sequences | Native edit | 43.479 / 58.427 / 83.864 | 43.239 / 63.552 / 97.083 |
+| Sequences | Bare compose | 152.427 / 205.448 / 247.937 | 153.604 / 238.708 / 301.927 |
+| Sequences | Bare edit | 54.844 / 65.573 / 81.709 | 55.750 / 80.771 / 117.990 |
+
+Native edit p95 rose 1.6% for single insets and 8.8% for
+sequences. Bare edit p95 rose 23.2% on sequences. Median
+native edits in that set cost 6.5 more requests and 224
+more bytes. The prose set used 3,230.5 more bytes for the
+same median number of requests. The large drop in prose
+p95 is absent from the composition median.
+
+[Repeat the sequence cases](results/typography/closing-sequences-shared-quiet.json)
+without simultaneous builds or tests. The same 3,072 runs
+and hashes give the following pass medians in microseconds.
+
+| Build and operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Native compose | 120.270 / 124.177 / 128.239 | 121.041 / 124.333 / 129.562 |
+| Native edit | 41.396 / 41.938 / 44.125 | 41.489 / 41.865 / 43.781 |
+| Bare compose | 147.886 / 153.552 / 159.135 | 149.635 / 157.198 / 165.312 |
+| Bare edit | 52.989 / 56.219 / 58.844 | 53.541 / 56.739 / 59.604 |
+
+Native edit p95 fell 0.2%. Bare edit p95 rose 0.9% and
+bare composition p95 rose 2.4%. The much larger changes
+observed under load did not repeat here. Retain the
+loaded series as evidence of variability.
+
+
+### Cost of the two physical slots (#2670)
+
+Use [the initial procedure](#unequal-page-columns-before-2670)
+with 4fa0d5ea7. The [side-layout capture](results/typography/side-columns-slots.json)
+retains the original client runs. The native and bare medians
+of document p50 / p95 / p99 below are in microseconds.
+Release builds and other tests overlap this capture.
+
+| Operation | Native | Bare WASM |
+| --- | --- | --- |
+| Compose | 160.042 / 228.292 / 268.709 | 211.334 / 229.583 / 257.646 |
+| Edit | 80.563 / 144.146 / 187.250 | 107.042 / 154.125 / 194.105 |
+
+Native median requests and bytes were 1508 and 341620 for
+composition and 1010 and 230763 for edits. Native and bare
+maximum RSS was 187990016 and 462290944 B. Peak footprint
+was 183386664 and 418647040 B. On the [capacity set](results/typography/principal-slots.json)
+the same inputs now produce 454 physical columns. The
+side-layout set uses 1,168 including empty reservations,
+up from 888. Compare the output counts alongside the costs.
+
+[Interleave 08d725a27 and 4fa0d5ea7](results/typography/side-columns-cost.json)
+with ABBA three times. Alternate host order and check
+the `before` and `slots` digests on every pass using
+`paired_mixed.py`. No competing test suites or builds ran
+in this repeat. The 3,072 runs give these pass medians.
+
+| Build and operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Native compose | 195.114 / 199.646 / 203.594 | 154.511 / 157.583 / 161.552 |
+| Native edit | 78.052 / 78.833 / 81.927 | 77.813 / 78.990 / 82.844 |
+| Bare compose | 262.885 / 269.646 / 272.760 | 204.604 / 210.312 / 216.188 |
+| Bare edit | 103.323 / 106.750 / 110.073 | 103.708 / 107.354 / 110.677 |
+
+Composition p95 fell 21.1% natively and 22.0% on bare WASM.
+Edit p95 rose 0.2% and 0.6% respectively. The native edit
+used 11 additional requests and 11,902 more requested bytes
+at the median. Paragraphs still use a fixed measure across
+unequal columns at this revision. The remaining 92 differences
+preclude a general performance claim.
