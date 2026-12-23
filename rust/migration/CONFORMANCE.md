@@ -14326,3 +14326,34 @@ API. One click in the bold case lands before the closing markup and
 two clicks on a link return offset 40 instead of 56. The results
 match on only one caret and three selection geometries. None of the
 32 printed groups match the two hosts with #2657 applied.
+
+### Inline object gaps before #2659 and #2660
+
+[96 documents](openers/insets.mjs) cover an inline table, a
+bitmap and adjacent objects, normal and nested body styles,
+paragraph margins, page cuts, authored space, proof marks
+and the four gap configurations. Each edit inserts a paragraph
+directly before an object. Across 192 states the paired 1.x
+hosts agree, and native Rust and bare WASM agree. Across pairs
+[61 projections](results/typography/insets-before.json) agree.
+Text and source intervals match on all 792 surrounding rows.
+135 of 208 resource boxes match, and five states have a different
+page count.
+
+For the proof ending around a pipe table the native shape has
+the same 39 px table at y=74 but the final mark is at 113
+instead of 125. The missing lower gap is 12 px. A local
+17 px leading should also change the cell metrics and shift
+the table's top to 84. Both are still based on 12 px.
+An opt-out must keep the authored 19 px paragraph margin.
+For comparison the running table outside the box has a physical
+height of 39 px in 1.x. Its native fragment currently includes
+9 px of extra grid space. The following paragraph agrees.
+
+The original page projection counts regular warnings only.
+[Rechecking both channels](results/typography/insets-findings-before.json)
+finds 104 GFM conversions, 104 caption warnings and two overflow
+warnings in 1.x. None of those findings appear in direct Rust.
+Keep source ranges, generated resource identifiers, labels,
+pages, columns and distances. Even when the geometries match,
+the full warning comparison is separate under #2660.

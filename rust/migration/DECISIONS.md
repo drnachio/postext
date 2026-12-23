@@ -7993,3 +7993,23 @@ indicator, observing adjacency to signs, fences and other
 shapes. Keep side labels out of the expression being transcribed,
 as in the original host. Geometry, MathML and Braille require
 separate assertions.
+
+## 291 — Resolve object spacing in its enclosing text style (#2659)
+
+Pass the innermost box style to the existing resource measurement
+path. Use its typography for cells and legends, and its leading as
+the optional minimum gap. Apply the same two layout switches as
+a fixed frame. An explicit paragraph margin remains valid even when
+the extra resource gap is disabled. A box can occur inside a live
+frame. The nearer box supplies the local type and margins.
+
+Let the existing box placement collapse neighbouring margins,
+suppress the first and last outside gaps and add authored blank
+space. Reserve explicit resource bounds separately from the line
+grid used for subsequent running text. Normal figures, plates
+and full-flow margin handling must stay stable. Exercise both
+manual and generated children on open and after editing.
+
+Keep the placement and content warning streams separate in the
+evidence. The combined code comparison in #2660 must verify both
+and retain the original locations and payloads.

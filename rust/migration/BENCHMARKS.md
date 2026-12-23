@@ -20217,3 +20217,40 @@ geometry without timing it.
 
 Peak RSS was 182,255,616 and 426,065,920 bytes. The executables
 occupied 10,857,488 and 11,684,178 bytes.
+
+### Inline object gaps before #2659
+
+On the M4 with 32 GiB at `3ad725d6b`, repeat
+[the callout procedure](#detached-statements-before-2653) with
+`--insets` in place of `--statements`. Use the modular 1.x build
+at `834a2d6c6` for both hosts. Check the smoke and full runs from
+`rust` with the following commands.
+
+```sh
+p=migration/results/typography/insets
+python3 -B migration/openers/insets.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check "$p-before.json"
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/proof-findings.mjs \
+    "$d" "$d/rust.jsonl" "$d/bare.jsonl" insets | cmp - "$p-findings-before.json"
+done
+```
+
+[Baseline](results/typography/insets-before.json) median of 96
+per-case p50 / p95 / p99 samples in µs. Use `--output` with a
+fresh file for timings. Five warm-ups, 101 measured calls. Both
+originals rebuild after editing. Both direct Rust variants update
+a retained session and check the whole result against fresh layout.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 87.854 / 110.479 / 206.125 | 87.084 / 109.646 / 187.105 | 73.291 / 130.542 / 226.834 | 88.979 / 201.375 / 334.667 |
+| Changed | 89.354 / 114.521 / 194.167 | 94.125 / 120.917 / 215.542 | 39.959 / 76.000 / 111.480 | 52.167 / 101.875 / 161.354 |
+
+The Rust examples occupy 10,858,864 and 11,698,193 bytes. Peak
+process RSS was 772,587,520 / 779,878,400 / 181,911,552 /
+457,129,984 bytes respectively. Native composition requested
+1,299 allocations and 178,930 bytes at the median. Changes
+requested 938.5 allocations and 100,332 bytes. The workspace
+tests and part of an interleaved trial ran concurrently.

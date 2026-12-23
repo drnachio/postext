@@ -1,0 +1,729 @@
+{
+  "inputs": "4889141395e4cdc4e36da32fe2bdf37ca7edb94eb9e094424d0970ba5214f580",
+  "reference": "3c5e06934e747ce66feeb2e2860fc22402ee6efa598afeadec07485e850adf83",
+  "direct": "b1b4e1e62ad5a89442b25ce7a1a23a1f5d3f93cca6d3b3904484219b6c31ff9e",
+  "totals": {
+    "states": 192,
+    "pages": 211,
+    "boxes": 198,
+    "blocks": 792,
+    "lines": 792,
+    "markers": 0,
+    "detached": 24,
+    "detachedLines": 24
+  },
+  "equal": {
+    "all": 61,
+    "pages": 187,
+    "frames": 69,
+    "headings": 190,
+    "order": 185,
+    "generated": 180,
+    "markers": 192,
+    "text": 192,
+    "sources": 192,
+    "positions": 69,
+    "warnings": 190,
+    "objects": 123
+  },
+  "different": {
+    "insets/table/current/first/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/first/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/middle/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/middle/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/outer/open": [
+      "objects"
+    ],
+    "insets/table/current/outer/edit": [
+      "objects"
+    ],
+    "insets/table/current/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/current/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/current/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/current/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/current/space/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/space/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/split/open": [
+      "pages",
+      "frames",
+      "order",
+      "positions"
+    ],
+    "insets/table/current/split/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects"
+    ],
+    "insets/table/current/mark/open": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/table/current/mark/edit": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/table/current/adjacent/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/current/adjacent/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/first/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/first/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/middle/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/middle/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/outer/open": [
+      "objects"
+    ],
+    "insets/table/around/outer/edit": [
+      "objects"
+    ],
+    "insets/table/around/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/around/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/around/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/around/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/around/space/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/space/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/split/open": [
+      "pages",
+      "frames",
+      "order",
+      "positions"
+    ],
+    "insets/table/around/split/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "objects"
+    ],
+    "insets/table/around/mark/open": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/table/around/mark/edit": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/table/around/adjacent/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/around/adjacent/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/above/outer/open": [
+      "objects"
+    ],
+    "insets/table/above/outer/edit": [
+      "objects"
+    ],
+    "insets/table/above/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/above/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/above/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/above/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/above/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/above/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/disabled/only/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/first/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/middle/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/middle/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/last/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/last/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/outer/open": [
+      "objects"
+    ],
+    "insets/table/disabled/outer/edit": [
+      "objects"
+    ],
+    "insets/table/disabled/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/space/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/space/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/disabled/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/table/disabled/split/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/split/edit": [
+      "pages",
+      "frames",
+      "order",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/mark/open": [
+      "frames",
+      "generated",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/mark/edit": [
+      "frames",
+      "generated",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/adjacent/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/table/disabled/adjacent/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/current/first/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/first/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/middle/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/middle/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/current/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/current/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/current/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/current/space/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/space/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/split/open": [
+      "frames",
+      "positions",
+      "warnings"
+    ],
+    "insets/image/current/split/edit": [
+      "pages",
+      "frames",
+      "order",
+      "positions"
+    ],
+    "insets/image/current/mark/open": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/image/current/mark/edit": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/image/current/adjacent/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/current/adjacent/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/first/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/first/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/middle/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/middle/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/around/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/around/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/around/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/around/space/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/space/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/split/open": [
+      "frames",
+      "positions",
+      "warnings"
+    ],
+    "insets/image/around/split/edit": [
+      "pages",
+      "frames",
+      "order",
+      "positions"
+    ],
+    "insets/image/around/mark/open": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/image/around/mark/edit": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "insets/image/around/adjacent/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/around/adjacent/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/above/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/above/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/above/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/above/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/above/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/above/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/disabled/only/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/first/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/middle/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/middle/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/last/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/last/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/local/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/local/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/nested/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/nested/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/space/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/space/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/large/open": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/disabled/large/edit": [
+      "frames",
+      "positions"
+    ],
+    "insets/image/disabled/split/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/mark/open": [
+      "frames",
+      "generated",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/mark/edit": [
+      "frames",
+      "generated",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/adjacent/open": [
+      "frames",
+      "positions",
+      "objects"
+    ],
+    "insets/image/disabled/adjacent/edit": [
+      "frames",
+      "positions",
+      "objects"
+    ]
+  },
+  "coverage": {
+    "referenceObjects": 208,
+    "referenceFrames": 198,
+    "referencePages": 211,
+    "directObjects": 208,
+    "directFrames": 196,
+    "directPages": 208,
+    "sameIndex": 208,
+    "samePage": 206,
+    "sameBounds": 135
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.08785399999999999,
+          0.110479,
+          0.206125
+        ],
+        "changed": [
+          0.08935399999999999,
+          0.11452100000000001,
+          0.1941665
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.0870835,
+          0.109646,
+          0.1871045
+        ],
+        "changed": [
+          0.094125,
+          0.120917,
+          0.2155415
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.073291,
+          0.1305415,
+          0.2268335
+        ],
+        "edit": [
+          0.0399585,
+          0.076,
+          0.11147950000000001
+        ]
+      },
+      "requests": {
+        "compose": [
+          1299.0,
+          1299.0,
+          1299.0
+        ],
+        "edit": [
+          938.5,
+          938.5,
+          938.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          178930.0,
+          178930.0,
+          178930.0
+        ],
+        "edit": [
+          100332.0,
+          100332.0,
+          100332.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.088979,
+          0.201375,
+          0.3346665
+        ],
+        "edit": [
+          0.0521665,
+          0.101875,
+          0.161354
+        ]
+      }
+    }
+  }
+}
