@@ -18006,3 +18006,28 @@ Median direct allocation traffic was 1,157 requests for 165,518
 bytes on a full build and 64 requests for 8,810 bytes per edit.
 Process peaks include the driver. This baseline retains the placement
 differences described in the conformance inventory.
+
+### Explicit breaks in reading editions before #2636
+
+Follow [the package control](CONFORMANCE.md#a-physical-page-anchor-and-an-authored-break-2636)
+without `--smoke`. Substitute `--output` and a fresh path for `--check`
+when making a new report. The [earlier results](results/heading-directives-before.json)
+use the M4 with 32 GiB and Node 24.22.1. Each writer first produces a
+checked artifact, repeats it four times, then times 101 exports from
+a composed document. Compare every byte after stopping the clock.
+The native columns use the Node session addon and raw session WASM.
+This includes the cost of returning the bytes to the caller. Times
+are medians of the per-state p50 / p95 / p99 in milliseconds.
+
+| Host | Reflowable EPUB | Reflowable HTML | Fixed HTML | Peak process RSS (bytes) |
+| --- | --- | --- | --- | ---: |
+| 1.x WASM | .570438 / 1.500208 / 3.094521 | — | .020583 / .035812 / .080980 | 416006144 |
+| 1.x Node | .534917 / 1.365000 / 2.794396 | — | .020042 / .036396 / .062813 | 400687104 |
+| Session addon | .064000 / .094188 / .127521 | .006917 / .008604 / .010688 | .055438 / .093750 / .133667 | 383041536 |
+| Session WASM | .078291 / .099146 / .135958 | .008646 / .009563 / .014042 | .105188 / .146979 / .207104 | 434520064 |
+
+The drivers include the host, resources and all publications.
+The original constructs a fresh document for a revision and the
+native session edits the prior document. Neither cost is inside the
+writer interval. Different ZIP storage, fixed representations, style
+coverage and the known lost directives prevent a speedup claim.

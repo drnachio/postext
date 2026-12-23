@@ -7411,3 +7411,41 @@ ranges, diagnostics and the edited result. The host trace explains
 the placement. An implementation can reach it without repeating all
 the host's full-document passes. The recorded controls do not establish
 general parity for wrapped floats, recursive frames or vertical grids.
+
+## 271 — Distinguish authored boundaries from physical space (#2635, #2636)
+
+**Context.** A space in the manuscript can serve two different
+purposes. A typesetter must fit the measured space on the present
+sheet. A reflowable book must preserve the author's intent at a new
+font size. A physical column break cannot say whether the author
+wrote a directive. The [shaped verse controls](results/heading-directives-before.json)
+show both dropped stanza spacing and new forced breaks in the native
+reader.
+
+* Use one numeric interpretation, including localized digits,
+  fractions and invalid input, for physical and reading flow. Charge
+  physical gaps separately from the collapse of adjacent paragraph
+  margins. Use the current flow's leading, including the leading in
+  a nested box. Bound the charge at the foot of the current frame.
+  Keep a first visible line at the top of an otherwise empty column.
+  A box can also contain space as its only content.
+* Record authored line counts and explicit page breaks at their
+  next logical owner, with source block IDs. Query offsets from the
+  current snapshot so that an earlier edit cannot invalidate cached
+  absolute offsets. Keep this sparse. Continuations and callout titles
+  must not duplicate the boundary of a paragraph.
+* Preserve source order and the actual page anchors for navigation.
+  Reflowable HTML and EPUB may move a child's presentation class to
+  the enclosing callout when it starts the group. Apply the same
+  bounded spacing tiers as the original EPUB writer. Generate
+  break-before CSS from an explicit break. Never infer it from a
+  printed folio or the location of a navigation marker.
+* The physical measurements used for editing, fixed output and
+  preflight stay in page coordinates. An inserted directive can
+  change pagination even where the reflowable tier stays the same.
+  A navigation marker can move even if the boundary stays unchanged.
+
+The old EPUB writer drops a boundary on a list item even when the
+VDT records it. Check this case independently. Compare the source,
+the actual package and the visible text before treating any proposed
+change of that behaviour as compatible.

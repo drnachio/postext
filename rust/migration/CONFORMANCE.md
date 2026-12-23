@@ -12944,3 +12944,57 @@ bare Rust agree with one another. All 1,872 rows agree in text and
 source. Only 120 states agree in placement and 168 agree on the
 occupied part of each column. Use `--before` with the linked result to
 pin inputs and both historic projections throughout the repair.
+
+### A physical page anchor and an authored break (#2636)
+
+[The recorder](openers/directives.mjs) opens the two shaped verse
+projects as archives and adds 18 small Markdown controls. For each
+source, retain the original and a revision that replaces a directive
+or adds a break. Use the working tree at 67963e1cc for the earlier
+session binaries and the 1.x reference. Build the JS packages, the
+two session bindings and the original compute addon. Follow the
+[host setup](BENCHMARKS.md#panel-placement-probes-2607) for
+`POSTEXT_LETTER_DIST` and `POSTEXT_NATIVE_PATH`. Set `POSTEXT_PRIMER`
+to a directory with `IMFeGPrm28P.ttf` and `IMFeGPit28P.ttf` from
+[Google Fonts, IM Fell Great Primer](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/imfellgreatprimer).
+The [family metadata](https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/imfellgreatprimer/METADATA.pb)
+identifies the OFL licence. The recorder verifies both font hashes
+and pins all other faces, including the three IM Fell English files
+already used by the Paradise Lost preset.
+
+Set `sdk` to the directory containing the release session bindings.
+
+```sh
+out=$(mktemp -d)
+export POSTEXT_THREADS=1
+probe=rust/migration/openers/directives
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node "$probe.mjs" "$out/$host" reference --smoke
+done
+node "$probe.mjs" "$out/addon" "$sdk/postext-session.node" --smoke
+node "$probe.mjs" "$out/bare" "$sdk/postext_session.wasm" --smoke
+python3 -B "$probe.py" "$out" --smoke --check rust/migration/results/heading-directives-before.json
+```
+
+The [earlier run](results/heading-directives-before.json) has 40
+states and 63 authored boundaries. The two original hosts produce
+identical fixed HTML and reflowable EPUB bytes. Both engine bindings
+also agree byte for byte on all three exports. The 1.x HTML export
+used here is fixed. For the reading comparison, parse the EPUB
+chapter and CSS in both implementations, and the standalone native
+reflowable HTML. Require the latter to agree with the native EPUB
+projection. The projection groups words by paragraph, list item
+or heading, normalizes whitespace and counts explicit line breaks.
+It records literal list labels, heading ranks, link extents, hrefs,
+page markers, boundary classes and ordered style rules independently.
+
+All 318 logical blocks and all link destinations agree. The earlier
+direct reader forces 28 breaks at physical boundaries. Only two
+states agree in all class positions. The original applies 61 marks,
+omitting two list cases. The controls also show eight states with
+different heading ranks, two with different list markers, two with a
+period included in the original link and three with different page
+anchors. Retain these checks across the spacing change. Use
+`--before` to keep both original recordings fixed and `--details`
+to see which elements differ.
