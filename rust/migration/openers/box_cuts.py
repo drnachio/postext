@@ -1,4 +1,5 @@
 """Check cut eligibility, placement details and later lines after editing a callout."""
+import sys
 from statement_pages import channels as layout, check, main
 
 
@@ -18,4 +19,8 @@ def coverage(key, host, direct, totals):
 
 
 if __name__ == '__main__':
-    main('cuts', 64, channels, coverage, __doc__)
+    if '--nested' in sys.argv:
+        sys.argv.remove('--nested')
+        main('nested', 128, channels, coverage, __doc__)
+    else:
+        main('cuts', 64, channels, coverage, __doc__)
