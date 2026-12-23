@@ -8228,3 +8228,24 @@ The same rule applies to old files. Removing a generated
 closing break alone in a separate text box cannot express
 an intent to concatenate the last and first words. Make
 such joins in the source or edit the words together.
+
+## 300 — Use the visual sequence for a proof ending (#2655, #2666)
+
+A paragraph direction describes the surrounding layout. A
+right-to-left page can contain a Latin line whose runs are
+already in reading order. An isolated Arabic sign can also
+occupy a line with no reordered runs. Conversely, a left-to-right
+paragraph can contain a run sequence that reverses. A test of
+the paragraph flag or of a single embedding level misses these
+cases.
+
+Use the final line's actual run order, before reflecting the
+page, when deciding whether to stretch a generated separator.
+Keep a trailing mark on the ordinary line-breaking path. Widen
+the separator only if the visual sequence still matches the
+logical one and there is room. For an isolated sign reserve the
+equivalent initial space. Create no new source position. Keep
+the existing order on mixed lines and let every output use
+the resulting native layout. Compare logical and physical
+coordinates separately. A difference in flow coordinates may
+have a different sign after mirroring.

@@ -21104,3 +21104,35 @@ a deletion. The host also ran other work during these passes.
 | 1.x Node | 2.479907 / 4.757041 / 5.740302 | 2.296927 / 4.561281 / 5.651750 |
 | Rust | .576542 / 1.308135 / 1.980563 | .481803 / 1.092323 / 1.610656 |
 | Rust WASM | 1.185594 / 2.482042 / 3.473656 | 1.089500 / 2.384459 / 3.212864 |
+
+### Proof signs in both directions before #2655
+
+Use the [proof procedure](#proof-marks-before-2655) with
+`--closing --math --closing-direction` in both JS hosts.
+Keep the same native and bare runners (the engine at
+a9967f775, before the change of proof layout). The subsequent
+extraction of `Span::proof_end` preserves the predicate. Run with
+both timed and smoke controls.
+
+```sh
+p=migration/results/typography/closing-direction
+python3 -B migration/openers/closing_direction.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check "$p-before.json"
+```
+
+[Median per-input percentiles](results/typography/closing-direction-before.json)
+in µs on the M4 with concurrent release and reading work.
+Five warm-ups and 101 samples. The original hosts rebuild
+both states. The two Rust targets reuse a session for edits.
+This run includes pronounced scheduling delays.
+
+| Host | Compose p50 / p95 / p99 | Edit p50 / p95 / p99 | RSS bytes |
+| --- | --- | --- | ---: |
+| 1.x WASM | 252.979 / 2140.709 / 3459.458 | 215.146 / 2303.396 / 3416.521 | 643645440 |
+| 1.x Node | 156.625 / 1887.604 / 2969.084 | 139.604 / 1745.021 / 3308.083 | 748421120 |
+| Rust | 118.792 / 682.104 / 1086.292 | 26.438 / 117.584 / 294.438 | 182927360 |
+| Rust WASM | 159.167 / 1064.896 / 1699.917 | 35.959 / 347.563 / 622.917 | 457474048 |
+
+Median native requests and bytes are 1,147 and 189,395.5 B
+for composition, 666 and 64,829 B for editing. Native and
+bare harnesses are 10,898,528 and 11,745,312 bytes.

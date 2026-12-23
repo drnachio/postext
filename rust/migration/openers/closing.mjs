@@ -37,6 +37,41 @@ export function* callouts(sample){
       inspectClosing:true};
   }
   const short='- Inside.\n- Next.';
+  if(process.argv.includes('--closing-direction')){
+    // A paragraph can use RTL without reversing a Latin-only line.
+    // Keep uniform lines, reordered runs and an isolated last mark
+    // separate. The same editing probe runs against every case.
+    for(const direction of ['ltr','rtl']){
+      const test=(key,text,options={})=>{
+        const row=make(direction+'-'+key,text,options);
+        row.config.direction=direction;
+        return row;
+      };
+      for(const align of ['left','right','start','end','center','justify']){
+        yield test(align,'Inside.',{mode:null,align});
+        yield test(align+'-numbered','Inside.',{align});
+      }
+      yield test('title','Inside.',{mode:'title',title:'Plan A',align:'start'});
+      yield test('list',short,{mode:null,align:'start'});
+      yield test('quote','> Inside.',{mode:null,align:'start'});
+      yield test('italic','*Inside.*',{mode:null,align:'start'});
+      yield test('square','Inside.',{mode:null,end:'□',align:'start'});
+      yield test('no-mark','Inside.',{mode:null,end:'',align:'start'});
+      for(const width of [88,100,106,120,145,164]){
+        yield test('width-'+width,'Inside.',{mode:null,width,align:'start'});
+      }
+      const ar={mode:null,arabic:true,end:'س',edit:'البيت',insert:'كل ',align:'start'};
+      yield test('arabic','في البيت.',ar);
+      yield test('latin-end','في البيت.',{...ar,end:'x'});
+      yield test('number','12 البيت.',ar);
+      yield test('number-end','البيت 12',{...ar,end:'x'});
+      yield test('mixed','البيت 12 البيت.',ar);
+      yield test('mixed-end','البيت 12 البيت.',{...ar,end:'x'});
+      yield test('single','البيت',{...ar,width:82});
+      yield test('multi','البيت في المدينة.',{...ar,width:95});
+    }
+    return;
+  }
   const math='$$\na+1\n$$';
   const empty={edit:'Marée',insert:'New.\n\n'};
   for(const [key,body] of [['prose','Inside.'],['list',short],['quote','> Inside.']]){

@@ -1,0 +1,337 @@
+{
+  "inputs": "ae422916fc800a3f25fc90aac806f2ec85995f601df1d17f6e617514f1ee222f",
+  "reference": "5c463336885797091e9ebb2012f3a84905c4eb0b041b440ac7e899145edc7fe6",
+  "direct": "dbc9751af3a2ea481231b5073bfc477d9f5788578f0dec46edabb40e5a4b9271",
+  "totals": {
+    "states": 128,
+    "pages": 128,
+    "boxes": 128,
+    "blocks": 324,
+    "lines": 350,
+    "markers": 8
+  },
+  "equal": {
+    "all": 60,
+    "pages": 128,
+    "frames": 128,
+    "headings": 126,
+    "order": 128,
+    "generated": 128,
+    "markers": 128,
+    "text": 128,
+    "sources": 128,
+    "positions": 76,
+    "warnings": 124,
+    "closing": 128,
+    "origins": 110,
+    "advances": 128,
+    "slants": 128
+  },
+  "different": {
+    "closing/ltr-width-88/open": [
+      "warnings"
+    ],
+    "closing/ltr-width-88/edit": [
+      "warnings"
+    ],
+    "closing/ltr-latin-end/open": [
+      "origins"
+    ],
+    "closing/ltr-number-end/edit": [
+      "origins"
+    ],
+    "closing/ltr-single/open": [
+      "positions",
+      "origins"
+    ],
+    "closing/ltr-single/edit": [
+      "positions",
+      "origins"
+    ],
+    "closing/ltr-multi/open": [
+      "positions",
+      "origins"
+    ],
+    "closing/ltr-multi/edit": [
+      "positions",
+      "origins"
+    ],
+    "closing/rtl-left/open": [
+      "positions"
+    ],
+    "closing/rtl-left/edit": [
+      "positions"
+    ],
+    "closing/rtl-left-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-left-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-right/open": [
+      "positions"
+    ],
+    "closing/rtl-right/edit": [
+      "positions"
+    ],
+    "closing/rtl-right-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-right-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-start/open": [
+      "positions"
+    ],
+    "closing/rtl-start/edit": [
+      "positions"
+    ],
+    "closing/rtl-start-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-start-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-end/open": [
+      "positions"
+    ],
+    "closing/rtl-end/edit": [
+      "positions"
+    ],
+    "closing/rtl-end-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-end-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-center/open": [
+      "positions"
+    ],
+    "closing/rtl-center/edit": [
+      "positions"
+    ],
+    "closing/rtl-center-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-center-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-justify/open": [
+      "positions"
+    ],
+    "closing/rtl-justify/edit": [
+      "positions"
+    ],
+    "closing/rtl-justify-numbered/open": [
+      "positions"
+    ],
+    "closing/rtl-justify-numbered/edit": [
+      "positions"
+    ],
+    "closing/rtl-title/open": [
+      "headings",
+      "positions"
+    ],
+    "closing/rtl-title/edit": [
+      "headings",
+      "positions"
+    ],
+    "closing/rtl-list/open": [
+      "positions"
+    ],
+    "closing/rtl-list/edit": [
+      "positions"
+    ],
+    "closing/rtl-quote/open": [
+      "positions"
+    ],
+    "closing/rtl-quote/edit": [
+      "positions"
+    ],
+    "closing/rtl-italic/open": [
+      "positions"
+    ],
+    "closing/rtl-italic/edit": [
+      "positions"
+    ],
+    "closing/rtl-width-88/open": [
+      "positions",
+      "warnings"
+    ],
+    "closing/rtl-width-88/edit": [
+      "positions",
+      "warnings"
+    ],
+    "closing/rtl-width-100/open": [
+      "positions"
+    ],
+    "closing/rtl-width-100/edit": [
+      "positions"
+    ],
+    "closing/rtl-width-106/open": [
+      "positions"
+    ],
+    "closing/rtl-width-106/edit": [
+      "positions"
+    ],
+    "closing/rtl-width-120/open": [
+      "positions"
+    ],
+    "closing/rtl-width-120/edit": [
+      "positions"
+    ],
+    "closing/rtl-width-145/open": [
+      "positions"
+    ],
+    "closing/rtl-width-145/edit": [
+      "positions"
+    ],
+    "closing/rtl-width-164/open": [
+      "positions"
+    ],
+    "closing/rtl-width-164/edit": [
+      "positions"
+    ],
+    "closing/rtl-arabic/open": [
+      "origins"
+    ],
+    "closing/rtl-arabic/edit": [
+      "origins"
+    ],
+    "closing/rtl-latin-end/open": [
+      "origins"
+    ],
+    "closing/rtl-latin-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-number/open": [
+      "origins"
+    ],
+    "closing/rtl-number/edit": [
+      "origins"
+    ],
+    "closing/rtl-number-end/open": [
+      "origins"
+    ],
+    "closing/rtl-number-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-mixed/open": [
+      "origins"
+    ],
+    "closing/rtl-mixed/edit": [
+      "origins"
+    ],
+    "closing/rtl-mixed-end/open": [
+      "origins"
+    ],
+    "closing/rtl-mixed-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-single/open": [
+      "positions"
+    ],
+    "closing/rtl-single/edit": [
+      "positions"
+    ],
+    "closing/rtl-multi/open": [
+      "positions"
+    ],
+    "closing/rtl-multi/edit": [
+      "positions"
+    ]
+  },
+  "coverage": {
+    "originalTips": 124,
+    "originalSquares": 4,
+    "originalIsolated": 8,
+    "originalAtLineEnd": 60,
+    "directTips": 124,
+    "directSquares": 4,
+    "directIsolated": 8,
+    "directAtLineEnd": 66,
+    "sameTips": 106
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.252979,
+          2.1407084999999997,
+          3.4594579999999997
+        ],
+        "changed": [
+          0.215146,
+          2.303396,
+          3.4165205
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.15662500000000001,
+          1.887604,
+          2.9690835
+        ],
+        "changed": [
+          0.1396035,
+          1.7450204999999999,
+          3.308083
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1187915,
+          0.682104,
+          1.0862915
+        ],
+        "edit": [
+          0.026438,
+          0.11758350000000001,
+          0.294438
+        ]
+      },
+      "requests": {
+        "compose": [
+          1147.0,
+          1147.0,
+          1147.0
+        ],
+        "edit": [
+          666.0,
+          666.0,
+          666.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          189395.5,
+          189395.5,
+          189395.5
+        ],
+        "edit": [
+          64829.0,
+          64829.0,
+          64829.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1591665,
+          1.0648955,
+          1.6999165
+        ],
+        "edit": [
+          0.0359585,
+          0.3475625,
+          0.6229165000000001
+        ]
+      }
+    }
+  }
+}

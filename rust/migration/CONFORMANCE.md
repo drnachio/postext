@@ -14929,3 +14929,27 @@ comments and an edit following a split. The four readers replayed
 7,954 earlier review requests apiece with no changed results.
 This covers previously recorded approvals and conflicts as well
 as edits. It does not characterize arbitrary DOCX editors.
+
+### Proof signs on lines with a different base direction before #2655
+
+The right-to-left callout in the Word trials exposed an earlier difference in the composed line. In a
+right-to-left frame containing the Latin line `Inside. x`,
+the host widens the separator before the sign to fill the
+measure. The native line kept the natural width. In the
+[direction cases](results/typography/closing-direction-before.json)
+this gives 342 px against 38.408203125 px with 10 pt Open Sans
+at 72 dpi. The final glyph already starts at 29 px in **flow**
+coordinates in both versions. Comparing only the sign misses
+the displaced body.
+
+Run 64 original and 64 edited states. Cross both directions
+with physical and logical alignments, numbered and plain
+paragraphs, a titled box, a quote, a list, italic text, math,
+no mark, six measures, Arabic text and mixed digits. The
+line text, closing token, source intervals, widths of signs and
+slants agree in all 128. Line boxes and baselines agree in
+76. Of 18 differences in sign position, four are isolated
+Arabic signs in left-to-right frames and 14 are below
+6e−14 px. Two states also differ in the title origin and
+four in a word division warning. The complete comparison
+passes in 60 states. All recorded differences are retained.
