@@ -21988,3 +21988,27 @@ The geometry probes were 10,985,680 B and 11,838,119 B.
 p=migration/results/typography
 python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --check "$p/closing-insets-before.json"
 ```
+
+### Changing prose and explicit boundaries before a final group (#2622)
+
+Repeat [the last-inset procedure](#a-last-inset-after-regular-text-before-2622)
+with `--closing-prose` and the unchanged optimized binaries from
+6ccdd7394. The [capture](results/typography/closing-prose-before.json)
+uses the same 128-document, 101-sample protocol and hardware.
+A concurrent long-note replay and builds add noise to the
+median p50 / p95 / p99 below, in microseconds.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 323.146 / 1107.354 / 2774.646 | 333.500 / 895.522 / 2960.354 | 155.500 / 324.791 / 424.624 | 191.604 / 456.312 / 570.500 |
+| Changed | 334.979 / 1086.396 / 3203.312 | 319.375 / 922.854 / 2843.916 | 39.854 / 82.667 / 105.125 | 51.541 / 123.584 / 173.376 |
+
+Native median requests and bytes were 1239.5 and 304193
+for composition, 640.5 and 101959.5 for edits. Maximum RSS in
+column order was 734150656 / 743899136 / 183959552 / 468959232 B.
+Peak footprint was 727690784 / 739046696 / 179454480 / 425380960 B.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --check "$p/closing-prose-before.json"
+```

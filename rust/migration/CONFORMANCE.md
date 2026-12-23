@@ -15612,3 +15612,23 @@ one page each through 1.x. Across the two modes Rust places
 text and source order differ twice within parallel groups.
 All 96 note pieces keep their text, first caller and source
 ranges. Note position differs in 12 states.
+
+### A varied prefix before the final inset (#2622, #2637)
+
+The [second closing-band set](openers/closing-prose.mjs)
+combines wrapped paragraphs, lists, headings, a previous group,
+a note in an earlier paragraph, manual breaks, vertical text
+and three principal columns. The inputs have the same schema
+as the preceding run. [The baseline](results/typography/closing-prose-before.json)
+uses its unmodified Rust binaries. In all 256 states the
+four targets agree on page count, diagnostics and the 16
+notes. All 128 open bands agree. With balancing enabled only
+21/128 states match. The full run has 648 columns and 5,120
+body lines. Rust uses 396 frames where the clients use 414.
+
+Inspect the space after the last item of a short list
+separately. In `tailbands/balanced/numbered/pair` the first
+column has 52 px of ink-bearing rows and a 26 px gap after
+the last one. 1.x reports a 52 px frame with −26 px still
+available. Rust reports a 78 px frame with nothing left.
+Check the bounds and used depth separately from printed text.

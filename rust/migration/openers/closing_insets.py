@@ -13,11 +13,12 @@ def channels(state):
 
 def coverage(key, host, direct, totals):
     body(key, host, direct, totals)
-    mode = key.split('/')[1]
+    _, mode, prefix, _ = key.split('/')
+    columns = 3 if prefix == 'triple' else 2
     totals[mode + 'Equal'] += host == direct
     totals[mode + 'States'] += 1
     for target, state in [('reference', host), ('direct', direct)]:
-        check(state['boxes'] and len(state['columns']) == 2 * len(state['pages']), key)
+        check(state['boxes'] and len(state['columns']) == columns * len(state['pages']), key)
         totals[target + 'Columns'] += len(state['columns'])
         totals[target + 'Notes'] += len(state['notes'])
         for kind, count in collisions(state).items():
