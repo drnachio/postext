@@ -1,0 +1,7247 @@
+{
+  "reference": {
+    "inputs": "7ab583662ad5c3860c977b30ecd4a15a5a0d375538d7ebec1dcdac05b93508ce",
+    "control": "a5e0e91ae35be5758721b4d193ab1a233fdc4bf1c8cb45d8c6266b680b9a8282"
+  },
+  "native": "0ec8eff4d180007db07929610c9d9e24a18616880198cfd374fb7221eb8506c3",
+  "counts": {
+    "states": 288,
+    "exact": 92,
+    "ordinaryPages": 444,
+    "body": 4968,
+    "heads": 468,
+    "slots": 288,
+    "columns": 1416,
+    "pages": 444,
+    "advanced": 288,
+    "overlay": 164,
+    "text": 288,
+    "equal_headingHeights": 184,
+    "equal_headingLines": 182,
+    "equal_headingSpans": 288,
+    "equal_reservations": 182,
+    "equal_artwork": 182,
+    "equal_bodyText": 288,
+    "equal_bodySources": 288,
+    "equal_bodyPlacement": 94,
+    "equal_columnFrames": 178,
+    "equal_pages": 240,
+    "equal_columns": 106,
+    "equal_heads": 138,
+    "equal_body": 94,
+    "equal_slots": 182,
+    "equal_warnings": 271,
+    "opener": 124
+  },
+  "differences": {
+    "keepers/1/open/60/one/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "368",
+          "56.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/one/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "368",
+          "56.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/long/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/long/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 18,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 120.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 29,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 120.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/space/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 60.0,
+        "first": [
+          "columns.2.3",
+          "396",
+          "336.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "320.0"
+        ]
+      }
+    },
+    "keepers/1/open/60/space/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 60.0,
+        "first": [
+          "columns.2.3",
+          "396",
+          "336.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "320.0"
+        ]
+      }
+    },
+    "keepers/1/open/60/whole/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/whole/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/split/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/60/split/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/108/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/1/open/108/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/1/open/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/1/open/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/1/open/108/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 266.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 168.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/108/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 266.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 168.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/108/whole/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/108/whole/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/108/split/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 12.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "349.1"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 430.1,
+        "first": [
+          "body.6.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      }
+    },
+    "keepers/1/open/108/split/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 12.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "349.1"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 430.1,
+        "first": [
+          "body.6.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      }
+    },
+    "keepers/1/open/204/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/1/open/204/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/1/open/204/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/1/open/204/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/1/open/204/run/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 168.0,
+        "first": [
+          "columns.1.3",
+          "45",
+          "193.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 170.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 168.00000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "356",
+          "188.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/204/run/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 168.0,
+        "first": [
+          "columns.1.3",
+          "45",
+          "193.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 170.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 168.00000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "356",
+          "188.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/open/204/whole/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/open/204/whole/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/open/204/split/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/open/204/split/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/one/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "368",
+          "56.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/one/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "368",
+          "56.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/long/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/long/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 18,
+        "maxDelta": 314.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 362.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 120.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 29,
+        "maxDelta": 362.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 120.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/space/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 60.0,
+        "first": [
+          "columns.2.3",
+          "396",
+          "336.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "320.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/space/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 60.0,
+        "first": [
+          "columns.2.3",
+          "396",
+          "336.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 60.0,
+        "first": [
+          "body.6.3.frame.y",
+          "380",
+          "320.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/whole/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/whole/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/split/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/60/split/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 290.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 168.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 180, 'height': 72}, 72], [0, 1, {'x': 20, 'y': 128, 'width':",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 180.0, 'height': 72.0}, 72.0], [0, 1, {'x': 20.0, 'y': 1"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 290.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 9,
+        "maxDelta": 168.0,
+        "first": [
+          "body.6.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/whole/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/whole/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.1.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 108.00000000000001,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/split/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 12.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "349.1"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 430.1,
+        "first": [
+          "body.6.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/108/split/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 12.0,
+        "first": [
+          "columns.1.3",
+          "348",
+          "349.1"
+        ]
+      },
+      "body": {
+        "mismatches": 26,
+        "maxDelta": 430.1,
+        "first": [
+          "body.6.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.1.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.6.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.1.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.6.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/run/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 168.0,
+        "first": [
+          "columns.1.3",
+          "45",
+          "193.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 170.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 168.00000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "356",
+          "188.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/run/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 168.0,
+        "first": [
+          "columns.1.3",
+          "45",
+          "193.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 170.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 168.00000000000003,
+        "first": [
+          "body.6.3.frame.y",
+          "356",
+          "188.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/whole/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/whole/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/split/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/1/balanced/204/split/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.6.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/open/60/one/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 276.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "220.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.12.3.frame.y",
+          "296",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/one/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 276.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "220.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.12.3.frame.y",
+          "296",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/long/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 288.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "220.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 288.0,
+        "first": [
+          "body.12.3.frame.y",
+          "308",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/long/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 288.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "220.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 19,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 288.0,
+        "first": [
+          "body.12.3.frame.y",
+          "308",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/run/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 300.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "242.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 27,
+        "maxDelta": 301.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 300.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "128.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/run/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 300.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "242.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 29,
+        "maxDelta": 301.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 300.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "128.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/whole/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 228.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "228.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 237.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "280",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/whole/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 228.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "228.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 237.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "280",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/split/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 228.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "228.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 237.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "280",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/60/split/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 228.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "228.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 237.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "280",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/108/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.3",
+          "264",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/2/open/108/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.3",
+          "264",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/2/open/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "276",
+          "280.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/2/open/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "276",
+          "280.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/2/open/108/run/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "194.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 311.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.12.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/108/run/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "194.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 34,
+        "maxDelta": 311.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "body.12.3.frame.y",
+          "380",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/108/whole/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 180.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "180.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 189.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "232",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/108/whole/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 180.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "180.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 189.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "232",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/108/split/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 144}, 144], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "body": {
+        "mismatches": 32,
+        "maxDelta": 420.0,
+        "first": [
+          "body.12.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 526, 567]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/open/108/split/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 144}, 144], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "body": {
+        "mismatches": 32,
+        "maxDelta": 420.0,
+        "first": [
+          "body.12.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 562, 603]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/open/204/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.3",
+          "168",
+          "160.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/2/open/204/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.3",
+          "168",
+          "160.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/2/open/204/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "180",
+          "184.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/2/open/204/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "180",
+          "184.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/2/open/204/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 144}, 144], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/204/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 144}, 144], [0, 1, {'x': 210.6",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "heads": {
+        "mismatches": 39,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/open/204/whole/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/open/204/whole/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/open/204/split/0": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/open/204/split/1": {
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/one/0": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 436.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 372.0,
+        "first": [
+          "body.12.3.frame.y",
+          "368",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/one/1": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 436.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 372.0,
+        "first": [
+          "body.12.3.frame.y",
+          "368",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/long/0": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 436.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 384.0,
+        "first": [
+          "body.12.3.frame.y",
+          "380",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/long/1": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 436.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "292.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 19,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 8,
+        "maxDelta": 384.0,
+        "first": [
+          "body.12.3.frame.y",
+          "380",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/run/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 300.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "314.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 31,
+        "maxDelta": 373.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 252.00000000000003,
+        "first": [
+          "body.12.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/run/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 300.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "314.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 373.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 252.00000000000003,
+        "first": [
+          "body.12.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/whole/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          8,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.12.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/whole/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          8,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.12.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/split/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 340.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "300.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/60/split/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 340.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "300.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 309.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/one/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 24.0,
+        "first": [
+          "columns.2.2.height",
+          "352",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/one/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 24.0,
+        "first": [
+          "columns.2.2.height",
+          "352",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/run/0": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 376.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "266.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 383.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 204.00000000000003,
+        "first": [
+          "body.12.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/run/1": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 376.0,
+        "first": [
+          "columns.2.3",
+          "22.5",
+          "266.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 34,
+        "maxDelta": 383.5,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 204.00000000000003,
+        "first": [
+          "body.12.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/whole/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/whole/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.12.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/108/split/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "body": {
+        "mismatches": 32,
+        "maxDelta": 420.0,
+        "first": [
+          "body.12.3.frame.y",
+          "420.5",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 526, 567]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/balanced/108/split/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "body": {
+        "mismatches": 32,
+        "maxDelta": 420.0,
+        "first": [
+          "body.12.3.frame.y",
+          "420.5",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 562, 603]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/balanced/204/one/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.2.height",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/one/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.2.2.height",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.12.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.12.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 72], [0, 1, {'x': 210.629",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          4
+        ]
+      },
+      "heads": {
+        "mismatches": 39,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/whole/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.2.height",
+          "352",
+          "348.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/whole/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.2.2.height",
+          "352",
+          "348.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.12.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/split/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 96.0,
+        "first": [
+          "columns.2.2.height",
+          "276",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.3.frame.y",
+          "324.5",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/balanced/204/split/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 96.0,
+        "first": [
+          "columns.2.2.height",
+          "276",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.12.3.frame.y",
+          "324.5",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/top/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 184.5}, 144], [0, 1, {'x': 210",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/top/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 184.5}, 144], [0, 1, {'x': 210",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 180.00000000000003,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/bottom/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 424.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "48.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.12.3.frame.y",
+          "68",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/inline/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 424.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "48.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.12.3.frame.y",
+          "68",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/one/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/one/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/long/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/long/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/run/0": {
+      "columns": {
+        "mismatches": 8,
+        "maxDelta": 288.0,
+        "first": [
+          "columns.3.3",
+          "22.5",
+          "170.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 288.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/run/1": {
+      "columns": {
+        "mismatches": 8,
+        "maxDelta": 288.0,
+        "first": [
+          "columns.3.3",
+          "22.5",
+          "170.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 288.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "68.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/whole/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 156.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "156.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 165.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "208",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/whole/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 156.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "156.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 165.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "208",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/split/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 156.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "156.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 165.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "208",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/60/split/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 156.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "156.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 165.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "208",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/108/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "192",
+          "184.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/3/open/108/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "192",
+          "184.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/3/open/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "204",
+          "208.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/3/open/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "204",
+          "208.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/3/open/108/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/108/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/108/whole/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "108.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 117.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "160",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/108/whole/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "108.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 117.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "160",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/108/split/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 48.0,
+        "first": [
+          "columns.3.3",
+          "204",
+          "205.10000000000002"
+        ]
+      },
+      "body": {
+        "mismatches": 30,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 726, 767]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/108/split/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 48.0,
+        "first": [
+          "columns.3.3",
+          "204",
+          "205.10000000000002"
+        ]
+      },
+      "body": {
+        "mismatches": 30,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.3.frame.y",
+          "412",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 762, 803]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/204/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/204/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 216.0}, 216.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 252.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/204/whole/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "208",
+          "216.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "328",
+          "325.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 726, 767]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/204/whole/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "208",
+          "216.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "328",
+          "325.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 762, 803]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/204/split/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "208",
+          "216.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "328",
+          "325.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 726, 767]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/204/split/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "208",
+          "216.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "328",
+          "325.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 762, 803]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/top/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.3",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/open/figure/top/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.3",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/open/figure/bottom/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/bottom/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/inline/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 17,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.0.2.height",
+          "276",
+          "460.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "heads.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.0",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "slots.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/inline/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 17,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.0.2.height",
+          "276",
+          "460.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "heads.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.0",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "slots.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/balanced/60/one/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/one/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 14,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/long/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/long/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/run/0": {
+      "columns": {
+        "mismatches": 9,
+        "maxDelta": 325.0,
+        "first": [
+          "columns.3.3",
+          "22.5",
+          "314.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 36,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/run/1": {
+      "columns": {
+        "mismatches": 9,
+        "maxDelta": 325.0,
+        "first": [
+          "columns.3.3",
+          "22.5",
+          "314.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 36,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.1",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/whole/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          12,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.18.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/whole/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          12,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 2.4000000000000057,
+        "first": [
+          "body.18.0",
+          "2",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/split/0": {
+      "columns": {
+        "mismatches": 9,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "300.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/60/split/1": {
+      "columns": {
+        "mismatches": 9,
+        "maxDelta": 364.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "300.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.3.frame.y",
+          "352",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "336",
+          "328.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "428",
+          "420.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "348",
+          "352.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "440",
+          "444.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/whole/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/whole/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 252.0,
+        "first": [
+          "columns.3.3",
+          "0",
+          "252.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 261.90000000000003,
+        "first": [
+          "body.18.3.frame.y",
+          "304",
+          "42.1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/108/split/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "columns.3.2.height",
+          "348",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 30,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.3.frame.y",
+          "420.5",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 726, 767]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/balanced/108/split/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "columns.3.2.height",
+          "348",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 30,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.3.frame.y",
+          "420.5",
+          "409.6"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['frame-overflow', 762, 803]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/balanced/204/one/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/one/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "columns.3.3",
+          "240",
+          "232.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 8.0,
+        "first": [
+          "heads.1.frame.height",
+          "33.5",
+          "25.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 8.0,
+        "first": [
+          "body.18.3.frame.y",
+          "332",
+          "324.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/long/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/long/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.3",
+          "252",
+          "256.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 4.0,
+        "first": [
+          "heads.1.frame.height",
+          "45.5",
+          "49.5"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 4.0,
+        "first": [
+          "body.18.3.frame.y",
+          "344",
+          "348.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/run/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/run/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False]]"
+        ],
+        "lengths": [
+          2,
+          1
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 72], [0, 1, {'x': 207.086",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          9,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 37,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 15,
+        "maxDelta": 187.08661417322836,
+        "first": [
+          "body.18.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/whole/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.2.height",
+          "352",
+          "348.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/whole/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 4.0,
+        "first": [
+          "columns.3.2.height",
+          "352",
+          "348.0"
+        ]
+      },
+      "body": {
+        "mismatches": 24,
+        "maxDelta": 2.3999999999999773,
+        "first": [
+          "body.18.3.frame.y",
+          "316",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/split/0": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 100.0,
+        "first": [
+          "columns.3.2.height",
+          "252",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.3.frame.y",
+          "324.5",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/3/balanced/204/split/1": {
+      "columns": {
+        "mismatches": 6,
+        "maxDelta": 100.0,
+        "first": [
+          "columns.3.2.height",
+          "252",
+          "352.0"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.18.3.frame.y",
+          "324.5",
+          "313.6"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/top/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.2.height",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/top/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.2.height",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/bottom/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 460}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 60,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/bottom/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 460}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 60,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/inline/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 276}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "heads.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      },
+      "body": {
+        "mismatches": 54,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "slots.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/inline/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 276}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "heads.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      },
+      "body": {
+        "mismatches": 54,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "slots.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.2485,
+            0.7399169999999999,
+            3.1897285
+          ],
+          "changed": [
+            0.24835400000000002,
+            0.787667,
+            2.7131875
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.21989550000000002,
+            0.260125,
+            0.492312
+          ],
+          "changed": [
+            0.2164585,
+            0.2795835,
+            0.588792
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.170604,
+            0.175875,
+            0.180896
+          ],
+          "edit": [
+            0.07456199999999999,
+            0.0777295,
+            0.080625
+          ]
+        },
+        "requests": {
+          "compose": [
+            1625.5,
+            1625.5,
+            1625.5
+          ],
+          "edit": [
+            785.5,
+            785.5,
+            785.5
+          ]
+        },
+        "bytes": {
+          "compose": [
+            412426.0,
+            412426.0,
+            412426.0
+          ],
+          "edit": [
+            154302.0,
+            154302.0,
+            154302.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.223729,
+            0.24904199999999999,
+            0.2808125
+          ],
+          "edit": [
+            0.085875,
+            0.1022085,
+            0.1055
+          ]
+        }
+      }
+    }
+  }
+}

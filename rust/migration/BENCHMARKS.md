@@ -17408,3 +17408,24 @@ allocation requests and 325,843 bytes for full composition and
 That is an increase of 568 and 388 bytes respectively. The high
 p99 values did not recur in the paired run. Host activity was
 uncontrolled in both runs. Keep the two measurements separate.
+
+### The paragraph or box kept below a later title (#2626)
+
+Run the [ordinary page driver](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in keepers`. Use the source and direct control
+digests in [the baseline](results/heading-keepers-before.json)
+to check a repeat at 240e7b399. These M4 timings include five
+warmups and 101 samples per input. The table shows medians of p50,
+p95 and p99 in ms. The two original hosts rebuild the changed
+chapter. Direct composition edits a retained session.
+
+| Operation | Packaged 1.x WASM | 1.x Node native | Direct Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .24850 / .73992 / 3.18973 | .21990 / .26013 / .49231 | .17060 / .17588 / .18090 | .22373 / .24904 / .28081 |
+| Changed | .24835 / .78767 / 2.71319 | .21646 / .27958 / .58879 | .07456 / .07773 / .08063 | .08588 / .10221 / .10550 |
+
+Peak RSS in bytes was 779,763,712 / 759,316,480 / 183,091,200 /
+481,984,512 respectively. Native median allocation requests and
+bytes were 1,625.5 and 412,426 for a full build, then 785.5 and
+154,302 for an edit. The packaged WASM run overlapped a Rust
+build. Do not attribute its tail latency to the host alone.

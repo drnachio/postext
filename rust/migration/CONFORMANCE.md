@@ -11850,3 +11850,27 @@ composed suites against 836274f2d changed no raw case. The nested
 addition orders and two extra diagnostics on both overflow states.
 The short paragraphs after each title in this group do not cover
 a run of lower-level headings or a callout kept with that title.
+
+### Title keeps, inset children and pending figures (#2626)
+
+The [keepers baseline](results/heading-keepers-before.json) at
+240e7b399 compares 144 inputs before and after extending the
+title. It covers one to three columns, balanced and free endings,
+three remaining depths, a short heading, a wrapping one, a run of
+three, explicit space, kept or splittable insets and top, bottom
+and inline figures. Include children in both projections from the
+outset. All 4,968 body lines agree in text and source across the
+four builds. Both original hosts agree with each other, as do
+Rust and bare WASM. The complete projection agrees in 92/288
+states between the two pairs. All 288 original warning lists are
+empty. Direct reports retain their source ranges, including twelve
+frame-overflow cases and five float-convergence cases.
+
+The first run exposes three different effects. A short band can
+fit its page-wide title without the heading or the box kept with
+it. A title followed by a heading can finish between grid lines,
+so the next heading must snap relative to the column. A title
+that does move can leave some of the intervening spacing in the
+original column. The original host treats this spacing separately
+from the removed heading rectangles. Keep every observed coordinate,
+including fractional positions of child text.

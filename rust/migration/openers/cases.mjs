@@ -42,8 +42,8 @@ export function* designs(sample,group="design"){
       ...(attributes?['lead="'+lead+'"','summary="'+summary+'"']:[])].join(' ');
     const markdown=[before,'#'.repeat(level)+' '+heading+' {'+attrs+'}',after].filter(Boolean).join('\n\n');
     const at=markdown.indexOf(options.value??(change==='lead'?lead:change==='summary'?summary:change==='body'?ordinary:heading));
-    const resources=elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
-      createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
+    const resources=options.resources??(elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
+      createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[]);
     return sample({key:(group==='design'?'slot':group)+'/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
   }
   if(group==='breaks'){
@@ -126,6 +126,42 @@ export function* designs(sample,group="design"){
         yield make(columnsKey+name,[title],{span:'page',named,layout,minimum,enabled,balance:name.startsWith('balanced-'),
           pageWidth:40+columns*180,before,after,
           overrides:{spanBreak:false,marginBottom:pt(0),snapToGrid:true,...overrides}});
+      }
+    }
+    return;
+  }
+  if(group==='keepers'){
+    // Keep a following heading, explicit gap or inset with an opener
+    // near the foot. The active sheet and the previous cut can differ.
+    const picture=position=>({id:'lamp',typeId:'figure',kind:'bitmap',caption:'Lamp.',
+      createdAt:0,updatedAt:0,altText:'Brass lantern',
+      bitmap:{fileId:'lamp.png',format:'png',width:200,height:240},
+      placement:{position,span:'column',columns:2}});
+    const callout=':::callout{type="board" title="Sailings"}\n'+
+      Array.from({length:6},(_,i)=>'**Group '+i+'**\\\nMondays at ten').join('\n\n')+'\n:::';
+    for(const columns of [1,2,3])for(const balance of [false,true]){
+      const layout=columns===1?{layoutType:'single'}:columns===2?{layoutType:'double'}:{layoutType:'multiple',columnCount:columns};
+      const tag=columns+'/'+(balance?'balanced':'open')+'/';
+      const sub='## The ship sailed early on Tuesday';
+      const before=Array(columns*2).fill(ordinary).join('\n\n');
+      const remaining=460-36*(balance?2:columns*2)-36;
+      const lines=n=>Array(n).fill(sub).join('\n\n')+'\n\n'+ordinary;
+      for(const depth of [60,108,204]){
+        for(const [name,after] of [
+          ['body',ordinary],['one','## Port\n\n'+ordinary],['long',lines(1)],
+          ['run',lines(3)],['space',':::space{lines=5}\n\n'+ordinary],
+          ['whole',callout],['split',callout]
+        ]){
+          const config=after===callout?{calloutStyles:[{id:'board',keepTogether:name==='whole'}]}:{};
+          yield make(tag+depth+'/'+name,[title],{span:'page',config,layout,balance,before,after,minimum:remaining-depth,
+            pageWidth:40+columns*180,overrides:{spanBreak:false,marginBottom:pt(0),snapToGrid:true}});
+        }
+      }
+      for(const position of ['top','bottom','inline']){
+        const late=before+'\n\n::resource{id="lamp"}';
+        yield make(tag+'figure/'+position,[title],{span:'page',layout,balance,before:late,after:ordinary,
+          resources:[picture(position)],pageWidth:40+columns*180,
+          overrides:{spanBreak:false,marginBottom:pt(0),snapToGrid:true}});
       }
     }
     return;
