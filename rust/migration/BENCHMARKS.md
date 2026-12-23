@@ -21185,3 +21185,76 @@ The two harnesses went from 16,170,336 and 18,023,451 B
 to 16,170,048 and 18,025,389 B. They include all fixture
 groups. These figures measure the whole export including
 font preparation.
+
+### Book review after retaining continued gaps (#2633, #2667)
+
+Use the [complete replay](#native-stops-and-the-full-review-replay-2661-2633)
+at 2df257f3f and the existing larger limits for trusted
+book tests. The three recordings, builds and tests overlapped.
+[Process timings](results/word/bidi-book-replay.json) in ms
+for the native reader on the same M4. The labels identify which
+program originally produced the archives.
+
+| Recording | p50 | p95 | p99 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Positioned, JS WASM | 11.513 | 2722.187 | 6545.471 | 12014.534 |
+| Positioned, JS Node | 15.899 | 3337.167 | 6065.136 | 17036.783 |
+| Positioned, older | 10.144 | 2721.019 | 4642.135 | 14007.699 |
+| Editable, JS WASM | 1.373 | 180.267 | 363.560 | 439.121 |
+| Editable, JS Node | .842 | 127.236 | 300.867 | 453.569 |
+| Editable, older | 2.791 | 377.199 | 654.532 | 1168.856 |
+
+Maximum process RSS was 883,965,952 B. Summed elapsed
+times per recording were 723.02, 794.02 and 693.04 seconds.
+The single slowest correction was number 31 in the 68-chapter
+Arabic facsimile in the Node recording. Opening the ZIP, XML
+and revision data accounted for 16,535.950 of the 17,036.783 ms.
+The preceding large replay had a maximum of 3,835.066 ms.
+The differing concurrent load warrants a separate comparison.
+
+Select the same original book and its correction 31 in `F`
+(the Node recording's `formatted/native/alf-layla` directory).
+Build the `word_corpus` example at eb19c29f2 and 2df257f3f.
+Point `A` and `B` to the two absolute binary paths.
+Use one process at a time for the large reader. Each process
+opens the book and its correction once.
+
+```bash
+o=migration/openers
+python3 -B "$o/book_continuation.py" "$F" "$D/selection" --prepare
+for order in ABBAABBAABBA BAABBAABBAAB
+do
+  mkdir "$D/$order"
+  for i in {0..11}
+  do
+    tag=${order:$i:1}
+    exe=$A
+    if [ "$tag" = B ]; then exe=$B; fi
+    env PATH="" "$exe" "$D/selection" formatted --large > "$D/$order/$tag$i.jsonl"
+  done
+done
+python3 -B "$o/book_continuation.py" "$F" "$D/selection" --measure "$D/ABBAABBAABBA"
+python3 -B "$o/book_continuation.py" "$F" "$D/selection" --measure "$D/BAABBAABBAAB" --reverse
+```
+
+All 48 imports in the [first](results/word/bidi-book-pairs.json)
+and [reverse](results/word/bidi-book-reverse.json) sequences
+passed. Other compilation was still active. The 12 observations
+per return per build support reporting the median and maximum,
+with individual read and apply times in µs in the two files.
+
+| Input | Old median / max ms | New median / max ms |
+| --- | --- | --- |
+| Original | 3687.792 / 4991.147 | 3810.960 / 4702.821 |
+| Correction 31 | 3551.079 / 4880.756 | 4027.190 / 4811.905 |
+
+Both medians increased, by 3.3% and 13.4%. For the correction
+the median open time rose from 3,474.258 to 3,926.885 ms.
+The median apply time, where the changed comparison runs, went
+from 84.989 to 81.872 ms. Medians of the parts do not add to
+the median of the total. The order also matters. The correction
+ran faster on the new version in the second sequence, at
+3,366.606 versus 3,551.079 ms. Process RSS across the two
+sequences peaked at 396,787,712 B. The 17 s outlier did not
+recur in the isolated recordings. Large Word import remains
+a background operation.

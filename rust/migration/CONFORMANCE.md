@@ -15012,3 +15012,16 @@ a left-to-right example, an Arabic paragraph, a split across
 columns and a page continuation (#2668). Exact agreement
 between the writers can reproduce a defect. Re-importing all
 the text does not establish that it was visible on paper.
+
+### Book review after restoring closing breaks (#2633, #2667)
+
+All 9,492 recorded returns pass `word-corpus.py` against
+[the existing verification data](results/heading-word-corpus-hidden.json).
+Each of the two original JS recordings and the earlier archive
+covers 664 books, 1,664 chapters, 1,578 positioned returns and
+1,586 editable returns. All 664 untouched archives in each
+design are identical between JS recordings. The 914 and 922
+corrected copies respectively agree in every expanded member.
+The [slowest correction](BENCHMARKS.md#book-review-after-retaining-continued-gaps-2633-2667)
+and its original were then read 12 times each by both native
+versions. No reference or manuscript was rewritten.
