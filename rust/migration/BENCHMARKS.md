@@ -17281,3 +17281,22 @@ bytes. Native allocation counts and volumes remain unchanged.
 The [companion run](results/heading-titles-sources.json) covers the
 88 original title chapters. [The independent comparison](CONFORMANCE.md#the-final-letter-after-a-collapsed-break-2623)
 identifies every corrected source and printing difference.
+
+### The paragraph below a page-wide title before placement (#2625)
+
+[Run both original hosts and both direct binaries](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in short`. The [starting point](results/heading-short-before.json)
+uses the two original hosts from fb06c2f36 and d349caafd on the
+direct targets. The latter still omit the designed slot. The M4
+measurements use 5 warmups and 101 samples per input. Values are
+medians of chapter p50 / p95 / p99 in ms. Both original hosts rebuild
+the changed text. Both direct engines retain a session.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .0880 / .1029 / .1960 | .0886 / .1065 / .1709 | .0824 / .0843 / .0934 | .1063 / .1204 / .1247 |
+| Changed | .0933 / .1138 / .1759 | .0930 / .1083 / .1787 | .0171 / .0173 / .0176 | .0233 / .0241 / .0257 |
+
+Peak RSS in bytes was 743,391,232 / 727,302,144 / 181,878,784 /
+460,832,768. Direct native p50 requests and bytes were 865 and
+198,227 on full composition, then 230.5 and 40,969 on edit.

@@ -11707,3 +11707,22 @@ python3 -B rust/migration/openers/breaks.py \
 check CRLF, wrapping, emphasis, selection geometry and the per-character
 display list. [Band selection](../../packages/postext/src/__tests__/geometry/caretDesignTitle.test.ts)
 checks the last letter after the ordinary line has wrapped.
+
+### Short columns after an opener (#2625)
+
+The [100 chapters](openers/cases.mjs) in `--short` exercise one to
+five columns. Each heading reserves a page-wide design. Vary grid
+placement, a manual page break, available depth around the foot,
+short and long paragraphs and enabled or disabled widow and orphan
+rules. Keep a full-height control. Compare the same inputs after a
+title edit. Both original hosts agree on 336 pages, 990 columns,
+200 openers and 728 ordinary lines. The direct [starting point](results/heading-short-before.json)
+preserves every ordinary title line and title source interval but
+omits the 200 designs.
+
+In the two-column one-line case the title uses 444 of 460 px. A
+16 px remainder cannot accept the first two 12 px lines. With
+protection on, all three lines belong to the next page. In the
+unsnapped case the visible frame can start at the next grid line
+even when the first body baseline is measured from the unrounded
+foot. Check both rectangles and the actual line placements.

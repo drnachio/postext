@@ -29,11 +29,11 @@ export function* designs(sample,group="design"){
     const advancedDesign={enabled,slot:{elements},...(minimum!==undefined?{minHeight:pt(minimum)}:{})};
     const settings={span,advancedDesign,breakBefore:{enabled:forced,parity:'any'},...overrides};
     const config={
-      ...options.config,locale:'en',page:{dpi:72,width:pt(400),height:pt(500),
+      ...options.config,locale:'en',page:{dpi:72,width:pt(options.pageWidth??400),height:pt(500),
         margins:{top:pt(20),bottom:pt(20),left:pt(20),right:pt(20)}},
       bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
-        firstLineIndent:pt(0),hyphenation:{enabled:false}},
-      layout:{layoutType:double?'double':'single'},
+        firstLineIndent:pt(0),hyphenation:{enabled:false},...options.body},
+      layout:options.layout??{layoutType:double?'double':'single'},
       headings:{fontFamily:'Open Sans',balancing:{enabled:false},
         levels:[{level,...(named?{}:settings)}]},
       ...(named?{headingStyles:[{id:'survey',name:'Survey',...settings}]}:{})
@@ -65,6 +65,25 @@ export function* designs(sample,group="design"){
           ['end','Follow the course north'+sep+'by east.'],
           ['control','Follow the course north \\\\ by east.']
         ])yield make(tag+name,[label],{...options,heading});
+      }
+    }
+    return;
+  }
+  if(group==='short'){
+    for(const columns of [1,2,3,4,5])for(const keep of [true,false]){
+      const tag=columns+'/'+(keep?'kept':'free')+'/';
+      const repeated=ordinary+' '+ordinary;
+      for(const [name,minimum,snapToGrid,after] of [
+        ['full',0,true,ordinary],['one',444,true,ordinary],['two',432,true,ordinary],
+        ['three',420,true,ordinary],['long',432,true,repeated],['late',447,false,repeated],
+        ['foot',458,false,ordinary],['exact',460,true,ordinary],['past',500,true,ordinary],
+        ['manual',444,true,':::pagebreak\n\n'+ordinary]
+      ]){
+        const body={avoidWidows:keep,avoidOrphans:keep,widowMinLines:2,orphanMinLines:2};
+        const layout=columns>2?{layoutType:'multiple',columnCount:columns}:
+          {layoutType:columns===1?'single':'double'};
+        yield make(tag+name,[title],{span:'page',after,minimum,layout,body,
+          pageWidth:40+columns*180,overrides:{marginBottom:pt(0),snapToGrid}});
       }
     }
     return;
