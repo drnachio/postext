@@ -2806,6 +2806,14 @@ target, the range addresses its field and the chapter string is empty.
 A conflict in a cell leaves independent fields editable. The resource
 snapshot must identify the author-supplied field unambiguously.
 
+A rejection with `ambiguous-heading-map` protects a heading in an early
+preview facsimile whose lines or boxes claim the same source offsets.
+Check `docxAmbiguousHeading` in the diagnostics. The entire affected
+heading stays read-only, even for a change limited to its title. Other
+blocks can still supply valid edits. Recover the heading from the
+original project and compare its fields by hand before transferring
+changes. Avoid importing an affected review through older readers.
+
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
 bytes. It keeps enclosing directories and attachments. A regular

@@ -12021,3 +12021,20 @@ the baseline include two previously successful title-only edits per
 reader that fail the new conservative rejection policy. The conformance
 gate covers preservation of unrelated edits as well as preventing an
 unverified assignment.
+Run the protected readers with the same commands, replacing the last
+invocation with
+
+```sh
+p=migration/results/heading-review
+python3 -B migration/openers/review-evidence.py "$d/edits" --before "$p-before.json" --check "$p-protected.json" --require
+```
+
+The [protected results](results/heading-review-protected.json) match
+all 28 expected chapters, change lists with their source coordinates,
+rejection reasons and change flags. All ten affected reports also carry
+`docxAmbiguousHeading` in Rust. This is the only allowed report
+difference. Rejections refer to an empty range at the start of the
+suspect map. Independent paragraph edits are still applied. The same
+guard covers other numbered facsimile headings with overlapping source
+claims across lines or boxes. Repeated positions inside a single line,
+adjacent intervals and disjoint intervals in visual order are allowed.

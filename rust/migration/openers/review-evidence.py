@@ -68,6 +68,11 @@ def main():
             if args.require and key.startswith('preview-') and key.split('-')[-1] not in ('body', 'unchanged'):
                 check(any(edit.get('status') == 'rejected' and edit.get('reason') == 'ambiguous-heading-map'
                           for edit in result['edits']), ('rejection', key, group))
+        if args.require and not args.exchange:
+            check(all(left[name] == right[name] for name in ('edits', 'markdown', 'changed')), ('edit report', key))
+            extra = (key.startswith('preview-') and key.split('-')[-1] not in ('body', 'unchanged'))
+            check(not left['diagnostics'], ('JS diagnostics', key))
+            check(right['diagnostics'] == (['docxAmbiguousHeading'] if extra else []), ('Rust diagnostics',key))
         if key.startswith('original-') and not args.exchange:
             check(left == right and right['markdown'] == expected_text, ('original',key))
         found[key] = dict(js=left, rust=right)

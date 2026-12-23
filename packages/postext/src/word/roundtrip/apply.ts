@@ -4,7 +4,7 @@
 
 import type { Resource } from '../../types/resources/resources.js';
 import { addedEdits } from './added.js';
-import { buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
+import { ambiguousHeading, buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
 import { splitKey, withoutCode } from './markup.js';
 import { diffText, mapThrough, type Hunk } from './diff.js';
 import { blockHunks, hunkEdits, type SourceEdit } from './edits.js';
@@ -304,6 +304,27 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
   // gained since the export, and text the writer hid, which an editor
   // that keeps no hidden text drops.
   const aside = new Set<BlockView>();
+  const edits: DocxEdit[] = [];
+  if (map.variant === 'formatted') {
+    for (const v of blocks) {
+      if (v.target.kind !== 'markdown' || !ambiguousHeading(v)) continue;
+      // A zero-width location identifies the affected group without
+      // claiming that any of its visible text owns that source range.
+      if (!v.missing && v.O !== v.N) {
+        const at = v.range[0];
+        const chapter = map.chapters[v.target.chapter]?.id;
+        edits.push({
+          ...(chapter !== undefined ? { chapter } : {}),
+          start: at, end: at, before: v.O, after: v.N,
+          kind: 'text', status: 'rejected', reason: 'ambiguous-heading-map',
+        });
+      }
+      // Keep joins, additions and comments away from the affected group.
+      // Only mutate the temporary view. The embedded map stays intact.
+      aside.add(v);
+      v.target = { kind: 'generated' };
+    }
+  }
   if (rebuilt) {
     for (const v of blocks) {
       settleLooks(v, read.caps !== true);
@@ -412,7 +433,6 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     addedEdits(read.added, blocks, baseOf, read.styles).forEach(add);
   }
 
-  const edits: DocxEdit[] = [];
   const chapters = current.chapters.map((c) => ({ ...c }));
   let resources: Resource[] | undefined;
   const transforms = new Map<string, (pos: number) => number>();

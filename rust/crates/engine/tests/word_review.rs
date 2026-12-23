@@ -403,3 +403,40 @@ fn edits_to_a_numbered_operator_preserve_the_label_and_exclude_the_word_tabs() {
         "Proof.\n\n$$\\sum_{k=1}^{n} w_{k} \\label{energy}$$\n\nSee $\\eqref{energy}$."
     );
 }
+
+#[test]
+fn the_preview_title_map_cannot_redirect_a_design_edit_to_the_title() {
+    let archive = include_bytes!("../../../migration/openers/preview/facsimile.docx");
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap();
+    let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", source)], json!({})).unwrap();
+    let same = WordDocument::open(archive.as_slice()).unwrap().apply(&doc).unwrap();
+    assert!(!same.changed() && same.changes.is_empty());
+    for (old, new) in [("Navigation", "Orienteering"), ("Cape Verde", "São Vicente"), ("First light", "New light")] {
+        let revised = visible(archive, |xml| xml.replacen(old, new, 1).replace("Study the diagram.", "Study the map."));
+        let review = revised.apply(&doc).unwrap();
+        assert_eq!(text(&review.document), source.replace("Study the diagram.", "Study the map."));
+        assert!(review.diagnostics.iter().any(|d| d.code == "docxAmbiguousHeading"));
+        assert!(
+            review
+                .changes
+                .iter()
+                .any(|edit| edit.status == ChangeStatus::Rejected && edit.reason == Some("ambiguous-heading-map"))
+        );
+    }
+    // A surviving second label is still protected if its sibling was deleted.
+    let revised = visible(archive, |xml| xml.replace("_ptx_0", "_gone_0").replace("Navigation", "Orienteering"));
+    let review = revised.apply(&doc).unwrap();
+    assert_eq!(text(&review.document), source);
+    assert!(review.changes.iter().any(|edit| edit.reason == Some("ambiguous-heading-map")));
+}
+
+#[test]
+fn preview_protection_does_not_hide_a_structurally_invalid_map() {
+    let archive = include_bytes!("../../../migration/openers/preview/facsimile.docx");
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap();
+    let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", source)], json!({})).unwrap();
+    let invalid = alter(archive, |m| m["fragments"][1]["m"] = json!([42, 170]));
+    assert!(WordDocument::open(invalid).and_then(|w| w.apply(&doc)).is_err());
+}

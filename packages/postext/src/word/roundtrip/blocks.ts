@@ -215,3 +215,30 @@ export function withLineSpaces(v: BlockView, base: string): void {
     }
   }
 }
+
+/** A preview facsimile could project independent design labels onto
+ *  the start of the same title (#2629). Check the original map before
+ *  trying to infer any missing bookmarks or intervening spaces. A row
+ *  can repeat a unit for a substitution. Two rows cannot both edit it. */
+export function ambiguousHeading(v: BlockView): boolean {
+  if (v.target.kind !== 'markdown' || !v.frags.some((f) => /^heading[1-6]$/.test(f.role ?? ''))) return false;
+  if (v.frags.length === 1 && !v.frags[0]!.text.includes('\n')) return false;
+  const owners = new Map<number, number>();
+  let row = 0;
+  for (const f of v.frags) {
+    if (!/^heading[1-6]$/.test(f.role ?? '')) continue;
+    row++;
+    for (let i = 0; i < f.text.length; i++) {
+      if (f.text[i] === '\n') {
+        row++;
+        continue;
+      }
+      const at = f.map[i] ?? -1;
+      if (at < 0) continue;
+      const owner = owners.get(at);
+      if (owner !== undefined && owner !== row) return true;
+      owners.set(at, row);
+    }
+  }
+  return false;
+}

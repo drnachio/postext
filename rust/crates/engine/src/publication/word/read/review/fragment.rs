@@ -462,6 +462,7 @@ pub(super) fn plan(
     variant: WordVariant,
     cancel: &CancellationToken,
     diagnostics: &mut Vec<Diagnostic>,
+    protected: &std::collections::BTreeSet<&str>,
 ) -> Result<Plans> {
     let original = base.text.encode_utf16().collect::<Vec<_>>();
     let mut plans = Plans::default();
@@ -483,6 +484,28 @@ pub(super) fn plan(
             v.extend(next);
             previous = raw;
             parts.next();
+        }
+        if fixed && protected.contains(string(&f["id"])?) {
+            // Validate the entire view above even if its contribution is
+            // rejected. Neither comments nor equations have a safe owner.
+            if let Some(after) = v.updated.as_ref() {
+                plans.edits.push(Edit {
+                    at: v.range.start..v.range.start,
+                    kind: ChangeKind::Text,
+                    text: utf16(after)?,
+                    reject: Some(("ambiguous-heading-map", utf16(&v.before)?)),
+                });
+            }
+            if v.updated.is_some() || !v.rec.comments.is_empty() || !v.rec.equations.is_empty() {
+                diagnostics.push(Diagnostic::warning(
+                    "docxAmbiguousHeading",
+                    format!(
+                        "Skipped overlapping title fields in fragment {}. Export a new facsimile to review this title.",
+                        f["id"]
+                    ),
+                ));
+            }
+            continue;
         }
         if fixed && (v.updated.is_some() || !v.rec.comments.is_empty()) && !std::ptr::eq(f, previous) {
             v.restore_spaces();
@@ -528,7 +551,7 @@ mod tests {
         Record { text: text.to_owned(), units: text.encode_utf16().count(), complete: true, ..Default::default() }
     }
     fn review(base: &Base<'_>) -> Plans {
-        plan(base, WordVariant::Facsimile, &CancellationToken::new(), &mut vec![]).unwrap()
+        plan(base, WordVariant::Facsimile, &CancellationToken::new(), &mut vec![], &Default::default()).unwrap()
     }
     #[test]
     fn widen_a_word_across_part_boundaries_in_either_direction() {

@@ -28,7 +28,9 @@ export interface DocxEdit {
   after: string;
   kind: 'text' | 'format' | 'paragraph' | 'tracked';
   status: 'applied' | 'conflict' | 'rejected';
-  /** Why an edit did not apply. On one that did, something to know about
+  /** Why an edit did not apply. `ambiguous-heading-map` rejects edits to a
+   *  heading with overlapping source claims in an early preview facsimile.
+   *  On an edit that did apply, something to know about
    *  it: `bookmark-unpaired`, a passage whose bookmark the editor took
    *  away, read as deleted because the text that stands around its place
    *  could not be told from text typed there (it comes in as added);

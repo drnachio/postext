@@ -4,6 +4,7 @@
 mod diff;
 mod equation;
 mod fragment;
+mod heading;
 mod marks;
 mod merge;
 mod resources;
@@ -165,7 +166,10 @@ impl WordDocument {
             }
         }
         let mut matched = 0;
-        for f in array(&source["fragments"])? {
+        let fragments = array(&source["fragments"])?;
+        let protected =
+            if variant == WordVariant::Facsimile { heading::protected(fragments, cancel)? } else { BTreeSet::new() };
+        for f in fragments {
             cancel.check()?;
             let id = string(&f["id"])?;
             if id.is_empty() || id.len() > 40 || !ids.insert(id) {
@@ -213,7 +217,7 @@ impl WordDocument {
         for chapter in bases {
             cancel.check()?;
             let index = current_ids.get(chapter.id).copied();
-            let plans = fragment::plan(&chapter, variant, cancel, &mut result.diagnostics)?;
+            let plans = fragment::plan(&chapter, variant, cancel, &mut result.diagnostics, &protected)?;
             result.recovered_code_ranges += plans.recovered;
             merge::place(merge::Address::Chapter(current, index), &chapter, plans, &self.review, &mut result, cancel)?;
         }

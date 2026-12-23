@@ -17502,3 +17502,17 @@ was 137,216,000 / 130,842,624 / 4,947,968 / 113,672,192 bytes. The Rust
 mark edit had median 717 allocation requests for 363,687 bytes. Binaries
 including the fixture were 1,357,232 and 1,178,624 bytes. Both readers
 changed the wrong source for this particular edit.
+[After protection](results/heading-review-protected.json), with the
+same files, controls and sample sizes
+
+| Page-wide edit | 1.x WASM | 1.x addon | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Preview mark | .352 / .403 / .441 | .339 / .406 / .498 | .129 / .135 / .139 | .226 / .233 / .236 |
+| Original lead | .421 / .508 / .533 | .404 / .514 / .549 | .150 / .155 / .159 | .267 / .275 / .282 |
+
+Peak RSS was 139,378,688 / 130,301,952 / 4,898,816 / 114,950,144 bytes.
+The mark now costs 659 requests for 356,534 bytes in Rust. This path
+stops before editing the suspect heading. The valid lead took 704
+requests for 444,600 bytes. The two test executables now occupy
+1,375,232 and 1,198,390 bytes. This is a safety change. These small
+timing differences do not establish an improvement.
