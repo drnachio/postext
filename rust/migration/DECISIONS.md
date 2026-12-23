@@ -7449,3 +7449,42 @@ The old EPUB writer drops a boundary on a list item even when the
 VDT records it. Check this case independently. Compare the source,
 the actual package and the visible text before treating any proposed
 change of that behaviour as compatible.
+## 272 — Keep source level, reading rank and navigation separate (#2639)
+
+The [break controls](CONFORMANCE.md#a-physical-page-anchor-and-an-authored-break-2636)
+expose a different outline even when every word agrees. A chapter
+can begin with an author level five. It must still be possible to
+address the same source, cite the same title, export the print size
+and select the same contents depth. A reading system traversing the
+chapter's XHTML needs a first heading at rank one.
+
+* Keep the original level and style in the source and VDT. Do not
+  renumber headings or replace the print style when writing a flow
+  edition. Leave fixed pages, PDF and the exchange data unchanged.
+* Start with rank zero in each reading chapter. Use the smaller of
+  the author's level and the last emitted rank plus one. Repeated
+  high levels can therefore climb, e.g. 5, 5, 5 becomes 1, 2, 3.
+  Keep a sparse index of the changed ranks for that edition and a
+  six-entry mask for the corresponding visual classes. Count headings
+  after filtering the selected content. Link IDs remain independent
+  of both the rank and the style name.
+* Write the level declarations once and reuse them for `.pt-hl-N`.
+  Restore the author level before applying the named style. Keep
+  authored space and page-break rules more specific. Preserve
+  tracking and ligatures and choose visible ink if the printed
+  background is removed. Use only validated numbers, known property
+  values and encoded names in CSS.
+* Generate one list of destinations for the EPUB navigation and NCX.
+  Read the original level and named style's `toc` flag for inclusion.
+  Use at least three levels and honor a deeper configured contents
+  list. A part can span several chapters. Use the original level to
+  construct that tree across files. The body outline starts afresh
+  in each chapter even if the previous heading is still a parent
+  in the list. When every title is filtered out, provide a link to
+  the beginning of the publication.
+
+Across implementations compare the actual anchors, label text and
+nesting. The two writers already use different stable
+IDs. Against each writer's own earlier output, require unchanged
+destination IDs. Keep differences in the underlying heading content,
+link text, navigation, CSS and page anchors independently visible.
