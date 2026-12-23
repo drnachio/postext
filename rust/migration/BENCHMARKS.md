@@ -19875,3 +19875,34 @@ the seven negative PDF font controls.
 | `fixed.epub` | .247541 / .468375 / 1.532417 | .243250 / .449667 / 1.547250 | .463916 / .520167 / .596291 | .644958 / .749125 / .837250 | 431 / 726644 |
 | `flow.epub` | .565042 / .854041 / 1.981042 | .643917 / .795792 / 1.775292 | .055708 / .057084 / .059708 | .068583 / .070000 / .073125 | 294 / 488911 |
 | `book.idml` | .623167 / 1.359375 / 3.312541 | .610333 / 1.330958 / 3.267209 | .194375 / .197834 / .203833 | .243084 / .252334 / .276833 | 1203 / 746982 |
+
+### Emphasis before #2654
+
+On `f9af28ee5` use [the callout procedure](#detached-statements-before-2653)
+with `--emphasis` in place of `--statements`. The 1.x paths use
+the modular build and the same 132 pinned faces as the native
+pair. Use the same commands to repeat in smoke mode. From the
+repository root run the following check on both sets of results.
+
+```sh
+python3 -B rust/migration/openers/emphasis.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check rust/migration/results/typography/emphasis-before.json
+```
+
+[Baseline](results/typography/emphasis-before.json) on the M4 with
+32 GiB. Median of per-input p50 / p95 / p99 values in µs. Five
+warm-ups and 101 samples. The original hosts build the changed
+source from scratch. Rust retains the session for editing.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 53.230 / 67.125 / 119.605 | 53.271 / 68.542 / 125.063 | 112.334 / 199.230 / 238.250 | 135.063 / 246.542 / 336.271 |
+| Changed | 52.479 / 64.167 / 95.146 | 52.750 / 65.687 / 107.959 | 9.896 / 16.917 / 19.167 | 12.459 / 13.062 / 14.396 |
+
+Direct medians are 849 requests and 209,320 bytes for complete
+composition, 80 and 20,806 for editing. Peak process RSS in table
+order was 709,935,104 / 702,922,752 / 181,993,472 / 498,597,888
+bytes. The two example sizes were 10,780,928 and 11,605,631
+bytes. Separate EPUB validation was running during the two
+Rust measurements. Use an interleaved comparison for a change
+estimate.

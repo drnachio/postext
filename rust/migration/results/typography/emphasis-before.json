@@ -1,0 +1,659 @@
+{
+  "inputs": "38c0dc5142281640b8da4762db982fcd1a5afef5c92ea30a0ac695fb2342bfd8",
+  "reference": "9e13bccbe1ee70de1701c670621a0d24f8c8d6add3ef69917a18051a52255e1d",
+  "direct": "5d65faa7dd73b26b3a9effbc13a91d2e58a6fc73e2ecb414bb2fd94d1a28a201",
+  "totals": {
+    "states": 132,
+    "pages": 132,
+    "boxes": 66,
+    "blocks": 140,
+    "lines": 147,
+    "markers": 24,
+    "detached": 8,
+    "detachedLines": 8
+  },
+  "equal": {
+    "all": 18,
+    "pages": 132,
+    "frames": 131,
+    "headings": 132,
+    "order": 132,
+    "generated": 128,
+    "markers": 132,
+    "text": 130,
+    "sources": 130,
+    "positions": 44,
+    "warnings": 132,
+    "spelling": 132,
+    "family": 132,
+    "weight": 104,
+    "slant": 52,
+    "sizes": 132,
+    "ink": 58,
+    "rules": 106
+  },
+  "different": {
+    "emphasis/sans-italic-quote/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-italic-quote/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-italic-roman/open": [
+      "ink"
+    ],
+    "emphasis/sans-italic-roman/edit": [
+      "ink"
+    ],
+    "emphasis/sans-italic-slanted/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-italic-slanted/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-prose/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-prose/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-list/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-list/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-quote/open": [
+      "positions",
+      "weight"
+    ],
+    "emphasis/sans-bold-quote/edit": [
+      "positions",
+      "weight"
+    ],
+    "emphasis/sans-bold-roman/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-roman/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-bold-slanted/open": [
+      "positions",
+      "weight",
+      "ink"
+    ],
+    "emphasis/sans-bold-slanted/edit": [
+      "positions",
+      "weight",
+      "ink"
+    ],
+    "emphasis/sans-color-prose/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-color-prose/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-color-list/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-color-list/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/sans-color-roman/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-color-roman/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/sans-color-slanted/open": [
+      "ink"
+    ],
+    "emphasis/sans-color-slanted/edit": [
+      "ink"
+    ],
+    "emphasis/sans-overline-prose/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/sans-overline-prose/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/sans-overline-list/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/sans-overline-list/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/sans-overline-quote/open": [
+      "rules"
+    ],
+    "emphasis/sans-overline-quote/edit": [
+      "rules"
+    ],
+    "emphasis/sans-overline-roman/open": [
+      "positions",
+      "slant",
+      "ink",
+      "rules"
+    ],
+    "emphasis/sans-overline-roman/edit": [
+      "positions",
+      "slant",
+      "ink",
+      "rules"
+    ],
+    "emphasis/sans-overline-slanted/open": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/sans-overline-slanted/edit": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/serif-italic-quote/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-italic-quote/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-italic-roman/open": [
+      "ink"
+    ],
+    "emphasis/serif-italic-roman/edit": [
+      "ink"
+    ],
+    "emphasis/serif-italic-slanted/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-italic-slanted/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-prose/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-prose/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-list/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-list/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-quote/open": [
+      "positions",
+      "weight"
+    ],
+    "emphasis/serif-bold-quote/edit": [
+      "positions",
+      "weight"
+    ],
+    "emphasis/serif-bold-roman/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-roman/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-bold-slanted/open": [
+      "positions",
+      "weight",
+      "ink"
+    ],
+    "emphasis/serif-bold-slanted/edit": [
+      "positions",
+      "weight",
+      "ink"
+    ],
+    "emphasis/serif-color-prose/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-color-prose/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-color-list/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-color-list/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/serif-color-roman/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-color-roman/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/serif-color-slanted/open": [
+      "ink"
+    ],
+    "emphasis/serif-color-slanted/edit": [
+      "ink"
+    ],
+    "emphasis/serif-overline-prose/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/serif-overline-prose/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/serif-overline-list/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/serif-overline-list/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/serif-overline-quote/open": [
+      "rules"
+    ],
+    "emphasis/serif-overline-quote/edit": [
+      "rules"
+    ],
+    "emphasis/serif-overline-roman/open": [
+      "positions",
+      "slant",
+      "ink",
+      "rules"
+    ],
+    "emphasis/serif-overline-roman/edit": [
+      "positions",
+      "slant",
+      "ink",
+      "rules"
+    ],
+    "emphasis/serif-overline-slanted/open": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/serif-overline-slanted/edit": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/run-list-true-false/open": [
+      "generated",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-list-true-false/edit": [
+      "generated",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-list-true-true/open": [
+      "generated",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-list-true-true/edit": [
+      "generated",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-prose-true-false/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-prose-true-false/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-prose-true-true/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-prose-true-true/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/run-quote-true-false/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/run-quote-true-false/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/run-quote-true-true/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/run-quote-true-true/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/run-list-false-false/open": [
+      "ink"
+    ],
+    "emphasis/run-list-false-false/edit": [
+      "ink"
+    ],
+    "emphasis/run-list-false-true/open": [
+      "ink"
+    ],
+    "emphasis/run-list-false-true/edit": [
+      "ink"
+    ],
+    "emphasis/run-prose-false-false/open": [
+      "ink"
+    ],
+    "emphasis/run-prose-false-false/edit": [
+      "ink"
+    ],
+    "emphasis/run-prose-false-true/open": [
+      "ink"
+    ],
+    "emphasis/run-prose-false-true/edit": [
+      "ink"
+    ],
+    "emphasis/wrap/open": [
+      "frames",
+      "text",
+      "sources",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/wrap/edit": [
+      "text",
+      "sources",
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/wrap-rule/open": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/wrap-rule/edit": [
+      "ink",
+      "rules"
+    ],
+    "emphasis/link/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/link/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/semi/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/semi/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/auto/open": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/auto/edit": [
+      "positions",
+      "slant",
+      "ink"
+    ],
+    "emphasis/naskh-auto/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/naskh-auto/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/naskh-bold/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/naskh-bold/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/naskh-color/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/naskh-color/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/naskh-overline/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/naskh-overline/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/kufi-auto/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/kufi-auto/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/kufi-bold/open": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/kufi-bold/edit": [
+      "positions",
+      "weight",
+      "slant",
+      "ink"
+    ],
+    "emphasis/kufi-color/open": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/kufi-color/edit": [
+      "positions",
+      "slant"
+    ],
+    "emphasis/kufi-overline/open": [
+      "positions",
+      "slant",
+      "rules"
+    ],
+    "emphasis/kufi-overline/edit": [
+      "positions",
+      "slant",
+      "rules"
+    ]
+  },
+  "coverage": {
+    "scalars": 3164,
+    "rules": 51,
+    "shapedScalars": 3164,
+    "missingSemiboldItalic": 27,
+    "missingArabicItalic": 152
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.0532295,
+          0.0671245,
+          0.1196045
+        ],
+        "changed": [
+          0.052479,
+          0.064167,
+          0.09514600000000001
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.053271,
+          0.068542,
+          0.1250625
+        ],
+        "changed": [
+          0.05275,
+          0.065687,
+          0.1079585
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1123335,
+          0.1992295,
+          0.23825000000000002
+        ],
+        "edit": [
+          0.0098955,
+          0.0169165,
+          0.0191665
+        ]
+      },
+      "requests": {
+        "compose": [
+          849.0,
+          849.0,
+          849.0
+        ],
+        "edit": [
+          80.0,
+          80.0,
+          80.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          209320.0,
+          209320.0,
+          209320.0
+        ],
+        "edit": [
+          20806.0,
+          20806.0,
+          20806.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1350625,
+          0.24654150000000002,
+          0.3362705
+        ],
+        "edit": [
+          0.0124585,
+          0.013062,
+          0.014395999999999999
+        ]
+      }
+    }
+  }
+}

@@ -14107,3 +14107,25 @@ EPUBCheck passes 70/70 current Rust files. Both PDF profiles
 remain at 28/35 for each writer. The seven missing-character
 controls still fail. The [other physical and semantic differences](#callout-reading-fields-after-2652)
 remain visible, including 16 cross-writer PDF raster differences.
+
+### Emphasis before #2654
+
+The [66 documents](openers/emphasis.mjs) include English and
+Arabic, upright and italic frames, quotes, lists, run-ins, links,
+wrapping, strong emphasis and all four emphasis modes. The
+[checker](openers/emphasis.py) compares display requests on the
+two original hosts to native and bare WASM. It records the actual
+font weight and slant selected in Rust in addition to the request.
+The exercise uses every non-space scalar in the placed runs. It
+keeps the original line breaks, offsets, boxes, marks and warnings.
+
+The [132 states](results/typography/emphasis-before.json) contain
+3,164 such scalars and 51 emphasis rules. The two 1.x hosts agree
+and the two Rust targets agree. Across implementations, complete
+projections match in 18 states, slants in 52, ink in 58, weights
+in 104 and line positions in 44. There are two differences in
+line breaks and source intervals. The pinned library has an
+upright 600 and a 700 italic for Open Sans. A request for 600
+italic selects 700 italic for 27 scalars. The Arabic fixtures
+request an italic face for 152 scalars in Rust, which selects the
+regular face. Both supplied Arabic families include a bold face.

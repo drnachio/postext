@@ -7903,3 +7903,26 @@ Keep paragraph generation in the shared plan. Numbering, text
 style, frame geometry, navigation and publication must agree on
 the same position. Verify a switch in either direction during an
 edit and check the whole retained result against a fresh run.
+
+## 286 — Resolve emphasis against the paragraph face before shaping (#2654)
+
+Retain the semantic emphasis bit in the source span. Resolve a
+paragraph's emphasis mode once. By default emphasis switches the
+slant with respect to the base face. A publication in Arabic script
+uses bold by default. An explicit bold, color or overline choice
+keeps the base slant. Bold selects the strong weight and ink.
+Strong ink also wins when the text carries both marks.
+
+Use the same resolution for the face stack used by line breaking
+and for the requested weight and slant on a positioned run. Retain
+the selected font id separately, since a registered family may lack
+a requested variant. Audit the selected font against the registry.
+Keep independent settings for captions, cells and contents. Preserve
+the source semantics for reflowable output and for review.
+
+Record emphasis rules on the line. Resolve their extents after
+visual ordering and positioning, including the actual ink of
+vocalized text, gaps between emphasized words and line breaks.
+Keep them out of source, caret and selection maps. Deliver them
+through the same backend-independent commands as other marks.
+Do not require a canvas or an external rasterizer for measurement.
