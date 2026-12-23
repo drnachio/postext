@@ -17,6 +17,14 @@ def verify(expected, row):
         return False
     if label == 'changed-since-export':
         return bool(blocked) and all(e['status'] == 'conflict' and e.get('reason') == label for e in blocked)
+    if label.startswith('reported'):
+        # A detached target has no source or chapter to own an edit.
+        # The Rust reader reports a diagnostic, the compatibility API
+        # reports a rejection at the unmapped position.
+        if not blocked:
+            return row.get('diagnostics') == ['docxGeneratedReview']
+        return all(e['status'] == 'rejected' and e.get('reason') == 'generated' and
+                   e['start'] == e['end'] == -1 for e in blocked)
     if label.startswith('generated'):
         return bool(blocked) and all(e['status'] == 'rejected' and e.get('reason') == 'generated' for e in blocked)
     return not blocked

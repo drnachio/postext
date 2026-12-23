@@ -272,6 +272,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     // its part row's design.
     if (raw.toc) Object.assign(blk, tocBlockStamps(raw));
     blk.sourceMap = absoluteSourceMap;
+    if (raw.statementEdges) blk.statementEdges = raw.statementEdges;
     blk.plainPrefixLen = prefixLen;
 
     // Line-level cut of the first / last child (split boxes): the kept

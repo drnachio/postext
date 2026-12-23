@@ -197,6 +197,11 @@ function linesItems(block: VDTBlock, ctx: BlockContext): DisplayItem[] {
   const source: DisplaySource = { blockKey: blockKeyOf(block), map };
   if (atoms.length > 0) source.atoms = atoms;
   if (isGenerated(block)) source.generated = true;
+  if (block.statementEdges && !map.some(at => at >= 0)) {
+    // A detached label or a page carrying only generated words.
+    source.generated = true;
+    source.reportEdits = true;
+  }
   const chapter = chapterOf(block);
   if (chapter !== undefined) source.chapter = chapter;
   const item: TextItem = { kind: 'text', role: roleOf(block), bbox: { ...block.bbox }, lines, source, blockType: block.type };

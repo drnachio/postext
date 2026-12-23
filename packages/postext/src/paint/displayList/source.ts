@@ -43,7 +43,7 @@ export interface LineSource {
 
 /** The block fields its plain characters are mapped through (`lines`:
  *  where a note's number prefix is read). */
-export type SourceBlock = Partial<Pick<VDTBlock, 'sourceMap' | 'plainPrefixLen' | 'footnoteNote' | 'sourceStart' | 'sourceEnd' | 'lines'>>;
+export type SourceBlock = Partial<Pick<VDTBlock, 'sourceMap' | 'plainPrefixLen' | 'statementEdges' | 'footnoteNote' | 'sourceStart' | 'sourceEnd' | 'lines'>>;
 
 const notePrefixes = new WeakMap<object, number>();
 
@@ -82,6 +82,8 @@ export function sourceOfPlain(block: SourceBlock, plain: number): number {
   const map = block.sourceMap;
   if (!map) return -1;
   const k = plain - (block.plainPrefixLen ?? 0);
+  const edges = block.statementEdges;
+  if (edges && (k < edges.lead || k >= map.length - edges.tail)) return -1;
   return k >= generatedLead(block) && k < map.length ? map[k]! : -1;
 }
 

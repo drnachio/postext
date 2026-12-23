@@ -283,6 +283,9 @@ export interface ContentBlock {
    *  #530), the last character of its text: the layout sets it flush
    *  right on the last line. */
   endMark?: string;
+  /** How many UTF-16 units at either end of the source map were
+   *  introduced by statement numbering. They share adjacent carets. */
+  statementEdges?: { lead: number; tail: number };
   /** Set on a bibliography entry (#269): the key of the work it lists. The
    *  entry is the anchor `ref-<key>` citations link to. */
   bibEntry?: string;

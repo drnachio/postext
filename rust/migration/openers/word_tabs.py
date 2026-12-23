@@ -50,6 +50,41 @@ def projection(path):
     return dict(words=' '.join(visible.split()), titles=titles, stories=stories, overlaps=len(repeats))
 
 
+def statements(key, row, host):
+    """Compare every mapped UTF-16 unit, including the first and last scalar."""
+    source = CASES[key]['markdown'].encode('utf-16-le')
+    origins = []
+    for _, text, target, span, runs, atoms in row['stories']:
+        raw = text.encode('utf-16-le')
+        check(not atoms, key, 'spurious atom', atoms)
+        index, seen = 0, []
+        for pos, count in zip(runs[::2], runs[1::2]):
+            if pos >= 0:
+                check(source[pos*2:(pos+count)*2] == raw[index*2:(index+count)*2], key, pos)
+                seen.extend(range(pos, pos+count))
+            index += count
+        if seen:
+            check(target == dict(kind='markdown', chapter=0), key, target)
+            check([min(seen), max(seen)+1] == span and seen == sorted(set(seen)), key, span)
+            origins.extend(seen)
+        else:
+            check(host and key == 'runList' and target == dict(kind='generated'), key, target)
+    # Authored units should be identical across the two writers. Count
+    # only active body and list characters, excluding syntax and markup.
+    md = CASES[key]['markdown']
+    expected = []
+    start = 0
+    for line in md.splitlines(keepends=True):
+        if not line.startswith(':::') and line.strip():
+            expected += [start+i for i in range(units(line.rstrip('\n')))
+                         if source[(start+i)*2:(start+i+1)*2] != b'*\0'
+                         and not (i < 2 and line.startswith(('- ', '> ')))]
+        start += units(line)
+    check(origins == expected, key, origins, expected)
+    if host and key == 'runList':
+        check(sum(r[2]['kind'] == 'generated' for r in row['stories']) == 1, key, 'missing label')
+
+
 def read(folder):
     files, rows = {}, {}
     for case in CASES:
@@ -90,6 +125,9 @@ def main():
         print(h, 'facsimile fields', result[h]['fields'], 'overlapping maps', len(result[h]['repeated']))
         if args.require_statements:
             check(not result[h]['repeated'], h, result[h]['repeated'])
+            rows = host if h == 'wasm' else direct
+            for key in STATEMENTS:
+                statements(key, rows[key + '/facsimile.docx'], h == 'wasm')
     if args.before:
         old = json.loads(args.before.read_text())
         check(result['inputs'] == old['inputs'], 'cases changed')

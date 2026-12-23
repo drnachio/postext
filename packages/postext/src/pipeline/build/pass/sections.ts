@@ -85,6 +85,7 @@ export function createSections(deps: SectionsDeps) {
    *  running heads (`computeSectionStyles`) and the contents' part rows. */
   const stampBlockExtras = (blk: VDTBlock, raw: ContentBlock): void => {
     stampHeadingExtras(blk, raw, resolved, raw.type === 'heading' ? headingLevels.forBlock(raw) : undefined, raw.numberIsTitle && blk.contentIndex !== undefined ? headingPrefixes?.[blk.contentIndex] : undefined);
+    if (raw.statementEdges) blk.statementEdges = raw.statementEdges;
     if (raw.footnoteNote !== undefined) blk.footnoteNote = raw.footnoteNote;
     if (raw.bibEntry !== undefined) blk.bibEntry = raw.bibEntry;
     if (raw.glossEntry !== undefined) blk.glossEntry = raw.glossEntry;

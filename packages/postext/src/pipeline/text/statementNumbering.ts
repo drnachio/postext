@@ -294,15 +294,16 @@ function withSpans(block: ContentBlock, spans: InlineSpan[], at: 'start' | 'end'
   const text = spans.map((s) => s.text).join('');
   const origin = at === 'start' ? block.sourceMap[0] ?? block.sourceStart : block.sourceMap[block.sourceMap.length - 1] ?? block.sourceEnd;
   const map = new Array<number>(text.length).fill(origin);
+  const edges = block.statementEdges ?? { lead: 0, tail: 0 };
   return at === 'start'
-    ? { ...block, text: text + block.text, spans: [...spans, ...block.spans], sourceMap: [...map, ...block.sourceMap] }
-    : { ...block, text: block.text + text, spans: [...block.spans, ...spans], sourceMap: [...block.sourceMap, ...map] };
+    ? { ...block, statementEdges: { ...edges, lead: edges.lead + text.length }, text: text + block.text, spans: [...spans, ...block.spans], sourceMap: [...map, ...block.sourceMap] }
+    : { ...block, statementEdges: { ...edges, tail: edges.tail + text.length }, text: block.text + text, spans: [...block.spans, ...spans], sourceMap: [...block.sourceMap, ...map] };
 }
 
 /** A paragraph holding only `spans`, at `block`'s source position. */
 function paragraphOf(spans: InlineSpan[], at: number, extra?: Partial<ContentBlock>): ContentBlock {
   const text = spans.map((s) => s.text).join('');
-  return { type: 'paragraph', text, spans, sourceStart: at, sourceEnd: at, sourceMap: new Array<number>(text.length).fill(at), ...extra };
+  return { type: 'paragraph', text, spans, sourceStart: at, sourceEnd: at, sourceMap: new Array<number>(text.length).fill(at), statementEdges: { lead: text.length, tail: 0 }, ...extra };
 }
 
 /** The spans of a box's run-in label: "**Theorem 2** (Bradley–Terry)**.** ". */
