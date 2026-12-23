@@ -22406,3 +22406,31 @@ Maximum RSS in bytes in column order was 1246904320 /
 Rust path avoids every change of measure. Only 70 of 256
 layouts agree. Read these times as the cost of the old
 algorithm with its known layout errors.
+
+#### Interleaved measurements for #2676
+
+Use `paired_mixed.py` to check [direct notes](results/typography/direct-notes-prefix-cost.json)
+against `before` and `prefix` and [side stories](results/typography/side-columns-prefix-cost.json)
+against `slots` and `prefix`. The A executable uses 4fa0d5ea7
+and the B executable uses 4ef579cc2. Each corpus has 3,072
+document runs including both Rust targets. Repeat ABBA three
+times, alternating host order. Medians of pass p50 / p95 / p99
+in µs follow. Some passes coincided with builds and Rust tests.
+
+| Corpus and operation | A | B |
+| --- | --- | --- |
+| Direct notes native compose | 209.093 / 217.188 / 223.688 | 206.239 / 215.219 / 222.823 |
+| Direct notes native edit | 82.813 / 87.791 / 92.750 | 79.416 / 84.125 / 89.396 |
+| Direct notes bare compose | 257.000 / 267.114 / 275.010 | 253.802 / 262.136 / 271.302 |
+| Direct notes bare edit | 109.906 / 117.458 / 123.938 | 106.094 / 113.312 / 121.917 |
+| Side native compose | 155.896 / 161.917 / 175.594 | 155.844 / 160.396 / 166.521 |
+| Side native edit | 78.417 / 81.302 / 87.115 | 78.698 / 80.042 / 84.364 |
+| Side bare compose | 205.469 / 213.198 / 230.146 | 205.855 / 213.552 / 226.416 |
+| Side bare edit | 104.500 / 109.458 / 114.605 | 104.573 / 109.458 / 114.521 |
+
+Native edit p95 fell 4.2% on direct notes with 17.5 fewer
+requests and 11,396 fewer requested bytes at the median.
+Bare edit p95 fell 3.5%. On side layouts native edit p95
+fell 1.5%, requests stayed level and requested bytes grew
+by 176. Bare edit p95 was unchanged to three decimals.
+The small differences do not support a general speed claim.
