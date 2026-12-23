@@ -15859,3 +15859,30 @@ One such baseline is 30.3 in Rust and 30.299999999999997
 in 1.x. A reader of the preview API constructing a page
 style or VDT column directly needs the new fields described
 in the [engine guide](../crates/engine/README.md#page-slots-and-text-columns).
+
+### Inspect a reserved side column (#2670, #2450)
+
+The [session fixture](openers/session-side.mjs) puts the narrow
+slot on the left and reserves it for floats. At 72 dpi the main
+column begins at x = 197 and spans 323 px. The side slot spans
+165 px from x = 20. Both are present before and after a UTF-16
+insertion. Text depth increases from 26 to 39 px in column zero.
+The other slot remains empty. Only that slot reports
+`reservedForFloats`. Consumers should check
+[`sideColumns`](../crates/session/README.md#reserved-side-slots)
+on older builds.
+
+The invalid percentage `wide` gives `sideColumnPercentClamped`.
+The path, received value and applied value agree across the
+indexed lookup, complete diagnostics and preflight with content.
+The same indexed diagnostic remains available after editing.
+An out-of-range lookup gives null. The Rust protocol tests
+also check the percentage in a heading style.
+
+At 8a953ebef, `session-diff.mjs` compares 1,583 sessions,
+14,519 replies and 3,959,234 binary bytes per host. The Node
+addon agrees with WASM, Chrome, a Web Worker and Python.
+All 40 Rust protocol tests and 69 Python tests pass. Both
+1.x hosts pass the eight TypeScript session tests. This
+checks the transport and published geometry. Different
+text measures still require their own layout comparison.

@@ -22319,3 +22319,39 @@ used 11 additional requests and 11,902 more requested bytes
 at the median. Paragraphs still use a fixed measure across
 unequal columns at this revision. The remaining 92 differences
 preclude a general performance claim.
+
+### Query the reserved side column (#2670, #2450)
+
+Follow the [retained session commands](#callout-requests-on-a-retained-session-2647-2450)
+with `--side` on `session-fields-bench.mjs` and
+`session_fields.py`. Use the release addon and WASM with
+rasterization and IDML import from 104d1e2e6 for A and
+8a953ebef for B. Keep the 1.x client at B. Check against
+[side-sessions.json](results/typography/side-sessions.json).
+The [control](CONFORMANCE.md#inspect-a-reserved-side-column-2670-2450)
+retrieves the original page. A uses the earlier geometry
+and returns null for the indexed diagnostic. B includes
+the float reservation and a diagnostic with the received
+and applied percentages.
+
+Median p95 in µs over six passes per version in ABBA order
+repeated three times on the M4. Each operation has 25 warm-ups
+and 1,001 timed requests per pass. The receipt includes p50,
+p99 and sizes for every pass. Concurrent builds and the
+five-host check shared the machine.
+
+| Request | Node A | Node B | WASM A | WASM B | B bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fragment | 13.229 | 13.416 | 35.896 | 39.396 | 632 |
+| Caret | 7.375 | 7.542 | 13.062 | 9.374 | 183 |
+| Selection | 10.354 | 15.479 | 24.500 | 16.375 | 361 |
+| Page | 61.396 | 45.730 | 88.375 | 86.750 | 1,826 |
+| Indexed diagnostic | 1.250 | 3.542 | 1.250 | 3.521 | 271 |
+| All diagnostics | 1.208 | 4.687 | 1.021 | 3.208 | 261 |
+
+The page response grows by three bytes in this specific
+document. Shorter decimal coordinates offset most of the new
+field. The indexed lookup now returns 271 B instead of four.
+Node selection latency increases by 49.5% at p95. This
+comparison includes the intervening engine changes since
+#2622. It cannot isolate the cost of the new field.
