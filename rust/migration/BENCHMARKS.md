@@ -17621,3 +17621,30 @@ Reuse the `--plates` run and keep the four fixed Word rows, with
 sampling as before. The larger tails also affected unchanged formats.
 These runs demonstrate the cost of the new files, with no claim of
 an export speedup.
+
+## Complete heading review corpus (#2629, #2630)
+
+[Reproduction and scope](CONFORMANCE.md#whole-book-review-after-protecting-heading-fields-2629-2630)
+and [raw report](results/heading-word-corpus-protected.json). On the
+32 GiB M4, each sample times the release Rust reader opening a package
+already in memory and applying its changes, once per return. Excludes
+file input, JS generation, oracle creation and result verification.
+The two kernel names identify the JS writers that supplied the bytes.
+All six rows use the same direct Rust binary (1,378,288 bytes).
+Concurrent jobs varied across runs.
+
+| Input | Returns | Archive bytes | p50 ms | p95 ms | p99 ms | max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Formatted, JS/WASM | 1,578 | 2,705,912,015 | 6.084 | 2454.092 | 3975.903 | 5054.288 |
+| Formatted, JS/Node addon | 1,578 | 2,705,912,015 | 5.642 | 1683.082 | 2559.309 | 3045.238 |
+| Formatted, historical | 1,578 | 2,705,902,383 | 6.462 | 1721.020 | 3732.662 | 4974.601 |
+| Semantic, JS/WASM | 1,586 | 1,553,961,815 | 0.641 | 164.115 | 306.761 | 378.702 |
+| Semantic, JS/Node addon | 1,586 | 1,553,961,815 | 0.581 | 95.042 | 201.680 | 207.643 |
+| Semantic, historical | 1,586 | 1,553,966,591 | 0.602 | 94.139 | 205.264 | 230.987 |
+
+The report selects the rounded zero-based percentile index in the
+sorted population. Short recipes dominate the median. Large facsimiles
+can take several seconds and require a larger resource budget. An
+Alf Layla group reached 734,085,120 bytes maximum RSS. The combined
+historical process took 420.29 s wall time and reached 679,772,160
+bytes maximum RSS. Use retained editing tests for keystroke latency.

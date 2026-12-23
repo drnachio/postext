@@ -12295,3 +12295,85 @@ timing controls are the two flowing DOCX rows of each span in
 and [the latest pre-change run](results/heading-exchange-fitted.json).
 The expanded 50-case comparison is about correctness. Do not mix the
 generic debug probe timings with release publication measurements.
+
+## Whole-book review after protecting heading fields (#2629, #2630)
+
+[Recorded checks](results/heading-word-corpus-protected.json) cover the
+pre-width-change Word writer through both JS kernels. To reproduce, use
+a844ddd00 for the inputs and reader, the pinned fonts and native addon
+from the [publication comparison](#check-the-contents-of-a-published-title-2627-2628)
+and the current [checker](word-corpus.py). Work from the repository root.
+Set `d` to an empty absolute directory. Use a release build in `t`.
+The JS tests produce separate edit manifests and record DOCX archives.
+These contain manuscript text. Keep them private.
+
+~~~sh
+set -eu
+export WORD_CORPUS=1 POSTEXT_THREADS=1
+cargo build --manifest-path rust/Cargo.toml --locked --release \
+  --target-dir "$t" -p postext-engine --example word_corpus
+for v in formatted semantic
+do
+  export WORD_CORPUS_VARIANT="$v"
+  for h in wasm native
+  do
+    export POSTEXT_ENGINE="$h"
+    for part in small bioquimica-feduchi deep-sky don-quijote kokoro \
+      openstax-fisica paradise-lost pepper-carrot pintura-espanola senales \
+      hongloumeng/chapters/en hongloumeng/chapters/zh-Hans \
+      hongloumeng/chapters/zh-Hant alf-layla
+    do
+      x="$d/$v/$h/${part##*/}"
+      mkdir -p "$x"
+      export WORD_CORPUS_RECORD="$x"
+      if [ "$part" = small ]; then
+        unset WORD_CORPUS_ONLY
+        pattern='the guide in every edition|every Cookbook recipe text'
+      else
+        export WORD_CORPUS_ONLY="presets/$part"
+        pattern='every showcase preset book'
+      fi
+      (cd packages/postext && pnpm exec vitest run --maxWorkers=1 \
+        --silent=false --reporter=verbose --testNamePattern="$pattern" \
+        src/word/integration/corpus.test.ts) > "$x/run.log" 2>&1
+      env PATH="" "$t/release/examples/word_corpus" "$x" "$v" --large > "$x/final.jsonl"
+    done
+  done
+done
+python3 -B rust/migration/word-corpus.py --formatted "$d/formatted" \
+  --semantic "$d/semantic" --current-only \
+  --check rust/migration/results/heading-word-corpus-protected.json
+~~~
+
+Each variant covers 664 books (12 guide editions, 622 recipes and 30
+showcase books) with 1,664 chapters. The formatted recordings produced
+914 edited returns per kernel and the semantic ones 922. All 1,328
+original packages and all input and edit manifests matched byte for byte
+across kernels. Each edited pair had equal expanded bytes for every
+member, including export maps and media. ZIP timestamps can differ.
+The guard checks all names and payloads and refuses omitted, extra,
+repeated or inconsistent returns. Optional music and equation rendering
+is outside this review test. Keep separate publication fidelity checks.
+
+The reader compared every chapter's identity, title and resulting
+Markdown, the changes and their source ranges, the change flag,
+comments and diagnostics. All 6,328 current returns passed without code
+range recovery. Recordings were taken across the local-conflict guard
+change in #2630. Both kernels had identical inputs, outputs and expected
+edits. This corpus changes the returned Word package in isolation.
+See the concurrent-source cases above for edits on both sides.
+
+A separate replay also passed on 3,164 historical returns. The retained
+archives lacked their sidecars. Match each original by embedded chapter
+identity and exact source text against the current manifests and check
+the numbered edited copies before reusing a manifest. The older semantic
+maps needed recovery of 768 code ranges in 12 originals, affecting 115
+returns including edits. The historical originals have their own digest.
+The checker can include a private combined recording with
+`--historical DIR --log older-kv5.jsonl` in place of `--current-only`.
+Current-only verification explicitly skips those files.
+
+The opt-in `--large` profile applies to this controlled test. It allows
+512 MiB input and 24 million XML nodes. The default profile rejected
+the 13 formatted Paradise Lost returns. Keep resource limits explicit
+for untrusted documents.
