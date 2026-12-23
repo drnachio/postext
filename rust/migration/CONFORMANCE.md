@@ -12038,3 +12038,45 @@ suspect map. Independent paragraph edits are still applied. The same
 guard covers other numbered facsimile headings with overlapping source
 claims across lines or boxes. Repeated positions inside a single line,
 adjacent intervals and disjoint intervals in visual order are allowed.
+## Editable heading controls (#2628)
+
+Use a fresh `d` and the build steps from heading publication and Word
+review above. Add `--exchange` to `publication.mjs` on both hosts.
+Run `title_publication` and `publication-wasm.mjs` as before. Use the
+following checks from `rust/`, with the same environment and binaries
+as #2629. The baseline uses the protected readers from `12d3a7807`.
+Do not pass `--preview` to the exchange run.
+
+```sh
+p=migration/results/heading
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --check "$p-exchange-before.json"
+python3 -B migration/openers/review.py "$d" "$d/direct" "$d/edits"
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$d/edits" "$h" --smoke > "$d/edits/$h.jsonl"
+done
+env PATH="" "$t/release/examples/title_review" "$d/edits" --smoke > "$d/edits/direct.jsonl"
+node migration/openers/review.mjs "$d/edits" bare "$t/wasm32-unknown-unknown/release/examples/title_review.wasm" --smoke > "$d/edits/bare.jsonl"
+python3 -B migration/openers/review-evidence.py "$d/edits" --exchange --check "$p-review-exchange-before.json"
+```
+
+Omit `--smoke` on all runners and replace `--check` by `--output`
+with new paths for timed evidence. The two JS paths agree on all eight
+files and the two Rust paths agree on all 26 including the independent
+publication controls. All eight interchange inspections differ between
+implementations. The direct flow files omit the lead in both modes and
+the styled book also loses content art and the generated mark. The
+facsimile merges fields and omits the illustration and rule. IDML merges
+three separate labels into the body story. The two page frames have
+different dimensions and an internal page target replaces two URL
+fragments. The reference does not export the two designed actions in
+these formats. Its ordinary body link is present in the two flow files
+and IDML.
+
+Ten of 72 intended reviews cannot be constructed from the native flow
+outputs. Both readers return the same Markdown for all 62 available cases
+but six authored edits are blocked in the ambiguous native facsimile.
+All 16 report differences are retained. Ten concern decision 262 and
+six concern generated labels in the original styled book. JS reports a
+source-less rejection and Rust emits `docxGeneratedReview`. No change
+to generated content should enter Markdown.

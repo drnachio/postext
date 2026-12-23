@@ -1,0 +1,1887 @@
+{
+  "input": "ab54232b5e5111b776613c297e017672aec8954aee86b5b0bdfb8dd46642bd30",
+  "reference": {
+    "page/book.docx": {
+      "bytes": 9431,
+      "sha256": "012be2cec751be250948034c0da80f9e4857247d93c18357a7759afa9dcb1374",
+      "data": {
+        "variant": "semantic",
+        "design": "book",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "generated",
+            "role": "design:mark",
+            "source": [
+              0,
+              0
+            ],
+            "m": [
+              -1,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "PostextDesignL1title"
+            ]
+          ],
+          [
+            "",
+            [
+              "PostextFigure"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextDesignL1lead"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextDesignL1mark"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextFigure": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          },
+          "PostextDesignL1title": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": [
+              "0"
+            ]
+          },
+          "PostextDesignL1lead": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": []
+          },
+          "PostextDesignL1mark": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              635000,
+              762000
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "crop": []
+          }
+        ],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "page/manuscript.docx": {
+      "bytes": 8264,
+      "sha256": "bbcfb3a89203f17aee5547a76f25199cecb4403e59a60515246a9cd00fcf944b",
+      "data": {
+        "variant": "semantic",
+        "design": "plain",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextDesignL1lead"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "40"
+            ],
+            "color": [],
+            "font": [],
+            "outline": [
+              "0"
+            ]
+          },
+          "PostextDesignL1lead": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "page/facsimile.docx": {
+      "bytes": 9421,
+      "sha256": "76e2fadbe5aae124a2fbe3ac3388c06b26b7f6f0a9788cf23bbaecc1f27e5588",
+      "data": {
+        "variant": "formatted",
+        "design": null,
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "PostextOpener"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextOpener"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextOpener"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextOpener": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              228600,
+              260096,
+              611175,
+              222504
+            ],
+            "text": "First light",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              488696,
+              722884,
+              222504
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              717296,
+              701548,
+              349504
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              4445000,
+              254000,
+              635000,
+              762000
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "crop": []
+          },
+          {
+            "emu": [
+              254000,
+              1073150,
+              4826000,
+              0
+            ],
+            "rule": [
+              "12700"
+            ],
+            "ink": [
+              "112233"
+            ]
+          }
+        ],
+        "links": []
+      }
+    },
+    "page/book.idml": {
+      "bytes": 10752,
+      "sha256": "a35e53befb1a7f0c2479ebe51791d1980b513dfffbd5d4533a47a8eb94c17b18",
+      "data": {
+        "stories": 4,
+        "design": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              122.0,
+              -202.2
+            ],
+            "text": "First light",
+            "style": [
+              "ParagraphStyle/opener"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -207.0,
+              122.0,
+              -184.2
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "ParagraphStyle/opener"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -189.0,
+              122.0,
+              -166.2
+            ],
+            "text": "Navigation",
+            "style": [
+              "ParagraphStyle/opener"
+            ]
+          },
+          {
+            "bounds": [
+              350.0,
+              -225.0,
+              400.0,
+              -165.0
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "transform": [
+              0.25,
+              0.0,
+              0.0,
+              0.25,
+              -25.0,
+              -30.0
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -160.5,
+              400.0,
+              -160.5
+            ],
+            "rule": 1.0,
+            "ink": "Color/R=17 G=34 B=51"
+          }
+        ],
+        "body": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              202.37,
+              225.0
+            ],
+            "text": "Study the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              202.37,
+              -177.0
+            ],
+            "text": "Study the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          }
+        ],
+        "links": [
+          [
+            "First",
+            "#light"
+          ],
+          [
+            "light.",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "column/book.docx": {
+      "bytes": 9436,
+      "sha256": "bb0d243a31e087f738819b8c6e9b9d82340dad155a89abd336466344edb076fb",
+      "data": {
+        "variant": "semantic",
+        "design": "book",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "generated",
+            "role": "design:mark",
+            "source": [
+              0,
+              0
+            ],
+            "m": [
+              -1,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "PostextDesignL1title"
+            ]
+          ],
+          [
+            "",
+            [
+              "PostextFigure"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextDesignL1lead"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextDesignL1mark"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextFigure": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          },
+          "PostextDesignL1title": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": [
+              "0"
+            ]
+          },
+          "PostextDesignL1lead": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": []
+          },
+          "PostextDesignL1mark": {
+            "size": [
+              "24"
+            ],
+            "color": [
+              "000000"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              635000,
+              762000
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "crop": []
+          }
+        ],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "column/manuscript.docx": {
+      "bytes": 8269,
+      "sha256": "46f31697ae80a3b2c239f453d4ced6ca691f9356a1db0ad599415b956c08abda",
+      "data": {
+        "variant": "semantic",
+        "design": "plain",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextDesignL1lead"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "40"
+            ],
+            "color": [],
+            "font": [],
+            "outline": [
+              "0"
+            ]
+          },
+          "PostextDesignL1lead": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "column/facsimile.docx": {
+      "bytes": 9423,
+      "sha256": "0b4d8402f905707a374a1596bbf22eda9c3985a9a18167dd62316ced49545582",
+      "data": {
+        "variant": "formatted",
+        "design": null,
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "PostextHeading1"
+            ]
+          ],
+          [
+            "Cape Verde",
+            [
+              "PostextHeading1"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextHeading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextHeading1": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              228600,
+              260096,
+              611175,
+              222504
+            ],
+            "text": "First light",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              488696,
+              722884,
+              222504
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              717296,
+              701548,
+              349504
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              1897000,
+              254000,
+              635000,
+              762000
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "crop": []
+          },
+          {
+            "emu": [
+              254000,
+              1073150,
+              2278000,
+              0
+            ],
+            "rule": [
+              "12700"
+            ],
+            "ink": [
+              "112233"
+            ]
+          }
+        ],
+        "links": []
+      }
+    },
+    "column/book.idml": {
+      "bytes": 10768,
+      "sha256": "93b10fa01412858f8b75a97953660dc3860fa74952594068a676b201cece89b3",
+      "data": {
+        "stories": 4,
+        "design": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              122.0,
+              -202.2
+            ],
+            "text": "First light",
+            "style": [
+              "ParagraphStyle/Heading 1"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -207.0,
+              122.0,
+              -184.2
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "ParagraphStyle/Heading 1"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -189.0,
+              122.0,
+              -166.2
+            ],
+            "text": "Navigation",
+            "style": [
+              "ParagraphStyle/Heading 1"
+            ]
+          },
+          {
+            "bounds": [
+              149.3701,
+              -225.0,
+              199.3701,
+              -165.0
+            ],
+            "picture": "9b9824e681804b54e2a84ada3ffc71576d9d698e2d68ddaeab71b3e71e85e91d",
+            "alt": [
+              "Brass lantern"
+            ],
+            "transform": [
+              0.25,
+              0.0,
+              0.0,
+              0.25,
+              -25.0,
+              -30.0
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -160.5,
+              199.3701,
+              -160.5
+            ],
+            "rule": 1.0,
+            "ink": "Color/R=17 G=34 B=51"
+          }
+        ],
+        "body": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              202.37,
+              225.0
+            ],
+            "text": "Study the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              202.37,
+              -177.0
+            ],
+            "text": "Study the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          }
+        ],
+        "links": [
+          [
+            "First",
+            "#light"
+          ],
+          [
+            "light.",
+            "#light"
+          ]
+        ]
+      }
+    }
+  },
+  "native": {
+    "page/book.docx": {
+      "bytes": 8920,
+      "sha256": "fdaae29df94b9a5d006ee28f8ba64494cb9f0fc5d4d4523c7cd7bb4e89c7cfc2",
+      "data": {
+        "variant": "semantic",
+        "design": "book",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "36"
+            ],
+            "color": [
+              "295AA3"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": [
+              "0"
+            ]
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "page/manuscript.docx": {
+      "bytes": 8169,
+      "sha256": "ae95079c3c9c70f3f2ac578f91e2682dec625c1374646ad705504cf4012b421e",
+      "data": {
+        "variant": "semantic",
+        "design": "plain",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "40"
+            ],
+            "color": [],
+            "font": [],
+            "outline": [
+              "0"
+            ]
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "page/facsimile.docx": {
+      "bytes": 8260,
+      "sha256": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+      "data": {
+        "variant": "formatted",
+        "design": null,
+        "fields": [
+          {
+            "text": "First light\nCape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11,
+              -1,
+              1,
+              42,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              52
+            ],
+            "m": [
+              42,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First lightCape Verde",
+            [
+              "PostextHeading1"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextHeading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextHeading1": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              228600,
+              223520,
+              2328800,
+              990600
+            ],
+            "text": "First lightCape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "360"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              711200,
+              2328800,
+              457200
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "links": []
+      }
+    },
+    "page/book.idml": {
+      "bytes": 7806,
+      "sha256": "bc2d3027f329091704630b1fd7de93b9e0238d74144721b0f79d96b229918d93",
+      "data": {
+        "stories": 1,
+        "design": [],
+        "body": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              199.37,
+              225.0
+            ],
+            "text": "First lightCape VerdeNavigationStudy the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              199.37,
+              225.0
+            ],
+            "text": "First lightCape VerdeNavigationStudy the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          }
+        ],
+        "links": [
+          [
+            "First light.",
+            "pg0"
+          ]
+        ]
+      }
+    },
+    "column/book.docx": {
+      "bytes": 8910,
+      "sha256": "7269696b8acf279296de3ead8742c7e265f6a0ff4f2cdf8c7fd579ead5eac05c",
+      "data": {
+        "variant": "semantic",
+        "design": "book",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "36"
+            ],
+            "color": [
+              "295AA3"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "outline": [
+              "0"
+            ]
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "column/manuscript.docx": {
+      "bytes": 8170,
+      "sha256": "4d316803f5c500dc00360be362c70bb30abf8fc2a9c41de7426344d879d68dcb",
+      "data": {
+        "variant": "semantic",
+        "design": "plain",
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First light",
+            [
+              "Heading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "Heading1": {
+            "size": [
+              "40"
+            ],
+            "color": [],
+            "font": [],
+            "outline": [
+              "0"
+            ]
+          }
+        },
+        "drawing": [],
+        "links": [
+          [
+            "First light",
+            "#light"
+          ]
+        ]
+      }
+    },
+    "column/facsimile.docx": {
+      "bytes": 8260,
+      "sha256": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+      "data": {
+        "variant": "formatted",
+        "design": null,
+        "fields": [
+          {
+            "text": "First light\nCape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11,
+              -1,
+              1,
+              42,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              52
+            ],
+            "m": [
+              42,
+              10
+            ]
+          }
+        ],
+        "paragraphs": [
+          [
+            "First lightCape Verde",
+            [
+              "PostextHeading1"
+            ]
+          ],
+          [
+            "Navigation",
+            [
+              "PostextHeading1"
+            ]
+          ]
+        ],
+        "definitions": {
+          "PostextHeading1": {
+            "size": [],
+            "color": [],
+            "font": [],
+            "outline": []
+          }
+        },
+        "drawing": [
+          {
+            "emu": [
+              228600,
+              223520,
+              2328800,
+              990600
+            ],
+            "text": "First lightCape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "360"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              711200,
+              2328800,
+              457200
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "links": []
+      }
+    },
+    "column/book.idml": {
+      "bytes": 7806,
+      "sha256": "bc2d3027f329091704630b1fd7de93b9e0238d74144721b0f79d96b229918d93",
+      "data": {
+        "stories": 1,
+        "design": [],
+        "body": [
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              199.37,
+              225.0
+            ],
+            "text": "First lightCape VerdeNavigationStudy the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          },
+          {
+            "bounds": [
+              20.0,
+              -225.0,
+              199.37,
+              225.0
+            ],
+            "text": "First lightCape VerdeNavigationStudy the diagram.A signalLook back at First light.",
+            "style": [
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Heading 1",
+              "ParagraphStyle/Body",
+              "ParagraphStyle/Heading 2",
+              "ParagraphStyle/Body"
+            ]
+          }
+        ],
+        "links": [
+          [
+            "First light.",
+            "pg0"
+          ]
+        ]
+      }
+    }
+  },
+  "differences": {
+    "page/book.docx": [
+      "fields",
+      "paragraphs",
+      "definitions",
+      "drawing"
+    ],
+    "page/manuscript.docx": [
+      "fields",
+      "paragraphs",
+      "definitions"
+    ],
+    "page/facsimile.docx": [
+      "fields",
+      "paragraphs",
+      "definitions",
+      "drawing"
+    ],
+    "page/book.idml": [
+      "stories",
+      "design",
+      "body",
+      "links"
+    ],
+    "column/book.docx": [
+      "fields",
+      "paragraphs",
+      "definitions",
+      "drawing"
+    ],
+    "column/manuscript.docx": [
+      "fields",
+      "paragraphs",
+      "definitions"
+    ],
+    "column/facsimile.docx": [
+      "fields",
+      "paragraphs",
+      "drawing"
+    ],
+    "column/book.idml": [
+      "stories",
+      "design",
+      "body",
+      "links"
+    ]
+  },
+  "metrics": {
+    "wasm": {
+      "version": "1.149.1",
+      "engine": "wasm",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "book.idml",
+          "warnings": [],
+          "bytes": 10752,
+          "p50": 1.036625000000015,
+          "p95": 1.4622909999999933,
+          "p99": 2.020500000000027
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "warnings": [],
+          "bytes": 9431,
+          "p50": 1.044499999999971,
+          "p95": 1.453125,
+          "p99": 1.5894160000000284
+        },
+        {
+          "span": "page",
+          "file": "manuscript.docx",
+          "warnings": [],
+          "bytes": 8264,
+          "p50": 0.9223340000000917,
+          "p95": 1.2375419999999622,
+          "p99": 1.339666999999963
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "warnings": [],
+          "bytes": 9421,
+          "p50": 0.41849999999999454,
+          "p95": 0.5789170000000468,
+          "p99": 0.8406670000000531
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "warnings": [],
+          "bytes": 10768,
+          "p50": 0.79849999999999,
+          "p95": 0.9525830000000042,
+          "p99": 1.2268329999999423
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "warnings": [],
+          "bytes": 9436,
+          "p50": 0.8602500000000646,
+          "p95": 1.0431250000000318,
+          "p99": 1.1659579999999323
+        },
+        {
+          "span": "column",
+          "file": "manuscript.docx",
+          "warnings": [],
+          "bytes": 8269,
+          "p50": 0.8800410000000056,
+          "p95": 1.2708330000000387,
+          "p99": 1.394625000000019
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "warnings": [],
+          "bytes": 9423,
+          "p50": 0.3785409999998137,
+          "p95": 0.5265839999999571,
+          "p99": 0.7592079999999441
+        }
+      ]
+    },
+    "native": {
+      "version": "1.149.1",
+      "engine": "native",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "book.idml",
+          "warnings": [],
+          "bytes": 10752,
+          "p50": 0.9180410000000165,
+          "p95": 1.2936660000000018,
+          "p99": 1.9375
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "warnings": [],
+          "bytes": 9431,
+          "p50": 0.9113749999999641,
+          "p95": 1.2485840000000508,
+          "p99": 1.3627499999999486
+        },
+        {
+          "span": "page",
+          "file": "manuscript.docx",
+          "warnings": [],
+          "bytes": 8264,
+          "p50": 0.8600000000000136,
+          "p95": 1.178707999999915,
+          "p99": 1.2724169999999049
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "warnings": [],
+          "bytes": 9421,
+          "p50": 0.3827089999999771,
+          "p95": 0.5028750000000173,
+          "p99": 0.619792000000075
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "warnings": [],
+          "bytes": 10768,
+          "p50": 0.7570000000000618,
+          "p95": 0.9650830000000497,
+          "p99": 1.120999999999981
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "warnings": [],
+          "bytes": 9436,
+          "p50": 0.8102079999999887,
+          "p95": 1.0628749999999627,
+          "p99": 1.1638329999999542
+        },
+        {
+          "span": "column",
+          "file": "manuscript.docx",
+          "warnings": [],
+          "bytes": 8269,
+          "p50": 0.8144999999999527,
+          "p95": 1.064958000000047,
+          "p99": 1.2433340000000044
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "warnings": [],
+          "bytes": 9423,
+          "p50": 0.33483300000000327,
+          "p95": 0.3930000000000291,
+          "p99": 0.48599999999999
+        }
+      ]
+    },
+    "direct": {
+      "engine": "rust",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "book.idml",
+          "bytes": 7806,
+          "crc32": 235403575,
+          "p50": 0.20933400000000002,
+          "p95": 0.215125,
+          "p99": 0.216333,
+          "allocations": 1375,
+          "allocatedBytes": 728986
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "bytes": 8920,
+          "crc32": 1888926671,
+          "p50": 0.44545799999999997,
+          "p95": 0.473584,
+          "p99": 0.593167,
+          "allocations": 5050,
+          "allocatedBytes": 1544379
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "crc32": 3895924570,
+          "p50": 0.24266700000000002,
+          "p95": 0.249083,
+          "p99": 0.251208,
+          "allocations": 1183,
+          "allocatedBytes": 1221884
+        },
+        {
+          "span": "page",
+          "file": "manuscript.docx",
+          "bytes": 8169,
+          "crc32": 457140068,
+          "p50": 0.40633400000000003,
+          "p95": 0.425666,
+          "p99": 0.471583,
+          "allocations": 4948,
+          "allocatedBytes": 1493085
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "bytes": 7806,
+          "crc32": 235403575,
+          "p50": 0.207375,
+          "p95": 0.213875,
+          "p99": 0.218125,
+          "allocations": 1375,
+          "allocatedBytes": 728986
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "bytes": 8910,
+          "crc32": 1641375618,
+          "p50": 0.427583,
+          "p95": 0.440875,
+          "p99": 0.443459,
+          "allocations": 5044,
+          "allocatedBytes": 1533814
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "crc32": 3895924570,
+          "p50": 0.242375,
+          "p95": 0.24925000000000003,
+          "p99": 0.25625000000000003,
+          "allocations": 1183,
+          "allocatedBytes": 1221884
+        },
+        {
+          "span": "column",
+          "file": "manuscript.docx",
+          "bytes": 8170,
+          "crc32": 1170133588,
+          "p50": 0.396958,
+          "p95": 0.410792,
+          "p99": 0.414834,
+          "allocations": 4948,
+          "allocatedBytes": 1493085
+        }
+      ]
+    },
+    "bare": {
+      "engine": "bare",
+      "node": "v24.22.1",
+      "unit": "ms",
+      "samples": 101,
+      "warmups": 5,
+      "results": [
+        {
+          "span": "page",
+          "file": "book.idml",
+          "bytes": 7806,
+          "p50": 0.3238329999999223,
+          "p95": 0.8961249999999836,
+          "p99": 1.0302500000000236
+        },
+        {
+          "span": "page",
+          "file": "book.docx",
+          "bytes": 8920,
+          "p50": 0.5556249999999636,
+          "p95": 1.2297499999999673,
+          "p99": 1.2885420000000067
+        },
+        {
+          "span": "page",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "p50": 0.3215420000001359,
+          "p95": 0.7799580000000788,
+          "p99": 0.8362500000000637
+        },
+        {
+          "span": "page",
+          "file": "manuscript.docx",
+          "bytes": 8169,
+          "p50": 0.46833399999991343,
+          "p95": 0.5329999999999018,
+          "p99": 0.6514160000001539
+        },
+        {
+          "span": "column",
+          "file": "book.idml",
+          "bytes": 7806,
+          "p50": 0.26766700000007404,
+          "p95": 0.28779199999962657,
+          "p99": 0.30674999999973807
+        },
+        {
+          "span": "column",
+          "file": "book.docx",
+          "bytes": 8910,
+          "p50": 0.526332999999795,
+          "p95": 1.2636670000001686,
+          "p99": 1.3631669999999758
+        },
+        {
+          "span": "column",
+          "file": "facsimile.docx",
+          "bytes": 8260,
+          "p50": 0.29708300000038435,
+          "p95": 0.3097499999998945,
+          "p99": 0.3213340000002063
+        },
+        {
+          "span": "column",
+          "file": "manuscript.docx",
+          "bytes": 8170,
+          "p50": 0.46849999999994907,
+          "p95": 0.5154160000001866,
+          "p99": 0.6801249999998618
+        }
+      ],
+      "artifactBytes": 16789801,
+      "linearMemoryAtEnd": 10747904
+    }
+  }
+}

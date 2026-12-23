@@ -8,7 +8,7 @@ mod allocations;
 mod input;
 
 #[cfg(all(feature = "pdf", feature = "raster"))]
-fn outputs() -> [(&'static str, postext_engine::Format); 12] {
+fn outputs() -> [(&'static str, postext_engine::Format); 13] {
     use postext_engine::Format;
     [
         ("ua1.pdf", Format::Pdf),
@@ -23,6 +23,7 @@ fn outputs() -> [(&'static str, postext_engine::Format); 12] {
         ("book.idml", Format::Idml),
         ("book.docx", Format::Docx),
         ("facsimile.docx", Format::DocxFacsimile),
+        ("manuscript.docx", Format::DocxSemantic),
     ]
 }
 

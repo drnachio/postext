@@ -7159,3 +7159,40 @@ with corrected mappings and transfer the edits deliberately. A fresh
 export needs an independent owner for each writable field and no
 writable range for generated artwork. Do not repair a review by
 rewriting its embedded source or deleting the recorded bookmarks.
+## 263 — Give each editable heading field its own projection (#2628)
+
+The eight [baseline interchange files](results/heading-exchange-before.json)
+present three different contracts for Word and one for IDML. The same
+words can belong to a page object, a source attribute, a generated
+label or an independent story. A run's relative text coordinates
+cannot identify which one owns the edit. The [baseline review](results/heading-review-exchange-before.json)
+includes missing cases where no corresponding Word run exists.
+
+* For facsimiles and IDML, walk the placed heading elements in VDT order.
+  Keep separate text shapes or stories for each label and preserve
+  page geometry, transforms, drawing order, image alternatives and rule
+  strokes. Reuse existing image, font and shape writers. Distinguish a
+  page-wide opener from a heading inside a column.
+* Give a writable Word range only to a source-backed field. Derive
+  UTF-16 offsets from that field's retained source mapping, including
+  markup, layout divisions and unprinted characters. Keep generated or
+  ambiguous content read-only. Retain the reader guard from decision
+  262 for older archives. An invariant for the writer is that editing
+  one label cannot replace text in another.
+* Both flow modes must work without measuring or composing a page.
+  Share the source resolver with composition. The manuscript carries
+  the structured title and authored fields. The styled book can add
+  generated labels, paragraph styles and content pictures. A style
+  name alone conveys no right to edit a source field.
+* Check the actual ZIP members, relationships, story owners and source
+  projections. Change only returned text nodes and compare saved source
+  against an independently specified result. Require original controls
+  to retain their digests. Audit reference and new outputs separately
+  if a consumer splits runs, represents a link differently, or emits a
+  typed diagnostic instead of a source-less edit. Keep the unfiltered
+  differences available for inspection.
+
+Do not convert the opener to a bitmap. Preserve the existing internal
+page destination in IDML. A text hyperlink to a page and a URL whose
+value happens to begin with a hash behave differently in InDesign.
+External application import remains an independent gate.

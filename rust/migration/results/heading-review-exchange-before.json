@@ -1,0 +1,2744 @@
+{
+  "source": "ab54232b5e5111b776613c297e017672aec8954aee86b5b0bdfb8dd46642bd30",
+  "inputs": {
+    "direct-column-book-body": "77951d02abce5f12c80a91168b2e612e11a778c09b2bd449d277248fc904b908",
+    "direct-column-book-title": "728f8711d7a048de1982b0e9d8f0fc5a35255e0b500141536bad1b13e4b2c9b7",
+    "direct-column-book-unchanged": "7269696b8acf279296de3ead8742c7e265f6a0ff4f2cdf8c7fd579ead5eac05c",
+    "direct-column-facsimile-body": "a67d225fa16ebf1ed40e5021518e1ac02c9e1c8990cc2bb424bc80e2d91db1a3",
+    "direct-column-facsimile-lead": "1dfc07765c76e2990c5dd3218c62eddd4739b5c96bd7920dfe1725aa6c78ceda",
+    "direct-column-facsimile-mark": "7d79abc8f27cba4af50c8e3bec3abfe3b0b95d85222479facec0a0d0ae0c04d5",
+    "direct-column-facsimile-neighbor": "aec565e4ffd6443281b3e4be5c4f75e676b6c32265039eab4457f2757eac9cd8",
+    "direct-column-facsimile-title": "458ff247c89e4d8d40459dc5d3e304ec2c22fae140702ac01eff9629ed632c7c",
+    "direct-column-facsimile-together": "d85655e27540ce39cf7fadf801d4431acfcbd74f8ea0f63cb2c0908742ecab5e",
+    "direct-column-facsimile-unchanged": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+    "direct-column-manuscript-body": "846201302da6439e7cb21d02b669af297f5bf00e2fc9922b8211587eef972198",
+    "direct-column-manuscript-title": "d36ad35ac46e85a588ac85c1967f379de62b41f4d15f5eaff7fe6aa66ae32bc5",
+    "direct-column-manuscript-unchanged": "4d316803f5c500dc00360be362c70bb30abf8fc2a9c41de7426344d879d68dcb",
+    "direct-page-book-body": "00716aa326d9b7b905fa2f744ed18e46d5167889c9cec56057ea37cfb3c17c9e",
+    "direct-page-book-title": "70bffa19eb0973c98e8c019fa4f8bb3da3394e4f3900b3ea8b27c34cf46c1c90",
+    "direct-page-book-unchanged": "fdaae29df94b9a5d006ee28f8ba64494cb9f0fc5d4d4523c7cd7bb4e89c7cfc2",
+    "direct-page-facsimile-body": "a67d225fa16ebf1ed40e5021518e1ac02c9e1c8990cc2bb424bc80e2d91db1a3",
+    "direct-page-facsimile-lead": "1dfc07765c76e2990c5dd3218c62eddd4739b5c96bd7920dfe1725aa6c78ceda",
+    "direct-page-facsimile-mark": "7d79abc8f27cba4af50c8e3bec3abfe3b0b95d85222479facec0a0d0ae0c04d5",
+    "direct-page-facsimile-neighbor": "aec565e4ffd6443281b3e4be5c4f75e676b6c32265039eab4457f2757eac9cd8",
+    "direct-page-facsimile-title": "458ff247c89e4d8d40459dc5d3e304ec2c22fae140702ac01eff9629ed632c7c",
+    "direct-page-facsimile-together": "d85655e27540ce39cf7fadf801d4431acfcbd74f8ea0f63cb2c0908742ecab5e",
+    "direct-page-facsimile-unchanged": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+    "direct-page-manuscript-body": "9199f543836b8b18a10635ff79b15f07d42ca8ecbbbdd474dba7b037a7d48cca",
+    "direct-page-manuscript-title": "224b2a53a905d300d225b7932d84d7920a291cb6dd297b7d9361fe3c54af2e81",
+    "direct-page-manuscript-unchanged": "ae95079c3c9c70f3f2ac578f91e2682dec625c1374646ad705504cf4012b421e",
+    "original-column-book-body": "537ede915b39f5769670e0062463abe6a871bcb13a98cf067b529af67d68ada7",
+    "original-column-book-lead": "170a8fcd34c3565b2c22f00f5c554caa0e2f2a207e6bea5333cb7c1a05e0dbe3",
+    "original-column-book-mark": "1f07c7baaab6d482a7ac04e30ae54a1777f17ed7fc0bfbb557ec6e3e8aafceae",
+    "original-column-book-neighbor": "c068b2fd027c04aa3f13676aaa853054707f90102b8ff5fd9bdf6e0b67f17d25",
+    "original-column-book-title": "b5fe7af12f7854d750210c404d6071a99d6f83cdba7153888f8819927d1a4310",
+    "original-column-book-together": "bb2032c417a8f75b01d7c2c7f0b9771223f8146b1d09a3afc60a7a36ac6a3ef9",
+    "original-column-book-unchanged": "bb0d243a31e087f738819b8c6e9b9d82340dad155a89abd336466344edb076fb",
+    "original-column-facsimile-body": "455a77ee298c80bcd71454242766800f708a3db6f3a96a26fbc15941a401ea0c",
+    "original-column-facsimile-lead": "6f8f70e25c0554997f0a9dfcdbb7dca5f450d9cc791a10b1fbd7cdbdf6d5658c",
+    "original-column-facsimile-mark": "c64b0e8e857da9056c7f4c44fc9bb11246f274a853ef6a705e084ad6a502e6b5",
+    "original-column-facsimile-neighbor": "7dd157cc35a92aeb82bac92ae8c8ffed6dd3c5bf66dfb77aa7b6a3bc4da86af7",
+    "original-column-facsimile-title": "495a1d0662d9b5d29ed0d6d9ebfbfff9ca8f15aa08cdbdedbdffc6c4dd77ba94",
+    "original-column-facsimile-together": "0836f8eb9da8ef0572c03261363e04f07cd6bd50623df2ec44fec3e01e1f47b9",
+    "original-column-facsimile-unchanged": "0b4d8402f905707a374a1596bbf22eda9c3985a9a18167dd62316ced49545582",
+    "original-column-manuscript-body": "500ec41540dcf7df24e22713cfa830547f6647afd699248b5fc075414d9839e5",
+    "original-column-manuscript-lead": "acc11369c31ab1a222ec435fc6a3797c558cfce863458aa190426b8db2d09ad8",
+    "original-column-manuscript-title": "315b3a14c6ab514db2e87522bc64cd895669ecc7c2fc5463cb6cd435b765e76a",
+    "original-column-manuscript-unchanged": "46f31697ae80a3b2c239f453d4ced6ca691f9356a1db0ad599415b956c08abda",
+    "original-page-book-body": "5b62eb50f0b4d71ee0ebdceba644b9a933ed48c048809eb7a3dbd08b5e4207d0",
+    "original-page-book-lead": "6cce448758dae5fc76b4a88fd78fcd2094ad87b7d95b7b395fef99ba35a2b3e6",
+    "original-page-book-mark": "4fd39f1152d5f554ce262d0a7a1e26cab22d3e561dd9aabaedc3f73b40d7d03d",
+    "original-page-book-neighbor": "da2effa250403f3210ce78ab23151f03f6b34471e912c7bfde7a61e8f2f1e986",
+    "original-page-book-title": "478d9e529e85cb5c3e54227963db7f076c629cf4b15c7e262cb37d2102c7ad7e",
+    "original-page-book-together": "f42d496a4a2313bede5c1bc25263840632315d2b48bb7e6652bf23a4c0f58c3b",
+    "original-page-book-unchanged": "012be2cec751be250948034c0da80f9e4857247d93c18357a7759afa9dcb1374",
+    "original-page-facsimile-body": "7da9e63e6f85ea316c7f6eb68eed4065e2626f17fc11d2dcc6ed48ec77c3616c",
+    "original-page-facsimile-lead": "fe09bb682e48893fbb16fd39e7e24e17a340927d861413eb9cad6ec4eeb9b5b5",
+    "original-page-facsimile-mark": "6c281453bfb451b465548867dce447adc42f90e8d23187aa4a79d72119203fbc",
+    "original-page-facsimile-neighbor": "cc89bb171664bc0426b21e5f0f5be23e77e98b0618c39303ce8b705a6c7fd9b1",
+    "original-page-facsimile-title": "0af6690fa8da9e0eb21d59888a0afbc9221c2c3fd452dc802aab30737180d3b9",
+    "original-page-facsimile-together": "1fe5b306ce0aba6a1a80a5c8a64f9a15981eedade45ef57f4c2035c6c1f5b14c",
+    "original-page-facsimile-unchanged": "76e2fadbe5aae124a2fbe3ac3388c06b26b7f6f0a9788cf23bbaecc1f27e5588",
+    "original-page-manuscript-body": "a2f1122ba075cea3b7b92ecaeb45bafa27fdf91b95b42f7c68a1b291285b3ea7",
+    "original-page-manuscript-lead": "211fe86ba3d301b4b0c25c1ca8557f19abcfed167882c1b28bef650dbf211a50",
+    "original-page-manuscript-title": "8220dd70f62edaedec74c401bc58c15161d6ac61809381d57f87f60ad5e65b29",
+    "original-page-manuscript-unchanged": "bbcfb3a89203f17aee5547a76f25199cecb4403e59a60515246a9cd00fcf944b"
+  },
+  "missing": [
+    "direct-column-book-lead",
+    "direct-column-book-mark",
+    "direct-column-book-neighbor",
+    "direct-column-book-together",
+    "direct-column-manuscript-lead",
+    "direct-page-book-lead",
+    "direct-page-book-mark",
+    "direct-page-book-neighbor",
+    "direct-page-book-together",
+    "direct-page-manuscript-lead"
+  ],
+  "sameMarkdown": 62,
+  "observed": {
+    "direct-column-book-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-column-book-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "direct-column-book-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "direct-column-facsimile-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-column-facsimile-lead": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCabo VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCabo VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-column-facsimile-mark": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-column-facsimile-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": true
+      }
+    },
+    "direct-column-facsimile-title": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nCape VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nCape VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-column-facsimile-together": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nSão VicenteNone",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nSão VicenteNone",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-column-facsimile-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "direct-column-manuscript-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-column-manuscript-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "direct-column-manuscript-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "direct-page-book-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-page-book-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "direct-page-book-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "direct-page-facsimile-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-page-facsimile-lead": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCabo VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCabo VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-page-facsimile-mark": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-page-facsimile-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "First light\nCape VerdeOrienteering",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          },
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": true
+      }
+    },
+    "direct-page-facsimile-title": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nCape VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nCape VerdeNavigation",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-page-facsimile-together": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "chapter": "body.md",
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nSão VicenteNone",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 42,
+            "before": "First light\nCape VerdeNavigation",
+            "after": "New light\nSão VicenteNone",
+            "kind": "text",
+            "status": "rejected",
+            "chapter": "body.md",
+            "reason": "ambiguous-heading-map"
+          }
+        ],
+        "diagnostics": [
+          "docxAmbiguousHeading"
+        ],
+        "changed": false
+      }
+    },
+    "direct-page-facsimile-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "direct-page-manuscript-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "direct-page-manuscript-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "direct-page-manuscript-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-column-book-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-column-book-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-column-book-mark": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "Orienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": false
+      }
+    },
+    "original-column-book-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "Orienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": true
+      }
+    },
+    "original-column-book-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-column-book-together": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# New light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 42,
+            "end": 47,
+            "before": "First",
+            "after": "New",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "None",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# New light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 47,
+            "before": "First",
+            "after": "New",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": true
+      }
+    },
+    "original-column-book-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-column-facsimile-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-column-facsimile-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-column-facsimile-mark": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-column-facsimile-neighbor": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-column-facsimile-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-column-facsimile-together": "395a8201d58910474137af055e29b58c163e176e856b265a08a1a897883174e1",
+    "original-column-facsimile-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-column-manuscript-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-column-manuscript-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-column-manuscript-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-column-manuscript-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-page-book-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-page-book-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-page-book-mark": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": false,
+        "edits": [
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "Orienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": false
+      }
+    },
+    "original-page-book-neighbor": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "Orienteering",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 107,
+            "end": 114,
+            "before": "diagram",
+            "after": "map",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": true
+      }
+    },
+    "original-page-book-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-page-book-together": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# New light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 42,
+            "end": 47,
+            "before": "First",
+            "after": "New",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": -1,
+            "end": -1,
+            "before": "Navigation",
+            "after": "None",
+            "kind": "text",
+            "status": "rejected",
+            "reason": "generated"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# New light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 42,
+            "end": 47,
+            "before": "First",
+            "after": "New",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [
+          "docxGeneratedReview"
+        ],
+        "changed": true
+      }
+    },
+    "original-page-book-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-page-facsimile-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-page-facsimile-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-page-facsimile-mark": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-page-facsimile-neighbor": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-page-facsimile-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-page-facsimile-together": "395a8201d58910474137af055e29b58c163e176e856b265a08a1a897883174e1",
+    "original-page-facsimile-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c",
+    "original-page-manuscript-body": "f1111fdc2805359f2bf4d1846a3c96999edd97a9b3d724f459338e438a4a3264",
+    "original-page-manuscript-lead": "d3178351381115fd2b7a9bbef9b7e5fdd12c29a500900a84b8d1b160c056308e",
+    "original-page-manuscript-title": "bc9b1024a30b49c290c4f46986e10e186a93572213ecbccb76359ba2423311a4",
+    "original-page-manuscript-unchanged": "1efcd219705b187bed39e406a9216abf1fd2ff154c1ec0f021b8cc65b907646c"
+  },
+  "faults": {
+    "js": [
+      "direct-column-facsimile-lead",
+      "direct-column-facsimile-title",
+      "direct-column-facsimile-together",
+      "direct-page-facsimile-lead",
+      "direct-page-facsimile-title",
+      "direct-page-facsimile-together"
+    ],
+    "rust": [
+      "direct-column-facsimile-lead",
+      "direct-column-facsimile-title",
+      "direct-column-facsimile-together",
+      "direct-page-facsimile-lead",
+      "direct-page-facsimile-title",
+      "direct-page-facsimile-together"
+    ]
+  },
+  "unit": "ms",
+  "samples": 101,
+  "warmups": 5,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "timings": {
+    "wasm": {
+      "original-page-book-unchanged": {
+        "ms": [
+          0.4091669999999965,
+          0.6642089999999996,
+          0.7924579999999821
+        ]
+      },
+      "original-page-book-title": {
+        "ms": [
+          0.38316700000001447,
+          0.4819999999999993,
+          0.5242910000000052
+        ]
+      },
+      "original-page-book-lead": {
+        "ms": [
+          0.394375000000025,
+          0.683084000000008,
+          1.103749999999991
+        ]
+      },
+      "original-page-book-mark": {
+        "ms": [
+          0.3692500000000223,
+          0.4669590000000312,
+          0.4960420000000454
+        ]
+      },
+      "original-page-book-body": {
+        "ms": [
+          0.37862499999999955,
+          0.5175419999999917,
+          0.6442909999999529
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.37274999999999636,
+          0.5211660000000506,
+          0.6499160000000188
+        ]
+      },
+      "original-page-book-together": {
+        "ms": [
+          0.37066700000002584,
+          0.5019999999999527,
+          0.7443339999999807
+        ]
+      },
+      "original-page-facsimile-unchanged": {
+        "ms": [
+          0.4617909999999483,
+          0.6485410000000229,
+          0.7235000000000014
+        ]
+      },
+      "original-page-facsimile-title": {
+        "ms": [
+          0.44987500000002,
+          0.6299579999999878,
+          1.2032920000000331
+        ]
+      },
+      "original-page-facsimile-lead": {
+        "ms": [
+          0.4368329999999787,
+          0.5480000000000018,
+          0.6381659999999556
+        ]
+      },
+      "original-page-facsimile-mark": {
+        "ms": [
+          0.42633299999999963,
+          0.5440830000000005,
+          0.6393329999999651
+        ]
+      },
+      "original-page-facsimile-body": {
+        "ms": [
+          0.42737499999998363,
+          0.54099999999994,
+          1.1728340000000799
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.4199999999999591,
+          0.48441700000000765,
+          0.5441669999999021
+        ]
+      },
+      "original-page-facsimile-together": {
+        "ms": [
+          0.4257910000000038,
+          0.4921669999999949,
+          0.5213330000000269
+        ]
+      },
+      "original-page-manuscript-unchanged": {
+        "ms": [
+          0.2836250000000291,
+          0.33933300000001054,
+          0.40904199999999946
+        ]
+      },
+      "original-page-manuscript-title": {
+        "ms": [
+          0.28366700000003675,
+          0.330332999999996,
+          0.36904200000003584
+        ]
+      },
+      "original-page-manuscript-lead": {
+        "ms": [
+          0.2858339999999089,
+          0.3536669999999731,
+          0.40229100000010476
+        ]
+      },
+      "original-page-manuscript-body": {
+        "ms": [
+          0.28287499999999,
+          0.31579199999998764,
+          0.3865409999999656
+        ]
+      },
+      "original-column-book-unchanged": {
+        "ms": [
+          0.35295800000005784,
+          0.42095800000004147,
+          0.4964999999999691
+        ]
+      },
+      "original-column-book-title": {
+        "ms": [
+          0.36483399999997346,
+          0.4982079999999769,
+          0.8544170000000122
+        ]
+      },
+      "original-column-book-lead": {
+        "ms": [
+          0.3551660000000538,
+          0.4151249999999891,
+          0.4558750000001055
+        ]
+      },
+      "original-column-book-mark": {
+        "ms": [
+          0.3563329999999496,
+          0.41650000000004184,
+          0.4561670000000504
+        ]
+      },
+      "original-column-book-body": {
+        "ms": [
+          0.3610409999998865,
+          0.41087500000003274,
+          0.44529099999999744
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.35895899999991343,
+          0.4145419999999831,
+          0.4700830000001588
+        ]
+      },
+      "original-column-book-together": {
+        "ms": [
+          0.3659170000000813,
+          0.42620800000008785,
+          0.4530410000002121
+        ]
+      },
+      "original-column-facsimile-unchanged": {
+        "ms": [
+          0.4099579999999605,
+          0.472582999999986,
+          0.5019589999999425
+        ]
+      },
+      "original-column-facsimile-title": {
+        "ms": [
+          0.42491599999993923,
+          0.5513750000000073,
+          0.5667080000000624
+        ]
+      },
+      "original-column-facsimile-lead": {
+        "ms": [
+          0.4185410000000047,
+          0.5234169999998812,
+          0.9638749999999163
+        ]
+      },
+      "original-column-facsimile-mark": {
+        "ms": [
+          0.412708000000066,
+          0.4928749999999127,
+          0.5260419999999613
+        ]
+      },
+      "original-column-facsimile-body": {
+        "ms": [
+          0.4197079999999005,
+          0.5259590000000571,
+          0.5791249999999764
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.4140829999998914,
+          0.47054099999991195,
+          0.5229589999999007
+        ]
+      },
+      "original-column-facsimile-together": {
+        "ms": [
+          0.42212500000005093,
+          0.5166249999999764,
+          0.593375000000151
+        ]
+      },
+      "original-column-manuscript-unchanged": {
+        "ms": [
+          0.2789589999999862,
+          0.3191250000002128,
+          0.36687499999993634
+        ]
+      },
+      "original-column-manuscript-title": {
+        "ms": [
+          0.2838329999999587,
+          0.33950000000004366,
+          0.4443750000000364
+        ]
+      },
+      "original-column-manuscript-lead": {
+        "ms": [
+          0.2813330000001315,
+          0.3396660000000793,
+          0.4047920000000431
+        ]
+      },
+      "original-column-manuscript-body": {
+        "ms": [
+          0.2827079999999569,
+          0.31825000000003456,
+          0.43224999999983993
+        ]
+      },
+      "direct-page-book-unchanged": {
+        "ms": [
+          0.3168329999998605,
+          0.370584000000008,
+          0.8507080000001679
+        ]
+      },
+      "direct-page-book-title": {
+        "ms": [
+          0.3131670000000213,
+          0.3324999999999818,
+          0.44508399999995163
+        ]
+      },
+      "direct-page-book-body": {
+        "ms": [
+          0.31825000000003456,
+          0.40475000000014916,
+          0.5027910000001157
+        ]
+      },
+      "direct-page-facsimile-unchanged": {
+        "ms": [
+          0.36904200000003584,
+          0.43329099999982645,
+          0.6527499999999691
+        ]
+      },
+      "direct-page-facsimile-title": {
+        "ms": [
+          0.36666700000000674,
+          0.4708330000000842,
+          0.5140420000000177
+        ]
+      },
+      "direct-page-facsimile-lead": {
+        "ms": [
+          0.3660419999998794,
+          0.4248330000000351,
+          0.5698330000000169
+        ]
+      },
+      "direct-page-facsimile-mark": {
+        "ms": [
+          0.36199999999985266,
+          0.3815830000000915,
+          0.5049579999999878
+        ]
+      },
+      "direct-page-facsimile-body": {
+        "ms": [
+          0.3659170000000813,
+          0.4112920000000031,
+          0.5095000000001164
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.3634580000000369,
+          0.4185410000000047,
+          0.5079169999999067
+        ]
+      },
+      "direct-page-facsimile-together": {
+        "ms": [
+          0.3560000000002219,
+          0.3875000000000455,
+          0.4758750000000873
+        ]
+      },
+      "direct-page-manuscript-unchanged": {
+        "ms": [
+          0.26224999999976717,
+          0.28512499999987995,
+          0.39295799999990777
+        ]
+      },
+      "direct-page-manuscript-title": {
+        "ms": [
+          0.2663750000001528,
+          0.2820000000001528,
+          0.3963749999998072
+        ]
+      },
+      "direct-page-manuscript-body": {
+        "ms": [
+          0.26558299999987867,
+          0.27741599999990285,
+          0.3717910000000302
+        ]
+      },
+      "direct-column-book-unchanged": {
+        "ms": [
+          0.3006249999998545,
+          0.3116660000000593,
+          0.4237920000000486
+        ]
+      },
+      "direct-column-book-title": {
+        "ms": [
+          0.30483300000014424,
+          0.3764169999999467,
+          0.7175419999998667
+        ]
+      },
+      "direct-column-book-body": {
+        "ms": [
+          0.3043330000000424,
+          0.32304100000010294,
+          0.4503749999998945
+        ]
+      },
+      "direct-column-facsimile-unchanged": {
+        "ms": [
+          0.3582499999997708,
+          0.4430419999998776,
+          0.8065419999998085
+        ]
+      },
+      "direct-column-facsimile-title": {
+        "ms": [
+          0.35825000000022555,
+          0.3781659999999647,
+          0.4577089999997952
+        ]
+      },
+      "direct-column-facsimile-lead": {
+        "ms": [
+          0.3554589999998825,
+          0.3645839999999225,
+          0.4364580000001297
+        ]
+      },
+      "direct-column-facsimile-mark": {
+        "ms": [
+          0.35970799999995506,
+          0.4167499999998654,
+          0.43641699999989214
+        ]
+      },
+      "direct-column-facsimile-body": {
+        "ms": [
+          0.36108299999978044,
+          0.38658399999985704,
+          0.48391700000001947
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.36220900000034817,
+          0.38025000000016007,
+          0.46058399999992616
+        ]
+      },
+      "direct-column-facsimile-together": {
+        "ms": [
+          0.35725000000002183,
+          0.3634580000002643,
+          0.438083000000006
+        ]
+      },
+      "direct-column-manuscript-unchanged": {
+        "ms": [
+          0.2622910000000047,
+          0.2729170000002341,
+          0.3501249999999345
+        ]
+      },
+      "direct-column-manuscript-title": {
+        "ms": [
+          0.2647079999997004,
+          0.2794579999999769,
+          0.39770899999984977
+        ]
+      },
+      "direct-column-manuscript-body": {
+        "ms": [
+          0.2640830000000278,
+          0.2696249999999054,
+          0.35712499999999636
+        ]
+      }
+    },
+    "native": {
+      "original-page-book-unchanged": {
+        "ms": [
+          0.3954999999999984,
+          0.7172089999999969,
+          0.9788750000000164
+        ]
+      },
+      "original-page-book-title": {
+        "ms": [
+          0.36145799999999895,
+          0.4591660000000104,
+          0.5181670000000054
+        ]
+      },
+      "original-page-book-lead": {
+        "ms": [
+          0.3546660000000088,
+          0.44999999999998863,
+          0.5002079999999864
+        ]
+      },
+      "original-page-book-mark": {
+        "ms": [
+          0.3414579999999887,
+          0.4077090000000112,
+          0.41950000000002774
+        ]
+      },
+      "original-page-book-body": {
+        "ms": [
+          0.35199999999997544,
+          0.44366600000000744,
+          0.47750000000002046
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.341624999999965,
+          0.41612499999996544,
+          0.4458750000000009
+        ]
+      },
+      "original-page-book-together": {
+        "ms": [
+          0.34579199999996035,
+          0.4060410000000161,
+          0.461749999999995
+        ]
+      },
+      "original-page-facsimile-unchanged": {
+        "ms": [
+          0.4124999999999659,
+          0.5249579999999696,
+          0.6386250000000473
+        ]
+      },
+      "original-page-facsimile-title": {
+        "ms": [
+          0.4162080000000401,
+          0.4949589999999944,
+          0.5645420000000172
+        ]
+      },
+      "original-page-facsimile-lead": {
+        "ms": [
+          0.41770899999994526,
+          0.5229590000000144,
+          0.6023749999999382
+        ]
+      },
+      "original-page-facsimile-mark": {
+        "ms": [
+          0.4019589999999198,
+          0.4806669999999258,
+          0.5281669999999394
+        ]
+      },
+      "original-page-facsimile-body": {
+        "ms": [
+          0.40304200000002766,
+          0.4862080000000333,
+          0.5627919999999449
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.40220799999997325,
+          0.47937500000000455,
+          0.5559170000000222
+        ]
+      },
+      "original-page-facsimile-together": {
+        "ms": [
+          0.408916999999974,
+          0.4913329999999405,
+          0.5230839999999262
+        ]
+      },
+      "original-page-manuscript-unchanged": {
+        "ms": [
+          0.2667500000000018,
+          0.3730840000000626,
+          0.5404999999999518
+        ]
+      },
+      "original-page-manuscript-title": {
+        "ms": [
+          0.2661249999999882,
+          0.3128749999999627,
+          0.35845800000004147
+        ]
+      },
+      "original-page-manuscript-lead": {
+        "ms": [
+          0.2683749999999918,
+          0.31387500000005275,
+          0.3731249999999591
+        ]
+      },
+      "original-page-manuscript-body": {
+        "ms": [
+          0.2661669999999958,
+          0.29404199999999037,
+          0.3698339999999689
+        ]
+      },
+      "original-column-book-unchanged": {
+        "ms": [
+          0.3322080000000369,
+          0.40095899999994344,
+          0.42487499999992906
+        ]
+      },
+      "original-column-book-title": {
+        "ms": [
+          0.3467919999999367,
+          0.8865420000000768,
+          0.9776249999999891
+        ]
+      },
+      "original-column-book-lead": {
+        "ms": [
+          0.3381249999999909,
+          0.4057500000000118,
+          0.44574999999997544
+        ]
+      },
+      "original-column-book-mark": {
+        "ms": [
+          0.33770800000002055,
+          0.42420800000002146,
+          0.46891600000003564
+        ]
+      },
+      "original-column-book-body": {
+        "ms": [
+          0.34216700000001765,
+          0.4243330000001606,
+          0.4339999999999691
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.3376659999998992,
+          0.39133300000003146,
+          0.41008400000009715
+        ]
+      },
+      "original-column-book-together": {
+        "ms": [
+          0.34587499999997817,
+          0.39266700000007404,
+          0.41487499999993815
+        ]
+      },
+      "original-column-facsimile-unchanged": {
+        "ms": [
+          0.39029200000004494,
+          0.4642500000002201,
+          0.48099999999999454
+        ]
+      },
+      "original-column-facsimile-title": {
+        "ms": [
+          0.40049999999996544,
+          0.4900830000001406,
+          0.544208000000026
+        ]
+      },
+      "original-column-facsimile-lead": {
+        "ms": [
+          0.39591699999982666,
+          0.470459000000119,
+          0.5012500000000273
+        ]
+      },
+      "original-column-facsimile-mark": {
+        "ms": [
+          0.394249999999829,
+          0.46862499999997453,
+          0.5386670000000322
+        ]
+      },
+      "original-column-facsimile-body": {
+        "ms": [
+          0.39800000000013824,
+          0.4605420000000322,
+          0.47966699999983575
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.39516600000001745,
+          0.4495409999999538,
+          0.45887500000003456
+        ]
+      },
+      "original-column-facsimile-together": {
+        "ms": [
+          0.3997910000000502,
+          0.45545799999990777,
+          0.47775000000001455
+        ]
+      },
+      "original-column-manuscript-unchanged": {
+        "ms": [
+          0.2592909999998483,
+          0.2855419999998503,
+          0.32054199999993216
+        ]
+      },
+      "original-column-manuscript-title": {
+        "ms": [
+          0.26308300000005147,
+          0.3160410000000411,
+          0.33662500000014006
+        ]
+      },
+      "original-column-manuscript-lead": {
+        "ms": [
+          0.26137500000004366,
+          0.27520800000002055,
+          0.3187920000000304
+        ]
+      },
+      "original-column-manuscript-body": {
+        "ms": [
+          0.26291700000001583,
+          0.27066599999989194,
+          0.3169580000001133
+        ]
+      },
+      "direct-page-book-unchanged": {
+        "ms": [
+          0.3219169999999849,
+          0.3981660000001739,
+          0.515041999999994
+        ]
+      },
+      "direct-page-book-title": {
+        "ms": [
+          0.30300000000011096,
+          0.37133300000004965,
+          0.5100830000001224
+        ]
+      },
+      "direct-page-book-body": {
+        "ms": [
+          0.29662499999994907,
+          0.3112919999998667,
+          0.41924999999991996
+        ]
+      },
+      "direct-page-facsimile-unchanged": {
+        "ms": [
+          0.346791999999823,
+          0.41395799999986593,
+          0.4922910000000229
+        ]
+      },
+      "direct-page-facsimile-title": {
+        "ms": [
+          0.34837500000003274,
+          0.4075830000001588,
+          0.47708399999987705
+        ]
+      },
+      "direct-page-facsimile-lead": {
+        "ms": [
+          0.34420799999998053,
+          0.3826249999999618,
+          0.4972500000001219
+        ]
+      },
+      "direct-page-facsimile-mark": {
+        "ms": [
+          0.3420840000001135,
+          0.3560419999998885,
+          0.4648329999999987
+        ]
+      },
+      "direct-page-facsimile-body": {
+        "ms": [
+          0.35075000000006185,
+          0.4073750000000018,
+          0.5357500000000073
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.3475419999999758,
+          0.41687499999989086,
+          0.5047500000000582
+        ]
+      },
+      "direct-page-facsimile-together": {
+        "ms": [
+          0.33837500000004184,
+          0.3557909999999538,
+          0.4652499999999691
+        ]
+      },
+      "direct-page-manuscript-unchanged": {
+        "ms": [
+          0.24541599999997743,
+          0.25700000000006185,
+          0.3238329999999223
+        ]
+      },
+      "direct-page-manuscript-title": {
+        "ms": [
+          0.24679100000003018,
+          0.26549999999997453,
+          0.3293340000000171
+        ]
+      },
+      "direct-page-manuscript-body": {
+        "ms": [
+          0.24787500000002183,
+          0.2628750000001219,
+          0.33883300000002237
+        ]
+      },
+      "direct-column-book-unchanged": {
+        "ms": [
+          0.27945800000020427,
+          0.30816600000002836,
+          0.38254200000005767
+        ]
+      },
+      "direct-column-book-title": {
+        "ms": [
+          0.28387500000008004,
+          0.3030839999998989,
+          0.3887919999999667
+        ]
+      },
+      "direct-column-book-body": {
+        "ms": [
+          0.2826669999999467,
+          0.30625000000009095,
+          0.36983299999974406
+        ]
+      },
+      "direct-column-facsimile-unchanged": {
+        "ms": [
+          0.33725000000004,
+          0.34337500000037835,
+          0.41200000000026193
+        ]
+      },
+      "direct-column-facsimile-title": {
+        "ms": [
+          0.3368340000001808,
+          0.3432089999996606,
+          0.40858299999990777
+        ]
+      },
+      "direct-column-facsimile-lead": {
+        "ms": [
+          0.34008300000004965,
+          0.4921669999998812,
+          0.8947920000000522
+        ]
+      },
+      "direct-column-facsimile-mark": {
+        "ms": [
+          0.3396659999998519,
+          0.35645800000020245,
+          0.44508300000006784
+        ]
+      },
+      "direct-column-facsimile-body": {
+        "ms": [
+          0.3422080000000278,
+          0.3489999999997053,
+          0.4126249999999345
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.342167000000245,
+          0.35095799999999144,
+          0.4114169999998012
+        ]
+      },
+      "direct-column-facsimile-together": {
+        "ms": [
+          0.3384169999999358,
+          0.3639159999997901,
+          0.4337500000001455
+        ]
+      },
+      "direct-column-manuscript-unchanged": {
+        "ms": [
+          0.24537499999996726,
+          0.25025000000005093,
+          0.3148750000000291
+        ]
+      },
+      "direct-column-manuscript-title": {
+        "ms": [
+          0.2480000000000473,
+          0.26437499999974534,
+          0.3212499999999636
+        ]
+      },
+      "direct-column-manuscript-body": {
+        "ms": [
+          0.24495900000010806,
+          0.2531250000001819,
+          0.30887499999971624
+        ]
+      }
+    },
+    "direct": {
+      "direct-column-book-body": {
+        "ms": [
+          0.110042,
+          0.11375,
+          0.117208
+        ],
+        "allocations": 610,
+        "requestedBytes": 279277
+      },
+      "direct-column-book-title": {
+        "ms": [
+          0.109792,
+          0.112459,
+          0.11474999999999999
+        ],
+        "allocations": 610,
+        "requestedBytes": 272009
+      },
+      "direct-column-book-unchanged": {
+        "ms": [
+          0.108333,
+          0.10900000000000001,
+          0.112834
+        ],
+        "allocations": 574,
+        "requestedBytes": 275517
+      },
+      "direct-column-facsimile-body": {
+        "ms": [
+          0.132333,
+          0.135,
+          0.138417
+        ],
+        "allocations": 683,
+        "requestedBytes": 358417
+      },
+      "direct-column-facsimile-lead": {
+        "ms": [
+          0.131166,
+          0.13425,
+          0.138959
+        ],
+        "allocations": 657,
+        "requestedBytes": 356410
+      },
+      "direct-column-facsimile-mark": {
+        "ms": [
+          0.131333,
+          0.13375,
+          0.13774999999999998
+        ],
+        "allocations": 659,
+        "requestedBytes": 356534
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.132667,
+          0.13316599999999998,
+          0.136292
+        ],
+        "allocations": 693,
+        "requestedBytes": 359354
+      },
+      "direct-column-facsimile-title": {
+        "ms": [
+          0.13120800000000002,
+          0.131958,
+          0.13608399999999998
+        ],
+        "allocations": 658,
+        "requestedBytes": 356464
+      },
+      "direct-column-facsimile-together": {
+        "ms": [
+          0.131334,
+          0.134458,
+          0.136083
+        ],
+        "allocations": 660,
+        "requestedBytes": 356531
+      },
+      "direct-column-facsimile-unchanged": {
+        "ms": [
+          0.130917,
+          0.131667,
+          0.137542
+        ],
+        "allocations": 647,
+        "requestedBytes": 354497
+      },
+      "direct-column-manuscript-body": {
+        "ms": [
+          0.09962499999999999,
+          0.100166,
+          0.102833
+        ],
+        "allocations": 600,
+        "requestedBytes": 239194
+      },
+      "direct-column-manuscript-title": {
+        "ms": [
+          0.099333,
+          0.10091699999999999,
+          0.10241700000000001
+        ],
+        "allocations": 601,
+        "requestedBytes": 239168
+      },
+      "direct-column-manuscript-unchanged": {
+        "ms": [
+          0.098125,
+          0.098542,
+          0.103458
+        ],
+        "allocations": 564,
+        "requestedBytes": 235320
+      },
+      "direct-page-book-body": {
+        "ms": [
+          0.111958,
+          0.113209,
+          0.115208
+        ],
+        "allocations": 610,
+        "requestedBytes": 286691
+      },
+      "direct-page-book-title": {
+        "ms": [
+          0.111625,
+          0.112875,
+          0.115458
+        ],
+        "allocations": 611,
+        "requestedBytes": 286721
+      },
+      "direct-page-book-unchanged": {
+        "ms": [
+          0.110083,
+          0.110791,
+          0.113041
+        ],
+        "allocations": 574,
+        "requestedBytes": 282911
+      },
+      "direct-page-facsimile-body": {
+        "ms": [
+          0.132416,
+          0.133709,
+          0.13549999999999998
+        ],
+        "allocations": 683,
+        "requestedBytes": 358417
+      },
+      "direct-page-facsimile-lead": {
+        "ms": [
+          0.13125,
+          0.132125,
+          0.135083
+        ],
+        "allocations": 657,
+        "requestedBytes": 356410
+      },
+      "direct-page-facsimile-mark": {
+        "ms": [
+          0.131416,
+          0.133542,
+          0.13487500000000002
+        ],
+        "allocations": 659,
+        "requestedBytes": 356534
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.132666,
+          0.13362500000000002,
+          0.13558299999999998
+        ],
+        "allocations": 693,
+        "requestedBytes": 359354
+      },
+      "direct-page-facsimile-title": {
+        "ms": [
+          0.131167,
+          0.131792,
+          0.134958
+        ],
+        "allocations": 658,
+        "requestedBytes": 356464
+      },
+      "direct-page-facsimile-together": {
+        "ms": [
+          0.131417,
+          0.13691699999999998,
+          0.13920800000000003
+        ],
+        "allocations": 660,
+        "requestedBytes": 356531
+      },
+      "direct-page-facsimile-unchanged": {
+        "ms": [
+          0.13075,
+          0.137333,
+          0.171
+        ],
+        "allocations": 647,
+        "requestedBytes": 354497
+      },
+      "direct-page-manuscript-body": {
+        "ms": [
+          0.09979199999999999,
+          0.1005,
+          0.10337500000000001
+        ],
+        "allocations": 600,
+        "requestedBytes": 239194
+      },
+      "direct-page-manuscript-title": {
+        "ms": [
+          0.099333,
+          0.100041,
+          0.10258300000000001
+        ],
+        "allocations": 601,
+        "requestedBytes": 239168
+      },
+      "direct-page-manuscript-unchanged": {
+        "ms": [
+          0.09816599999999999,
+          0.098708,
+          0.101333
+        ],
+        "allocations": 564,
+        "requestedBytes": 235320
+      },
+      "original-column-book-body": {
+        "ms": [
+          0.13833399999999998,
+          0.144125,
+          0.147
+        ],
+        "allocations": 722,
+        "requestedBytes": 374954
+      },
+      "original-column-book-lead": {
+        "ms": [
+          0.138083,
+          0.141042,
+          0.14358400000000002
+        ],
+        "allocations": 718,
+        "requestedBytes": 374321
+      },
+      "original-column-book-mark": {
+        "ms": [
+          0.136458,
+          0.139292,
+          0.142375
+        ],
+        "allocations": 688,
+        "requestedBytes": 371686
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.137875,
+          0.143084,
+          0.146542
+        ],
+        "allocations": 724,
+        "requestedBytes": 375516
+      },
+      "original-column-book-title": {
+        "ms": [
+          0.137875,
+          0.144375,
+          0.150209
+        ],
+        "allocations": 723,
+        "requestedBytes": 374992
+      },
+      "original-column-book-together": {
+        "ms": [
+          0.139792,
+          0.142959,
+          0.14508300000000002
+        ],
+        "allocations": 780,
+        "requestedBytes": 370430
+      },
+      "original-column-book-unchanged": {
+        "ms": [
+          0.132542,
+          0.13725,
+          0.13954200000000003
+        ],
+        "allocations": 686,
+        "requestedBytes": 371328
+      },
+      "original-column-facsimile-body": {
+        "ms": [
+          0.152291,
+          0.15712500000000001,
+          0.160209
+        ],
+        "allocations": 708,
+        "requestedBytes": 445132
+      },
+      "original-column-facsimile-lead": {
+        "ms": [
+          0.151833,
+          0.154792,
+          0.156459
+        ],
+        "allocations": 706,
+        "requestedBytes": 444589
+      },
+      "original-column-facsimile-mark": {
+        "ms": [
+          0.15062499999999998,
+          0.15545899999999999,
+          0.198333
+        ],
+        "allocations": 672,
+        "requestedBytes": 441390
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.151834,
+          0.15454199999999998,
+          0.156084
+        ],
+        "allocations": 708,
+        "requestedBytes": 445194
+      },
+      "original-column-facsimile-title": {
+        "ms": [
+          0.15187499999999998,
+          0.152709,
+          0.155958
+        ],
+        "allocations": 710,
+        "requestedBytes": 445248
+      },
+      "original-column-facsimile-together": {
+        "ms": [
+          0.154291,
+          0.156542,
+          0.16
+        ],
+        "allocations": 759,
+        "requestedBytes": 452560
+      },
+      "original-column-facsimile-unchanged": {
+        "ms": [
+          0.146666,
+          0.14750000000000002,
+          0.15100000000000002
+        ],
+        "allocations": 672,
+        "requestedBytes": 441358
+      },
+      "original-column-manuscript-body": {
+        "ms": [
+          0.106167,
+          0.10708300000000001,
+          0.112125
+        ],
+        "allocations": 640,
+        "requestedBytes": 257006
+      },
+      "original-column-manuscript-lead": {
+        "ms": [
+          0.10579200000000001,
+          0.106625,
+          0.108875
+        ],
+        "allocations": 636,
+        "requestedBytes": 256357
+      },
+      "original-column-manuscript-title": {
+        "ms": [
+          0.10579200000000001,
+          0.10645900000000001,
+          0.10875
+        ],
+        "allocations": 641,
+        "requestedBytes": 256962
+      },
+      "original-column-manuscript-unchanged": {
+        "ms": [
+          0.104458,
+          0.107,
+          0.10775
+        ],
+        "allocations": 604,
+        "requestedBytes": 253232
+      },
+      "original-page-book-body": {
+        "ms": [
+          0.138583,
+          0.141875,
+          0.142791
+        ],
+        "allocations": 722,
+        "requestedBytes": 375080
+      },
+      "original-page-book-lead": {
+        "ms": [
+          0.137875,
+          0.140542,
+          0.14162499999999997
+        ],
+        "allocations": 718,
+        "requestedBytes": 374447
+      },
+      "original-page-book-mark": {
+        "ms": [
+          0.1365,
+          0.137542,
+          0.140708
+        ],
+        "allocations": 688,
+        "requestedBytes": 371812
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.13791699999999998,
+          0.141292,
+          0.14325000000000002
+        ],
+        "allocations": 724,
+        "requestedBytes": 375642
+      },
+      "original-page-book-title": {
+        "ms": [
+          0.13799999999999998,
+          0.13891599999999998,
+          0.14125
+        ],
+        "allocations": 723,
+        "requestedBytes": 375118
+      },
+      "original-page-book-together": {
+        "ms": [
+          0.13999999999999999,
+          0.142333,
+          0.14775000000000002
+        ],
+        "allocations": 780,
+        "requestedBytes": 370556
+      },
+      "original-page-book-unchanged": {
+        "ms": [
+          0.13275,
+          0.13349999999999998,
+          0.13725
+        ],
+        "allocations": 686,
+        "requestedBytes": 371454
+      },
+      "original-page-facsimile-body": {
+        "ms": [
+          0.152,
+          0.154625,
+          0.156167
+        ],
+        "allocations": 706,
+        "requestedBytes": 445143
+      },
+      "original-page-facsimile-lead": {
+        "ms": [
+          0.15187499999999998,
+          0.154708,
+          0.155416
+        ],
+        "allocations": 704,
+        "requestedBytes": 444600
+      },
+      "original-page-facsimile-mark": {
+        "ms": [
+          0.150375,
+          0.151125,
+          0.154
+        ],
+        "allocations": 670,
+        "requestedBytes": 441431
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.151917,
+          0.154583,
+          0.16004100000000002
+        ],
+        "allocations": 706,
+        "requestedBytes": 445205
+      },
+      "original-page-facsimile-title": {
+        "ms": [
+          0.152333,
+          0.154708,
+          0.159833
+        ],
+        "allocations": 708,
+        "requestedBytes": 445259
+      },
+      "original-page-facsimile-together": {
+        "ms": [
+          0.15625,
+          0.196375,
+          0.28037500000000004
+        ],
+        "allocations": 757,
+        "requestedBytes": 452541
+      },
+      "original-page-facsimile-unchanged": {
+        "ms": [
+          0.147084,
+          0.14837499999999998,
+          0.151375
+        ],
+        "allocations": 670,
+        "requestedBytes": 441399
+      },
+      "original-page-manuscript-body": {
+        "ms": [
+          0.106417,
+          0.11816600000000001,
+          0.195875
+        ],
+        "allocations": 640,
+        "requestedBytes": 256897
+      },
+      "original-page-manuscript-lead": {
+        "ms": [
+          0.105375,
+          0.108667,
+          0.11649999999999999
+        ],
+        "allocations": 636,
+        "requestedBytes": 256248
+      },
+      "original-page-manuscript-title": {
+        "ms": [
+          0.105333,
+          0.105833,
+          0.108875
+        ],
+        "allocations": 641,
+        "requestedBytes": 256853
+      },
+      "original-page-manuscript-unchanged": {
+        "ms": [
+          0.10387500000000001,
+          0.106375,
+          0.106875
+        ],
+        "allocations": 604,
+        "requestedBytes": 253123
+      }
+    },
+    "bare": {
+      "original-page-book-unchanged": {
+        "ms": [
+          0.2831249999999983,
+          0.6324170000000038,
+          0.7388750000000002
+        ]
+      },
+      "original-page-book-title": {
+        "ms": [
+          0.25379099999999255,
+          0.26533299999999826,
+          0.2692920000000072
+        ]
+      },
+      "original-page-book-lead": {
+        "ms": [
+          0.25208299999999895,
+          0.2567500000000109,
+          0.2600000000000051
+        ]
+      },
+      "original-page-book-mark": {
+        "ms": [
+          0.24866599999998584,
+          0.25774999999998727,
+          0.2606669999999838
+        ]
+      },
+      "original-page-book-body": {
+        "ms": [
+          0.2490410000000054,
+          0.2548749999999984,
+          0.2597499999999968
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.24833300000000236,
+          0.25395800000001145,
+          0.2565840000000037
+        ]
+      },
+      "original-page-book-together": {
+        "ms": [
+          0.2527080000000126,
+          0.2614579999999762,
+          0.26404199999998923
+        ]
+      },
+      "original-page-facsimile-unchanged": {
+        "ms": [
+          0.25799999999998136,
+          0.2705830000000162,
+          0.2766249999999957
+        ]
+      },
+      "original-page-facsimile-title": {
+        "ms": [
+          0.27224999999998545,
+          0.2804169999999999,
+          0.2841670000000249
+        ]
+      },
+      "original-page-facsimile-lead": {
+        "ms": [
+          0.2722090000000321,
+          0.3014169999999581,
+          0.3435000000000059
+        ]
+      },
+      "original-page-facsimile-mark": {
+        "ms": [
+          0.26133299999997917,
+          0.27145799999999554,
+          0.2743340000000103
+        ]
+      },
+      "original-page-facsimile-body": {
+        "ms": [
+          0.26966600000002927,
+          0.2827080000000137,
+          0.3447079999999687
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.27145799999999554,
+          0.28383300000001555,
+          0.308290999999997
+        ]
+      },
+      "original-page-facsimile-together": {
+        "ms": [
+          0.272707999999966,
+          0.27812499999998863,
+          0.28454199999998764
+        ]
+      },
+      "original-page-manuscript-unchanged": {
+        "ms": [
+          0.1775000000000091,
+          0.18549999999999045,
+          0.18779100000000426
+        ]
+      },
+      "original-page-manuscript-title": {
+        "ms": [
+          0.185292000000004,
+          0.18979200000001129,
+          0.19075000000003683
+        ]
+      },
+      "original-page-manuscript-lead": {
+        "ms": [
+          0.18395800000001827,
+          0.18762499999996862,
+          0.18833399999999756
+        ]
+      },
+      "original-page-manuscript-body": {
+        "ms": [
+          0.18404199999997672,
+          0.18895800000001373,
+          0.20100000000002183
+        ]
+      },
+      "original-column-book-unchanged": {
+        "ms": [
+          0.23704099999997652,
+          0.24995900000010352,
+          0.25729200000000674
+        ]
+      },
+      "original-column-book-title": {
+        "ms": [
+          0.2474170000000413,
+          0.256040999999982,
+          0.2804159999999456
+        ]
+      },
+      "original-column-book-lead": {
+        "ms": [
+          0.24591700000007677,
+          0.2507910000000493,
+          0.25149999999996453
+        ]
+      },
+      "original-column-book-mark": {
+        "ms": [
+          0.24295900000004167,
+          0.24774999999999636,
+          0.2527499999999918
+        ]
+      },
+      "original-column-book-body": {
+        "ms": [
+          0.24654199999997672,
+          0.25158299999998235,
+          0.25641699999994216
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.24641699999995126,
+          0.25241700000003675,
+          0.25841700000000856
+        ]
+      },
+      "original-column-book-together": {
+        "ms": [
+          0.2496250000000373,
+          0.25416599999994105,
+          0.2550420000000031
+        ]
+      },
+      "original-column-facsimile-unchanged": {
+        "ms": [
+          0.25891699999999673,
+          0.26712499999996453,
+          0.26937500000008185
+        ]
+      },
+      "original-column-facsimile-title": {
+        "ms": [
+          0.26958300000001145,
+          0.30150000000003274,
+          0.628832999999986
+        ]
+      },
+      "original-column-facsimile-lead": {
+        "ms": [
+          0.2674170000000231,
+          0.27262499999994816,
+          0.2767079999999851
+        ]
+      },
+      "original-column-facsimile-mark": {
+        "ms": [
+          0.26016600000002654,
+          0.2754169999999476,
+          0.308208000000036
+        ]
+      },
+      "original-column-facsimile-body": {
+        "ms": [
+          0.26841699999999946,
+          0.27445799999998144,
+          0.2813330000000178
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.2664999999999509,
+          0.2712500000000091,
+          0.275916000000052
+        ]
+      },
+      "original-column-facsimile-together": {
+        "ms": [
+          0.2713340000000244,
+          0.2773329999999987,
+          0.2783749999999827
+        ]
+      },
+      "original-column-manuscript-unchanged": {
+        "ms": [
+          0.17858300000000327,
+          0.18529099999989285,
+          0.19066699999996217
+        ]
+      },
+      "original-column-manuscript-title": {
+        "ms": [
+          0.18433300000003783,
+          0.18887499999993906,
+          0.19104199999992488
+        ]
+      },
+      "original-column-manuscript-lead": {
+        "ms": [
+          0.18475000000000819,
+          0.19449999999994816,
+          0.24991699999998218
+        ]
+      },
+      "original-column-manuscript-body": {
+        "ms": [
+          0.1849170000000413,
+          0.19020799999998417,
+          0.1934999999999718
+        ]
+      },
+      "direct-page-book-unchanged": {
+        "ms": [
+          0.1931250000000091,
+          0.200333999999998,
+          0.20333300000004328
+        ]
+      },
+      "direct-page-book-title": {
+        "ms": [
+          0.20100000000002183,
+          0.2055000000000291,
+          0.20745799999986048
+        ]
+      },
+      "direct-page-book-body": {
+        "ms": [
+          0.19950000000017099,
+          0.2045419999999467,
+          0.20958300000006602
+        ]
+      },
+      "direct-page-facsimile-unchanged": {
+        "ms": [
+          0.22879200000011224,
+          0.24099999999998545,
+          0.24749999999994543
+        ]
+      },
+      "direct-page-facsimile-title": {
+        "ms": [
+          0.23241699999994125,
+          0.2374160000001666,
+          0.23995899999999892
+        ]
+      },
+      "direct-page-facsimile-lead": {
+        "ms": [
+          0.23041699999998855,
+          0.23491699999999582,
+          0.23737499999992906
+        ]
+      },
+      "direct-page-facsimile-mark": {
+        "ms": [
+          0.2325829999999769,
+          0.2398329999998623,
+          0.26891699999987395
+        ]
+      },
+      "direct-page-facsimile-body": {
+        "ms": [
+          0.23308300000007875,
+          0.24929199999996854,
+          0.28933299999994233
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.23462500000005093,
+          0.2395409999999174,
+          0.2421670000001086
+        ]
+      },
+      "direct-page-facsimile-together": {
+        "ms": [
+          0.2316249999998945,
+          0.23729200000002493,
+          0.2399169999998776
+        ]
+      },
+      "direct-page-manuscript-unchanged": {
+        "ms": [
+          0.16899999999986903,
+          0.18524999999999636,
+          0.24270899999987705
+        ]
+      },
+      "direct-page-manuscript-title": {
+        "ms": [
+          0.17541699999992488,
+          0.17979200000013407,
+          0.18216700000016317
+        ]
+      },
+      "direct-page-manuscript-body": {
+        "ms": [
+          0.1758750000001328,
+          0.3955000000000837,
+          0.4219580000001315
+        ]
+      },
+      "direct-column-book-unchanged": {
+        "ms": [
+          0.1949170000000322,
+          0.4177079999999478,
+          0.4339580000000751
+        ]
+      },
+      "direct-column-book-title": {
+        "ms": [
+          0.19879100000002836,
+          0.33133300000008603,
+          0.4516670000000431
+        ]
+      },
+      "direct-column-book-body": {
+        "ms": [
+          0.1983749999999418,
+          0.42737499999998363,
+          0.5066249999999854
+        ]
+      },
+      "direct-column-facsimile-unchanged": {
+        "ms": [
+          0.2314169999999649,
+          0.4885420000000522,
+          0.5884159999998246
+        ]
+      },
+      "direct-column-facsimile-title": {
+        "ms": [
+          0.23187499999994543,
+          0.2377920000001268,
+          0.2420830000000933
+        ]
+      },
+      "direct-column-facsimile-lead": {
+        "ms": [
+          0.2318750000001728,
+          0.23608300000000781,
+          0.2393329999999878
+        ]
+      },
+      "direct-column-facsimile-mark": {
+        "ms": [
+          0.2300000000000182,
+          0.23570799999993142,
+          0.23754200000007586
+        ]
+      },
+      "direct-column-facsimile-body": {
+        "ms": [
+          0.23125000000004547,
+          0.2354170000000977,
+          0.23954200000002857
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.2322079999999005,
+          0.23574999999982538,
+          0.23749999999995453
+        ]
+      },
+      "direct-column-facsimile-together": {
+        "ms": [
+          0.23079200000006495,
+          0.2424580000001697,
+          0.24891600000000835
+        ]
+      },
+      "direct-column-manuscript-unchanged": {
+        "ms": [
+          0.169208000000026,
+          0.17424999999980173,
+          0.17649999999980537
+        ]
+      },
+      "direct-column-manuscript-title": {
+        "ms": [
+          0.17370899999991707,
+          0.18100000000004002,
+          0.21462500000006912
+        ]
+      },
+      "direct-column-manuscript-body": {
+        "ms": [
+          0.173041000000012,
+          0.17670799999996234,
+          0.18287499999996726
+        ]
+      }
+    }
+  }
+}

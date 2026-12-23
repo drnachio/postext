@@ -17516,3 +17516,30 @@ stops before editing the suspect heading. The valid lead took 704
 requests for 444,600 bytes. The two test executables now occupy
 1,375,232 and 1,198,390 bytes. This is a safety change. These small
 timing differences do not establish an improvement.
+## Editable headings before field separation (#2628)
+
+[Original measurements](results/heading-exchange-before.json) on the
+reference M4, five warmups and 101 samples per file and host. Cells
+show p50 / p95 / p99 ms on the page-wide input. The report also
+covers column layout. The JS commands use the original writers in
+both kernel modes. Native and import-free WASM call the Rust writers
+directly. The two flow writers take source and configuration. IDML and
+facsimile take a composed book. Time includes ZIP serialization in
+memory and excludes file I/O, inspection and host transfer. See the
+heading publication controls above for environment and timing scope.
+
+| File | 1.x WASM | 1.x addon | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| IDML | 1.037 / 1.462 / 2.021 | .918 / 1.294 / 1.938 | .209 / .215 / .216 | .324 / .896 / 1.030 |
+| Styled DOCX | 1.045 / 1.453 / 1.589 | .911 / 1.249 / 1.363 | .445 / .474 / .593 | .556 / 1.230 / 1.289 |
+| Manuscript DOCX | .922 / 1.238 / 1.340 | .860 / 1.179 / 1.272 | .406 / .426 / .472 | .468 / .533 / .651 |
+| Facsimile DOCX | .419 / .579 / .841 | .383 / .503 / .620 | .243 / .249 / .251 | .322 / .780 / .836 |
+
+In row order Rust requested 1,375 / 5,050 / 4,948 / 1,183 allocations
+for 728,986 / 1,544,379 / 1,493,085 / 1,221,884 bytes. Peak process RSS
+was 274,202,624 / 249,495,552 / 16,269,312 / 183,779,328 bytes. Rust
+processes also ran the nine other outputs per span. Executables include
+the fixture and all writers and weigh 14,983,264 / 16,789,801 bytes.
+The Rust files lack editable fields and artwork so these timings cannot
+establish a speedup at parity. [Review measurements](results/heading-review-exchange-before.json)
+use the reader method in #2629, with 62 available inputs per host.
