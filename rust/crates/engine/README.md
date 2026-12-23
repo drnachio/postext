@@ -2169,6 +2169,25 @@ in running text. Check that code as well for composed pages and
 other objects. To check a converted Markdown resource or a caption
 that prints only its number, query `book.content_notices()`.
 
+### Resolve a footnote request
+
+Read `book.styles().settings["footnotes"]` for the effective
+settings. The original request stays in `book.document().config()`.
+A request for `spread` on a horizontal page falls back to
+`column` and defaults to per-page numbering. An explicit valid
+numbering scope still wins. Check
+`book.styles().footnote_placement_issue()` for the written value,
+path and replacement. The diagnostic stream also carries
+`unknownConfigValue` once. In vertical writing the default scope
+for a spread is the facing pair. Use `vertical-rl` with 1.x.
+The native engine also accepts `vertical-lr`.
+
+A short decimal call can take one upright cell in a vertical
+line even when it follows Latin text. The cell uses the size
+of the call, including superscript reduction. The resolved
+`cjk.uprightDigits` limit can be 0 (off), 2, 3 or 4. A supplied
+value of 1 resolves to the default 2.
+
 ### Inspect a column group
 
 With local column flow enabled, a `:::columns` passage occupies a

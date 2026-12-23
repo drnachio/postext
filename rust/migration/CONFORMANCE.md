@@ -15388,3 +15388,34 @@ retains 256 notes, 225 reference pages and 261 Rust pages.
 No native note overlaps the tested lines. There are 27
 native convergence warnings and 24 states match in full.
 Check both comparisons against these records before changes.
+
+### Resolved note placement and vertical calls (#2672)
+
+All [192 open and edited states](results/typography/note-modes-resolved.json)
+now match on both 1.x hosts, native Rust and bare WASM. Check
+336 pages, 816 body lines, 864 callers and definitions. The
+48 horizontal requests for spread placement each produce
+one configuration warning with the fallback. The other
+48 spread requests remain vertical. Read the finding through
+`Styles::footnote_placement_issue`. The Rust probe checks
+the composition diagnostic and projects the typed setting
+alongside its 1.x counterpart. A configuration issue stays
+separate from a page layout warning.
+
+The [second recording](results/typography/column-notes-resolved.json)
+has 114 complete matches of 116, up from 82. The two remaining
+differences involve only the long group in #2622. Another
+704 controls retain their previous native output in both
+builds, covering nested boxes, cuts, mixed direction and
+resource notices. The 256 original column states still give
+the same control hash as 1f11d798e.
+
+The focused suites pass 436 tests across minimal and full
+features. A horizontal request for spread placement and an
+explicit request for column placement with per-page numbering
+produce identical PDF bytes for UA-1 with A-2u and UA-2 with
+A-4, plus identical fixed and reflowable HTML and EPUB. Both
+vertical and horizontal PDFs have two note structures in each
+profile. The newer profile labels each as a footnote. These
+are in-process structure checks. There was no external profile
+validation for this particular fixture.

@@ -21723,3 +21723,40 @@ python3 -B migration/openers/note_cuts.py "$cuts" "$native" "$bare" \
 python3 -B migration/openers/last_notes.py "$last" "$lastNative" "$lastBare" \
   --check "$p/last-notes-before.json"
 ```
+
+### Footnote placement by writing mode after #2672
+
+Use the [original inputs](#writing-direction-and-footnote-placement-before-2672)
+and 55477e612 / bac9fd4b3 as A / B for
+[the alternating procedure](#balanced-and-parallel-column-groups-after-2622).
+The probes measure 10968064 / 11816419 B. First separate
+[complete replay](results/typography/note-modes-resolved.json)
+with concurrent builds has native compose and retained edit
+p95 of 801.938 and 299.104 µs, bare WASM 799.229 and
+228.583 µs. Native and bare peak RSS are 181682176 /
+483262464 B respectively.
+
+[12 interleaved runs](results/typography/note-modes-cost.json),
+no concurrent build, 2304 checked document replays. Median
+of six p50 / p95 / p99 values in µs on an M4 with 32 GiB.
+
+| Host | Operation | Before | Resolved |
+| --- | --- | --- | --- |
+| Native | Compose | 116.636 / 203.229 / 291.094 | 117.011 / 213.740 / 318.979 |
+| Native | Edit | 37.875 / 53.375 / 79.782 | 38.333 / 51.407 / 72.625 |
+| Bare WASM | Compose | 144.011 / 273.969 / 424.000 | 145.500 / 269.656 / 440.021 |
+| Bare WASM | Edit | 47.396 / 77.104 / 127.302 | 47.615 / 76.729 / 126.949 |
+
+Native p95 is up 5.2% on composition and down 3.7% on edit.
+Native median compose requests rise from 1287.5 to 1290 at
+the same 247793 B. Edit moves from 668 / 134388 B to
+673 / 135542 B. Include the corrected note geometry and
+the extra diagnostics when comparing these costs.
+
+```sh
+p=migration/results/typography/note-modes
+python3 -B migration/openers/note_modes.py "$d" "$native" "$bare" \
+  --before "$p-before.json" --check "$p-resolved.json" --require --verify
+python3 -B migration/openers/paired_mixed.py "$runs" "$p-before.json" "$p-resolved.json"
+cargo test --locked --all-features -p postext-engine --test notes --test reader --test pdf
+```
