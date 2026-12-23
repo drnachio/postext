@@ -1,0 +1,21 @@
+"""Check cut eligibility, placement details and later lines after editing a callout."""
+from statement_pages import channels as layout, check, main
+
+
+def channels(state):
+    return {**layout(state), **{k: state[k] for k in ('objects', 'content', 'placement')}}
+
+
+def coverage(key, host, direct, totals):
+    for group, state in [('reference', host), ('direct', direct)]:
+        check(state['tables'] == [], key)
+        totals[group + 'Boxes'] += len(state['boxes'])
+        totals[group + 'Pages'] += len(state['pages'])
+        totals[group + 'Objects'] += len(state['objects'])
+        for event in state['content'] + state['placement']:
+            totals[group + '/' + event['kind']] += 1
+    totals['samePayloads'] += int(host['placement'] == direct['placement'] and host['content'] == direct['content'])
+
+
+if __name__ == '__main__':
+    main('cuts', 64, channels, coverage, __doc__)

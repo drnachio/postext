@@ -345,3 +345,60 @@ pub(super) fn insets(snapshot: &Snapshot) -> Value {
     result["objects"] = Value::Array(objects);
     result
 }
+
+// The content stream is separate from composition diagnostics. Keep
+// both the allocation and the physical border of a running table.
+pub(super) fn quality(snapshot: &Snapshot) -> Value {
+    use postext_engine::{quality::ContentChange, vdt::Object};
+    let mut result = insets(snapshot);
+    let mut content = vec![];
+    for notice in snapshot.content_notices() {
+        let mut item = json!({"resourceId":notice.resource.as_ref(), "sourceStart":notice.source.start.utf16,
+            "sourceEnd":notice.source.end.utf16,"pageIndex":notice.page});
+        match notice.change {
+            ContentChange::PipeTable | ContentChange::Image => {
+                item["kind"] = "gfmConverted".into();
+                item["construct"] = if notice.change == ContentChange::PipeTable { "table" } else { "image" }.into();
+            }
+            ContentChange::EmptyCaption { label } => {
+                item["kind"] = "emptyCaption".into();
+                item["label"] = label.into();
+            }
+        }
+        content.push(item);
+    }
+    let mut tables = vec![];
+    for p in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(p.trim);
+        for f in p.fragments.iter().filter(|f| !f.hidden) {
+            if let Some(Object::Table(t)) = f.object.as_deref() {
+                tables.push(json!([
+                    p.index,
+                    f.column,
+                    snapshot.interchange_index(f),
+                    rect(axes.bounds(f.transform.bounds(t.bounds)))
+                ]));
+            }
+        }
+    }
+    let mut placement = Vec::new();
+    for (i, d) in snapshot.diagnostics().iter().enumerate() {
+        assert_eq!(snapshot.diagnostic(i).as_ref(), Some(d));
+        let mut item = json!({"kind":d.code,"pageIndex":d.page,
+            "sourceStart":d.source.map(|s|s.start.utf16),"sourceEnd":d.source.map(|s|s.end.utf16)});
+        if d.code == "raggedLine" {
+            let at = snapshot.diagnostic_line(i).unwrap();
+            let line = snapshot.line(at).unwrap();
+            item["ratio"] = line.line.ragged_space_ratio.unwrap().into();
+            item["text"] = line.text().into();
+            content.push(item);
+        } else {
+            placement.push(item);
+        }
+    }
+    assert_eq!(snapshot.diagnostic_count(), snapshot.diagnostics().len());
+    result["placement"] = Value::Array(placement);
+    result["content"] = Value::Array(content);
+    result["tables"] = Value::Array(tables);
+    result
+}

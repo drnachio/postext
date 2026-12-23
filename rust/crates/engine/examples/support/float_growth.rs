@@ -140,11 +140,17 @@ pub(super) fn measure(
     let changed = engine.compose(current.document())?;
     assert!(changed.pages().eq(current.pages()));
     assert_eq!(changed.diagnostics(), current.diagnostics());
+    if edit["inspectContent"] == true {
+        assert_eq!(project(&current), project(&changed));
+    }
     let mut probe = Probe { engine: engine.clone(), book: doc, session, current, start, insert: insert.into() };
     rec.sample("compose", || probe.fresh())?;
     rec.transition("edit", |measure| probe.change(measure))?;
     assert!(probe.current.pages().eq(changed.pages()));
     assert_eq!(probe.current.diagnostics(), changed.diagnostics());
+    if edit["inspectContent"] == true {
+        assert_eq!(project(&probe.current), project(&changed));
+    }
     #[cfg(target_arch = "wasm32")]
     LAST.with_borrow_mut(|s| *s = Some(probe));
     Ok(json!([project(&original), project(&changed)]))
