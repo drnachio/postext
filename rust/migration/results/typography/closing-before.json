@@ -1,0 +1,958 @@
+{
+  "inputs": "9a2bbae2ce19383ca256a7ebdb73bc25e5826a6395b49410204d637de711cb57",
+  "reference": "c1abc0128fbd794e8b9f04c5fc46738a21b7b1aee21b06ed984fec1c7e0c64ce",
+  "direct": "032daf21d075cdfa5d141bb872753b7776a0a360366ea3dbe8fa94d37fb582bd",
+  "totals": {
+    "states": 126,
+    "pages": 130,
+    "boxes": 134,
+    "blocks": 463,
+    "lines": 483,
+    "markers": 62,
+    "detached": 58,
+    "detachedLines": 58
+  },
+  "equal": {
+    "all": 2,
+    "pages": 126,
+    "frames": 102,
+    "headings": 126,
+    "order": 104,
+    "generated": 102,
+    "markers": 126,
+    "text": 4,
+    "sources": 100,
+    "positions": 8,
+    "warnings": 123,
+    "closing": 92,
+    "origins": 6,
+    "advances": 74,
+    "slants": 88
+  },
+  "different": {
+    "closing/prose/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose-roman/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/prose-roman/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/prose-plain/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose-plain/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose-title/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose-title/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/prose-note/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/prose-note/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/prose-math/open": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/prose-math/edit": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/list/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list-roman/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/list-roman/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/list-plain/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list-plain/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list-title/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list-title/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/list-note/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/list-note/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/list-math/open": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/list-math/edit": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/quote/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote-roman/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/quote-roman/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/quote-plain/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote-plain/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote-title/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote-title/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/quote-note/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/quote-note/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/quote-math/open": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/quote-math/edit": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/wrap-125/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-125/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-136/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-136/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-142/open": [
+      "text",
+      "sources",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-142/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-146/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances"
+    ],
+    "closing/wrap-146/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-148/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-148/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-150/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-150/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-155/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-155/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-158/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-158/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-160/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-160/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-169/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/wrap-169/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances"
+    ],
+    "closing/edit-wrap/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances"
+    ],
+    "closing/edit-wrap/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/change-host/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/change-host/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/task/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/task/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/ordered/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/ordered/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/long/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/long/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/emphasis/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/emphasis/edit": [
+      "text",
+      "positions",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/strong/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/strong/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/literal/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/literal/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/word/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/word/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/phrase/open": [
+      "text"
+    ],
+    "closing/phrase/edit": [
+      "text"
+    ],
+    "closing/spaced/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/spaced/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/center/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/center/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/center-new-line/open": [
+      "text",
+      "sources",
+      "positions",
+      "origins"
+    ],
+    "closing/center-new-line/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/right/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/right/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/right-new-line/open": [
+      "text",
+      "sources",
+      "positions",
+      "origins"
+    ],
+    "closing/right-new-line/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/justify/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/justify/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/justify-new-line/open": [
+      "text",
+      "positions",
+      "origins",
+      "advances"
+    ],
+    "closing/justify-new-line/edit": [
+      "text",
+      "positions",
+      "warnings",
+      "origins"
+    ],
+    "closing/rtl/open": [
+      "text",
+      "origins"
+    ],
+    "closing/rtl/edit": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/bidi/open": [
+      "text",
+      "positions",
+      "origins"
+    ],
+    "closing/bidi/edit": [
+      "text",
+      "origins"
+    ],
+    "closing/nested/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/nested/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/nested-both/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/nested-both/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/heading/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/heading/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/heading-after/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/heading-after/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty/open": [
+      "generated",
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty/edit": [
+      "generated",
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty-plain/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty-plain/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty-title/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/empty-title/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/skip/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/skip/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/table/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/table/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/code/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/code/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/formula/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/formula/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/formula-tag/open": [
+      "frames"
+    ],
+    "closing/formula-tag/edit": [
+      "frames"
+    ],
+    "closing/formula-number/open": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/formula-number/edit": [
+      "frames",
+      "order",
+      "generated",
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances",
+      "slants"
+    ],
+    "closing/black/open": [
+      "text",
+      "positions",
+      "warnings",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/black/edit": [
+      "text",
+      "positions",
+      "warnings",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/square-new-line/open": [
+      "text",
+      "sources",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ],
+    "closing/square-new-line/edit": [
+      "text",
+      "positions",
+      "closing",
+      "origins",
+      "advances"
+    ]
+  },
+  "coverage": {
+    "originalTips": 124,
+    "originalSquares": 12,
+    "originalIsolated": 26,
+    "originalAtLineEnd": 116,
+    "directTips": 104,
+    "directSquares": 0,
+    "directIsolated": 0,
+    "directAtLineEnd": 102,
+    "sameTips": 2
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.085458,
+          0.113334,
+          0.236417
+        ],
+        "changed": [
+          0.085417,
+          0.116083,
+          0.250458
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.087875,
+          0.121375,
+          0.291958
+        ],
+        "changed": [
+          0.085792,
+          0.125917,
+          0.268166
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.098541,
+          0.102375,
+          0.107042
+        ],
+        "edit": [
+          0.026959,
+          0.027292,
+          0.029834
+        ]
+      },
+      "requests": {
+        "compose": [
+          1225,
+          1225,
+          1225
+        ],
+        "edit": [
+          706,
+          706,
+          706
+        ]
+      },
+      "bytes": {
+        "compose": [
+          209298,
+          209298,
+          209298
+        ],
+        "edit": [
+          71875,
+          71875,
+          71875
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1195,
+          0.124833,
+          0.13375
+        ],
+        "edit": [
+          0.035042,
+          0.037208,
+          0.039917
+        ]
+      }
+    }
+  }
+}

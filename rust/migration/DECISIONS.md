@@ -7937,3 +7937,41 @@ Preserve the translation shortcut and the existing four-corner
 path for scales, shears and general rotations. Do not quantize
 coordinates, widen equality tolerances or infer an angle from
 approximate coefficients.
+
+## 288 — Give generated statement edges insertion points (#2657)
+
+A generated closing mark and the gap before it attach to the
+exclusive end of the authored block. The preceding character
+may be part of a surrogate pair, a grapheme, an escape or a
+longer Markdown construct. Repeating its last code unit as an
+anchor gives the extra ink a piece of authored source. Keep
+the source map monotone, including a possible run of equal end
+offsets. Retain the independent lead and tail counts. A paragraph
+made only of generated material covers a single insertion point.
+
+Clamp the selected plain interval to the authored part of a
+statement. Its ink excludes the generated edges even if the
+selection covers the whole paragraph. Keep Word permissions
+separate. Generated units continue to have −1 in its text map.
+Pin the old and corrected host controls independently.
+
+## 289 — Set proof marks with ordinary line breaking (#2655)
+
+Resolve a close in the numbering pass against the last child
+of that box. Attach a breakable space and a mark to eligible
+nonempty prose, lists and quotes. For an empty box whose lead is
+still owed, finish the generated lead paragraph. A display can
+take a square as an unnumbered tag if it has no tag. Other
+children require a generated paragraph anchored to the closing
+delimiter. Reserve a place in the exchange sequence even when
+the new row carries no editable text.
+
+Measure the mark with its actual face or inline mathematical
+outline before breaking the paragraph. On an eligible final
+line, give remaining measure to the gap before the single
+closing segment. Keep the segment's own width, bidi order,
+natural breaks, and the paragraph's existing source boundary.
+A mark alone may need an initial gap of zero source length.
+The result must be shared by paint, hit testing, queries and
+fixed-page writers. Keep semantic objects and the evidence
+for repeated edits independent of the stretched gap.

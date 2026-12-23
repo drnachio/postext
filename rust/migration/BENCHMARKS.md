@@ -19927,7 +19927,9 @@ and 465,862,656 bytes. The two examples occupied 10,781,472 and
 ### Emphasis after #2654 and #2656
 
 Repeat [the original measurement](#emphasis-before-2654) with
-`d2630c2e4` on the M4 with 32 GiB. Keep the 1.x captures unchanged.
+`d2630c2e4` on the M4 with 32 GiB. The bare WASM executable
+includes the additional closing-mark probe from `1d65763e0`.
+Both use the same engine source. Keep the 1.x captures unchanged.
 Use the following from `rust` in both smoke and timed modes.
 
 ```sh
@@ -19961,3 +19963,63 @@ from 849 and 209,320 to 832 and 206,046 for composition, 80 and
 20,806 to 80 and 20,814 for editing. Full composition on this
 sample is still slower than either original host. Editing times
 exclude transport and drawing.
+
+### Proof marks before #2655
+
+For the [closing cases](openers/closing.mjs), repeat
+[the callout procedure](#detached-statements-before-2653)
+at `1d65763e0` on the M4 with 32 GiB. Replace `--statements`
+with `--closing --math`. Load the math engine before the timed
+operations. Check both the timed and smoke runs from `rust`.
+
+```sh
+p=migration/results/typography/closing
+python3 -B migration/openers/closing.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check "$p-before.json"
+```
+
+[Baseline](results/typography/closing-before.json), five warm-ups
+and 101 samples. Median p50 / p95 / p99 by input in µs. The 1.x
+hosts rebuild after editing. Cargo and bare WASM retain the
+document session.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 85.458 / 113.334 / 236.417 | 87.875 / 121.375 / 291.958 | 98.541 / 102.375 / 107.042 | 119.500 / 124.833 / 133.750 |
+| Changed | 85.417 / 116.083 / 250.458 | 85.792 / 125.917 / 268.166 | 26.959 / 27.292 / 29.834 | 35.042 / 37.208 / 39.917 |
+
+Direct median requests and bytes were 1,225 and 209,298 for
+composition and 706 and 71,875 for editing. Maximum process
+RSS in column order was 800,407,552 / 898,990,080 / 182,566,912 /
+481,918,976 bytes. The two examples occupied 10,781,680 and
+11,617,610 bytes. A native release build was active during the
+original host capture. Use the paired procedure to estimate
+changes on the Rust side.
+
+### Proof mark geometry before #2657
+
+Use the modular builds and face registry above with the
+[caret cases](openers/closing-caret.mjs). From `rust`, set `d`
+to a new empty directory. Repeat in a second directory with
+`--smoke` for the JavaScript calls. The two test files use the
+same engine revision as the closing cases.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/closing-caret.mjs "$d/$h" --modules
+done
+p=migration/results/typography/closing-caret
+python3 -B migration/openers/closing_caret.py "$d" --check "$p-before.json"
+```
+
+[Baseline](results/typography/closing-caret-before.json) in µs
+with the same aggregation. Maximum RSS was 592,936,960 and
+595,738,624 bytes. Workspace tests were running at the same time.
+
+| Query | 1.x WASM | 1.x Node |
+| --- | --- | --- |
+| Compose | 112.500 / 164.438 / 306.209 | 108.604 / 148.979 / 311.354 |
+| Hit | 2.250 / 2.626 / 4.334 | 1.833 / 2.480 / 5.208 |
+| Caret | 0.855 / 1.084 / 1.771 | 0.834 / 1.063 / 1.438 |
+| Selection | 2.250 / 2.750 / 5.417 | 2.271 / 2.896 / 4.813 |

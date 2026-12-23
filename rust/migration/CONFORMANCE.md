@@ -14175,3 +14175,33 @@ The detached statement control advances from 56 to 58 of 62
 complete states. Its two unloaded formula controls still agree
 when math is initialized on the original hosts. Two list
 endings remain under #2655.
+
+### Proof marks before #2655 and #2657
+
+The [page checker](openers/closing.py) compares 63 statements
+on opening and after a text edit. It measures the final token
+from the actual display-list placement or the positioned glyphs.
+It checks row order, generated paragraphs, UTF-16 boundaries,
+text, measure, terminal pen, advance, face slant and warnings.
+The [originals](results/typography/closing-before.json) agree
+with one another, as do the Rust targets. Only the two controls
+without a mark agree across pairs. The originals have 124 final
+tokens, including 12 inline squares and 26 isolated marks. Rust
+has 104, no isolated marks and no inline square outlines. The
+test counts the last token of a phrase even when it remains at
+natural width. The two display-tag states require separate checks
+of the tag itself.
+
+The [32 geometry controls](results/typography/closing-caret-before.json)
+pair wrapping and single-line versions. They include lists,
+quotes, front matter, astral letters, emoji, trailing spaces,
+combining marks, escaped punctuation, links and inline formulas.
+The generated suffix has no Word permission in all 32 controls.
+On the original hosts, selecting the last authored unit also
+selects the closing mark in every case. The caret at the end of
+the source lands after the closing mark. Eight of the 16 wraps
+and 32 of 128 hits fall inside a surrogate pair. At 143 pt,
+`Inside🦉` spans 32..40 and the isolated mark is assigned 39..40.
+The pen before the mark must be checked independently of its
+own geometry. The [checker](openers/closing_caret.py) pins
+printing, written end position and display-list map separately.

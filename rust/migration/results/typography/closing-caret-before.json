@@ -1,0 +1,280 @@
+{
+  "inputs": "0ec3e05d652c66b55617d1143ba57cc1a833d72e0b512baa1c7c4dc746c4fa9f",
+  "controls": "3c3a22d0e0da4a0866dddad4730138924594286b253f80e9f6d9fdab77a3f919",
+  "totals": {
+    "documents": 32,
+    "isolated": 16,
+    "hits": 128,
+    "unsafeHits": 32,
+    "unsafeBreaks": 8,
+    "complete": 0,
+    "tailCorrect": 0,
+    "boundaryCorrect": 16,
+    "hitsCorrect": 0,
+    "caretCorrect": 0,
+    "selectionCorrect": 0
+  },
+  "different": {
+    "stop/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "stop/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "owl/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "owl/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "letter/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "letter/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "quote/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "quote/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "list/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "list/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "ordered/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "ordered/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "strong/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "strong/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "link/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "link/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "slant/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "slant/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "escape/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "escape/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "inline/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "inline/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "formula/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "formula/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "trailing/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "trailing/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "combining/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "combining/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "joined/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "joined/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "preamble/wrapped": [
+      "tail",
+      "boundary",
+      "hits",
+      "caret",
+      "selection"
+    ],
+    "preamble/wide": [
+      "tail",
+      "hits",
+      "caret",
+      "selection"
+    ]
+  },
+  "print": "020783a6153e5362f0be4b0b9b2beead7e5e80bfcc1ff3f444ed0cfefc61a29f",
+  "written": "9975f2e0660dc4ba3db4be0820d43a4c6961de07f4a3bd0b547a0ed7f9e0d006",
+  "map": "818085ec72cbe802445d0d25d3e504c75b6db474431e9ad7a23db742ee95c3bf",
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1125,
+          0.16443750000000001,
+          0.3062085
+        ],
+        "hit": [
+          0.0022494999999999998,
+          0.0026255000000000002,
+          0.004334
+        ],
+        "caret": [
+          0.0008545,
+          0.001084,
+          0.001771
+        ],
+        "selection": [
+          0.00225,
+          0.00275,
+          0.005417
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.108604,
+          0.148979,
+          0.311354
+        ],
+        "hit": [
+          0.001833,
+          0.0024795,
+          0.005208
+        ],
+        "caret": [
+          0.000834,
+          0.0010625,
+          0.0014375
+        ],
+        "selection": [
+          0.0022705,
+          0.002896,
+          0.0048125
+        ]
+      }
+    }
+  }
+}
