@@ -39,8 +39,8 @@ def count(state, totals):
                 totals['detachedLines'] += 1
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
+def main(group='statements', expected=31, fields_of=channels, coverage=None, description=__doc__):
+    parser = ArgumentParser(description=description)
     for name in ('folder', 'direct', 'bare'):
         parser.add_argument(name, type=Path)
     for name in ('before', 'output', 'check'):
@@ -48,13 +48,14 @@ def main():
     parser.add_argument('--require', action='store_true')
     args = parser.parse_args()
     cases, other = (read(args.folder / h / 'mixed-inputs.jsonl') for h in ('wasm', 'native'))
-    check(cases == other and len(cases) == 31, 'statement input set')
+    check(cases == other and len(cases) == expected, group + ' input set')
     runs = {h: read(args.folder / h / 'mixed-results.jsonl') for h in ('wasm', 'native')}
     runs.update(direct=read(args.direct), bare=read(args.bare))
     check(all(list(s) == list(cases) for s in runs.values()), 'input order')
     counts, matched, changes = Counter(), Counter(), {}
+    actual = Counter()
     for key, row in cases.items():
-        check(key.startswith('statements/') and row['inspectStatements'], key)
+        check(key.startswith(group + '/') and row['inspect' + group.title()], key)
         left = row['markdown'].encode('utf-16-le')[:2 * row['at']].decode('utf-16-le')
         check(len(left.encode()) == row['inspectMixed']['start'], (key, 'edit offset'))
         for h in ('wasm', 'native'):
@@ -65,8 +66,10 @@ def main():
         for i, (a, b) in enumerate(zip(host, direct, strict=True)):
             count(a, counts)
             count(b, Counter())
-            x, y = channels(a), channels(b)
-            matched['all'] += int(a == b)
+            x, y = fields_of(a), fields_of(b)
+            if coverage:
+                coverage(key, a, b, actual)
+            matched['all'] += int(x == y)
             fields = []
             for name in x:
                 matched[name] += int(x[name] == y[name])
@@ -74,11 +77,15 @@ def main():
                     fields.append(name)
             if fields:
                 changes[key + ('/edit' if i else '/open')] = fields
-            check(bool(fields) == (a != b), (key, 'unclassified change'))
+            if not coverage:
+                check(bool(fields) == (a != b), (key, 'unclassified change'))
     def state_hash(host):
         return digest({k: r['control'] for k, r in runs[host].items()})
     result = dict(inputs=digest(cases), reference=state_hash('wasm'), direct=state_hash('direct'),
                   totals=dict(counts), equal=dict(matched), different=changes)
+    if coverage:
+        result['coverage'] = dict(actual)
+        print(result['coverage'])
     print(result['totals'], result['equal'])
     if args.before:
         old = json.loads(args.before.read_text())

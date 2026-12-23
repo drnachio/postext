@@ -186,3 +186,36 @@ pub(super) fn statements(snapshot: &Snapshot) -> Value {
     result["warnings"] = json!(snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>());
     result
 }
+
+// Resolve each run through the actual font library. Reading-order
+// scalars isolate face changes from reordering and run coalescing.
+pub(super) fn emphasis(snapshot: &Snapshot) -> Value {
+    let mut result = statements(snapshot);
+    let mut lines = Vec::new();
+    for page in snapshot.pages() {
+        for f in page.fragments.iter() {
+            if f.hidden || !matches!(snapshot.interchange_kind(f), "paragraph" | "listItem" | "blockquote" | "heading")
+            {
+                continue;
+            }
+            for line in f.lines.iter().filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated)) {
+                let mut runs = line.line.runs.iter().collect::<Vec<_>>();
+                runs.sort_by_key(|r| r.text.start);
+                let mut faces = Vec::new();
+                let mut selected = Vec::new();
+                for run in runs {
+                    let d = snapshot.fonts().get(run.font).unwrap().descriptor();
+                    let c = run.color;
+                    let rgb = format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
+                    for ch in line.text()[run.text.clone()].chars().filter(|c| !c.is_whitespace()) {
+                        faces.push(json!([ch, d.family.as_ref(), run.weight, run.italic, run.size, rgb]));
+                        selected.push(json!([d.weight, d.italic]));
+                    }
+                }
+                lines.push(json!({"faces":faces,"selected":selected,"rules":[]}));
+            }
+        }
+    }
+    result["lines"] = Value::Array(lines);
+    result
+}
