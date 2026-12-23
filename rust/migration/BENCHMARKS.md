@@ -21548,3 +21548,58 @@ again. No painting or serialization is in this timing.
 python3 -B migration/openers/note_modes.py "$d" "$native" "$bare" \
   --check migration/results/typography/note-modes-before.json
 ```
+
+### Caller identity and note areas after #2671
+
+Use `--column-notes` on both 1.x hosts before and after
+2966103e5. Keep the 1.x compiled modules separate, and the same
+fonts and numerical kernels. Replay those inputs through the
+native and bare examples from 603fa3ed5. The native engine
+code is identical between these two captures.
+
+```sh
+p=migration/results/typography
+o=migration/openers
+python3 -B "$o/column_notes.py" "$before" "$oldDirect" "$oldBare" \
+  --check "$p/column-notes-before.json"
+python3 -B "$o/column_notes.py" "$after" "$newDirect" "$newBare" \
+  --check "$p/column-notes-indexed.json" --verify
+python3 -B "$o/note_anchors.py" "$before" --after "$after" \
+  --check "$p/note-anchors-before.json" --paired "$paired"
+```
+
+For `paired`, use `A0 B1 B2 A3 A4 B5 B6 A7 A8 B9 B10 A11`
+as directories. Use the original build for A and the updated
+build for B. Repeat the two 1.x captures in each directory,
+starting with `wasm` on even runs and `native` on odd runs.
+The checker requires the input hashes and both independently
+predicted output hashes. Each pass has 58 documents, two
+states each, five warm-ups and 101 samples per state.
+
+[With the compiler and test suite active](results/typography/note-anchors-cost.json)
+the median of six changed p50 values rises 28.2% on 1.x WASM
+and 37.8% on 1.x Node. The corresponding p95 rises 7.0% and
+0.5%. [The second series](results/typography/note-anchors-quiet.json)
+uses the same binaries and order after the other builds and
+tests finish. On this M4, elapsed time varies enough that the
+two series give opposite directions for the tail. Compare the
+hashes for correctness. Do not infer a consistent speedup.
+Median p50 / p95 / p99 below in µs for this second series.
+
+| Host and operation | Before | With first caller |
+| --- | --- | --- |
+| 1.x WASM compose | 180.740 / 634.021 / 1506.511 | 182.073 / 553.760 / 1392.459 |
+| 1.x WASM changed | 175.261 / 613.031 / 1514.938 | 177.094 / 545.104 / 1506.771 |
+| 1.x Node compose | 180.229 / 550.823 / 1370.698 | 176.136 / 530.594 / 1479.375 |
+| 1.x Node changed | 168.782 / 527.948 / 1289.104 | 166.542 / 477.553 / 1177.500 |
+
+The [separate four-host run](results/typography/column-notes-indexed.json)
+records native compose at 289.063 / 1138.188 / 1932.375 µs and
+retained edit at 58.146 / 485.083 / 782.125 µs. Bare WASM gives
+467.063 / 1980.750 / 2692.104 and 74.354 / 772.209 / 1127.042 µs.
+Native medians are 1458.5 requests and 287570.5 B for composition,
+837 and 139343 B for the edit. Peak RSS was 712540160 / 706068480 /
+182697984 / 468729856 B in 1.x WASM, 1.x Node, native and bare order.
+Read the two open flow differences and 32 writing-mode cases in
+[conformance](CONFORMANCE.md#first-visible-caller-on-each-reserved-note-2671)
+before drawing comparisons across the two engines.

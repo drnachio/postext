@@ -15287,3 +15287,28 @@ settings warnings. The recorder asserts that it has no
 `unknownConfigValue` diagnostic before recording the empty list.
 Two direct tests first reproduced the horizontal placement
 error and the missing upright superscript.
+
+### First visible caller on each reserved note (#2671)
+
+Keep one caller per note ID, including those held across a page
+or spread. The [updated 1.x result](results/typography/column-notes-indexed.json)
+on each host matches the independent transformation made before
+changing the pipeline. Only 122 indices change. Both native and
+bare Rust already return all 200 first callers. All four hosts
+now agree on every note's ordinal. This includes the old
+`columns/flow/note` and `columns/legacy/note` controls and their
+edited versions. Both bodies, areas and sets of note lines match
+when extracted independently.
+
+The complete [earlier comparison](results/typography/column-notes-before.json)
+matched 36 of 116 states. This correction raises that to 82.
+Of the other 34, 20 are valid vertical spreads with different
+call widths and 12 defer notes in a horizontal book (#2672).
+Two relate to the cuts of a long group (#2622). One of those
+two produces a Rust `float-convergence` warning. The distinct
+control sets let us check placement separately from caller identity.
+
+Run `column_notes.py` as [documented](BENCHMARKS.md#caller-identity-and-note-areas-after-2671) with `--check` and both records,
+adding `--verify` for the corrected writer. The full TypeScript
+suite at this step passes 12,369 tests with 12 skipped in each
+host. All four targeted assertions failed before the change.
