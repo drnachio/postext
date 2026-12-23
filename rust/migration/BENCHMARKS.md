@@ -22434,3 +22434,35 @@ Bare edit p95 fell 3.5%. On side layouts native edit p95
 fell 1.5%, requests stayed level and requested bytes grew
 by 176. Bare edit p95 was unchanged to three decimals.
 The small differences do not support a general speed claim.
+
+### Paragraphs crossing unequal measures after reflow (#2670, #2677, #2678)
+
+Build the probe at 6a79e1838 (A) and at this revision (B). Run
+the 128 `--column-turns` documents in ABBA order three times on
+both Rust targets, alternating which goes first, with no other
+build or test on the M4. [Each pass](results/typography/column-turns-reflow-cost.json)
+has five warm-ups and 101 samples and matches its recorded state
+digest. The 1.x reference changed with #2677, so the pair uses
+the current one for both. Medians of p50 / p95 / p99 in µs:
+
+| Target and operation | A | B |
+| --- | --- | --- |
+| Native compose | 149.510 / 154.396 / 168.156 | 186.740 / 193.979 / 206.406 |
+| Native edit | 134.865 / 140.885 / 151.500 | 170.187 / 176.813 / 187.959 |
+| Bare compose | 201.865 / 211.146 / 227.292 | 250.448 / 261.448 / 281.083 |
+| Bare edit | 205.511 / 213.354 / 221.761 | 256.011 / 266.146 / 274.031 |
+
+This correction costs time. Native p95 rises 25.6% on composition
+and 25.5% on editing. The median composition makes 1,446 requests
+for 638,601 bytes, from 1,266.5 and 504,389. The median edit makes
+1,020 for 410,986 bytes, from 785 and 283,443. Version A avoided
+the work by setting every line at the narrowest measure, with 70
+of 256 layouts right.
+
+The slowest documents take about 1.1 ms natively. In `wide` the
+main column now measures a short last line and searches for a
+tighter setting, which the narrow measure never needed. An edit
+to the one-line rows of `short` goes from 5 to about 38 µs. Those
+rows are remeasured for the side column, which rules out the local
+edit path. Letting that path use the width of the receiving column
+is the next saving to look for.

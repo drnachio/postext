@@ -8592,3 +8592,21 @@ both a narrower and a wider receiving column with actual
 font data. Check visible print independently of structural
 validation. Retain the original receipt even when the new
 output has a different number of sheets.
+
+## 314 — Snap and short-line rules follow the block, not its last piece (#2670, #2678)
+
+A list tail that fits whole takes its bottom margin to the next
+grid line. Once an item has been split, its last piece charges
+only the printed lines and leaves the margin pending, as the 1.x
+line loop does when `partIndex` is not zero. Apply this in the
+shared kernel. A run that resumes inside a block sees that block
+as a first part, so its caller clears the snap flag.
+
+Protect a short last line in paragraphs, and in list items when
+`avoidRuntsInLists` is on. Leave a quotation as it breaks. Decide
+it where the style is resolved, so that flow, insets, frames and
+retained edits share one answer.
+
+Rebreaking the remaining text of a tightened paragraph keeps the
+tracking of its accepted lines (ADR 313). Store that value on the
+result. A third column needs it as much as the second.

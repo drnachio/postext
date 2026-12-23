@@ -1,0 +1,176 @@
+{
+  "inputs": "cfbc4c211648c6d5a22331b65eb466fc2fb7375b53194cf6178d9e0523e3863b",
+  "reference": "5cf5d50e7fe8c95ef405d125d465c721ff18e7bb6fdd4056652b9c7a7c843693",
+  "direct": "83045e0a5176cb2f6d26a4450c24c219e042f3443fc37f8f0c6a6997d9c49afb",
+  "totals": {
+    "states": 256,
+    "pages": 428,
+    "boxes": 0,
+    "blocks": 1441,
+    "lines": 4841,
+    "markers": 32
+  },
+  "equal": {
+    "all": 254,
+    "pages": 256,
+    "frames": 256,
+    "headings": 256,
+    "order": 256,
+    "generated": 256,
+    "markers": 256,
+    "text": 256,
+    "sources": 256,
+    "positions": 256,
+    "warnings": 256,
+    "objects": 256,
+    "content": 254,
+    "placement": 256,
+    "citers": 256,
+    "areas": 256,
+    "anchors": 256,
+    "placementOfNotes": 256,
+    "noteLines": 256,
+    "columns": 256,
+    "used": 256
+  },
+  "different": {
+    "turns/tight/text/bullet/open": [
+      "content"
+    ],
+    "turns/tight/text/bullet/edit": [
+      "content"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 428,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 428,
+    "directObjects": 0,
+    "samePayloads": 254,
+    "textEqual": 254,
+    "wideStories": 16,
+    "wideMatched": 16,
+    "referenceColumns": 856,
+    "referenceNotes": 16,
+    "referenceSecondaryRows": 409,
+    "directColumns": 856,
+    "directNotes": 16,
+    "directSecondaryRows": 409,
+    "narrowStories": 16,
+    "narrowMatched": 16,
+    "wholeStories": 16,
+    "wholeMatched": 16,
+    "secondStories": 16,
+    "secondMatched": 16,
+    "quoteStories": 16,
+    "quoteMatched": 16,
+    "listStories": 16,
+    "listMatched": 16,
+    "bulletStories": 16,
+    "bulletMatched": 14,
+    "linkStories": 16,
+    "linkMatched": 16,
+    "accentsStories": 16,
+    "accentsMatched": 16,
+    "headingStories": 16,
+    "headingMatched": 16,
+    "indentStories": 16,
+    "indentMatched": 16,
+    "shortStories": 16,
+    "shortMatched": 16,
+    "noteStories": 16,
+    "noteMatched": 16,
+    "hardStories": 16,
+    "hardMatched": 16,
+    "orphanStories": 16,
+    "orphanMatched": 16,
+    "italicStories": 16,
+    "italicMatched": 16,
+    "reference/raggedLine": 7,
+    "direct/raggedLine": 7
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.249021,
+          0.326979,
+          0.4063955
+        ],
+        "changed": [
+          0.3028125,
+          0.3269165,
+          0.4530205
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.237958,
+          0.2990625,
+          0.4495835
+        ],
+        "changed": [
+          0.262,
+          0.3085415,
+          0.4579375
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.187375,
+          0.19395849999999998,
+          0.20735399999999998
+        ],
+        "edit": [
+          0.1702705,
+          0.17775,
+          0.190208
+        ]
+      },
+      "requests": {
+        "compose": [
+          1446.0,
+          1446.0,
+          1446.0
+        ],
+        "edit": [
+          1020.0,
+          1020.0,
+          1020.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          638601.0,
+          638601.0,
+          638601.0
+        ],
+        "edit": [
+          410985.5,
+          410985.5,
+          410985.5
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.2501455,
+          0.26225,
+          0.2791255
+        ],
+        "edit": [
+          0.2561455,
+          0.263833,
+          0.269896
+        ]
+      }
+    }
+  }
+}

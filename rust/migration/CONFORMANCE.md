@@ -16008,3 +16008,35 @@ The independent [side timings](BENCHMARKS.md#preserve-the-text-before-a-direct-n
 and [additional paragraph timings](BENCHMARKS.md#paragraphs-crossing-unequal-measures-before-reflow-2670)
 pin the preceding layout costs. The print fixture checks
 page contents separately from those timings.
+
+### Paragraphs crossing unequal measures (#2670, #2677, #2678)
+
+[The same 128 stories](results/typography/column-turns-reflow.json)
+now agree in 254 of 256 states, up from 70, on 428 pages, 856
+columns and 4,841 lines. [Side layouts](results/typography/side-columns-reflow.json)
+agree in 256 of 256, up from 200. Both 1.x hosts agree with each
+other, and native Rust with bare WASM, in every state.
+
+The two remaining states are `turns/tight/text/bullet`, opened
+and edited. Their lines, sources and geometry are equal. The 1.x
+`raggedLine` warning quotes the line with a space at its end and
+Rust quotes it without one. Neither side has been changed.
+
+The 1.x reference moves in 13 states because of #2677: twelve of
+these stories and `side/small/text/split` after its insertion.
+Compare them with the digest in the earlier receipts, which stay
+as they were recorded. `--before` therefore stops at `reference`
+for these two sets.
+
+[Every PDF of the side-column fixture](results/typography/side-paper-placed.json)
+now prints all its characters inside the sheet and the column.
+Run `side_paper.py` with `--before` on the earlier receipt and
+`--verify`. The seven sheets that were complete are unchanged.
+
+A control build of 6a79e1838 replayed 35 sets of `mixed.mjs`
+against this revision. Besides these two sets no state changes,
+in Rust or in 1.x. In them 244 states become equal and none that
+was equal stops being so. The differences already present in
+`--insets`, `--emphasis`, `--statements`, `--columns`, `--breaks`,
+`--labels`, `--titles` and `--recover` are the same before and
+after. The 63 stories of `--closing --math` are unchanged too.
