@@ -13402,3 +13402,42 @@ the space left in the original column against the insertion point
 in the current revision. The Word tests in this control use
 catalog words. The separate investigation of Markdown caption
 ownership in Word returns is [#2643](https://github.com/drnachio/postext/issues/2643).
+
+### Review a figure in its original chapter (#2643)
+
+[Inspect all 48 packages](results/word/figure-fields-owners.json)
+at `342de4bbd`. Both JS hosts pass 48/48 independent file checks,
+up from 26/48. Both Rust targets pass 46/48, up from 10/48.
+Cross-family agreement rises from 20/48 to 46/48. Every image,
+styled span count and caption or note projection agrees. Only
+the flowing `group` documents in Rust still print the surrounding
+`:::callout` and `:::` as prose (#2644).
+
+* [478 older reviews](results/word/figure-returns-legacy-owners.json)
+  per reader share input hashes with the original measurements.
+  The four readers preserve 96 unchanged sources, apply 214
+  compatible changes, identify 20 concurrent edits and 20
+  competing revisions, and refuse 128 ambiguous locations.
+  Rust gives 168 extra `docxAmbiguousFigure` diagnostics.
+  A file may include more than one affected fragment.
+* [472 new reviews](results/word/figure-returns-owners.json)
+  per reader preserve 96 unchanged sources, apply 296 changes and
+  report 60 concurrent and 20 copy conflicts. All 472 meet the
+  expected current Markdown, catalog and edit disposition. This
+  test covers the same visible corrections on both sets of exports.
+  The counts change because the printed words now agree.
+* Test two chapters sharing one PNG with only one Markdown
+  override in both orders. Edit both captions in one review.
+  Preserve separate local occurrences for the flowing designs
+  and the effective first occurrence for repeated page prints.
+  See `tests/word_pages/figures.rs` and `word/formatted/figureWords.test.ts`.
+
+[Reproduction and costs](BENCHMARKS.md#word-figure-fields-after-2643)
+include an independent [syntax check](openers/figure_syntax.py)
+before [ADR 277](DECISIONS.md#277--validate-the-enclosing-figure-before-merging-a-word-change-2645).
+The correct address alone leaves 84/156 cases wrong. Six inserts
+contain the closing quotation mark, 36 break attribute or line
+syntax and 42 address a field whose owner, key or delimiter has
+changed. The other 72 include a shifted chapter, legal punctuation
+and brackets, empty edits and ordinary prose. Preserve this
+baseline separately from the ownership test.

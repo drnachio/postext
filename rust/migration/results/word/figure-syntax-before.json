@@ -1,0 +1,813 @@
+{
+  "inputs": "353d0bbe44c897abc6a7896442547da69888526d42849535dddb135c024b0775",
+  "requests": "fde38d62978e5b4d1a390796635f5bc78d028bef8373b251ce28b787b8fd807e",
+  "expected": {
+    "applied": 78,
+    "figure-syntax": 36,
+    "changed-since-export": 42
+  },
+  "wasm": {
+    "counts": {
+      "applied": 72
+    },
+    "failures": {
+      "host-attributes-book-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ]
+    },
+    "hash": "04ca73e41200e4c64f24c6ceb0a718205666b27e78f472cf32edea856993ea3b"
+  },
+  "direct": {
+    "counts": {
+      "applied": 72
+    },
+    "failures": {
+      "host-attributes-book-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-book-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-manuscript-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-quotes": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-brace": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-attributes-facsimile-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-opener": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-opener": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-premature": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-fence-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "host-late-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-book-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-manuscript-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-quotes": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-brace": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-attributes-facsimile-conflict2": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-opener": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-opener": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-premature": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-fence-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-book-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-manuscript-conflict1": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-closer": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-opener": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-conflict0": [
+        "applied",
+        "applied"
+      ],
+      "direct-late-facsimile-conflict1": [
+        "applied",
+        "applied"
+      ]
+    },
+    "hash": "6e0dc1f871a78c3b2ee75e68ab7fb9cb3c5911b12040af5534aab01602ff8db4"
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 52,
+        "ms": [
+          0.335292,
+          0.415458,
+          0.465813
+        ]
+      },
+      "manuscript": {
+        "inputs": 52,
+        "ms": [
+          0.30425,
+          0.380229,
+          0.435604
+        ]
+      },
+      "facsimile": {
+        "inputs": 52,
+        "ms": [
+          0.362271,
+          0.456666,
+          0.505855
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 52,
+        "ms": [
+          0.317667,
+          0.391333,
+          0.4525
+        ]
+      },
+      "manuscript": {
+        "inputs": 52,
+        "ms": [
+          0.288041,
+          0.356479,
+          0.404458
+        ]
+      },
+      "facsimile": {
+        "inputs": 52,
+        "ms": [
+          0.345562,
+          0.445854,
+          0.508396
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 52,
+        "ms": [
+          0.13725,
+          0.151938,
+          0.189959
+        ],
+        "allocations": 736.5,
+        "requestedBytes": 311846.0
+      },
+      "manuscript": {
+        "inputs": 52,
+        "ms": [
+          0.128562,
+          0.139479,
+          0.164771
+        ],
+        "allocations": 732.0,
+        "requestedBytes": 283199.0
+      },
+      "facsimile": {
+        "inputs": 52,
+        "ms": [
+          0.146354,
+          0.165521,
+          0.19825
+        ],
+        "allocations": 733.5,
+        "requestedBytes": 362818.0
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 52,
+        "ms": [
+          0.227625,
+          0.247416,
+          0.257041
+        ]
+      },
+      "manuscript": {
+        "inputs": 52,
+        "ms": [
+          0.206021,
+          0.221605,
+          0.229812
+        ]
+      },
+      "facsimile": {
+        "inputs": 52,
+        "ms": [
+          0.239458,
+          0.254354,
+          0.273625
+        ]
+      }
+    }
+  }
+}

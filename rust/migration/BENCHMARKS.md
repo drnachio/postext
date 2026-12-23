@@ -18630,3 +18630,91 @@ for the entire export / return runs is 355,860,480 / 267,370,496
 for 1.x WASM, 321,437,696 / 261,308,416 for 1.x Node,
 13,959,168 / 5,718,016 for Cargo and 183,517,184 / 127,188,992
 for bare WASM inside Node.
+
+### Word figure fields after #2643
+
+Use `342de4bbd` with the tools at `c5327f457`. Repeat the
+[export procedure](#word-figure-fields-before-2643) in a new
+`D` and preserve the original `before` folder as `OLD`. Keep `n`,
+`w`, `p` and the environment from that procedure. The scripts use
+the same 1.x builders with the updated address handling and the
+native and bare examples with matching Rust sources. Use a new
+prefix for each replay.
+
+```sh
+python3 -B migration/openers/figure_fields.py "$D" "$D/direct" "$D/bare" \
+  --before "$p-fields-before.json" --check "$p-fields-owners.json"
+python3 -B migration/openers/figure_returns.py "$D" "$D/direct" "$D/fresh"
+python3 -B migration/openers/figure_syntax.py "$D/syntax" --prepare "$D" "$D/direct"
+for r in "$OLD" "$D/fresh" "$D/syntax"
+do
+  for h in wasm native bare
+  do
+    POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/owners-$h.jsonl"
+  done
+  env PATH="" "$n/title_review" "$r" > "$r/owners-direct.jsonl"
+done
+python3 -B migration/openers/figure_checks.py "$OLD" "$OLD/owners" --legacy \
+  --before "$p-returns-before.json" --require --check "$p-returns-legacy-owners.json"
+python3 -B migration/openers/figure_checks.py "$D/fresh" "$D/fresh/owners" \
+  --require --check "$p-returns-owners.json"
+python3 -B migration/openers/figure_syntax.py "$D/syntax" --prefix "$D/syntax/owners" \
+  --check "$p-syntax-before.json"
+```
+
+Medians of per-input p50 / p95 / p99 in ms, M4 with 32 GiB.
+Same 5 warm-ups and 101 measured iterations. A reference export
+is also made on the JS paths. The old and new archive sets have
+different counts. Use the old set for the reader comparison.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .795084 / .989333 / 1.165771 | .874667 / 1.052250 / 1.183229 | .414042 / .495896 / .613145 |
+| 1.x Node | .750563 / .904041 / 1.062375 | .830959 / .969938 / 1.084874 | .372437 / .473583 / .574104 |
+| Cargo | .455562 / .484874 / .504063 | .425667 / .444688 / .481395 | .268708 / .280375 / .296188 |
+| Bare WASM | .533562 / .638020 / .707417 | .495042 / .559021 / .599083 | .331166 / .348291 / .398479 |
+
+| Old archives | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .373125 / .409333 / .482042 | .349041 / .369000 / .439416 | .470416 / .503750 / .593229 |
+| 1.x Node | .355584 / .376042 / .440667 | .330459 / .342208 / .401917 | .451625 / .469229 / .553917 |
+| Cargo | .151500 / .154375 / .158084 | .141792 / .144959 / .149542 | .182667 / .186125 / .189604 |
+| Bare WASM | .257666 / .272208 / .289000 | .237833 / .249041 / .259125 | .313583 / .323916 / .340104 |
+
+| New archives | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .372624 / .419209 / .497500 | .348730 / .373980 / .455438 | .472604 / .506583 / .606541 |
+| 1.x Node | .352417 / .378541 / .470938 | .331146 / .347541 / .419271 | .451979 / .475625 / .576625 |
+| Cargo | .151292 / .155105 / .158875 | .142334 / .145604 / .150167 | .178729 / .183875 / .188084 |
+| Bare WASM | .259250 / .269729 / .275250 | .238479 / .247208 / .255770 | .309645 / .318459 / .323667 |
+
+The native facsimile export uses 1,277.5 requests for 1,306,442.5
+bytes at the median. On import the old / new medians are 908 /
+849 requests for 522,733 / 509,871.5 bytes. The old native p95
+rises from .179208 to .186125 ms. Unlike the baseline this includes
+processing the in-range fragments of all 128 previously aborted
+files. The native export and review executables are 15,218,368 and
+2,048,672 bytes. The two bare modules are 17,053,031 and
+2,024,404 bytes. The review example now links the chapter parser.
+
+| Process peak RSS in bytes | Export | Old | New | Syntax |
+| --- | ---: | ---: | ---: | ---: |
+| 1.x WASM | 358,875,136 | 270,581,760 | 266,698,752 | 181,747,712 |
+| 1.x Node | 325,844,992 | 265,289,728 | 263,766,016 | 176,734,208 |
+| Cargo | 14,139,392 | 6,389,760 | 6,062,080 | 5,603,328 |
+| Bare WASM | 184,893,440 | 134,381,568 | 121,241,600 | 120,569,856 |
+
+### Figure delimiters before #2645
+
+The last check above runs [156 other returns](results/word/figure-syntax-before.json).
+They start with the correct location and change both a figure and
+an independent paragraph. The number of cases per format is 52.
+Only 72 satisfy the full expected outcome on any reader. The
+native facsimile uses 733.5 requests for 362,818 bytes at the median.
+
+| Syntax before | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .335292 / .415458 / .465813 | .304250 / .380229 / .435604 | .362271 / .456666 / .505855 |
+| 1.x Node | .317667 / .391333 / .452500 | .288041 / .356479 / .404458 | .345562 / .445854 / .508396 |
+| Cargo | .137250 / .151938 / .189959 | .128562 / .139479 / .164771 | .146354 / .165521 / .198250 |
+| Bare WASM | .227625 / .247416 / .257041 | .206021 / .221605 / .229812 | .239458 / .254354 / .273625 |

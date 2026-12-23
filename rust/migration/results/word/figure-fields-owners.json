@@ -1,0 +1,140 @@
+{
+  "inputs": "100e3d64de180920d0b512514d3c1366af33b7d76480d7be028b31a24a93d10b",
+  "hosts": "aa6dcdb1a0e3149a85f36f01e8054b760d1b8f606475c8512635956f387f1a67",
+  "direct": "802eaa8a5c94eb864e5e94978d3a1152a609db1e7187fb8e0e7f98d46233f20f",
+  "cross": {
+    "counts": {
+      "files": 48,
+      "words": 46,
+      "images": 48,
+      "fields": 48,
+      "bold": 48,
+      "matched": 46
+    },
+    "differences": {
+      "group/book.docx": [
+        "words"
+      ],
+      "group/manuscript.docx": [
+        "words"
+      ]
+    }
+  },
+  "hostChecks": {
+    "counts": {
+      "files": 48,
+      "words": 48,
+      "images": 48,
+      "fields": 48,
+      "bold": 48,
+      "matched": 48
+    },
+    "differences": {}
+  },
+  "directChecks": {
+    "counts": {
+      "files": 48,
+      "words": 46,
+      "images": 48,
+      "fields": 48,
+      "bold": 48,
+      "matched": 46
+    },
+    "differences": {
+      "group/book.docx": [
+        "words"
+      ],
+      "group/manuscript.docx": [
+        "words"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.795084,
+        "p95": 0.989333,
+        "p99": 1.165771,
+        "bytes": 9432.0
+      },
+      "manuscript.docx": {
+        "p50": 0.874667,
+        "p95": 1.05225,
+        "p99": 1.183229,
+        "bytes": 9812.0
+      },
+      "facsimile.docx": {
+        "p50": 0.414042,
+        "p95": 0.495896,
+        "p99": 0.613145,
+        "bytes": 9516.0
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.750563,
+        "p95": 0.904041,
+        "p99": 1.062375,
+        "bytes": 9432.0
+      },
+      "manuscript.docx": {
+        "p50": 0.830959,
+        "p95": 0.969938,
+        "p99": 1.084874,
+        "bytes": 9812.0
+      },
+      "facsimile.docx": {
+        "p50": 0.372437,
+        "p95": 0.473583,
+        "p99": 0.574104,
+        "bytes": 9516.0
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.455562,
+        "p95": 0.484874,
+        "p99": 0.504063,
+        "bytes": 10563.0,
+        "allocations": 5353.5,
+        "allocatedBytes": 1603773.0
+      },
+      "manuscript.docx": {
+        "p50": 0.425667,
+        "p95": 0.444688,
+        "p99": 0.481395,
+        "bytes": 9868.5,
+        "allocations": 5258.0,
+        "allocatedBytes": 1560054.0
+      },
+      "facsimile.docx": {
+        "p50": 0.268708,
+        "p95": 0.280375,
+        "p99": 0.296188,
+        "bytes": 9629.0,
+        "allocations": 1277.5,
+        "allocatedBytes": 1306442.5
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.533562,
+        "p95": 0.63802,
+        "p99": 0.707417,
+        "bytes": 10563.0
+      },
+      "manuscript.docx": {
+        "p50": 0.495042,
+        "p95": 0.559021,
+        "p99": 0.599083,
+        "bytes": 9868.5
+      },
+      "facsimile.docx": {
+        "p50": 0.331166,
+        "p95": 0.348291,
+        "p99": 0.398479,
+        "bytes": 9629.0
+      }
+    }
+  }
+}
