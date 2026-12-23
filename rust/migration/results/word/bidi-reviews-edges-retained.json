@@ -1,0 +1,110 @@
+{
+  "inputs": "60fa4b7fc76e8edd44f3f4669b39c74f8293a05f8e5c0e291c33327044ecc17d",
+  "requests": "bee1e1d5518f726a6a24a2fdca20779b6b9f1f8f50d2260f99887094ab0f0bae",
+  "expected": {
+    "clean": 16,
+    "body": 48
+  },
+  "wasm": {
+    "counts": {
+      "clean": 16,
+      "body": 48
+    },
+    "failures": {},
+    "hash": "c729d4a573f667fe067f0d5ba4a1f2a91dcc6c95dbf63eb5e527771b35406d73",
+    "reasons": {},
+    "source": {
+      "exact": 64
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 16,
+      "body": 48
+    },
+    "failures": {},
+    "hash": "c729d4a573f667fe067f0d5ba4a1f2a91dcc6c95dbf63eb5e527771b35406d73",
+    "reasons": {},
+    "source": {
+      "exact": 64
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          3.780354,
+          18.60752,
+          28.258188
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          7.810708,
+          28.890729,
+          45.390771
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          1.49775,
+          3.502021,
+          4.686208
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          3.642146,
+          6.066646,
+          7.363063
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          0.592626,
+          1.28927,
+          1.779438
+        ],
+        "allocations": 599.0,
+        "requestedBytes": 908041.5
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          0.615687,
+          1.1665,
+          1.764958
+        ],
+        "allocations": 608.0,
+        "requestedBytes": 989799.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          2.021291,
+          12.033938,
+          31.142479
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          1.947687,
+          5.889062,
+          14.118645
+        ]
+      }
+    }
+  }
+}

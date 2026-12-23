@@ -12,14 +12,14 @@ FILES = Path(__file__).resolve().parents[1] / 'results' / 'word'
 ORDER = 'ABBA' * 3
 
 
-def inputs(original, selected, prepare):
-    control = json.loads((FILES / 'proof-reviews-before.json').read_text())
+def inputs(original, selected, prepare, suite):
+    control = json.loads((FILES / f'{suite}-before.json').read_text())
     all_cases = json.loads((original / 'wanted.json').read_text())
     requests = (original / 'requests').read_bytes()
     check(control['inputs'] == fingerprint(all_cases), 'test inputs changed')
     check(control['requests'] == digest(requests), 'test requests changed')
     fixed = {json.loads(r)['id']: r for r in requests.splitlines(True) if '-facsimile-' in json.loads(r)['id']}
-    check(len(fixed) == 298, 'unexpected case count')
+    check(len(fixed) == (32 if suite == 'bidi-reviews-edges' else 298), 'unexpected case count')
     if prepare:
         selected.mkdir()
         (selected / 'requests').write_bytes(b''.join(fixed.values()))
@@ -39,14 +39,15 @@ def read(path, keys):
     return rows, {r['id']: r['result'] for r in rows}
 
 
-def compare(original, selected, prefix, before, guarded, keys, fixed):
+def compare(original, selected, prefix, before, guarded, keys, fixed, suite):
+    # One control run plus four warm-ups before the 101 recorded observations.
     result = dict(order=ORDER, cases=len(fixed), samples=101, warmups=5,
                   requests=digest((selected / 'requests').read_bytes()))
     for host in ('wasm', 'native', 'direct', 'bare'):
         versions = result[host] = {}
         kind = 'wasm' if host in ('wasm', 'native') else 'direct'
-        for label, name, reference in [('A', 'before', before), ('B', 'guarded', guarded)]:
-            control = json.loads((FILES / f'proof-reviews-{name}.json').read_text())
+        for label, name, reference in [('A', 'before', before), ('B', 'retained' if suite == 'bidi-reviews-edges' else 'guarded', guarded)]:
+            control = json.loads((FILES / f'{suite}-{name}.json').read_text())
             _, baseline = read(original / f'{reference}-{host}.jsonl', keys)
             check(fingerprint(baseline) == control[kind]['hash'], reference, host, 'revision baseline')
             expected = {k: baseline[k] for k in fixed}
@@ -68,16 +69,18 @@ def compare(original, selected, prefix, before, guarded, keys, fixed):
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('original', type=Path, help='802 legacy returns with complete revision controls')
+    parser.add_argument('original', type=Path, help='all legacy returns with complete revision controls')
     parser.add_argument('selected', type=Path, help='directory for the fixed-layout subset')
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--prepare', action='store_true')
     action.add_argument('--compare', nargs=3, metavar=('PREFIX', 'BEFORE', 'GUARDED'))
+    parser.add_argument('--boundaries', action='store_true', help='use the 64 continuation tests')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    all_keys, fixed_keys = inputs(args.original, args.selected, args.prepare)
+    suite = 'bidi-reviews-edges' if args.boundaries else 'proof-reviews'
+    all_keys, fixed_keys = inputs(args.original, args.selected, args.prepare, suite)
     if args.compare:
-        data = compare(args.original, args.selected, *args.compare, all_keys, fixed_keys)
+        data = compare(args.original, args.selected, *args.compare, all_keys, fixed_keys, suite)
         if args.output:
             with args.output.open('x') as out:
                 print(json.dumps(data, indent=2, allow_nan=False), file=out)

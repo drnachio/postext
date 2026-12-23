@@ -21041,3 +21041,66 @@ Median native requests and bytes in each mode are 487 and
 258,598.5 B then 496 and 268,522.5 B in the first cohort.
 At the two boundaries they are 597 and 909,758.5 B then
 606.5 and 991,516.5 B.
+
+### Reading a continued paragraph after #2667
+
+Use the [same two sets](#word-continuation-returns-before-2667)
+and the optimized `title_review` binaries from 2df257f3f.
+Check the new prefixes with `--require` and either
+[the full result](results/word/bidi-reviews-retained.json)
+or [the boundary result](results/word/bidi-reviews-edges-retained.json).
+One control, four more warm-ups and 101 samples per test.
+Median p50 / p95 / p99 in ms. RSS in bytes. Native and WASM
+harnesses are 2,222,592 and 2,214,628 bytes compared with
+2,222,192 and 2,212,092 before.
+
+| Cohort | Reader | Ordinary | Embedded | RSS |
+| --- | --- | --- | --- | ---: |
+| Full | 1.x WASM | .404667 / 1.127187 / 1.717625 | 3.700562 / 5.538021 / 6.407021 | 353435648 |
+| Full | 1.x Node | .531542 / 1.489459 / 2.248125 | 3.244083 / 5.147334 / 6.185000 | 346505216 |
+| Full | Rust | .194875 / .509667 / .906813 | .197875 / .507646 / .874396 | 7585792 |
+| Full | Rust WASM | .398334 / .989208 / 1.723188 | .401438 / 1.025771 / 1.734750 | 135987200 |
+| Edges | 1.x WASM | 3.780354 / 18.607520 / 28.258188 | 7.810708 / 28.890729 / 45.390771 | 255606784 |
+| Edges | 1.x Node | 1.497750 / 3.502021 / 4.686208 | 3.642146 / 6.066646 / 7.363063 | 257687552 |
+| Edges | Rust | .592626 / 1.289270 / 1.779438 | .615687 / 1.166500 / 1.764958 | 7290880 |
+| Edges | Rust WASM | 2.021291 / 12.033938 / 31.142479 | 1.947687 / 5.889062 / 14.118645 | 105824256 |
+
+These runs coincided with release builds on the same M4.
+The one-minute load average reached 36.78. Keep the high
+tail measurements. Use the interleaved comparison below
+to assess the change. Median requests and bytes in the
+full set stayed at 487 and 258,598.5 B without embedding,
+496 and 268,522.5 B with embedding. At the two boundaries
+the new numbers are 599 and 908,041.5 B then 608 and
+989,799.5 B. A smaller output can also reflect a corrected
+decision to leave the underlying source untouched.
+
+For interleaved runs use `A` for the previous readers and
+`B` for the updated ones. Run all four readers sequentially
+on the selected files for each letter in `ABBAABBAABBA`.
+Use names such as `passA0-direct.jsonl` through
+`passA11-bare.jsonl` in the selected directory. Supply the
+complete controls for the same 64 inputs as `OLD` and `NEW`.
+
+```sh
+C="$D/edge-cost"
+python3 -B "$o/paired_emphasis.py" "$D/edges" "$C" --boundaries --prepare
+# Run the four readers in each of the twelve passes.
+python3 -B "$o/paired_emphasis.py" "$D/edges" "$C" --boundaries --compare pass "$OLD" "$NEW"
+```
+
+The [12 paired passes](results/word/bidi-reviews-pairs.json)
+check each side against its own complete revision, 1,536
+comparisons. Median of six passes per version in ms for 32
+unembedded responses. Native allocations rose by two requests
+while requested bytes fell by 1,717 B. The before reader
+returned the wrong Markdown in all 32 cases. The new reader
+can return an unchanged document where the old reader applied
+a deletion. The host also ran other work during these passes.
+
+| Reader | Earlier p50 / p95 / p99 | Retained p50 / p95 / p99 |
+| --- | --- | --- |
+| 1.x WASM | 2.548364 / 4.882875 / 6.228521 | 2.266406 / 4.429625 / 5.644042 |
+| 1.x Node | 2.479907 / 4.757041 / 5.740302 | 2.296927 / 4.561281 / 5.651750 |
+| Rust | .576542 / 1.308135 / 1.980563 | .481803 / 1.092323 / 1.610656 |
+| Rust WASM | 1.185594 / 2.482042 / 3.473656 | 1.089500 / 2.384459 / 3.212864 |

@@ -14895,3 +14895,37 @@ trials per reader lose the space, including `overthat` for
 the intended `over that`. This simulated loss concerns a
 separator at the end of a fragment. A join inside a single
 text box is tested separately.
+
+### Protecting a continued Word paragraph (#2667)
+
+The same [396 returns](results/word/bidi-reviews-retained.json)
+now give 264 clean imports and 132 intended edits in **each**
+reader. The [64 independent boundary cases](results/word/bidi-reviews-edges-retained.json)
+give 16 clean imports and 48 intended edits. This includes
+corrections to the first word on the next page, both embedding
+choices and both writers. Every changed source is checked as
+a complete string. The 1.x JS readers use the two original hosts.
+Rust runs with an empty executable path and in a WASM instance
+without imports. The input and request digests agree with the
+[two prior results](#a-closing-break-removed-in-an-independent-save-before-2667).
+
+When two returned parts of a block are present and in source
+order, the review readers recognize a generated closing break
+by its unmapped position outside any atom. They restore a
+missing break in the comparison buffer. They match corrections
+on either side independently so that a letter common to both
+corrections cannot be matched across the separator. Newline
+restoration also shifts the positions of later comments,
+tracked changes, equations and character styles. This leaves
+the source, saved Word file and map untouched.
+
+An absent generated closing break alone cannot express a request
+to join the two words across boxes. Make such a change in the
+source. A deliberate join inside a single box is still an edit.
+Code blocks, authored breaks, missing parts, an explicit space
+and overlapping ranges stay on their existing paths. Targeted
+tests also cover a generated hyphen, a supplementary character,
+comments and an edit following a split. The four readers replayed
+7,954 earlier review requests apiece with no changed results.
+This covers previously recorded approvals and conflicts as well
+as edits. It does not characterize arbitrary DOCX editors.

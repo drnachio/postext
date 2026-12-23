@@ -1,0 +1,110 @@
+{
+  "inputs": "256ee5737f30f7013f73947eccd0a6d98ffb369091d43733c1aa73646fa48025",
+  "requests": "b94f2c70169a83fdd41fb95bae59f9d6ad11ba2c1a306a9eca2af8ba94fadc40",
+  "expected": {
+    "clean": 264,
+    "body": 132
+  },
+  "wasm": {
+    "counts": {
+      "clean": 264,
+      "body": 132
+    },
+    "failures": {},
+    "hash": "dc8f95f013933b092e9756e0fbba30375101461b05191e2f0b427b2d63dddf75",
+    "reasons": {},
+    "source": {
+      "exact": 396
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 264,
+      "body": 132
+    },
+    "failures": {},
+    "hash": "dc8f95f013933b092e9756e0fbba30375101461b05191e2f0b427b2d63dddf75",
+    "reasons": {},
+    "source": {
+      "exact": 396
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.404667,
+          1.127187,
+          1.717625
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          3.700562,
+          5.538021,
+          6.407021
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.531542,
+          1.489459,
+          2.248125
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          3.244083,
+          5.147334,
+          6.185
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.194875,
+          0.509667,
+          0.906813
+        ],
+        "allocations": 487.0,
+        "requestedBytes": 258598.5
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          0.197875,
+          0.507646,
+          0.874396
+        ],
+        "allocations": 496.0,
+        "requestedBytes": 268522.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.398334,
+          0.989208,
+          1.723188
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          0.401438,
+          1.025771,
+          1.73475
+        ]
+      }
+    }
+  }
+}
