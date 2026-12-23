@@ -155,6 +155,10 @@ pub(super) fn callouts(snapshot: &Snapshot) -> Value {
     json!({"pages":pages,"boxes":boxes})
 }
 
+fn ordinary(snapshot: &Snapshot, f: &postext_engine::Fragment) -> bool {
+    !f.hidden && matches!(snapshot.interchange_kind(f), "paragraph" | "listItem" | "blockquote" | "heading")
+}
+
 // Preserve each placed child and its exchange address. The statement
 // probe distinguishes an inserted paragraph from an inset heading.
 pub(super) fn statements(snapshot: &Snapshot) -> Value {
@@ -164,7 +168,7 @@ pub(super) fn statements(snapshot: &Snapshot) -> Value {
         let axes = snapshot.styles().page.page_to_flow(page.trim);
         for f in page.fragments.iter() {
             let kind = snapshot.interchange_kind(f);
-            if f.hidden || !matches!(kind, "paragraph" | "listItem" | "blockquote" | "heading") {
+            if !ordinary(snapshot, f) {
                 continue;
             }
             let lines = f
@@ -422,5 +426,66 @@ pub(super) fn quality(snapshot: &Snapshot) -> Value {
     result["placement"] = Value::Array(placement);
     result["content"] = Value::Array(content);
     result["tables"] = Value::Array(tables);
+    result
+}
+
+// Preserve the original column probe. For the independent note probe
+// classify each projected paragraph just once by its native role, then
+// inspect note floats and their occupied areas as well as the body.
+pub(super) fn note_positions(snapshot: &Snapshot) -> Value {
+    use postext_engine::Inline;
+    let mut result = quality(snapshot);
+    let mut projected = std::mem::take(result["rows"].as_array_mut().unwrap()).into_iter();
+    let mut body = Vec::new();
+    let mut notes = Vec::new();
+    let mut areas = Vec::new();
+    let mut citers = std::collections::BTreeMap::new();
+    let mut boxes = result["boxes"].as_array_mut().unwrap().iter_mut();
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            if let Some(frame) = &f.callout {
+                // In this set the frames are plain, with no tab, rule or
+                // title. Like the body rows they use logical exchange axes.
+                assert!(frame.header.is_empty() && frame.label.is_none() && frame.column_rules().next().is_none());
+                boxes.next().unwrap()["frame"] = rect(axes.bounds(f.bounds));
+            }
+            if !ordinary(snapshot, f) {
+                continue;
+            }
+            let mut row = projected.next().unwrap();
+            let index = snapshot.interchange_index(f);
+            assert_eq!(row["index"], index);
+            if let Role::Note(id) = &f.role {
+                let lines = row["lines"].take();
+                notes.push(json!({"page":page.index, "column":f.column, "id":id.as_ref(),
+                    "index":index, "frame":rect(axes.bounds(f.bounds)), "lines":lines}));
+            } else {
+                if let Some(b) = snapshot.block(f.block) {
+                    for s in b.text.spans.iter() {
+                        if let Inline::Footnote(key) = &s.role {
+                            citers.entry(key.as_ref()).or_insert(index);
+                        }
+                    }
+                }
+                body.push(row);
+            }
+        }
+        for area in page.note_areas.iter() {
+            let ids = page.fragments[area.fragments.clone()]
+                .iter()
+                .map(|f| {
+                    let Role::Note(id) = &f.role else { panic!("non-note in note area") };
+                    id.as_ref()
+                })
+                .collect::<Vec<_>>();
+            areas.push(json!([page.index, area.column, rect(axes.bounds(area.bounds)), ids]));
+        }
+    }
+    assert!(projected.next().is_none() && boxes.next().is_none());
+    result["rows"] = Value::Array(body);
+    result["citers"] = json!(citers);
+    result["notes"] = Value::Array(notes);
+    result["areas"] = Value::Array(areas);
     result
 }

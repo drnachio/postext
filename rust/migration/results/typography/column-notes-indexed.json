@@ -1,0 +1,279 @@
+{
+  "inputs": "3ba955d41a22e60074370ff2998ded55742b325858ff7a4149a866efe07caf1c",
+  "reference": "cf068382338b0eb5dae0f7fb3a962ef9bf26fee58144173feacadbc5875eae75",
+  "direct": "33cbddb5e204ea814f1b226ddd092e917619a6e2d5c0ebc6928f43fcb16e1b58",
+  "totals": {
+    "states": 116,
+    "pages": 210,
+    "boxes": 70,
+    "blocks": 1742,
+    "lines": 1742,
+    "markers": 0
+  },
+  "equal": {
+    "all": 82,
+    "pages": 116,
+    "frames": 114,
+    "headings": 116,
+    "order": 102,
+    "generated": 116,
+    "markers": 116,
+    "text": 116,
+    "sources": 116,
+    "positions": 82,
+    "warnings": 115,
+    "objects": 116,
+    "content": 116,
+    "placement": 115,
+    "citers": 116,
+    "areas": 102,
+    "anchors": 116,
+    "placementOfNotes": 102,
+    "noteLines": 115
+  },
+  "different": {
+    "notes/flow/long/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/long/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "notes/flow/deferred/open": [
+      "positions"
+    ],
+    "notes/flow/deferred/edit": [
+      "positions"
+    ],
+    "notes/legacy/deferred/open": [
+      "positions"
+    ],
+    "notes/legacy/deferred/edit": [
+      "positions"
+    ],
+    "notes/flow/deferredBox/open": [
+      "positions"
+    ],
+    "notes/flow/deferredBox/edit": [
+      "positions"
+    ],
+    "notes/legacy/deferredBox/open": [
+      "positions"
+    ],
+    "notes/legacy/deferredBox/edit": [
+      "positions"
+    ],
+    "notes/flow/deferredGroup/open": [
+      "positions"
+    ],
+    "notes/flow/deferredGroup/edit": [
+      "positions"
+    ],
+    "notes/legacy/deferredGroup/open": [
+      "positions"
+    ],
+    "notes/legacy/deferredGroup/edit": [
+      "positions"
+    ],
+    "notes/flow/spreadEnd/open": [
+      "positions"
+    ],
+    "notes/flow/spreadEnd/edit": [
+      "positions"
+    ],
+    "notes/legacy/spreadEnd/open": [
+      "positions"
+    ],
+    "notes/legacy/spreadEnd/edit": [
+      "positions"
+    ],
+    "notes/flow/spreadTerminal/open": [
+      "positions"
+    ],
+    "notes/flow/spreadTerminal/edit": [
+      "positions"
+    ],
+    "notes/legacy/spreadTerminal/open": [
+      "positions"
+    ],
+    "notes/legacy/spreadTerminal/edit": [
+      "positions"
+    ],
+    "notes/flow/horizontal-deferred/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/horizontal-deferred/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferred/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferred/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/horizontal-deferredBox/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/horizontal-deferredBox/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferredBox/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferredBox/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/horizontal-deferredGroup/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/flow/horizontal-deferredGroup/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferredGroup/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "notes/legacy/horizontal-deferredGroup/edit": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 70,
+    "referencePages": 210,
+    "referenceObjects": 0,
+    "directBoxes": 70,
+    "directPages": 210,
+    "directObjects": 0,
+    "samePayloads": 115,
+    "referenceNotes": 200,
+    "directNotes": 200,
+    "direct/float-convergence": 1
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.2708335,
+          1.651896,
+          2.9131875000000003
+        ],
+        "changed": [
+          0.2497085,
+          1.7522495,
+          3.2821249999999997
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.32589599999999996,
+          2.0546875,
+          3.9248545000000004
+        ],
+        "changed": [
+          0.3027705,
+          1.7926665,
+          3.034917
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.2890625,
+          1.1381875,
+          1.932375
+        ],
+        "edit": [
+          0.0581455,
+          0.48508300000000004,
+          0.782125
+        ]
+      },
+      "requests": {
+        "compose": [
+          1458.5,
+          1458.5,
+          1458.5
+        ],
+        "edit": [
+          837.0,
+          837.0,
+          837.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          287570.5,
+          287570.5,
+          287570.5
+        ],
+        "edit": [
+          139343.0,
+          139343.0,
+          139343.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.4670625,
+          1.98075,
+          2.692104
+        ],
+        "edit": [
+          0.074354,
+          0.7722089999999999,
+          1.1270419999999999
+        ]
+      }
+    }
+  }
+}
