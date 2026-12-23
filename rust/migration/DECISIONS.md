@@ -7335,3 +7335,37 @@ evidence of an addition to the adjacent source paragraph.
 * Check each writer against the complete revision operation and an
   independent office save. A byte-stable output with a correct XML
   projection can still be unsafe to reimport.
+
+## 269 — Keep heading artwork separate from the InDesign body story (#2628)
+
+An advanced heading has one semantic owner and several visible objects.
+Treating every line as a body paragraph allows InDesign to move a
+label into the previous column and loses the objects without text.
+The [control packages](results/heading-exchange-flow.json) show the
+effect for both a page opener and an in-column design.
+
+* Use the already positioned elements in paint order. Each label
+  becomes an editable story in its own frame. Keep the assigned
+  rectangle, not just the ink width. A frame's physical position and
+  an inset for the line's first glyph are different quantities.
+  Preserve the heading level for a column overlay and the opener
+  role for a page band. Do not send a design frame through the
+  body threading or callout grouping pass.
+* Share the native picture and vector writers. Keep an image's crop,
+  bytes, real alternative and optional linked companion. Paint a
+  text panel before the text. Place rules on the centre of their
+  inking rectangle and preserve its shorter dimension as the weight.
+  Title coordinates are already in physical page space.
+* Keep the expanded destinations of the actual elements. Emit text
+  sources for label links and page-item sources for linked art.
+  Resolve local destinations to InDesign pages using the same index
+  as body links. Retain the component's real external address. The
+  original JS package omits the design links and writes the body's
+  fragment as a URL. Require the precise original and native
+  projections separately. A link to another leaf of this publication
+  must stay in the document.
+* The ordinary heading remains available on the VDT. It must not be
+  emitted a second time. Check both package targets, import the
+  resulting stories and retain the independent desktop application
+  gate. An XML inspection cannot predict overset in a recipient's
+  installation.

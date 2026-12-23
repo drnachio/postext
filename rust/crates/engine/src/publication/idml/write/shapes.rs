@@ -51,7 +51,7 @@ impl Writer<'_> {
         let (matrix, path) = self.space.geometry(r.rect, r.rotate);
         let mut out = format!(
             r#"<Rectangle Self="{}" ContentType="Unassigned" ItemLayer="ulayer" ItemTransform="{matrix}" AppliedObjectStyle="ObjectStyle/$ID/[None]"{paint}"#,
-            self.ids.next()
+            self.item_id(r.link.as_ref())
         );
         if let Some(name) = name {
             attr(&mut out, "Name", Attr(name))
@@ -70,7 +70,7 @@ impl Writer<'_> {
         let b = self.space.to_spread(Point::new(r.x2, r.y2));
         let mut out = format!(
             r#"<GraphicLine Self="{}" ContentType="Unassigned" ItemLayer="ulayer" ItemTransform="1 0 0 1 0 0" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="Swatch/None" StrokeColor="{}" StrokeWeight="{}""#,
-            self.ids.next(),
+            self.item_id(r.link.as_ref()),
             Attr(&p.id),
             N(r.width_px * self.k)
         );

@@ -1,9 +1,10 @@
 //! Borrow the native tree and project its physical placements directly.
 //! No display serializer or intermediate document JSON is involved.
+mod heading;
 mod objects;
 mod page;
 mod text;
-use super::{CancellationToken, ExportOptions, Layout, Result, input::*};
+use super::{CancellationToken, ExportOptions, Layout, Result, input::*, sections::Target};
 use crate::{
     Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
     publication::sheet_rect,

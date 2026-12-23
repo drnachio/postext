@@ -86,11 +86,7 @@ impl Writer<'_> {
         let original = p.original.as_ref().filter(|_| !svg && self.options.originals).filter(available);
         let file = pdf.or(original).unwrap_or(&p.file_id);
         let (matrix, path) = self.space.geometry(p.rect, p.rotate);
-        let frame = self.ids.next();
-        if let Some(url) = p.poster.as_deref().and_then(|poster| poster.link.as_ref()) {
-            use super::sections::{Source, Target};
-            self.links.push((Source::Frame { id: self.ids.next(), frame: frame.clone() }, Target::Url(url.clone())));
-        }
+        let frame = self.item_id(p.link.as_ref());
         let start = out.len();
         write!(
             out,
@@ -193,7 +189,7 @@ impl Writer<'_> {
             r#"<Link Self="{link}" LinkResourceURI="file:{}" StoredState="{state}" LinkClassID="35906" LinkClientID="257" LinkResourceModified="false" ShowInUI="true" CanEmbed="true" CanUnembed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport"/></{tag}></Rectangle>"#,
             Attr(&self.media[file].path)
         )?;
-        if let Some((video, mapping)) = p.poster.as_deref().and_then(|poster| poster.controls.as_ref()) {
+        if let Some((video, mapping)) = p.controls.as_deref() {
             self.controls(out, video, *mapping)?;
         }
         Ok(())

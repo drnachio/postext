@@ -61,7 +61,10 @@ impl Projection<'_> {
                 })
                 .collect();
             s.columns.push(Column {
-                bbox: c.bounds,
+                // The final band can be balanced into a shorter frame.
+                // The thread, its clipping test and the painted column
+                // must use the same physical rectangle.
+                bbox: c.flow_bounds,
                 band: Some(c.band),
                 kind: if c.spanning { "span" } else { "main" }.into(),
                 blocks,
@@ -72,6 +75,10 @@ impl Projection<'_> {
             self.cancel.check()?;
             if f.floating {
                 s.floats.push(block(i, f))
+            }
+            if let Some(band) = p.heading_band(i).filter(|b| b.advanced) {
+                self.heading(&mut s.items, f, band)?;
+                continue;
             }
             if let Some(frame) = f.callout.as_ref() {
                 let (rect, rotate) = sheet_rect(f.bounds, f.transform);
@@ -103,7 +110,7 @@ impl Projection<'_> {
                 s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(color)), ..Default::default() }));
             }
             let clip = (!f.floating && f.parent.is_none() && f.callout.is_none() && f.transform == Transform::IDENTITY)
-                .then(|| p.columns.get(f.column).map(|c| c.bounds))
+                .then(|| p.columns.get(f.column).map(|c| c.flow_bounds))
                 .flatten();
             self.fragment(&mut s.items, f, clip)?;
         }

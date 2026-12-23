@@ -42,7 +42,6 @@ impl Projection<'_> {
     pub(super) fn image(&mut self, image: &Image, transform: Transform) -> Result<Picture> {
         let doc = self.view.document();
         if let Some(video) = &image.video {
-            let mut poster = Poster { link: image.video_link().map(String::from), controls: None };
             let alt = image.alternative(doc);
             let mut out = if image.file.is_some() {
                 let id = image.artwork_file(doc)?;
@@ -51,9 +50,6 @@ impl Projection<'_> {
                     return Err(crate::Error::Limit("IDML image bytes"));
                 }
                 self.assets.entry(id.into()).or_insert(still.bytes);
-                if video.play_mark.is_some() || video.qr.is_some() {
-                    poster.controls = Some((video.clone(), image.control_transform(transform).then(transform)));
-                }
                 let (rect, rotate) = sheet_rect(image.bounds, transform);
                 Picture {
                     file_id: id.into(),
@@ -69,7 +65,10 @@ impl Projection<'_> {
                 self.vector(&svg, alt, image.bounds, transform)
             };
             out.alt_is_label = image.decorative;
-            out.poster = Some(Box::new(poster));
+            out.link = image.video_link().map(|href| Target::Url(href.to_owned()));
+            if image.file.is_some() && (video.play_mark.is_some() || video.qr.is_some()) {
+                out.controls = Some(Box::new((video.clone(), image.control_transform(transform).then(transform))));
+            }
             return Ok(out);
         }
         let resource = doc.resource(&image.id);

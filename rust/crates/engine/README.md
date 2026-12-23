@@ -3213,6 +3213,16 @@ name. A missing file in a native snapshot still returns a
 resource error. Supplying a name or description cannot replace
 the asset.
 
+An advanced heading exports its visible labels as independent editable
+stories. The ordinary heading is still present in the Rust tree for
+editing, without a second printed copy. Artwork and its alternative
+use the usual embedded or linked picture policy. Text links keep
+their destinations. A rule, panel or illustration can point to
+another leaf or an external URL using a page-item source. A receiving
+application can reflow the body without moving labels into its story.
+See the [editable heading checks](../../migration/CONFORMANCE.md#editable-indesign-heading-artwork-2628)
+for the scope of the comparison.
+
 ### Preview an IDML conversion
 
 Choose a reading order and inspect a proposed conversion before loading

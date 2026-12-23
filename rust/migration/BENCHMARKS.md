@@ -17836,3 +17836,27 @@ runs overlapped one another, compilation and the full test suite.
 The combined historical job took 705.30 seconds and reached
 931,053,568 bytes maximum RSS. Reading the largest editable archives
 remains a background operation.
+
+## Retained InDesign heading output before #2634
+
+[Measured files](results/heading-exchange-idml.json) and [inspection
+commands](CONFORMANCE.md#editable-indesign-heading-artwork-2628).
+These are the same JS controls as the earlier two-page export.
+Each native writer now includes the three label stories and the plate,
+its alternative, the vector rule and link destinations. Median, p95
+and p99 are in ms, with 101 exports after five warmups on an Apple
+M4 with 32 GiB.
+
+| Position | JS with WASM | JS with Node addon | Native Rust | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Page | 2.371 / 8.343 / 30.810 | 1.217 / 5.935 / 9.124 | 0.346 / 0.943 / 1.014 | 0.544 / 1.193 / 1.328 |
+| Column | 1.185 / 4.376 / 6.381 | 1.341 / 5.923 / 8.121 | 0.376 / 0.867 / 0.989 | 0.442 / 1.094 / 1.285 |
+
+The page-wide case increased from 1,375 requests and 728,986 bytes to
+1,791 and 871,643. The earlier smaller file omitted the illustration.
+The column case took 1,799 requests and 871,956 bytes. The two
+10,805- and 10,820-byte outputs agree between native and bare Rust.
+The combined publication probes used 15,073,568 bytes for native
+code and 16,901,545 for WASM. The module ended with 10,747,904 bytes
+of linear memory. This is the baseline for the [indent
+comparison](CONFORMANCE.md#line-measure-and-paragraph-indents-2634).

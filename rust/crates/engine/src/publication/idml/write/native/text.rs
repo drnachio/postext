@@ -64,7 +64,25 @@ fn chip(value: &crate::Chip) -> Inline {
     }
 }
 
+impl Run {
+    pub(super) fn destination(&mut self, link: Option<Target>) {
+        match link {
+            Some(Target::Page(page)) => self.page_link = Some(page),
+            Some(Target::Url(url)) => self.href = Some(url),
+            None => {}
+        }
+    }
+}
+
 impl Projection<'_> {
+    pub(super) fn destination(&self, href: &str) -> Option<Target> {
+        if let Some(key) = href.strip_prefix('#') {
+            self.target(key).map(Target::Page)
+        } else {
+            Some(Target::Url(href.to_owned()))
+        }
+    }
+
     pub(super) fn fragment(&mut self, out: &mut Vec<Item>, f: &Fragment, clip: Option<Rect>) -> Result<()> {
         let b = self.view.block(f.block);
         let style = b.map(|b| self.view.styles().of(b));
@@ -118,6 +136,18 @@ impl Projection<'_> {
         align: Option<Alignment>,
     ) -> Result<Text> {
         let local = lines.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
+        self.framed_text(lines, source, role, transform, align, local)
+    }
+
+    pub(super) fn framed_text(
+        &mut self,
+        lines: &[PlacedLine],
+        source: Option<&markup::Text>,
+        role: &str,
+        transform: Transform,
+        align: Option<Alignment>,
+        local: Rect,
+    ) -> Result<Text> {
         let (mut bbox, mut rotate) = sheet_rect(local, transform);
         let mut delta = Point::new(bbox.x - local.x, bbox.y - local.y);
         let vertical = lines.first().is_some_and(|l| l.line.writing.vertical());
@@ -154,7 +184,18 @@ impl Projection<'_> {
                 line_height: l.height,
                 runs,
                 map,
-                align: alignment(align.unwrap_or(Alignment::Start), l.rtl).into(),
+                // Last lines and ragged fallbacks use natural spaces.
+                // IDML makes the frame allowance and paragraph decisions
+                // from the alignment the engine actually applied.
+                align: alignment(
+                    match align {
+                        Some(Alignment::Justify) if l.space_ratio.is_none() => Alignment::Start,
+                        Some(a) => a,
+                        None => Alignment::Start,
+                    },
+                    l.rtl,
+                )
+                .into(),
                 last: l.last,
                 rtl: l.rtl,
                 vertical,
@@ -192,11 +233,7 @@ impl Projection<'_> {
         let span = |i: u32| source?.spans.get(i as usize);
         if let Some(s) = r.hyperlink_span().or(r.span).and_then(span) {
             if let Some(link) = s.hyperlink() {
-                if let Some(id) = link.strip_prefix('#') {
-                    out.page_link = self.target(id);
-                } else {
-                    out.href = Some(link.to_string())
-                }
+                out.destination(self.destination(link));
             } else if let crate::Inline::Reference(id) = &s.role {
                 out.page_link = self.target(id);
             }

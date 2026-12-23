@@ -55,6 +55,14 @@ fn frame_box<'a>(page: &Sheet, f: &'a Frame, entries: &[Entry<'_>]) -> Placement
 }
 
 impl Writer<'_> {
+    pub(super) fn item_id(&mut self, target: Option<&super::sections::Target>) -> String {
+        let frame = self.ids.next();
+        if let Some(target) = target {
+            let item = super::sections::Source::Frame { id: self.ids.next(), frame: frame.clone() };
+            self.links.push((item, target.clone()));
+        }
+        frame
+    }
     pub(super) fn graphic(&mut self, out: &mut String, it: &Item, index: usize) -> Result<()> {
         match it {
             Item::Text(_) => (),

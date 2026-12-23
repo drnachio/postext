@@ -171,6 +171,27 @@ def changes(js, rust):
     return issues
 
 
+def heading_stories(before, current):
+    """Match all positioned objects and keep each deliberate link difference visible."""
+    check(current['input'] == before['input'] and current['reference'] == before['reference'], 'new controls')
+    a, b = before['native'], current['native']
+    check(a.keys() == b.keys() and len(b) == 10, 'case count')
+    for key, file in b.items():
+        if not key.endswith('.idml'):
+            check(file == a[key], 'unrelated package change', key)
+            continue
+        old, direct, original = [v[key]['data'] for v in (a, b, current['reference'])]
+        check(old['stories'] == 1 and not old['design'], 'unexpected baseline', key)
+        check(original['stories'] == direct['stories'] == 4, 'body and three labels', key)
+        # Compare ordered objects including styles, positions, paths,
+        # plate bytes, crop transform and alternative text.
+        check(len(direct['design']) == 5 and direct['design'] == original['design'], 'artwork', key)
+        check(direct['body'] == original['body'] and len(direct['body']) == 2, 'thread', key)
+        check(original['links'] == [['First', '#light'], ['light.', '#light']], 'legacy links', key)
+        check(direct['links'] == [['First light', 'pg1'], ['Cape Verde', 'https://example.org/lantern'],
+                                  ['First light.', 'pg0']], 'native destinations', key)
+
+
 def sizing(old, current):
     """Only enlarge the three designed text boxes and correct their pitch."""
     check(current['input'] == old['input'], 'changed fixture')
@@ -207,6 +228,7 @@ def main():
         parser.add_argument('--' + arg, type=Path)
     parser.add_argument('--plates', action='store_true')
     parser.add_argument('--sizing', type=Path)
+    parser.add_argument('--stories', type=Path)
     args = parser.parse_args()
     files = FILES + ('embedded.docx',) if args.plates else FILES
     hosts = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
@@ -223,6 +245,8 @@ def main():
             check(record[field] == old[field], field)
     if args.sizing:
         sizing(json.loads(args.sizing.read_text()), record)
+    if args.stories:
+        heading_stories(json.loads(args.stories.read_text()), record)
     if args.check:
         old = json.loads(args.check.read_text())
         for field in record:

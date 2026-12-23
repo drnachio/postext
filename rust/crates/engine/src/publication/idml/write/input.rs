@@ -181,6 +181,8 @@ pub(super) struct Inline {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Rule {
+    #[serde(skip)]
+    pub link: Option<super::sections::Target>,
     pub x1: f64,
     pub x2: f64,
     pub y1: f64,
@@ -193,6 +195,8 @@ pub(super) struct Rule {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Rectangle {
+    #[serde(skip)]
+    pub link: Option<super::sections::Target>,
     pub rect: Rect,
     pub fill: Option<String>,
     pub stroke: Option<String>,
@@ -235,11 +239,12 @@ pub(super) struct Cell {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Picture {
-    pub rect: Rect,
-    /// Resolved native artwork and link policy. External display
-    /// traces already carry their own primitives.
     #[serde(skip)]
-    pub poster: Option<Box<Poster>>,
+    pub link: Option<super::sections::Target>,
+    pub rect: Rect,
+    /// External display traces already carry their own controls.
+    #[serde(skip)]
+    pub controls: Option<Box<(Arc<crate::vdt::Video>, crate::Transform)>>,
     pub file_id: String,
     pub pdf_file_id: Option<String>,
     pub original: Option<String>,
@@ -250,12 +255,6 @@ pub(super) struct Picture {
     pub crop: Option<Rect>,
     pub rotate: f64,
     pub flip_h: bool,
-}
-
-#[derive(Debug, Clone)]
-pub(super) struct Poster {
-    pub link: Option<String>,
-    pub controls: Option<(Arc<crate::vdt::Video>, crate::Transform)>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

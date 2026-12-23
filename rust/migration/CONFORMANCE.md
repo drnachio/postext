@@ -12696,3 +12696,40 @@ as before. Recheck them with `--historical DIR --log NAME` in place of
 `--current-only`. No change was required to the earlier evidence. The
 corpus has separate original and returned chapter comparisons. It
 does not emulate the hidden title mutations from the synthetic controls.
+
+## Editable InDesign heading artwork (#2628)
+
+Repeat the [publication setup](#expanded-styled-and-neutral-word-stories-2628)
+with the same JS input and the two Rust targets. From `rust/`, run
+
+~~~sh
+p=migration/results/heading
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --plates \
+  --stories "$p-exchange-flow.json" --check "$p-exchange-idml.json"
+cargo test --locked --all-features -p postext-engine --test idml_heading --test idml_write --test video
+~~~
+
+[Recorded projections](results/heading-exchange-idml.json) cover one
+page-wide band and one in-column overlay. Each sheet retains three
+label frames in design order, a plate with its exact PNG bytes, crop
+transform and alternative, and a one-point rule. The body spans its
+two linked frames in a fourth story. The two native outputs agree
+byte for byte. The checker requires unchanged Word packages and
+compares the IDML story contents, applied style names and all four
+edges of every placed element against the original. It also checks
+the designed links from the title to the second leaf and the lead to
+the authored URL. These were absent from the JS output. The original
+body link was split around a space with a literal `#light` URL.
+Rust retains the clickable phrase as one link, including the final
+punctuation, with the first leaf as its destination.
+
+The native tests [read the packages back](../crates/engine/tests/idml_heading.rs)
+in 16 combinations of span, threading, line breaks and companion
+policy. The extra panel control checks linked rules, fills and a
+resource link. All frame identifiers resolve inside the package.
+The existing 19 display traces were replayed via Rust and read on
+both JS backends, covering 3,394 stories and 6,618 pages on each.
+All 28 native poster cases retain the earlier publication evidence.
+The procedure for [style properties](#line-measure-and-paragraph-indents-2634)
+measures a separate right-indent problem. InDesign desktop checks
+remain part of #2471.
