@@ -13962,3 +13962,22 @@ readers retain list markers in the copy and line-end hyphens
 in `runWide`. Reflowable readers retain list items but omit
 10 labels and print two authored titles without their uppercase
 transformation.
+
+### Callout fields across the bindings (#2647, #2450)
+
+The [session contract and examples](../crates/session/README.md#read-a-callout-title-or-label)
+retain body line indices and the protocol 1 display-only heading.
+The additional address space is advertised through `calloutFields`.
+The [new transcript](openers/session-fields.mjs) queries the title
+and label, their source ranges, carets, selection, readings and tab
+stops, edits only the label and resolves both lines again. Its
+6 pt tab rises 25 physical pixels on the default 300 dpi page.
+The Python test also replaces the label with a string containing
+a non-BMP character and checks hit testing.
+
+At `a20d01fd2`, [session-diff](session-diff.mjs) compared 1,580
+sessions, 14,475 replies and 3,959,242 binary bytes per host on
+the Node addon, standalone WASM, Chromium, a Web Worker and Python
+through the C library. No differences. All 66 Python tests passed.
+A separate retained video replay covered 102 states and 55 exports
+each on the addon and WASM. See [request cost and sizes](BENCHMARKS.md#callout-requests-on-a-retained-session-2647-2450).

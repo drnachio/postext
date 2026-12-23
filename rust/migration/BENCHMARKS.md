@@ -19611,3 +19611,70 @@ do
   done
 done
 ```
+
+### Callout requests on a retained session (#2647, #2450)
+
+[Query script](openers/session-fields-bench.mjs) and
+[12 process runs](results/word/callout-sessions.json). Compile the
+session from `2f2a019eb` and `a20d01fd2` into separate target
+directories. Use the same built TypeScript façade from `a20d01fd2`
+to query each one. The earlier engine returns null for the caret
+and an empty selection. Its title is display-only, with no tab
+in the frame and no indexed line for either field.
+
+In each Rust archive use the workspace toolchain. These paths
+show the macOS example. Keep the WASM and addon names in the
+corresponding `a` and `b` folders.
+
+```sh
+cargo build --locked --release -p postext-session --features idml-import,raster \
+  --target wasm32-unknown-unknown
+cargo build --locked --release -p postext-native --features session-idml,postext-session/raster
+root="${CARGO_TARGET_DIR:-target}"
+cp "$root/wasm32-unknown-unknown/release/postext_session.wasm" "$out/postext_session.wasm"
+cp "$root/release/libpostext_native.dylib" "$out/postext-session.node"
+```
+
+From the repository root with `d` a new results directory and
+`bins` the parent of the two build directories.
+
+```sh
+i=0
+for h in a b b a a b b a a b b a
+do
+  set --
+  if test "$h" = a
+  then set -- --before
+  fi
+  node rust/migration/openers/session-fields-bench.mjs "$bins/$h/postext_session.wasm" \
+    "$bins/$h/postext-session.node" "$@" > "$d/$i$h.json" || exit 1
+  i=$((i+1))
+done
+python3 -B rust/migration/openers/session_fields.py "$d" \
+  --check rust/migration/results/word/callout-sessions.json
+```
+
+M4, 32 GiB, Node 24.22.1. Each process warms 25 calls and times
+1,001 per operation and host. Each cell below shows the median of
+the six current p50 / p95 / p99 values in **microseconds**.
+The timer covers the synchronous request, dispatch, encoding and
+response parsing. Bytes count a compact JSON re-encoding of the
+reply. The line request includes positioned glyphs. The page and
+fragment requests omit glyph detail. The document has one page.
+
+| Request | Earlier bytes | Current bytes | Node addon | WASM |
+| --- | --- | --- | --- | --- |
+| `fragment` | 916 | 1818 | 21.17 / 23.54 / 29.92 | 28.63 / 35.58 / 42.79 |
+| `caret` | 4 | 243 | 3.73 / 3.92 / 5.08 | 4.92 / 5.35 / 7.29 |
+| `select` | 2 | 228 | 5.23 / 5.52 / 6.88 | 6.50 / 6.75 / 8.25 |
+| `page` | 4565 | 5467 | 67.31 / 68.81 / 75.15 | 89.42 / 92.83 / 101.79 |
+| `line` | — | 1702 | 14.04 / 14.58 / 17.81 | 19.04 / 19.52 / 23.04 |
+
+Earlier p95 fragment / page latency was 11.88 / 54.00 µs on
+the addon and 21.71 / 74.40 µs in WASM. A consumer that already
+has the field address can query a single line or caret. Adding
+the new data to every requested frame has a measurable cost.
+WASM grew from 18,593,333 to 18,617,311 bytes. The addon grew
+from 17,733,328 to 17,750,864 bytes and the C library from
+17,294,816 to 17,312,320. These changes include the placed
+fields in the engine itself.
