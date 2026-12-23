@@ -91,6 +91,15 @@ pub(super) fn check(
 pub(super) mod lists;
 use lists::Lists;
 
+// The nearest callout supplies the resource's available width and its
+// body typography, including for a figure inserted after a reference.
+fn resource_measure(scopes: &[(inset::Scope, Lists)], width: f64) -> objects::Measure<'_> {
+    match scopes.last() {
+        Some((scope, _)) => objects::Measure::Inset(scope.frame.inner, &scope.body),
+        None => objects::Measure::Column(width),
+    }
+}
+
 fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) -> Option<Item> {
     let attr = |key: &str| b.attrs.get(key).map(String::as_str);
     let command = match name {
@@ -271,8 +280,8 @@ pub(super) fn all(
                     {
                         let frame = active.as_ref().and_then(|p| p.format(index));
                         let width = frame.map_or(width, |f| f.measure);
-                        let width = scopes.last().map_or(width, |(s, _)| s.frame.inner);
-                        list.extend(objects::cited(story, worker, id, key, resource, width, frame)?);
+                        let slot = resource_measure(&scopes, width);
+                        list.extend(objects::cited(story, worker, id, key, resource, slot, frame)?);
                         lists.active = None;
                     }
                     continue;
@@ -460,7 +469,7 @@ pub(super) fn all(
                                 id,
                                 key,
                                 v,
-                                objects::Measure::Column(measure),
+                                resource_measure(&scopes, measure),
                                 frame,
                             )?);
                         }
@@ -686,7 +695,8 @@ pub(super) fn all(
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
                             && seen.insert(key.clone())
                         {
-                            list.extend(objects::cited(plan, worker, id, key, resource, measure, frame)?);
+                            let slot = resource_measure(&scopes, measure);
+                            list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);
                         }
                     }
                     Inline::Footnote(_) | Inline::Citation(_) => {

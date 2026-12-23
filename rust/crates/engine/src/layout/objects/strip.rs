@@ -32,7 +32,7 @@ pub(in crate::layout) fn build(
     let page = &plan.styles.page;
     let writing = page.writing;
     let vertical = writing.vertical();
-    let mut style = super::display_style(plan);
+    let mut style = super::display_style(&plan.styles.body);
     style.before = style.text.leading;
     style.after = 0.;
     style.span = spec.page && full;

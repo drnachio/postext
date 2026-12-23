@@ -192,8 +192,8 @@ pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
 }
 
 pub(super) mod strip;
-fn display_style(plan: &Plan<'_>) -> crate::ParagraphStyle {
-    let mut style = plan.styles.body.as_ref().clone();
+fn display_style(base: &crate::ParagraphStyle) -> crate::ParagraphStyle {
+    let mut style = base.clone();
     style.first_indent = 0.0;
     style.indent = 0.0;
     style.runt.0 = 0.0;
@@ -204,16 +204,17 @@ fn display_style(plan: &Plan<'_>) -> crate::ParagraphStyle {
     style
 }
 
-pub(super) enum Measure {
+pub(super) enum Measure<'a> {
     Column(f64),
     Slot(f64),
+    Inset(f64, &'a crate::ParagraphStyle),
 }
 
-impl Measure {
+impl Measure<'_> {
     pub(super) fn slot(self, columns: usize, gutter: f64) -> f64 {
         match self {
             Self::Column(w) => w * columns as f64 + gutter * (columns - 1) as f64,
-            Self::Slot(w) => w,
+            Self::Slot(w) | Self::Inset(w, _) => w,
         }
     }
 }
@@ -226,11 +227,11 @@ pub(super) fn cited(
     id: BlockId,
     key: &Arc<str>,
     resource: &crate::Resource,
-    measure: f64,
+    measure: Measure<'_>,
     fixed: Option<&super::flow::fixed::Format>,
 ) -> Result<Vec<Item>> {
     let entry = resource.with_figure_words(plan.chapters[id.chapter].figure_words(resource.id()));
-    build(plan, worker, id, key, &entry, Measure::Column(measure), fixed)
+    build(plan, worker, id, key, &entry, measure, fixed)
 }
 
 pub(super) fn build(
@@ -239,13 +240,17 @@ pub(super) fn build(
     id: BlockId,
     key: &Arc<str>,
     spec: &Value,
-    measure: Measure,
+    measure: Measure<'_>,
     fixed: Option<&super::flow::fixed::Format>,
 ) -> Result<Vec<Item>> {
     let entry = crate::project::media_entry(spec, plan.doc);
     let spec = entry.as_ref();
     let page = &plan.styles.page;
-    let mut style = display_style(plan);
+    let inset = match measure {
+        Measure::Inset(_, body) => Some(body),
+        _ => None,
+    };
+    let mut style = display_style(inset.unwrap_or(&plan.styles.body));
     let kind = if plan.doc.resource(key).is_some() || plan.doc.config().get("resourceTypes").is_some() {
         spec["typeId"].as_str().and_then(|id| plan.doc.type_for_resource(id))
     } else {
@@ -367,13 +372,14 @@ pub(super) fn build(
         }
         (Object::Image(img), h)
     };
-    if let Some(format) = fixed {
-        let leading = format.body.text.leading;
-        // A composed frame is a box. Its own leading governs both
-        // margins, which collapse at the first and last child.
+    if let Some(body) = inset.or_else(|| fixed.map(|f| f.body.as_ref())) {
+        // A box suppresses its outer gaps. The layout setting only
+        // controls the extra line of space, never an authored margin.
         let layout = &plan.styles.settings["layout"];
-        style.before = if layout["inlineResourceGapInBoxes"] == false { 0. } else { leading };
-        style.after = if layout["inlineResourceGap"] == "above" { 0. } else { style.before };
+        let gap = if layout["inlineResourceGapInBoxes"] == false { 0. } else { body.text.leading };
+        style.before = gap.max(inset.map_or(0., |p| p.before));
+        let below = if layout["inlineResourceGap"] == "above" { 0. } else { gap };
+        style.after = below.max(inset.map_or(0., |p| p.after));
     } else if floating.is_none() {
         style.before = style.text.leading;
         style.after = 0.;

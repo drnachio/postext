@@ -7,7 +7,7 @@ use postext_engine::{
     vdt::{GeneratedKind, LineRole},
 };
 
-fn engine() -> Engine {
+pub(super) fn engine() -> Engine {
     let mut e = Engine::new();
     e.register_font("EB Garamond", super::ROMAN).unwrap();
     e.register_font(FontDescriptor::new("Open Sans").style(700, false), super::BOLD).unwrap();
@@ -20,11 +20,11 @@ fn engine() -> Engine {
     e
 }
 
-fn input(body: &str) -> String {
+pub(super) fn input(body: &str) -> String {
     format!("Marée.\n\n:::callout{{type=\"card\"}}\n{body}\n:::\n\nAfter.")
 }
 
-fn config(width: usize, mark: &str) -> Value {
+pub(super) fn config(width: usize, mark: &str) -> Value {
     json!({
         "page":{"dpi":72,"width":{"value":width,"unit":"pt"},"height":{"value":480,"unit":"pt"},
         "margins":{"top":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},

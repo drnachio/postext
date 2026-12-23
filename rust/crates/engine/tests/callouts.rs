@@ -322,3 +322,6 @@ mod fields;
 
 #[path = "callouts/proofs.rs"]
 mod proofs;
+
+#[path = "callouts/resources.rs"]
+mod resources;
