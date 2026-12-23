@@ -64,7 +64,9 @@ def run(args):
     cases = source("wasm", "inputs")
     check(cases == source("native", "inputs"), "inputs")
     guides = [k for k in cases if k.endswith("/postext-guide.postext#10")]
-    if args.recover:
+    if args.principal:
+        check(len(cases) == 60 and all(k.startswith("principal/") for k in cases), "ordinary page columns")
+    elif args.recover:
         check(len(cases) == 56 and all(k.startswith("recover/") for k in cases), "recovery suite")
     elif args.trims:
         check(len(cases) == 75 and all(k.startswith("trim/") for k in cases), "page presets")
@@ -112,6 +114,9 @@ def run(args):
         check(a == hosts[1][k]["control"], (k, "original hosts"))
         check(b == bare[k]["control"], (k, "direct targets"))
         check(len(a) == len(b) == 2, k)
+        if args.principal:
+            other = k.replace("/0/", "/1/")
+            check(a == hosts[0][other]["control"], (k, "1.x opt-out changed a document without fences"))
         before[k], after[k] = digest(a), digest(b)
         for i, (x, y) in enumerate(zip(a, b)):
             details = evidence(x, y, counts)
@@ -152,6 +157,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "grids", "inside", "space", "titles", "labels", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "grids", "inside", "space", "titles", "labels", "principal", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())

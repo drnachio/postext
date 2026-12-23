@@ -15157,3 +15157,25 @@ span, lists, titles, a nested box, a picture, notes and
 unknown flow. The projection checks body positions and the
 effect of a note on flow. Check the note's own geometry and
 the style and paint of each rule separately in native tests.
+
+### Principal page columns before #2669
+
+[Five layouts, six lengths and two settings](openers/principal.mjs)
+yield 120 states after including an insertion. The Markdown
+contains **no fences**. Both original hosts are invariant
+under `layout.flowColumns`. Verify both pairs of targets
+and [record all differences](results/typography/principal-before.json).
+The native preview matches text and source offsets in all
+120 states, body placement in 84, page sequences in 93 and
+every field in 54. At 44 paragraphs of one line the opt-out
+yields five pages in Rust versus three in the two-column
+original and two in the three-column original.
+
+18 states use ordinary equal-width frames and differ only
+under the opt-out. The other 48 differences involve
+`oneAndHalf` (#2670). A 33% side frame at 500 px with a
+12 px gap measures 165 px at x = 355 in the original and
+161.04 px at x = 358.96 in the native preview. A float-only
+frame remains in the original VDT when empty. These checks
+use short lines so they cannot establish wrapping parity
+between unequal measures.

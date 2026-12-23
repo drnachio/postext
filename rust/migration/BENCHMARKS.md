@@ -21366,3 +21366,28 @@ Native composition requests 892 allocations and 194,201 B
 at the median. An edit requests 468 and 82,238 B. This
 baseline omits almost all of the work of balancing the
 inner columns on Rust.
+
+### Principal page columns before #2669
+
+Use the [ordinary column controls](#flowing-columns-before-2622)
+with `--principal` in `mixed.mjs`, no local column group and
+`mixed.py --principal` for the report. Compare `--smoke` and
+full runs. [Results](results/typography/principal-before.json)
+on the same M4 during the Word alternation. Median per-input
+p50 / p95 / p99 in µs for 101 samples after five warm-ups.
+
+```sh
+p=migration/results/typography/principal
+python3 -B migration/openers/mixed.py --principal "$d" "$d/rust.jsonl" "$d/bare.jsonl" --check "$p-before.json"
+```
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 112.521 / 502.833 / 1082.396 | 113.167 / 542.334 / 1351.730 | 130.855 / 329.834 / 507.854 | 171.625 / 331.104 / 563.896 |
+| Changed | 114.375 / 493.979 / 1169.542 | 110.834 / 508.563 / 1270.417 | 47.583 / 111.583 / 192.917 | 75.104 / 145.855 / 270.334 |
+
+Peak RSS was 701,726,720 / 687,292,416 / 182,124,544 /
+469,745,664 B respectively. Native composition requested
+1,154 allocations and 258,122 B, the retained edit 641.5
+and 126,991.5 B at the median. Both Rust probes are the
+same binaries as the original column-group measurement.

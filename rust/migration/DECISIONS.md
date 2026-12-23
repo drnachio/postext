@@ -8316,3 +8316,15 @@ the forward source order and the physical reading positions
 separately available. Preserve warnings on the original
 source and compare retained edits with fresh composition,
 including an edit that shifts explicit child starts.
+
+## 303 — Separate page capacity from local column compatibility (#2669)
+
+`layout.flowColumns` controls wrapping `:::columns` in the
+body and permits cuts within local groups in a box. The
+historical false pin leaves those body fences inert. The
+ordinary page's text capacity is independent. Use the actual
+text frames for pagination, reservations and incremental
+restarts. Keep `PageStyle::flow` as the resolved compatibility
+setting for local passages and the expanded content index.
+Correct its public description. The role and geometry of
+a side frame are separate layout inputs (#2670).
