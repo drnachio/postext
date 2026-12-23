@@ -22141,3 +22141,63 @@ for set in closing-insets closing-prose; do
   python3 -B migration/openers/paired_mixed.py "$runs/$set" "$p/$set-before.json" "$p/$set-fitted.json"
 done
 ```
+
+### Interleaved cost of oversized notes (#2674)
+
+Each result below is the median of six pass medians of the
+document p50 / p95 / p99, in milliseconds. Alternate ABBA
+three times and alternate host order on every pass. Retain
+the 64 open and changed documents, five warm-ups and 101
+samples per document. Require the exact control digest of
+the corresponding implementation on every pass. Each
+12-pass pair contains 1,536 document runs. In the first pair
+[the Rust builds](results/typography/tall-notes-cost.json)
+compare the #2673 engine with 80f717b21. The [1.x clients](results/typography/tall-notes-host-cost.json)
+compare the previous implementation with 58778255c and its
+new shared row budget. The clients build a new document for
+each edit. Cargo and bare WASM retain the existing session.
+
+| Concurrent run | Operation | Before | After |
+| --- | --- | --- | --- |
+| Native | Compose | 0.8031 / 1.1668 / 1.3373 | 0.9124 / 2.1081 / 2.9544 |
+| Native | Edit | 0.5006 / 0.6693 / 0.7027 | 0.5270 / 1.2559 / 1.8613 |
+| Bare WASM | Compose | 1.1485 / 2.2145 / 2.6943 | 1.1556 / 2.2314 / 2.7293 |
+| Bare WASM | Edit | 0.7587 / 1.0823 / 1.2972 | 0.7729 / 1.1160 / 1.4659 |
+| 1.x WASM | Compose | 0.7088 / 2.0457 / 4.1764 | 0.8190 / 2.1365 / 4.0520 |
+| 1.x WASM | Changed | 0.9169 / 2.9914 / 4.6785 | 0.9934 / 2.7470 / 4.4714 |
+| 1.x Node | Compose | 0.6849 / 1.8507 / 3.8163 | 0.7267 / 1.8786 / 4.2621 |
+| 1.x Node | Changed | 0.8832 / 2.2639 / 4.7326 | 0.9290 / 2.6464 / 4.8786 |
+
+Other tests and release builds overlapped these runs. Native
+edit p95 increased 87.6% and Node rebuild p95 increased
+16.9%. The first and last control runs on Node gave 11.422
+and 1.090 ms respectively. The native edit median used
+1,988 requests and 726,765 B, down from 1,992.5 requests and
+the same byte count. Native composition used 2,820 requests
+and 1,870,624.5 B, down by 0.5 requests and 576 B.
+
+
+Repeat the same series with [direct and bare execution](results/typography/tall-notes-quiet.json)
+and then [both 1.x clients](results/typography/tall-notes-host-quiet.json),
+without concurrent test suites or builds on the same M4.
+Light editing and operating system activity remained possible.
+
+| Separate run | Operation | Before | After |
+| --- | --- | --- | --- |
+| Native | Compose | 0.7803 / 0.8744 / 0.9665 | 0.7839 / 0.8770 / 1.0585 |
+| Native | Edit | 0.4868 / 0.5255 / 0.5868 | 0.4829 / 0.5537 / 0.6206 |
+| Bare WASM | Compose | 1.0752 / 1.3880 / 1.4940 | 1.0734 / 1.3093 / 1.5333 |
+| Bare WASM | Edit | 0.7324 / 0.8125 / 0.8883 | 0.7331 / 0.7661 / 0.8551 |
+| 1.x WASM | Compose | 0.6620 / 0.9058 / 2.7217 | 0.7516 / 0.9161 / 2.7761 |
+| 1.x WASM | Changed | 0.8520 / 1.0932 / 2.8067 | 0.8555 / 1.1513 / 2.8904 |
+| 1.x Node | Compose | 0.6368 / 0.7710 / 2.6833 | 0.6800 / 0.9198 / 2.7887 |
+| 1.x Node | Changed | 0.7656 / 1.1524 / 2.7852 | 0.7849 / 1.0869 / 2.9198 |
+
+In the separate run the native edit p95 rose 5.4% and
+bare edit p95 fell 5.7%. Node initial composition cost
+19.3% more at p95. The p95 for rebuilding after a change
+rose 5.3% on 1.x WASM and fell 5.7% on Node. A large
+continuation adds real layout work. The series disagree
+on the direction of several changes, so keep both series
+and avoid extrapolating these control medians to individual
+edits, cold starts or larger books.
