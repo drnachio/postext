@@ -282,6 +282,9 @@ impl Field {
     fn bracketed(&self) -> bool {
         matches!(self.directive, Some(Directive::Figure { bracketed: true, .. }))
     }
+    pub fn exact_title(&self, range: &Range<usize>) -> bool {
+        matches!(self.directive, Some(Directive::Callout { key: "title", .. })) && &self.range == range
+    }
     pub fn callout(&self) -> bool {
         matches!(self.directive, Some(Directive::Callout { .. }))
     }

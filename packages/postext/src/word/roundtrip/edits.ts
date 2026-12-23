@@ -102,7 +102,16 @@ export function blockHunks(v: BlockView, base: string): Hunk[] {
       g.a1 = Math.max(g.a1, a1);
     } else groups.push({ a0, a1, first: h, last: h });
   }
-  return groups.map((g) => ({ a0: g.a0, a1: g.a1, b0: g.first.b0 - (g.first.a0 - g.a0), b1: g.last.b1 + (g.a1 - g.last.a1) }));
+  return groups.map((g) => {
+    // Word grouping joins related changes. In a title set in capitals
+    // retain the author's spelling outside the first and last change.
+    let { a0, a1 } = g;
+    if (v.titleCaps) {
+      a0 = g.first.a0 - Number(splitsPair(v.O, g.first.a0));
+      a1 = g.last.a1 + Number(splitsPair(v.O, g.last.a1));
+    }
+    return { a0, a1, b0: g.first.b0 - (g.first.a0 - a0), b1: g.last.b1 + (a1 - g.last.a1) };
+  });
 }
 
 /** Hunks slid, where the diff allows it, along the equal characters

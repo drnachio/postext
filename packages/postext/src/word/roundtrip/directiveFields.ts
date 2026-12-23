@@ -3,6 +3,7 @@
 import { closingBracket } from '../../parse/blockParser.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { parseMarkdownWithIssues } from '../../parse/index.js';
+import { uppercasePreservingLength } from '../../pipeline/text/greekCaps.js';
 import { wordSource } from '../figureWords.js';
 import { safeHeadingEdits } from './headingField.js';
 import type { PlacedEdit } from './merge.js';
@@ -109,6 +110,28 @@ export function directiveFields() {
     return f && f.role === role && f.start <= at[0] && at[1] <= f.end ? f : undefined;
   }
   return { atRange, insideCallout };
+}
+
+/** Verify the complete fixed projection, including the addresses of
+ *  characters whose capital form would expand. Only soft line breaks
+ *  added between printed lines are allowed to have no source. */
+export function fixedTitle(base: string, field: DirectiveField, shown: string, map: number[]): 'literal' | 'capitals' | undefined {
+  if (field.kind !== 'callout' || field.role !== 'title' || shown.length !== map.length) return;
+  let last = field.start - 1;
+  let literal = true;
+  let complete = true;
+  let visible = '';
+  for (let i = 0; i < shown.length; i++) {
+    const at = map[i]!;
+    if (at === -1 && shown[i] === '\n') continue;
+    if (at <= last || at >= field.end) return;
+    if (at !== last + 1) complete = false;
+    last = at;
+    if (shown[i] !== base[at] && !(/\s/u.test(shown[i]!) && /\s/u.test(base[at]!))) literal = false;
+    visible += shown[i]!;
+  }
+  if (literal) return 'literal';
+  if (complete && last + 1 === field.end && uppercasePreservingLength(base.slice(field.start, field.end)) === visible) return 'capitals';
 }
 
 export function sameDirective(before: DirectiveField, after: DirectiveField | undefined): boolean {

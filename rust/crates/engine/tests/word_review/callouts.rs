@@ -80,3 +80,36 @@ fn an_unverified_word_property_is_read_only() {
     assert!(r.changes.iter().any(|e| e.reason == Some("ambiguous-callout-map")));
     assert!(r.diagnostics.iter().any(|d| d.code == "docxAmbiguousCallout"));
 }
+
+#[test]
+fn original_capitals_preserve_the_unedited_part_of_a_title() {
+    const FILE: &[u8] = include_bytes!("../../../../migration/openers/preview/callout-caps.docx");
+    let cases: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-tabs.json")).unwrap();
+    let source = cases["sharp"]["markdown"].as_str().unwrap();
+    let doc = Document::book("Survey", "en", vec![Chapter::new("body.md", "", source)], json!({})).unwrap();
+    for (after, expected) in
+        [("STRAxE COAST", "Straxe coast"), ("STRAßE BAY", "Straße BAY"), ("NORTH", "NORTH"), ("", "")]
+    {
+        let word = visible(FILE, |xml| xml.replace("STRAßE COAST", after));
+        let result = word.apply(&doc).unwrap();
+        assert_eq!(text(&result.document), source.replace("Straße coast", expected));
+        assert_eq!(result.changes.len(), 1);
+        assert!(matches!(result.changes[0].status, ChangeStatus::Applied));
+        let local = source.replace("Straße coast", "Local");
+        let live = doc.replace(0, 0..source.len(), &local).unwrap();
+        let stale = word.apply(&live).unwrap();
+        assert_eq!(text(&stale.document), local);
+        assert_eq!(stale.changes[0].reason, Some("changed-since-export"));
+    }
+
+    // One unrelated character makes this a different rendering.
+    // The remaining capitals can no longer prove source ownership.
+    let mixed = alter(FILE, |map| {
+        let f = map["fragments"].as_array_mut().unwrap().iter_mut().find(|f| f["role"] == "callout").unwrap();
+        f["text"] = json!("STRAßE Xoast");
+    });
+    let word = visible(&mixed, |xml| xml.replace("STRAßE COAST", "SHORE Xoast"));
+    let rejected = word.apply(&doc).unwrap();
+    assert_eq!(text(&rejected.document), source);
+    assert!(rejected.changes.iter().all(|edit| !matches!(edit.status, ChangeStatus::Applied)));
+}

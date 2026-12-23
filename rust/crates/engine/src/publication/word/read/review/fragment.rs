@@ -40,6 +40,7 @@ pub(super) struct View<'a> {
     atoms: Vec<Atom<'a>>,
     pub code: bool,
     recovered: bool,
+    title_caps: bool,
 }
 fn valid(text: &[u16], range: Range<usize>) -> Result<Range<usize>> {
     if range.start > range.end || !diff::boundary(text, range.start) || !diff::boundary(text, range.end) {
@@ -151,8 +152,20 @@ impl<'a> View<'a> {
             atoms,
             code,
             recovered,
+            title_caps: false,
         };
-        view.check_units(fixed)?;
+        // Full title validation is stricter than checking isolated
+        // painted addresses. Never use a partial or mixed projection.
+        if fixed
+            && raw["role"] == "callout"
+            && view.atoms.is_empty()
+            && fields.at(raw, original)?.is_some_and(|field| field.exact_title(&view.range))
+            && view.capital_title()
+        {
+            view.title_caps = true;
+        } else {
+            view.check_units(fixed)?;
+        }
         if fixed && (view.updated.is_some() || !rec.comments.is_empty()) {
             view.restore_spaces();
         }
@@ -186,6 +199,28 @@ impl<'a> View<'a> {
 
     pub(super) fn after(&self) -> &[u16] {
         self.updated.as_deref().unwrap_or(&self.before)
+    }
+    // The shaper uppercases one UTF-16 unit at a time. Authenticate
+    // the complete spelling and contiguous source order, allowing
+    // only unowned line breaks introduced by the fixed writer.
+    fn capital_title(&self) -> bool {
+        let mut at = self.range.start;
+        let mut changed = false;
+        for (&unit, &address) in self.before.iter().zip(&self.location) {
+            if address == GENERATED && unit == 10 {
+                continue;
+            }
+            if at == self.range.end || address as usize != at {
+                return false;
+            }
+            let original = self.original[at];
+            if crate::paragraph::upper_unit(original, true) != unit {
+                return false;
+            }
+            changed |= original != unit;
+            at += 1;
+        }
+        changed && at == self.range.end
     }
     fn check_units(&mut self, fixed: bool) -> Result<()> {
         // The facsimile writer stores paint offsets. A citation may
@@ -352,7 +387,15 @@ impl<'a> View<'a> {
         }
         clusters
             .into_iter()
-            .map(|(a, end, left, right)| Hunk { a, end, b: left.b - (left.a - a), to: right.to + (end - right.end) })
+            .map(|(a, end, left, right)| {
+                if self.title_caps {
+                    // Group word corrections but keep unedited mixed-case
+                    // letters at both ends in the original spelling.
+                    Hunk { a: left.a, end: right.end, b: left.b, to: right.to }
+                } else {
+                    Hunk { a, end, b: left.b - (left.a - a), to: right.to + (end - right.end) }
+                }
+            })
             .collect()
     }
     fn equations(&self, raw: &[Hunk], out: &mut Plans) -> Result<()> {

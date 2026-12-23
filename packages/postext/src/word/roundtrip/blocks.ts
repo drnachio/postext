@@ -7,7 +7,7 @@ import type { FragmentTarget, MapFragment } from '../anchors/types.js';
 import type { ReadChar, ReadFragment } from './read.js';
 import { markdownOf } from './added.js';
 import { makeKey } from './markup.js';
-import { directiveFields, directiveProperty, type DirectiveField } from './directiveFields.js';
+import { fixedTitle, directiveFields, directiveProperty, type DirectiveField } from './directiveFields.js';
 import { headingFields, type HeadingField } from './headingField.js';
 import { protectStatement } from './statement.js';
 import { PARA_CHAR } from './walk.js';
@@ -28,6 +28,8 @@ export interface BlockView {
   id: string;
   field?: HeadingField;
   directive?: DirectiveField;
+  /** Authored title painted with the length-preserving case transform. */
+  titleCaps?: true;
   /** Text inside a code block already has a literal grammar. */
   listing?: true;
   /** Visible limits of authored text beside a generated statement. */
@@ -134,7 +136,14 @@ export function buildBlocks(
       if (view.target.kind === 'markdown' && property) {
         const original = source?.(run[0]!);
         const word = original !== undefined && directiveAt(original, property, view.range);
-        if (word) view.directive = word;
+        if (word) {
+          const projection = fixed && run[0]!.role === 'callout'
+            ? fixedTitle(original, word, view.O, view.M) : 'literal';
+          if (projection && (projection === 'literal' || !view.atoms.length)) {
+            view.directive = word;
+            if (projection === 'capitals') view.titleCaps = true;
+          }
+        }
       }
       // Keep suspect projections together for the original overlap check.
       const candidate = run.some((f) => /^(?:opener$|heading|attr:heading:)/.test(f.role ?? ''));

@@ -75,3 +75,51 @@ it('arbitrates repeated titles and rejects a property over a body paragraph', ()
   expect(result.edits.filter(e => e.reason === 'callout-copies')).toHaveLength(2);
   expect(result.edits.some(e => e.reason === 'ambiguous-callout-map')).toBe(true);
 });
+
+describe('fixed titles in capitals (#2651)', () => {
+  it.each([
+    ['Straße coast', 'STRAßE COAST', 'STRAxE COAST', 'Straxe coast'],
+    ['The coast', 'THE COAST', 'THE BAY', 'The BAY'],
+    ['Café', 'CAFÉ', 'CAxÉ', 'Caxé'],
+    ['Καλημέρα', 'ΚΑΛΗΜΕΡΑ', 'ΚΑΛΗxΕΡΑ', 'Καληxέρα'],
+    ['Cafe 🦉', 'CAFE 🦉', 'CAFE 🍋', 'Cafe 🍋'],
+  ])('preserves untouched letters of %s', (raw, painted, corrected, expected) => {
+    const markdown = box.replace('At the bend', raw);
+    const chapters = [{ id: 'one', title: '', markdown }];
+    const start = markdown.indexOf(raw);
+    const end = start + raw.length;
+    const plain = plainOf(markdown, start, end);
+    plain.text = painted;
+    const { bytes } = buildFixture({
+      variant: 'formatted', chapters, frags: [{
+        block: 'call', part: 0, target: { kind: 'markdown', chapter: 0 }, range: [start, end], role: 'callout', plain,
+      }],
+    });
+    const file = editDocx(bytes, xml => xml.replace(painted, corrected));
+    const review = applyDocxEdits(file, { chapters });
+    expect(review.chapters[0]!.markdown).toBe(markdown.replace(raw, expected));
+    expect(review.edits).toHaveLength(1);
+    expect(review.edits[0]!.status).toBe('applied');
+    const changed = markdown.replace(raw, 'Local');
+    const stale = applyDocxEdits(file, { chapters: [{ ...chapters[0]!, markdown: changed }] });
+    expect(stale.chapters[0]!.markdown).toBe(changed);
+    expect(stale.edits[0]!.reason).toBe('changed-since-export');
+  });
+});
+
+it('cannot recover a mixed title by guessing the case of individual letters', () => {
+  const markdown = box.replace('At the bend', 'Straße coast');
+  const chapters = [{ id: 'one', title: '', markdown }];
+  const start = markdown.indexOf('Straße');
+  const end = start + 'Straße coast'.length;
+  const plain = plainOf(markdown, start, end);
+  plain.text = 'STRAßE Xoast';
+  const { bytes } = buildFixture({
+    variant: 'formatted', chapters, frags: [{
+      block: 'call', part: 0, target: { kind: 'markdown', chapter: 0 }, range: [start, end], role: 'callout', plain,
+    }],
+  });
+  const result = applyDocxEdits(editDocx(bytes, xml => xml.replace('STRAßE Xoast', 'SHORE Xoast')), { chapters });
+  expect(result.chapters[0]!.markdown).toBe(markdown);
+  expect(result.edits[0]!.reason).toBe('ambiguous-callout-map');
+});

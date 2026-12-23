@@ -71,3 +71,17 @@ export function toCapitals(text: string, locale?: string): string {
   for (const ch of text) out += greekCapital(ch) ?? ch.toUpperCase();
   return out;
 }
+
+/** Upper-case `text` one UTF-16 code unit at a time, keeping any character
+ *  whose upper-case form is not exactly one code unit (`ß` → `SS`, ligatures)
+ *  so the result has the same length as the input and per-character source
+ *  maps remain valid. A Greek letter loses its accents (`greekCaps.ts`). */
+export function uppercasePreservingLength(text: string): string {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    const up = greekCapital(ch) ?? ch.toLocaleUpperCase();
+    out += up.length === 1 ? up : ch;
+  }
+  return out;
+}
