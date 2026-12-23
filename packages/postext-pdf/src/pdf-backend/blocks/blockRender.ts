@@ -168,7 +168,7 @@ function renderBlockUpright(
   const capLead = cap ? dropCapLead(cap, elem) : undefined;
   if (cap) renderDropCap(ctx, cap, fontCache, capLead?.elem ?? elem);
   // A note is where its markers link to.
-  if (block.footnoteNote !== undefined && linkRegistry) {
+  if (block.footnoteNote !== undefined && linkRegistry && !block.lines[0]?.plainStart) {
     // The top left of the note's box on the sheet.
     const [left, , , top] = rectOfBlock(ctx, block);
     const key = footnoteDestination(linkRegistry, block.footnoteNote);

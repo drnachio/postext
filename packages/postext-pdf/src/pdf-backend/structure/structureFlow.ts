@@ -49,6 +49,7 @@ const HEADING: StructType[] = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
  *  across the sub-columns of a `:::columns` group (#634), under new ids:
  *  its parts share the box and the content block they set. */
 function fragmentKey(block: VDTBlock): string {
+  if (block.footnoteNote !== undefined) return 'note:' + block.footnoteNote;
   if (block.containerId !== undefined && block.contentIndex !== undefined && block.type !== 'callout' && block.type !== 'resource' && block.type !== 'heading') {
     return `box:${block.containerId}:${(block.calloutPath ?? []).join('.')}:${block.contentIndex}`;
   }

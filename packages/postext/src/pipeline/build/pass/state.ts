@@ -41,6 +41,7 @@ export interface PassState {
  *  one exists, read only once the blocks are placed. */
 export interface PassLate {
   reserveCitedNotes: (placed: VDTBlock) => void;
+  continueNotes: (page: VDTPage) => void;
   openerHeadOf: (col: VDTColumn) => number | undefined;
   isFreeHeading: (b: VDTBlock) => boolean;
   holdsHeadFloat: (col: VDTColumn, b: VDTBlock) => boolean;

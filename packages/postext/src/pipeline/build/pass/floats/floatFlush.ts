@@ -516,6 +516,7 @@ export function createFloatFlush(deps: FloatFlushDeps) {
     const spanHeads = citingHeadsByPage.has(page.index) ? () => placeCitingHeads(page, true) : undefined;
     flushPendingFloatsIntoPage(page, spanHeads);
     if (citingHeadsByPage.size > 0) placeCitingHeads(page);
+    late.continueNotes(page);
   };
 
   /** Reserve floats on each freshly opened content page. Passed only to the

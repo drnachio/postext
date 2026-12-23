@@ -227,6 +227,76 @@ describe('main-flow :::columns (#634)', () => {
     }
   });
 
+  it('rejects a separator too tall for even one note line (#2674)', () => {
+    const cfg = page('single', 191);
+    const config: PostextConfig = { ...cfg, footnotes: { placement: 'column', spaceAbove: pt(300) } };
+    expect(() => build(':::columns{count=2}\nShore[^n].\n\nArc.\n:::\n\n[^n]: At the coast.', config))
+      .toThrow('A footnote separator and one line must fit');
+  });
+
+  const smallNotePage: PostextConfig = { ...page('single', 191), page: { ...page('single', 191).page, dpi: 72 } };
+
+  it('does not open a blank page for a second note waiting behind a continuation (#2674)', () => {
+    const md = 'Opening.\n\nShore[^n].\n\n:::columns{count=2}\nRoad[^m].\n\nArc.\n:::\n\n[^n]: '
+      + 'Shore. '.repeat(2000) + '\n\n[^m]: ' + 'Road. '.repeat(300);
+    const doc = build(md, smallNotePage);
+    const notes = doc.blocks.filter((b) => b.footnoteNote);
+    const keys = notes.map((b) => b.footnoteNote).join('');
+    expect(keys).toMatch(/^n{8,}m+$/);
+    for (const p of doc.pages) {
+      expect(p.columns.some((c) => c.blocks.length > 0) || notes.some((b) => b.pageIndex === p.index), 'page ' + p.index).toBe(true);
+    }
+  });
+
+  it('checks cancellation while draining a long definition (#2674)', () => {
+    const markdown = 'Shore[^n].\n\n[^n]: ' + 'Shore. '.repeat(2500);
+    let polls = 0;
+    expect(() => buildDocument({ markdown }, smallNotePage, undefined, { shouldCancel: () => ++polls >= 10 }))
+      .toThrow('Build cancelled');
+  });
+
+  it.each([
+    ['single', 'end'],
+    ['double', 'end'],
+    ['single', 'after'],
+    ['double', 'after'],
+    ['single', 'direct'],
+    ['double', 'direct'],
+  ] as const)('keeps every line of a long note inside the %s frames at %s (#2674)', (layoutType, tail) => {
+    const cfg = page(layoutType, 191);
+    const config: PostextConfig = {
+      ...cfg, page: { ...cfg.page, dpi: 72, width: pt(layoutType === 'double' ? 540 : 400) },
+      bodyText: { ...cfg.bodyText, firstLineIndent: pt(0), paragraphSpacing: false },
+    };
+    const tokens = Array.from({ length: 300 }, (_, i) => 'Cape' + String(i + 1).padStart(3, '0') + '.');
+    const cited = 'Shore[^n].\n\nRoad[^m].';
+    const group = tail === 'direct' ? cited : ':::columns{count=2}\n' + cited + '\n:::';
+    const after = tail === 'after' ? '\n\nAfter.' : '';
+    const md = 'Foreword.\n\n' + group + after + '\n\n[^n]: ' + tokens.join(' ') + '\n\n[^m]: Next to the road.';
+    const doc = build(md, config);
+    expect(doc.converged).toBe(true);
+    const spans = doc.blocks.filter((b) => b.footnoteNote === 'n');
+    expect(spans.length).toBeGreaterThan(1);
+    if (layoutType === 'double' && tail === 'end') {
+      expect([spans[0]!.pageIndex, spans[0]!.columnIndex]).toEqual([0, 1]);
+    }
+    expect(new Set(spans.map((b) => b.id)).size).toBe(spans.length);
+    expect(new Set(spans.map((b) => b.contentIndex)).size).toBe(1);
+    expect(doc.blocks.filter((b) => b.footnoteNote === 'm')).toHaveLength(1);
+    const lines = spans.flatMap((b) => b.lines);
+    expect(lines.flatMap((l) => l.text.match(/Cape\d+\./g) ?? [])).toEqual(tokens);
+    expect(lines.filter((l) => l.plainStart === 0)).toHaveLength(1);
+    expect(lines[0]!.sourceStart).toBe(md.indexOf('Cape001.'));
+    expect(lines.at(-1)!.sourceEnd).toBe(md.indexOf('Cape300.') + 8);
+    for (let i = 1; i < lines.length; i++) expect(lines[i]!.sourceStart).toBe(lines[i - 1]!.sourceEnd! + 1);
+    for (const p of doc.pages) for (const area of p.footnoteAreas ?? []) {
+      expect(area.bbox.y).toBeGreaterThanOrEqual(19.99);
+      expect(area.bbox.y + area.bbox.height).toBeLessThanOrEqual(171.01);
+      const col = p.columns[area.columnIndex]!;
+      for (const b of col.blocks) expect(b.bbox.y + b.bbox.height).toBeLessThanOrEqual(area.bbox.y + 0.01);
+    }
+  });
+
   it('gap and rule: sub-columns that far apart, a rule down each gutter', () => {
     const doc = build(`:::columns{count=3 gap=24pt rule}\n${items(6)}\n:::`, { ...page('single'), layout: { layoutType: 'single', columnRule: { color: { hex: '#ff0000', model: 'hex' }, lineWidth: pt(1) } } });
     const group = textBlocks(doc).map((t) => t.block);

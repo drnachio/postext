@@ -33,7 +33,8 @@ export interface BuildDocumentOptions {
   editionLocale?: string;
   /**
    * Cooperative cancellation hook. Called once per top-level content block
-   * during placement. Throw (or return a truthy value checked by the caller)
+   * during placement and before continuing notes onto each additional page.
+   * Throw (or return a truthy value checked by the caller)
    * to abort. Intended for running `buildDocument` inside a Web Worker where
    * a newer request has superseded this one.
    */

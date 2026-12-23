@@ -65,6 +65,25 @@ describe('footnotes in the PDF', () => {
     }
   });
 
+  it('links a continued definition to its first piece and gives it one Note id (#2674)', async () => {
+    const markdown = 'Before.\n\n:::columns{count=2}\nShore[^n].\n\nRoad.\n:::\n\n[^n]: ' + 'By the harbour. '.repeat(180);
+    const doc = buildDocument({ markdown, metadata: { title: 'Long note' } }, {
+      ...config, layout: { layoutType: 'single' }, page: { ...config.page, height: pt(180) },
+    });
+    const parts = doc.blocks.filter((block) => block.footnoteNote === 'n');
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts[0]!.pageIndex).toBeLessThan(parts.at(-1)!.pageIndex);
+    const file = await PDFDocument.load(await renderToPdf(doc, { fontProvider, accessible: true }));
+    const first = file.getPages()[parts[0]!.pageIndex]!;
+    const annots = file.getPages()[0]!.node.lookup(PDFName.of('Annots'), PDFArray);
+    const links = annots.asArray().map((r) => file.context.lookup(r, PDFDict)).filter((a) => a.get(PDFName.of('Subtype')) === PDFName.of('Link'));
+    expect(links).toHaveLength(1);
+    expect(links[0]!.lookup(PDFName.of('Dest'), PDFArray).get(0)).toBe(first.ref);
+    const root = file.catalog.lookup(PDFName.of('StructTreeRoot'), PDFDict);
+    const ids = root.lookup(PDFName.of('IDTree'), PDFDict).lookup(PDFName.of('Names'), PDFArray).asArray();
+    expect(ids.filter((_, i) => i % 2 === 0).map(textOf)).toEqual(['note-n']);
+  }, 60_000);
+
   it('tags the notes as Note elements with unique ids', () => {
     const root = pdf.catalog.lookup(PDFName.of('StructTreeRoot'), PDFDict);
     const idTree = root.lookup(PDFName.of('IDTree'), PDFDict);

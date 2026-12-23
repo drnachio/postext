@@ -1,10 +1,12 @@
 // Footnotes and sidenotes: their measures, the room the flow reserves for
 // them, chapter-end notes and setting them in their columns.
 // Part of the placement pass (pass.ts), split out of it in #1276.
+import { BuildCancelledError } from '../passTypes.js';
 import { type DropCapNote, type BlockMeasureContext, type MeasuredContentBlock, measureContentBlock } from '../../blocks/measureContentBlock.js';
 import { resolveParagraphStyle, type BlockStyle } from '../../styles.js';
 import { footnoteParagraphStyle, noteContentBlock, noteNumberPositionOf, footnoteIdsOfLines, type FootnoteNumbering } from '../../references/footnotes.js';
 import { dimensionToPx } from '../../../units.js';
+import { lineBaselineOffset } from '../../../measure/vertical.js';
 import { type VDTColumn, type VDTPage, type VDTLine, type VDTBlock, createBoundingBox, createVDTBlock, type ResolvedConfig, type VDTDocument } from '../../../vdt.js';
 import { createPageWithColumns, nextFlowColumn, resetLinePositions, type PlacementCursor } from '../../blocks/placement.js';
 import { trueBottom } from '../../floats/floatSlots.js';
@@ -23,9 +25,11 @@ import type { OrderedListMetrics } from '../../text/lists.js';
 import type { PassState } from './state.js';
 import { passTape } from '../passTape.js';
 import { standsAsMade } from '../passMade.js';
+import { type NotePiece, type NoteQueue, remainingNotes, takeNoteRows } from './noteContinuation.js';
 
 /** What createNotes takes from the pass. */
 export interface NotesDeps {
+  shouldCancel: (() => boolean) | undefined;
   cache: MeasurementCache | undefined;
   resolved: ResolvedConfig;
   headingLevels: HeadingLevelResolver;
@@ -156,7 +160,7 @@ export function createNotes(deps: NotesDeps) {
     Math.max(1, measureNote(id, width)?.measured.lines.length ?? 1) * noteStyle.lineHeightPx;
   /** The notes of a column: ids in order, and the room reserved for them,
    *  one slot per reservation (page coordinates). */
-  const columnNotesOf = new Map<VDTColumn, { ids: string[]; slots: { top: number; height: number; ids: string[] }[] }>();
+  const columnNotesOf = new Map<VDTColumn, { ids: string[]; pieces?: Map<string, NotePiece>; slots: { top: number; height: number; ids: string[] }[] }>();
   const columnOfNotes = new Map<VDTColumn, VDTPage>();
   /** Height `ids` (not yet set) add to `col`'s foot: the separator zone
    *  when the column has no note yet, the notes and the gaps between. */
@@ -200,11 +204,12 @@ export function createNotes(deps: NotesDeps) {
   };
   // A column shortened by a band cap can use the space beneath
   // the cut as well. Test the same limit for stranded and final notes.
-  const fitsUnderText = (col: VDTColumn, ids: readonly string[]): boolean => {
+  const noteRoom = (col: VDTColumn): number => {
     const capped = uncappedBottoms.get(col);
     const underCut = capped === undefined ? 0 : Math.max(0, capped - (col.bbox.y + col.bbox.height));
-    return notesCost(col, ids) <= col.availableHeight + underCut + 0.01;
+    return col.availableHeight + underCut;
   };
+  const fitsUnderText = (col: VDTColumn, ids: readonly string[]): boolean => notesCost(col, ids) <= noteRoom(col) + 0.01;
   /** The pending notes cited in a column of the body other than column
    *  `colIndex` of the page at `pageIndex`, where the flow sets its next
    *  text: a box's, when the box filled its column or a chapter boundary
@@ -325,9 +330,54 @@ export function createNotes(deps: NotesDeps) {
     }
     if (ids.length > 0) reserveNotes(page, col, ids, anchor);
   };
-  /** Reserve `ids` at `col`'s foot. */
+  // Keep the original one-slot path when the set fits. Only an
+  // oversized reservation needs an explicit range for each piece.
+  const carry: NoteQueue = { pieces: [], next: 0 };
+  const fillNotes = (page: VDTPage, at: number): boolean => {
+    if (deps.shouldCancel?.()) throw new BuildCancelledError();
+    let progress = false;
+    for (let i = at; i >= 0 && remainingNotes(carry); i = nextFlowColumn(page, i)) {
+      const col = page.columns[i]!;
+      if (col.kind === 'side' || col.kind === 'span') continue;
+      const head = columnNotesOf.has(col) ? noteGapPx : noteHeadPx;
+      const { pieces, height } = takeNoteRows(carry, col, noteRoom(col), head, noteGapPx, noteStyle.lineHeightPx);
+      if (pieces.length > 0) {
+        reserveSlot(page, col, pieces.map((piece) => piece.id), height, pieces);
+        progress = true;
+      }
+      if (spreadNotes) break;
+    }
+    return progress;
+  };
+  const continueNotes = (page: VDTPage): void => {
+    if (remainingNotes(carry)) fillNotes(page, 0);
+  };
+  const finishNotes = (): void => {
+    while (remainingNotes(carry)) {
+      const next = createPageWithColumns(doc.pages.length, state.geomResolved, state.contentArea, pageWidthPx, pageHeightPx, pageIndexOffset);
+      if (!fillNotes(next, 0)) throw new RangeError('A footnote separator and one line must fit in an empty column.');
+      doc.pages.push(next);
+    }
+  };
   const reserveNotes = (page: VDTPage, col: VDTColumn, ids: string[], anchor: number): void => {
+    for (const id of ids) {
+      placedNotes.add(id);
+      noteAnchor.set(id, pendingCiter.get(id)?.contentIndex ?? anchor);
+    }
+    const waiting = remainingNotes(carry);
     const h = notesCost(col, ids);
+    if (!waiting && h <= noteRoom(col) + 0.01) {
+      reserveSlot(page, col, ids, h);
+      return;
+    }
+    const width = col.bbox.width;
+    for (const id of ids) {
+      const end = Math.max(1, measureNote(id, width)?.measured.lines.length ?? 1);
+      carry.pieces.push({ id, from: 0, end, width });
+    }
+    if (!waiting) fillNotes(page, col.index);
+  };
+  const reserveSlot = (page: VDTPage, col: VDTColumn, ids: string[], h: number, pieces?: NotePiece[]): void => {
     let bottom: number;
     const capped = uncappedBottoms.get(col);
     if (capped !== undefined) {
@@ -354,9 +404,10 @@ export function createNotes(deps: NotesDeps) {
     }
     entry.ids.push(...ids);
     entry.slots.push({ top: bottom - h, height: h, ids });
-    for (const id of ids) placedNotes.add(id);
-    // Several paragraphs in a box can share the same reservation.
-    for (const id of ids) noteAnchor.set(id, pendingCiter.get(id)?.contentIndex ?? anchor);
+    if (pieces) {
+      entry.pieces ??= new Map();
+      for (const piece of pieces) entry.pieces.set(piece.id, piece);
+    }
   };
   /** The top of the room reserved for notes in `col` under `y` (page
    *  coordinates), if any: what a page-span float hugging the closing text
@@ -375,6 +426,10 @@ export function createNotes(deps: NotesDeps) {
    *  body line would (#2673). Deferred sidenotes on the opening
    *  page of a spread stay there if they fit (JLReq §4.2.6). */
   const reserveLeftoverNotes = (): void => {
+    reserveFinalCalls();
+    finishNotes();
+  };
+  const reserveFinalCalls = (): void => {
     if (!columnNotes) return;
     collectPendingNotes();
     settleStrandedNotes(cursor.pageIndex, cursor.columnIndex);
@@ -383,13 +438,29 @@ export function createNotes(deps: NotesDeps) {
     if (!page) return;
     const ids = [...spreadDeferred.splice(0), ...pendingNotes.splice(0)];
     const anchor = contentBlocks.length - 1;
+    const current = page.columns[cursor.columnIndex];
+    if (current && remainingNotes(carry)) {
+      // Append these calls before draining the previous definition.
+      // Opening a page for them here would leave it entirely blank.
+      reserveNotes(page, current, ids, anchor);
+      return;
+    }
+    let empty: VDTColumn | undefined;
     for (let i = cursor.columnIndex; i >= 0; i = nextFlowColumn(page, i)) {
       const col = page.columns[i];
       if (col && col.kind !== 'side' && col.kind !== 'span' && fitsUnderText(col, ids)) {
         reserveNotes(page, col, ids, anchor);
         return;
       }
+      // A set taller than a fresh column can start in a free lane
+      // on this sheet. Prefer an intact placement if one exists.
+      if (col && col.kind !== 'side' && col.kind !== 'span' && !col.blocks.length && !columnNotesOf.has(col)
+        && noteRoom(col) + 0.01 >= noteHeadPx + noteStyle.lineHeightPx) empty ??= col;
       if (spreadNotes) break;
+    }
+    if (empty) {
+      reserveNotes(page, empty, ids, anchor);
+      return;
     }
     // A spread carries the whole set to the next page. Keep the
     // earlier deferred calls ahead of any that came from the box.
@@ -459,7 +530,7 @@ export function createNotes(deps: NotesDeps) {
   };
   /** Content index of the block citing each note (reading order). */
   const noteAnchor = new Map<string, number>();
-  passTape().track('notes', { calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, placedNotes, columnNotesOf, columnOfNotes, spreadDeferred, pendingNotes, pendingCiter, noteAnchor });
+  passTape().track('notes', { calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, placedNotes, columnNotesOf, columnOfNotes, spreadDeferred, pendingNotes, pendingCiter, noteAnchor, carry });
   /** Set the notes in the room reserved for them: the reservations of a
    *  column that touch (the usual case) make one stack in citation order
    *  under the separator; a float band set between two leaves each its own
@@ -504,19 +575,25 @@ export function createNotes(deps: NotesDeps) {
         }
         region.ids.forEach((id, i) => {
           if (r > 0 || i > 0) y += noteGapPx;
-          const m = measureNote(id, width);
+          const piece = entry.pieces?.get(id);
+          const m = measureNote(id, piece?.width ?? width);
           if (!m) return;
-          const blk = createVDTBlock(`fn-${id}`, 'paragraph', noteStyle.fontString, noteStyle.color, noteStyle.textAlign);
+          const name = piece?.from ? `fnc-${piece.from}-${id}` : `fn-${id}`;
+          const blk = createVDTBlock(name, 'paragraph', noteStyle.fontString, noteStyle.color, noteStyle.textAlign);
           applyStyleAttrs(blk, noteStyle);
           // The tracking the note was measured with (a runt taken up by
           // setting it one line shorter, #662): painted with it too.
           if (m.letterSpacingPx !== undefined) blk.letterSpacing = m.letterSpacingPx;
           if (m.runtTracking !== undefined) blk.runtFix = { tracking: m.runtTracking };
-          blk.lines = resetLinePositions(raggedLooseLines(m.measured.lines, noteStyle.textAlign), noteStyle.lineHeightPx).map((line) => ({
+          const lines = piece ? m.measured.lines.slice(piece.from, piece.end) : m.measured.lines;
+          // Subtracting a far-away measured row from its baseline can lose
+          // precision. Translate the font axis once at its actual position.
+          const axis = piece && lineBaselineOffset(noteStyle.lineHeightPx, noteStyle.fontString);
+          blk.lines = resetLinePositions(raggedLooseLines(lines, noteStyle.textAlign), noteStyle.lineHeightPx).map((line) => ({
             ...line,
             bbox: createBoundingBox(line.bbox.x + x, line.bbox.y + y, line.bbox.width, line.bbox.height),
             ...(line.measure ? { measure: { ...line.measure, x: line.measure.x + x } } : {}),
-            baseline: line.baseline + y,
+            baseline: axis === undefined ? line.baseline + y : (line.bbox.y + y) + axis,
           }));
           const h = blk.lines.length * noteStyle.lineHeightPx;
           blk.bbox = createBoundingBox(x, y, width, h);
@@ -542,7 +619,7 @@ export function createNotes(deps: NotesDeps) {
   };
   return {
     calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, measureCtx, notesPrefixCost,
-    reserveCitedNotes, reserveLeftoverNotes, dropChapterEndNotes, ruleChapterEndNotes,
+    reserveCitedNotes, continueNotes, reserveLeftoverNotes, dropChapterEndNotes, ruleChapterEndNotes,
     setColumnNotes, notesTopUnder, shiftNotesUnder
   };
 }

@@ -301,7 +301,7 @@ function placeDocumentPass(
 
   const {
     calloutsOutOfFlow, joiningLetterSpacing, dropCapNotes, measureCtx, notesPrefixCost,
-    reserveCitedNotes, reserveLeftoverNotes, dropChapterEndNotes, ruleChapterEndNotes,
+    reserveCitedNotes, continueNotes, reserveLeftoverNotes, dropChapterEndNotes, ruleChapterEndNotes,
     setColumnNotes, notesTopUnder, shiftNotesUnder
   } = createNotes({
     cache, resolved: setup.resolved, headingLevels, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx,
@@ -309,9 +309,9 @@ function placeDocumentPass(
     contentBlocks, headingPrefixes, headingNumbers, resources, resourceTypes, resourceNumbering,
     resourceById, resourceTypeById, resourceNumberById, bodyStyle, blockquoteStyle,
     listLevelIndentsPx, orderedMetrics, orderedLevelIndentsPx, floatedIds, cursor, uncappedBottoms,
-    state
+    state, shouldCancel: options?.shouldCancel
   });
-  Object.assign(late, { reserveCitedNotes });
+  Object.assign(late, { reserveCitedNotes, continueNotes });
 
   const {
     partMeasureCtx, sectionMeasureCtx, enterSection, stampBlockExtras, columnHeadKept,
