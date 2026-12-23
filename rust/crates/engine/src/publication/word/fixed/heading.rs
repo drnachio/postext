@@ -14,6 +14,32 @@ pub(super) struct Slot<'a> {
 }
 
 impl Slot<'_> {
+    /// Keep a left-pinned label's free measure for a recipient's wider
+    /// font. Overhang margins are a lower bound. Never grow across a
+    /// neighboring item, including one beside the extra leading below.
+    pub fn extend_right(&self, lines: &[PlacedLine], rect: &mut Rect) {
+        let area = self.element.bounds;
+        if lines.iter().any(|row| {
+            row.line.rtl
+                || row.line.writing.vertical()
+                || row.line.space_ratio.is_some()
+                || (row.origin().x - area.x).abs() > 0.01
+        }) {
+            return;
+        }
+        let mut right = area.right();
+        if right <= rect.right() {
+            return;
+        }
+        for other in self.band.elements.iter() {
+            let r = other.bounds;
+            if r.x > area.x + 0.01 && r.x < right && r.bottom().min(rect.bottom()) - r.y.max(rect.y) > 0.01 {
+                right = r.x;
+            }
+        }
+        rect.width = rect.width.max(right - rect.x);
+    }
+
     /// Resolve whole glyph clusters in logical order. This also handles
     /// visual RTL runs and UTF-16 pairs without a per-character search.
     /// Drop a cluster if a case conversion or generated glyph changed its

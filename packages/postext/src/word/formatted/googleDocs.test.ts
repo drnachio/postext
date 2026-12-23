@@ -76,6 +76,25 @@ describe('Google Docs fidelity of the formatted writer (#1444)', () => {
     expect(await cy('heading')).toBe(2 * (await cy('body')));
   });
 
+  it('lets a ragged title use its measure without stealing the next control (#2631)', async () => {
+    const make = (role: TextItem['role'] = 'heading', over: Partial<DisplayLine> = {}) =>
+      textItem([lineOf([run('First light', 10, 50)], { width: 50, ...over })], role);
+    const width = async (item: TextItem, ...more: DisplayItem[]) => {
+      const page: DisplayPage = { index: 0, width: 400, height: 600, dpi: 72, items: [item, ...more] };
+      const xml = await pageXml(context(), page, false);
+      const box = xml.split('<wp:anchor ').find((r) => r.includes('name="ptx ' + item.role))!;
+      return Number(/<wp:extent cx="(\d+)"/.exec(box)![1]) / 12700;
+    };
+    expect(await width(make())).toBe(202);
+    expect(await width(make('opener'), table({ x: 80, y: 30, width: 40, height: 20 }))).toBe(72);
+    expect(await width(make(), table({ x: 80, y: 110, width: 40, height: 20 }))).toBe(202);
+    expect(await width(make('body'))).toBe(54);
+    for (const over of [{ align: 'center' }, { align: 'right' }, { align: 'justify' }, { rtl: true }, { x: 15 }] as const) {
+      expect(await width(make('heading', over))).toBeLessThan(80);
+    }
+    expect(await width({ ...make(), rotate: 180 })).toBe(54);
+  });
+
   it('grows a title box only into the free room under it (F3)', async () => {
     const line = lineOf([run('Title', 10, 50)]);
     const cy = async (growRoom?: number): Promise<number> => {

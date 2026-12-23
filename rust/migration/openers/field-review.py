@@ -119,6 +119,12 @@ def check(args):
         require(old['source'] == data['source'], 'source')
         for k, sha in old['inputs'].items():
             require(controls[k] == sha, 'input', k)
+    if args.sizing:
+        old = json.loads(args.sizing.read_text())
+        require(all(old[k] == v for k, v in data.items() if k != 'inputs'), 'different review outcome')
+        for k, sha in controls.items():
+            fixed = '-facsimile-' in k or '-embedded-' in k
+            require((old['inputs'][k] != sha) == fixed, k, 'unexpected input change')
     if args.check:
         old = json.loads(args.check.read_text())
         require(all(old[k] == v for k,v in data.items()), 'evidence')
@@ -140,7 +146,7 @@ if __name__ == '__main__':
     parser.add_argument('--prepare', type=Path, nargs=2)
     parser.add_argument('--both', action='store_true')
     parser.add_argument('--plates', action='store_true', help='include both writers and font embedding in fixed mode')
-    for flag in ('output', 'before', 'check'):
+    for flag in ('output', 'before', 'check', 'sizing'):
         parser.add_argument('--' + flag, type=Path)
     parser.add_argument('--require', action='store_true')
     args = parser.parse_args()

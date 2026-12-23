@@ -149,7 +149,12 @@ impl PageWriter<'_, '_> {
         let vertical = first.line.writing.vertical();
         let rtl = first.line.rtl;
         let pitch = match lines {
-            [one] => self.lone_pitch(one),
+            [one] => self.lone_pitch(one).or_else(|| {
+                // In the absence of written font metrics use the design
+                // display list's fallback pitch, independent of the slot grid.
+                let _ = slot.as_ref()?;
+                one.line.runs.first().map(|r| twips(r.size * 1.2, dpi))
+            }),
             [a, b, ..] if !vertical => {
                 Some(twips(b.baseline() - a.baseline(), dpi)).filter(|n| (20..=31680).contains(n))
             }
@@ -198,6 +203,9 @@ impl PageWriter<'_, '_> {
             && let Some(y) = next
         {
             rect.height = rect.height.max((y - top).min(depth * 2.));
+        }
+        if let Some(slot) = &slot {
+            slot.extend_right(lines, &mut rect);
         }
         let mapped = f.filter(|f| {
             !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note")

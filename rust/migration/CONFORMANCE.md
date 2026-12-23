@@ -12205,3 +12205,55 @@ a plain manuscript is intentional. The office check records each
 writer independently and requires an unchanged body, second page and
 artwork when checking a width correction. Microsoft Word and Google
 Docs were not exercised.
+
+## Check free space and return a saved Word document (#2631)
+
+Both Word facsimile writers keep the first glyph at 20 pt. A free
+96 pt slot now has a 98 pt text box, including the 2 pt start margin.
+An adjacent picture at 80 pt leaves a 62 pt box. The two spans agree
+on positions, line pitches, art, alternative, cropping and rule color.
+The one deliberate interchange difference on these facsimiles is the
+more specific role for the editable attribute in Rust. See the [package
+comparison](results/heading-exchange-fitted.json) and [external reader
+evidence](results/heading-office-fitted.json). Both embedded and
+substituted runs now print all three labels as individual lines.
+[The field test](results/heading-field-review-fitted.json) compares
+all 156 reports with the original outcomes and requires the input
+digests to change only for the fixed files.
+
+Repeat the preceding steps against the new writers, with `$d/plates`
+prepared for the new inputs and `render_titles` on the two fresh
+directories. These commands apply to the checkpoint before migrating
+the two flow writers.
+
+```sh
+p=migration/results/heading
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --plates \
+  --sizing "$p-exchange-plates.json" --check "$p-exchange-fitted.json"
+python3 -B migration/openers/field-review.py "$d/plates" --plates --require \
+  --sizing "$p-field-review-plates.json" --check "$p-field-review-fitted.json"
+python3 -B migration/openers/office.py --version "$("$soffice" --version)" \
+  --writer reference "$d/wasm" "$d/ref-pdf" --writer separated "$d/direct" "$d/native-pdf" \
+  --before "$p-office-before.json" --check "$p-office-fitted.json"
+```
+
+Repeat `render_titles` with `--convert-to docx` in place of
+`--convert-to pdf`, writing the same two spans into fresh
+`$d/saves/reference` and `$d/saves/direct` directories. These are
+independent saves by the same external office application. It can
+split runs and change style definitions. Check reports after the save
+using the four review commands from #2628 for `$d/saved-edits`.
+
+```sh
+python3 -B migration/openers/office-review.py "$d/saved-edits" --prepare "$d/saves"
+# Run the four review commands here.
+python3 -B migration/openers/office-review.py "$d/saved-edits" --check "$p-office-review-fitted.json"
+```
+
+All [72 returns per reader](results/heading-office-review-fitted.json)
+agree. All 16 unchanged packages keep the source with no edit or
+diagnostic. After saving, the test changes the visible text of the
+title, body, lead and all three together. The four direct flow files
+are still missing the lead here. They contribute just the title and
+body edits. Only the save itself uses LibreOffice. The edits exercise
+the resulting XML and do not simulate keystrokes or tracked changes.

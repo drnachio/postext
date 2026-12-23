@@ -1,0 +1,5022 @@
+{
+  "source": "ab54232b5e5111b776613c297e017672aec8954aee86b5b0bdfb8dd46642bd30",
+  "inputs": {
+    "direct-column-embedded-both": "a4f9516286bdb51abedd126ed70aa19cb6d2d15384ddcaf05dcf169d1c680893",
+    "direct-column-embedded-bothfields": "e1e6422af5c18dadf699cddca410275067daeb77b48fef36c0477e00e00cf617",
+    "direct-column-embedded-braces": "9edc7db4869bfa62114ad88b39fdb8a5e50b385307d78bee1e0a04a2b4c98e99",
+    "direct-column-embedded-break": "ae6a1c40de41ded2a1b0f19c275d68a9cb95e56dcf6381a98daee1696025049a",
+    "direct-column-embedded-close": "b9925e58041fa5a87dc69488042f96939d691930fc8d0f7f4ebc39b6e66f55b5",
+    "direct-column-embedded-delete": "fc555d6032d9cd5ff1c40cfdd11f9aa36d9db5197fcfd0dd4b457a1e82580af7",
+    "direct-column-embedded-first": "ba6cd2430f19d5022fd9916e93b458db782a4cfd46de290b228f8d6f0db64f61",
+    "direct-column-embedded-initial": "9a0a7a6a5bddab3e6ac6c7fd3a453f88d6a9b828b709fa02f7bbd4bba266f6d4",
+    "direct-column-embedded-last": "5dbb816421e11814c063c3989086cafc2693abccccd97fc036d77c1da20317fb",
+    "direct-column-embedded-neighbor": "f25985386cbfbaa67c3118e82f1661c612ad6d6be5eb6d0f288146e282fa5104",
+    "direct-column-embedded-quotes": "f3a8a35a07f2df89ee44248e9c1f36f634003dbb1ed9bd4753bd790a6962ca77",
+    "direct-column-embedded-same": "83d663a4bac5d4b4bffbca980334b715c8b6f0db8399c9c9b7c194c6518078bb",
+    "direct-column-embedded-unicode": "09e9927a96e680c489be3af2c117c43bf3913e5fd69e3d0e134011a73618c209",
+    "direct-column-facsimile-both": "aab411c8be736bf2c416a65f6c2bca71b59c22a36593bb60b1d38666579a32dd",
+    "direct-column-facsimile-bothfields": "46014c7eb6a16efc6f3b15b2dad3d6ccdf422093faac45f72ddfb516ba83b658",
+    "direct-column-facsimile-braces": "6928663b831df29c29d4478e0cabcba12f1d2c017753b71e014b308ee5226856",
+    "direct-column-facsimile-break": "9638e0b6a3487e4dcbd02a734b8b462851becd58943a9e76291570f7e8c5ff7c",
+    "direct-column-facsimile-close": "8c26b7c7f4525af91e63528ccf9359bedb6224fde13de03dede2c2ff9d4b5d70",
+    "direct-column-facsimile-delete": "cbf3e488e2336b7d02844182012e60eb2b4715bbe0d0356d12d3a67af277a8df",
+    "direct-column-facsimile-first": "42e5ece4e807db41e96cdb44b98a0c7ad704801db15b7098962ac65f5f845bf5",
+    "direct-column-facsimile-initial": "f3f80b1600a7de96aa9d541e7fba981f64dd76556a660f793faabb087ae9910e",
+    "direct-column-facsimile-last": "0a104a24a3ab26a228288edb9616a7dfcfa61cdc3a0d05a4ccd75332fc8d881d",
+    "direct-column-facsimile-neighbor": "3f7425b7c809924a883884335c4277ee261c33518024a4a99dafa54be9d21f82",
+    "direct-column-facsimile-quotes": "142f83de6d82469edfe9d80f3f5b4a1210922de1f80f391626d5d59b08fbec63",
+    "direct-column-facsimile-same": "48870073671bd22917e28f126aeec65dc99ba7a8333ea56e5619a731cac61506",
+    "direct-column-facsimile-unicode": "1c0ed397d55f1d5aee22963018781f8956021c4d00f4f39dfa113a194b5beebf",
+    "direct-page-embedded-both": "eacf63aeec43999b70dc90492235a335dbfe6e927b91aca44ccbf9ed936f00f8",
+    "direct-page-embedded-bothfields": "a032341bc2549e8efddec2d2cff1a1e8cc0207b6ddb465db8a4c680c2d5e88cf",
+    "direct-page-embedded-braces": "f390dfdbc041afdcd059b2bcb3a3d1978e3ccc0554ae7bba375f3f4270c67c30",
+    "direct-page-embedded-break": "6597e3dbf8dac9559b3f80afce7e77fdc9db54878955854ec685b5404e65f08f",
+    "direct-page-embedded-close": "4ca232ef1e940085feec9a3399dd633a8105e83c7017ae3276dd1e96fffdf6d2",
+    "direct-page-embedded-delete": "32ac40c8d63b3afff82944336eef9a925941c273ee3550df07d8e15396aa51fb",
+    "direct-page-embedded-first": "66c822e370bcaed3b7c08cd73f29719d9e56a01894ace78b390943ec18985ec3",
+    "direct-page-embedded-initial": "c370a187f0b7fd7fa5f33e62bd2779a0b4150d17c9904bc36df53be0510ee385",
+    "direct-page-embedded-last": "825ff7fa95d34c70b6f39b1803c2a1865fb226701c2533f4e6b16529abf72d75",
+    "direct-page-embedded-neighbor": "3d8e1bc862489f95014de596b8bb89aa73323ddead7ff70549ff88c72ba2fba4",
+    "direct-page-embedded-quotes": "85d634875a285737c58eb02f83bed2c3e6e8baf7879224671e5023f9169c6b1c",
+    "direct-page-embedded-same": "d5b77efa89dd8ce2d6830b03575d67f43ff4492dc76870472dc8f47f0f35266a",
+    "direct-page-embedded-unicode": "840727aea4b98c189cb3a650589246f2af98dafa8707c35b954f0a967216fe9b",
+    "direct-page-facsimile-both": "933211e11e516143d9905df60aab6da8b3653893dd4d23a53ed02a5dc3854ea0",
+    "direct-page-facsimile-bothfields": "0d275c88a25c227def0225e5e7befd3d7deda955e89f06c650936386521030d4",
+    "direct-page-facsimile-braces": "707533007b7e2a85cbcdc5f13f02437723628f7896796af3bef981f24b402463",
+    "direct-page-facsimile-break": "89cf515e9aeabad27f90866cc514485de09728d79dae878a89a36724f3fd37a7",
+    "direct-page-facsimile-close": "f2092c3f07109e6d37fe8f78d89643602e607d4614a56b241b9db4d3b020fe70",
+    "direct-page-facsimile-delete": "4a950c5f37d97d5aaf3160539dc8b10e252b768fa0c11cfd4f9265b48134a856",
+    "direct-page-facsimile-first": "34c5714b1104c6c2ba7b4a11fb668a717ce703e1800217f4e683e2c513621a18",
+    "direct-page-facsimile-initial": "9c7ba5b0f62679d5aa102423b949341185d258898e18f78a4d80e0698a09604b",
+    "direct-page-facsimile-last": "4ddcde8513b99d23dec83c0f50b25f1c595a920dfe760005e0ca8d9df3bbdad1",
+    "direct-page-facsimile-neighbor": "57f9071c1074314d40feebd7b114511544c7998d49a1d15946441ebabc1510aa",
+    "direct-page-facsimile-quotes": "1f68075524aeb61ed76707457ab31976960a965395b6906c868c3d266e8e963a",
+    "direct-page-facsimile-same": "029cf32d6b3ca31803a8aacd49d920159ced18249d88aec38b8e7fa4ccb2d3e1",
+    "direct-page-facsimile-unicode": "0838793af5b7122240b3b8c4bfdd1070557deb993969a00a967c85060ca079ad",
+    "original-column-book-both": "6da6f0aef4a9f3e4544f35579a2bd7ecd64377d23e273c101ddae888827ac3df",
+    "original-column-book-bothfields": "17790a967ef055fccf14ad6bdcded923916edbad71063bc3464caa1b6cddd2ee",
+    "original-column-book-braces": "6f459662335434f1d7e3959bace60221297e99d2be1ee0e20927ea527b6a9524",
+    "original-column-book-break": "d10b2881a4f46d67d7d2d0ca5c18bdc7d932747dee50d3ddad41fbba36cfa491",
+    "original-column-book-close": "b189aa494c4e1ddb014f7b33dc4505c2d87eb5012e4e2a574e7ff5822df2accf",
+    "original-column-book-delete": "bf26e6e3053e37d2e9becd68aefebe81d912780891202490283589ad21142b11",
+    "original-column-book-first": "d753384880e3c664f0a7278a6fab141fb8770c5a4c47886e4b23399ff9f64f01",
+    "original-column-book-initial": "ebd60b69343e18fd4a3701b44c799a6c50946efc860cdba7897e68c110f2f64c",
+    "original-column-book-last": "47ea1759f32183526f7f6c4fb79b107b8f4a9839a21c20a5270c2b9702486c39",
+    "original-column-book-neighbor": "fc7735e4b9f064bc08b0a85c24a8735406268e5face2052227394ed2c50817e7",
+    "original-column-book-quotes": "279d9176f000b0a6e01e7c11b44f25772e4ec5554af56c09dc651c8c5fa28e48",
+    "original-column-book-same": "6491af9bf2a15ee808a2a5069337dd438137100541a5b63656cb301adec62464",
+    "original-column-book-unicode": "99a4a9dc3e6e9bd864826c0a448234a1d951b80a7bbbf83ee70e34e681df13ad",
+    "original-column-embedded-both": "65887f9e1f778ac1a9873029b331d0c6ec6cf3df2f5979672ca8b291756298e7",
+    "original-column-embedded-bothfields": "2e3f5bc49ff542f1fbce02aee6f6200bdcd1368d55e459acd50708d53160faa2",
+    "original-column-embedded-braces": "3137050d4f6a59aaaa99f1b6bda2a7da7fbcd18ba84e988bbf7cab7a767b3975",
+    "original-column-embedded-break": "fd9b52e35f3502ee6306b26b273ca7e33995e9ccf269a7ea954c3facaf8b0785",
+    "original-column-embedded-close": "e3565f3bf11035ae951b35794d20b08d8d482e620cf521fdc200c129744905dd",
+    "original-column-embedded-delete": "0c8d4b9d9af60906fe3e3ce1a5ee09d56f0dd118cd9baca020cc80691c6a1125",
+    "original-column-embedded-first": "fb0234457a378b9b003f7162487f3d15f1ef080da97110205db4f0173843641c",
+    "original-column-embedded-initial": "1050ce9a6a660c49c3c68a708089cb6587e7a87a452a7b56eb22c79974e1d7e6",
+    "original-column-embedded-last": "f19edcbbaf602e1175ff59e753cf7f8ef3e6690dab3d21b125ca8d9749378e7c",
+    "original-column-embedded-neighbor": "e6abbbfc3de027e036516a2a8720f795a33255f22a295803944cdd2048f3cebd",
+    "original-column-embedded-quotes": "6a13375cbaf924c6b2347dd0d268d67cee5d6cff211c45ad20178ef8fb32bdfc",
+    "original-column-embedded-same": "ef189569a48dafba8402d3d656748d03bc8cbf69082dde323f24ebaf642bacd5",
+    "original-column-embedded-unicode": "288da2b4dbce52e2ba189dacd0853fdbbc02a959895ec9e048621f288984c3dd",
+    "original-column-facsimile-both": "0b461680e6371e55250dfddc75ed915f3a2d4263b7a1c41ca832497f02bdbbc1",
+    "original-column-facsimile-bothfields": "9a98a779544ecf89ba35ee8385006565d401d170515df699d9cb18f4590de7a1",
+    "original-column-facsimile-braces": "2457692a408eef4feb129a12f261bff7b906b4c061290bbfd4d6cdcf729222ae",
+    "original-column-facsimile-break": "e3ac6d2182e10259a6fdd2d8ee1669d2d81750a1e0674f9815b3ce562706a1ad",
+    "original-column-facsimile-close": "7b7899e84eeedc9d335f99d0e7ef1fc404c73f68bbbc41e9cd7212587c97d80b",
+    "original-column-facsimile-delete": "1178422ea2ede9e8cf141997222129b50132b14c9f389e2c8801ca3da5941cee",
+    "original-column-facsimile-first": "068d824dea4765bf3f94c4780506aeebb61b47144f48a180121d9764ed6a20d6",
+    "original-column-facsimile-initial": "26a1e642339f544fba988fac827749b5497e9d3ba117cdce0cfab31b7fa4c295",
+    "original-column-facsimile-last": "113f2495247cdad91e2e541c44a519ef571b9ed02702ed09bb1dc61cb2ef78fd",
+    "original-column-facsimile-neighbor": "b38bc1ab93e419d1b783fb68ed654ffe286d4094b4f7e2085231d0b74ef37c14",
+    "original-column-facsimile-quotes": "6d9ca68df976925f5e0d2276392cd409febca6f7c04c89f86bd99ebf69bb3737",
+    "original-column-facsimile-same": "ffe339a8e9d262cbf74bf975e6b8874a2b4b8433a25654e11aa227d232d3c067",
+    "original-column-facsimile-unicode": "509f13f142b29d8f02b912a38963d4715d0e9e177bb5eb62f0ece8f488c95c7a",
+    "original-column-manuscript-both": "98c3480fe66957df7822a845f769cbb6f297106b45d77b77552911886354eda9",
+    "original-column-manuscript-bothfields": "baf79f0436bf536303152c9f7abae5bb3cfcc8272584f91a7c7f3c2ba6e094c3",
+    "original-column-manuscript-braces": "16071d8288b9a9ae5dea8a45dac4552b8d4b4fd0c6e4dcf99ec0f92c202ce5a7",
+    "original-column-manuscript-break": "0d97b8f1277ca5717bdf2fbaddacd2cb81055ff34c7ca0e23de83b935120d536",
+    "original-column-manuscript-close": "605b71176588cb2a5e87557d920407149fad0df1828565f25d54d32a7b3d2145",
+    "original-column-manuscript-delete": "9c59d2e2256784c96382521c723e21145ad24dbfaa72efc8a0b3ba8e15c873a6",
+    "original-column-manuscript-first": "e6c197d9b45e947a53545207f628449c72506bfb69a05706eda5b1089d97b4ec",
+    "original-column-manuscript-initial": "edd6586e48bcc080e06aaabed7d632a601a8a046346573dad5e8684b5e3c9f21",
+    "original-column-manuscript-last": "e69f8f31958e396eb679e8ff5372be6d6f286466f8103f992b68b09dc5c9f3dc",
+    "original-column-manuscript-neighbor": "146e8bf2d86bd649c72c95109daf20c4ba2cf6797dbd9a85e5b3c30b4bfc26d1",
+    "original-column-manuscript-quotes": "ab3fcddbabb1acbd9f63323dfd210e346554ff2be2992c44adf196a701ed4397",
+    "original-column-manuscript-same": "a34b7d069dc2c19b9ac24508afe03d7ebda8fba5224d670b3b19b799440abb11",
+    "original-column-manuscript-unicode": "5f4564e628c6d5e6a8a2a9ad29550f196e9144b40a3078a144f083d6e1a9ac64",
+    "original-page-book-both": "7f19e6f51aa2bf650817aa7ad6bb2ae00798a2aa266c031847e32679fbabd959",
+    "original-page-book-bothfields": "82bfdea513a04a7922e9915a48c5641947159e2ecc18574ff61ebb6f4dea1845",
+    "original-page-book-braces": "b1968483709042c261eaf4dca36909f8f8e095481b606fe89a86aa24ea7d628c",
+    "original-page-book-break": "5c466b46686653ddfb17f4732ab83aa0fc189225b376700b2c2471a8f6a932c8",
+    "original-page-book-close": "53be1ec88f7afca9e7ad1030abe99e6ca74c25bf73d42ad86254756b2ea3aeca",
+    "original-page-book-delete": "3c26997e42efaa3bcaec6ed73ba44d17bb5032df8bbb2f56b2851e7b32012d8a",
+    "original-page-book-first": "777070430e61d3c7ebe9406464665664825c496e5fa7d69b91189819ec7dcbc9",
+    "original-page-book-initial": "06bba2ba0c7aff4bc52d6331a2df7cbbdaff24d9159d081d6318c59df85657c8",
+    "original-page-book-last": "4968fd845a2be5a6084f323b1691aa647ac29ce573dae897c6bc3402ee3fa8e0",
+    "original-page-book-neighbor": "22ee4ebe42c0c8f8b2cf28d6f5c86892e7c1d3e76c49fc7ced21bd5864dcf1b1",
+    "original-page-book-quotes": "1070339419edfccc698bc0df1bb4ab84c1bbd6edb5d240cb7e30da3b003af787",
+    "original-page-book-same": "f8b5353e4969bd3123f27c8d0a30aca655baadeec5ddaee2a4b673c05c03d042",
+    "original-page-book-unicode": "82225d65a159c9e7087f935b41e1ee7ee814c555cc117bb8402f1c89d191d295",
+    "original-page-embedded-both": "3333dd6c35381300dccf466142c96bdffe9a2ae59f3351c2a605d5d653ba0c01",
+    "original-page-embedded-bothfields": "24cb5f80a5d6b2e2c28fb520045d74a83071e77ef09e59630c9c37366e1d6c65",
+    "original-page-embedded-braces": "c1ced5a2870a881d53ec8db0c0b8e90dfa335e612455b8fb50f64ea0d33bce17",
+    "original-page-embedded-break": "4a4a28cce3164332cd3594158fcbc7cd70ab0c38df9edc2e35b59ebc2d37ef1f",
+    "original-page-embedded-close": "777983eddb757641b96b2ed5d22fb37144ab0bfa5b1c8bea7d85322f642cb4d4",
+    "original-page-embedded-delete": "52286df36319ca61db0251ec5c8835a19a9b5a97cb5df78e5f5fb0eb7378dd7b",
+    "original-page-embedded-first": "278161cf5534369eab0a5f86416bef27d382f053b0b6fcc568d4877a155efee6",
+    "original-page-embedded-initial": "23a868790cab3d9a8c0e30da252dbb15fcac2d2c4c8d66a0fe22776db3a5eefe",
+    "original-page-embedded-last": "42febcce3141f60099414e82ad1610cbe94e320f3f52f5d7f43eb727177196ba",
+    "original-page-embedded-neighbor": "815eca019b7289ad5c7f05a55aefe75cc4bcb4d53a542b131f7542fa97dd1a73",
+    "original-page-embedded-quotes": "11b2fe48bf4cc856418284439224a0b1c3d432d8bbc328ebc3e7cab1b0ba7070",
+    "original-page-embedded-same": "dab9adf64846f51c419f1b1f63d1290eb1545e0f01aeff6688d2b70c4bfaa1e8",
+    "original-page-embedded-unicode": "63152bd855356dfa8dec469c5c81e6ec7d7f34633b78603d8101ed9759f4297e",
+    "original-page-facsimile-both": "b9ed2c00ed47da0ca77a0e11684af25e0ecd7916f672c8530dcc8247f479dd83",
+    "original-page-facsimile-bothfields": "ee31abe88e0227f04456603743c08ef1cceee83e6963f00d84a559b00165c939",
+    "original-page-facsimile-braces": "81e0fccc726b753707013e7f0135f51253c6b17b92d8be12971f29ebcb1a39cb",
+    "original-page-facsimile-break": "5fbf8be5dd243a2d3a0f294886acc2b30c4857bc0fa722ae2113addde00bfc86",
+    "original-page-facsimile-close": "0294094bb948c1dc65a7dbd3fa3caf24b8e4be2de5365ba1c486d62e87ab74e5",
+    "original-page-facsimile-delete": "3231f0ca52799bd47038f5935a288f673d6213a836a79edb87aa672100390686",
+    "original-page-facsimile-first": "e4a2ea2897aee105c4eb2c8db75ca6ceb7611d77e1447462446634e5b9751c7e",
+    "original-page-facsimile-initial": "2671c977929a75993a94a5040e24b2f3e81578ea9129376ad5373fda42c82d63",
+    "original-page-facsimile-last": "fb390f3ccd89a06b970a9ba63ce3333e78dd2f80bc5f2c8127adf341196abbae",
+    "original-page-facsimile-neighbor": "8e941b48636044094b0fc1dd0b508d711a5d4883c8a4ffb952920570e140de54",
+    "original-page-facsimile-quotes": "b2acdd46d51380927e332675ae731483a4e8d33166b5e3c6fcbcf50f350a1f7e",
+    "original-page-facsimile-same": "89b9a20f0c55b090c2d805443fab9875618f4bc9bc99e770d9808a486ea31e4f",
+    "original-page-facsimile-unicode": "738a01afd74d44590174d49f5f00d069a3a4e403d53f6fa43690206a27150b4c",
+    "original-page-manuscript-both": "5c17164ded5d32aa37450cc618847aebc663bfaf0880c66e456aebc4afcb4031",
+    "original-page-manuscript-bothfields": "1df716fd8bfe55f189d3b4cc66b7db0e5014b4aa0e60c055c92fcbe542511d18",
+    "original-page-manuscript-braces": "d1d690f077e39d267ddf04202bde61f14b1581904c289c3c5ed1bbdd85371d91",
+    "original-page-manuscript-break": "02e6def56df5c6bd1f6cfbcd25bd5ac084b0184864ed074283aa068f49ed7d3a",
+    "original-page-manuscript-close": "b1dbaa60f49804c2c75c42ad10db53c7eda0e96658fe7a6b43c954e3e1ce7389",
+    "original-page-manuscript-delete": "ea94b24335496190a91aa40c1fd04cb404aadd322891c7256cd8345f065951b6",
+    "original-page-manuscript-first": "bbac2d919e35ec36a2a08fe776bda0c1efc120b7e2556623246717ad9bce97c0",
+    "original-page-manuscript-initial": "0491223c82601f796869d6a1f4749a7a084d3ae8108820f3433c751c635d5a3d",
+    "original-page-manuscript-last": "7b0471597a7bfe05e17aa2ba94b08cfecf3ad35179facf2cdb61a1c619f61387",
+    "original-page-manuscript-neighbor": "a6616a127880ac1e8f3e214a8c17c51ca164728e44172eaaae1d9fef90d3f978",
+    "original-page-manuscript-quotes": "31d1d288591ac5ef8c2ab1cade3f63ab96097251945e85cd3b3d85b75a5f6a07",
+    "original-page-manuscript-same": "3419f463c5b939bb0c0eac8814f7c3e551a7467168a20cf3bd68efd05b1dac4b",
+    "original-page-manuscript-unicode": "386eb0a238df89e0d374e46cd8833ca0dbede90437c3e34e2cfe49fa27279014"
+  },
+  "results": {
+    "direct-column-embedded-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "direct-column-embedded-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "direct-column-embedded-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "direct-column-embedded-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "direct-column-embedded-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "direct-column-embedded-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "direct-column-embedded-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "direct-column-embedded-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "direct-column-embedded-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "direct-column-embedded-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "direct-column-embedded-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "direct-column-embedded-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "direct-column-embedded-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "direct-column-facsimile-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "direct-column-facsimile-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "direct-column-facsimile-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "direct-column-facsimile-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "direct-column-facsimile-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "direct-column-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "direct-column-facsimile-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "direct-column-facsimile-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "direct-column-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "direct-column-facsimile-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "direct-column-facsimile-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "direct-column-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "direct-column-facsimile-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "direct-page-embedded-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "direct-page-embedded-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "direct-page-embedded-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "direct-page-embedded-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "direct-page-embedded-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "direct-page-embedded-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "direct-page-embedded-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "direct-page-embedded-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "direct-page-embedded-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "direct-page-embedded-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "direct-page-embedded-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "direct-page-embedded-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "direct-page-embedded-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "direct-page-facsimile-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "direct-page-facsimile-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "direct-page-facsimile-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "direct-page-facsimile-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "direct-page-facsimile-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "direct-page-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "direct-page-facsimile-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "direct-page-facsimile-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "direct-page-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "direct-page-facsimile-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "direct-page-facsimile-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "direct-page-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "direct-page-facsimile-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-column-book-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-column-book-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-book-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-column-book-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-column-book-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-column-book-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-column-book-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-book-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-column-book-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-book-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-column-book-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-column-book-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-book-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-column-embedded-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-column-embedded-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-embedded-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-column-embedded-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-column-embedded-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-column-embedded-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-column-embedded-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-embedded-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-column-embedded-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-embedded-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-column-embedded-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-column-embedded-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-embedded-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-column-facsimile-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-column-facsimile-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-facsimile-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-column-facsimile-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-column-facsimile-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-column-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-column-facsimile-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-facsimile-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-column-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-facsimile-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-column-facsimile-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-column-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-facsimile-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-column-manuscript-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-column-manuscript-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-column-manuscript-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-column-manuscript-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-column-manuscript-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-column-manuscript-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-column-manuscript-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-column-manuscript-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-column-manuscript-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-column-manuscript-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-column-manuscript-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-column-manuscript-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-column-manuscript-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-book-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-page-book-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-book-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-page-book-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-page-book-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-page-book-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-page-book-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-book-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-page-book-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-book-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-page-book-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-page-book-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-book-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-embedded-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-page-embedded-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-embedded-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-page-embedded-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-page-embedded-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-page-embedded-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-page-embedded-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-embedded-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-page-embedded-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-embedded-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-page-embedded-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-page-embedded-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-embedded-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-facsimile-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-page-facsimile-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-facsimile-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-page-facsimile-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-page-facsimile-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-page-facsimile-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-page-facsimile-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-facsimile-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-page-facsimile-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-facsimile-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-page-facsimile-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-page-facsimile-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-facsimile-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056",
+    "original-page-manuscript-both": "3d00f453edd2e3a2c2714a8a30d8ac1d7123b11b836aafcd14ccc1df3fb86873",
+    "original-page-manuscript-bothfields": "446cb613548f791fe14ea9d6e415d8ab2c1173c56a992f8a47cb5bc687f37e78",
+    "original-page-manuscript-braces": "924940038f31c4682cc590873e82fe3d2d418ed4f2f6d6a6bd8ed21313eb7b24",
+    "original-page-manuscript-break": "5abeda070cc20b9b6414ffed027b68affb769179099c6eab903864b86e013bd8",
+    "original-page-manuscript-close": "43df8dd6abae4dfdbe7ee4c702e08d2a6083bbedf21dce7e8d0768f33d88b365",
+    "original-page-manuscript-delete": "2696517072d25f90f1b5bb33418fc384dcd6eb13a388955ddf770486ad34edfc",
+    "original-page-manuscript-first": "c888653d8776d8326169c3bb63f24354a75c5174ba00f3740bc991266136b55c",
+    "original-page-manuscript-initial": "a746e13cb5b3380d4c8d9bb1970fe99075232f2d6a056a8b1789e5ea5bc4fc49",
+    "original-page-manuscript-last": "e11b9d15881bc6c489c443009564aaed3c6cdb9ad9211252bcd359972344e712",
+    "original-page-manuscript-neighbor": "c4886447854df8724cf6b4a85079c91f10b006d32766bf35fe82d15d852a136f",
+    "original-page-manuscript-quotes": "7c52d53e0c4d5268fac437e0160afffe71d2987c6a4ea1cfaa2728e3daaa855f",
+    "original-page-manuscript-same": "740e936b363bd9ff4f0a7875fef35ee27c171753ad7e6bfdce22f33abd7d6077",
+    "original-page-manuscript-unicode": "ee39829e8e906cf3506f20ddbd6e971c1374847604f220fa7e1b5ed4a4d4d056"
+  },
+  "errors": {
+    "js": [],
+    "rust": []
+  },
+  "reportDifferences": [],
+  "unit": "ms",
+  "samples": 101,
+  "warmups": 5,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "timings": {
+    "wasm": {
+      "direct-column-embedded-both": {
+        "ms": [
+          3.2160000000003492,
+          6.942333999999391,
+          8.899583999998868
+        ]
+      },
+      "direct-column-embedded-bothfields": {
+        "ms": [
+          2.934417000000394,
+          6.209834000001138,
+          8.388875000000553
+        ]
+      },
+      "direct-column-embedded-braces": {
+        "ms": [
+          3.2685830000009446,
+          6.25433300000077,
+          7.984333000000333
+        ]
+      },
+      "direct-column-embedded-break": {
+        "ms": [
+          3.3519999999989523,
+          6.535749999999098,
+          8.4407910000009
+        ]
+      },
+      "direct-column-embedded-close": {
+        "ms": [
+          2.947915999997349,
+          6.21049999999741,
+          9.068166000000929
+        ]
+      },
+      "direct-column-embedded-delete": {
+        "ms": [
+          4.086458999998285,
+          7.7540829999998095,
+          9.218457999999373
+        ]
+      },
+      "direct-column-embedded-first": {
+        "ms": [
+          2.8676250000025902,
+          5.085917000000336,
+          5.371541000000434
+        ]
+      },
+      "direct-column-embedded-initial": {
+        "ms": [
+          3.268207999997685,
+          8.756375000000844,
+          10.176542000001064
+        ]
+      },
+      "direct-column-embedded-last": {
+        "ms": [
+          2.9104590000024473,
+          5.218791000002966,
+          8.096417000000656
+        ]
+      },
+      "direct-column-embedded-neighbor": {
+        "ms": [
+          3.192250000000058,
+          5.307625000001281,
+          6.04979099999764
+        ]
+      },
+      "direct-column-embedded-quotes": {
+        "ms": [
+          3.2840830000022834,
+          6.491874999999709,
+          9.777916999999434
+        ]
+      },
+      "direct-column-embedded-same": {
+        "ms": [
+          2.8947920000027807,
+          6.051959000000352,
+          6.371041000002151
+        ]
+      },
+      "direct-column-embedded-unicode": {
+        "ms": [
+          3.327207999998791,
+          5.739208999999391,
+          6.4841250000026776
+        ]
+      },
+      "direct-column-facsimile-both": {
+        "ms": [
+          0.44379099999787286,
+          1.2267090000023018,
+          1.640917000000627
+        ]
+      },
+      "direct-column-facsimile-bothfields": {
+        "ms": [
+          0.5319589999999152,
+          1.466374999999971,
+          1.708042000002024
+        ]
+      },
+      "direct-column-facsimile-braces": {
+        "ms": [
+          0.43366600000081235,
+          1.2814170000019658,
+          1.8789579999975103
+        ]
+      },
+      "direct-column-facsimile-break": {
+        "ms": [
+          0.43583399999988615,
+          1.3271669999994629,
+          2.650416000000405
+        ]
+      },
+      "direct-column-facsimile-close": {
+        "ms": [
+          0.48012500000186265,
+          2.4064999999973224,
+          5.4722079999992275
+        ]
+      },
+      "direct-column-facsimile-delete": {
+        "ms": [
+          1.107958000000508,
+          2.834040999998251,
+          10.369999999998981
+        ]
+      },
+      "direct-column-facsimile-first": {
+        "ms": [
+          0.4508749999986321,
+          1.524583000002167,
+          2.425666999999521
+        ]
+      },
+      "direct-column-facsimile-initial": {
+        "ms": [
+          0.4563339999986056,
+          2.1364169999978913,
+          8.107583000000886
+        ]
+      },
+      "direct-column-facsimile-last": {
+        "ms": [
+          1.1056250000001455,
+          3.8698330000006536,
+          6.25970800000141
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.43508399999700487,
+          1.2493330000033893,
+          1.9278329999979178
+        ]
+      },
+      "direct-column-facsimile-quotes": {
+        "ms": [
+          0.6027499999981956,
+          2.542875000002823,
+          5.837917000000743
+        ]
+      },
+      "direct-column-facsimile-same": {
+        "ms": [
+          1.087999999999738,
+          1.3958329999986745,
+          1.5721249999987776
+        ]
+      },
+      "direct-column-facsimile-unicode": {
+        "ms": [
+          0.9039580000026035,
+          1.8013749999990978,
+          2.8869999999988067
+        ]
+      },
+      "direct-page-embedded-both": {
+        "ms": [
+          4.265707999998995,
+          11.789457999999286,
+          13.810499999999593
+        ]
+      },
+      "direct-page-embedded-bothfields": {
+        "ms": [
+          3.7567500000004657,
+          6.304082999999082,
+          9.982124999998632
+        ]
+      },
+      "direct-page-embedded-braces": {
+        "ms": [
+          3.806625000001077,
+          6.085167000001093,
+          6.771250000001601
+        ]
+      },
+      "direct-page-embedded-break": {
+        "ms": [
+          2.9299580000006245,
+          5.358125000002474,
+          5.994916000003286
+        ]
+      },
+      "direct-page-embedded-close": {
+        "ms": [
+          2.8611669999991136,
+          5.6322499999987485,
+          6.323374999999942
+        ]
+      },
+      "direct-page-embedded-delete": {
+        "ms": [
+          3.532374999998865,
+          5.718624999997701,
+          7.573083999999653
+        ]
+      },
+      "direct-page-embedded-first": {
+        "ms": [
+          2.849207999999635,
+          5.053250000000844,
+          6.48750000000291
+        ]
+      },
+      "direct-page-embedded-initial": {
+        "ms": [
+          3.9717920000002778,
+          6.5243330000012065,
+          8.641208999997616
+        ]
+      },
+      "direct-page-embedded-last": {
+        "ms": [
+          2.8114999999997963,
+          5.075374999996711,
+          5.502124999999069
+        ]
+      },
+      "direct-page-embedded-neighbor": {
+        "ms": [
+          3.2585829999989073,
+          5.875292000000627,
+          6.747875000000931
+        ]
+      },
+      "direct-page-embedded-quotes": {
+        "ms": [
+          3.360791999999492,
+          5.658209000001079,
+          6.345291999998153
+        ]
+      },
+      "direct-page-embedded-same": {
+        "ms": [
+          2.9162079999987327,
+          5.204165999999532,
+          6.3830830000006245
+        ]
+      },
+      "direct-page-embedded-unicode": {
+        "ms": [
+          2.888041999998677,
+          5.260041000001365,
+          7.946749999999156
+        ]
+      },
+      "direct-page-facsimile-both": {
+        "ms": [
+          0.42937500000334694,
+          1.1598750000011933,
+          1.2910000000010768
+        ]
+      },
+      "direct-page-facsimile-bothfields": {
+        "ms": [
+          0.42716699999800767,
+          1.1410840000025928,
+          1.4058750000003783
+        ]
+      },
+      "direct-page-facsimile-braces": {
+        "ms": [
+          0.4357090000012249,
+          1.3027079999992566,
+          2.275708000001032
+        ]
+      },
+      "direct-page-facsimile-break": {
+        "ms": [
+          0.4224580000009155,
+          0.5553329999966081,
+          0.7709170000016456
+        ]
+      },
+      "direct-page-facsimile-close": {
+        "ms": [
+          0.44879100000252947,
+          1.3210830000025453,
+          3.152750000001106
+        ]
+      },
+      "direct-page-facsimile-delete": {
+        "ms": [
+          0.43445799999972223,
+          1.8056250000008731,
+          5.196416000000681
+        ]
+      },
+      "direct-page-facsimile-first": {
+        "ms": [
+          0.4273749999993015,
+          0.6266250000007858,
+          1.299250000000029
+        ]
+      },
+      "direct-page-facsimile-initial": {
+        "ms": [
+          0.4313750000001164,
+          1.3432499999980791,
+          1.9536249999982829
+        ]
+      },
+      "direct-page-facsimile-last": {
+        "ms": [
+          0.43604200000118,
+          2.15991700000086,
+          4.862458000001425
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.4428750000006403,
+          1.183207999998558,
+          1.3407079999997222
+        ]
+      },
+      "direct-page-facsimile-quotes": {
+        "ms": [
+          0.42804099999921164,
+          1.0753750000003492,
+          1.3004589999982272
+        ]
+      },
+      "direct-page-facsimile-same": {
+        "ms": [
+          0.44962500000110595,
+          1.167249999998603,
+          1.2715830000015558
+        ]
+      },
+      "direct-page-facsimile-unicode": {
+        "ms": [
+          0.440666999998939,
+          1.3380829999987327,
+          3.5541249999987485
+        ]
+      },
+      "original-column-book-both": {
+        "ms": [
+          0.5199590000011085,
+          1.5562499999996362,
+          3.4397919999992155
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.37612500000068394,
+          1.0381250000009459,
+          1.1347920000007434
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.37866700000085984,
+          1.0377909999988333,
+          1.149916000000303
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.3733749999992142,
+          0.9712920000001759,
+          1.0228749999987485
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.3946250000008149,
+          1.0460000000002765,
+          1.2028749999990396
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.36900000000059663,
+          1.1958750000012515,
+          1.4023749999996653
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.3727500000004511,
+          1.075542000000496,
+          1.2248749999998836
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.38308300000062445,
+          1.177625000000262,
+          4.052749999998923
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.3723330000011629,
+          1.1300830000000133,
+          4.411874999999782
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.3947090000001481,
+          1.283541000000696,
+          3.9412499999998545
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.3885409999984404,
+          1.394957999998951,
+          1.5559999999986758
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.38099999999940337,
+          0.9760419999984151,
+          1.0908330000002024
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.3750830000008136,
+          1.0716250000004948,
+          1.4133329999986017
+        ]
+      },
+      "original-column-embedded-both": {
+        "ms": [
+          3.408332999999402,
+          5.2575420000011945,
+          5.465250000001106
+        ]
+      },
+      "original-column-embedded-bothfields": {
+        "ms": [
+          3.0457079999996495,
+          5.142792000000554,
+          5.494125000001077
+        ]
+      },
+      "original-column-embedded-braces": {
+        "ms": [
+          3.7862500000010186,
+          5.154000000000451,
+          5.6962080000012065
+        ]
+      },
+      "original-column-embedded-break": {
+        "ms": [
+          3.027750000001106,
+          6.024458000001687,
+          9.331000000000131
+        ]
+      },
+      "original-column-embedded-close": {
+        "ms": [
+          2.984375,
+          5.177084000000832,
+          5.5867920000000595
+        ]
+      },
+      "original-column-embedded-delete": {
+        "ms": [
+          3.902249999999185,
+          6.029916999999841,
+          7.395125000000917
+        ]
+      },
+      "original-column-embedded-first": {
+        "ms": [
+          2.8303329999998823,
+          7.6039160000000265,
+          10.879957999999533
+        ]
+      },
+      "original-column-embedded-initial": {
+        "ms": [
+          2.8852090000000317,
+          5.272667000001093,
+          7.059750000000349
+        ]
+      },
+      "original-column-embedded-last": {
+        "ms": [
+          3.550250000000233,
+          7.135750000001281,
+          11.805500000000393
+        ]
+      },
+      "original-column-embedded-neighbor": {
+        "ms": [
+          2.9225419999984297,
+          7.269624999998996,
+          11.786082999999053
+        ]
+      },
+      "original-column-embedded-quotes": {
+        "ms": [
+          3.573499999998603,
+          6.729959000000235,
+          9.947458000000552
+        ]
+      },
+      "original-column-embedded-same": {
+        "ms": [
+          3.448707999999897,
+          6.033292000000074,
+          8.25579099999959
+        ]
+      },
+      "original-column-embedded-unicode": {
+        "ms": [
+          2.9087500000005093,
+          7.6003329999985,
+          9.355000000001382
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.4974160000001575,
+          1.3282079999989946,
+          2.038165999998455
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.5059579999997368,
+          2.2249159999992116,
+          4.055041999999958
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          1.1170000000001892,
+          4.155332999998791,
+          7.430957999999009
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.5264589999987948,
+          3.300416000000041,
+          7.856041999999434
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.47341599999890605,
+          1.7981250000011642,
+          5.083707999998296
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          1.007499999999709,
+          1.608249999999316,
+          3.976042000000234
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.43699999999989814,
+          1.0799580000002607,
+          1.6415410000008706
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.4521660000009433,
+          1.548333000000639,
+          4.312458000000333
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.4419159999997646,
+          1.1930840000004537,
+          1.579583000000639
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.5193749999998545,
+          3.5937919999996666,
+          6.906957999999577
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.4709579999998823,
+          1.5590830000001006,
+          2.88262499999837
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.44841600000108883,
+          1.2852920000004815,
+          6.73529199999939
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.47533300000031886,
+          1.2782919999990554,
+          3.152708999999959
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.2942089999996824,
+          0.8063329999986308,
+          0.8758749999997235
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.2933339999999589,
+          0.8646250000001601,
+          0.8961250000011205
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.45945900000151596,
+          0.8763339999986783,
+          1.0195830000011483
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.2968330000003334,
+          0.8695000000006985,
+          1.1066670000000158
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.40395799999896553,
+          1.4304159999992407,
+          3.436582999998791
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.2891669999989972,
+          0.7386670000014419,
+          0.917250000000422
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.28462500000023283,
+          0.29516700000021956,
+          0.42000000000007276
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.295125000000553,
+          0.9173339999997552,
+          1.3985830000001442
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.29633300000023155,
+          0.8419169999997393,
+          0.9167089999991731
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.2902090000006865,
+          0.8168750000004366,
+          0.9184999999997672
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.2888750000001892,
+          0.7837500000005093,
+          0.9557499999991705
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.29991700000027777,
+          0.927917000000889,
+          2.285083000000668
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.40345800000068266,
+          0.8727079999989655,
+          1.029500000000553
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.3945410000001175,
+          1.1381249999999454,
+          2.788250000000062
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.4703750000001037,
+          1.0521249999999327,
+          1.4020000000000437
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.37729200000012497,
+          0.9611250000000382,
+          1.0404160000000502
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.3666249999998854,
+          1.0011670000001232,
+          1.0781660000000102
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.3941250000000309,
+          1.2277919999999085,
+          1.37824999999998
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.4413750000001073,
+          1.1515000000001692,
+          1.363459000000148
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.5136250000000473,
+          1.1393749999999727,
+          1.2433329999998932
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.375374999999849,
+          1.0678749999999582,
+          1.1269580000000587
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.3861660000000029,
+          1.084500000000162,
+          1.2505000000001019
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.3899579999999787,
+          1.5542920000000322,
+          2.0865000000001146
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.39200000000005275,
+          1.0219580000000406,
+          1.1534169999999904
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.3821660000000975,
+          1.0295000000000982,
+          1.090249999999969
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.36945799999989504,
+          1.1407080000001315,
+          1.2710839999999735
+        ]
+      },
+      "original-page-embedded-both": {
+        "ms": [
+          2.982125000000451,
+          5.6189580000000205,
+          7.973125000000437
+        ]
+      },
+      "original-page-embedded-bothfields": {
+        "ms": [
+          2.8573749999995925,
+          5.223791999999776,
+          8.194124999999985
+        ]
+      },
+      "original-page-embedded-braces": {
+        "ms": [
+          4.192833000000064,
+          7.774917000000642,
+          9.854833000000326
+        ]
+      },
+      "original-page-embedded-break": {
+        "ms": [
+          2.7997499999992215,
+          5.388541999999688,
+          6.316417000000001
+        ]
+      },
+      "original-page-embedded-close": {
+        "ms": [
+          3.5682919999999285,
+          5.8497919999999795,
+          6.495584000000235
+        ]
+      },
+      "original-page-embedded-delete": {
+        "ms": [
+          2.9381250000001273,
+          5.383792000000085,
+          6.104749999999967
+        ]
+      },
+      "original-page-embedded-first": {
+        "ms": [
+          3.048667000000023,
+          5.165707999999995,
+          5.471708999999919
+        ]
+      },
+      "original-page-embedded-initial": {
+        "ms": [
+          3.7729589999999007,
+          8.19470899999942,
+          10.898708000000624
+        ]
+      },
+      "original-page-embedded-last": {
+        "ms": [
+          3.405250000000251,
+          6.010667000000012,
+          7.638166000000183
+        ]
+      },
+      "original-page-embedded-neighbor": {
+        "ms": [
+          2.8303329999998823,
+          5.939582999999402,
+          7.031042000000525
+        ]
+      },
+      "original-page-embedded-quotes": {
+        "ms": [
+          3.7136669999999867,
+          6.072499999999309,
+          11.311125000000175
+        ]
+      },
+      "original-page-embedded-same": {
+        "ms": [
+          2.933082999999897,
+          5.618416000000252,
+          6.72400000000016
+        ]
+      },
+      "original-page-embedded-unicode": {
+        "ms": [
+          3.3734169999997903,
+          6.019624999999905,
+          8.948374999999942
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.5924169999998412,
+          1.3878340000001117,
+          1.6830419999996593
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.459791000000223,
+          1.9470000000001164,
+          3.6050420000001395
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.4467500000000655,
+          1.3593329999998787,
+          3.03525000000036
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.4412499999998545,
+          1.2442920000003141,
+          1.4419170000001031
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.4524590000000899,
+          1.257333000000017,
+          1.4071249999997235
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          1.2248749999998836,
+          3.0775830000002316,
+          5.583666999999878
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.5252499999999145,
+          1.5482909999998355,
+          1.7697499999999309
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.5421249999999418,
+          1.2740839999996751,
+          1.339708000000428
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.46441699999991215,
+          1.351959000000079,
+          3.0728750000000673
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.4662500000004002,
+          1.3164580000002388,
+          1.6513749999999163
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.5644579999998314,
+          2.9046659999999065,
+          5.241375000000062
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          1.0843750000003638,
+          2.8720840000000862,
+          4.637500000000273
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.44949999999971624,
+          1.1759580000002643,
+          1.254874999999629
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.7388750000000073,
+          1.0537919999999303,
+          1.3581669999999804
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.3005829999999605,
+          0.9901669999999285,
+          1.4027919999999767
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.33550000000002456,
+          0.8607920000000604,
+          1.241790999999921
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.30441700000005767,
+          0.8413329999999632,
+          0.9556250000000546
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.3787919999999758,
+          1.1488750000000891,
+          1.3385409999999638
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.3235829999999851,
+          0.9152920000000222,
+          1.094666000000018
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.7379589999999894,
+          1.9945830000000342,
+          2.898583000000002
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.30074999999999363,
+          1.0118750000000318,
+          1.3132909999999356
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.433166999999969,
+          1.58624999999995,
+          2.5171250000000214
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.29795899999999165,
+          0.9167499999998654,
+          1.1743750000000546
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.399167000000034,
+          2.0054999999999836,
+          2.6374999999999886
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.333541000000082,
+          0.9672500000000355,
+          1.5594579999999496
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.31112499999994725,
+          0.8560420000000022,
+          1.0182499999999663
+        ]
+      }
+    },
+    "native": {
+      "direct-column-embedded-both": {
+        "ms": [
+          3.0664170000018203,
+          5.7230840000011085,
+          8.725209000000177
+        ]
+      },
+      "direct-column-embedded-bothfields": {
+        "ms": [
+          3.7374159999999392,
+          14.560582999998587,
+          35.83195899999919
+        ]
+      },
+      "direct-column-embedded-braces": {
+        "ms": [
+          3.2415839999994205,
+          7.769416999999521,
+          10.646584000001894
+        ]
+      },
+      "direct-column-embedded-break": {
+        "ms": [
+          2.4589169999999285,
+          4.611500000002707,
+          6.001499999998487
+        ]
+      },
+      "direct-column-embedded-close": {
+        "ms": [
+          2.661000000000058,
+          5.2412920000024315,
+          7.4678339999991294
+        ]
+      },
+      "direct-column-embedded-delete": {
+        "ms": [
+          2.357625000000553,
+          5.306124999999156,
+          6.751291000000492
+        ]
+      },
+      "direct-column-embedded-first": {
+        "ms": [
+          2.681083999999828,
+          8.150541999999405,
+          12.531624999999622
+        ]
+      },
+      "direct-column-embedded-initial": {
+        "ms": [
+          2.381916000002093,
+          6.227875000000495,
+          8.271667000000889
+        ]
+      },
+      "direct-column-embedded-last": {
+        "ms": [
+          2.339749999999185,
+          4.1038339999977325,
+          6.719499999999243
+        ]
+      },
+      "direct-column-embedded-neighbor": {
+        "ms": [
+          2.9497919999994338,
+          4.460957999999664,
+          5.6102910000008706
+        ]
+      },
+      "direct-column-embedded-quotes": {
+        "ms": [
+          3.0467919999973674,
+          5.190624999999272,
+          6.915082999999868
+        ]
+      },
+      "direct-column-embedded-same": {
+        "ms": [
+          2.4105409999974654,
+          3.8653749999975844,
+          3.9836670000004233
+        ]
+      },
+      "direct-column-embedded-unicode": {
+        "ms": [
+          2.4382499999992433,
+          5.3854170000013255,
+          6.156417000001966
+        ]
+      },
+      "direct-column-facsimile-both": {
+        "ms": [
+          0.43862499999886495,
+          1.3271669999994629,
+          2.148124999999709
+        ]
+      },
+      "direct-column-facsimile-bothfields": {
+        "ms": [
+          0.6075840000012249,
+          2.7702079999980924,
+          4.754166999999143
+        ]
+      },
+      "direct-column-facsimile-braces": {
+        "ms": [
+          0.42787500000122236,
+          1.3906669999996666,
+          2.291041000000405
+        ]
+      },
+      "direct-column-facsimile-break": {
+        "ms": [
+          1.0806249999986903,
+          5.1316249999981665,
+          11.87708300000304
+        ]
+      },
+      "direct-column-facsimile-close": {
+        "ms": [
+          1.0488750000004075,
+          3.910041999999521,
+          19.102208000000246
+        ]
+      },
+      "direct-column-facsimile-delete": {
+        "ms": [
+          0.42220799999995506,
+          1.2215409999989788,
+          2.126250000001164
+        ]
+      },
+      "direct-column-facsimile-first": {
+        "ms": [
+          0.43800000000192085,
+          1.2980420000021695,
+          2.286000000000058
+        ]
+      },
+      "direct-column-facsimile-initial": {
+        "ms": [
+          0.4267080000026908,
+          1.2330829999991693,
+          2.315290999998979
+        ]
+      },
+      "direct-column-facsimile-last": {
+        "ms": [
+          0.416957999997976,
+          1.1642919999976584,
+          1.3137920000008307
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          1.0327090000027965,
+          2.5512089999974705,
+          11.111415999999736
+        ]
+      },
+      "direct-column-facsimile-quotes": {
+        "ms": [
+          0.45275000000037835,
+          1.800374999998894,
+          2.6992499999978463
+        ]
+      },
+      "direct-column-facsimile-same": {
+        "ms": [
+          0.42770800000289455,
+          0.9217090000020107,
+          3.799125000001368
+        ]
+      },
+      "direct-column-facsimile-unicode": {
+        "ms": [
+          0.5472079999999551,
+          1.680000000000291,
+          3.9639160000006086
+        ]
+      },
+      "direct-page-embedded-both": {
+        "ms": [
+          2.6112500000017462,
+          6.647291999999652,
+          17.861290999999255
+        ]
+      },
+      "direct-page-embedded-bothfields": {
+        "ms": [
+          2.5682080000005953,
+          4.674208999997063,
+          7.236332999997103
+        ]
+      },
+      "direct-page-embedded-braces": {
+        "ms": [
+          2.457957999999053,
+          4.291417000000365,
+          6.152667000002111
+        ]
+      },
+      "direct-page-embedded-break": {
+        "ms": [
+          2.2752500000024156,
+          4.741458000000421,
+          6.46112500000163
+        ]
+      },
+      "direct-page-embedded-close": {
+        "ms": [
+          2.991582999999082,
+          7.2529170000016165,
+          7.887624999999389
+        ]
+      },
+      "direct-page-embedded-delete": {
+        "ms": [
+          2.8256250000013097,
+          8.042833000001337,
+          11.032250000000204
+        ]
+      },
+      "direct-page-embedded-first": {
+        "ms": [
+          2.273542000000816,
+          5.8776249999991705,
+          7.314958000000843
+        ]
+      },
+      "direct-page-embedded-initial": {
+        "ms": [
+          2.7809999999990396,
+          4.61370800000077,
+          8.05737500000032
+        ]
+      },
+      "direct-page-embedded-last": {
+        "ms": [
+          2.3382500000006985,
+          4.980792000000292,
+          6.568624999999884
+        ]
+      },
+      "direct-page-embedded-neighbor": {
+        "ms": [
+          2.8440840000002936,
+          4.833083999998053,
+          6.685832999999548
+        ]
+      },
+      "direct-page-embedded-quotes": {
+        "ms": [
+          2.373790999999983,
+          5.973124999998618,
+          6.685750000000553
+        ]
+      },
+      "direct-page-embedded-same": {
+        "ms": [
+          2.320917000000918,
+          4.151708000001236,
+          5.49383300000045
+        ]
+      },
+      "direct-page-embedded-unicode": {
+        "ms": [
+          2.367459000000963,
+          5.171666999998706,
+          6.219750000000204
+        ]
+      },
+      "direct-page-facsimile-both": {
+        "ms": [
+          0.42312499999934516,
+          1.278334000000541,
+          1.5226659999989351
+        ]
+      },
+      "direct-page-facsimile-bothfields": {
+        "ms": [
+          0.4116249999988213,
+          1.124959000000672,
+          1.2202500000003056
+        ]
+      },
+      "direct-page-facsimile-braces": {
+        "ms": [
+          0.4368749999994179,
+          1.2906669999993028,
+          3.062832999999955
+        ]
+      },
+      "direct-page-facsimile-break": {
+        "ms": [
+          0.41437500000029104,
+          1.0567080000000715,
+          1.5080409999991389
+        ]
+      },
+      "direct-page-facsimile-close": {
+        "ms": [
+          0.45229099999960454,
+          1.247124999999869,
+          5.463166999999885
+        ]
+      },
+      "direct-page-facsimile-delete": {
+        "ms": [
+          0.41620900000089023,
+          1.1585000000013679,
+          1.3028749999994034
+        ]
+      },
+      "direct-page-facsimile-first": {
+        "ms": [
+          0.42220799999995506,
+          1.2149160000008123,
+          1.813125000000582
+        ]
+      },
+      "direct-page-facsimile-initial": {
+        "ms": [
+          0.4197920000005979,
+          1.1812090000003082,
+          3.081625000000713
+        ]
+      },
+      "direct-page-facsimile-last": {
+        "ms": [
+          0.42537499999889405,
+          1.2404999999998836,
+          2.6478750000005675
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.4188749999993888,
+          1.378708000000188,
+          3.0413750000006985
+        ]
+      },
+      "direct-page-facsimile-quotes": {
+        "ms": [
+          0.45887500000026193,
+          1.163209000000279,
+          1.408832999999504
+        ]
+      },
+      "direct-page-facsimile-same": {
+        "ms": [
+          0.4461249999985739,
+          1.2197919999998703,
+          1.2883329999986017
+        ]
+      },
+      "direct-page-facsimile-unicode": {
+        "ms": [
+          0.4522500000002765,
+          1.35412499999984,
+          1.7591670000001614
+        ]
+      },
+      "original-column-book-both": {
+        "ms": [
+          0.36454199999934644,
+          0.9862080000002607,
+          1.099500000000262
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.34720800000104646,
+          0.4820830000007845,
+          0.5165410000008706
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.3605829999996786,
+          1.1695419999996375,
+          1.4711660000011761
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.35345800000141026,
+          1.0608749999992142,
+          1.155124999999316
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.3627909999995609,
+          0.9298749999998108,
+          1.0317080000004353
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.5028339999989839,
+          0.9507919999996375,
+          1.1790000000000873
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.3525419999987207,
+          1.0786670000015874,
+          1.3117499999989377
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.35437500000080036,
+          0.8960000000006403,
+          1.0337500000005093
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.3528330000008282,
+          1.1733750000003056,
+          1.6507500000006985
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.35154099999999744,
+          0.8419169999997393,
+          0.950542000000496
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.354750000000422,
+          0.919292000000496,
+          0.9860410000001139
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.3618339999993623,
+          0.9996670000000449,
+          1.0714590000006865
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.36841699999968114,
+          0.9751670000005106,
+          1.1274589999993623
+        ]
+      },
+      "original-column-embedded-both": {
+        "ms": [
+          2.3419580000008864,
+          3.881290999999692,
+          7.4163749999988795
+        ]
+      },
+      "original-column-embedded-bothfields": {
+        "ms": [
+          2.3811659999992116,
+          3.799125000001368,
+          4.429834000000483
+        ]
+      },
+      "original-column-embedded-braces": {
+        "ms": [
+          2.391084000000774,
+          3.75012500000048,
+          3.955458999998882
+        ]
+      },
+      "original-column-embedded-break": {
+        "ms": [
+          2.330832999999984,
+          4.671458000000712,
+          6.99474999999984
+        ]
+      },
+      "original-column-embedded-close": {
+        "ms": [
+          2.3638750000009168,
+          4.056082999999489,
+          5.1440830000010465
+        ]
+      },
+      "original-column-embedded-delete": {
+        "ms": [
+          2.2961250000007567,
+          3.741291000000274,
+          4.802083999999013
+        ]
+      },
+      "original-column-embedded-first": {
+        "ms": [
+          2.370915999999852,
+          3.9997089999997115,
+          4.44262499999968
+        ]
+      },
+      "original-column-embedded-initial": {
+        "ms": [
+          2.378958999999668,
+          3.8692080000000715,
+          4.712790999999925
+        ]
+      },
+      "original-column-embedded-last": {
+        "ms": [
+          2.3949589999992895,
+          3.893500000000131,
+          4.512375000000247
+        ]
+      },
+      "original-column-embedded-neighbor": {
+        "ms": [
+          2.3070840000000317,
+          3.947249999999258,
+          6.604750000000422
+        ]
+      },
+      "original-column-embedded-quotes": {
+        "ms": [
+          2.252542000000176,
+          3.931291999999303,
+          4.483749999999418
+        ]
+      },
+      "original-column-embedded-same": {
+        "ms": [
+          2.553791000000274,
+          4.5792920000003505,
+          5.823915999999372
+        ]
+      },
+      "original-column-embedded-unicode": {
+        "ms": [
+          2.940375000000131,
+          5.5963339999998425,
+          8.924707999998645
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.5056249999997817,
+          1.2933329999996204,
+          1.5275000000001455
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.4225000000005821,
+          1.1116670000010345,
+          1.1677919999983715
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.4266249999982392,
+          1.1408749999991414,
+          1.2625000000007276
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.42241699999976845,
+          1.2590840000011667,
+          2.855249999998705
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.44349999999940337,
+          1.2472910000014963,
+          4.456834000000526
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.44174999999995634,
+          1.1876659999998083,
+          3.2119590000002063
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.41645799999969313,
+          0.9886659999992844,
+          1.1109159999996336
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.45174999999835563,
+          1.4580000000005384,
+          1.5686659999992116
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.41141699999934644,
+          1.0977089999996679,
+          1.3601249999992433
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.4285410000011325,
+          1.3833329999997659,
+          4.495707999998558
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.41779200000019046,
+          1.1604590000006283,
+          1.3545000000012806
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.571749999999156,
+          1.2765409999992698,
+          1.3647079999991547
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.4344170000003942,
+          1.1904589999994641,
+          1.3325409999997646
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.27300000000013824,
+          0.8487910000003467,
+          1.0142920000007507
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.27220799999940937,
+          0.6449999999995271,
+          0.7200000000002547
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.2732909999995172,
+          0.690958999999566,
+          0.7729580000004717
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.2853340000001481,
+          0.7753339999999298,
+          0.970792000000074
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.28733399999964604,
+          0.8855000000003201,
+          1.545458999999937
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.2805419999995138,
+          0.8647089999994932,
+          1.4660839999996824
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.2736249999998108,
+          0.7230829999998605,
+          2.2652080000007118
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.27137499999935244,
+          0.6645829999997659,
+          0.7370420000006561
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.2800829999996495,
+          0.9112919999997757,
+          1.3192079999998896
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.2930419999993319,
+          0.7958749999997963,
+          1.0797910000001139
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.2888750000001892,
+          0.7579169999999067,
+          0.8221669999993537
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.2792909999998301,
+          0.7369589999998425,
+          0.8669580000005226
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.27137500000026193,
+          0.2772500000000946,
+          0.4075830000001588
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.35616699999991397,
+          0.8978329999999914,
+          1.0898340000001099
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.3682920000001104,
+          1.0204169999999522,
+          2.093499999999949
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.345459000000119,
+          0.8586250000000746,
+          1.4211250000000746
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.5578329999998459,
+          1.3506660000000466,
+          2.3182090000000244
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.4198340000000371,
+          1.3505420000001322,
+          2.535415999999941
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.3697500000000673,
+          1.017959000000019,
+          1.1472080000000915
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.3709999999999809,
+          1.0704169999999067,
+          2.011916999999926
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.35429199999998673,
+          1.0337919999999485,
+          1.227624999999989
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.7694999999999936,
+          1.3966250000000855,
+          2.501541999999972
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.35704099999998107,
+          1.2704579999999623,
+          1.5387499999999363
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.3765000000000782,
+          0.9289580000001934,
+          1.1267080000000078
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.36225000000013097,
+          1.6334170000000086,
+          3.0211669999998776
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.40116699999998673,
+          1.8993749999999636,
+          4.869082999999819
+        ]
+      },
+      "original-page-embedded-both": {
+        "ms": [
+          3.0447079999999005,
+          4.921124999999847,
+          7.6880419999997684
+        ]
+      },
+      "original-page-embedded-bothfields": {
+        "ms": [
+          4.294665999999779,
+          19.54491599999983,
+          33.63862499999959
+        ]
+      },
+      "original-page-embedded-braces": {
+        "ms": [
+          3.7533330000005662,
+          7.194416999999703,
+          10.743208000000777
+        ]
+      },
+      "original-page-embedded-break": {
+        "ms": [
+          2.7565000000004147,
+          7.000042000000576,
+          10.802166999999827
+        ]
+      },
+      "original-page-embedded-close": {
+        "ms": [
+          3.0134170000001177,
+          5.425916999999572,
+          9.844583000000057
+        ]
+      },
+      "original-page-embedded-delete": {
+        "ms": [
+          2.6482089999999516,
+          3.840374999999767,
+          4.248333999999886
+        ]
+      },
+      "original-page-embedded-first": {
+        "ms": [
+          2.8704999999999927,
+          4.12762500000008,
+          5.8505410000002485
+        ]
+      },
+      "original-page-embedded-initial": {
+        "ms": [
+          3.562750000000051,
+          5.08849999999984,
+          10.699749999999767
+        ]
+      },
+      "original-page-embedded-last": {
+        "ms": [
+          2.711749999999938,
+          5.072165999999925,
+          6.758874999999989
+        ]
+      },
+      "original-page-embedded-neighbor": {
+        "ms": [
+          3.3043750000006185,
+          6.516916000000492,
+          14.905749999999898
+        ]
+      },
+      "original-page-embedded-quotes": {
+        "ms": [
+          2.4098330000001624,
+          4.084332999999788,
+          4.690542000000278
+        ]
+      },
+      "original-page-embedded-same": {
+        "ms": [
+          3.2131659999995463,
+          7.934458000000632,
+          13.66137499999968
+        ]
+      },
+      "original-page-embedded-unicode": {
+        "ms": [
+          3.207875000000058,
+          5.758208000000195,
+          6.9398330000003625
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.5518750000001091,
+          2.083291999999801,
+          3.400833000000148
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.5260830000001988,
+          1.9734169999996993,
+          4.6090830000002825
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.49250000000029104,
+          1.3107500000000982,
+          1.9150840000002063
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.42479199999979755,
+          1.4539159999999356,
+          2.799833000000035
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.4499580000001515,
+          1.2155840000000353,
+          1.3240829999999733
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          1.0926669999998921,
+          1.7511250000000018,
+          4.779583000000002
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.5097920000000613,
+          1.2949590000000626,
+          1.5868749999999636
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.5327919999999722,
+          1.5250420000002123,
+          2.4514170000002196
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.472582999999986,
+          1.4057920000000195,
+          2.6467079999999896
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.44983300000012605,
+          1.8449170000003505,
+          3.914458000000195
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.42762500000003456,
+          1.2336659999998574,
+          4.784915999999839
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.46133300000019517,
+          1.3220420000002377,
+          1.3668750000001637
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.5210839999999735,
+          1.288000000000011,
+          1.4653749999997672
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.3357090000000085,
+          0.9579590000000167,
+          1.4255829999999605
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.28091700000004494,
+          0.7876250000000482,
+          0.8552920000000768
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.28358400000001893,
+          0.764458999999988,
+          0.8331249999999955
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.6657089999999926,
+          1.1406660000000102,
+          1.9506670000000668
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.3573749999999336,
+          0.9054169999999431,
+          1.7485419999999294
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.4337080000000242,
+          0.9652500000000259,
+          1.5732919999999808
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.7594169999999849,
+          1.4547090000000082,
+          1.9497920000000022
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.3326670000000149,
+          1.1685420000000022,
+          2.3543750000000045
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.3320000000000505,
+          0.9467500000000086,
+          2.4465419999999654
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.2931670000000395,
+          0.8720000000000709,
+          1.1368330000000242
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.29066599999998743,
+          0.8544999999999732,
+          0.987542000000019
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.2895409999999856,
+          0.8563330000000633,
+          0.974999999999909
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.28816600000004655,
+          0.7918329999999969,
+          1.0157500000000255
+        ]
+      }
+    },
+    "direct": {
+      "direct-column-embedded-both": {
+        "ms": [
+          0.165125,
+          0.377792,
+          0.911625
+        ],
+        "allocations": 723,
+        "requestedBytes": 467422
+      },
+      "direct-column-embedded-bothfields": {
+        "ms": [
+          0.165625,
+          0.38625,
+          0.46716599999999997
+        ],
+        "allocations": 721,
+        "requestedBytes": 467147
+      },
+      "direct-column-embedded-braces": {
+        "ms": [
+          0.165792,
+          0.42125,
+          0.597708
+        ],
+        "allocations": 703,
+        "requestedBytes": 465294
+      },
+      "direct-column-embedded-break": {
+        "ms": [
+          0.16387500000000002,
+          0.47979099999999997,
+          1.335042
+        ],
+        "allocations": 704,
+        "requestedBytes": 465527
+      },
+      "direct-column-embedded-close": {
+        "ms": [
+          0.356,
+          0.482459,
+          1.003959
+        ],
+        "allocations": 727,
+        "requestedBytes": 467706
+      },
+      "direct-column-embedded-delete": {
+        "ms": [
+          0.163709,
+          0.392958,
+          0.431625
+        ],
+        "allocations": 692,
+        "requestedBytes": 464050
+      },
+      "direct-column-embedded-first": {
+        "ms": [
+          0.165083,
+          0.362542,
+          0.4355
+        ],
+        "allocations": 702,
+        "requestedBytes": 465477
+      },
+      "direct-column-embedded-initial": {
+        "ms": [
+          0.1655,
+          0.396625,
+          0.415833
+        ],
+        "allocations": 723,
+        "requestedBytes": 467158
+      },
+      "direct-column-embedded-last": {
+        "ms": [
+          0.162875,
+          0.168583,
+          0.189875
+        ],
+        "allocations": 702,
+        "requestedBytes": 465705
+      },
+      "direct-column-embedded-neighbor": {
+        "ms": [
+          0.203459,
+          0.448417,
+          0.534875
+        ],
+        "allocations": 739,
+        "requestedBytes": 468140
+      },
+      "direct-column-embedded-quotes": {
+        "ms": [
+          0.165334,
+          0.390042,
+          0.429833
+        ],
+        "allocations": 723,
+        "requestedBytes": 467297
+      },
+      "direct-column-embedded-same": {
+        "ms": [
+          0.165417,
+          0.364,
+          0.435375
+        ],
+        "allocations": 731,
+        "requestedBytes": 470722
+      },
+      "direct-column-embedded-unicode": {
+        "ms": [
+          0.163083,
+          0.164792,
+          0.169458
+        ],
+        "allocations": 703,
+        "requestedBytes": 465907
+      },
+      "direct-column-facsimile-both": {
+        "ms": [
+          0.154042,
+          0.17320899999999997,
+          0.401875
+        ],
+        "allocations": 712,
+        "requestedBytes": 442239
+      },
+      "direct-column-facsimile-bothfields": {
+        "ms": [
+          0.15512499999999999,
+          0.392583,
+          0.418833
+        ],
+        "allocations": 710,
+        "requestedBytes": 441994
+      },
+      "direct-column-facsimile-braces": {
+        "ms": [
+          0.15412499999999998,
+          0.362584,
+          0.41516699999999995
+        ],
+        "allocations": 692,
+        "requestedBytes": 440141
+      },
+      "direct-column-facsimile-break": {
+        "ms": [
+          0.152833,
+          0.34675,
+          0.44925
+        ],
+        "allocations": 693,
+        "requestedBytes": 440344
+      },
+      "direct-column-facsimile-close": {
+        "ms": [
+          0.200958,
+          0.386917,
+          0.741375
+        ],
+        "allocations": 716,
+        "requestedBytes": 442561
+      },
+      "direct-column-facsimile-delete": {
+        "ms": [
+          0.1525,
+          0.15675,
+          0.158084
+        ],
+        "allocations": 681,
+        "requestedBytes": 438905
+      },
+      "direct-column-facsimile-first": {
+        "ms": [
+          0.152375,
+          0.15912500000000002,
+          0.217583
+        ],
+        "allocations": 691,
+        "requestedBytes": 440354
+      },
+      "direct-column-facsimile-initial": {
+        "ms": [
+          0.157,
+          0.9432499999999999,
+          1.5698750000000001
+        ],
+        "allocations": 712,
+        "requestedBytes": 441975
+      },
+      "direct-column-facsimile-last": {
+        "ms": [
+          0.15695800000000001,
+          0.39916700000000005,
+          0.48620800000000003
+        ],
+        "allocations": 691,
+        "requestedBytes": 440530
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.154875,
+          0.17541700000000002,
+          0.2405
+        ],
+        "allocations": 728,
+        "requestedBytes": 442987
+      },
+      "direct-column-facsimile-quotes": {
+        "ms": [
+          0.153667,
+          0.154584,
+          0.15512499999999999
+        ],
+        "allocations": 712,
+        "requestedBytes": 442114
+      },
+      "direct-column-facsimile-same": {
+        "ms": [
+          0.153542,
+          0.301834,
+          0.375584
+        ],
+        "allocations": 720,
+        "requestedBytes": 445599
+      },
+      "direct-column-facsimile-unicode": {
+        "ms": [
+          0.15312499999999998,
+          0.413916,
+          1.0684170000000002
+        ],
+        "allocations": 692,
+        "requestedBytes": 440762
+      },
+      "direct-page-embedded-both": {
+        "ms": [
+          0.16541599999999998,
+          0.35145800000000005,
+          0.432459
+        ],
+        "allocations": 722,
+        "requestedBytes": 467493
+      },
+      "direct-page-embedded-bothfields": {
+        "ms": [
+          0.164458,
+          0.20841600000000002,
+          0.790042
+        ],
+        "allocations": 720,
+        "requestedBytes": 467248
+      },
+      "direct-page-embedded-braces": {
+        "ms": [
+          0.165625,
+          0.554875,
+          1.3045
+        ],
+        "allocations": 702,
+        "requestedBytes": 465395
+      },
+      "direct-page-embedded-break": {
+        "ms": [
+          0.16837500000000002,
+          0.413833,
+          0.8442080000000001
+        ],
+        "allocations": 703,
+        "requestedBytes": 465598
+      },
+      "direct-page-embedded-close": {
+        "ms": [
+          0.165875,
+          0.38170800000000005,
+          0.725458
+        ],
+        "allocations": 726,
+        "requestedBytes": 467837
+      },
+      "direct-page-embedded-delete": {
+        "ms": [
+          0.164041,
+          0.414208,
+          0.442417
+        ],
+        "allocations": 691,
+        "requestedBytes": 464151
+      },
+      "direct-page-embedded-first": {
+        "ms": [
+          0.163458,
+          0.403292,
+          0.44375000000000003
+        ],
+        "allocations": 701,
+        "requestedBytes": 465668
+      },
+      "direct-page-embedded-initial": {
+        "ms": [
+          0.16425,
+          0.387166,
+          0.492625
+        ],
+        "allocations": 722,
+        "requestedBytes": 467229
+      },
+      "direct-page-embedded-last": {
+        "ms": [
+          0.163375,
+          0.373208,
+          1.561625
+        ],
+        "allocations": 701,
+        "requestedBytes": 465806
+      },
+      "direct-page-embedded-neighbor": {
+        "ms": [
+          0.169042,
+          0.7067920000000001,
+          1.497625
+        ],
+        "allocations": 738,
+        "requestedBytes": 468233
+      },
+      "direct-page-embedded-quotes": {
+        "ms": [
+          0.165,
+          0.443959,
+          0.6781670000000001
+        ],
+        "allocations": 722,
+        "requestedBytes": 467368
+      },
+      "direct-page-embedded-same": {
+        "ms": [
+          0.167625,
+          1.267125,
+          4.543625
+        ],
+        "allocations": 730,
+        "requestedBytes": 470823
+      },
+      "direct-page-embedded-unicode": {
+        "ms": [
+          0.163459,
+          0.384833,
+          0.457542
+        ],
+        "allocations": 702,
+        "requestedBytes": 466038
+      },
+      "direct-page-facsimile-both": {
+        "ms": [
+          0.15504099999999998,
+          0.399125,
+          0.682416
+        ],
+        "allocations": 711,
+        "requestedBytes": 442370
+      },
+      "direct-page-facsimile-bothfields": {
+        "ms": [
+          0.153708,
+          0.358667,
+          0.44408400000000003
+        ],
+        "allocations": 709,
+        "requestedBytes": 442125
+      },
+      "direct-page-facsimile-braces": {
+        "ms": [
+          0.153584,
+          0.38275,
+          0.7136659999999999
+        ],
+        "allocations": 691,
+        "requestedBytes": 440302
+      },
+      "direct-page-facsimile-break": {
+        "ms": [
+          0.156459,
+          0.380625,
+          0.736
+        ],
+        "allocations": 692,
+        "requestedBytes": 440475
+      },
+      "direct-page-facsimile-close": {
+        "ms": [
+          0.155083,
+          0.4525,
+          0.9724170000000001
+        ],
+        "allocations": 715,
+        "requestedBytes": 442692
+      },
+      "direct-page-facsimile-delete": {
+        "ms": [
+          0.153584,
+          0.4935,
+          2.651208
+        ],
+        "allocations": 680,
+        "requestedBytes": 439036
+      },
+      "direct-page-facsimile-first": {
+        "ms": [
+          0.153375,
+          0.367625,
+          0.478041
+        ],
+        "allocations": 690,
+        "requestedBytes": 440455
+      },
+      "direct-page-facsimile-initial": {
+        "ms": [
+          0.155417,
+          0.37883300000000003,
+          1.090417
+        ],
+        "allocations": 711,
+        "requestedBytes": 442106
+      },
+      "direct-page-facsimile-last": {
+        "ms": [
+          0.15287499999999998,
+          0.15812500000000002,
+          0.267625
+        ],
+        "allocations": 690,
+        "requestedBytes": 440691
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.15725,
+          0.38337499999999997,
+          0.46558299999999997
+        ],
+        "allocations": 727,
+        "requestedBytes": 443118
+      },
+      "direct-page-facsimile-quotes": {
+        "ms": [
+          0.332041,
+          0.412291,
+          0.439958
+        ],
+        "allocations": 711,
+        "requestedBytes": 442245
+      },
+      "direct-page-facsimile-same": {
+        "ms": [
+          0.154792,
+          0.158041,
+          0.226333
+        ],
+        "allocations": 719,
+        "requestedBytes": 445730
+      },
+      "direct-page-facsimile-unicode": {
+        "ms": [
+          0.152917,
+          0.15512499999999999,
+          0.161333
+        ],
+        "allocations": 691,
+        "requestedBytes": 440893
+      },
+      "original-column-book-both": {
+        "ms": [
+          0.14162499999999997,
+          0.179958,
+          0.33995800000000004
+        ],
+        "allocations": 735,
+        "requestedBytes": 376356
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.141667,
+          0.360958,
+          0.445791
+        ],
+        "allocations": 733,
+        "requestedBytes": 376029
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.14275,
+          0.325916,
+          0.339417
+        ],
+        "allocations": 715,
+        "requestedBytes": 374196
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.140958,
+          0.315209,
+          0.35529099999999997
+        ],
+        "allocations": 716,
+        "requestedBytes": 374393
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.143542,
+          0.359292,
+          0.389
+        ],
+        "allocations": 738,
+        "requestedBytes": 365834
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.141667,
+          0.142875,
+          0.145291
+        ],
+        "allocations": 704,
+        "requestedBytes": 373180
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.142333,
+          0.348542,
+          0.417416
+        ],
+        "allocations": 714,
+        "requestedBytes": 374457
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.142417,
+          0.14858300000000002,
+          0.206125
+        ],
+        "allocations": 735,
+        "requestedBytes": 376122
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.140584,
+          0.6030840000000001,
+          1.077541
+        ],
+        "allocations": 714,
+        "requestedBytes": 374615
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.142542,
+          0.43358300000000005,
+          0.6152500000000001
+        ],
+        "allocations": 751,
+        "requestedBytes": 377184
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.142792,
+          0.8457920000000001,
+          2.502125
+        ],
+        "allocations": 735,
+        "requestedBytes": 376231
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.14166600000000001,
+          0.202083,
+          0.555791
+        ],
+        "allocations": 743,
+        "requestedBytes": 379892
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.14141600000000001,
+          0.392167,
+          0.5714579999999999
+        ],
+        "allocations": 714,
+        "requestedBytes": 363957
+      },
+      "original-column-embedded-both": {
+        "ms": [
+          0.16366699999999998,
+          0.6792499999999999,
+          1.581333
+        ],
+        "allocations": 730,
+        "requestedBytes": 467363
+      },
+      "original-column-embedded-bothfields": {
+        "ms": [
+          0.166916,
+          0.6465000000000001,
+          1.1314170000000001
+        ],
+        "allocations": 728,
+        "requestedBytes": 467118
+      },
+      "original-column-embedded-braces": {
+        "ms": [
+          0.163208,
+          0.4365,
+          0.582042
+        ],
+        "allocations": 710,
+        "requestedBytes": 465265
+      },
+      "original-column-embedded-break": {
+        "ms": [
+          0.163625,
+          0.396583,
+          0.4445
+        ],
+        "allocations": 711,
+        "requestedBytes": 465498
+      },
+      "original-column-embedded-close": {
+        "ms": [
+          0.166458,
+          0.405458,
+          0.439042
+        ],
+        "allocations": 734,
+        "requestedBytes": 467677
+      },
+      "original-column-embedded-delete": {
+        "ms": [
+          0.162,
+          0.163959,
+          0.19275
+        ],
+        "allocations": 699,
+        "requestedBytes": 463991
+      },
+      "original-column-embedded-first": {
+        "ms": [
+          0.351666,
+          0.430167,
+          0.5145
+        ],
+        "allocations": 709,
+        "requestedBytes": 465448
+      },
+      "original-column-embedded-initial": {
+        "ms": [
+          0.17325000000000002,
+          0.412667,
+          0.42483400000000004
+        ],
+        "allocations": 730,
+        "requestedBytes": 467099
+      },
+      "original-column-embedded-last": {
+        "ms": [
+          0.17216599999999999,
+          0.415125,
+          0.440917
+        ],
+        "allocations": 709,
+        "requestedBytes": 465676
+      },
+      "original-column-embedded-neighbor": {
+        "ms": [
+          0.16666599999999998,
+          0.367041,
+          0.402709
+        ],
+        "allocations": 746,
+        "requestedBytes": 468111
+      },
+      "original-column-embedded-quotes": {
+        "ms": [
+          0.167583,
+          0.39595800000000003,
+          0.436666
+        ],
+        "allocations": 730,
+        "requestedBytes": 467238
+      },
+      "original-column-embedded-same": {
+        "ms": [
+          0.238041,
+          0.43054200000000004,
+          0.470709
+        ],
+        "allocations": 738,
+        "requestedBytes": 470693
+      },
+      "original-column-embedded-unicode": {
+        "ms": [
+          0.17808400000000002,
+          0.42416699999999996,
+          0.5774590000000001
+        ],
+        "allocations": 710,
+        "requestedBytes": 465878
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.1545,
+          0.211833,
+          0.365209
+        ],
+        "allocations": 719,
+        "requestedBytes": 445860
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.156791,
+          0.350542,
+          0.41925
+        ],
+        "allocations": 717,
+        "requestedBytes": 445615
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.154834,
+          0.156166,
+          0.165083
+        ],
+        "allocations": 699,
+        "requestedBytes": 443762
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.155417,
+          0.399041,
+          0.438959
+        ],
+        "allocations": 700,
+        "requestedBytes": 443965
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.1565,
+          0.379083,
+          2.2855420000000004
+        ],
+        "allocations": 723,
+        "requestedBytes": 446212
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.15825,
+          0.6095,
+          6.457
+        ],
+        "allocations": 688,
+        "requestedBytes": 442526
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.155,
+          0.433041,
+          0.733583
+        ],
+        "allocations": 698,
+        "requestedBytes": 443945
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.153916,
+          0.482458,
+          0.602083
+        ],
+        "allocations": 719,
+        "requestedBytes": 445596
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.154625,
+          0.344167,
+          0.41800000000000004
+        ],
+        "allocations": 698,
+        "requestedBytes": 444181
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.15612499999999999,
+          0.35875,
+          0.39637500000000003
+        ],
+        "allocations": 735,
+        "requestedBytes": 446578
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.157334,
+          0.358833,
+          0.3935
+        ],
+        "allocations": 719,
+        "requestedBytes": 445735
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.15479099999999998,
+          0.349959,
+          0.437875
+        ],
+        "allocations": 727,
+        "requestedBytes": 449190
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.155667,
+          0.359292,
+          0.464375
+        ],
+        "allocations": 699,
+        "requestedBytes": 444413
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.107833,
+          0.259208,
+          0.314583
+        ],
+        "allocations": 653,
+        "requestedBytes": 258376
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.107583,
+          0.240291,
+          0.27775
+        ],
+        "allocations": 651,
+        "requestedBytes": 257993
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.108625,
+          0.1805,
+          0.282417
+        ],
+        "allocations": 633,
+        "requestedBytes": 256200
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.106333,
+          0.107583,
+          0.109958
+        ],
+        "allocations": 634,
+        "requestedBytes": 256331
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.10825,
+          0.153833,
+          0.285458
+        ],
+        "allocations": 657,
+        "requestedBytes": 258468
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.106875,
+          0.240667,
+          0.260375
+        ],
+        "allocations": 622,
+        "requestedBytes": 255238
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.107792,
+          0.195542,
+          0.314875
+        ],
+        "allocations": 632,
+        "requestedBytes": 256479
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.10883300000000001,
+          0.115625,
+          0.15825
+        ],
+        "allocations": 653,
+        "requestedBytes": 258136
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.10775,
+          0.249417,
+          0.271333
+        ],
+        "allocations": 632,
+        "requestedBytes": 256611
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.108166,
+          0.233041,
+          0.26966700000000005
+        ],
+        "allocations": 669,
+        "requestedBytes": 259238
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.10770800000000001,
+          0.10900000000000001,
+          0.152459
+        ],
+        "allocations": 653,
+        "requestedBytes": 258251
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.108916,
+          0.110791,
+          0.11158399999999999
+        ],
+        "allocations": 661,
+        "requestedBytes": 261994
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.222958,
+          0.265917,
+          0.288875
+        ],
+        "allocations": 633,
+        "requestedBytes": 256597
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.141875,
+          0.351709,
+          0.384458
+        ],
+        "allocations": 735,
+        "requestedBytes": 376482
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.142209,
+          0.373417,
+          0.412417
+        ],
+        "allocations": 733,
+        "requestedBytes": 376155
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.142208,
+          0.33675000000000005,
+          0.397792
+        ],
+        "allocations": 715,
+        "requestedBytes": 374322
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.140791,
+          0.358083,
+          0.397375
+        ],
+        "allocations": 716,
+        "requestedBytes": 374519
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.140334,
+          0.32087499999999997,
+          0.33625
+        ],
+        "allocations": 738,
+        "requestedBytes": 365960
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.139291,
+          0.3075,
+          0.362584
+        ],
+        "allocations": 704,
+        "requestedBytes": 373306
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.140584,
+          0.326459,
+          0.363375
+        ],
+        "allocations": 714,
+        "requestedBytes": 374583
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.142417,
+          0.357125,
+          0.402625
+        ],
+        "allocations": 735,
+        "requestedBytes": 376248
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.14016699999999999,
+          0.1415,
+          0.14420899999999998
+        ],
+        "allocations": 714,
+        "requestedBytes": 374741
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.14162499999999997,
+          0.372709,
+          0.45470900000000003
+        ],
+        "allocations": 751,
+        "requestedBytes": 377310
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.1405,
+          0.33775,
+          0.37875000000000003
+        ],
+        "allocations": 735,
+        "requestedBytes": 376357
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.14300000000000002,
+          0.361417,
+          0.42812500000000003
+        ],
+        "allocations": 743,
+        "requestedBytes": 380018
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.14100000000000001,
+          0.143459,
+          0.14420899999999998
+        ],
+        "allocations": 714,
+        "requestedBytes": 364083
+      },
+      "original-page-embedded-both": {
+        "ms": [
+          0.165792,
+          0.410833,
+          0.465458
+        ],
+        "allocations": 728,
+        "requestedBytes": 467434
+      },
+      "original-page-embedded-bothfields": {
+        "ms": [
+          0.164458,
+          0.390292,
+          0.43324999999999997
+        ],
+        "allocations": 726,
+        "requestedBytes": 467189
+      },
+      "original-page-embedded-braces": {
+        "ms": [
+          0.16224999999999998,
+          0.362958,
+          0.45258400000000004
+        ],
+        "allocations": 708,
+        "requestedBytes": 465336
+      },
+      "original-page-embedded-break": {
+        "ms": [
+          0.163208,
+          0.341084,
+          0.386959
+        ],
+        "allocations": 709,
+        "requestedBytes": 465539
+      },
+      "original-page-embedded-close": {
+        "ms": [
+          0.16491699999999998,
+          0.36820800000000004,
+          0.428
+        ],
+        "allocations": 732,
+        "requestedBytes": 467778
+      },
+      "original-page-embedded-delete": {
+        "ms": [
+          0.162917,
+          0.378334,
+          0.416833
+        ],
+        "allocations": 697,
+        "requestedBytes": 464092
+      },
+      "original-page-embedded-first": {
+        "ms": [
+          0.162667,
+          0.377,
+          0.413541
+        ],
+        "allocations": 707,
+        "requestedBytes": 465549
+      },
+      "original-page-embedded-initial": {
+        "ms": [
+          0.16275,
+          0.362583,
+          0.45858299999999996
+        ],
+        "allocations": 728,
+        "requestedBytes": 467170
+      },
+      "original-page-embedded-last": {
+        "ms": [
+          0.352167,
+          0.44179100000000004,
+          0.6713749999999999
+        ],
+        "allocations": 707,
+        "requestedBytes": 465747
+      },
+      "original-page-embedded-neighbor": {
+        "ms": [
+          0.163791,
+          0.382875,
+          0.41625
+        ],
+        "allocations": 744,
+        "requestedBytes": 468204
+      },
+      "original-page-embedded-quotes": {
+        "ms": [
+          0.163625,
+          0.179416,
+          0.23075
+        ],
+        "allocations": 728,
+        "requestedBytes": 467309
+      },
+      "original-page-embedded-same": {
+        "ms": [
+          0.164417,
+          0.213875,
+          0.412417
+        ],
+        "allocations": 736,
+        "requestedBytes": 470764
+      },
+      "original-page-embedded-unicode": {
+        "ms": [
+          0.164208,
+          0.365792,
+          3.914375
+        ],
+        "allocations": 708,
+        "requestedBytes": 465979
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.15537499999999999,
+          0.156709,
+          0.158625
+        ],
+        "allocations": 717,
+        "requestedBytes": 445901
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.165875,
+          0.40275,
+          0.49879199999999996
+        ],
+        "allocations": 715,
+        "requestedBytes": 445626
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.15554199999999999,
+          0.403125,
+          0.458
+        ],
+        "allocations": 697,
+        "requestedBytes": 443803
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.159791,
+          0.445375,
+          0.734375
+        ],
+        "allocations": 698,
+        "requestedBytes": 444006
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.156083,
+          0.361041,
+          0.389708
+        ],
+        "allocations": 721,
+        "requestedBytes": 446223
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.155667,
+          0.37012500000000004,
+          0.435958
+        ],
+        "allocations": 686,
+        "requestedBytes": 442537
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.154708,
+          0.155667,
+          0.156625
+        ],
+        "allocations": 696,
+        "requestedBytes": 443986
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.15525,
+          0.338042,
+          0.37654099999999996
+        ],
+        "allocations": 717,
+        "requestedBytes": 445637
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.15504099999999998,
+          0.339667,
+          0.40266599999999997
+        ],
+        "allocations": 696,
+        "requestedBytes": 444222
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.155958,
+          0.15820900000000002,
+          0.159667
+        ],
+        "allocations": 733,
+        "requestedBytes": 446649
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.155708,
+          0.156625,
+          0.17
+        ],
+        "allocations": 717,
+        "requestedBytes": 445776
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.1565,
+          0.363917,
+          0.474208
+        ],
+        "allocations": 725,
+        "requestedBytes": 449231
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.155625,
+          0.374417,
+          0.43608399999999997
+        ],
+        "allocations": 697,
+        "requestedBytes": 444454
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.108,
+          0.25012500000000004,
+          0.28645899999999996
+        ],
+        "allocations": 653,
+        "requestedBytes": 258267
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.107417,
+          0.107916,
+          0.108
+        ],
+        "allocations": 651,
+        "requestedBytes": 257884
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.10675000000000001,
+          0.107583,
+          0.10804200000000001
+        ],
+        "allocations": 633,
+        "requestedBytes": 256091
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.10708300000000001,
+          0.228375,
+          0.261167
+        ],
+        "allocations": 634,
+        "requestedBytes": 256222
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.108167,
+          0.10925,
+          0.131917
+        ],
+        "allocations": 657,
+        "requestedBytes": 258359
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.1075,
+          0.261917,
+          0.294417
+        ],
+        "allocations": 622,
+        "requestedBytes": 255129
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.10775,
+          0.23825,
+          0.254333
+        ],
+        "allocations": 632,
+        "requestedBytes": 256370
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.107792,
+          0.108667,
+          0.109167
+        ],
+        "allocations": 653,
+        "requestedBytes": 258027
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.10691700000000001,
+          0.107459,
+          0.108167
+        ],
+        "allocations": 632,
+        "requestedBytes": 256502
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.107958,
+          0.108542,
+          0.108875
+        ],
+        "allocations": 669,
+        "requestedBytes": 259129
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.107709,
+          0.228708,
+          0.269834
+        ],
+        "allocations": 653,
+        "requestedBytes": 258142
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.229208,
+          0.26645800000000003,
+          0.331958
+        ],
+        "allocations": 661,
+        "requestedBytes": 261885
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.107,
+          0.228833,
+          0.262125
+        ],
+        "allocations": 633,
+        "requestedBytes": 256488
+      }
+    },
+    "bare": {
+      "direct-column-embedded-both": {
+        "ms": [
+          0.34395800000038435,
+          0.8630839999996169,
+          1.5464170000004742
+        ]
+      },
+      "direct-column-embedded-bothfields": {
+        "ms": [
+          0.2895409999991898,
+          0.7575830000005226,
+          0.8219159999998737
+        ]
+      },
+      "direct-column-embedded-braces": {
+        "ms": [
+          0.2873749999998836,
+          0.34116699999958655,
+          0.6815409999999247
+        ]
+      },
+      "direct-column-embedded-break": {
+        "ms": [
+          0.2901670000001104,
+          0.7509170000002996,
+          0.7890840000000026
+        ]
+      },
+      "direct-column-embedded-close": {
+        "ms": [
+          0.2960419999999431,
+          0.7393750000001091,
+          0.8510000000005675
+        ]
+      },
+      "direct-column-embedded-delete": {
+        "ms": [
+          0.29904199999964476,
+          0.8522919999995793,
+          1.1590839999998934
+        ]
+      },
+      "direct-column-embedded-first": {
+        "ms": [
+          0.3189169999996011,
+          0.9173339999997552,
+          1.1853750000000218
+        ]
+      },
+      "direct-column-embedded-initial": {
+        "ms": [
+          0.3015420000001541,
+          1.1800839999996242,
+          1.5500410000004194
+        ]
+      },
+      "direct-column-embedded-last": {
+        "ms": [
+          0.29470800000035524,
+          0.776040999999168,
+          0.9228339999999662
+        ]
+      },
+      "direct-column-embedded-neighbor": {
+        "ms": [
+          0.295708999999988,
+          0.750583000000006,
+          0.7796250000001237
+        ]
+      },
+      "direct-column-embedded-quotes": {
+        "ms": [
+          0.2903340000002572,
+          0.6997920000003433,
+          0.7197919999998703
+        ]
+      },
+      "direct-column-embedded-same": {
+        "ms": [
+          0.6480419999998048,
+          0.7519579999998314,
+          0.7926250000000437
+        ]
+      },
+      "direct-column-embedded-unicode": {
+        "ms": [
+          0.29645799999980227,
+          0.7633750000004511,
+          0.8656249999994543
+        ]
+      },
+      "direct-column-facsimile-both": {
+        "ms": [
+          0.4292909999994663,
+          0.7457920000006197,
+          1.5222920000005615
+        ]
+      },
+      "direct-column-facsimile-bothfields": {
+        "ms": [
+          0.3112909999999829,
+          0.8114999999997963,
+          0.9199579999994967
+        ]
+      },
+      "direct-column-facsimile-braces": {
+        "ms": [
+          0.3104169999996884,
+          1.3414999999995416,
+          1.4451669999998558
+        ]
+      },
+      "direct-column-facsimile-break": {
+        "ms": [
+          0.6384589999997843,
+          1.0432080000000497,
+          4.515957999999955
+        ]
+      },
+      "direct-column-facsimile-close": {
+        "ms": [
+          0.27129100000001927,
+          0.7014589999998861,
+          0.7383330000002388
+        ]
+      },
+      "direct-column-facsimile-delete": {
+        "ms": [
+          0.26483399999960966,
+          0.6943750000000364,
+          0.8531659999998737
+        ]
+      },
+      "direct-column-facsimile-first": {
+        "ms": [
+          0.2669999999998254,
+          0.670708999999988,
+          0.725416999999652
+        ]
+      },
+      "direct-column-facsimile-initial": {
+        "ms": [
+          0.3049169999994774,
+          0.7411249999995562,
+          1.006999999999607
+        ]
+      },
+      "direct-column-facsimile-last": {
+        "ms": [
+          0.267334000000119,
+          0.6957080000001952,
+          0.7334160000000338
+        ]
+      },
+      "direct-column-facsimile-neighbor": {
+        "ms": [
+          0.2879579999998896,
+          0.8999159999993935,
+          1.2367909999993572
+        ]
+      },
+      "direct-column-facsimile-quotes": {
+        "ms": [
+          0.28787499999998545,
+          1.111166000000594,
+          6.137250000000677
+        ]
+      },
+      "direct-column-facsimile-same": {
+        "ms": [
+          0.33916599999975006,
+          0.7259169999997539,
+          2.563083000000006
+        ]
+      },
+      "direct-column-facsimile-unicode": {
+        "ms": [
+          0.2682919999997466,
+          0.64325000000008,
+          0.7332500000002256
+        ]
+      },
+      "direct-page-embedded-both": {
+        "ms": [
+          0.29191699999955745,
+          0.743333999999777,
+          0.7622910000000047
+        ]
+      },
+      "direct-page-embedded-bothfields": {
+        "ms": [
+          0.33700000000044383,
+          1.1702499999992142,
+          1.5009589999999662
+        ]
+      },
+      "direct-page-embedded-braces": {
+        "ms": [
+          0.29695900000024267,
+          0.8161250000002838,
+          3.860208000000057
+        ]
+      },
+      "direct-page-embedded-break": {
+        "ms": [
+          0.29099999999925785,
+          0.7955840000004173,
+          0.9362920000003214
+        ]
+      },
+      "direct-page-embedded-close": {
+        "ms": [
+          0.29100000000016735,
+          0.3982500000001892,
+          0.7438750000001164
+        ]
+      },
+      "direct-page-embedded-delete": {
+        "ms": [
+          0.2882920000001832,
+          0.35725000000002183,
+          0.6396249999997963
+        ]
+      },
+      "direct-page-embedded-first": {
+        "ms": [
+          0.289042000000336,
+          0.8305419999996957,
+          0.9194170000000668
+        ]
+      },
+      "direct-page-embedded-initial": {
+        "ms": [
+          0.2940419999995356,
+          0.6803749999999127,
+          0.7469169999994847
+        ]
+      },
+      "direct-page-embedded-last": {
+        "ms": [
+          0.2915000000002692,
+          0.7436670000006416,
+          1.5164999999997235
+        ]
+      },
+      "direct-page-embedded-neighbor": {
+        "ms": [
+          0.29366699999991397,
+          0.391208000000006,
+          4.136124999999993
+        ]
+      },
+      "direct-page-embedded-quotes": {
+        "ms": [
+          0.2934159999995245,
+          0.719333000000006,
+          0.7632080000003043
+        ]
+      },
+      "direct-page-embedded-same": {
+        "ms": [
+          0.3225830000001224,
+          0.7985829999997804,
+          0.9402909999998883
+        ]
+      },
+      "direct-page-embedded-unicode": {
+        "ms": [
+          0.300333999999566,
+          0.725125000000844,
+          0.7701660000002448
+        ]
+      },
+      "direct-page-facsimile-both": {
+        "ms": [
+          0.2717079999993075,
+          0.6951659999995172,
+          0.739875000000211
+        ]
+      },
+      "direct-page-facsimile-bothfields": {
+        "ms": [
+          0.26704200000040146,
+          0.6237499999997453,
+          0.6680829999995694
+        ]
+      },
+      "direct-page-facsimile-braces": {
+        "ms": [
+          0.2707909999999174,
+          0.7494999999998981,
+          2.5967919999993683
+        ]
+      },
+      "direct-page-facsimile-break": {
+        "ms": [
+          0.29562499999974534,
+          0.7549589999998716,
+          2.1452500000004875
+        ]
+      },
+      "direct-page-facsimile-close": {
+        "ms": [
+          0.2703750000000582,
+          0.7187910000002375,
+          0.849250000000211
+        ]
+      },
+      "direct-page-facsimile-delete": {
+        "ms": [
+          0.2680000000000291,
+          0.6956659999996191,
+          1.596875000000182
+        ]
+      },
+      "direct-page-facsimile-first": {
+        "ms": [
+          0.29554100000041217,
+          0.8279999999995198,
+          4.8755840000003445
+        ]
+      },
+      "direct-page-facsimile-initial": {
+        "ms": [
+          0.27145800000016607,
+          0.6595420000003287,
+          0.7689579999996567
+        ]
+      },
+      "direct-page-facsimile-last": {
+        "ms": [
+          0.26954099999966274,
+          0.5489589999997406,
+          0.7005419999995866
+        ]
+      },
+      "direct-page-facsimile-neighbor": {
+        "ms": [
+          0.2799589999995078,
+          0.8081250000004729,
+          3.0369169999994483
+        ]
+      },
+      "direct-page-facsimile-quotes": {
+        "ms": [
+          0.26987499999995634,
+          0.6936249999998836,
+          1.1006670000006125
+        ]
+      },
+      "direct-page-facsimile-same": {
+        "ms": [
+          0.2660829999995258,
+          0.6196669999999358,
+          0.6532090000000608
+        ]
+      },
+      "direct-page-facsimile-unicode": {
+        "ms": [
+          0.2688749999997526,
+          0.7220839999999953,
+          0.8825829999996131
+        ]
+      },
+      "original-column-book-both": {
+        "ms": [
+          0.2510829999996531,
+          0.6026249999999891,
+          0.6859169999997903
+        ]
+      },
+      "original-column-book-bothfields": {
+        "ms": [
+          0.2454160000002048,
+          0.2476659999997537,
+          0.2491250000002765
+        ]
+      },
+      "original-column-book-braces": {
+        "ms": [
+          0.24366700000018682,
+          0.2461670000002414,
+          0.24633300000004965
+        ]
+      },
+      "original-column-book-break": {
+        "ms": [
+          0.2520409999997355,
+          0.6177080000002206,
+          0.6621249999998327
+        ]
+      },
+      "original-column-book-close": {
+        "ms": [
+          0.2462919999998121,
+          0.25091599999996106,
+          0.263915999999881
+        ]
+      },
+      "original-column-book-delete": {
+        "ms": [
+          0.24766699999963748,
+          0.5689170000000559,
+          0.6172919999999067
+        ]
+      },
+      "original-column-book-first": {
+        "ms": [
+          0.266624999999749,
+          0.637166999999863,
+          0.6764590000002499
+        ]
+      },
+      "original-column-book-initial": {
+        "ms": [
+          0.2496249999999236,
+          0.6184589999998025,
+          0.8990830000002461
+        ]
+      },
+      "original-column-book-last": {
+        "ms": [
+          0.25004200000012133,
+          0.6609999999996035,
+          0.7233340000002499
+        ]
+      },
+      "original-column-book-neighbor": {
+        "ms": [
+          0.24912499999982174,
+          0.5856659999999465,
+          0.6093329999998787
+        ]
+      },
+      "original-column-book-quotes": {
+        "ms": [
+          0.2488749999997708,
+          0.6297079999999369,
+          0.6934580000001915
+        ]
+      },
+      "original-column-book-same": {
+        "ms": [
+          0.2485420000002705,
+          0.6522500000000946,
+          0.7031669999996666
+        ]
+      },
+      "original-column-book-unicode": {
+        "ms": [
+          0.24750000000040018,
+          0.5943750000001273,
+          0.6361249999999927
+        ]
+      },
+      "original-column-embedded-both": {
+        "ms": [
+          0.29816600000003746,
+          0.762000000000171,
+          1.5574169999999867
+        ]
+      },
+      "original-column-embedded-bothfields": {
+        "ms": [
+          0.34149999999999636,
+          0.8473329999997077,
+          2.5746659999999792
+        ]
+      },
+      "original-column-embedded-braces": {
+        "ms": [
+          0.6854580000003807,
+          3.7654589999992822,
+          8.65487499999972
+        ]
+      },
+      "original-column-embedded-break": {
+        "ms": [
+          0.6685829999996713,
+          0.805250000000342,
+          1.3962499999997817
+        ]
+      },
+      "original-column-embedded-close": {
+        "ms": [
+          0.30425000000013824,
+          1.4830839999999625,
+          7.115041000000019
+        ]
+      },
+      "original-column-embedded-delete": {
+        "ms": [
+          0.29554100000041217,
+          0.7319999999999709,
+          1.251459000000068
+        ]
+      },
+      "original-column-embedded-first": {
+        "ms": [
+          0.29020800000034797,
+          0.7255000000000109,
+          0.7941670000000158
+        ]
+      },
+      "original-column-embedded-initial": {
+        "ms": [
+          0.3078329999998459,
+          0.7912499999997635,
+          0.8822919999997794
+        ]
+      },
+      "original-column-embedded-last": {
+        "ms": [
+          0.28825000000006185,
+          0.36404099999981554,
+          1.1207079999999223
+        ]
+      },
+      "original-column-embedded-neighbor": {
+        "ms": [
+          0.31987500000013824,
+          0.9286249999995562,
+          1.8464169999997466
+        ]
+      },
+      "original-column-embedded-quotes": {
+        "ms": [
+          0.2874170000000049,
+          0.7252080000002934,
+          0.8538330000001224
+        ]
+      },
+      "original-column-embedded-same": {
+        "ms": [
+          0.6600830000002134,
+          1.1650839999997515,
+          1.4708749999999782
+        ]
+      },
+      "original-column-embedded-unicode": {
+        "ms": [
+          0.29712500000005093,
+          0.8903329999998277,
+          4.685249999999996
+        ]
+      },
+      "original-column-facsimile-both": {
+        "ms": [
+          0.2780420000003687,
+          0.697624999999789,
+          0.7695420000000013
+        ]
+      },
+      "original-column-facsimile-bothfields": {
+        "ms": [
+          0.2699999999999818,
+          0.6770830000000387,
+          0.8103750000000218
+        ]
+      },
+      "original-column-facsimile-braces": {
+        "ms": [
+          0.2687909999999647,
+          0.6971250000001419,
+          0.7544159999997646
+        ]
+      },
+      "original-column-facsimile-break": {
+        "ms": [
+          0.27454100000022663,
+          0.8425409999999829,
+          2.1268749999999272
+        ]
+      },
+      "original-column-facsimile-close": {
+        "ms": [
+          0.2982090000000426,
+          1.2718329999997877,
+          2.912959000000228
+        ]
+      },
+      "original-column-facsimile-delete": {
+        "ms": [
+          0.26575000000002547,
+          0.29441700000006676,
+          0.3512909999999465
+        ]
+      },
+      "original-column-facsimile-first": {
+        "ms": [
+          0.3257080000003043,
+          0.693749999999909,
+          0.7331659999999829
+        ]
+      },
+      "original-column-facsimile-initial": {
+        "ms": [
+          0.2809159999997064,
+          0.8970000000003893,
+          3.0950840000000426
+        ]
+      },
+      "original-column-facsimile-last": {
+        "ms": [
+          0.2717499999998836,
+          0.649417000000085,
+          0.6895410000001903
+        ]
+      },
+      "original-column-facsimile-neighbor": {
+        "ms": [
+          0.27729100000033213,
+          0.7276249999999891,
+          1.6370409999999538
+        ]
+      },
+      "original-column-facsimile-quotes": {
+        "ms": [
+          0.2725000000000364,
+          0.6677500000000691,
+          0.7087920000003578
+        ]
+      },
+      "original-column-facsimile-same": {
+        "ms": [
+          0.2684589999998934,
+          0.6498750000000655,
+          0.7193749999996726
+        ]
+      },
+      "original-column-facsimile-unicode": {
+        "ms": [
+          0.2681670000001759,
+          0.30016699999987395,
+          0.3427090000000135
+        ]
+      },
+      "original-column-manuscript-both": {
+        "ms": [
+          0.35591699999986304,
+          0.4671250000001237,
+          0.500583000000006
+        ]
+      },
+      "original-column-manuscript-bothfields": {
+        "ms": [
+          0.1947920000002341,
+          0.4605420000002596,
+          0.4887499999999818
+        ]
+      },
+      "original-column-manuscript-braces": {
+        "ms": [
+          0.18600000000014916,
+          0.4597920000001068,
+          0.5579170000000886
+        ]
+      },
+      "original-column-manuscript-break": {
+        "ms": [
+          0.18516700000009223,
+          0.44016700000020137,
+          0.4837500000003274
+        ]
+      },
+      "original-column-manuscript-close": {
+        "ms": [
+          0.19383299999981318,
+          0.4911250000000109,
+          0.5525000000002365
+        ]
+      },
+      "original-column-manuscript-delete": {
+        "ms": [
+          0.18412500000022192,
+          0.441707999999835,
+          0.4846669999997175
+        ]
+      },
+      "original-column-manuscript-first": {
+        "ms": [
+          0.18683400000008987,
+          0.45583299999998417,
+          0.5096250000001419
+        ]
+      },
+      "original-column-manuscript-initial": {
+        "ms": [
+          0.18787499999962165,
+          0.49187499999970896,
+          0.5104169999999613
+        ]
+      },
+      "original-column-manuscript-last": {
+        "ms": [
+          0.18945800000028612,
+          0.471791999999823,
+          0.9362089999999625
+        ]
+      },
+      "original-column-manuscript-neighbor": {
+        "ms": [
+          0.18645799999967494,
+          0.25441700000010314,
+          0.47041699999999764
+        ]
+      },
+      "original-column-manuscript-quotes": {
+        "ms": [
+          0.1882500000001528,
+          0.4734579999999369,
+          0.5107499999999163
+        ]
+      },
+      "original-column-manuscript-same": {
+        "ms": [
+          0.2549589999998716,
+          0.46041699999977936,
+          0.5635000000002037
+        ]
+      },
+      "original-column-manuscript-unicode": {
+        "ms": [
+          0.18620800000007875,
+          0.4532920000001468,
+          0.49062499999990905
+        ]
+      },
+      "original-page-book-both": {
+        "ms": [
+          0.25454100000001745,
+          0.6154169999999795,
+          0.6416249999999764
+        ]
+      },
+      "original-page-book-bothfields": {
+        "ms": [
+          0.4298749999999245,
+          1.292874999999981,
+          4.380084000000011
+        ]
+      },
+      "original-page-book-braces": {
+        "ms": [
+          0.2647500000000491,
+          1.3401660000000675,
+          4.322291000000064
+        ]
+      },
+      "original-page-book-break": {
+        "ms": [
+          0.249541000000022,
+          0.6042080000000851,
+          0.6965840000000298
+        ]
+      },
+      "original-page-book-close": {
+        "ms": [
+          0.5680000000000973,
+          0.749834000000078,
+          1.1708750000000236
+        ]
+      },
+      "original-page-book-delete": {
+        "ms": [
+          0.2502089999999271,
+          0.32525000000003956,
+          0.4938329999999951
+        ]
+      },
+      "original-page-book-first": {
+        "ms": [
+          0.29641599999996515,
+          0.6623749999999973,
+          0.7284579999999892
+        ]
+      },
+      "original-page-book-initial": {
+        "ms": [
+          0.24774999999999636,
+          0.29733299999998053,
+          0.8167079999999487
+        ]
+      },
+      "original-page-book-last": {
+        "ms": [
+          0.25887500000004593,
+          0.6670830000000478,
+          0.8407500000000141
+        ]
+      },
+      "original-page-book-neighbor": {
+        "ms": [
+          0.2525830000000724,
+          0.49166600000000926,
+          0.655666999999994
+        ]
+      },
+      "original-page-book-quotes": {
+        "ms": [
+          0.250583000000006,
+          0.6396250000000236,
+          0.6725420000000213
+        ]
+      },
+      "original-page-book-same": {
+        "ms": [
+          0.27870800000005147,
+          0.6732500000000528,
+          0.8922079999999823
+        ]
+      },
+      "original-page-book-unicode": {
+        "ms": [
+          0.25741600000003473,
+          0.7561249999999973,
+          2.4263750000000073
+        ]
+      },
+      "original-page-embedded-both": {
+        "ms": [
+          0.2857920000001286,
+          0.69337500000006,
+          0.8737919999998667
+        ]
+      },
+      "original-page-embedded-bothfields": {
+        "ms": [
+          0.459583000000066,
+          0.750541000000112,
+          0.8402079999998477
+        ]
+      },
+      "original-page-embedded-braces": {
+        "ms": [
+          0.2878329999998641,
+          0.6762080000000878,
+          0.7377500000000055
+        ]
+      },
+      "original-page-embedded-break": {
+        "ms": [
+          0.2942920000000413,
+          0.7468750000002728,
+          0.9123750000003383
+        ]
+      },
+      "original-page-embedded-close": {
+        "ms": [
+          0.28908400000000256,
+          0.6953340000000026,
+          0.7417920000000322
+        ]
+      },
+      "original-page-embedded-delete": {
+        "ms": [
+          0.28837499999985994,
+          0.690958000000137,
+          0.7430420000000595
+        ]
+      },
+      "original-page-embedded-first": {
+        "ms": [
+          0.29345899999998437,
+          0.8302499999999782,
+          1.0808329999999842
+        ]
+      },
+      "original-page-embedded-initial": {
+        "ms": [
+          0.28879200000005767,
+          0.6826250000001437,
+          0.7547499999998308
+        ]
+      },
+      "original-page-embedded-last": {
+        "ms": [
+          0.2919170000000122,
+          0.8106669999999667,
+          1.8065419999998085
+        ]
+      },
+      "original-page-embedded-neighbor": {
+        "ms": [
+          0.28920800000014424,
+          0.7244999999998072,
+          0.7870829999997113
+        ]
+      },
+      "original-page-embedded-quotes": {
+        "ms": [
+          0.3009589999999207,
+          0.7192079999999805,
+          0.7579579999999169
+        ]
+      },
+      "original-page-embedded-same": {
+        "ms": [
+          0.28779099999997015,
+          0.7264160000001993,
+          0.7745829999998932
+        ]
+      },
+      "original-page-embedded-unicode": {
+        "ms": [
+          0.2881670000001577,
+          0.6872499999999491,
+          0.7481669999999667
+        ]
+      },
+      "original-page-facsimile-both": {
+        "ms": [
+          0.26920799999993505,
+          0.6436659999999392,
+          0.6912920000002032
+        ]
+      },
+      "original-page-facsimile-bothfields": {
+        "ms": [
+          0.27070800000001327,
+          0.3111659999999574,
+          0.3840419999999085
+        ]
+      },
+      "original-page-facsimile-braces": {
+        "ms": [
+          0.3025000000000091,
+          0.7346660000000611,
+          1.990041999999903
+        ]
+      },
+      "original-page-facsimile-break": {
+        "ms": [
+          0.26920799999993505,
+          0.7012910000000829,
+          4.285832999999911
+        ]
+      },
+      "original-page-facsimile-close": {
+        "ms": [
+          0.27312499999993634,
+          0.6273750000000291,
+          0.7382500000001073
+        ]
+      },
+      "original-page-facsimile-delete": {
+        "ms": [
+          0.6042079999999714,
+          1.1853750000000218,
+          4.435040999999956
+        ]
+      },
+      "original-page-facsimile-first": {
+        "ms": [
+          0.2759170000000495,
+          0.6941669999999931,
+          0.7592919999999594
+        ]
+      },
+      "original-page-facsimile-initial": {
+        "ms": [
+          0.29529200000001765,
+          0.7384999999999309,
+          1.0485409999998865
+        ]
+      },
+      "original-page-facsimile-last": {
+        "ms": [
+          0.2878339999999753,
+          0.7170419999999922,
+          0.9541659999999865
+        ]
+      },
+      "original-page-facsimile-neighbor": {
+        "ms": [
+          0.28758300000004056,
+          3.109666000000061,
+          6.874042000000145
+        ]
+      },
+      "original-page-facsimile-quotes": {
+        "ms": [
+          0.2761249999998654,
+          0.7037089999998898,
+          1.2792080000001533
+        ]
+      },
+      "original-page-facsimile-same": {
+        "ms": [
+          0.2726669999999558,
+          0.6651249999999891,
+          0.7084580000000642
+        ]
+      },
+      "original-page-facsimile-unicode": {
+        "ms": [
+          0.2684159999998883,
+          0.681833000000097,
+          1.650583000000097
+        ]
+      },
+      "original-page-manuscript-both": {
+        "ms": [
+          0.20191700000000878,
+          0.4889579999999967,
+          0.6570830000000001
+        ]
+      },
+      "original-page-manuscript-bothfields": {
+        "ms": [
+          0.18908299999998235,
+          0.202541999999994,
+          0.25841700000000856
+        ]
+      },
+      "original-page-manuscript-braces": {
+        "ms": [
+          0.18474999999995134,
+          0.18687499999998636,
+          0.19129199999997581
+        ]
+      },
+      "original-page-manuscript-break": {
+        "ms": [
+          0.18437500000004547,
+          0.19341700000001083,
+          0.46100000000001273
+        ]
+      },
+      "original-page-manuscript-close": {
+        "ms": [
+          0.22412499999998658,
+          0.48270800000000236,
+          0.49712500000001114
+        ]
+      },
+      "original-page-manuscript-delete": {
+        "ms": [
+          0.19129100000000676,
+          0.2290830000000028,
+          0.5507499999999936
+        ]
+      },
+      "original-page-manuscript-first": {
+        "ms": [
+          0.31220799999999826,
+          0.8446250000000006,
+          0.952333000000003
+        ]
+      },
+      "original-page-manuscript-initial": {
+        "ms": [
+          0.1949160000000063,
+          0.5603749999999934,
+          0.6352079999999773
+        ]
+      },
+      "original-page-manuscript-last": {
+        "ms": [
+          0.19212500000000432,
+          0.44729199999999025,
+          0.45566699999999116
+        ]
+      },
+      "original-page-manuscript-neighbor": {
+        "ms": [
+          0.18895800000001373,
+          0.435292000000004,
+          0.5252500000000282
+        ]
+      },
+      "original-page-manuscript-quotes": {
+        "ms": [
+          0.19079199999998764,
+          0.5042500000000132,
+          0.6295829999999967
+        ]
+      },
+      "original-page-manuscript-same": {
+        "ms": [
+          0.18983400000001893,
+          0.4695830000000001,
+          0.5067500000000109
+        ]
+      },
+      "original-page-manuscript-unicode": {
+        "ms": [
+          0.18616600000001426,
+          0.49550000000004957,
+          2.752375000000029
+        ]
+      }
+    }
+  }
+}

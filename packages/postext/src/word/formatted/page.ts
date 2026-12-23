@@ -79,7 +79,7 @@ export async function pageParts(ctx: WriterContext, page: DisplayPage, floating:
         // halo with its boxes (text.ts).
         const halo = item.rotate ? '' : haloRun(ctx, item);
         if (halo) layers.push({ runs: [halo], rect });
-        layers.push({ runs: await textItemRuns(ctx, item, { growRoom: roomBelow(rect, rects, page.height) }), rect, text: true });
+        layers.push({ runs: await textItemRuns(ctx, item, { growRoom: roomBelow(rect, rects, page.height), pageRects: rects }), rect, text: true });
         break;
       }
       case 'rule':

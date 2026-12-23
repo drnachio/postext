@@ -161,3 +161,55 @@ fn clipped_or_mixed_attribute_text_does_not_claim_a_title() -> Result<()> {
     }
     Ok(())
 }
+
+fn label_shapes(v: &Value, span: &str) -> Result<Vec<(i64, i64, i64)>> {
+    let (_, bytes) = export(span, v, Format::DocxFacsimile)?;
+    let (xml, _) = read(&bytes);
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    Ok(doc
+        .descendants()
+        .filter(|n| n.tag_name().name() == "anchor")
+        .take(3)
+        .map(|a| {
+            let child = |tag| a.descendants().find(|n| n.tag_name().name() == tag).unwrap();
+            let x = child("posOffset").text().unwrap().parse().unwrap();
+            let y = child("positionV")
+                .descendants()
+                .find(|n| n.tag_name().name() == "posOffset")
+                .unwrap()
+                .text()
+                .unwrap()
+                .parse()
+                .unwrap();
+            let width = child("extent").attribute("cx").unwrap().parse().unwrap();
+            (x, y, width)
+        })
+        .collect())
+}
+
+#[test]
+fn the_free_measure_of_a_label_stops_before_a_neighbor() -> Result<()> {
+    for span in ["page", "column"] {
+        let v = input::fixture();
+        let boxes = label_shapes(&v, span)?;
+        assert_eq!(boxes, [(228600, 260096, 1244600), (228600, 488696, 1244600), (228600, 717296, 1244600)]);
+        // The picture starts at 80 pt and ends above the generated mark.
+        let mut beside = v.clone();
+        let picture =
+            &mut beside["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"][3]["placement"];
+        picture["anchor"]["edge"] = "top-left".into();
+        picture["offset"]["x"]["value"] = 60.into();
+        picture["size"]["width"]["value"] = 10.into();
+        picture["size"]["height"]["value"] = 12.into();
+        let other = label_shapes(&beside, span)?;
+        assert_eq!(other[0], (228600, 260096, 62 * 12700));
+        assert_eq!(&other[1..], &boxes[1..]);
+        // A centered line retains its physical origin and its two overhang margins.
+        let mut centered = v.clone();
+        centered["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"][0]["align"] = "center".into();
+        let title = label_shapes(&centered, span)?[0];
+        assert!(title.0 > boxes[0].0);
+        assert_eq!(title.2, 611175);
+    }
+    Ok(())
+}

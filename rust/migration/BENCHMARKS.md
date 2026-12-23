@@ -17593,3 +17593,31 @@ WASM, 2.117 / 3.700 / 3.959 with the addon, .162 / .163 / .171 in
 Rust and .285 / .291 / .294 in bare WASM. The native reader requested
 701 allocations and 466,170 bytes. Only the book and its actual review
 are timed. No external office process or rasterization is timed.
+
+### The free right edge of a designed Word heading (#2631)
+
+[New first run](results/heading-exchange-fitted.json) on the same M4,
+with corpus work, builds and the full package suite running. The
+page-wide unembedded facsimile took .577 / 1.875 / 3.944 ms in JS
+on WASM, .914 / 2.897 / 4.754 with the addon, .338 / .815 / .890 in
+Rust and .331 / .963 / 1.137 in bare WASM. The embedded Rust file
+took 14.275 / 24.076 / 34.071 ms. The two native cases took the same
+1,218 and 1,693 allocations as before for 1,269,956 and 2,687,191
+bytes. Files now weigh 9,526 and 191,387 bytes in Rust, 9,401 and
+191,243 in JS. Peak RSS was 261,341,184 / 241,025,024 / 17,235,968 /
+173,768,704 bytes. The native binary weighs 14,984,288 bytes and the
+bare module 16,799,157. [Return measurements](results/heading-field-review-fitted.json)
+retain the same 156 outcomes per host.
+
+[A second pass](results/heading-word-width-repeat.json) ran the
+original and corrected executables in sequence after the builds and
+package suites completed. Two corpus jobs were active. The native
+unembedded case went from .264 / .274 / .360 to .269 / .549 / .639 ms,
+the embedded case from 10.876 / 11.449 / 12.711 to 11.550 / 14.459 /
+15.155. Bare WASM went from .339 / .557 / .942 to .326 / .926 / 1.054
+and from 12.986 / 14.971 / 17.531 to 12.812 / 13.649 / 14.080.
+Reuse the `--plates` run and keep the four fixed Word rows, with
+`--check` on each writer's record. Same scope, p50 / p95 / p99 and
+sampling as before. The larger tails also affected unchanged formats.
+These runs demonstrate the cost of the new files, with no claim of
+an export speedup.

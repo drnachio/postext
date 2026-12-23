@@ -1,0 +1,192 @@
+{
+  "beforeNative": {
+    "engine": "rust",
+    "unit": "ms",
+    "samples": 101,
+    "warmups": 5,
+    "results": [
+      {
+        "span": "page",
+        "file": "facsimile.docx",
+        "bytes": 9521,
+        "crc32": 3329287168,
+        "p50": 0.264125,
+        "p95": 0.27433399999999997,
+        "p99": 0.360167,
+        "allocations": 1218,
+        "allocatedBytes": 1269900
+      },
+      {
+        "span": "page",
+        "file": "embedded.docx",
+        "bytes": 191404,
+        "crc32": 1193107517,
+        "p50": 10.875708,
+        "p95": 11.448708,
+        "p99": 12.710875,
+        "allocations": 1693,
+        "allocatedBytes": 2687272
+      },
+      {
+        "span": "column",
+        "file": "facsimile.docx",
+        "bytes": 9514,
+        "crc32": 1081441777,
+        "p50": 0.264291,
+        "p95": 0.5071249999999999,
+        "p99": 0.760375,
+        "allocations": 1218,
+        "allocatedBytes": 1269760
+      },
+      {
+        "span": "column",
+        "file": "embedded.docx",
+        "bytes": 191397,
+        "crc32": 1789504827,
+        "p50": 10.915666,
+        "p95": 12.307792,
+        "p99": 14.990834,
+        "allocations": 1693,
+        "allocatedBytes": 2687134
+      }
+    ]
+  },
+  "beforeBare": {
+    "engine": "bare",
+    "node": "v24.22.1",
+    "unit": "ms",
+    "samples": 101,
+    "warmups": 5,
+    "results": [
+      {
+        "span": "page",
+        "file": "facsimile.docx",
+        "bytes": 9521,
+        "p50": 0.3387920000000122,
+        "p95": 0.556999999999789,
+        "p99": 0.9423749999998563
+      },
+      {
+        "span": "page",
+        "file": "embedded.docx",
+        "bytes": 191404,
+        "p50": 12.986000000000104,
+        "p95": 14.970625000000382,
+        "p99": 17.530666999999994
+      },
+      {
+        "span": "column",
+        "file": "facsimile.docx",
+        "bytes": 9514,
+        "p50": 0.344166999999743,
+        "p95": 0.5503749999998035,
+        "p99": 0.7482920000002196
+      },
+      {
+        "span": "column",
+        "file": "embedded.docx",
+        "bytes": 191397,
+        "p50": 14.177375000000211,
+        "p95": 18.51129199999923,
+        "p99": 19.214082999999846
+      }
+    ],
+    "artifactBytes": 16798422,
+    "linearMemoryAtEnd": 10747904
+  },
+  "afterNative": {
+    "engine": "rust",
+    "unit": "ms",
+    "samples": 101,
+    "warmups": 5,
+    "results": [
+      {
+        "span": "page",
+        "file": "facsimile.docx",
+        "bytes": 9526,
+        "crc32": 166591777,
+        "p50": 0.268583,
+        "p95": 0.5494169999999999,
+        "p99": 0.639042,
+        "allocations": 1218,
+        "allocatedBytes": 1269956
+      },
+      {
+        "span": "page",
+        "file": "embedded.docx",
+        "bytes": 191387,
+        "crc32": 380574586,
+        "p50": 11.5495,
+        "p95": 14.458833,
+        "p99": 15.154957999999999,
+        "allocations": 1693,
+        "allocatedBytes": 2687191
+      },
+      {
+        "span": "column",
+        "file": "facsimile.docx",
+        "bytes": 9517,
+        "crc32": 1445038749,
+        "p50": 0.260917,
+        "p95": 0.314834,
+        "p99": 0.35716600000000004,
+        "allocations": 1218,
+        "allocatedBytes": 1269802
+      },
+      {
+        "span": "column",
+        "file": "embedded.docx",
+        "bytes": 191377,
+        "crc32": 2067884031,
+        "p50": 11.363042,
+        "p95": 14.138,
+        "p99": 16.006625,
+        "allocations": 1693,
+        "allocatedBytes": 2687035
+      }
+    ]
+  },
+  "afterBare": {
+    "engine": "bare",
+    "node": "v24.22.1",
+    "unit": "ms",
+    "samples": 101,
+    "warmups": 5,
+    "results": [
+      {
+        "span": "page",
+        "file": "facsimile.docx",
+        "bytes": 9526,
+        "p50": 0.32608299999992596,
+        "p95": 0.9260419999998248,
+        "p99": 1.0541250000001128
+      },
+      {
+        "span": "page",
+        "file": "embedded.docx",
+        "bytes": 191387,
+        "p50": 12.812041000000136,
+        "p95": 13.649415999999974,
+        "p99": 14.080333999999993
+      },
+      {
+        "span": "column",
+        "file": "facsimile.docx",
+        "bytes": 9517,
+        "p50": 0.32562499999994543,
+        "p95": 0.3692909999999756,
+        "p99": 0.46766699999989214
+      },
+      {
+        "span": "column",
+        "file": "embedded.docx",
+        "bytes": 191377,
+        "p50": 12.753749999999854,
+        "p95": 13.061375000000226,
+        "p99": 16.109958000000006
+      }
+    ],
+    "artifactBytes": 16799157,
+    "linearMemoryAtEnd": 10747904
+  }
+}

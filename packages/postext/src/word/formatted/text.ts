@@ -189,6 +189,24 @@ export function growth(box: { y: number; height: number }, limit: number): numbe
 export interface TextItemOptions {
   /** Free room under the item on its page, px (none given: unbounded). */
   growRoom?: number;
+  /** Other page items that constrain the ragged edge of a title. */
+  pageRects?: readonly DisplayRect[];
+}
+
+/** Free space within a left-pinned heading's own measure. A wider
+ *  substitute face may use this space without moving the first glyph
+ *  or stealing clicks from a control beside the box. */
+function extendTitle(box: DisplayRect, item: TextItem, rects: readonly DisplayRect[]): void {
+  if ((item.role !== 'heading' && item.role !== 'opener') || item.rotate) return;
+  const slot = item.bbox;
+  let right = slot.x + slot.width;
+  if (right <= box.x + box.width) return;
+  if (item.lines.some((l) => l.rtl || l.vertical || l.align !== 'left' || Math.abs(l.x - slot.x) > 0.01)) return;
+  for (const r of rects) {
+    if (r.x <= slot.x + 0.01 || r.x >= right) continue;
+    if (Math.min(box.y + box.height, r.y + r.height) - Math.max(box.y, r.y) > 0.01) right = r.x;
+  }
+  box.width = Math.max(box.width, right - box.x);
 }
 
 /** A list marker with its runs as wide as the face sets them. The display
@@ -238,6 +256,7 @@ export async function textItemRuns(ctx: WriterContext, input: TextItem, opts: Te
   for (const [ci, chunk] of chunks.entries()) {
     const box = boxes[ci]!;
     if (!vertical && growsDown(item, chunk)) box.height += growth(box, boxes[ci + 1]?.y ?? floor);
+    if (opts.pageRects) extendTitle(box, item, opts.pageRects);
     const slot = fragmented ? reserveFragment(ctx) : undefined;
     const out = emitGroups(ctx, item, chunk.groups, box.x, box.x + box.width, { offsets, ...(slot ? { bookmarkStart: slot.start, bookmarkEnd: slot.end } : {}) });
     if (slot && fragmented) recordFragment(ctx, slot, item, out);
