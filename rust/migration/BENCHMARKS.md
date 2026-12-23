@@ -18072,3 +18072,44 @@ session edits only the existing word. JS tests ran concurrently.
 
 The direct medians were 681 requests for 121,773 bytes and 60 for
 8,328 bytes, respectively. Timing excludes font installation.
+
+### Authored gaps and independent heading grids (#2635, #2638)
+
+Follow [the conformance procedure](CONFORMANCE.md#placing-authored-gaps-on-the-active-grid-2635-2638).
+Remove `--smoke` and replace `--check` with `--output` and a fresh
+destination to repeat timings. Input and original host projections
+are checked separately from timing. The table shows medians of
+per-document p50 / p95 / p99 in milliseconds on the M4 with 32 GiB.
+A test build ran concurrently. The historical host entries remain in
+each report. All pairs below use an edit on an existing session.
+
+| Run | Compose | Insert | Process peak RSS (bytes) |
+| --- | --- | --- | ---: |
+| [Body, direct](results/heading-space-direct.json) | .041105 / .049709 / .087229 | .004000 / .004167 / .004292 | 181485568 |
+| Body, bare WASM | .049375 / .069938 / .112813 | .004979 / .005208 / .005604 | 457687040 |
+| [Box, direct](results/heading-inside-direct.json) | .068084 / .084770 / .137167 | .003959 / .004084 / .004209 | 181714944 |
+| Box, bare WASM | .081959 / .115396 / .169979 | .004792 / .005083 / .005688 | 502202368 |
+| [Grid, direct](results/heading-grids-direct.json) | .051187 / .077292 / .139521 | .004084 / .004291 / .004729 | 181485568 |
+| Grid, bare WASM | .061562 / .105354 / .206375 | .004875 / .005250 / .006959 | 504496128 |
+| [Keepers, direct](results/heading-keepers-direct.json) | .180583 / .337042 / .483229 | .074980 / .141438 / .193041 | 183582720 |
+| Keepers, bare WASM | .244729 / .528375 / .753084 | .103062 / .188354 / .313041 | 485998592 |
+
+Median direct requests and bytes on the three spacing edits are
+unchanged at 56 / 7,654, 64 / 8,810 and 60 / 8,328. Their initial
+compositions now take 573 / 98,970, 1,157.5 / 165,562 and
+684 / 122,409. The wider keeper run still has 16 failures. Its
+direct median changed from .074562 to .074980 ms per edit and
+its p95 rose from .077730 to .141438 ms. The run includes all
+the changes from the earlier keeper control. It cannot isolate
+a timing effect for any one of them. The direct and WASM probes
+were 10,653,360 and 11,443,834 bytes. These small edited paragraphs
+do not represent full book or interactive end-to-end latency.
+The separate [invalid body keys](results/heading-space-unknown.json)
+control for #2566 runs the same paragraph shapes with the extra
+settings still present. Direct compose and insert take
+.044312 / .114896 / .167333 and .004042 / .004208 / .004334 ms
+respectively (p50 / p95 / p99). Median direct requests and bytes
+are 581 / 100,426 and 57 / 7,702. Bare WASM takes
+.076874 / .312333 / .574708 and .005541 / .016105 / .038604 ms.
+Peak RSS is 181,911,552 and 448,905,216 bytes including each host.
+The extra warning and the eight shifted layouts count as differences.

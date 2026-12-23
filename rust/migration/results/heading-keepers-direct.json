@@ -1,0 +1,727 @@
+{
+  "reference": {
+    "inputs": "7ab583662ad5c3860c977b30ecd4a15a5a0d375538d7ebec1dcdac05b93508ce",
+    "control": "a5e0e91ae35be5758721b4d193ab1a233fdc4bf1c8cb45d8c6266b680b9a8282"
+  },
+  "native": "e3abeb1da5df9d153808f1a98183af5764f6147ec3b2a73d3da754d2937f13e4",
+  "counts": {
+    "states": 288,
+    "exact": 272,
+    "ordinaryPages": 444,
+    "body": 4968,
+    "heads": 468,
+    "slots": 288,
+    "columns": 1416,
+    "pages": 444,
+    "advanced": 288,
+    "overlay": 164,
+    "text": 288,
+    "equal_headingHeights": 288,
+    "equal_headingLines": 278,
+    "equal_headingSpans": 288,
+    "equal_reservations": 278,
+    "equal_artwork": 278,
+    "equal_bodyText": 288,
+    "equal_bodySources": 288,
+    "equal_bodyPlacement": 274,
+    "equal_columnFrames": 276,
+    "equal_pages": 284,
+    "equal_columns": 274,
+    "equal_heads": 278,
+    "equal_body": 274,
+    "equal_slots": 278,
+    "equal_warnings": 283,
+    "opener": 124
+  },
+  "differences": {
+    "keepers/2/balanced/figure/top/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 184.5}, 144], [0, 1, {'x': 210",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 36,
+        "maxDelta": 190.62992125984252,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/top/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 184.5}, 144], [0, 1, {'x': 210",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 144.0}, 144.0], [0, 1, {'x"
+        ],
+        "lengths": [
+          4,
+          6
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 180.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 180.00000000000003,
+        "first": [
+          "body.12.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 180.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/bottom/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 424.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "48.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.12.3.frame.y",
+          "68",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/2/balanced/figure/inline/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 424.0,
+        "first": [
+          "columns.2.3",
+          "0",
+          "48.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 8,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 48.0,
+        "first": [
+          "body.12.3.frame.y",
+          "68",
+          "20.0"
+        ]
+      },
+      "slots": {
+        "mismatches": 7,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/open/figure/top/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.3",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/open/figure/top/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.3",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/open/figure/bottom/0": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/bottom/1": {
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/inline/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 17,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.0.2.height",
+          "276",
+          "460.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "heads.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.0",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "slots.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/open/figure/inline/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 17,
+        "maxDelta": 312.0,
+        "first": [
+          "columns.0.2.height",
+          "276",
+          "460.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "heads.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "body": {
+        "mismatches": 12,
+        "maxDelta": 312.0,
+        "first": [
+          "body.18.0",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 312.0,
+        "first": [
+          "slots.0.page",
+          "0",
+          "1"
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "[['float-convergence', None, None]]"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/top/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.2.height",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/top/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 36.0,
+        "first": [
+          "columns.3.2.height",
+          "60",
+          "24.0"
+        ]
+      },
+      "body": {
+        "mismatches": 6,
+        "maxDelta": 276.0,
+        "first": [
+          "body.18.3.frame.y",
+          "356",
+          "80.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/bottom/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 460}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 60,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/bottom/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 460}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "heads.0.page",
+          "1",
+          "0"
+        ]
+      },
+      "body": {
+        "mismatches": 60,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 6,
+        "maxDelta": 108.0,
+        "first": [
+          "slots.0.page",
+          "1",
+          "0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/inline/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 276}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "heads.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      },
+      "body": {
+        "mismatches": 54,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "slots.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      }
+    },
+    "keepers/3/balanced/figure/inline/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 276}, 216], [0, 1, {'x': 207.0",
+          "[[0, 0, {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 72.0], [0, 1, {'x':"
+        ],
+        "lengths": [
+          6,
+          9
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "heads.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      },
+      "body": {
+        "mismatches": 54,
+        "maxDelta": 374.1732283464567,
+        "first": [
+          "body.6.1",
+          "0",
+          "1"
+        ]
+      },
+      "slots": {
+        "mismatches": 3,
+        "maxDelta": 204.0,
+        "first": [
+          "slots.0.frame.y",
+          "332",
+          "128.0"
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            0.2485,
+            0.7399169999999999,
+            3.1897285
+          ],
+          "changed": [
+            0.24835400000000002,
+            0.787667,
+            2.7131875
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            0.21989550000000002,
+            0.260125,
+            0.492312
+          ],
+          "changed": [
+            0.2164585,
+            0.2795835,
+            0.588792
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            0.180583,
+            0.337042,
+            0.483229
+          ],
+          "edit": [
+            0.0749795,
+            0.141438,
+            0.19304149999999998
+          ]
+        },
+        "requests": {
+          "compose": [
+            1628.0,
+            1628.0,
+            1628.0
+          ],
+          "edit": [
+            791.5,
+            791.5,
+            791.5
+          ]
+        },
+        "bytes": {
+          "compose": [
+            413050.0,
+            413050.0,
+            413050.0
+          ],
+          "edit": [
+            156681.0,
+            156681.0,
+            156681.0
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            0.244729,
+            0.528375,
+            0.7530835
+          ],
+          "edit": [
+            0.10306199999999999,
+            0.188354,
+            0.3130415
+          ]
+        }
+      }
+    }
+  }
+}

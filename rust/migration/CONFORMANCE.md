@@ -13044,3 +13044,45 @@ states agree in placement and 156 in heading lines. Both original
 paths agree on every state, as do the optimized native and bare
 engine probes with one another. Only 422 states agree after
 correcting the explicit spacing alone in an intermediate debug run.
+
+### Placing authored gaps on the active grid (#2635, #2638)
+
+In the new [body](results/heading-space-direct.json),
+[box](results/heading-inside-direct.json) and
+[heading](results/heading-grids-direct.json) results the original
+two hosts, native Rust and bare WASM agree on all 256, 384 and
+864 states respectively. This covers the 496, 1,872 and 1,728 body
+lines with their source ranges, the headings, the actual columns
+and warning lists. Run the [driver](#explicit-body-space-before-physical-placement-2635)
+with each of `--space`, `--inside` and `--grids`, the corresponding
+unchanged `--before`, the new `--check` and `--require`. We also
+rebuilt both original hosts using the newly packaged kernel and
+repeated these and seven earlier groups with fresh inputs. The
+original projections stayed fixed. No reference was regenerated.
+
+The [tests](../crates/engine/tests/flow_spaces.rs) include moving
+a paragraph to the next column by changing a localized line count
+and then undoing the edit. The explicit space uses up to the
+remaining column height, independently of pending paragraph
+margins. In a box it uses the local line height and survives a
+leading title. A final space contributes to the measured body
+even with no child text. The print cursor discards an unused
+remainder at a break. A heading can snap at the top, snap the
+entire height or let the following text regain the grid.
+
+After those rules matched, 72 vertical states still differed.
+A 14.399999999999999 pt line was 14.400000000000006 pt in the
+exchange frame. Taking a difference of two corners caused the
+loss. Unit vertical transforms now exchange dimensions as stored
+and only use the corners to find the start. The check still
+compares unrounded numbers.
+
+The wider [keeper comparison](results/heading-keepers-direct.json)
+reaches 272/288 from 92/288. All the remaining differences are
+in picture cases. This result excludes general fixed frame and
+resource parity. The 112-state [nested control](openers/nested.py)
+retains its two extra overflow and ragged-line diagnostics. In the
+separate [invalid body settings](results/heading-space-unknown.json)
+all 256 states retain the unknown
+key warning. Eight still use the invalid top margin and move a
+body row 6 pt. See #2566.
