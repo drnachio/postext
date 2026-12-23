@@ -2169,6 +2169,53 @@ in running text. Check that code as well for composed pages and
 other objects. To check a converted Markdown resource or a caption
 that prints only its number, query `book.content_notices()`.
 
+### Inspect a column group
+
+With local column flow enabled, a `:::columns` passage occupies a
+transparent frame in a page column. `fragment.column_group()` gives
+the group on that frame. A group inside a callout shares its
+enclosing frame. Traverse `frame.groups` on each `fragment.callout`
+to include both forms. The surrounding page still owns the
+fragments, including each child's text, images and source mapping.
+
+```rust
+use postext_engine::Snapshot;
+
+fn inspect(book: &Snapshot) {
+    for page in book.pages() {
+        for fragment in page.fragments.iter() {
+            let Some(frame) = &fragment.callout else { continue };
+            for group in frame.groups.iter() {
+                let source = book.column_source(group);
+                for slot in &group.columns {
+                    let children = &page.fragments[slot.children.clone()];
+                    println!("{source:?}, {:?}, {} fragments", slot.bounds, children.len());
+                }
+            }
+        }
+    }
+}
+```
+
+Slots follow flow order. Their half-open ranges can be empty in
+a continued parallel group. `group.parallel` distinguishes streams
+with author-specified breaks from a single stream redistributed
+over the available slots. `group.continued` identifies subsequent
+pieces. `frame.column_rules()` yields divider rectangles and inks.
+Use the fragment transform as for other frame geometry.
+
+`book.source(group.block)` addresses the opening fence.
+`book.column_source(group)` extends through the closing fence when
+available. Resolve both on the snapshot that owns the group.
+`book.column_notices()` returns unknown flow values and slots
+narrower than six body em units. The former can be reported even
+with `flowColumns` disabled. Use `column_notices_with` for cancellation.
+The main page columns stay active in either mode.
+
+The prerelease `vdt::Callout` now includes `groups`. For consumers
+constructing a literal with no internal columns, set `groups` to
+`Default::default()`.
+
 ### Query an authored callout field
 
 A callout has a normal source address. `Fragment::bounds` covers

@@ -97,6 +97,14 @@ With `session.capabilities().get("markupNotices")`, call
 or malformed embed includes the original name and line range in
 UTF-8 and UTF-16, with its zero-based page when available.
 
+With `session.capabilities().get("columnGroups")`, read
+`session.column_notices(revision=expected_revision)` after composing
+to locate unknown flow values and narrow columns. A fragment's
+`callout` can contain `groups` with a source range, dividers and
+slot geometry. Each slot in `columns` gives `bounds` and a half-open
+`children` range in the page's fragments. Refresh the ranges after
+an edit.
+
 With `session.capabilities().get("contentNotices")`, call
 `session.content_notices()` for conversions of Markdown objects
 and empty captions. The latter also appear in `media_notices()`.

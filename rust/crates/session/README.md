@@ -212,6 +212,7 @@ source geometry, including visual reordering.
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
+| `columnNotices` | With `columnGroups`, read [column group notices](#column-group-notices) for the retained revision |
 | `contentNotices` | With the matching capability, read [conversions and empty captions](#content-notices) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
@@ -333,6 +334,18 @@ the current revision after composition. Each result contains `kind`
 `source` (chapter and trimmed line offsets in both encodings) and `page`
 (zero-based or null). A stale revision fails. A repair can remove a
 notice without changing any media.
+
+### Column group notices
+
+Check `capabilities().columnGroups` before calling
+`session.columnNotices(revision)` in TypeScript or
+`session.column_notices(revision=revision)` in Python. A stale
+revision fails. The response is an array of opening fence ranges
+(`source` in both encodings) with a zero-based `page` or null.
+`columnsFlowUnknown` includes the supplied `value`.
+`columnsTooNarrow` includes `columns` and the available `widthPx`
+per slot. A continued group is checked once. These checks are
+independent of the resource inventory.
 
 ### Content notices
 
@@ -1042,6 +1055,19 @@ or `session.line(page, fragment, line, glyphs=True)` in Python.
 Re-query after commitment, including when a link edit left the
 letters untouched. A change to a standalone field can now produce
 a prediction where an earlier library returned null.
+
+### Inspect a group of columns
+
+When `capabilities().columnGroups` is true, look for `callout.groups`
+on each fragment. This array is present on a transparent group frame
+or a box that contains groups. Each entry has the opening `block`, a
+nullable `source` covering the passage, `continued`, `parallel`,
+`narrow` and an array of `rules` with `bounds` and `color`.
+The `columns` array gives slot `bounds` and half-open `children`
+intervals in the page fragment array, in flow order. An empty
+interval keeps a parallel slot addressable on later pages. Apply
+the frame transform once. Refresh ranges and [notices](#column-group-notices)
+after an edit.
 
 ### Read a callout title or label
 

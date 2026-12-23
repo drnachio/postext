@@ -128,6 +128,37 @@ def test_directive_locations_are_revision_scoped(library):
         assert s.markup_notices()[0]["source"]["start"] == {"utf8": 12, "utf16": 9}
 
 
+def test_column_groups_are_scoped_to_the_current_revision(library):
+    attrs = "count=6 flow=zigzag"
+    chapter = f"Marée.\n\n:::columns{{{attrs} rule}}\nA.\n\nB.\n\nC.\n\nD.\n\nE.\n\nF.\n:::\n\nAfter."
+    with library.session() as s:
+        assert s.capabilities()["columnGroups"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(chapter, config={"layout": {"layoutType": "single"}, "page": {
+            "width": {"value": 240, "unit": "pt"},
+            "margins": {side: {"value": 20, "unit": "pt"} for side in ("left", "right", "top", "bottom")},
+        }})
+        s.compose()
+        initial, = s.fragment(0, 1)["callout"]["groups"]
+        assert len(initial["columns"]) == 6 and len(initial["rules"]) == 5
+        assert initial["source"]["start"] == {"utf16": 8, "utf8": 9}
+        assert initial["source"]["end"]["utf16"] == chapter.rindex(":::") + 3
+        unknown, narrow = s.column_notices()
+        assert unknown["kind"] == "columnsFlowUnknown" and unknown["value"] == "zigzag"
+        assert narrow["kind"] == "columnsTooNarrow" and narrow["columns"] == 6
+        assert narrow["widthPx"] == initial["columns"][0]["bounds"][2]
+        assert narrow["source"] == unknown["source"]
+        assert narrow["source"]["end"]["utf16"] == chapter.index("}") + 1
+        start = chapter.index(attrs)
+        s.edit(0, start, start + len(attrs), "count=2 flow=snake", unit="utf16")
+        with pytest.raises(SessionError) as error:
+            s.column_notices(revision=0)
+        assert error.value.code == "stale-revision"
+        assert s.column_notices() == []
+        current, = s.fragment(0, 1)["callout"]["groups"]
+        assert [c["children"] for c in current["columns"]] == [[2, 5], [5, 8]]
+
+
 def test_content_and_callout_reports_in_an_edited_revision(library):
     case = json.loads((ROOT / "rust/migration/openers/callout-warning.json").read_text(encoding="utf-8"))
     with library.session() as s:

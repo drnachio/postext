@@ -319,6 +319,14 @@ class Session:
         """
         return self.request("markupNotices", revision=self.revision if revision is None else revision)
 
+    def column_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Review unknown column flows and narrow slots in a retained revision.
+
+        Check capabilities().get("columnGroups") before use. The source
+        covers the opening fence. The first page may be absent.
+        """
+        return self.request("columnNotices", revision=self.revision if revision is None else revision)
+
     def content_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Read Markdown conversions and empty captions on a retained revision.
 

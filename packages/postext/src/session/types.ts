@@ -64,6 +64,8 @@ export interface Capabilities {
   frameText?: boolean;
   /** Callout geometry, title and label lines and authored field addresses. */
   calloutFields?: boolean;
+  /** Group geometry and revision-scoped columnNotices are available. */
+  columnGroups?: boolean;
   /** Detached initials, opening decisions, previews and font fallback selection. */
   paragraphOpenings?: boolean;
   /** Targeted tab queries, glyph detail and unplaced field previews. */
@@ -502,11 +504,28 @@ export interface ContentsEntry {
   /** Decorative leader text, excluded from copy and source selection. */
   leader: string | null;
 }
+/** Physical portion of one authored column group. Empty slots remain addressable. */
+export interface ColumnGroup {
+  /** Opening source fence. */
+  block: Block;
+  /** Complete fenced passage across continuations. */
+  source: SourceRange | null;
+  /** Independent streams keep their physical slots across breaks. */
+  parallel: boolean;
+  continued: boolean;
+  narrow: boolean;
+  /** Slot bounds and half-open page fragment ranges in flow order. */
+  columns: Array<{ bounds: Rect; children: readonly [start: number, end: number] }>;
+  rules: Array<{ bounds: Rect; color: Color }>;
+}
+
 /** Geometry of one piece of a callout, in the fragment's local coordinates.
  *  Apply the fragment transform once. Label and title indices refer to
  *  the session line query. Use Line.source for a directly addressable line. */
 export interface CalloutFrame {
   style: string;
+  /** Present on frames containing groups when columnGroups is supported. */
+  groups?: ColumnGroup[];
   /** Present when capabilities().calloutFields is true. */
   backing?: Rect;
   body: Rect;
@@ -858,6 +877,15 @@ export interface MarkupNotice {
   source: SourceRange;
   page: number | null;
 }
+
+/** Opening fence of a column group requiring attention. */
+export type ColumnNotice = {
+  source: SourceRange;
+  page: number | null;
+} & (
+  | { kind: 'columnsFlowUnknown'; value: string }
+  | { kind: 'columnsTooNarrow'; columns: number; widthPx: number }
+);
 
 /** A converted Markdown object or an empty caption. Empty captions also appear in mediaNotices. */
 export type ContentNotice = {

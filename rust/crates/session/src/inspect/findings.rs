@@ -21,6 +21,27 @@ pub(super) fn markup(view: &Snapshot) -> Value {
     )
 }
 
+pub(super) fn columns(view: &Snapshot) -> Value {
+    use postext_engine::quality::ColumnConcern;
+    Value::Array(
+        view.column_notices()
+            .into_iter()
+            .map(|n| {
+                let mut item = json!({"kind":n.concern.code(), "source":source(n.source), "page":n.page});
+                match n.concern {
+                    ColumnConcern::UnknownFlow { value } => item["value"] = value.as_ref().into(),
+                    ColumnConcern::TooNarrow { columns, width_px } => {
+                        item["columns"] = columns.into();
+                        item["widthPx"] = width_px.into();
+                    }
+                    _ => {}
+                }
+                item
+            })
+            .collect(),
+    )
+}
+
 pub(super) fn content(view: &Snapshot) -> Value {
     use postext_engine::quality::ContentChange;
     Value::Array(

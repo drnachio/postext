@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {calloutCases} from './session-fields.mjs';
+import {columnCases} from './session-columns.mjs';
 
 const require=createRequire(new URL('../../../packages/postext-cli/package.json',import.meta.url));
 const {SessionLibrary}=await import(pathToFileURL(require.resolve('postext/session')));
@@ -12,7 +13,8 @@ const [wasm,addon,...args]=process.argv.slice(2);
 const legacy=args.includes('--before');
 const fixture=f=>readFileSync(new URL('../../../packages/postext-cli/fonts/'+f,import.meta.url));
 const cases={},data={face:fixture('EBGaramond-400.ttf'),title:fixture('OpenSans-700.ttf')};
-const verify=calloutCases(cases,data,[{op:'font',family:'EB Garamond'},'face'],[{op:'font',family:'Open Sans',weight:700},'title']);
+const columns=args.includes('--columns'), keyName=columns?'columns':'callout';
+const verify=(columns?columnCases:calloutCases)(cases,data,[{op:'font',family:'EB Garamond'},'face'],[{op:'font',family:'Open Sans',weight:700},'title']);
 const record={};
 const samples=args.includes('--smoke')?1:1001;
 for(const [host,lib] of [
@@ -22,16 +24,20 @@ for(const [host,lib] of [
   const session=lib.session(), results=[];
   try {
     const run=i=>{
-      const [{op,...fields},payload]=cases.callout[i];
+      const [{op,...fields},payload]=cases[keyName][i];
       const input=data[payload];
       return session.request(op,fields,typeof input==='string'?new TextEncoder().encode(input):input);
     };
     for(let i=0;i<4;i++) results.push(run(i));
     assert.equal(results[3].pages,1);
     const out=record[host]={};
-    for(const [key,i] of Object.entries({fragment:4,caret:6,select:10,page:11,...legacy?{}:{line:5}})){
+    for(const [key,i] of Object.entries({fragment:4,caret:6,select:10,page:11,...legacy?{}:columns?{child:5,notices:7}:{line:5}})){
       const sample=run(i);
-      if(legacy){
+      if(legacy&&columns){
+        if(i===4) assert.equal(sample.lines[0].text,'A.');
+        if(i===6) assert.notEqual(sample,null);
+        if(i===10) assert(sample.length>0);
+      }else if(legacy){
         if(i===4) assert.deepEqual(sample.lines,[]);
         if(i===6) assert.equal(sample,null);
         if(i===10) assert.deepEqual(sample,[]);
@@ -49,8 +55,8 @@ for(const [host,lib] of [
         ms:[.5,.95,.99].map(q=>Number(elapsed[Math.ceil(samples*q)-1].toFixed(6)))};
     }
     if(!legacy){
-      for(let i=4;i<cases.callout.length;i++) results.push(run(i));
-      verify({callout:results});
+      for(let i=4;i<cases[keyName].length;i++) results.push(run(i));
+      verify({[keyName]:results});
     }
   }finally{session.close();}
 }

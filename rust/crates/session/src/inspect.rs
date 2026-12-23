@@ -185,6 +185,24 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
                           "source":field(LineRole::CalloutTitle),"direct":direct(LineRole::CalloutTitle)},
             "label":label
         });
+        if !frame.groups.is_empty() {
+            item["callout"]["groups"] = Value::Array(
+                frame
+                    .groups
+                    .iter()
+                    .map(|g| {
+                        json!({
+                            "block":block(g.block),"source":view.column_source(g).map(source),
+                            "parallel":g.parallel,"continued":g.continued,"narrow":g.narrow,
+                            "columns":g.columns.iter().map(|c|json!({
+                                "bounds":rect(c.bounds),"children":[c.children.start,c.children.end]
+                            })).collect::<Vec<_>>(),
+                            "rules":g.rules.iter().copied().map(box_fill).collect::<Vec<_>>()
+                        })
+                    })
+                    .collect(),
+            );
+        }
     }
     if f.opening.is_some() {
         item["opening"] = opening::placed(view, f);
@@ -287,6 +305,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
     match op {
         "summary"=>Ok(summary(view)),
         "diagnostics"=>Ok(findings::composition(view)),
+        "columnNotices"=>Ok(findings::columns(view)),
         "contentNotices"=>Ok(findings::content(view)),
         "mediaNotices"=>Ok(findings::media(view)),
         "markupNotices"=>Ok(findings::markup(view)),
