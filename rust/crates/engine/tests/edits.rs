@@ -531,3 +531,19 @@ fn fractional_placement_keeps_the_block_origin_through_edits_and_paint() {
     }
     assert!(witnesses > 0);
 }
+#[test]
+fn an_invalid_body_margin_warns_without_moving_the_next_row() {
+    let e = engine();
+    let clean = book("Harbour.\n\n:::space{lines=2}\n\nDawn.");
+    let mut config = clean.config().clone();
+    config["bodyText"]["marginTop"] = json!({"value":6,"unit":"pt"});
+    let doc = clean.with_config(config).unwrap();
+    let mut session = e.session(doc).unwrap();
+    let v = session.compose().unwrap();
+    let m = session.edit(Edit::new(&v, 0, 0..1, "h")).unwrap().snapshot;
+    for (s, c) in [(&v, &clean), (&m, &clean.replace(0, 0..1, "h").unwrap())] {
+        assert_eq!(s.diagnostics().iter().filter(|d| d.code == "unknownConfigKey").count(), 1);
+        assert!(s.pages().eq(e.compose(c).unwrap().pages()));
+        compare(&e, s);
+    }
+}

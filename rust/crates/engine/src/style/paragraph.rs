@@ -413,7 +413,9 @@ impl ParagraphStyle {
             end_inset: None,
             between: 0.,
             collapse_containers: v["paragraphContainerSpacing"] != "add",
-            before: px(&v["marginTop"]),
+            // Body text has paragraphSpacing. Only a style overlay
+            // accepts marginTop. Unknown body keys retain their diagnostic.
+            before: 0.,
             after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
             snap: false,
             break_before,
