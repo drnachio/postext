@@ -147,14 +147,22 @@ fn word_sections_and_fixed_pages_omit_inactive_headers() {
 
 #[cfg(feature = "publication")]
 #[test]
-fn editable_word_sections_use_the_first_block_of_each_chapter() {
+fn editable_word_sections_use_the_first_block_of_each_chapter_and_forced_page() {
     use postext_engine::{Chapter, Format};
     let mut c = config();
     c["headings"] = json!({"levels":[{"level":2,"span":"column","breakBefore":{"enabled":false}}]});
     c["headingStyles"] = json!([{"id":"local","span":"page","numbered":false}]);
     c["header"]["elements"] = json!([mark("General", "body"), mark("Opening", "opener"), mark("Division", "part")]);
-    for compatibility in [false, true] {
+    for (compatibility, continuous) in [(false, true), (true, true), (false, false), (true, false)] {
         let mut c = c.clone();
+        // Keep a chapter-only control, then also exercise the default
+        // level-one page break on "Later" inside the first chapter.
+        if continuous {
+            c["headings"]["levels"]
+                .as_array_mut()
+                .unwrap()
+                .insert(0, json!({"level":1,"span":"page","breakBefore":{"enabled":false}}));
+        }
         if compatibility {
             c["header"]["elements"][0]["hideOnFirstPage"] = true.into();
             c["header"]["elements"][1]["hideOnFirstPage"] = true.into();
@@ -199,6 +207,11 @@ fn editable_word_sections_use_the_first_block_of_each_chapter() {
                     .unwrap_or_default()
             })
             .collect::<Vec<_>>();
-        assert_eq!(sections, [if compatibility { "Start" } else { "" }, "Opening", "Opening", "Division", ""]);
+        let first = if compatibility { "Start" } else { "" };
+        if continuous {
+            assert_eq!(sections, [first, "Opening", "Opening", "Division", ""]);
+        } else {
+            assert_eq!(sections, [first, "Opening", "Opening", "Opening", "Division", ""]);
+        }
     }
 }

@@ -14205,3 +14205,32 @@ and 32 of 128 hits fall inside a surrogate pair. At 143 pt,
 The pen before the mark must be checked independently of its
 own geometry. The [checker](openers/closing_caret.py) pins
 printing, written end position and display-list map separately.
+
+### Chapter-local Word section starts (#2649)
+
+The wider workspace run exposed a disagreement with a pre-existing
+five-chapter expectation in [design_roles](../crates/engine/tests/design_roles.rs).
+The first chapter contains prose followed by `# Later`. The
+older assertion expected one section per chapter. The default
+level-one heading opens a new odd page. Verify independently with
+[the original writer](openers/role-sections.mjs) and
+[the package reader](openers/role_sections.py). From `rust` set
+the modular build and named faces as in the opener controls, and
+set `d` to an empty directory.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/role-sections.mjs "$d/$h"
+done
+python3 -B migration/openers/role_sections.py "$d"
+cargo test --locked -p postext-engine --all-features --test design_roles
+```
+
+Both original backends write six sections. The extra first-page
+header says `Opening` above the title within chapter one. With
+`breakBefore.enabled` explicitly false on level one and page span
+retained, both originals give the five headers from the old test.
+Both variants agree with Rust in modern and legacy first-page
+mode. Keep the two contracts in the Rust suite. No writer change
+or regenerated Word snapshot was needed.
