@@ -397,13 +397,14 @@ impl<'a> View<'a> {
         if self.after()[h.b..h.to].contains(&OBJECT) {
             return Ok(reject("unmapped-object", at.start));
         }
-        if text.is_empty() && !at.is_empty() && !self.code {
+        let plain = field.is_some_and(super::field::Field::callout);
+        if text.is_empty() && !at.is_empty() && !self.code && !plain {
             at = marks::enclosing(self.original, at);
         }
         if let Some(field) = field {
             field.quote(&mut text, h.b.checked_sub(1).map(|p| self.after()[p]));
         }
-        let text = if self.code {
+        let text = if self.code || plain {
             text.replace('\u{2029}', "\n")
         } else {
             inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', "\n\n")
@@ -459,7 +460,7 @@ fn follows(a: &Value, b: &Value) -> bool {
         && a["role"] == b["role"]
         // A second picture can print the same field again. Joining
         // both bookmarks would manufacture a single long caption.
-        && !(figure_text(a) && a["range"] == b["range"])
+        && !((figure_text(a)||super::field::callout_key(a["role"].as_str().unwrap_or_default()).is_some()) && a["range"] == b["range"])
         && a["part"].as_u64().and_then(|n| n.checked_add(1)).is_some_and(|n| b["part"].as_u64() == Some(n))
 }
 
@@ -482,6 +483,7 @@ pub(super) fn plan(
     let mut fields = super::field::Fields::default();
     let mut copies = super::copies::Copies::default();
     let mut figures = super::copies::Copies::default();
+    let mut callouts = super::copies::Copies::default();
     let mut parts = sorted.iter().copied().peekable();
     while let Some((f, rec)) = parts.next() {
         cancel.check()?;
@@ -501,19 +503,25 @@ pub(super) fn plan(
             previous = raw;
             parts.next();
         }
-        if figure_text(f) && f["target"]["kind"] == "markdown" && field.is_none() {
+        let callout = super::field::callout_key(f["role"].as_str().unwrap_or_default()).is_some();
+        if (figure_text(f) || callout) && f["target"]["kind"] == "markdown" && field.is_none() {
+            let (reason, code, property) = if callout {
+                ("ambiguous-callout-map", "docxAmbiguousCallout", "title or label")
+            } else {
+                ("ambiguous-figure-map", "docxAmbiguousFigure", "caption or note")
+            };
             if let Some(after) = v.updated.as_ref() {
                 plans.edits.push(Edit {
                     at: 0..0,
                     kind: ChangeKind::Text,
                     text: utf16(after)?,
-                    issue: Some(super::Issue::Rejected("ambiguous-figure-map", utf16(&v.before)?)),
+                    issue: Some(super::Issue::Rejected(reason, utf16(&v.before)?)),
                 });
             }
             if v.updated.is_some() || !v.rec.comments.is_empty() || !v.rec.equations.is_empty() {
                 diagnostics.push(Diagnostic::warning(
-                    "docxAmbiguousFigure",
-                    format!("Fragment {} has no matching caption or note in the exported Markdown.", f["id"]),
+                    code,
+                    format!("Fragment {} has no matching {property} in the exported Markdown.", f["id"]),
                 ));
             }
             continue;
@@ -563,7 +571,7 @@ pub(super) fn plan(
         }
         v.equations(&changes, &mut plans)?;
         v.comments(&changes, &mut plans);
-        if variant != WordVariant::Facsimile && !v.code {
+        if variant != WordVariant::Facsimile && !v.code && !callout {
             marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
         }
         let printed_attribute =
@@ -586,6 +594,8 @@ pub(super) fn plan(
         if let Some(updated) = &v.updated {
             if printed_attribute {
                 copies.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
+            } else if callout {
+                callouts.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
             } else if figure_text(f) {
                 figures.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
             }
@@ -593,6 +603,7 @@ pub(super) fn plan(
     }
     copies.finish(&mut plans.edits, "heading-copies");
     figures.finish(&mut plans.edits, "figure-copies");
+    callouts.finish(&mut plans.edits, "callout-copies");
     plans.edits.sort_by_key(|e| (e.at.start, e.at.end));
     plans.original = original;
     Ok(plans)

@@ -2929,6 +2929,20 @@ document manually or export a fresh review. For returns imported by
 earlier readers, compare **both the Markdown and the catalog** against
 their pre-import values. See the [checked files](../../migration/CONFORMANCE.md#review-a-figure-in-its-original-chapter-2643).
 
+For a callout, pass the chapter source, opening block index and
+`"title"` or `"label"` to `ParsedChapter::container_attribute`.
+The verified range excludes the quotes and identifies the last
+explicit value. Generated words have no writable property. A
+`callout-syntax` rejection protects the surrounding Markdown and
+a `callout-copies` conflict requires a choice between different
+changes to the same words. A changed key, type, id or quote can
+cause a `changed-since-export` conflict. Treat `docxAmbiguousCallout`
+and `ambiguous-callout-map` like an ambiguous figure address.
+Earlier readers could erase the closing punctuation and newline
+when clearing a title. Compare the opening line and the first body
+paragraph of old imports with the saved source before publishing.
+See the [callout returns](../../migration/CONFORMANCE.md#return-a-callout-property-to-its-owner-2646).
+
 Hidden Word runs are omitted from visible conversion. They can still
 belong to an editable heading. Applying a review reads their mapped
 text. An empty surviving bookmark can erase the value. Losing a

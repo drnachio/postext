@@ -18870,3 +18870,34 @@ because a listing no longer creates inline marks.
 | 1.x Node | .246438 / .288792 / .355521 | .228604 / .266104 / .339625 | .294354 / .350292 / .406896 |
 | Cargo | .102333 / .111479 / .125375 | .095167 / .105520 / .118125 | .121979 / .133375 / .158229 |
 | Bare WASM | .175896 / .206229 / .246875 | .159562 / .185146 / .224166 | .199041 / .223958 / .263709 |
+
+### Word callout property returns after #2646
+
+Start with the unmodified returns at [the original measurement](#word-callouts-before-2644-2646-and-2647).
+Rebuild the four readers. Repeat the review commands with a new
+`protected` prefix on the original documents, then check the
+inputs and all outcomes.
+
+```sh
+python3 -B migration/openers/box_checks.py "$r" "$r/protected" --require \
+  --before "$p/box-returns-before.json" --check "$p/box-returns-protected.json"
+```
+
+Medians of per-input p50 / p95 / p99 in ms on the same M4.
+Peak RSS for each reader in table order is 312,623,104 /
+307,445,760 / 8,650,752 / 138,952,704 bytes. The native book
+review now needs 694 allocation requests for 310,339 bytes at
+the median, up by 57 requests and 15,039 bytes. The release
+review binaries are 2,066,992 bytes on native and 2,056,390
+bytes on bare WASM. The new checks look up an actual property
+in both the exported and live chapter. The book p95 rises
+from .126084 to .128167 ms on native and from .355458 to
+.405292 ms in the JS path with the WASM kernel. These are
+small chapters and the distribution includes rejected edits.
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .331250 / .405292 / .474708 | .298708 / .348041 / .418333 | .376458 / .445792 / .522625 |
+| 1.x Node | .314625 / .351750 / .431042 | .278541 / .295708 / .355958 | .354000 / .381959 / .465791 |
+| Cargo | .124541 / .128167 / .132041 | .116208 / .118625 / .123125 | .142500 / .145584 / .150625 |
+| Bare WASM | .216917 / .225209 / .231375 | .193750 / .202458 / .206000 | .237417 / .244708 / .249167 |

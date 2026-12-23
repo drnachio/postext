@@ -5,6 +5,7 @@ mod callouts;
 mod cited;
 mod comic;
 mod conditions;
+mod container;
 pub(crate) use conditions::Scope as EditionScope;
 mod decode;
 mod extended;

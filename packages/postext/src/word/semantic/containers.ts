@@ -40,8 +40,15 @@ function attrsLabel(attrs: Record<string, string> | undefined): string | undefin
 function attrParagraph(ctx: WriterContext, node: ContainerNode, key: string, style: string, fallback?: string, props?: ParaProps): string {
   const md = ctx.chapter.markdown;
   const fence = abs(ctx, node.container.sourceStart);
-  const range = attrRange(md, fence, key);
-  if (!range) {
+  // A callout can repeat a property or use a fullwidth equals sign.
+  // Take the parser's last value and its matching original source.
+  const callout = node.container.containerName === 'callout';
+  const span = node.container.containerAttrSources?.[key];
+  const range = !callout ? attrRange(md, fence, key) : span ? {
+    start: abs(ctx, span.sourceStart), end: abs(ctx, span.sourceEnd),
+  } : undefined;
+  if (!range || (callout && md.slice(range.start, range.end) !== node.container.containerAttrs?.[key])) {
+    if (callout) fallback = node.container.containerAttrs?.[key] ?? fallback;
     if (!fallback) return '';
     // A title the box style gives: generated, so Word edits to it are
     // reported, and the paragraph is not read as one the user typed.

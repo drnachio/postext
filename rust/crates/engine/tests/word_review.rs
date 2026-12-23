@@ -1,4 +1,6 @@
 #![cfg(feature = "publication")]
+#[path = "word_review/callouts.rs"]
+mod callouts;
 #[path = "word_review/figures.rs"]
 mod figures;
 use base64::{Engine as _, engine::general_purpose::STANDARD};

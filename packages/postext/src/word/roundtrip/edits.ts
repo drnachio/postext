@@ -7,7 +7,7 @@
 
 import type { FragmentTarget } from '../anchors/types.js';
 import { diffText, type Hunk } from './diff.js';
-import type { FigureField } from './figures.js';
+import type { DirectiveField } from './directiveFields.js';
 import type { BlockView } from './blocks.js';
 import { escapeTyped, markupDeletable, splitKey, widenOverDelimiters, wrapFlags } from './markup.js';
 import { keepTag, mathUnchanged, mathSource } from './math.js';
@@ -18,7 +18,7 @@ export interface SourceEdit {
   target: FragmentTarget;
   /** Attribute key and opening delimiter as written at export time. */
   headingMarker?: string;
-  figure?: FigureField;
+  directive?: DirectiveField;
   /** Range in the export-time text of the target. */
   start: number;
   end: number;
@@ -27,7 +27,7 @@ export interface SourceEdit {
   /** Not applied, and why. */
   reject?: string;
   /** Competing projections retain the export-time interval. */
-  conflict?: 'heading-copies' | 'figure-copies';
+  conflict?: 'heading-copies' | 'figure-copies' | 'callout-copies';
   /** Something to say about an edit that applies (`DocxEdit.reason`). */
   note?: string;
   /** For a rejected edit to text without a source: what Word holds. */
@@ -264,9 +264,10 @@ function insertText(v: BlockView, base: string, h: Hunk, contextKey: string, dis
     if (v.O[i] === '\n') newlines++;
     else if (v.O[i] === '-' || v.O[i] === '‐') hyphens++;
   }
+  const literal = v.listing || v.directive?.kind === 'callout';
   const ctx = splitKey(contextKey);
   // Text that lives in an attribute (`title="…"`): the quote it stands in.
-  const opener = v.figure?.delimiter ?? v.field?.delimiter ?? (v.frags[0]?.role?.startsWith('attr:') ? base[v.range[0] - 1] : undefined);
+  const opener = v.directive?.delimiter ?? v.field?.delimiter ?? (v.frags[0]?.role?.startsWith('attr:') ? base[v.range[0] - 1] : undefined);
   const quote = opener === '"' || opener === "'" ? opener : undefined;
   // An equation the hunk replaces keeps its number (`\tag`) in the source.
   const at = h.a1 - h.a0 === 1 && v.O[h.a0] === OBJECT_CHAR ? v.atomOf[h.a0]! : -1;
@@ -329,8 +330,8 @@ function insertText(v: BlockView, base: string, h: Hunk, contextKey: string, dis
       // typographic one stands for it.
       const opens = j === 0 || /[\s([{\u2014\u2013-]/.test(v.N[j - 1] ?? ' ');
       piece = quote === '"' ? (opens ? '\u201C' : '\u201D') : opens ? '\u2018' : '\u2019';
-    } else piece = v.listing ? ch : escapeTyped(ch);
-    if (!plain || v.listing) {
+    } else piece = literal ? ch : escapeTyped(ch);
+    if (!plain || literal) {
       flush();
       out += piece;
       continue;
@@ -530,6 +531,6 @@ export function hunkEdits(v: BlockView, base: string, h: Hunk): SourceEdit[] {
   for (let i = h.a0; i < h.a1; i++) if (v.M[i]! >= 0 || v.atomOf[i]! >= 0) { firstMapped = i; break; }
   const display = base.startsWith('$$', ranges[0]![0]);
   const text = insertText(v, base, h, v.OK[firstMapped] ?? '', display);
-  if (!v.listing && !text && ranges.length === 1) ranges[0] = widenOverDelimiters(base, ranges[0]![0], ranges[0]![1]);
+  if (!v.listing && v.directive?.kind !== 'callout' && !text && ranges.length === 1) ranges[0] = widenOverDelimiters(base, ranges[0]![0], ranges[0]![1]);
   return ranges.map(([s, e], k) => ({ target: v.target, start: s, end: e, text: k === 0 ? text : '', kind }));
 }

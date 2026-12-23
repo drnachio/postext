@@ -40,6 +40,9 @@ export interface DocxEdit {
    *  address may refer to a Markdown override. `figure-copies` reports
    *  competing changes to a repeated caption or note. `figure-syntax`
    *  protects a caption or note whose enclosing markup would break.
+   *  `callout-syntax`, `callout-copies`, and `ambiguous-callout-map`
+   *  identify unsafe values, conflicting prints and unverifiable ranges
+   *  for a box title or label.
    *  On an edit that did apply, something to know about
    *  it: `bookmark-unpaired`, a passage whose bookmark the editor took
    *  away, read as deleted because the text that stands around its place

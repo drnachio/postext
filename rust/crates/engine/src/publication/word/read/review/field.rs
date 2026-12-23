@@ -5,10 +5,17 @@ use postext_parse::{attrs::match_heading_attrs, edges::is_js_whitespace};
 use std::ops::Range;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-struct Figure {
-    resource: std::sync::Arc<str>,
-    role: crate::ResourceField,
-    bracketed: bool,
+enum Directive {
+    Figure { resource: std::sync::Arc<str>, role: crate::ResourceField, bracketed: bool },
+    Callout { id: Option<std::sync::Arc<str>>, style: Option<std::sync::Arc<str>>, key: &'static str },
+}
+
+pub(super) fn callout_key(role: &str) -> Option<&'static str> {
+    match role {
+        "callout" | "attr:callout:title" => Some("title"),
+        "attr:callout:label" => Some("label"),
+        _ => None,
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -17,20 +24,26 @@ pub(super) struct Field {
     range: Range<usize>,
     delimiter: Option<char>,
     flag_or_id: bool,
-    figure: Option<Figure>,
+    directive: Option<Directive>,
 }
 
 #[derive(Default)]
 pub(super) struct Fields {
     line: Range<usize>,
     fields: Vec<Field>,
-    figures: Option<Vec<Field>>,
+    directives: Option<Vec<Field>>,
 }
 impl Fields {
     pub fn at(&mut self, f: &Value, original: &[u16]) -> Result<Option<Field>> {
         let role = f["role"].as_str().unwrap_or_default();
         let picture = matches!(role, "caption" | "note") && f["target"]["kind"] == "markdown";
-        if !(picture || role == "opener" || role.starts_with("heading") || role.starts_with("attr:heading:")) {
+        let property = callout_key(role).filter(|_| f["target"]["kind"] == "markdown");
+        if !(property.is_some()
+            || picture
+            || role == "opener"
+            || role.starts_with("heading")
+            || role.starts_with("attr:heading:"))
+        {
             return Ok(None);
         }
         let Some(start) = f["range"][0].as_u64().and_then(|i| usize::try_from(i).ok()) else { return Ok(None) };
@@ -39,21 +52,49 @@ impl Fields {
         if start >= end || end > original.len() {
             return Ok(None);
         }
+        if let Some(key) = property {
+            return Ok(self
+                .directive(original, &(start..end))?
+                .filter(|v| matches!(v.directive,Some(Directive::Callout {key: k,..}) if k==key)));
+        }
         if picture {
             let field = if role == "caption" { crate::ResourceField::Caption } else { crate::ResourceField::Note };
             return Ok(self
-                .figure(original, &(start..end))?
-                .filter(|v| v.figure.as_ref().is_some_and(|g| g.role == field)));
+                .directive(original, &(start..end))?
+                .filter(|v| matches!(v.directive,Some(Directive::Figure{role,..}) if role==field)));
         }
         self.find(original, start..end)
     }
 
-    fn figure(&mut self, original: &[u16], at: &Range<usize>) -> Result<Option<Field>> {
-        if self.figures.is_none() {
+    fn directive(&mut self, original: &[u16], at: &Range<usize>) -> Result<Option<Field>> {
+        if self.directives.is_none() {
             let source = crate::Source::new(utf16(original)?);
             let chapter = crate::Parser::new().read(0, &source, &Value::Null)?;
             let mut found = Vec::new();
             for (index, block) in chapter.blocks().enumerate() {
+                if matches!(&block.kind,crate::BlockKind::Begin(n) if n.as_ref()=="callout") {
+                    for key in ["title", "label"] {
+                        let Some(span) = chapter.container_attribute(&source, index, key)? else { continue };
+                        let range = span.utf16();
+                        let prev = range
+                            .start
+                            .checked_sub(1)
+                            .and_then(|i| original.get(i))
+                            .and_then(|n| char::from_u32(u32::from(*n)));
+                        found.push(Field {
+                            marker: range.start,
+                            range,
+                            delimiter: prev.filter(|c| matches!(c, '"' | '\'' | '“' | '「')),
+                            flag_or_id: false,
+                            directive: Some(Directive::Callout {
+                                id: block.attrs.get("id").map(|s| s.as_str().into()),
+                                style: block.attrs.get("type").map(|s| s.as_str().into()),
+                                key,
+                            }),
+                        });
+                    }
+                    continue;
+                }
                 let crate::BlockKind::Resource(key) = &block.kind else { continue };
                 let Some(words) = block.figure.as_ref().and_then(|f| f.authored.as_ref()) else { continue };
                 let Some(base) = chapter.range(index) else { continue };
@@ -73,19 +114,23 @@ impl Fields {
                         range: start..end,
                         delimiter: prefix.filter(|c| matches!(c, '"' | '\'' | '“' | '「')),
                         flag_or_id: false,
-                        figure: Some(Figure { resource: key.clone(), role, bracketed: prefix == Some('[') }),
+                        directive: Some(Directive::Figure {
+                            resource: key.clone(),
+                            role,
+                            bracketed: prefix == Some('['),
+                        }),
                     });
                 }
             }
             found.sort_unstable_by_key(Field::start);
-            self.figures = Some(found);
+            self.directives = Some(found);
         }
-        let fields = self.figures.as_deref().unwrap_or_default();
+        let fields = self.directives.as_deref().unwrap_or_default();
         Ok(at_range(fields, at).cloned())
     }
 
-    pub fn live_figures(&self) -> &[Field] {
-        self.figures.as_deref().unwrap_or_default()
+    pub fn live_directives(&self) -> &[Field] {
+        self.directives.as_deref().unwrap_or_default()
     }
 
     fn find(&mut self, original: &[u16], at: Range<usize>) -> Result<Option<Field>> {
@@ -111,7 +156,7 @@ impl Fields {
                         range,
                         delimiter,
                         flag_or_id: a.flag || a.is_id_shorthand,
-                        figure: None,
+                        directive: None,
                     });
                 }
             }
@@ -133,10 +178,10 @@ impl Fields {
         let Some(field) = at_range(old, at) else {
             return Ok(true);
         };
-        if field.figure.is_some() {
+        if field.directive.is_some() {
             return Ok(self
-                .figure(live, pos)?
-                .is_some_and(|new| new.figure == field.figure && new.delimiter == field.delimiter));
+                .directive(live, pos)?
+                .is_some_and(|new| new.directive == field.directive && new.delimiter == field.delimiter));
         }
         let current = self.find(live, pos.clone())?;
         Ok(current.is_some_and(|new| original[field.marker..field.range.start] == live[new.marker..new.range.start]))
@@ -194,10 +239,17 @@ pub(super) fn check_lines(
 
 impl Field {
     fn bracketed(&self) -> bool {
-        self.figure.as_ref().is_some_and(|v| v.bracketed)
+        matches!(self.directive, Some(Directive::Figure { bracketed: true, .. }))
+    }
+    pub fn callout(&self) -> bool {
+        matches!(self.directive, Some(Directive::Callout { .. }))
     }
     pub fn syntax(&self) -> &'static str {
-        if self.figure.is_some() { "figure-syntax" } else { "heading-attribute" }
+        match self.directive {
+            Some(Directive::Figure { .. }) => "figure-syntax",
+            Some(Directive::Callout { .. }) => "callout-syntax",
+            None => "heading-attribute",
+        }
     }
     pub fn start(&self) -> usize {
         self.range.start

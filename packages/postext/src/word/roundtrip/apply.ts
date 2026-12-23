@@ -3,6 +3,7 @@
 // the current book and report each one.
 
 import type { Resource } from '../../types/resources/resources.js';
+import { directiveProperty } from './directiveFields.js';
 import { protectedFigures } from './figures.js';
 import { fieldCopies } from './copies.js';
 import { safeHeadingEdits } from './headingField.js';
@@ -105,16 +106,16 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
   }
   // A citation's own note emptied: its reference speaks for the citation.
   if (emptied(v) && isCitationNote(v)) return { edits: [], hunks: [] };
-  if (emptied(v) && !v.field && !v.figure && !v.listing) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
+  if (emptied(v) && !v.field && !v.directive && !v.listing) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
   const hunks = blockHunks(v, base);
   const edits = hunks.flatMap((h) => hunkEdits(v, base, h));
-  if (!v.listing) edits.push(...formatEdits(v, base, hunks));
+  if (!v.listing && v.directive?.kind !== 'callout') edits.push(...formatEdits(v, base, hunks));
   if (v.field && !v.field.title && !safeHeadingEdits(v.field, edits)) {
     const at = v.range[0];
     return { edits: [{ target: v.target, start: at, end: at, text: v.N,
       before: v.O, kind: 'text', reject: 'heading-attribute' }], hunks };
   }
-  if (v.figure) for (const edit of edits) edit.figure = v.figure;
+  if (v.directive) for (const edit of edits) edit.directive = v.directive;
   if (v.field?.marker !== undefined) {
     const marker = base.slice(v.field.marker, v.field.start);
     for (const edit of edits) edit.headingMarker = marker;
@@ -333,20 +334,21 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     for (const v of blocks) {
       // A stale or inaccurate source map can land in ordinary body text.
       // Only parsed words can own an editable figure range.
-      const fragment = v.frags[0]!;
-      const figure = v.target.kind === 'resource' ? unsafeFigure && unsafeFigure(v) :
-        v.target.kind === 'markdown' && !v.figure && (fragment.role === 'caption' || fragment.role === 'note');
-      if (!figure && (!fixed || v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
+      const property = directiveProperty(v.frags[0]!.role);
+      const unverified = v.target.kind === 'markdown' && property && !v.directive;
+      const callout = unverified && (property === 'title' || property === 'label');
+      const figure = v.target.kind === 'resource' ? unsafeFigure && unsafeFigure(v) : unverified && !callout;
+      if (!figure && !callout && (!fixed || v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
       // A zero-width location identifies the affected group without
       // claiming that any of its visible text owns that source range.
       if (!v.missing && v.O !== v.N) {
-        const at = figure ? 0 : v.range[0];
+        const at = figure || callout ? 0 : v.range[0];
         const chapter = v.target.kind === 'markdown' ? map.chapters[v.target.chapter]?.id : undefined;
         edits.push({
           ...(chapter !== undefined ? { chapter } : {}),
           ...(v.target.kind === 'resource' ? { resourceId: v.target.resourceId, field: v.target.field } : {}),
           start: at, end: at, before: v.O, after: v.N,
-          kind: 'text', status: 'rejected', reason: figure ? 'ambiguous-figure-map' : 'ambiguous-heading-map',
+          kind: 'text', status: 'rejected', reason: callout ? 'ambiguous-callout-map' : figure ? 'ambiguous-figure-map' : 'ambiguous-heading-map',
         });
       }
       // Keep joins, additions and comments away from the affected group.
@@ -382,7 +384,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     for (const v of blocks) {
       if (v.target.kind === 'generated') continue;
       withLineSpaces(v, baseOf(v));
-      if (v.target.kind === 'markdown' && !v.field && !v.figure && !v.listing) withMarker(v, baseOf(v));
+      if (v.target.kind === 'markdown' && !v.field && !v.directive && !v.listing) withMarker(v, baseOf(v));
     }
     // A figure deleted whole in Word leaves every block of its resource
     // without a bookmark. The resource still stands in the book (a :ref
@@ -447,8 +449,8 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
       }
       // A paragraph merged into the next one in Word, the paragraphs
       // deleted between the two going with the join.
-      if (v.target.kind !== 'markdown' || v.field || v.figure || emptied(v) || v.endPara < 0) continue;
-      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && !b.figure && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
+      if (v.target.kind !== 'markdown' || v.field || v.directive || emptied(v) || v.endPara < 0) continue;
+      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && !b.directive && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
       let n = k + 1;
       while (sameChapter(blocks[n]) && emptied(blocks[n]!) && !unmarked.has(blocks[n]!) && blocks[n]!.range[0] >= v.range[1]) n++;
       const next = blocks[n];

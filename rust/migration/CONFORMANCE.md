@@ -13532,3 +13532,38 @@ acquire an inline code span. The regression test exercises both
 roles in the same file. Check listings in older imports for
 unintended additional backticks or escapes, including documents
 returned without a manual change.
+
+### Return a callout property to its owner (#2646)
+
+On the [same 459 inputs](results/word/box-returns-protected.json)
+each reader meets 459 expectations, previously 326 for JS and
+363 for Rust. There are 132 clean results, 236 accepted changes
+including erasures and quotation fixes, 41 syntax rejections and
+44 conflicts with changed source. In the remaining six cases the
+title comes from a style. JS reports a generated edit and Rust
+ignores the generated fragment. Both preserve the source.
+The two JS hosts agree and the two Rust targets agree, including
+the results of a second, untimed run. See [measurements and replay](BENCHMARKS.md#word-callout-property-returns-after-2646).
+
+The parser gives the word's range in the opening block. Use it
+for each titled or labelled fragment in the Word map. Compare the
+kind, property, id, type and quotation in the live chapter before
+merging the complete proposed value. Repeated properties refer
+to the final value. Literal punctuation and a surviving empty
+bookmark belong to that property. Keep the closing delimiter,
+brace and line ending. A missing address protects the original
+source. In Rust, inspect `docxAmbiguousCallout` when the historical
+map cannot be validated.
+
+The [title](openers/preview/callout-title.docx) and [label](openers/preview/callout-label.docx)
+are archived packages from the original WASM host. Regression
+tests also reparse properties written with fullwidth equals signs
+and Japanese quotes. The earlier JS reader could join the first
+body line to the opening directive on deletion. Check both lines
+in previously merged files. A review of a renamed field may also
+have changed the label in place of the title.
+
+The existing 478 legacy and 472 current figure returns, 156
+figure syntax checks and 288 literal listing cases still match
+their recorded results on each reader. These checks cover readers
+independently of the flowing and fixed writers in #2644 and #2647.

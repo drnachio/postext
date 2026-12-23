@@ -287,3 +287,29 @@ fn unknown_or_absent_type_uses_the_first_public_style() {
         }
     }
 }
+
+#[test]
+fn the_parser_resolves_the_selected_container_property_in_both_source_encodings() {
+    use postext_engine::{BlockKind, Parser};
+    for line in [
+        ":::callout{type=\"aside\" title=\"Red 🦉\" label=\"Red 🦉\"}",
+        ":::callout{type=\"aside\" title＝「Red 🦉」 label='Red 🦉'}",
+        ":::callout{type=\"aside\" title=\"Old\" title=“Red 🦉” label=“Red 🦉”}",
+    ] {
+        let md = format!("---\ntitle: 🦉\n---\n\nBefore.\n\n{line}\nInside.\n:::\n\nAfter.");
+        let doc = book(&md, Value::Null);
+        let source = &doc.chapter(0).unwrap().source;
+        let chapter = Parser::new().chapter(&doc, 0).unwrap();
+        let k = chapter.blocks().position(|b| matches!(&b.kind,BlockKind::Begin(n) if n.as_ref()=="callout")).unwrap();
+        let title = chapter.container_attribute(source, k, "title").unwrap().unwrap();
+        let label = chapter.container_attribute(source, k, "label").unwrap().unwrap();
+        assert_eq!(&md[title.bytes()], "Red 🦉");
+        assert_eq!(&md[label.bytes()], "Red 🦉");
+        assert_eq!(title.start.utf8, md.find("Red 🦉").unwrap());
+        assert_eq!(label.start.utf8, md.rfind("Red 🦉").unwrap());
+        assert_eq!(source.at_utf16(title.start.utf16).unwrap(), title.start);
+        assert_eq!(title.utf16().len(), 6);
+        assert!(chapter.container_attribute(source, k, "omitted").unwrap().is_none());
+        assert!(chapter.container_attribute(source, k + 1, "title").unwrap().is_none());
+    }
+}

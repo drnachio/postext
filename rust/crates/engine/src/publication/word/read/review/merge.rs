@@ -174,7 +174,7 @@ pub(super) fn place(
         let e = &result.changes[i];
         (e.start.utf8, e.end.utf8, i)
     });
-    let current = if local.is_empty() { fields.as_slice() } else { inputs.active.live_figures() };
+    let current = if local.is_empty() { fields.as_slice() } else { inputs.active.live_directives() };
     super::field::check_lines(current, ours, &mut result.changes, &order)?;
     let mut floor = usize::MAX;
     let mut edited: Option<Source> = None;
