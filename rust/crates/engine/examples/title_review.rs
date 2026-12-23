@@ -30,8 +30,12 @@ fn observed(result: &postext_engine::Result<Revision>) -> Value {
         Err(e) => return json!({"error":e.to_string()}),
     };
     let diagnostics = r.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>();
-    json!({"markdown":r.document.chapter(0).unwrap().source.text(), "edits":shared::edits(r),
-        "diagnostics":diagnostics,"changed":r.changed()})
+    let mut result = json!({"markdown":r.document.chapter(0).unwrap().source.text(), "edits":shared::edits(r),
+        "diagnostics":diagnostics,"changed":r.changed()});
+    if let Some(art) = r.document.resource("lamp") {
+        result["fields"] = json!([art.metadata()["caption"], art.metadata()["note"], art.metadata()["altText"]]);
+    }
+    result
 }
 
 #[cfg(all(feature = "publication", target_arch = "wasm32"))]

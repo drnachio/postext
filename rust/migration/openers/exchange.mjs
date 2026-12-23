@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke }) {
+export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke, wordsOnly = false }) {
   const word = await load('postext/word');
   const idml = await load('postext-idml');
   const { title, author, date, markdown, resources } = fixture;
@@ -25,6 +25,7 @@ export async function exchange({ load, fixture, doc, face, bytes, dir, span, res
     ['embedded.docx', onWarning => word.facsimileDocx({ ...common, docs, fonts, onWarning })],
   ];
   for (const [file, run] of jobs) {
+    if (wordsOnly && (file === 'book.idml' || file === 'embedded.docx')) continue;
     const samples = [], warnings = [];
     const first = Buffer.from(await run(w => warnings.push(w.code)));
     writeFileSync(join(dir, file), first, { flag: 'wx' });

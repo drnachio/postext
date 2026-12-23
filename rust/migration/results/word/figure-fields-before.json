@@ -1,0 +1,533 @@
+{
+  "inputs": "100e3d64de180920d0b512514d3c1366af33b7d76480d7be028b31a24a93d10b",
+  "hosts": "3d0e261897591a6cd2c990a43e2ba55dc17ee8eb4b919610590105111a07fc95",
+  "direct": "987b29b2f173d06f8adba45293bb9172575aa4b351a94729190c35e70becf7c4",
+  "cross": {
+    "counts": {
+      "files": 48,
+      "words": 22,
+      "images": 22,
+      "fields": 22,
+      "bold": 28,
+      "matched": 20
+    },
+    "differences": {
+      "fence/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "fence/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "early/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "early/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "repeat/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "repeat/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "second/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "second/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "identical/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "identical/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "attributes/book.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "attributes/manuscript.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "empty/book.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "empty/manuscript.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "late/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "late/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "alias/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "alias/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "list/book.docx": [
+        "words"
+      ],
+      "list/manuscript.docx": [
+        "words"
+      ],
+      "group/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "group/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "before/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "before/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "both/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "both/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "same/book.docx": [
+        "images",
+        "fields"
+      ],
+      "same/manuscript.docx": [
+        "images",
+        "fields"
+      ]
+    }
+  },
+  "hostChecks": {
+    "counts": {
+      "files": 48,
+      "words": 38,
+      "images": 48,
+      "fields": 36,
+      "bold": 48,
+      "matched": 26
+    },
+    "differences": {
+      "fence/facsimile.docx": [
+        "fields"
+      ],
+      "early/facsimile.docx": [
+        "fields"
+      ],
+      "repeat/facsimile.docx": [
+        "fields"
+      ],
+      "second/facsimile.docx": [
+        "fields"
+      ],
+      "identical/facsimile.docx": [
+        "fields"
+      ],
+      "attributes/facsimile.docx": [
+        "fields"
+      ],
+      "late/book.docx": [
+        "words"
+      ],
+      "late/manuscript.docx": [
+        "words"
+      ],
+      "late/facsimile.docx": [
+        "fields"
+      ],
+      "alias/book.docx": [
+        "words"
+      ],
+      "alias/manuscript.docx": [
+        "words"
+      ],
+      "alias/facsimile.docx": [
+        "fields"
+      ],
+      "list/book.docx": [
+        "words"
+      ],
+      "list/manuscript.docx": [
+        "words"
+      ],
+      "group/book.docx": [
+        "words"
+      ],
+      "group/manuscript.docx": [
+        "words"
+      ],
+      "group/facsimile.docx": [
+        "fields"
+      ],
+      "before/facsimile.docx": [
+        "fields"
+      ],
+      "both/book.docx": [
+        "words"
+      ],
+      "both/manuscript.docx": [
+        "words"
+      ],
+      "both/facsimile.docx": [
+        "fields"
+      ],
+      "same/facsimile.docx": [
+        "fields"
+      ]
+    }
+  },
+  "directChecks": {
+    "counts": {
+      "files": 48,
+      "words": 24,
+      "images": 22,
+      "fields": 10,
+      "bold": 28,
+      "matched": 10
+    },
+    "differences": {
+      "fence/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "fence/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "fence/facsimile.docx": [
+        "fields"
+      ],
+      "early/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "early/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "early/facsimile.docx": [
+        "fields"
+      ],
+      "repeat/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "repeat/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "repeat/facsimile.docx": [
+        "fields"
+      ],
+      "second/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "second/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "second/facsimile.docx": [
+        "fields"
+      ],
+      "identical/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "identical/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "identical/facsimile.docx": [
+        "fields"
+      ],
+      "attributes/book.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "attributes/manuscript.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "attributes/facsimile.docx": [
+        "fields"
+      ],
+      "empty/book.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "empty/manuscript.docx": [
+        "words",
+        "images",
+        "fields"
+      ],
+      "late/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "late/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "late/facsimile.docx": [
+        "fields"
+      ],
+      "alias/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "alias/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "alias/facsimile.docx": [
+        "fields"
+      ],
+      "group/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "group/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "group/facsimile.docx": [
+        "fields"
+      ],
+      "before/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "before/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "before/facsimile.docx": [
+        "fields"
+      ],
+      "both/book.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "both/manuscript.docx": [
+        "words",
+        "images",
+        "fields",
+        "bold"
+      ],
+      "both/facsimile.docx": [
+        "fields"
+      ],
+      "same/book.docx": [
+        "images",
+        "fields"
+      ],
+      "same/manuscript.docx": [
+        "images",
+        "fields"
+      ],
+      "same/facsimile.docx": [
+        "fields"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.845812,
+        "p95": 1.151437,
+        "p99": 1.290812,
+        "bytes": 9440.5
+      },
+      "manuscript.docx": {
+        "p50": 0.973042,
+        "p95": 1.266792,
+        "p99": 1.451459,
+        "bytes": 9840.5
+      },
+      "facsimile.docx": {
+        "p50": 0.420875,
+        "p95": 0.586541,
+        "p99": 0.698,
+        "bytes": 9527.0
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.754521,
+        "p95": 0.92002,
+        "p99": 1.159813,
+        "bytes": 9440.5
+      },
+      "manuscript.docx": {
+        "p50": 0.834188,
+        "p95": 1.007458,
+        "p99": 1.169188,
+        "bytes": 9840.5
+      },
+      "facsimile.docx": {
+        "p50": 0.357209,
+        "p95": 0.403292,
+        "p99": 0.487167,
+        "bytes": 9527.0
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.476125,
+        "p95": 0.491,
+        "p99": 0.504854,
+        "bytes": 10496.5,
+        "allocations": 5346.0,
+        "allocatedBytes": 1601594.0
+      },
+      "manuscript.docx": {
+        "p50": 0.438854,
+        "p95": 0.459,
+        "p99": 0.475729,
+        "bytes": 9819.5,
+        "allocations": 5250.0,
+        "allocatedBytes": 1557650.5
+      },
+      "facsimile.docx": {
+        "p50": 0.273917,
+        "p95": 0.290021,
+        "p99": 0.293646,
+        "bytes": 9646.5,
+        "allocations": 1289.5,
+        "allocatedBytes": 1306705.5
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.539521,
+        "p95": 0.596438,
+        "p99": 0.627334,
+        "bytes": 10496.5
+      },
+      "manuscript.docx": {
+        "p50": 0.497187,
+        "p95": 0.519729,
+        "p99": 0.579251,
+        "bytes": 9819.5
+      },
+      "facsimile.docx": {
+        "p50": 0.324271,
+        "p95": 0.336771,
+        "p99": 0.342542,
+        "bytes": 9646.5
+      }
+    }
+  }
+}

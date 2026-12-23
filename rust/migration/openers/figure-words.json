@@ -1,0 +1,66 @@
+{
+  "catalog": {
+    "markdown": "Marée.\n\n::resource{id=\"lamp\"}\n\nAfter.",
+    "position": "here"
+  },
+  "fence": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "early": {
+    "markdown": "Marée.\n\n::resource{id=\"lamp\"}\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "repeat": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nBetween.\n\n::resource{id=\"lamp\"}\n\nAfter.",
+    "position": "here"
+  },
+  "second": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Other alt\"}\n::caption[Second shore.]\n::note[A later note.]\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "identical": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "attributes": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" caption=\"Hillside.\" note=\"At noon.\" alt=\"Great hall\"}\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "empty": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Blue sky\"}\n::caption[]\n::note[]\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "implicit": {
+    "markdown": "Marée.\n\nSee :ref{id=\"lamp\"}.\n\nBetween.\n\nAfter.",
+    "position": "paragraph"
+  },
+  "late": {
+    "markdown": "Marée.\n\nSee :ref{id=\"lamp\"}.\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "paragraph"
+  },
+  "alias": {
+    "markdown": "Marée.\n\nSee :ref{id=\"fig:lamp\"}.\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "paragraph"
+  },
+  "list": {
+    "markdown": "Marée.\n\n- See :ref{id=\"lamp\"}.\n- Last.\n\nBetween.\n\n::resource{id=\"lamp\"}\n\nAfter.",
+    "position": "paragraph"
+  },
+  "group": {
+    "markdown": "Marée.\n\n:::callout\nSee :ref{id=\"lamp\"}.\n\nLast.\n:::\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "paragraph"
+  },
+  "before": {
+    "markdown": "Marée.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nBetween.\n\nSee :ref{id=\"lamp\"}.\n\nAfter.",
+    "position": "paragraph"
+  },
+  "both": {
+    "markdown": "Marée.\n\nSee :ref{id=\"lamp\"}.\n\nBetween.\n\nSee :ref{id=\"lamp\"}.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "paragraph"
+  },
+  "same": {
+    "markdown": "Marée.\n\n::resource{id=\"lamp\"}\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[Catalog entry.]\n::note[Catalog note.]\n:::\n\nAfter.",
+    "position": "here"
+  }
+}

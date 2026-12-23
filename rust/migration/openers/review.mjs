@@ -17,11 +17,14 @@ async function replay() {
     assert.equal(p.activeEngineKind(), engine);
     return (bytes, chapters) => {
       let revision;
+      const resources = chapters[0]?.resources;
       return {
-        run() { revision = word.applyDocxEdits(bytes, { chapters }); },
+        run() { revision = word.applyDocxEdits(bytes, { chapters, resources }); },
         result() {
           const { edits, changed } = revision;
-          return { markdown: revision.chapters[0].markdown, changed, edits, diagnostics: [] };
+          const art = (revision.resources ?? resources)?.find(r => r.id === 'lamp');
+          const fields = art ? { fields: [art.caption,art.note,art.altText] } : {};
+          return { markdown: revision.chapters[0].markdown, changed, edits, diagnostics: [], ...fields };
         },
       };
     };

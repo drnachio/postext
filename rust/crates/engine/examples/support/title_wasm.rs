@@ -17,13 +17,15 @@ thread_local! {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn title_load(variant: usize) -> usize {
-    let Some(span) = ["page", "column"].get(variant).copied() else {
+    let words = variant >= 2;
+    let Some((span, fixture)) = input::samples(words).into_iter().nth(if words { variant - 2 } else { variant }) else {
         return 0;
     };
-    let fixture = input::fixture();
-    let (engine, doc) = input::book(span, &fixture).unwrap();
+    let (engine, doc) = input::book(if words { "column" } else { &span }, &fixture).unwrap();
     let view = engine.compose(&doc).unwrap();
-    assert_eq!(view.page_count(), 2);
+    if !words {
+        assert_eq!(view.page_count(), 2);
+    }
     let options = outputs().iter().map(|(name, _)| input::options(&fixture, name)).collect();
     RUNNER.with_borrow_mut(|current| {
         *current = Some(Runner { view, options, cancel: CancellationToken::new(), bytes: Vec::new() });

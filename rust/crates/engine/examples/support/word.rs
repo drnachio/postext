@@ -47,5 +47,10 @@ pub fn project(rows: &[Value]) -> Result<Document, Box<dyn std::error::Error>> {
             c["markdown"].as_str().ok_or("source")?,
         ));
     }
+    if let Some(resources) = rows.first().and_then(|r| r.get("resources")) {
+        let manifest = json!({"name":"Review","version":1,"id":"review","locale":"en",
+            "configVersion":postext_engine::CONFIG_VERSION, "markdown":rows[0]["id"],"config":{},"resources":resources});
+        return Ok(postext_engine::OpenOptions::default().from_parts(manifest, chapters, Default::default())?);
+    }
     Ok(Document::book("Review", "en", chapters, json!({}))?)
 }

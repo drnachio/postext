@@ -28,11 +28,24 @@ for(const family of ['EB Garamond','Open Sans','serif','monospace'])
 const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
-for(const span of ['page','column']){
+const fields=process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
+for(const span of fields?Object.keys(fields).sort():['page','column']){
   const dir=join(out,span);
   mkdirSync(dir);
   const config=structuredClone(fixture.config);
-  config.headings.levels[0].span=span;
+  config.headings.levels[0].span=fields?'column':span;
+  if(fields){
+    const {exchange}=await import('./exchange.mjs');
+    const {markdown,position}=fields[span];
+    const art=structuredClone(fixture.resources[0]);
+    Object.assign(art,{caption:'Catalog entry.',note:'Catalog note.',placement:{position}});
+    art.bitmap.height=64;
+    const resources=[art];
+    const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},config);
+    assert(doc.converged,span);
+    await exchange({load,fixture:{...fixture,markdown,resources},doc,face,bytes,dir,span,results,smoke,wordsOnly:true});
+    continue;
+  }
   if(process.argv.includes('--exchange')){
     const {exchange}=await import('./exchange.mjs');
     const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},config);

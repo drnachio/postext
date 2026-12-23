@@ -44,15 +44,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
-    let sample = input::fixture();
+    let words = env::args_os().any(|a| a == "--figure-words");
     let mut results = vec![];
-    for span in ["page", "column"] {
-        let (engine, doc) = input::book(span, &sample)?;
+    for (span, sample) in input::samples(words) {
+        let (engine, doc) = input::book(if words { "column" } else { &span }, &sample)?;
         let view = engine.compose(&doc)?;
-        assert_eq!(view.page_count(), 2);
-        let dir = out.join(span);
+        if !words {
+            assert_eq!(view.page_count(), 2);
+        }
+        let dir = out.join(&span);
         fs::create_dir(&dir)?;
         for (file, format) in outputs() {
+            if words && !matches!(file, "book.docx" | "manuscript.docx" | "facsimile.docx") {
+                continue;
+            }
             let options = input::options(&sample, file);
             let run = || view.export_with(format, &options, &cancel, |_| {});
             let first = run()?;

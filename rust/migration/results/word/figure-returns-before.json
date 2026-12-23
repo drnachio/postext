@@ -1,0 +1,1585 @@
+{
+  "legacy": true,
+  "inputs": "83eedd2d7c017e2d2d94ae990cbda3dcdba87e6316d74f7676799ba0f999e561",
+  "expected": {
+    "clean": 96,
+    "applied": 214,
+    "changed-since-export": 20,
+    "ambiguous-figure-map": 128,
+    "figure-copies": 20
+  },
+  "wasm": {
+    "counts": {
+      "inputs": 478,
+      "matched": 310,
+      "catalog": 148,
+      "changed": 148,
+      "edits": 168
+    },
+    "differences": {
+      "original-fence-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-fence-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-fence-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-early-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-repeat-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-second-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-identical-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-attributes-facsimile-Hillside0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-attributes-facsimile-noon0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-late-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-late-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-late-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-alias-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-alias-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-alias-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-group-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-group-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-group-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-before-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-before-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-before-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-both-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-both-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-both-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entry0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entry1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entryboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-note0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-note1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-noteboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-fence-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-fence-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-fence-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-book-entryboth": [
+        "edits"
+      ],
+      "direct-early-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-book-noteboth": [
+        "edits"
+      ],
+      "direct-early-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-early-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-early-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-book-entryboth": [
+        "edits"
+      ],
+      "direct-repeat-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-book-noteboth": [
+        "edits"
+      ],
+      "direct-repeat-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-repeat-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-repeat-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-book-entryboth": [
+        "edits"
+      ],
+      "direct-second-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-book-noteboth": [
+        "edits"
+      ],
+      "direct-second-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-second-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-second-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-book-entryboth": [
+        "edits"
+      ],
+      "direct-identical-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-book-noteboth": [
+        "edits"
+      ],
+      "direct-identical-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-identical-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-identical-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-river1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-riverboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-riversplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-island1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-islandboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-islandsplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-attributes-facsimile-Hillside0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-attributes-facsimile-noon0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-late-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-late-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-late-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-alias-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-alias-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-alias-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-group-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-group-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-group-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-before-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-before-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-before-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-both-facsimile-river0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-both-facsimile-island0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-both-facsimile-conflict": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-book-entryboth": [
+        "edits"
+      ],
+      "direct-same-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-book-noteboth": [
+        "edits"
+      ],
+      "direct-same-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-same-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-same-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entry0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entry1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entryboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-note0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-note1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-noteboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ]
+    },
+    "hash": "a31b49ade0e9c9aa299b1e0a4ab504cbd14091170f6f25fb2f82b342902208e7"
+  },
+  "direct": {
+    "counts": {
+      "inputs": 478,
+      "matched": 290,
+      "archive error: DOCX: invalid review range": 128,
+      "error": 128,
+      "edits": 60,
+      "catalog": 36,
+      "changed": 36
+    },
+    "differences": {
+      "original-fence-facsimile-clean": [
+        "error"
+      ],
+      "original-fence-facsimile-river0": [
+        "error"
+      ],
+      "original-fence-facsimile-island0": [
+        "error"
+      ],
+      "original-fence-facsimile-conflict": [
+        "error"
+      ],
+      "original-early-facsimile-clean": [
+        "error"
+      ],
+      "original-early-facsimile-river0": [
+        "error"
+      ],
+      "original-early-facsimile-river1": [
+        "error"
+      ],
+      "original-early-facsimile-riverboth": [
+        "error"
+      ],
+      "original-early-facsimile-riversplit": [
+        "error"
+      ],
+      "original-early-facsimile-island0": [
+        "error"
+      ],
+      "original-early-facsimile-island1": [
+        "error"
+      ],
+      "original-early-facsimile-islandboth": [
+        "error"
+      ],
+      "original-early-facsimile-islandsplit": [
+        "error"
+      ],
+      "original-early-facsimile-conflict": [
+        "error"
+      ],
+      "original-repeat-facsimile-clean": [
+        "error"
+      ],
+      "original-repeat-facsimile-river0": [
+        "error"
+      ],
+      "original-repeat-facsimile-river1": [
+        "error"
+      ],
+      "original-repeat-facsimile-riverboth": [
+        "error"
+      ],
+      "original-repeat-facsimile-riversplit": [
+        "error"
+      ],
+      "original-repeat-facsimile-island0": [
+        "error"
+      ],
+      "original-repeat-facsimile-island1": [
+        "error"
+      ],
+      "original-repeat-facsimile-islandboth": [
+        "error"
+      ],
+      "original-repeat-facsimile-islandsplit": [
+        "error"
+      ],
+      "original-repeat-facsimile-conflict": [
+        "error"
+      ],
+      "original-second-facsimile-clean": [
+        "error"
+      ],
+      "original-second-facsimile-river0": [
+        "error"
+      ],
+      "original-second-facsimile-river1": [
+        "error"
+      ],
+      "original-second-facsimile-riverboth": [
+        "error"
+      ],
+      "original-second-facsimile-riversplit": [
+        "error"
+      ],
+      "original-second-facsimile-island0": [
+        "error"
+      ],
+      "original-second-facsimile-island1": [
+        "error"
+      ],
+      "original-second-facsimile-islandboth": [
+        "error"
+      ],
+      "original-second-facsimile-islandsplit": [
+        "error"
+      ],
+      "original-second-facsimile-conflict": [
+        "error"
+      ],
+      "original-identical-facsimile-clean": [
+        "error"
+      ],
+      "original-identical-facsimile-river0": [
+        "error"
+      ],
+      "original-identical-facsimile-river1": [
+        "error"
+      ],
+      "original-identical-facsimile-riverboth": [
+        "error"
+      ],
+      "original-identical-facsimile-riversplit": [
+        "error"
+      ],
+      "original-identical-facsimile-island0": [
+        "error"
+      ],
+      "original-identical-facsimile-island1": [
+        "error"
+      ],
+      "original-identical-facsimile-islandboth": [
+        "error"
+      ],
+      "original-identical-facsimile-islandsplit": [
+        "error"
+      ],
+      "original-identical-facsimile-conflict": [
+        "error"
+      ],
+      "original-attributes-facsimile-Hillside0": [
+        "edits"
+      ],
+      "original-attributes-facsimile-noon0": [
+        "edits"
+      ],
+      "original-late-facsimile-clean": [
+        "error"
+      ],
+      "original-late-facsimile-river0": [
+        "error"
+      ],
+      "original-late-facsimile-island0": [
+        "error"
+      ],
+      "original-late-facsimile-conflict": [
+        "error"
+      ],
+      "original-alias-facsimile-clean": [
+        "error"
+      ],
+      "original-alias-facsimile-river0": [
+        "error"
+      ],
+      "original-alias-facsimile-island0": [
+        "error"
+      ],
+      "original-alias-facsimile-conflict": [
+        "error"
+      ],
+      "original-group-facsimile-clean": [
+        "error"
+      ],
+      "original-group-facsimile-river0": [
+        "error"
+      ],
+      "original-group-facsimile-island0": [
+        "error"
+      ],
+      "original-group-facsimile-conflict": [
+        "error"
+      ],
+      "original-before-facsimile-clean": [
+        "error"
+      ],
+      "original-before-facsimile-river0": [
+        "error"
+      ],
+      "original-before-facsimile-island0": [
+        "error"
+      ],
+      "original-before-facsimile-conflict": [
+        "error"
+      ],
+      "original-both-facsimile-clean": [
+        "error"
+      ],
+      "original-both-facsimile-river0": [
+        "error"
+      ],
+      "original-both-facsimile-island0": [
+        "error"
+      ],
+      "original-both-facsimile-conflict": [
+        "error"
+      ],
+      "original-same-facsimile-entry0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entry1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entryboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-note0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-note1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-noteboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "original-same-facsimile-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-fence-facsimile-clean": [
+        "error"
+      ],
+      "direct-fence-facsimile-river0": [
+        "error"
+      ],
+      "direct-fence-facsimile-island0": [
+        "error"
+      ],
+      "direct-fence-facsimile-conflict": [
+        "error"
+      ],
+      "direct-early-book-entryboth": [
+        "edits"
+      ],
+      "direct-early-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-book-noteboth": [
+        "edits"
+      ],
+      "direct-early-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-early-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-early-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-early-facsimile-clean": [
+        "error"
+      ],
+      "direct-early-facsimile-river0": [
+        "error"
+      ],
+      "direct-early-facsimile-river1": [
+        "error"
+      ],
+      "direct-early-facsimile-riverboth": [
+        "error"
+      ],
+      "direct-early-facsimile-riversplit": [
+        "error"
+      ],
+      "direct-early-facsimile-island0": [
+        "error"
+      ],
+      "direct-early-facsimile-island1": [
+        "error"
+      ],
+      "direct-early-facsimile-islandboth": [
+        "error"
+      ],
+      "direct-early-facsimile-islandsplit": [
+        "error"
+      ],
+      "direct-early-facsimile-conflict": [
+        "error"
+      ],
+      "direct-repeat-book-entryboth": [
+        "edits"
+      ],
+      "direct-repeat-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-book-noteboth": [
+        "edits"
+      ],
+      "direct-repeat-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-repeat-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-repeat-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-repeat-facsimile-clean": [
+        "error"
+      ],
+      "direct-repeat-facsimile-river0": [
+        "error"
+      ],
+      "direct-repeat-facsimile-river1": [
+        "error"
+      ],
+      "direct-repeat-facsimile-riverboth": [
+        "error"
+      ],
+      "direct-repeat-facsimile-riversplit": [
+        "error"
+      ],
+      "direct-repeat-facsimile-island0": [
+        "error"
+      ],
+      "direct-repeat-facsimile-island1": [
+        "error"
+      ],
+      "direct-repeat-facsimile-islandboth": [
+        "error"
+      ],
+      "direct-repeat-facsimile-islandsplit": [
+        "error"
+      ],
+      "direct-repeat-facsimile-conflict": [
+        "error"
+      ],
+      "direct-second-book-entryboth": [
+        "edits"
+      ],
+      "direct-second-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-book-noteboth": [
+        "edits"
+      ],
+      "direct-second-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-second-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-second-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-second-facsimile-clean": [
+        "error"
+      ],
+      "direct-second-facsimile-river0": [
+        "error"
+      ],
+      "direct-second-facsimile-river1": [
+        "error"
+      ],
+      "direct-second-facsimile-riverboth": [
+        "error"
+      ],
+      "direct-second-facsimile-riversplit": [
+        "error"
+      ],
+      "direct-second-facsimile-island0": [
+        "error"
+      ],
+      "direct-second-facsimile-island1": [
+        "error"
+      ],
+      "direct-second-facsimile-islandboth": [
+        "error"
+      ],
+      "direct-second-facsimile-islandsplit": [
+        "error"
+      ],
+      "direct-second-facsimile-conflict": [
+        "error"
+      ],
+      "direct-identical-book-entryboth": [
+        "edits"
+      ],
+      "direct-identical-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-book-noteboth": [
+        "edits"
+      ],
+      "direct-identical-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-identical-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-identical-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-identical-facsimile-clean": [
+        "error"
+      ],
+      "direct-identical-facsimile-river0": [
+        "error"
+      ],
+      "direct-identical-facsimile-river1": [
+        "error"
+      ],
+      "direct-identical-facsimile-riverboth": [
+        "error"
+      ],
+      "direct-identical-facsimile-riversplit": [
+        "error"
+      ],
+      "direct-identical-facsimile-island0": [
+        "error"
+      ],
+      "direct-identical-facsimile-island1": [
+        "error"
+      ],
+      "direct-identical-facsimile-islandboth": [
+        "error"
+      ],
+      "direct-identical-facsimile-islandsplit": [
+        "error"
+      ],
+      "direct-identical-facsimile-conflict": [
+        "error"
+      ],
+      "direct-attributes-facsimile-Hillside0": [
+        "edits"
+      ],
+      "direct-attributes-facsimile-noon0": [
+        "edits"
+      ],
+      "direct-late-facsimile-clean": [
+        "error"
+      ],
+      "direct-late-facsimile-river0": [
+        "error"
+      ],
+      "direct-late-facsimile-island0": [
+        "error"
+      ],
+      "direct-late-facsimile-conflict": [
+        "error"
+      ],
+      "direct-alias-facsimile-clean": [
+        "error"
+      ],
+      "direct-alias-facsimile-river0": [
+        "error"
+      ],
+      "direct-alias-facsimile-island0": [
+        "error"
+      ],
+      "direct-alias-facsimile-conflict": [
+        "error"
+      ],
+      "direct-group-facsimile-clean": [
+        "error"
+      ],
+      "direct-group-facsimile-river0": [
+        "error"
+      ],
+      "direct-group-facsimile-island0": [
+        "error"
+      ],
+      "direct-group-facsimile-conflict": [
+        "error"
+      ],
+      "direct-before-facsimile-clean": [
+        "error"
+      ],
+      "direct-before-facsimile-river0": [
+        "error"
+      ],
+      "direct-before-facsimile-island0": [
+        "error"
+      ],
+      "direct-before-facsimile-conflict": [
+        "error"
+      ],
+      "direct-both-facsimile-clean": [
+        "error"
+      ],
+      "direct-both-facsimile-river0": [
+        "error"
+      ],
+      "direct-both-facsimile-island0": [
+        "error"
+      ],
+      "direct-both-facsimile-conflict": [
+        "error"
+      ],
+      "direct-same-book-entryboth": [
+        "edits"
+      ],
+      "direct-same-book-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-book-noteboth": [
+        "edits"
+      ],
+      "direct-same-book-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-manuscript-entryboth": [
+        "edits"
+      ],
+      "direct-same-manuscript-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-manuscript-noteboth": [
+        "edits"
+      ],
+      "direct-same-manuscript-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entry0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entry1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entryboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-entrysplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-note0": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-note1": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-noteboth": [
+        "catalog",
+        "changed",
+        "edits"
+      ],
+      "direct-same-facsimile-notesplit": [
+        "catalog",
+        "changed",
+        "edits"
+      ]
+    },
+    "hash": "4b5cd3e85b4ce7622b579b98ca99bf5dac8d909565ec914e58868081cb21ed8f"
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 153,
+        "ms": [
+          0.373333,
+          0.392917,
+          0.473709
+        ]
+      },
+      "manuscript": {
+        "inputs": 153,
+        "ms": [
+          0.350083,
+          0.363917,
+          0.440334
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.468875,
+          0.494979,
+          0.592479
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 153,
+        "ms": [
+          0.355584,
+          0.376,
+          0.454125
+        ]
+      },
+      "manuscript": {
+        "inputs": 153,
+        "ms": [
+          0.330833,
+          0.342708,
+          0.410125
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.452792,
+          0.474271,
+          0.565708
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 153,
+        "ms": [
+          0.147291,
+          0.154834,
+          0.158583
+        ],
+        "allocations": 881,
+        "requestedBytes": 370367
+      },
+      "manuscript": {
+        "inputs": 153,
+        "ms": [
+          0.139084,
+          0.145625,
+          0.150292
+        ],
+        "allocations": 875,
+        "requestedBytes": 346366
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.171542,
+          0.179208,
+          0.184229
+        ],
+        "allocations": 823.0,
+        "requestedBytes": 507979.0
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 153,
+        "ms": [
+          0.257125,
+          0.2725,
+          0.307792
+        ]
+      },
+      "manuscript": {
+        "inputs": 153,
+        "ms": [
+          0.241,
+          0.256042,
+          0.288125
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.301729,
+          0.325354,
+          0.363813
+        ]
+      }
+    }
+  }
+}
