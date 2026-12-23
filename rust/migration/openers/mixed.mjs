@@ -68,7 +68,8 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const tabs=process.argv.includes('--closing')?await import('./closing.mjs'):
+const tabs=process.argv.includes('--insets')?await import('./insets.mjs'):
+  process.argv.includes('--closing')?await import('./closing.mjs'):
   process.argv.includes('--emphasis')?await import('./emphasis.mjs'):
   process.argv.includes('--statements')?await import('./statement-pages.mjs'):
   process.argv.includes('--callout-pages')?await import('./callout-pages.mjs'):undefined;

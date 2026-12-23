@@ -328,3 +328,20 @@ pub(super) fn statement_caret(
     Ok(json!({"print":print,"boundary":boundary,"offsets":offsets,"targets":targets,
         "caret":caret.map(|c|[c.start.x,c.start.y]),"rects":rects}))
 }
+
+// Preserve resource bounds and their expanded index alongside the
+// surrounding rows and the frame used by each continuation.
+pub(super) fn insets(snapshot: &Snapshot) -> Value {
+    let mut result = statements(snapshot);
+    let mut objects = vec![];
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            if !f.hidden && snapshot.interchange_kind(f) == "resource" {
+                objects.push(json!([page.index, f.column, snapshot.interchange_index(f), rect(axes.bounds(f.bounds))]));
+            }
+        }
+    }
+    result["objects"] = Value::Array(objects);
+    result
+}
