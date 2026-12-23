@@ -7369,3 +7369,45 @@ effect for both a page opener and an in-column design.
   resulting stories and retain the independent desktop application
   gate. An XML inspection cannot predict overset in a recipient's
   installation.
+
+## 270 — Keep a title, its followers and the preceding cut together (#2493, #2626, #2637)
+
+**Scope.** The 1.x [pass history](results/heading-passes.json)
+shows that a title can retract after opening a new band. A box can
+cross a column, keep that title with it and still close on a later
+sheet. A cap, the trial height of a set of columns, belongs to its
+opening block, continuation and visit. A page number alone cannot
+identify it after a preceding band changes.
+
+* Keep the visible foot of the previous band, the title origin and
+  any remaining reservation distinct. Ask the contiguous flow solver
+  whether the next heading group would rewind across the boundary.
+  Probe the same admissible cuts as the body when the successor is
+  a box. Charge only spacing that survived the rewind.
+* Retain the natural depth of a band alongside a successful cut.
+  When a prior cut shortens the preceding band, advance the earlier
+  and current inset cursors one sheet at a time. Match a continuation
+  by its place in the sequence. A failed trial must leave the accepted
+  geometry intact. The same three retries and one attempt to reclaim
+  spare lines apply to the delivered cut.
+* Treat the minimum for the whole fragment separately from the
+  minimum on each side inside a text child. Count a continuation
+  from its first remaining line. Store row prefixes and indices of
+  indivisible objects once. A cut probe needs neither a second copy
+  of the text nor another VDT. Margin and grid padding can stop at
+  the frame foot while real overflow remains visible to preflight.
+* The first visible heading below a design sets the top for headings
+  in adjacent columns. A balancing adjustment above it belongs only
+  to that column. Pass the original position and any fractional space
+  needed for lookahead at the edges of the run as optional native
+  inputs. Keep the existing packed ABI and unchanged callers.
+* Limit any additional heading spacing to whole grid lines and the
+  configured budget. Prefer the earlier level, then source order.
+  Check the earlier keep again when adding spacing could change its
+  refund. Preserve the existing flow if the change moves content.
+
+The checks compare visible column frames, actual rows, breaks, text,
+ranges, diagnostics and the edited result. The host trace explains
+the placement. An implementation can reach it without repeating all
+the host's full-document passes. The recorded controls do not establish
+general parity for wrapped floats, recursive frames or vertical grids.
