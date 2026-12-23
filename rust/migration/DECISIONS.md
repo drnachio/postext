@@ -7829,3 +7829,26 @@ where each displayed unit still maps to the same source unit.
 The added frame members are part of the pre-1.0 Rust API. Match
 the struct with `..` when inspecting it. Preserve the existing
 serialized layout contracts and the old body line indices.
+
+## 283 — Review a case transform against its source (#2651)
+
+Use the original typed attribute and the complete printed title to
+identify a reversible rendering. Accept offset translation through
+the same length-preserving uppercase operation that paints the
+field. Check every mapped unit in order. A line break added for
+Word layout has no address. A repeated title, style default, label
+in a fixed box, number or ordinary paragraph does not gain a
+source mapping by comparing similar-looking strings.
+
+Keep grouping adjacent differences in a word into one correction.
+For a transformed title, restrict that correction to its first
+and last changed characters, respecting scalar boundaries. This
+retains source spelling on both sides. A full replacement such as
+COAST to BAY still writes the complete replacement including the A
+between its changed ends. A single substitution of x for ß in
+STRAßE touches only one letter of Straße. Do not infer the case
+of a newly typed letter or apply a default lowercase transform.
+
+Preserve the existing typed field, syntax and concurrent edit
+checks. Treat an unverified projection conservatively. Do not use
+the current live Markdown as evidence of what was exported.

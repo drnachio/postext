@@ -19369,3 +19369,51 @@ allocations and 329,122 bytes. The fixed export is unchanged at
 978 requests and 1,176,415 bytes. Export binaries retain their
 sizes. Reader binaries are 2,084,848 bytes native and 2,065,550
 on bare WASM. Small timing deltas on unrelated paths can be noise.
+
+### Word callout title returns before #2651
+
+Use the [Word measurement environment](#word-figure-fields-before-2643)
+and the [35 Word outputs](#word-statements-before-2650) with the
+guarded readers and writers from `c08962259`. Keep `D` and repeat
+from `rust` in a clean destination. The source checks include the
+actual DOCX hashes, UTF-16 ranges, expected spelling and review
+status, independent body edit and original catalog. The two
+JavaScript hosts must agree, as must both Rust builds. Untimed
+verification accepts `--smoke` on the four review commands.
+
+```sh
+r="$D/titles"
+python3 -B migration/openers/tab_returns.py "$D" "$D/direct" "$r" --host-only
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/box_checks.py "$r" "$r/test" \
+  --check migration/results/word/tab-reviews-before.json
+```
+
+[Original 443 returns](results/word/tab-reviews-before.json) from
+20 cases with three variants. 60 clean, 257 applied, 75 unsafe
+attribute values, 37 local conflicts and 14 generated fields.
+Each JavaScript reader meets 442 expectations. Changing ß to x in
+STRAßE also capitalizes four unedited characters of Straße. Each
+Rust reader meets 430. It rejects valid changes and misclassifies
+conflicts and syntax errors as non-contiguous source. All 316
+editable returns pass. A separate smoke run included the first
+Rust writer with typed titles, doubling both failures exactly.
+
+M4, 32 GiB. Five warm-ups, 101 samples per input. Medians of
+per-input p50 / p95 / p99 in ms. The smoke replay of both writers
+overlapped the first JavaScript process. Check small timing deltas
+in a paired run before drawing conclusions.
+
+| Review | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .311166 / .407646 / .490084 | .291229 / .375979 / .451605 | .357750 / .426834 / .514334 |
+| 1.x Node | .295021 / .349437 / .420542 | .274353 / .310958 / .375063 | .340541 / .379708 / .466917 |
+| Cargo | .127354 / .144771 / .167875 | .119021 / .131478 / .150062 | .139875 / .150750 / .182208 |
+| Bare WASM | .213854 / .237480 / .272896 | .196917 / .222646 / .250249 | .225875 / .246708 / .279417 |
+
+Cargo requested 370,391 bytes in 716 calls for the median fixed
+return. The comparison retains failures and counts all checks.

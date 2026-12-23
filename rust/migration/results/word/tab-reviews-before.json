@@ -1,0 +1,216 @@
+{
+  "inputs": "b816a09f4affa49d2ec244e29a73cd4107111b5d1318e819d92fca15217b31f6",
+  "requests": "fc44754a2504c589fda121bb85a5dea76c2cc3c29c1ab39c50a9abc45d53b6d3",
+  "expected": {
+    "clean": 60,
+    "applied": 257,
+    "callout-syntax": 75,
+    "changed-since-export": 37,
+    "generated": 14
+  },
+  "wasm": {
+    "counts": {
+      "clean": 60,
+      "applied": 256,
+      "callout-syntax": 75,
+      "changed-since-export": 37,
+      "generated": 14
+    },
+    "failures": {
+      "host-sharp-facsimile-sharp0": [
+        "applied",
+        "applied"
+      ]
+    },
+    "hash": "3c00403d93ebce1962ffa87639bdf7bfb3d0467edbd60a97af3addb75b312f97",
+    "reasons": {
+      "callout-syntax": 75,
+      "changed-since-export": 37,
+      "generated": 2
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 60,
+      "applied": 248,
+      "callout-syntax": 73,
+      "changed-since-export": 35,
+      "generated": 14
+    },
+    "failures": {
+      "host-upper-facsimile-last0": [
+        "non-contiguous",
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-first0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-change0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-clear0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-brace0": [
+        "non-contiguous",
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-stale0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-upper-facsimile-shift0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-last0": [
+        "non-contiguous",
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-change0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-clear0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-brace0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-stale0": [
+        "non-contiguous",
+        "applied"
+      ],
+      "host-sharp-facsimile-shift0": [
+        "non-contiguous",
+        "applied"
+      ]
+    },
+    "hash": "d1309082f22c2cdf26347d73850cac874967b16b53e13f0f7fc7435140d47a85",
+    "reasons": {
+      "callout-syntax": 73,
+      "changed-since-export": 35,
+      "non-contiguous": 16
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 158,
+        "ms": [
+          0.311166,
+          0.407646,
+          0.490084
+        ]
+      },
+      "manuscript": {
+        "inputs": 158,
+        "ms": [
+          0.291229,
+          0.375979,
+          0.451605
+        ]
+      },
+      "facsimile": {
+        "inputs": 127,
+        "ms": [
+          0.35775,
+          0.426834,
+          0.514334
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 158,
+        "ms": [
+          0.295021,
+          0.349437,
+          0.420542
+        ]
+      },
+      "manuscript": {
+        "inputs": 158,
+        "ms": [
+          0.274353,
+          0.310958,
+          0.375063
+        ]
+      },
+      "facsimile": {
+        "inputs": 127,
+        "ms": [
+          0.340541,
+          0.379708,
+          0.466917
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 158,
+        "ms": [
+          0.127354,
+          0.144771,
+          0.167875
+        ],
+        "allocations": 712.5,
+        "requestedBytes": 305430.0
+      },
+      "manuscript": {
+        "inputs": 158,
+        "ms": [
+          0.119021,
+          0.131478,
+          0.150062
+        ],
+        "allocations": 717.5,
+        "requestedBytes": 281653.5
+      },
+      "facsimile": {
+        "inputs": 127,
+        "ms": [
+          0.139875,
+          0.15075,
+          0.182208
+        ],
+        "allocations": 716,
+        "requestedBytes": 370391
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 158,
+        "ms": [
+          0.213854,
+          0.23748,
+          0.272896
+        ]
+      },
+      "manuscript": {
+        "inputs": 158,
+        "ms": [
+          0.196917,
+          0.222646,
+          0.250249
+        ]
+      },
+      "facsimile": {
+        "inputs": 127,
+        "ms": [
+          0.225875,
+          0.246708,
+          0.279417
+        ]
+      }
+    }
+  }
+}
